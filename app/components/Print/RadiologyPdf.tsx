@@ -72,14 +72,11 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-        }
-
-    }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-    useEffect(() => {
-        if (radiologyData?.conductingDoctorInfo?.conductedById) {
             getDoctorInfo();
         }
-    }, [radiologyData?.conductingDoctorInfo?.conductedById])
+
+    }, []);
+
 
     const radiologyDataApi = async () => {
         const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
@@ -94,8 +91,6 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-
-                    console.log("ResourceInfoFromEMRSchema", item?.attributes?.providerId)
                     if (radiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
@@ -103,7 +98,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                             fullName: item?.attributes?.fullName
                         }
                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-
+                        console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
                     }
                 }
                 );
@@ -111,6 +106,17 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         })
     }
 
+    const beforePrint = () => {
+        let printContents: any = document.getElementById("data")?.innerHTML;
+        let originalContent = document.body.innerHTML;
+        document.body.innerHTML = printContents;
+        window.onafterprint = () => {
+          document.body.innerHTML = originalContent;
+        };
+      };
+  
+      window.onbeforeprint = beforePrint;
+      
 
     return (
         <>
@@ -271,17 +277,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                     </div>
                                                     <div className="notes p-1">
                                                         {radiologyData?.reportNotes?.length > 0 ? (
-                                                            radiologyData?.reportNotes?.map((note: any) => (
-                                                                <div key={note?.noteId} className="mb-4">
-                                                                    <div
-                                                                        className="p-2"
-                                                                        dangerouslySetInnerHTML={{ __html: note?.notes }}
-                                                                    />
-                                                                </div>
-                                                            ))
-                                                        ) : (
+                                                            <div key={radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.notes }} />
+                                                            </div>
+                                                        ) :
                                                             "No Reports Available"
-                                                        )}
+                                                        }
                                                     </div>
                                                     <p className="text-center">---End Of The Report---</p>
                                                     <div className="p-1">

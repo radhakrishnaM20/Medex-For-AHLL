@@ -108,6 +108,17 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         })
     }
 
+    const beforePrint = () => {
+        let printContents: any = document.getElementById("data")?.innerHTML;
+        let originalContent = document.body.innerHTML;
+        document.body.innerHTML = printContents;
+        window.onafterprint = () => {
+          document.body.innerHTML = originalContent;
+        };
+      };
+  
+      window.onbeforeprint = beforePrint;
+      
 
     return (
         <>
@@ -270,18 +281,11 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         ) : null}
                                                     </div>
                                                     <div className="notes p-1">
-                                                        {cardiologyData?.reportNotes?.length > 0 ? (
-                                                            cardiologyData?.reportNotes?.map((note: any) => (
-                                                                <div key={note?.noteId} className="mb-4">
-                                                                    <div
-                                                                        className="p-2"
-                                                                        dangerouslySetInnerHTML={{ __html: note?.notes }}
-                                                                    />
-                                                                </div>
-                                                            ))
-                                                        ) : (
-                                                            "No Reports Available"
-                                                        )}
+                                                    {cardiologyData?.reportNotes?.length > 0 ? (
+                                                            <div key={cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.notes }} />
+                                                            </div>
+                                                        ) : "No Reports Available"}
                                                     </div>
                                                     <p className="text-center">---End Of The Report---</p>
                                                     <div className="p-1">
