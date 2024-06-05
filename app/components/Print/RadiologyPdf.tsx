@@ -222,34 +222,34 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                 <table className="width: 100%; border-collapse: collapse;">
                                                     <tr>
                                                         <td className="p-1">Patient Name</td>
-                                                        <td className="p-1">:{radiologyData?.customerInfo?.fullName}</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.fullName}</td>
                                                         <td className="pl-20">Age</td>
-                                                        <td className="p-1">:{dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
+                                                        <td className="p-1">:&nbsp;{dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">UHID</td>
-                                                        <td className="p-1">:{radiologyData?.customerInfo?.appUserDisplayId}</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.appUserDisplayId}</td>
                                                         <td className="pl-20">OP Visit No.</td>
-                                                        <td className="p-1">:{radiologyData?.orderInfo?.visitDisplayId}</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.orderInfo?.visitDisplayId}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Printed On</td>
-                                                        <td className="p-1">:{moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                                                        <td className="p-1">:&nbsp;{moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
                                                         <td className="pl-20">Adm/Consult Doctor</td>
-                                                        <td className="p-1">:{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Department</td>
-                                                        <td className="p-1">:{"Cardiology"}</td>
+                                                        <td className="p-1">:&nbsp;Cardiology</td>
                                                         <td className="pl-20">Qualification</td>
-                                                        <td className="p-1">:{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Registration No.</td>
-                                                        <td className="p-1">:{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
                                                     </tr>
-
                                                 </table>
+
                                                 <div className="border border-gray-900"></div>
                                             </div>
                                             <div className="text-center text-size-30">
