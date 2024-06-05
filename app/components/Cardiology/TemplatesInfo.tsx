@@ -45,6 +45,7 @@ function TemplatesInfo({
   const [printButton, setPrintButton] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const exchangeToken = localStorage.getItem("exchangeToken");
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
   const [headerAndFooterState, setHeaderAndFooterState] = useState(true);
@@ -402,7 +403,7 @@ function TemplatesInfo({
 //   };
 
 const printAll = () => {
-window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`);
+window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}`);
 // router.replace({
 //   query: `reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`,
 // });
