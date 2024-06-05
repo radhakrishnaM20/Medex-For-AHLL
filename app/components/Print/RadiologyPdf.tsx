@@ -289,7 +289,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Department</td>
-                                                        <td className="p-1">:&nbsp;Cardiology</td>
+                                                        <td className="p-1">:&nbsp;{"Radiology"}</td>
                                                         <td className="pl-20">Qualification</td>
                                                         <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
                                                     </tr>
@@ -345,11 +345,14 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                 </tr>
                                 <tr>
                                     <td className="signature-container">
-                                        <img
-                                            src={radiologyData?.conductingDoctorInfo?.signUrl}
-                                            alt="Dynamic Image"
-                                            style={{ height: '50px', width: '100px', float: "right" }}
-                                        />
+                                        {
+                                            radiologyData?.conductingDoctorInfo?.signUrl ? <img
+                                                src={radiologyData?.conductingDoctorInfo?.signUrl}
+                                                alt="Dynamic Image"
+                                                style={{ height: '50px', width: '100px', float: "right" }}
+                                            /> : null
+                                        }
+
                                     </td>
                                 </tr>
                                 <tr>

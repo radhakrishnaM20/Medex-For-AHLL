@@ -344,11 +344,14 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                 </tr>
                                 <tr>
                                     <td className="signature-container">
-                                        <img
-                                            src={cardiologyData?.conductingDoctorInfo?.signUrl}
-                                            alt="Dynamic Image"
-                                            style={{ height: '50px', width: '100px',float:"right" }}
-                                        />
+                                        {
+                                            cardiologyData?.conductingDoctorInfo?.signUrl ? <img
+                                                src={cardiologyData?.conductingDoctorInfo?.signUrl}
+                                                alt="Dynamic Image"
+                                                style={{ height: '50px', width: '100px', float: "right" }}
+                                            /> : null
+                                        }
+
                                     </td>
                                 </tr>
                                 <tr>
