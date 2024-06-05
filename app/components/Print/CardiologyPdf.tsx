@@ -70,11 +70,14 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-            getDoctorInfo();
         }
 
     }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-
+    useEffect(() => {
+        if (cardiologyData?.conductingDoctorInfo?.conductedById) {
+            getDoctorInfo();
+        }
+    }, [cardiologyData?.conductingDoctorInfo?.conductedById])
 
     const CardiologyPdfData = async () => {
         const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);

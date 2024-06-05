@@ -72,14 +72,17 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-            getDoctorInfo();
         }
 
-    }, []);
-
+    }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
+    useEffect(() => {
+        if (radiologyData?.conductingDoctorInfo?.conductedById) {
+            getDoctorInfo();
+        }
+    }, [radiologyData?.conductingDoctorInfo?.conductedById])
 
     const radiologyDataApi = async () => {
-        const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId,authToken ? authToken : loggedInUser?.authToken);
+        const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
         console.log("getData444455", getData?.data?.data);
         setRadiologyData({ ...getData?.data?.data });
     };
@@ -91,6 +94,8 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
+
+                    console.log("ResourceInfoFromEMRSchema", item?.attributes?.providerId)
                     if (radiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
@@ -98,7 +103,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                             fullName: item?.attributes?.fullName
                         }
                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                        console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+
                     }
                 }
                 );
