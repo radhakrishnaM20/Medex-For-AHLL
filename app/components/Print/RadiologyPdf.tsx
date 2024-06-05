@@ -289,7 +289,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                     </tr>
                                                     <tr>
                                                         <td className="p-1">Department</td>
-                                                        <td className="p-1">:&nbsp;Cardiology</td>
+                                                        <td className="p-1">:&nbsp;{"Radiology"}</td>
                                                         <td className="pl-20">Qualification</td>
                                                         <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
                                                     </tr>
