@@ -108,22 +108,36 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         })
     }
 
-    const beforePrint = () => {
-        let printContents: any = document.getElementById("data")?.innerHTML;
-        let originalContent = document.body.innerHTML;
-        document.body.innerHTML = printContents;
-        // window.onafterprint = () => {
-        //     document.body.innerHTML = originalContent;
-        // };
-        document.getElementById("data").classList.add('print-scroll');
-      };
-  
-      window.onbeforeprint = beforePrint;
-      function afterPrint() {
-        // Remove the print-scroll class after printing
-        document.getElementById("data").classList.remove('print-scroll');
-    }
-    window.onafterprint = afterPrint;
+    useEffect(() => {
+        const beforePrint = () => {
+            const contentElement = document.getElementById("data");
+            let printContents: any = document.getElementById("data")?.innerHTML;
+            // let originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            if (contentElement) {
+                contentElement.classList.add('print-scroll');
+            }
+        };
+
+        const afterPrint = () => {
+            const contentElement = document.getElementById("data");
+            if (contentElement) {
+                contentElement.classList.remove('print-scroll');
+            }
+        };
+
+        // Add event listeners for beforeprint and afterprint
+        window.addEventListener('beforeprint', beforePrint);
+        window.addEventListener('afterprint', afterPrint);
+
+        // Cleanup event listeners on component unmount
+        return () => {
+            window.removeEventListener('beforeprint', beforePrint);
+            window.removeEventListener('afterprint', afterPrint);
+        };
+    }, []);
+
+   
 
     return (
         <>
