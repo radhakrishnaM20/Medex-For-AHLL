@@ -72,14 +72,11 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-        }
-
-    }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-    useEffect(() => {
-        if (radiologyData?.conductingDoctorInfo?.conductedById) {
             getDoctorInfo();
         }
-    }, [radiologyData?.conductingDoctorInfo?.conductedById])
+
+    }, []);
+
 
     const radiologyDataApi = async () => {
         const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
@@ -94,8 +91,6 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-
-                    console.log("ResourceInfoFromEMRSchema", item?.attributes?.providerId)
                     if (radiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
@@ -103,7 +98,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                             fullName: item?.attributes?.fullName
                         }
                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-
+                        console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
                     }
                 }
                 );
@@ -111,11 +106,42 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         })
     }
 
+    useEffect(() => {
+        const dataElements = document.querySelectorAll('.scroll-to-top');
+        dataElements.forEach(element => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }, []);
+
+      const beforePrint = () => {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            let printContents: any = printContentsElement.innerHTML;
+            let originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            printContentsElement.classList.add('print-scroll');
+        }
+    };
+    
+    window.onbeforeprint = beforePrint;
+    
+    function afterPrint() {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            printContentsElement.classList.remove('print-scroll');
+        }
+    }
+    
+    window.onafterprint = afterPrint;
 
     return (
         <>
             <style jsx>
                 {`
+                  .print-scroll {
+                    height: 100vh; /* Full viewport height */
+                    overflow-y: scroll; /* Enable vertical scrolling */
+                }
          @page {
          size: A4;
          margin: 0;
@@ -197,7 +223,8 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
          }
       `}
             </style>
-            <div>
+            
+            <div className="scroll-to-top">
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">
@@ -271,17 +298,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                     </div>
                                                     <div className="notes p-1">
                                                         {radiologyData?.reportNotes?.length > 0 ? (
-                                                            radiologyData?.reportNotes?.map((note: any) => (
-                                                                <div key={note?.noteId} className="mb-4">
-                                                                    <div
-                                                                        className="p-2"
-                                                                        dangerouslySetInnerHTML={{ __html: note?.notes }}
-                                                                    />
-                                                                </div>
-                                                            ))
-                                                        ) : (
+                                                            <div key={radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.notes }} />
+                                                            </div>
+                                                        ) :
                                                             "No Reports Available"
-                                                        )}
+                                                        }
                                                     </div>
                                                     <p className="text-center">---End Of The Report---</p>
                                                     <div className="p-1">
@@ -317,7 +339,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                         </div>
                     </div>
                 </div>
-            </div >
+                </div>
         </>
     )
 }

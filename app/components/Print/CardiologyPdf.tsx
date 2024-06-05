@@ -108,11 +108,43 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         })
     }
 
+   
+    useEffect(() => {
+        const dataElements = document.querySelectorAll('.scroll-to-top');
+        dataElements.forEach(element => {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }, []);
+
+      const beforePrint = () => {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            let printContents: any = printContentsElement.innerHTML;
+            let originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            printContentsElement.classList.add('print-scroll');
+        }
+    };
+    
+    window.onbeforeprint = beforePrint;
+    
+    function afterPrint() {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            printContentsElement.classList.remove('print-scroll');
+        }
+    }
+    
+    window.onafterprint = afterPrint;
 
     return (
         <>
             <style jsx>
                 {`
+                 .print-scroll {
+                    height: 100vh; /* Full viewport height */
+                    overflow-y: scroll; /* Enable vertical scrolling */
+                }
          @page {
          size: A4;
          margin: 0;
@@ -197,7 +229,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         }
       `}
             </style>
-            <div>
+            <div className="scroll-to-top">
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">
@@ -270,18 +302,11 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         ) : null}
                                                     </div>
                                                     <div className="notes p-1">
-                                                        {cardiologyData?.reportNotes?.length > 0 ? (
-                                                            cardiologyData?.reportNotes?.map((note: any) => (
-                                                                <div key={note?.noteId} className="mb-4">
-                                                                    <div
-                                                                        className="p-2"
-                                                                        dangerouslySetInnerHTML={{ __html: note?.notes }}
-                                                                    />
-                                                                </div>
-                                                            ))
-                                                        ) : (
-                                                            "No Reports Available"
-                                                        )}
+                                                    {cardiologyData?.reportNotes?.length > 0 ? (
+                                                            <div key={cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: cardiologyData.reportNotes[cardiologyData.reportNotes.length - 1]?.notes }} />
+                                                            </div>
+                                                        ) : "No Reports Available"}
                                                     </div>
                                                     <p className="text-center">---End Of The Report---</p>
                                                     <div className="p-1">
