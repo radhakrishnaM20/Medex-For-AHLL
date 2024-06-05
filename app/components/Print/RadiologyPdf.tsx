@@ -144,6 +144,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         }
     };
 
+    
     window.onbeforeprint = beforePrint;
 
     function afterPrint() {
