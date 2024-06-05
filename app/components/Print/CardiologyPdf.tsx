@@ -112,18 +112,27 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         let printContents: any = document.getElementById("data")?.innerHTML;
         let originalContent = document.body.innerHTML;
         document.body.innerHTML = printContents;
-        window.onafterprint = () => {
-          document.body.innerHTML = originalContent;
-        };
+        // window.onafterprint = () => {
+        //     document.body.innerHTML = originalContent;
+        // };
+        document.getElementById("data").classList.add('print-scroll');
       };
   
       window.onbeforeprint = beforePrint;
-      
+      function afterPrint() {
+        // Remove the print-scroll class after printing
+        document.getElementById("data").classList.remove('print-scroll');
+    }
+    window.onafterprint = afterPrint;
 
     return (
         <>
             <style jsx>
                 {`
+                 .print-scroll {
+                    height: 100vh; /* Full viewport height */
+                    overflow-y: scroll; /* Enable vertical scrolling */
+                }
          @page {
          size: A4;
          margin: 0;
@@ -208,7 +217,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         }
       `}
             </style>
-            <div>
+            <div className="scroll-to-top">
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">
