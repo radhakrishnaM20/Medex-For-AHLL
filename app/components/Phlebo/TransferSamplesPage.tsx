@@ -90,6 +90,13 @@ function TransferSamplesPage() {
   };
 
   const printBarcode = (sampleId) => {
+    const contest = currentPostInPage.find(c => c.sampleId === sampleId);
+    if (!contest) return;
+
+    const customerInfo = contest.customerInfo || {};
+    const gender = customerInfo.gender === "Male" ? "M" : (customerInfo.gender === "Female" ? "F" : "O");
+    const age = getAgeFromEpoch(customerInfo.dobInEpoch);
+
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
       console.error("Failed to open print window");
@@ -97,41 +104,40 @@ function TransferSamplesPage() {
     }
 
     printWindow.document.write(`
-    <html>
-    <head>
-      <title>Print</title>
-      <style>
-        body {
-          font-family: 'Bahnschrift, sans-serif';
-          margin: 0;
-          padding: 20px;
-        }
-        .barcode-container {
-          width: 2in; /* Set width to 2 inches */
-          height: 1in; /* Set height to 1 inch */
-          text-align: center;
-          position: relative;
-        }
-        .info-wrapper {
-          text-align: center;
-        }
-        .info-row {
-          margin-bottom: 10px;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="barcode-container">
-        ${barcodeRef.current.outerHTML}
-        <div class="info-wrapper">
-        <div class="info-row">
-          Sample ID: ${sampleId}
-        </div>
-      </div>
-      </div>
-      
-    </body>
-  </html>
+      <html>
+        <head>
+          <title>Print</title>
+          <style>
+            body {
+              font-family: 'Bahnschrift, sans-serif';
+              margin: 0;
+              padding: 20px;
+            }
+            .barcode-container {
+              width: 2in; /* Set width to 2 inches */
+              height: 1in; /* Set height to 1 inch */
+              text-align: center;
+              position: relative;
+              padding: 5px; /* Add padding to fit contents */
+            }
+            .info-wrapper {
+              text-align: center;
+            }
+            .info-row {
+              margin-bottom: 10px;
+              font-size: 12px; /* Adjust font size to fit */
+            }
+          </style>
+        </head>
+        <body>
+          <div class="barcode-container">
+            ${barcodeRef.current.outerHTML}
+            <div class="info-row">${customerInfo.fullName} &nbsp;&nbsp;&nbsp; ${gender}/${age}</div>
+            <div class="info-row"><strong>${contest.sampleType} - ${contest.department}</strong></div>
+            <div class="info-row">${customerInfo.appUserDisplayId} &nbsp;&nbsp;${contest.dateTimeString}</div>
+          </div>
+        </body>
+      </html>
     `);
 
     printWindow.document.close();
@@ -141,7 +147,7 @@ function TransferSamplesPage() {
       printWindow.print();
       printWindow.close();
     };
-  }
+  };
   
 
   const printAll = () => {
