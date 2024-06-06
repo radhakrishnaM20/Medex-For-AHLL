@@ -5,14 +5,36 @@ import FacilityDialogModal from "../../components/dailogModals/facilityDialogMod
 import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
 
 const UserProfile: NextPage = () => {
-  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  let loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   const [showFacilityModal, setShowFacilityModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
   // console.log({ loggedInUserInProfile: loggedInUser });
+  // let sortedFacilityName = loggedInUser?.facilities?.sort((a:any, b:any) => a.decodedTokenInfo?.facility?.facilityName?.localeCompare(b.decodedTokenInfo?.facility?.facilityName));
+  // let sortedFacilityName = loggedInUser?.facilities.sort((a:any, b:any) => a.facilityName.localeCompare(b.facilityName));
+  
+function sortFacilitiesByName(facilitiesArray:any) {
+  // Create a copy of the array to avoid modifying the original array
+  const arrayCopy = [...facilitiesArray];
+  
+  return arrayCopy.sort((a, b) => {
+      const nameA = a.facilityName.toUpperCase();
+      const nameB = b.facilityName.toUpperCase();
+      
+      if (nameA < nameB) {
+          return -1;
+      }
+      if (nameA > nameB) {
+          return 1;
+      }
+      return 0;
+  });
+}
 
+  const sortedFacilities = sortFacilitiesByName(loggedInUser?.facilities);
+  console.log("sortedFacilityNamesortedFacilityName", sortedFacilities, loggedInUser)
   return (
     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
       <div className="px-4 py-5 sm:px-6">
@@ -96,7 +118,7 @@ const UserProfile: NextPage = () => {
               showModal={showFacilityModal}
               setShowModal={setShowFacilityModal}
               modalTitle="Change Facility"
-              dropdownOptionsList={loggedInUser?.facilities ?? []}
+              dropdownOptionsList={sortedFacilities ?? []}
               defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
               type="facility"
             />
