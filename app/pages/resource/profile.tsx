@@ -36,14 +36,17 @@ function sortFacilitiesByName(facilitiesArray:any) {
   const sortedFacilities = sortFacilitiesByName(loggedInUser?.facilities);
 
 
-  function sortByRole(role:any) {
+  function sortByRole(roles:any) {
     // Create a copy of the array to avoid modifying the original array
-    const arrayCopy = [...role];
-    
-    return arrayCopy.sort((a, b) => {
-        const nameA = a.roles?.toUpperCase();
-        const nameB = b.roles?.toUpperCase();
-        
+    const sortedRoles = [...roles];
+
+    // Sort the array based on the 'roles' property
+    sortedRoles.sort((roleA, roleB) => {
+        // Extract the roles from the objects
+        const nameA = roleA.toLowerCase();
+        const nameB = roleB.toLowerCase();
+
+        // Compare the roles
         if (nameA < nameB) {
             return -1;
         }
@@ -52,11 +55,13 @@ function sortFacilitiesByName(facilitiesArray:any) {
         }
         return 0;
     });
-  }
-  
+
+    return sortedRoles;
+}
+
   const sortedRole = sortByRole(loggedInUser?.roles);
 
-  console.log("sortedFacilityNamesortedFacilityName", sortedFacilities, loggedInUser)
+  console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
   return (
     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
       <div className="px-4 py-5 sm:px-6">
