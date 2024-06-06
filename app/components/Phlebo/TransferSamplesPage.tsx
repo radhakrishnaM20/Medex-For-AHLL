@@ -91,18 +91,24 @@ function TransferSamplesPage() {
 
   const printBarcode = (sampleId) => {
     const contest = currentPostInPage.find(c => c.sampleId === sampleId);
-    if (!contest) return;
+    if (!contest) {
+        console.error("Sample ID not found");
+        return;
+    }
 
     const customerInfo = contest.customerInfo || {};
     const gender = customerInfo.gender === "Male" ? "M" : (customerInfo.gender === "Female" ? "F" : "O");
     const age = getAgeFromEpoch(customerInfo.dobInEpoch);
 
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
     if (!printWindow) {
-      console.error("Failed to open print window");
-      return;
+        console.error("Failed to open print window");
+        return;
     }
 
+    const barcodeHTML = barcodeRef.current ? barcodeRef.current.outerHTML : "<div>No Barcode Available</div>";
+
+    printWindow.document.open();
     printWindow.document.write(`
       <html>
         <head>
@@ -111,27 +117,36 @@ function TransferSamplesPage() {
             body {
               font-family: 'Bahnschrift, sans-serif';
               margin: 0;
-              padding: 20px;
+              padding: 0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              height: 100vh;
             }
             .barcode-container {
               width: 2in; /* Set width to 2 inches */
               height: 1in; /* Set height to 1 inch */
               text-align: center;
-              position: relative;
-              padding: 5px; /* Add padding to fit contents */
-            }
-            .info-wrapper {
-              text-align: center;
+              padding: 2px; /* Add padding to fit contents */
+              box-sizing: border-box;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              align-items: center;
             }
             .info-row {
-              margin-bottom: 10px;
-              font-size: 12px; /* Adjust font size to fit */
+              margin: 0;
+              font-size: 10px; /* Adjust font size to fit */
+              line-height: 1.2; /* Adjust line height to fit more content */
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
             }
           </style>
         </head>
         <body>
           <div class="barcode-container">
-            ${barcodeRef.current.outerHTML}
+            ${barcodeHTML}
             <div class="info-row">${customerInfo.fullName} &nbsp;&nbsp;&nbsp; ${gender}/${age}</div>
             <div class="info-row"><strong>${contest.sampleType} - ${contest.department}</strong></div>
             <div class="info-row">${customerInfo.appUserDisplayId} &nbsp;&nbsp;${contest.dateTimeString}</div>
@@ -139,15 +154,17 @@ function TransferSamplesPage() {
         </body>
       </html>
     `);
-
     printWindow.document.close();
 
     printWindow.onload = () => {
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
     };
-  };
+};
+
+
+
   
 
   const printAll = () => {
