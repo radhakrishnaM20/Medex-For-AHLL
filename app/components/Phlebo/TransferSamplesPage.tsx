@@ -1,5 +1,5 @@
 //@ts-noCheck
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useRef } from "react";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import PaginationAndFilter from "../Billing/PaginationAndFilter";
@@ -17,6 +17,7 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
+import JsBarcode from 'jsbarcode';
 
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
@@ -63,8 +64,85 @@ function TransferSamplesPage() {
     (state: any) => state.loggedInUserInfo
   );
 
+  
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
+
+
+  const barcodeRef = useRef(null);
+
+  const generateBarcode = (sampleId) => {
+    if (!sampleId) return;
+
+    // Generate the barcode using JsBarcode
+    JsBarcode(barcodeRef.current, sampleId, {
+      format: "CODE128",
+      height: 60,
+      displayValue: true,
+      fontOptions: "bold",
+      font: "Bahnschrift",
+      textAlign: "center",
+      lineColor: "#000",
+      background: "#fff"
+    });
+
+    printBarcode(sampleId);
+  };
+
+  const printBarcode = (sampleId) => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      console.error("Failed to open print window");
+      return;
+    }
+
+    printWindow.document.write(`
+    <html>
+    <head>
+      <title>Print</title>
+      <style>
+        body {
+          font-family: 'Bahnschrift, sans-serif';
+          margin: 0;
+          padding: 20px;
+        }
+        .barcode-container {
+          width: 2in; /* Set width to 2 inches */
+          height: 1in; /* Set height to 1 inch */
+          text-align: center;
+          position: relative;
+        }
+        .info-wrapper {
+          text-align: center;
+        }
+        .info-row {
+          margin-bottom: 10px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="barcode-container">
+        ${barcodeRef.current.outerHTML}
+        <div class="info-wrapper">
+        <div class="info-row">
+          Sample ID: ${sampleId}
+        </div>
+      </div>
+      </div>
+      
+    </body>
+  </html>
+    `);
+
+    printWindow.document.close();
+
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      printWindow.close();
+    };
+  }
+  
 
   const printAll = () => {
     // printArray();
@@ -577,6 +655,7 @@ function TransferSamplesPage() {
   };
 
   const getAgeFromEpoch = (dob: any) => {
+    console.log(`dob,dob`,dob)
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
       return false;
@@ -608,6 +687,7 @@ function TransferSamplesPage() {
         }
       }
       let age = `${yearAge > 0 ? yearAge : ""}`;
+      console.log("age=====>",age)
       return age;
     }
   };
@@ -1571,27 +1651,23 @@ function TransferSamplesPage() {
                                 )}
                               </td> */}
                             {contest?.sampleId !== null ? (
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
-                                {oneHubUserPreferences?.preferenceInfo.phlebo
-                                  .phleboPage.config.isSinglePrintEnable ? (
-                                  <button
-                                    type="button"
-                                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
-                                    onClick={() =>
-                                      printOne(contest?.sampleId)
-                                    }
-                                    disabled={contest?.status === "cancelled"}
-                                  >
-                                    {" "}
-                                    Print
-                                  </button>
-                                ) : null}
-                              </td>
-                            ) : (
-                              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                                --
-                              </td>
-                            )}
+              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isSinglePrintEnable ? (
+                  <button
+                    type="button"
+                    className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
+                    onClick={() => generateBarcode(contest?.sampleId)}
+                    disabled={contest?.status === "cancelled"}
+                  >
+                    Print 
+                  </button>
+                ) : null}
+              </td>
+            ) : (
+              <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                --
+              </td>
+            )}
 
                             {contest?.isConsentRequired ? (
                               contest?.consentDocumentUrl ? (
@@ -1641,6 +1717,8 @@ function TransferSamplesPage() {
             </div>
           </div>
         </div>
+        <svg ref={barcodeRef} style={{ display: 'none' }}></svg>
+
       </div>
 
       <div id="printAllBarcodes" className="hidden">

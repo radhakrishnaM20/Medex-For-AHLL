@@ -57,6 +57,7 @@
     "html-react-parser": "^5.1.10",
     "html2canvas": "^1.4.1",
     "interweave": "^13.0.0",
+    "jsbarcode": "^3.11.6",
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
     "jwt-decode": "^3.1.2",
