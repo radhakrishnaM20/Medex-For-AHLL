@@ -577,7 +577,8 @@ function TransferSamplesPage() {
   };
 
   const getAgeFromEpoch = (dob: any) => {
-    var currentDate = new Date(dob);
+    // var currentDate = new Date(dob);
+    var currentDate = new Date(dob*1000);
     if (dob == null || dob == "") {
       return false;
     } else {
