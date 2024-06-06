@@ -8,6 +8,7 @@ import moment from "moment";
 import { useEffect } from "react";
 import { filter } from "rxjs";
 import phleboservice from "../../services/phlebo.service";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -25,19 +26,23 @@ function PaginationAndFilter({
   filterStatus,
 }: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
+    // moment().startOf("day"),
+    // moment().endOf("day"),
   ];
-
+  console.log({ startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
   const [patientName, setPatientName] = useState("");
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   let filter: any = {};
 
+
+
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: DEFAULT_DATE_RANGE[0].tz("Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: DEFAULT_DATE_RANGE[1].tz("Asia/Kolkata").startOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
