@@ -34,6 +34,28 @@ function sortFacilitiesByName(facilitiesArray:any) {
 }
 
   const sortedFacilities = sortFacilitiesByName(loggedInUser?.facilities);
+
+
+  function sortByRole(role:any) {
+    // Create a copy of the array to avoid modifying the original array
+    const arrayCopy = [...role];
+    
+    return arrayCopy.sort((a, b) => {
+        const nameA = a.roles?.toUpperCase();
+        const nameB = b.roles?.toUpperCase();
+        
+        if (nameA < nameB) {
+            return -1;
+        }
+        if (nameA > nameB) {
+            return 1;
+        }
+        return 0;
+    });
+  }
+  
+  const sortedRole = sortByRole(loggedInUser?.roles);
+
   console.log("sortedFacilityNamesortedFacilityName", sortedFacilities, loggedInUser)
   return (
     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -129,7 +151,7 @@ function sortFacilitiesByName(facilitiesArray:any) {
               showModal={showRoleModal}
               setShowModal={setShowRoleModal}
               modalTitle="Change Role"
-              dropdownOptionsList={loggedInUser?.roles ?? []}
+              dropdownOptionsList={sortedRole ?? []}
               defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role}
               type="role"
             />
