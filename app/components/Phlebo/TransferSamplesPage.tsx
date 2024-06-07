@@ -92,18 +92,24 @@ function TransferSamplesPage() {
 
   const printBarcode = (sampleId) => {
     const contest = currentPostInPage.find(c => c.sampleId === sampleId);
-    if (!contest) return;
+    if (!contest) {
+        console.error("Sample ID not found");
+        return;
+    }
 
     const customerInfo = contest.customerInfo || {};
     const gender = customerInfo.gender === "Male" ? "M" : (customerInfo.gender === "Female" ? "F" : "O");
     const age = getAgeFromEpoch(customerInfo.dobInEpoch);
 
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open('', '_blank', 'width=800,height=600');
     if (!printWindow) {
-      console.error("Failed to open print window");
-      return;
+        console.error("Failed to open print window");
+        return;
     }
 
+    const barcodeHTML = barcodeRef.current ? barcodeRef.current.outerHTML : "<div>No Barcode Available</div>";
+
+    printWindow.document.open();
     printWindow.document.write(`
     <html>
   <head>
@@ -143,15 +149,17 @@ function TransferSamplesPage() {
 </html>
  
     `);
-
     printWindow.document.close();
 
     printWindow.onload = () => {
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
     };
-  };
+};
+
+
+
   
 
   const printAll = () => {
