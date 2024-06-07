@@ -76,13 +76,14 @@ function TransferSamplesPage() {
 
     // Generate the barcode using JsBarcode
     JsBarcode(barcodeRef.current, sampleId, {
-      format: "CODE128",
-      height: 60,
-      displayValue: true,
+      format: "CODE39",
+      width: 1.25, // Increase width
+      height: 50, // Increase height for better visibility
+      displayValue: false,
       fontOptions: "bold",
       font: "Bahnschrift",
       textAlign: "center",
-      lineColor: "#000",
+      lineColor: "#383838",
       background: "#fff"
     });
 
@@ -104,40 +105,43 @@ function TransferSamplesPage() {
     }
 
     printWindow.document.write(`
-      <html>
-        <head>
-          <title>Print</title>
-          <style>
-            body {
-              font-family: 'Bahnschrift, sans-serif';
-              margin: 0;
-              padding: 20px;
-            }
-            .barcode-container {
-              width: 2in; /* Set width to 2 inches */
-              height: 1in; /* Set height to 1 inch */
-              text-align: center;
-              position: relative;
-              padding: 5px; /* Add padding to fit contents */
-            }
-            .info-wrapper {
-              text-align: center;
-            }
-            .info-row {
-              margin-bottom: 10px;
-              font-size: 12px; /* Adjust font size to fit */
-            }
-          </style>
-        </head>
-        <body>
-          <div class="barcode-container">
-            ${barcodeRef.current.outerHTML}
-            <div class="info-row">${customerInfo.fullName} &nbsp;&nbsp;&nbsp; ${gender}/${age}</div>
-            <div class="info-row"><strong>${contest.sampleType} - ${contest.department}</strong></div>
-            <div class="info-row">${customerInfo.appUserDisplayId} &nbsp;&nbsp;${contest.dateTimeString}</div>
-          </div>
-        </body>
-      </html>
+    <html>
+  <head>
+    <title>Print</title>
+    <style>
+      body {
+        font-family: 'Bahnschrift, sans-serif';
+        margin: 0;
+      }
+      .barcode-container {
+        width: 50mm; /* Set width to 50 mm */
+        height: 25mm; /* Set height to 25 mm */
+        text-align: center;
+        position: relative;
+      }
+      .info-wrapper {
+        text-align: center;
+      }
+      .info-row {
+        font-size: 10px; /* Adjust font size to fit within the smaller dimensions */
+        margin: 0; /* Remove margin for more compactness */
+        padding: 0; /* Remove padding for more compactness */
+      }
+      .info-row strong {
+        font-size: 8px; /* Ensure bold text also fits */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="barcode-container">
+      ${barcodeRef.current.outerHTML}
+      <div class="info-row">${customerInfo.fullName} &nbsp;&nbsp;&nbsp; ${gender}/${age}</div>
+      <div class="info-row"><strong>${contest.sampleType} - ${contest.department}</strong></div>
+      <div class="info-row">${customerInfo.appUserDisplayId} &nbsp;&nbsp;${contest.dateTimeString}</div>
+    </div>
+  </body>
+</html>
+ 
     `);
 
     printWindow.document.close();
