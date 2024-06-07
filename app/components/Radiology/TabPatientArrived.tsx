@@ -189,10 +189,7 @@ function TabPatientArrived() {
 
   return (
     <div>
-      <div className="p-4 pt-8 bg-surface ">
-        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
-          Doctor Dashboard (radiology Reports)
-        </h1>
+      <div className="p-4 bg-[#fbbf24]">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -261,7 +258,7 @@ function TabPatientArrived() {
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              className="bg-transparent hover:bg-[#099ec3] text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
             >
               Reset Filters
             </button>

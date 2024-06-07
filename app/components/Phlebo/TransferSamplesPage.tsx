@@ -1077,11 +1077,11 @@ function TransferSamplesPage() {
           </div>
         </ConsentFormModel>
 
-        <div className="bg-surface">
+        <div className="bg-[#fbbf24]">
           <div className="border-b border-gray-200 px-4 py-4  ">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
-                <h1 className="text-lg  p-2  font-semibold text-gray-900">
+                <h1 className="text-lg  font-semibold text-gray-900">
                   Transferred Samples
                 </h1>
               </div>

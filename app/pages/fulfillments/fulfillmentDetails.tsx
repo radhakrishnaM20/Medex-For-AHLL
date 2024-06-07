@@ -184,8 +184,8 @@ const FulfillmentDetails = () => {
 
       {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.isFulfillmentPageEnable ?
         <div>
-          <div className="flex justify-between items-center h-20 bg-surface mb-10">
-            <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
+          <div className="flex justify-between items-center h-20 bg-cyan-600 mb-4">
+            <div className="lg:ml-6 text-2xl text-white flex font-bold">Item Fulfillment</div>
             <div className="flex mr-4">
               <button
                 onClick={() => {
@@ -193,14 +193,14 @@ const FulfillmentDetails = () => {
                   setSelectedTrackingItem(fulfillment);
                   openItemTrackDailog(fulfillment);
                 }}
-                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                className="cursor:alias bg-trasnparent hover:bg-white hover:text-primary-800 text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
               >
                 Track Fulfillment
               </button>
               {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable ?
                 <button
                   onClick={openDailog}
-                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                  className="cursor:alias bg-trasnparent hover:bg-white hover:text-primary-800 text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                 >
                   Update Fulfillment
                 </button>
@@ -208,22 +208,22 @@ const FulfillmentDetails = () => {
             </div>
           </div>
           
-          <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md">
+          <div className="bg-white -mt-4 px-2 py-2 sm:px-6 rounded-lg shadow-md">
           <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
               <div>
-                <div className="bg-surface border-b">
+                <div className="bg-[#fbbf24] border-b">
                 <div className="flex justify-between mr-4 ">
-                  <div className="text-lg leading-6 font-bold text-gray-900 mt-2 pl-3">
+                  <div className="text-lg leading-6 font-bold text-primary-900 mt-1 pl-3">
                     Customer Details
                   </div>
                   <button
                     onClick={openProfile}
-                    className="mt-5 text-green-900 hover:text-white border border-green-900 hover:bg-green-900 focus:ring-4 focus:outline-none focus:ring-green-900 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-green-900 dark:text-green-900 dark:hover:text-white dark:hover:bg-green-900 dark:focus:ring-green-800"
+                    className="mt-5 text-green-900 hover:text-primary-900 border border-green-900 hover:bg-white focus:ring-4 focus:outline-none focus:ring-green-900 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2  dark:border-green-900 dark:text-green-900 dark:hover:text-white dark:hover:bg-green-900 dark:focus:ring-green-800"
                   >
                     Open Profile
                   </button>
                 </div>
-                  <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
+                  <div className="grid grid-cols-4 gap-2 pl-3 mb-2">
                     {fulfillment?.customerInfo?.appUserDisplayId ? (
                       <>
                         <div className="font-semibold text-md text-gray-500">

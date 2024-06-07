@@ -47,8 +47,8 @@ console.log(`capAppointmentData`,capAppointmentData)
               leaveFrom="opacity-100 translate-y-0 md:scale-100"
               leaveTo="opacity-0 translate-y-4 md:translate-y-0 md:scale-95"
             >
-              <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
-                <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+              <Dialog.Panel className="absolute overflow-scroll transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-4/6 h-2/3">
+                <div className="p-4 bg-[#fbbf24]  text-lg font-bold text-gray-700 border rounded-lg">
                   Cap Appointment Details:-
                 </div>
                 <div>

@@ -44,6 +44,7 @@ module.exports = {
       colors: {
         primary: themePrimary,
         secondary: grayBackground,
+        customColor: '#0e7490',
         //secondary: colors.white,
         background: '#eff2ed',
         surface: '#b8cfb5',

@@ -276,8 +276,8 @@ export const SampleTransfer = () => {
             </div>
           </div>
 
-          <div className="flex flex-row bg-surface">
-            <div className="p-4 sm:mt-0 sm:col-span-1 sm:pr-5">
+          <div className="flex flex-row bg-[#fbbf24]">
+            <div className="p-2 sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
                 Filter By Date
               </label>
@@ -332,7 +332,7 @@ export const SampleTransfer = () => {
               <div className="px-2">
                 <button
                   onClick={clear}
-                  className="px-4 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
+                  className="px-4 bg-transparent hover:bg-white text-primary-700 font-semibold hover:text-primary-900 py-2  border border-primary-500  rounded mt-3"
                 >
                   Clear data
                 </button>
@@ -340,7 +340,7 @@ export const SampleTransfer = () => {
               <div className="px-2">
                 <button
                   onClick={clearFilter}
-                  className=" px-4 bg-transparent pl-2 hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2  border border-primary-500 hover:border-transparent rounded mt-3"
+                  className=" px-4 bg-transparent pl-2 hover:bg-white text-primary-700 font-semibold hover:text-primary-900 py-2  border border-primary-500  rounded mt-3"
                 >
                   Reset Filters
                 </button>

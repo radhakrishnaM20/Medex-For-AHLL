@@ -125,7 +125,7 @@ function RegenerateBill() {
 
                 <div className="w-full px-3 p-5">
                     <br />
-                    <h1 className=" p-4 text-xl bg-surface mt-5 mb-5 text-center font-md text-mt-50">
+                    <h1 className=" p-4 text-xl bg-[#fbbf24] mt-5 mb-5 text-center font-md text-mt-50">
                         Regenerate Bill Dashboard
                     </h1>
                     <div className="md:flex md:items-center mb-6 mt-5">

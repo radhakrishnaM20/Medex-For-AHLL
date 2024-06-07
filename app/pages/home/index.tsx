@@ -1,13 +1,15 @@
 //@ts-nocheck
 import RecentOrders from '../../components/Home/RecentOrders'
-import WelcomePanel from '../../components/Home/WelcomePanel'
-import ActionsPanel from '../../components/Home/ActionsPanel'
+import WelcomePanelTwo from '../../components/Home/WelcomePanelTwo'
+import ActionsPanelTwo from '../../components/Home/ActionsPanelTwo'
 import RecentLeads from '../../components/Home/RecentLeads'
 import { useEffect, useState } from 'react'
 import { useAppSelector } from '../../redux/hooks'
 import { PREFERENCE_TYPES } from '../../constants'
 import iamService from '../../services/iam.service'
 import parse from 'html-react-parser';
+import RecentCardiology from '../../components/Home/RecentCardiology'
+import RecentRadiology from '../../components/Home/RecentRediology'
 
 
 // const announcements = [
@@ -68,20 +70,35 @@ const HomePage = () => {
 
     return (
         <>
-            <div className="bg-background h-screen overflow-y-scroll scrollbar-hide">
+            <div className="bg-slate-100 h-screen overflow-y-scroll scrollbar-hide">
                 <main className="pb-8">
                     {/* Welcome panel */}
-                    <WelcomePanel />
+                    <WelcomePanelTwo />
                     <div className="max-w-3xl mx-auto py-4 px-4 lg:max-w-7xl">
                         <h1 className="sr-only">Profile</h1>
                         {/* Main 3 column grid */}
-                        <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[45rem]">
+                        <div className=" gap-4 items-start lg:grid-cols-3 lg:gap-8  max-h-[45rem]">
                             {/* Left column */}
-                            <div className="grid grid-cols-1 gap-4 lg:col-span-2 ">
+                            <div className="grid grid-cols-1 gap-4 lg:col-span-2">
                                 {/* Actions panel */}
-                                <ActionsPanel />
+                                <ActionsPanelTwo />
 
                                 {/* Announcements */}
+                                <div className=" grid grid-cols-1">
+                                    {/* Recent Orders */}
+                                    {oneHubUserPreferences?.preferenceInfo.home.config.isRecentOrderEnable ?
+                                        <RecentOrders />
+                                        : null}
+                                    {/* {oneHubUserPreferences?.preferenceInfo.home.config.isRecentLeadsEnable ?
+                                    <RecentLeads />
+                                    : null} */}
+
+                                    {/* Announcements */}
+                                </div>
+                                <div className='flex  grid grid-cols-2'>
+                                    <RecentRadiology></RecentRadiology>
+                                    <RecentCardiology></RecentCardiology>
+                                </div>
                                 <section aria-labelledby="announcements-title" className="overflow-y-auto scrollbar-hide">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
@@ -133,18 +150,6 @@ const HomePage = () => {
                             </div>
 
                             {/* Right column */}
-                            <div className="grid grid-cols-1 gap-4  max-h-[45rem]">
-                                {/* Recent Orders */}
-                                {oneHubUserPreferences?.preferenceInfo.home.config.isRecentOrderEnable ?
-                                    <RecentOrders />
-                                    : null}
-                                {oneHubUserPreferences?.preferenceInfo.home.config.isRecentLeadsEnable ?
-
-                                    <RecentLeads />
-                                    : null}
-
-                                {/* Announcements */}
-                            </div>
 
                         </div>
                     </div>

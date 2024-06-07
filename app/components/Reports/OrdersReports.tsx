@@ -666,12 +666,12 @@ function OrdersReports() {
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
                     <div className="sm:flex-auto">
-                        <h1 className="text-xl bg-surface text-center font-sm  mb-2 h-10 mt-5">
+                        <h1 className="text-xl bg-cyan-600 p-2 text-white text-center font-sm h-10">
                             Reports
                         </h1>
                     </div>
                 </div>
-                <div className='p-4 pt-8 bg-surface pb-4'>
+                <div className='p-2 bg-[#fbbf24] pb-4'>
 
                     <div className='flex justify-left'>
                         <div className="sm:col-span-1 pr-4">
@@ -862,7 +862,7 @@ function OrdersReports() {
                             {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                             <button
                                 onClick={clearFilter}
-                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                className="bg-transparent hover:bg-white text-primary-700 font-semibold hover:text-primary-800 py-2 px-4 border border-primary-500 rounded"
                             >
                                 Reset Filters
                             </button>
@@ -871,7 +871,7 @@ function OrdersReports() {
                                 <div className='ml-auto'>
                                     <button
                                         onClick={generateReport}
-                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                        className="h-10 ml-10 bg-transparent hover:bg-white mr-1 text-primary-700 font-semibold hover:text-primary-800 py-1 px-4 border border-primary-500  rounded"
                                     >
                                         Generate Report
                                     </button>

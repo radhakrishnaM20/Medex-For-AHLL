@@ -262,7 +262,7 @@ const [searchByTestName, setSearchByTestName] = useState("");
     <div>
       <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="p-2 bg-surface">
+          <div className="p-2 bg-[#fbbf24]">
             <div className="flex ml-2 mb-2">
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2 ml-2">
@@ -344,15 +344,15 @@ const [searchByTestName, setSearchByTestName] = useState("");
           </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
-                  className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 
+                  className="mx-1 bg-transparent bg-[#099ec3] text-primary-700 
               font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
                   onClick={resetFiltersHandler}
                 >
                   Reset Filters
                 </button>
                 <a
-                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white hover:text-white 
-              py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
+                  className="mx-1 bg-cyan-600 text-primary-700 font-semibold text-white hover:text-white 
+              py-2 px-4  border-primary-500 hover:bg-[#099ec3]  rounded mt-7"
                   href="/specialityTemplates/templatesDashboard"
                 >
                   Go Back to Dashboard

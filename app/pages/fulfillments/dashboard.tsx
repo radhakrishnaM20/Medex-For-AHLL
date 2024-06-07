@@ -356,7 +356,7 @@ const Mainbody = () => {
 
   return (
     <div className="h-screen ">
-      <div className="p-4 pt-8 bg-surface">
+      <div className="p-4 bg-[#fbbf24]">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -441,7 +441,7 @@ const Mainbody = () => {
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
+              className="bg-transparent border hover:bg-[#099ec3] text-primary-700 font-semibold hover:text-white py-2 px-4 border-primary-500 hover:border-transparent rounded mt-2">
               Reset Filters
             </button>
           </div>

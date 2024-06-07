@@ -165,7 +165,7 @@ const ReportsDashboard = () => {
             <div className="-mt-6 h-screen">
                 <div className="col-span-8 sm:col-span-8 lg:col-span-8">
                     <div className="text-left" style={{ minHeight: "350px" }}>
-                        <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+                        <h1 className="py-4 pb-4 pt-3 text-xl bg-[#fbbf24] mt-5 text-center font-sm text-mt-50">
                             Transactional Report
                         </h1>
                         <div className="flex">

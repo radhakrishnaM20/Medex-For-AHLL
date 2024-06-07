@@ -686,12 +686,10 @@ const RefundModel = ({
   return (
 
     <div className="w-full  px-5 py-3 space-y-3">
-
-
       <div>
         <div className="border-b">
           {/* <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div> */}
-          <div className="bg-surface border-b">
+          <div className="bg-slate-300 border-b">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
               <div className="m-3 sm:col-span-1">
@@ -752,7 +750,7 @@ const RefundModel = ({
               </div>
             </div>
           </div>
-          <div className="p-4 bg-surface mt-3  font-semibold text-center">Credit Note Detail</div>
+          <div className="p-4 bg-[#fbbf24] mt-3  font-semibold text-center">Credit Note Detail</div>
 
           <div className="border-b border-gray-200 px-4 py-6">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -890,7 +888,7 @@ const RefundModel = ({
             {
               creditNoteAPIData?.lineItems?.length > 0 ?
                 <>
-                  <div className="p-4 bg-surface  font-semibold text-center">Package Details</div>
+                  <div className="p-4 bg-cyan-600 text-white  font-semibold text-center">Package Details</div>
                   <div className="border-b border-gray-200 px-4 py-6">
                     <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
                       <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -1149,7 +1147,7 @@ const RefundModel = ({
                   </div>
                 </div>
               </> : <>
-                <div className="p-4 bg-surface font-semibold my-5 text-center">Account Details</div>
+                <div className="p-4 bg-[#fbbf24] font-semibold my-5 text-center">Account Details</div>
                 <div className="border-b border-gray-200 px-4 py-6">
                   <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
 
@@ -1215,7 +1213,7 @@ const RefundModel = ({
                 creditNoteAPIData?.status !== "refunded" ?
 
                   <div>
-                    <div className="p-4 bg-surface  font-semibold my-5 text-center">Enter Refund Details</div>
+                    <div className="p-4 bg-cyan-600 text-white  font-semibold my-5 text-center">Enter Refund Details</div>
                     <>
                       <>
                         <div className="w-full border-b border-gray-200 px-4 py-6">

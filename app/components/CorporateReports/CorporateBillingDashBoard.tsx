@@ -291,7 +291,7 @@ const CorporateBillingDashBoard = () => {
 
                         <button
                             onClick={clearFilter}
-                            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                            className="bg-transparent hover:bg-[#099ec3] text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                         >
                             Reset Filters
                         </button>

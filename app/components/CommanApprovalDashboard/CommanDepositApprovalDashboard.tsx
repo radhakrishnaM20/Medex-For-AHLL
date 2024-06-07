@@ -449,10 +449,10 @@ function CommanDepositApprovalDashboard() {
             <div className="py-5 -mt-[19px]">
                 <div className="-my-2 overflow-x-auto" style={{ maxHeight: "800px" }}>
                     <div className="-mt-6 h-screen">
-                        <div className="p-4 pt-8 bg-surface pb-4">
+                        <div className="p-2 bg-[#fbbf24] pb-4">
                             <div className="flex">
                                 <div className="sm:mt-10 sm:col-span-1 sm:pr-5">
-                                    <label className="block text-gray-700 text-sm font-bold mb-2">
+                                    <label className="block text-gray-700 text-sm font-bold">
                                         Filter By Date
                                     </label>
 
@@ -502,7 +502,7 @@ function CommanDepositApprovalDashboard() {
                                     />
                                 </div>
                                 <div className="sm:mt-10 sm:col-span-1 sm:pr-5 ml-4">
-                                    <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                                    <label className="ml-1 block text-secondary-700 text-sm font-bold">
                                         Filter By Customer
                                     </label>
                                     <input
@@ -517,7 +517,7 @@ function CommanDepositApprovalDashboard() {
                                     {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                                     <button
                                         onClick={clearFilter}
-                                        className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                        className="bg-transparent hover:bg-white text-primary-700 font-semibold hover:text-primary-800 py-2 px-4 border border-primary-500  rounded mt-3"
                                     >
                                         Reset Filters
                                     </button>

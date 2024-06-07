@@ -1649,10 +1649,10 @@ console.log("CategoryList",CategoryList)
     <div className="-mt-6 h-screen">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
-          <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50">
+          <h1 className="py-4 pb-4 pt-3 text-white text-xl bg-cyan-600 mt-5 text-center font-sm text-mt-50">
             Reports Dashboard
           </h1>
-          <div className="p-2 bg-surface">
+          <div className="p-2 bg-[#fbbf24]">
             <div className="flex ml-2 mb-2">
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -1778,7 +1778,7 @@ console.log("CategoryList",CategoryList)
                 {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                 <button
                   onClick={clearFilter}
-                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                  className="bg-transparent hover:bg-white text-primary-700 font-semibold hover:text-primary-800 py-2 px-4 border border-primary-500  rounded mt-3"
                 >
                   Reset Filters
                 </button>

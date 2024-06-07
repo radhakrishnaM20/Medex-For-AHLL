@@ -419,7 +419,7 @@ function LeadsDashboard(medexUid: any) {
   return (
     <>
       <div className="">
-        <div className="p-2 bg-surface">
+        <div className="p-2 bg-[#fbbf24]">
           <div className="flex ml-2 mb-2">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -502,7 +502,7 @@ function LeadsDashboard(medexUid: any) {
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                className="bg-transparent hover:bg-[#099ec3] text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Reset Filters
               </button>
@@ -1056,7 +1056,7 @@ function LeadsDashboard(medexUid: any) {
         >
 
           <div>
-            <div className="flex text-start text-lg font-semibold text-gray-800 bg-surface -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
+            <div className="flex text-start text-lg font-semibold text-gray-800 bg-[#fbbf24] -mt-11 -ml-6 -mr-6 h-12 pl-6 pt-2 -mb-2">
               Leads
             </div>
             <PatientInfo patientDetails={viewLead} />

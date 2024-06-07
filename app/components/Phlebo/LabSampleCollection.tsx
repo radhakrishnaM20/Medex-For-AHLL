@@ -1687,11 +1687,11 @@ position:absolute;
             ></iframe>
           </div>
         </PatientConsentFormModal>
-        <div className="bg-surface">
-          <div className="border-b border-gray-200 px-4 py-4  ">
+        <div className="bg-[#fbbf24]">
+          <div className="border-b border-gray-200 px-4 py-4">
             <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
               <div className="sm:col-span-1">
-                <h1 className="text-lg  p-2  font-semibold text-gray-900">
+                <h1 className="text-lg font-semibold text-gray-900">
                   Lab Sample Collection
                 </h1>
               </div>
@@ -1727,7 +1727,7 @@ position:absolute;
                             type="button"
                             // onClick={createOrder}
                             onClick={printAll}
-                            className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className="float inline-flex ml-70 items-center p-2 text-bold border text-primary-800 shadow-sm text-sm font-medium rounded-md bg-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           >
                             Print Barcodes
                           </button>

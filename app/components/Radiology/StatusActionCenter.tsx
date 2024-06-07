@@ -423,7 +423,7 @@ function StatusActionCenter({
           </div>
         </div>
 
-        <div className="bg-surface">
+        <div className="bg-slate-300 border-lg">
           <div className=" px-4 py-4">
             <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-4">
               <div>

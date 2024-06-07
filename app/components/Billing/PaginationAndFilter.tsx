@@ -51,7 +51,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
 
     return (
         <div>
-            <div className="flex bg-surface justify-between  p-4">
+            <div className="flex bg-[#fbbf24] justify-between  p-4">
                 <div className="flex justify-start">
                     <div className="sm:mt-0 sm:col-span-1 sm:pr-5 font-bold">
                         Filter By

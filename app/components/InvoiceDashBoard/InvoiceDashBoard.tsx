@@ -313,7 +313,7 @@ function InvoiceDashBoard() {
     return (
         <>
             <div className="-mt-6 h-screen">
-                <div className="p-4 pt-8 bg-surface pb-4">
+                <div className="p-4 pt-8 bg-[#fbbf24] pb-4">
                     <div className="flex">
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -383,7 +383,7 @@ function InvoiceDashBoard() {
                             {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                             <button
                                 onClick={clearFilter}
-                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                className="bg-transparent hover:bg-[#099ec3] text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                             >
                                 Reset Filters
                             </button>

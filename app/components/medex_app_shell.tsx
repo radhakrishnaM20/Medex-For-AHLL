@@ -67,6 +67,7 @@ import NotAuthorized from "./NotAuthorized/notAuthorized";
 import ordersService from "../services/orders.service";
 import AlertMesseages from "./Billing/AlertMesseages";
 import emrService from "../services/emr.service";
+import WelcomePanelTwo from "./Home/WelcomePanelTwo";
 
 const user = {
   name: "Chelsea Hagon",
@@ -126,7 +127,7 @@ const navigation = [
   },
 
   {
-    name: "Approval Desk For User",
+    name: "Pending Approvals",
     href: "/cancellation/cancellationDashboard",
     icon: ExclamationCircleIcon,
     current: false,
@@ -134,20 +135,12 @@ const navigation = [
   },
 
   {
-    name: "Approval Desk For All",
+    name: "Approval Desk",
     href: "/commanApprovalDashboard/commanApproval",
     icon: ExclamationCircleIcon,
     current: false,
     value: "approvals",
   },
-  {
-    name: "Patient Reports",
-    href: "/patientReports/reportsDashboard",
-    icon: ClipboardListIcon,
-    current: false,
-    value: "reportsDashboard"
-  },
-
   {
     name: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
@@ -507,7 +500,7 @@ function MedeXAppShell({
       {
         !removeAppshellHtml ? (
           <div className="min-h-full bg-white overflow-hidden">
-            <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
+            <div className="hidden lg:flex  lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
               {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
                 <NovuProvider
                   subscriberId={loggedInUser?.resourceId}
@@ -607,6 +600,7 @@ function MedeXAppShell({
 
 
             <div className="min-h-full overflow-hidden">
+              <div className="side-nav"></div>
               <Transition.Root show={sidebarOpen} as={Fragment}>
                 <Dialog
                   as="div"
@@ -699,7 +693,6 @@ function MedeXAppShell({
                           </div>
                           <div className="mt-6 pt-6">
                             <div className="px-2 space-y-1">
-
                             </div>
                           </div>
                         </nav>
@@ -715,8 +708,8 @@ function MedeXAppShell({
               {/* Static sidebar for desktop */}
               <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
                 {/* Sidebar component, swap this element with another sidebar if you like */}
-                <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-hidden divide-y divide-primary-800">
-                  <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
+                <div className="flex flex-col flex-grow  bg-cyan-600 pb-4 overflow-y-hidden divide-y divide-primary-800 ">
+                  <div className="flex items-center flex-shrink-0 p-4 bg-cyan-600 border-b-white" >
                     <img
                       onClick={() => (window.location.href = "/")}
                       className="h-12 w-auto cursor-pointer mb-4"
@@ -724,36 +717,8 @@ function MedeXAppShell({
                       alt="AHLL"
                     />
                   </div>
-                  <div className="bg-card m-3  rounded-md border-white border-0 border-none shadow-sm shadow-stone-400">
-                    {/* <Link href="/resource/profile"> */}
-                    <Link href="">
-                      <div className="h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t m-2 lg:rounded-t-none lg:rounded-l text-center overflow-hidden">
-                        <h4 className="text-xl font-bold leading-7 text-onSecondary sm:leading-9 sm:truncate">
-                          {loggedInUser?.firstName} {loggedInUser?.lastName}
-                        </h4>
-                        <dl className="mt-6 flex flex-col sm:ml-3 sm:mt-2 sm:flex-row sm:flex-wrap">
-                          <dt className="sr-only">Company</dt>
-                          <dd className="flex items-center text-sm text-onSecondary mb-1 font-light capitalize sm:mr-6">
-                            <OfficeBuildingIcon
-                              className=" mr-1.5 h-5 w-5 text-onSecondary"
-                              aria-hidden="true"
-                            />
-                            {loggedInUser?.decodedTokenInfo?.facility?.facilityName}
-                          </dd>
-                          <dd className="flex items-center text-sm text-onSecondary	font-light capitalize sm:mr-6">
-                            <ShieldCheckIcon
-                              className=" mr-1.5 h-5 w-5 text-onSecondary"
-                              aria-hidden="true"
-                              fill="none"
-                            />
-                            {loggedInUser?.decodedTokenInfo?.role}
-                          </dd>
-                        </dl>
-                      </div>
-                    </Link>
-                  </div>
                   <nav
-                    className="pt-8 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
+                    className="pt-8  flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
@@ -762,11 +727,11 @@ function MedeXAppShell({
                           <button key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
                               item?.current && router?.asPath == "/"
-                                ? "bg-primary-800 text-onPrimary shadow"
+                                ? "bg-white-800 text-white shadow"
                                 : router?.asPath === item?.href
-                                  ? "bg-primary-800 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                                  ? "bg-white-800 text-white shadow"
+                                  : "text-white hover:text-white-50 hover:hover:bg-[#099ec3]",
+                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium"
                             )}
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
                           > <item.icon
@@ -781,11 +746,11 @@ function MedeXAppShell({
                             target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
                             className={classNames(
                               item?.current && router?.asPath == "/"
-                                ? "bg-primary-800 text-onPrimary shadow"
+                                ? "bg-white-800 text-white shadow"
                                 : router?.asPath === item?.href
-                                  ? "bg-primary-800 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                                  ? "bg-cyan-600 hover:bg-[#099ec3] text-white hover:shadow"
+                                  : "text-white hover:text-white-50 hover:bg-[#099ec3] hover:shadow",
+                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded"
                             )}
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
                           >
@@ -804,7 +769,7 @@ function MedeXAppShell({
                         {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
                           secondaryNavigation?.map((item) => (
                             <Link href={item.href} key={item.name}>
-                              <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                              <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded text-white hover:text-white-50 hover:bg-[#099ec3]">
                                 <item.icon
                                   className="mr-4 h-6 w-6"
                                   aria-hidden="true"
@@ -857,39 +822,13 @@ function MedeXAppShell({
                       )
                     }
                   >
-
-
-                    <div className="w-full mx-auto sm:px-6 lg:px-8 border-b overflow-hidden -mt-2.5">
-                      <div className="relative flex justify-between xl:grid xl:grid-cols-12 lg:gap-8">
+                    {/* SearchCommand Pallet */}
+                    <div className=" mt-16">
+                      <div className="">
                         <div
-                          className="min-w-0 flex-1 md:px-8 lg:px-0 xl:col-span-10"
-                          onClick={() => SearchModalViewHandler()}
+                          className=" "
                         >
-                          <div className="flex-1 flex cursor-pointer">
-                            <div
-                              className="w-full flex md:ml-0"
-                            // action="#"
-                            // method="GET"
-                            >
-                              {/* <label htmlFor="search-field" className="sr-only">
-                        Search for Customer by Mobile Number Or UHID
-                      </label> */}
-                              <div className="relative lg:w-1/2 text-gray-400 focus-within:text-gray-600 lg:-ml-5">
-                                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                                  <SearchIcon className="h-5 w-5" aria-hidden="true" />
-                                </div>
-                                <button
-                                  id="search-field"
-                                  className="sticky top-0 block w-full h-full lg:pl-6 lg:pr-3 py-2 border-transparent text-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-0 focus:border-transparent sm:text-sm"
-                                  // placeholder="Search for Customer by Mobile Number or UHID"
-                                  // type="search"
-                                  name="search"
-                                >
-                                  Search for Customer by Mobile Number or UHID
-                                </button>
-                              </div>
-                            </div>
-                          </div>
+                          <WelcomePanelTwo></WelcomePanelTwo>
                         </div>
                         {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSearchEnable ?
                           <div className="flex items-center md:absolute md:right-0 md:inset-y-0 lg:hidden">

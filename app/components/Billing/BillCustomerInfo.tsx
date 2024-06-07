@@ -56,19 +56,19 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
 
 
   return (
-    <div className="bg-surface border-b">
-      <div className="border-b border-gray-200 px-4 py-6">
+    <div className="bg-slate-300 border-b">
+      <div className="border-b border-gray-200 px-2 py-3">
         <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-secondary-500">Customer</dt>
-            <dd className="mt-1 text-sm text-secondary-900">
+            <dd className=" text-sm text-secondary-900">
               {customerDetails?.customerInfo?.fullName} (
               {getAgeFromEpoch(
                 dateNew(customerDetails?.customerInfo?.dobInEpoch)
               )}{" "}
               | {customerDetails?.customerInfo?.gender})
             </dd>
-            <div className="relative flex items-start grid grid-cols-9 ml-2">
+            <div className="">
               {customerType?.map((feedbackType: any, idx: any) =>
                 customerType?.length ?
                   <>

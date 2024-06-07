@@ -122,10 +122,13 @@ function cardiologyDashboard() {
   };
 
   return (
-    <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
+    <div className="bg-slate-100 overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">
         <div className="text-left" style={{ minHeight: "350px" }}>
           <div>
+          <h1 className="py-4 pb-4 pt-3 text-xl text-white bg-cyan-600 text-center font-sm text-mt-50">
+            Cardiology Dashboard
+          </h1>
             <div className="sm:hidden">
               <select
                 id="tabs"

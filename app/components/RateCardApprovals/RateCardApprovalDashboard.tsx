@@ -723,7 +723,7 @@ function RateCardApprovalDashboard() {
   return (
     <>
       <div className="w-full h-screen">
-        <div className="p-4 pt-8 bg-surface pb-4 flex flex-wrap items-center justify-between">
+        <div className="p-2 bg-[#fbbf24] pb-4 flex flex-wrap items-center justify-between">
           <div className="px-4 sm:px-6 lg:px-8 flex flex-wrap items-center space-x-4">
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
               <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -794,7 +794,7 @@ function RateCardApprovalDashboard() {
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto">
             <button
               onClick={clearFilter}
-              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+              className="bg-transparent hover:bg-white text-primary-700 font-semibold hover:text-primary-900 py-2 px-4 border border-primary-500 rounded mt-3"
             >
               Reset Filters
             </button>

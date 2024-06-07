@@ -24,7 +24,6 @@ import config from "../../config";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 
-
 const actions = [
 
     {
@@ -408,55 +407,88 @@ const ActionsPanelTwo = () => {
                 setShow={setShow}
                 setSearchField={setSearchField}
             />
-            <div className="flex justify-start pt-20 max-h-full mb-4 pb-4">
-                <div className="block p-4 rounded shadow-md bg-white h-[8rem] w-[35rem] ml-4">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-6">
-                    <rect x="0.5" y="0.5" width="23" height="23" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                    <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                        Statistics
-                    </span>
-                    <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                        Orders
-                    </h5>
-                    <p className="text-gray-900 text-3xl pt-3 font-bold">
-                        "one"
-                    </p>
+            <div className="flex justify-start pt-16 h-[100%] mb-4 pb-4">
+                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                    <label
+                        htmlFor="title"
+                        className="absolute -top-4 left-2 -mt-px inline-block bg-black text-xs font-medium text-gray-900"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className=" size-14">
+                            <rect x="0" y="0" width="24" height="24" fill="black" />
+                            <rect x="0.5" y="0.5" width="23" height="23" stroke="black" strokeWidth="1.5" fill="none" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4h3m3 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" stroke="white" />
+                        </svg>
+                    </label>
+                    <div className="ml-[70%]">
+                        <span className="text-gray-400 text-base text-sm leading-tight font-medium mb-2">
+                            Orders
+                        </span>
+                        <h5 className="text-gray-900 pt-1 text-md font-bold mb-2">
+                            Retail
+                        </h5>
+                    </div>
                 </div>
-                <div className="block p-4 rounded shadow-md bg-white h-[8rem] w-[35rem] ml-4">
-                    <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                        Statistics
-                    </span>
-                    <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                        Deposit Service
-                    </h5>
-                    <p className="text-gray-900 text-3xl pt-3 font-bold">
-                        "two"
-                    </p>
+                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                    <label
+                        htmlFor="title"
+                        className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-14">
+                            <rect x="0" y="0" width="24" height="24" fill="#2196f3" />
+                            <rect x="0.5" y="0.5" width="23" height="23" stroke="#2196f3" strokeWidth="1.5" fill="none" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4h3m3 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" stroke="white" />
+                        </svg>
+                    </label>
+                    <div className="ml-[70%]">
+                        <span className="text-gray-400 text-base text-sm leading-tight font-medium mb-2">
+                            Orders
+                        </span>
+                        <h5 className="text-gray-900 pt-1 text-md font-bold mb-2">
+                            Corporate
+                        </h5>
+                    </div>
                 </div>
-                <div className="block p-4 rounded shadow-md bg-white h-[8rem] w-[35rem] ml-4">
-                    <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                        Statistics
-                    </span>
-                    <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                        Deposit Patient History
-                    </h5>
-                    <p className="text-gray-900 text-3xl pt-3 font-bold">
-                        "three"
-                    </p>
-                </div>
+                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                    <label
+                        htmlFor="title"
+                        className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-14">
+                            <rect x="0" y="0" width="100" height="100" fill="#16a34a" />
+                            <rect x="0.5" y="0.5" width="100" height="100" stroke="#16a34a" strokeWidth="1.5" fill="none" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4h3m3 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" stroke="white" />
+                        </svg>
 
-                <div className="block p-4 rounded shadow-md bg-white h-[8rem] w-[35rem] ml-4 mr-4">
-                    <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                        Statistics
-                    </span>
-                    <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                        Total Price
-                    </h5>
-                    <p className="text-gray-900 text-3xl pt-3 font-bold">
-                        "four"
-                    </p>
+                    </label>
+                    <div className="ml-[70%]">
+                        <span className="text-gray-400 text-base text-sm leading-tight font-medium mb-2">
+                            Deposits
+                        </span>
+                        <h5 className="text-gray-900 pt-1 text-md font-bold mb-2">
+                        Deposits
+                        </h5>
+                    </div>
+                </div>
+                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                    <label
+                        htmlFor="title"
+                        className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="size-14">
+                            <rect x="0" y="0" width="100" height="100" fill="#e11d48" />
+                            <rect x="0.5" y="0.5" width="100" height="100" stroke="#e11d48" strokeWidth="1.5" fill="none" />
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4h3m3 0a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" stroke="white" />
+                        </svg>
+
+                    </label>
+                    <div className="ml-[70%]">
+                        <span className="text-gray-400 text-base text-sm leading-tight font-medium mb-2">
+                        Orders
+                        </span>
+                        <h5 className="text-gray-900 pt-1 text-md font-bold mb-2">
+                            CAP 
+                        </h5>
+                    </div>
                 </div>
             </div>
             <section
