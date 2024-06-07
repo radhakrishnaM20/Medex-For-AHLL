@@ -436,6 +436,14 @@ const BillActionCenter = ({
   };
 
   const PrintEstimateFun = () => {
+    if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
+      if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
     if (router?.query?.orderId) {
       updateHandler();
       window.open(
@@ -662,6 +670,15 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
+      if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+
     setCheckOutButtonDisbale(() => true);
     if (router?.query?.visitId) {
       const medexVisit = await ordersService
@@ -831,6 +848,16 @@ const BillActionCenter = ({
         return;
       }
     }
+    
+    if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
+      if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == null) ||
@@ -1380,6 +1407,14 @@ const BillActionCenter = ({
         return;
       }
     }
+    if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
+      if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
 
 
     setLoading(true);
@@ -1460,27 +1495,6 @@ const BillActionCenter = ({
         let newURL: any;
         newURL = `${window.location.origin}${window.location.pathname}?orderId=${res?.data?.orderId}`,
           window.location.replace(newURL);
-        // setPrintInvoice(true);
-        // ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT
-        //   ? (
-
-        //   )
-        //new URL(window.location.href(`/billing/corporatebill?orderId=res?.data?.orderId`))
-        // router.reload({
-        //   pathname: "/billing/corporatebill",
-        //   query: { orderId: res?.data?.orderId },
-        // })
-        // router.push({
-        //     pathname: "/billing/corporatebill",
-        //     query: { orderId: res?.data?.orderId },
-        //   })
-        // : window.location.href(`/billing/retailBill?orderId=res?.data?.orderId`)
-        //router.reload(`/billing/retailBill?orderId=${res?.data?.orderId}`)
-        // router.push({
-        //     pathname: "/billing/retailBill",
-        //     query: { orderId: res?.data?.orderId },
-        //   });
-        // router.push(`/billing/corporatebill?orderId=${res?.data?.orderId}`);
       }
 
     });
@@ -2297,6 +2311,15 @@ const BillActionCenter = ({
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
         setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
+        return;
+      }
+    }
+
+    if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
+      if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
         return;
       }
     }
