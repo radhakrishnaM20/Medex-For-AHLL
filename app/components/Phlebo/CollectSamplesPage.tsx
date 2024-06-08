@@ -1647,10 +1647,8 @@ console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
                 />
               </div>
               <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-             
-               
                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  {contest?.sampleType} - {contest?.department}
+                  {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
                 </div>
                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                   {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}

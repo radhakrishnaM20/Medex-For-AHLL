@@ -1677,10 +1677,8 @@ function TransferSamplesPage() {
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-               
-                 
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    <strong>{contest?.sampleType} - {contest?.department}</strong>
+                    <strong>{`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}</strong>
                   </div>
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
