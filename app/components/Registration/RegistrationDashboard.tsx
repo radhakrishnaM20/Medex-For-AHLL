@@ -728,7 +728,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
   const ValidationFunForBabyName = () => {
-    if (schemaData?.appUserInfo?.title == "Baby") {
+    if (schemaData?.appUserInfo?.title == "Baby.") {
       if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : schemaData?.appUserInfo?.babyOf === undefined || schemaData?.appUserInfo?.babyOf === "" || schemaData?.appUserInfo?.babyOf === null) {
         setBabyNameMessage(true);
         return;
@@ -783,7 +783,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    if (e.title === "Baby" || e.title === "Dr") {
+    if (e.title === "Baby." || e.title === "Dr.") {
       if (
         userGender === undefined ||
         userGender === "" ||
@@ -1623,26 +1623,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPrismUHID(uhid);
     setSchemaData(patient);
 
-    if (patient?.appUserInfo?.title == "Baby") {
+    if (patient?.appUserInfo?.title == "Baby.") {
       setIsComingFromEditAsBaby(true);
     }
     if (
-      patient?.appUserInfo?.title == "Mr" ||
-      patient?.appUserInfo?.title == "Master"
+      patient?.appUserInfo?.title == "Mr." ||
+      patient?.appUserInfo?.title == "Master."
     ) {
       generalDetails.gender = "Male";
       setGender("Male");
       setIsComingFromEditAsBaby(true);
     }
     if (
-      patient?.appUserInfo?.title == "Ms" ||
-      patient?.appUserInfo?.title == "Mrs"
+      patient?.appUserInfo?.title == "Ms." ||
+      patient?.appUserInfo?.title == "Mrs."
     ) {
       generalDetails.gender = "Female";
       setGender("Female");
       setIsComingFromEditAsBaby(true);
     }
-    if (patient?.appUserInfo?.title == "Mx") {
+    if (patient?.appUserInfo?.title == "Mx.") {
       generalDetails.gender == "Other";
       setGender("Other");
     }
@@ -1679,7 +1679,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         dobData = new Date();
       }
       // let babyField = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title 
-      if (tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title === "Baby") {
+      if (tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title === "Baby.") {
         setBabyField(true);
       }
       patient = {
@@ -1787,26 +1787,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setPrismUHID(uhid);
     setSchemaData(patient);
 
-    if (patient?.appUserInfo?.title == "Baby") {
+    if (patient?.appUserInfo?.title == "Baby.") {
       setIsComingFromEditAsBaby(true);
     }
     if (
-      patient?.appUserInfo?.title == "Mr" ||
-      patient?.appUserInfo?.title == "Master"
+      patient?.appUserInfo?.title == "Mr." ||
+      patient?.appUserInfo?.title == "Master."
     ) {
       generalDetails.gender = "Male";
       setGender("Male");
       setIsComingFromEditAsBaby(true);
     }
     if (
-      patient?.appUserInfo?.title == "Ms" ||
-      patient?.appUserInfo?.title == "Mrs"
+      patient?.appUserInfo?.title == "Ms." ||
+      patient?.appUserInfo?.title == "Mrs."
     ) {
       generalDetails.gender = "Female";
       setGender("Female");
       setIsComingFromEditAsBaby(true);
     }
-    if (patient?.appUserInfo?.title == "Mx") {
+    if (patient?.appUserInfo?.title == "Mx.") {
       generalDetails.gender == "Other";
       setGender("Other");
     }
@@ -1910,29 +1910,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
-        schemaData?.appUserInfo?.title == "Mr" ||
-        schemaData?.appUserInfo?.title == "Master"
+        schemaData?.appUserInfo?.title == "Mr." ||
+        schemaData?.appUserInfo?.title == "Master."
       ) {
         generalDetails.gender = "Male";
         setGender("Male");
       }
       if (
-        schemaData?.appUserInfo?.title == "Ms" ||
-        schemaData?.appUserInfo?.title == "Mrs"
+        schemaData?.appUserInfo?.title == "Ms." ||
+        schemaData?.appUserInfo?.title == "Mrs."
       ) {
         generalDetails.gender = "Female";
         setGender("Female");
       }
-      if (schemaData?.appUserInfo?.title == "Mx") {
+      if (schemaData?.appUserInfo?.title == "Mx.") {
         setGender("Other");
       }
-      if (schemaData?.appUserInfo?.title == "Baby") {
+      if (schemaData?.appUserInfo?.title == "Baby.") {
         setGender(schemaData?.appUserInfo?.gender);
       }
-      if (schemaData?.appUserInfo?.title == "Dr") {
+      if (schemaData?.appUserInfo?.title == "Dr.") {
         setGender(schemaData?.appUserInfo?.gender);
       }
-      if (schemaData?.appUserInfo?.title == "Master") {
+      if (schemaData?.appUserInfo?.title == "Master.") {
         setGender(schemaData?.appUserInfo?.gender);
       }
 
@@ -1947,9 +1947,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
 
       if (
-        schemaData?.appUserInfo?.title == "Baby" ||
-        schemaData?.appUserInfo?.title == "Baby" ||
-        schemaData?.appUserInfo?.title == "Baby"
+        schemaData?.appUserInfo?.title == "Baby." ||
+        schemaData?.appUserInfo?.title == "Baby." ||
+        schemaData?.appUserInfo?.title == "Baby."
       ) {
         setInputDisabledTitle(false);
       }
@@ -2271,7 +2271,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             ? schemaData?.appUserInfo?.consentFormUrl
             : null,
       });
-      if (schemaData?.appUserInfo?.title == "Baby") {
+      if (schemaData?.appUserInfo?.title == "Baby.") {
         setBabyField(true);
       }
       setStartDate(() =>
@@ -2545,28 +2545,28 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     tempSchemaData.appUserInfo.title = e.target.value;
 
     setSchemaData(tempSchemaData);
-    if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+    if (e?.target?.value == "Mr." || e?.target?.value == "Master.") {
       setGenderFieldReq("");
       generalDetails.gender = "Male";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Male");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+    if (e?.target?.value == "Ms." || e?.target?.value == "Mrs.") {
       setGenderFieldReq("");
       generalDetails.gender = "Female";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Mx") {
+    if (e?.target?.value == "Mx.") {
       setGenderFieldReq("");
       generalDetails.gender = "Other";
       schemaData.appUserInfo.gender = generalDetails.gender;
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+    if (e?.target?.value == "Dr." || e?.target?.value == "Baby.") {
       setGenderFieldReq("Gender is required");
       generalDetails.gender = "";
       schemaData.appUserInfo.gender = generalDetails.gender;
@@ -2574,7 +2574,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDisableGenderRadioButtons(false);
       setInputDisabledGender(true);
     }
-    if (e?.target?.value == "Baby") {
+    if (e?.target?.value == "Baby.") {
       setAgeYear(0);
       setAgeMonth(0);
       setAgeDay(0);
@@ -2602,7 +2602,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   dateValue = moment(date).format("DD/MM/YYYY");
     //   console.log(date, "ahllDobInEpoch")
     // }
-    if (e?.target?.value == "Baby") {
+    if (e?.target?.value == "Baby.") {
       setBabyField(true);
       return;
     } else {
@@ -3033,7 +3033,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ageyear = ageyear - e.target.value;
       if (
         Number(e.target.value) >= 15 &&
-        schemaData?.appUserInfo?.title === "Baby"
+        schemaData?.appUserInfo?.title === "Baby."
       ) {
         setAgeMonth(0);
         setAgeDay(0);
@@ -3327,7 +3327,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (ageYear > 0) {
         if (
           Number(ageYear) >= 15 &&
-          schemaData?.appUserInfo?.title === "Baby"
+          schemaData?.appUserInfo?.title === "Baby."
         ) {
           setAgeDay(0);
           setAgeMonth(0);
@@ -7757,7 +7757,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             <>
               {(schemaData?.appUserInfo?.firstName &&
                 schemaData?.appUserInfo?.lastName) ||
-                schemaData?.appUserInfo?.title == "Baby" ? (
+                schemaData?.appUserInfo?.title == "Baby." ? (
                 <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
                   <div className="-mb-3">
                     <div className="md:col-span-1 lg:-mt-6">
