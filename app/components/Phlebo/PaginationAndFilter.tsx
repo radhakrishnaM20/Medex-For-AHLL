@@ -8,6 +8,7 @@ import moment from "moment";
 import { useEffect } from "react";
 import { filter } from "rxjs";
 import phleboservice from "../../services/phlebo.service";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -25,10 +26,12 @@ function PaginationAndFilter({
   filterStatus,
 }: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
+    // moment().startOf("day"),
+    // moment().endOf("day"),
   ];
-
+  
   const [patientName, setPatientName] = useState("");
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -36,11 +39,13 @@ function PaginationAndFilter({
   let filter: any = {};
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
+
+    console.log(dateFilters,{ startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
 
   const keys = [
     "customerInfo.fullName",
@@ -58,6 +63,10 @@ function PaginationAndFilter({
     setOrderDataByFilter(() => []);
     const objSampleObject: any = [];
     setLoading(true);
+    //.add(5, 'hours').add(30, 'minutes').unix()
+    filter.from=moment.unix(filter?.from).add(5, 'hours').add(30, 'minutes').unix();
+    filter.to=moment.unix(filter?.to).add(5, 'hours').add(30, 'minutes').unix();
+    console.log(filter,"labSampleCollectionlabSampleCollection")
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
