@@ -21,7 +21,7 @@ function PatientDetailsFloatBox({ routerDetails, patientDetails }: any) {
         {patientDetails?.appUserInfo?.firstName
           ? `${
               patientDetails?.appUserInfo?.title
-                ? patientDetails?.appUserInfo?.title + "."
+                ? patientDetails?.appUserInfo?.title 
                 : ""
             }  ${patientDetails?.appUserInfo?.firstName}  ${
               patientDetails?.appUserInfo?.middleName
