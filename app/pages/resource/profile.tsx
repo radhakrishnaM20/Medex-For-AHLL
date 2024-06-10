@@ -40,7 +40,7 @@ function sortFacilitiesByName(facilitiesArray:any) {
     // Create a copy of the array to avoid modifying the original array
     const sortedRoles = [...roles];
 
-    // Sort the array based on the 'roles' property
+    // Sort the array based on the 'roles' property   
     sortedRoles.sort((roleA, roleB) => {
         // Extract the roles from the objects
         const nameA = roleA.toLowerCase();

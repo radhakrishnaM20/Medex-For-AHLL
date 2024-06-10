@@ -257,7 +257,7 @@ const CreditNoteDashBoard = () => {
         if (BillingKeys?.length) {
             filterSearchKeys = BillingKeys;
         }
-       
+
         setPatientName(() => SerchValue);
 
         const usingFuse = new Fuse(tempOrdersArray, {
@@ -337,15 +337,18 @@ const CreditNoteDashBoard = () => {
                             <RangePicker
                                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                                 ranges={{
-                                    Today: [moment().startOf("day"), moment().endOf("day")],
+                                    Today: [
+                                        moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                                    ],
                                     "Last Week": [
-                                        moment().subtract(6, "d").startOf("day"),
-                                        moment().endOf("day"),
+                                        moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                                     ],
                                     "This Month": [
-                                        moment().startOf("month"),
-                                        moment().endOf("month"),
-                                    ],
+                                        moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                                    ]
                                 }}
                                 open={openCalendar}
                                 onChange={onDateChange}

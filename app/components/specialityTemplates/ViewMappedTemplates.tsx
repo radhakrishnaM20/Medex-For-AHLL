@@ -52,7 +52,7 @@ const ViewMappedTemplates = () => {
   const [templatePopUpState, setTemplatePopUpState] = useState(false);
   const [selectedTest, setSelectedTest] = useState();
   const [allMappedTemplates, setAllMappedTemplates] = useState<any>();
-const [searchByTestName, setSearchByTestName] = useState("");
+  const [searchByTestName, setSearchByTestName] = useState("");
   const [dateFilters, setDateFilters] = useState<any>({
     from: DEFAULT_DATE_RANGE[0].unix(),
     to: DEFAULT_DATE_RANGE[1].unix(),
@@ -135,8 +135,8 @@ const [searchByTestName, setSearchByTestName] = useState("");
 
   const filterOrderByName = (event) => {
     const searchTestName = event?.target?.value;
-   setSearchByTestName(searchTestName);
-  
+    setSearchByTestName(searchTestName);
+
     if (templateListByDept?.length > 0 && searchTestName.length !== '') {
       const fuseOptions = {
         useExtendedSearch: true,
@@ -151,7 +151,7 @@ const [searchByTestName, setSearchByTestName] = useState("");
     paginate(1)
   };
 
-  
+
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
@@ -189,7 +189,7 @@ const [searchByTestName, setSearchByTestName] = useState("");
         setTemplateListByDeptId(res?.data?.templateAssign);
         setDisplayOrderDetails(res?.data?.templateAssign);
         setAllMappedTemplates(res?.data?.templateAssign);
-        console.log("allMappedTemplates",res?.data?.templateAssign)
+        console.log("allMappedTemplates", res?.data?.templateAssign)
       })
       .catch((err) => {
         NProgress.done();
@@ -205,11 +205,11 @@ const [searchByTestName, setSearchByTestName] = useState("");
       "templateForTestMap"
     );
     ordersService
-    .assignTemplatesToTest({
-      departmentInfo: templateForTestMap?.departmentInfo,
-      testId: templateForTestMap?.testId,
-      isDeleted: true
-    })
+      .assignTemplatesToTest({
+        departmentInfo: templateForTestMap?.departmentInfo,
+        testId: templateForTestMap?.testId,
+        isDeleted: true
+      })
       .then((res) => {
         getTemplate();
       });
@@ -271,15 +271,18 @@ const [searchByTestName, setSearchByTestName] = useState("");
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    Today: [
+                      moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                    ],
                     "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
+                      moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                     ],
                     "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
+                      moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                    ]
                   }}
                   open={openCalendar}
                   onChange={onDateChange}
@@ -332,16 +335,16 @@ const [searchByTestName, setSearchByTestName] = useState("");
                 </select>
               </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Search by Test Name
-            </label>
-            <input
-               value={searchByTestName}
-              className="max-w-sm w-60 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e)}
-              type="text"
-            />
-          </div>
+                <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                  Search by Test Name
+                </label>
+                <input
+                  value={searchByTestName}
+                  className="max-w-sm w-60 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  onChange={(e) => filterOrderByName(e)}
+                  type="text"
+                />
+              </div>
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
                 <button
                   className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 

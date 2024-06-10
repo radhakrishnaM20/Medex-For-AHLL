@@ -201,15 +201,18 @@ function TabCancelledReports() {
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [moment().startOf("day"), moment().endOf("day")],
+                Today: [
+                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                ],
                 "Last Week": [
-                  moment().subtract(6, "d").startOf("day"),
-                  moment().endOf("day"),
+                  moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                 ],
                 "This Month": [
-                  moment().startOf("month"),
-                  moment().endOf("month"),
-                ],
+                  moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                ]
               }}
               disabledDate={(current) =>
                 current.isAfter(moment())
@@ -397,7 +400,7 @@ function TabCancelledReports() {
                                         : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {item?.status === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED :item?.status }
+                          {item?.status === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : item?.status}
                         </span>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">

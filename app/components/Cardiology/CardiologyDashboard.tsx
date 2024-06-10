@@ -35,6 +35,7 @@ function CardiologyDashboard() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    console.log('datadtatatatatatat', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -212,15 +213,18 @@ function CardiologyDashboard() {
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [moment().startOf("day"), moment().endOf("day")],
+                Today: [
+                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                ],
                 "Last Week": [
-                  moment().subtract(6, "d").startOf("day"),
-                  moment().endOf("day"),
+                  moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                 ],
                 "This Month": [
-                  moment().startOf("month"),
-                  moment().endOf("month"),
-                ],
+                  moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                ]
               }}
               disabledDate={(current) =>
                 current.isAfter(moment())
@@ -329,7 +333,7 @@ function CardiologyDashboard() {
                     S.No
                   </th>
 
-                 
+
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -410,24 +414,24 @@ function CardiologyDashboard() {
                           className={
                             item?.status === CardiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              :  item?.status === CardiologyStatus.REPORT_CANCELLED || item?.status === CardiologyStatus.CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              :item?.status === CardiologyStatus.PATIENT_ARRIVED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status === CardiologyStatus.REPORT_DRAFTED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status ===
-                                CardiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : item?.status === CardiologyStatus.REPORT_CANCELLED || item?.status === CardiologyStatus.CANCELLED
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : item?.status === CardiologyStatus.PATIENT_ARRIVED
+                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  : item?.status === CardiologyStatus.REPORT_DRAFTED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : item?.status ===
+                                      CardiologyStatus.REPORT_SIGNED_OFF
+                                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                      : item?.status ===
+                                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                        item?.status ===
+                                        CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {item?.status === 'cancel' ? "cancelled":item?.status}
+                          {item?.status === 'cancel' ? "cancelled" : item?.status}
                         </span>
                         {/* {item?.status} */}
                       </td>
@@ -451,12 +455,12 @@ function CardiologyDashboard() {
                         </div>
                       </td>
                     </tr>
-                  ))  :
-                   <div className="items-center justify-between">
-                  <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                    No Data Found
-                  </h2>
-                </div>}
+                  )) :
+                  <div className="items-center justify-between">
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
+                  </div>}
               </tbody>
             </table>
           </div>

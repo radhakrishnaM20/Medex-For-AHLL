@@ -35,6 +35,7 @@ function SignOffReports() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    console.log('onDateChange', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -224,15 +225,18 @@ function SignOffReports() {
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [moment().startOf("day"), moment().endOf("day")],
+                Today: [
+                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                ],
                 "Last Week": [
-                  moment().subtract(6, "d").startOf("day"),
-                  moment().endOf("day"),
+                  moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                 ],
                 "This Month": [
-                  moment().startOf("month"),
-                  moment().endOf("month"),
-                ],
+                  moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                  moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                ]
               }}
               disabledDate={(current) =>
                 current.isAfter(moment())

@@ -159,7 +159,7 @@ function DepositsDashboard() {
       console.log(error.message);
     }
     setLoading(false);
-  
+
   };
 
   const paginationOrder = (e: any) => {
@@ -249,13 +249,13 @@ function DepositsDashboard() {
     setOrderStatus(e.target.value);
 
     let tempOrdersArray = [];
-   
+
     if (patientName.length) {
       tempOrdersArray = orderDataByFilter;
     } else {
       tempOrdersArray = storeAllData;
     }
-  
+
 
     if (e.target.value !== "none") {
       let tempData = tempOrdersArray.filter(
@@ -271,8 +271,8 @@ function DepositsDashboard() {
 
   //================================filtering order by name/number/email ===============================
   const filterOrderByName = (e: any) => {
-    let SerchValue =  e.target.value.trim()
-    setPatientName(() =>SerchValue);
+    let SerchValue = e.target.value.trim()
+    setPatientName(() => SerchValue);
     if (e.length > 0) {
       const usingFuse = new Fuse(allDataFromStatus, {
         useExtendedSearch: true,
@@ -401,15 +401,18 @@ function DepositsDashboard() {
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
                   "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                   ],
                   "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
@@ -555,11 +558,11 @@ function DepositsDashboard() {
           )}
         </div>
         <div
-            className="-my-2 -mx-3 overflow-y-auto scrollbar-hide">
-            <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="lg:h-[42rem] overflow-y-scroll">
-                <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
-                  <thead className="w-full bg-gray-100">
+          className="-my-2 -mx-3 overflow-y-auto scrollbar-hide">
+          <div className="inline-block min-w-full py-2 align-middle md:px-1">
+            <div className="lg:h-[42rem] overflow-y-scroll">
+              <table className="w-full p-2 border-gray-200 divide-slate-200 overflow-y-scroll">
+                <thead className="w-full bg-gray-100">
                   <tr>
                     <th
                       scope="col"
@@ -634,7 +637,7 @@ function DepositsDashboard() {
                       Create Order
                     </th>
                   </tr>
-                </thead> 
+                </thead>
                 {/* <thead className="w-full bg-gray-100">
                   <tr className="">
                     <th

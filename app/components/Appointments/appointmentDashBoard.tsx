@@ -138,6 +138,7 @@ const AppointmentDashboard = () => {
     }
   }
   const onDateChange = (dates: any, dateStrings: any) => {
+    console.log("datesdatesdatesdates", dates)
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
@@ -212,11 +213,11 @@ const AppointmentDashboard = () => {
   };
 
   const FilterOrderByCustomer = (e: any) => {
-    let SerchValue =  e.target.value.trim()
+    let SerchValue = e.target.value.trim()
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
 
-    if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length===0) {
+    if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
         mode?.customerInfo?.uhid?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
@@ -241,8 +242,8 @@ const AppointmentDashboard = () => {
       );
     }
     paginate(1);
-   
-    setPatientName(() =>SerchValue);
+
+    setPatientName(() => SerchValue);
     setBookAppointmentList(() => tempOrdersArray);
 
   };
@@ -267,11 +268,11 @@ const AppointmentDashboard = () => {
     } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
+          appointment?.bookAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray",e.target.value, tempOrdersArray);
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value, tempOrdersArray);
     } else {
       tempOrdersArray = storeAllData;
     }
@@ -300,16 +301,30 @@ const AppointmentDashboard = () => {
               </label>
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                // ranges={{
+                //   Today: [moment().startOf("day"), moment().endOf("day")],
+                //   "Last Week": [
+                //     moment().subtract(6, "d").startOf("day"),
+                //     moment().endOf("day"),
+                //   ],
+                //   "This Month": [
+                //     moment().startOf("month"),
+                //     moment().endOf("month"),
+                //   ],
+                // }}
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
                   "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                   ],
                   "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
                 }}
                 open={openCalendar}
                 onChange={onDateChange}

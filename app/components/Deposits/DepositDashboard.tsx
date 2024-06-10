@@ -126,7 +126,7 @@ function DepositDashboard() {
   ]);
 
   const filterOrderByName = (e: any) => {
-    let SerchValue =  e.target.value.trim()
+    let SerchValue = e.target.value.trim()
     let tempOrdersArray = getOrders
     if (depositStatus.length || depositStatus === 'Select All') {
       tempOrdersArray = filterOrdersByStatus
@@ -135,8 +135,8 @@ function DepositDashboard() {
     if (searchKeyForDeposit?.length) {
       filterSearchKeys = searchKeyForDeposit;
     }
-   
-    setPatientName(() =>SerchValue);
+
+    setPatientName(() => SerchValue);
 
     const usingFuse = new Fuse(tempOrdersArray, {
       // useExtendedSearch: true,
@@ -165,7 +165,7 @@ function DepositDashboard() {
       // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       filterData
     );
-    console.log(orderStatus,"orderStatus")
+    console.log(orderStatus, "orderStatus")
     setOrderDataByFilter(orderStatus?.data?.depositData);
     setGetDataFromDates(orderStatus?.data?.depositData);
     setStoreAllData(orderStatus?.data?.depositData);
@@ -288,121 +288,124 @@ function DepositDashboard() {
   return (
     <>
       <div className="-mt-6 h-screen">
-          <div className="p-4 pt-8 bg-surface pb-4">
-            <div className="flex">
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2">
-                  Filter By Date
-                </label>
-                <RangePicker
-                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                  ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day").subtract(1, "day")],
-                    "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
-                    ],
-                    "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
-                  }}
-                  open={openCalendar}
-                  onChange={onDateChange}
-                  disabledDate={(current) => current.isAfter(moment())}
-                  onOpenChange={(value: boolean) => {
-                    console.log({ value });
-                    value && setOpenCalendar(true);
-                  }}
-                  value={selectedDateRanges}
-                  renderExtraFooter={() => {
-                    return (
-                      <>
-                        <Button
-                          type="primary"
-                          size={"small"}
-                          className="float-right mt-2"
-                          onClick={addDateFilter}
-                        >
-                          Ok
-                        </Button>
-                        <Button
-                          type="default"
-                          size={"small"}
-                          className="float-right mt-2 mr-2"
-                          onClick={onDaterangeCancel}
-                        >
-                          Cancel
-                        </Button>
-                      </>
-                    );
-                  }}
+        <div className="p-4 pt-8 bg-surface pb-4">
+          <div className="flex">
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
+                Filter By Date
+              </label>
+              <RangePicker
+                className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
+                ranges={{
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
+                  "Last Week": [
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
+                  "This Month": [
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
+                }}
+                open={openCalendar}
+                onChange={onDateChange}
+                disabledDate={(current) => current.isAfter(moment())}
+                onOpenChange={(value: boolean) => {
+                  console.log({ value });
+                  value && setOpenCalendar(true);
+                }}
+                value={selectedDateRanges}
+                renderExtraFooter={() => {
+                  return (
+                    <>
+                      <Button
+                        type="primary"
+                        size={"small"}
+                        className="float-right mt-2"
+                        onClick={addDateFilter}
+                      >
+                        Ok
+                      </Button>
+                      <Button
+                        type="default"
+                        size={"small"}
+                        className="float-right mt-2 mr-2"
+                        onClick={onDaterangeCancel}
+                      >
+                        Cancel
+                      </Button>
+                    </>
+                  );
+                }}
+              />
+            </div>
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+                Filter By Status
+              </label>
+              <select
+                className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                value={depositeFilter}
+                onChange={(e) => updateDataFromStatus(e.target.value)}  >
+                {" "}
+                <option>Select All</option>
+                <option>{DepositStatus?.NEW}</option>
+                <option>{DepositStatus?.DEPOSITED}</option>
+                <option>{DepositStatus?.CONVERTED}</option>
+                <option>{DepositStatus?.CLOSED}</option>
+                <option>{DepositStatus?.CANCELLED}</option>
+                <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
+              </select>
+            </div>
+
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+              <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
+                Filter By Customer
+              </label>
+              <Combobox>
+                <Combobox.Input
+                  className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                  placeholder="Name/UHID/DepositID"
+                  value={patientName}
+                  onChange={(e) => filterOrderByName(e)}
                 />
-              </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
-                  Filter By Status
-                </label>
-                <select
-                  className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  value={depositeFilter}
-                  onChange={(e) => updateDataFromStatus(e.target.value)}  >
-                  {" "}
-                  <option>Select All</option>
-                  <option>{DepositStatus?.NEW}</option>
-                  <option>{DepositStatus?.DEPOSITED}</option>
-                  <option>{DepositStatus?.CONVERTED}</option>
-                  <option>{DepositStatus?.CLOSED}</option>
-                  <option>{DepositStatus?.CANCELLED}</option>
-                  <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
-                </select>
-              </div>
+              </Combobox>
+            </div>
 
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 pl-5">
-                  Filter By Customer
-                </label>
-                <Combobox>
-                  <Combobox.Input
-                    className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                    placeholder="Name/UHID/DepositID"
-                    value={patientName}
-                    onChange={(e) => filterOrderByName(e)}
-                  />
-                </Combobox>
-              </div>
-
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-                <button
-                  onClick={clearFilter}
-                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
-                  Reset Filters
-                </button>
-              </div>
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
+              <button
+                onClick={clearFilter}
+                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">
+                Reset Filters
+              </button>
             </div>
           </div>
-          <div className="mt-3">
-            <Pagination
-              postPerPage={postPerPage}
-              totalPosts={orderDataByFilter?.length}
-              paginate={paginate}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              disablePrevious={disablePrevious}
-              setDisablePrevious={setDisablePrevious}
-              disableNext={disableNext}
-              setDisableNext={setDisableNext}
-            />
-            <br />
-          </div>
-        
+        </div>
+        <div className="mt-3">
+          <Pagination
+            postPerPage={postPerPage}
+            totalPosts={orderDataByFilter?.length}
+            paginate={paginate}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            disablePrevious={disablePrevious}
+            setDisablePrevious={setDisablePrevious}
+            disableNext={disableNext}
+            setDisableNext={setDisableNext}
+          />
+          <br />
+        </div>
+
         {loading && <Loader />}
         {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12"> */}
         {/* <div className="py-2 align-middle sm:px-6 lg:px-8"> */}
         <div className="flex flex-col overflow-y-scroll overflow-x-scroll">
           <div className="lg:h-[27rem]">
             <table className="w-full p-2 m-1 divide-gray-200">
-            
+
               <thead className="bg-gray-100">
                 <tr>
                   <th
@@ -630,8 +633,8 @@ function DepositDashboard() {
               </tbody>
             </table>
           </div>
-       </div> 
-      </div> 
+        </div>
+      </div>
     </>
   );
 }

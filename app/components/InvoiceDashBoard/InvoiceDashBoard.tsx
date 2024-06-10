@@ -85,7 +85,7 @@ function InvoiceDashBoard() {
             passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             toUnix = passingToDate + 86399;
         }
-       
+
         filters['facilityId'] = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
@@ -218,7 +218,7 @@ function InvoiceDashBoard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        let SerchValue =  e.target.value.trim()
+        let SerchValue = e.target.value.trim()
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData
@@ -261,15 +261,15 @@ function InvoiceDashBoard() {
         if (BillingKeys?.length) {
             filterSearchKeys = BillingKeys;
         }
-       
-        setPatientName(() =>SerchValue);
+
+        setPatientName(() => SerchValue);
         const usingFuse = new Fuse(tempOrdersArray, {
             keys: filterSearchKeys,
             includeMatches: true,
             shouldSort: true,
             includeScore: true,
             threshold: 0.6,
-            location:0,
+            location: 0,
             distance: 100,
             //  maxPatternLength: 32,
             minMatchCharLength: 4,
@@ -281,12 +281,12 @@ function InvoiceDashBoard() {
             result.length ? result : storeAllData.length ? storeAllData : null
         );
     };
-    const InvoicePrintFun =async(orderData: any) => {
-        console.log(orderData,"orderDataorderDataorderData");
+    const InvoicePrintFun = async (orderData: any) => {
+        console.log(orderData, "orderDataorderDataorderData");
         const medexOrder = await ordersService
-          .getOrderByOrderId(orderData?.orderInfo?.orderId,
-            loggedInUser?.decodedTokenInfo?.facility?.facilityId
-          )
+            .getOrderByOrderId(orderData?.orderInfo?.orderId,
+                loggedInUser?.decodedTokenInfo?.facility?.facilityId
+            )
         window.open(`${medexOrder?.data?.order?.invoiceBlobUrl}`);
         // window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderid}&authToken=${exchangeToken}&invoiceDownload=true`);
     };
@@ -323,15 +323,18 @@ function InvoiceDashBoard() {
                             <RangePicker
                                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                                 ranges={{
-                                    Today: [moment().startOf("day"), moment().endOf("day")],
+                                    Today: [
+                                        moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                                    ],
                                     "Last Week": [
-                                        moment().subtract(6, "d").startOf("day"),
-                                        moment().endOf("day"),
+                                        moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                                     ],
                                     "This Month": [
-                                        moment().startOf("month"),
-                                        moment().endOf("month"),
-                                    ],
+                                        moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                                        moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                                    ]
                                 }}
                                 open={openCalendar}
                                 onChange={onDateChange}

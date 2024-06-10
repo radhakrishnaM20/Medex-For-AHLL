@@ -114,7 +114,7 @@ const ReportDashboards = (tableId: any) => {
       CategoryList.push({ label: element, value: element })
     });
     // setAllListOfReportCategory(CategoryList)
-console.log("CategoryList",CategoryList)
+    console.log("CategoryList", CategoryList)
     setAllListOfReportCategory(CategoryList)
     setTempCat(allListOfReportCategory?.data?.reportTemplateList)
 
@@ -1219,7 +1219,7 @@ console.log("CategoryList",CategoryList)
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
-        let transformedDataBeforeDateFilter:any=[];
+        let transformedDataBeforeDateFilter: any = [];
         let depositData: any = [];
         transformedDataBeforeDateFilter = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
@@ -1288,7 +1288,7 @@ console.log("CategoryList",CategoryList)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(()=>true)
+        setExportButtonDisable(() => true)
         setLoading(false);
       }
 
@@ -1532,7 +1532,7 @@ console.log("CategoryList",CategoryList)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(()=>true)
+        setExportButtonDisable(() => true)
         setLoading(false);
       }
 
@@ -1661,15 +1661,18 @@ console.log("CategoryList",CategoryList)
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    Today: [
+                      moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                    ],
                     "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
+                      moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                     ],
                     "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
+                      moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                    ]
                   }}
                   open={openCalendar}
                   onChange={onDateChange}
