@@ -107,6 +107,7 @@ function Cardiology() {
       ? getData?.suggestedScmItems
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
+    apiBody.isProHealth = getData?.isProHealth;
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;

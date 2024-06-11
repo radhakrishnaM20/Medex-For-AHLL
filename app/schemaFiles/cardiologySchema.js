@@ -118,5 +118,6 @@ export const CardiologyReportSchema = {
   reportDocuments: ReportDocument,
   reportImages: ReportImage,
   metaInfo: {},
+  isProHealth:Boolean
 };
 
