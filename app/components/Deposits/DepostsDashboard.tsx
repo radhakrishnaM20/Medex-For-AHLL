@@ -22,6 +22,7 @@ import ordersService from "../../services/orders.service";
 import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -37,8 +38,8 @@ function DepositsDashboard() {
 
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(0, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -60,9 +61,11 @@ function DepositsDashboard() {
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [displayOrderDetails, setDisplayOrderDetails] = useState<any>();
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);

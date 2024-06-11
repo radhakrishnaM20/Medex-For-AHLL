@@ -18,6 +18,7 @@ import { Printer } from "heroicons-react";
 import { MedexOrderType, OrderType } from "../../models/MedexOrder";
 const { RangePicker } = DatePicker;
 const moment = require("moment");
+import 'moment-timezone';
 
 const CreditNoteDashBoard = () => {
 
@@ -25,8 +26,8 @@ const CreditNoteDashBoard = () => {
     const router = useRouter();
     // Default date range - Last week
     const DEFAULT_DATE_RANGE: any = [
-        moment().subtract(0, "d").startOf("day"),
-        moment().endOf("day"),
+        moment.tz("Asia/Kolkata").startOf('day'),
+        moment.tz("Asia/Kolkata").endOf('day')
     ];
     const [loading, setLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -42,9 +43,10 @@ const CreditNoteDashBoard = () => {
     const [user, setUser] = useState(true);
     const [open, setOpen] = useState(false)
     const [dateFilters, setDateFilters] = useState<any>({
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
+        from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+        to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
+    console.log("dateFiltersdateFilters1",dateFilters)
 
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);

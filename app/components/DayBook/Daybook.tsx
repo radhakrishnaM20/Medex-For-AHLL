@@ -24,6 +24,7 @@ const { RangePicker } = DatePicker;
 // import PDFDocument from 'pdfkit'
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
+import 'moment-timezone';
 
 const doc = new PDFDocument();
 const Daybook = (tableId: any) => {
@@ -64,8 +65,8 @@ const Daybook = (tableId: any) => {
   const [postPerPage, setPostPerPage] = useState(8);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -76,8 +77,8 @@ const Daybook = (tableId: any) => {
   const [open, setOpen] = useState(false);
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [patientName, setPatientName] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =

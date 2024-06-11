@@ -19,11 +19,12 @@ import { addDays, isToday } from "date-fns";
 import "antd/dist/antd.css";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
+import 'moment-timezone';
 
 function DepositDashboard() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [depositeFilter, setDepositeFilter] = useState('')
   const [depositStatus, setDepositStatus] = useState('')
@@ -41,8 +42,8 @@ function DepositDashboard() {
   const [filterOrdersByStatus, setFilterOrderyByStatus] = useState([])
   const postPerPage = 10;
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);

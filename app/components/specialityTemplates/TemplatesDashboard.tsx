@@ -17,6 +17,7 @@ import iamService from "../../services/iam.service";
 import Pagination from "../Billing/Pagination";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import { PREFERENCE_TYPES } from "../../constants";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -31,8 +32,8 @@ const TemplatesDashboard = () => {
     static ITEMS_PER_PAGE = 10;
   }
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
@@ -51,9 +52,11 @@ const TemplatesDashboard = () => {
   const [postPerPage, setPostPerPage] = useState(10);
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 

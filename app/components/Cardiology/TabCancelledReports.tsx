@@ -18,18 +18,22 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
+
 
 const { RangePicker } = DatePicker;
 
 function TabCancelledReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -201,18 +205,15 @@ function TabCancelledReports() {
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [
-                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-                ],
+                Today: [moment().startOf("day"), moment().endOf("day")],
                 "Last Week": [
-                  moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
                 ],
                 "This Month": [
-                  moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
-                ]
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
               }}
               disabledDate={(current) =>
                 current.isAfter(moment())
