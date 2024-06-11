@@ -505,6 +505,7 @@ function Radiology() {
         // reportUrl: result.data.data.blobUrl,
         reportData: {
           test: radiologyData?.testName,
+          testId: cardiologyData?.testId,
         },
         sourceInfo: {
           sourceName: "",

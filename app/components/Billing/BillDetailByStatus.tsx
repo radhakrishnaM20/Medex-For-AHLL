@@ -257,7 +257,7 @@ function OpenBill() {
     AllFilters(orderFilterBy, orderStatus, e?.target?.checked, patientName);
   }
   const FilterByCommon = (e) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     AllFilters(orderFilterBy, orderStatus, user, SerchValue);
   }
