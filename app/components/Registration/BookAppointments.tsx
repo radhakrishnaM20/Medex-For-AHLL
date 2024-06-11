@@ -169,7 +169,7 @@ const BookAppointments = () => {
   console.log("babyfieldbabyfield",)
 
   const ValidationFunForBabyName = () => {
-    if (apiSchemaData?.appUserInfo?.title == "Baby") {
+    if (apiSchemaData?.appUserInfo?.title == "Baby.") {
       if (babyNameField ? babyNameField === undefined || babyNameField === "" || babyNameField === null : apiSchemaData?.customerInfo?.babyOf === undefined || apiSchemaData?.appUserInfo?.babyOf === "" || apiSchemaData?.appUserInfo?.babyOf === null) {
         setBabyNameMessage(true);
         return;
@@ -1004,28 +1004,28 @@ const BookAppointments = () => {
     tempSchemaData.customerInfo.title = e.target.value;
 
     setApiSchemaData(tempSchemaData);
-    if (e?.target?.value == "Mr" || e?.target?.value == "Master") {
+    if (e?.target?.value == "Mr." || e?.target?.value == "Master.") {
       apiSchemaData.gender = "Male";
       setGender("Male");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Ms" || e?.target?.value == "Mrs") {
+    if (e?.target?.value == "Ms." || e?.target?.value == "Mrs.") {
       apiSchemaData.customerInfo.gender = "Female";
       setGender("Female");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Mx") {
+    if (e?.target?.value == "Mx.") {
       apiSchemaData.customerInfo.gender = "Other";
       setGender("Other");
       setDisableGenderRadioButtons(true);
     }
-    if (e?.target?.value == "Dr" || e?.target?.value == "Baby") {
+    if (e?.target?.value == "Dr." || e?.target?.value == "Baby.") {
       apiSchemaData.customerInfo.gender = ""
       setGender("");
       setDisableGenderRadioButtons(false);
       setInputDisabledGender(true);
     }
-    if (e?.target?.value == "Baby") {
+    if (e?.target?.value == "Baby.") {
       setAgeYear(0);
       setAgeMonth(0);
       setAgeDay(0);
@@ -1040,7 +1040,7 @@ const BookAppointments = () => {
       setAgeMonth(ageMonth);
       setAgeDay(ageDay);
     }
-    if (e?.target?.value == "Baby") {
+    if (e?.target?.value == "Baby.") {
       setbabyfield(true);
       yearsMonthsdays.years = null;
       yearsMonthsdays.months = null;
@@ -1169,7 +1169,7 @@ const BookAppointments = () => {
     setSelectedSalutions(selectedOption.value);
     setTitle(selectedOption.value);
     var objGender: any = document.getElementById('drpdwnGender');
-    if (selectedOption.value === "Mr" || selectedOption.value == "Master") {
+    if (selectedOption.value === "Mr." || selectedOption.value == "Master.") {
       for (let i = 0; i < objGender.options.length; i++) {
         if (objGender.options[i].value === 'male') {
           break;
@@ -1177,7 +1177,7 @@ const BookAppointments = () => {
       }
       setGender('male');
     }
-    if (selectedOption.value == "Ms" || selectedOption.value == "Mrs") {
+    if (selectedOption.value == "Ms." || selectedOption.value == "Mrs.") {
       for (let i = 0; i < objGender.options.length; i++) {
         if (objGender.options[i].value === 'female') {
           break;
@@ -1185,7 +1185,7 @@ const BookAppointments = () => {
       }
       setGender('female');
     }
-    if (selectedOption.value == "Mx") {
+    if (selectedOption.value == "Mx.") {
       for (let i = 0; i < objGender.options.length; i++) {
         if (objGender.options[i].value === 'mx') {
           break;
@@ -1193,11 +1193,11 @@ const BookAppointments = () => {
       }
       setGender('other');
     }
-    if (selectedOption.value == "Dr" || selectedOption.value == "Baby") {
+    if (selectedOption.value == "Dr." || selectedOption.value == "Baby.") {
       objGender?.options[0];
       setGender(() => '');
     }
-    if (selectedOption.value === "Baby") {
+    if (selectedOption.value === "Baby.") {
       setbabyfield(true);
     } else {
       setbabyfield(false);
@@ -1322,25 +1322,25 @@ const BookAppointments = () => {
           break; // If you want to stop after finding the selected item
         }
       }
-      if (objTitle === "Baby") {
+      if (objTitle === "Baby.") {
         if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
           setAlertMessage(`Please Enter Age Less then or equal to 15 Years for ${objTitle}`);
           setAlertMessageStatus(true);
           // calculateCommonAge(0, 0, -1);
           return;
         }
-      } if ((months > 11 && objTitle !== "Baby")) {
+      } if ((months > 11 && objTitle !== "Baby.")) {
         setAlertMessage('Please Enter Months Less then 12');
         setAlertMessageStatus(true);
         return;
       }
-      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby.") {
         setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
         setAlertMessageStatus(true);
         // calculateCommonAge(0, 0, 0);
         return;
       }
-      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby.") {
         setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
         setAlertMessageStatus(true);
         // calculateCommonAge(0, 0, 0);
@@ -1404,7 +1404,7 @@ const BookAppointments = () => {
           break; // If you want to stop after finding the selected item
         }
       }
-      if (objTitle === "Baby") {
+      if (objTitle === "Baby.") {
         if (years > 15 || (years >= 15 && (months > 0 || days > 0))) {
           setAlertMessage(`Please Enter Age Less then or equal to 15 for ${objTitle}`);
           setAlertMessageStatus(true);
@@ -1413,18 +1413,18 @@ const BookAppointments = () => {
         }
       }
 
-      if ((months > 11 && objTitle !== "Baby")) {
+      if ((months > 11 && objTitle !== "Baby.")) {
         setAlertMessage('Please Enter Months Less then 12');
         setAlertMessageStatus(true);
         return;
       }
-      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby") {
+      if ((months > 36 || (months >= 36 && (years > 0 || days > 0))) && objTitle === "Baby.") {
         setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
         setAlertMessageStatus(true);
         // calculateCommonAge(years, 0, 0);
         return;
       }
-      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby") {
+      if ((days > 90 || (days >= 90 && (years > 0 || months > 0))) && objTitle === "Baby.") {
         setAlertMessage(`Please Enter Upto 15 Years or 36 Months or 90 Days for ${objTitle}`);
         setAlertMessageStatus(true);
         // calculateCommonAge(years, 0, 0);
