@@ -52,6 +52,23 @@ class RadiologyService {
     });
   }
 
+  getRadiologyReportByReportIdwithToken(
+    reportId: any,
+    authToken?: string
+  ) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.radiology.radiologyTestByFulfillmentId}/${reportId}`,
+      headers,
+    });
+  }
+
 }
 
 const radiologyService = new RadiologyService();

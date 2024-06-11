@@ -81,11 +81,11 @@ const TechnicianNotes = ({
       searchText,
       ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
     );
-    console.log(doctorFromIam?.data?.ratecards, "doctors");
+    console.log(doctorFromIam?.data, "doctors");
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
     // setGetDocsFromSearch(doctorList);
     let doctorList: any = [];
-    doctorFromIam?.data?.ratecards.map((doctorCard: any) => {
+    doctorFromIam?.data?.ratecards?.map((doctorCard: any) => {
       doctorCard?.doctorTariffs?.map((doctor: any) => {
         doctorList.push(doctor);
         console.log(doctorList, "doctorsss");

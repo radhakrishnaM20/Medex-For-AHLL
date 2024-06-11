@@ -80,11 +80,32 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
   }
   const searchingDoctorFromSearchBar = (e: any) => {
-    if (e.target.value) {
-      callingRateCardsAndSkuList(e, e.target.value)
+    var regex = /^[a-zA-Z. ]*$/;
+    let isValid = regex.test(e.target.value);
+    if (isValid) {
+      if (e.target.value) {
+        callingRateCardsAndSkuList(e, e.target.value);
+      }
+      setSearchKey(() => e.target.value);
     }
-    setSearchKey(() => e.target.value)
+    if (e.target.value?.length === 0) {
+      const updatedReferralInfo = {
+        ...ApiData.referralInfo,
+        referralTypeId: ApiData?.referralInfo?.referralTypeId,
+        referralType: ApiData?.referralInfo?.referralType,
+        referralDisplayId: null,
+        referralName:null
+      };
+  
+      const updatedApiData = {
+        ...ApiData,
+        referralInfo: updatedReferralInfo
+      };
+     setApiSchemaData({...updatedApiData});
+    }
+    // console.log(ApiData.referralInfo,e.target.value,ApiData?.referralInfo?.referralName, "ApiData.referralInfo");
   }
+
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
     if (text.length > 0) {
@@ -141,7 +162,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
   };
 
-  console.log(data, subFilterData, "getRefferdBy");
+  console.log(data, subFilterData, ApiData, "getRefferdBy");
 
   const fetchMore = () => {
     setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
@@ -157,23 +178,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
-  // const doctroSearchHandler = (e: any) => {
-  //   setSearchedValue(e.target.value);
-  //   if (e.target.value.length < 3) {
-  //     setFilteredData([]);
-  //     return;
-  //   }
-  //   const result: any = data?.filter((res: any) =>
-  //     res?.referralName?.toLowerCase().includes(searchedValue?.toLowerCase())
-  //   );
-  //   setFilteredData(result);
-  // };
-
-  // const othersHandler = (e: any) => {
-  //   setSearchedValue(e.target.value);
-  // };
-
-
   const doctorResulthandler = (context: any) => {
     // console.log(data?.filter((objRef: any) => objRef?.referralId === context?.referralId), "getRefferdBygetRefferdBy");
     setSubFilterData(() => []);
@@ -184,21 +188,25 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
-    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length>0?data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId:null;
-   
+    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId : null;
+
     setSearchKey(() => context?.referralName);
     setCursor(0);
   };
 
+
   const othersResulthandler = (context: any) => {
     const inputValue = context?.target?.value;
-    if (!inputValue) {
-      setSearchedValue(ApiData.referralInfo.referralName);
-    } else {
-      setSearchedValue(inputValue);
+    var regex = /^[a-zA-Z. ]*$/;
+    let isValid = regex.test(inputValue);
+    if (isValid) {
+      if (!inputValue) {
+        setSearchedValue(ApiData?.referralInfo?.referralName);
+      } else {
+        setSearchedValue(inputValue);
+      }
+      ApiData.referralInfo.referralName = inputValue;
     }
-
-    ApiData.referralInfo.referralName = inputValue;
   };
 
   return (
@@ -246,7 +254,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             {/* <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}> */}
             <input
-              type="text" placeholder="Search by doctor/facility..."
+              type="text" id="txtreferralName" placeholder="Search by doctor/facility..."
               className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               onChange={(e: any) => searchingDoctorFromSearchBar(e)}
               onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
@@ -397,7 +405,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => othersResulthandler(e)}
                 autoComplete="off"
-                value={searchedValue ? searchedValue : ApiData.referralInfo.referralName}
+                value={searchedValue ? searchedValue : ApiData?.referralInfo?.referralName}
               />
             </div>
           </div>

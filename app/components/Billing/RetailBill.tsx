@@ -303,7 +303,7 @@ const RetailBill = () => {
           medexOrder?.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           medexOrder?.prescribedInfo?.doctorName;
-          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+        apiSchemaFormat.prescribedInfo.doctorDisplayId =
           medexOrder?.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.sourceOfAwareness = medexOrder?.sourceOfAwareness;
@@ -348,7 +348,7 @@ const RetailBill = () => {
         apiSchemaFormat.billType = medexOrder?.billType;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         setTableItemData(() => medexOrder?.lineItems);
-        console.log(apiSchemaFormat?.lineItems, "medexOrder?.lineItems")
+
         setApiSchemaData({ ...apiSchemaFormat });
         let preferneces = getScopes?.find(
           (AllScopes: any) =>
@@ -483,7 +483,7 @@ const RetailBill = () => {
           apiSchemaFormat.prescribedInfo?.doctorId;
         apiSchemaFormat.prescribedInfo.doctorName =
           apiSchemaFormat.prescribedInfo?.doctorName;
-          apiSchemaFormat.prescribedInfo.doctorDisplayId =
+        apiSchemaFormat.prescribedInfo.doctorDisplayId =
           apiSchemaFormat.prescribedInfo?.doctorDisplayId;
 
         apiSchemaFormat.customerInfo.appUserId =
@@ -912,6 +912,7 @@ const RetailBill = () => {
           )?.[0]
         );
       }
+
       getCreditNoteByPatientId();
     } catch (error: any) { }
   };
@@ -1908,6 +1909,14 @@ const RetailBill = () => {
       setAlertMessageStatus(true);
       setAlertMessage("Please add Services against the order ...!");
       return;
+    }
+    if (apiSchemaData?.referralInfo?.referralTypeId !== "Self") {
+      if (apiSchemaData?.referralInfo?.referralName?.length === 0 || apiSchemaData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
     }
     updateOrderDetails();
   };

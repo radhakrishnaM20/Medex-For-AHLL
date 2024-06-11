@@ -1,0 +1,392 @@
+import router, { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import { saveAs } from "file-saver";
+import ordersService from "../../services/orders.service";
+import { dobInEpochToAge } from "../../utilities/commons";
+import emrService from "../../services/emr.service";
+import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import Loader from "../Billing/Loader";
+import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import Barcode from "react-barcode";
+import blobService from "../../services/blob.service";
+import {
+    MedexOrderType,
+    MedexOrderStatus,
+    LineItemStatus,
+} from "../../models/MedexOrder";
+import moment from "moment";
+import creditNoteService from "../../services/creditNote.service";
+import jwtDecode from "jwt-decode";
+import radiologyService from "../../services/radiology.service";
+
+
+const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
+    const [loading, setLoading] = useState(false);
+    const { reportRefId, authToken }: any =
+        useRouter().query;
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+    );
+    const [headerPref, setHeadePref] = useState<any>();
+    const [footerContentPref, setFooterContentPref] = useState<any>();
+    const exchangeToken = localStorage.getItem("exchangeToken");
+    const [radiologyData, setRadiologyData] = useState<any>();
+    const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+
+
+
+
+    const HeaderFun = async () => {
+        const getScopes = await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken
+        );
+        setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    };
+
+    const FooterFun = async () => {
+        const getScopes = await iamService.getPreferenceByPreferenceType(
+            PREFERENCE_TYPES.PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken
+        );
+        setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    };
+
+    const PrintFun = () => {
+        if (router?.query?.authToken) {
+            window.print();
+        }
+    };
+    useEffect(() => {
+        const fetchData = async () => {
+            await Promise.all([
+                radiologyDataApi(),
+                HeaderFun(),
+                FooterFun(),
+            ]);
+
+            setTimeout(PrintFun, 0);
+        };
+        if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
+            console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
+            fetchData();
+            // getDoctorInfo();
+        }
+
+    }, []);
+
+
+    const radiologyDataApi = async () => {
+        const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+        console.log("getData444455", getData?.data?.data);
+        setRadiologyData({ ...getData?.data?.data });
+        await emrService.getEmrResourceInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById).then((res) => {
+            console.log(res?.data?.data, getData?.data?.data?.conductingDoctorInfo?.conductedById, `ress===>1`)
+            if (res?.data?.data?.length > 0) {
+                let ResourceInfoFromEMRSchema: any = {};
+                res?.data?.data?.map((item: any) => {
+                    console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
+                    if (getData?.data?.data?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+                        ResourceInfoFromEMRSchema = {
+                            qualification: item?.attributes?.qualification,
+                            registrationId: item?.attributes?.registrationId,
+                            fullName: item?.attributes?.fullName
+                        }
+                        setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+                        console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+                    }
+                }
+                );
+            }
+        })
+        // getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById)
+    };
+
+
+    // const getDoctorInfo = async (conductedById: any) => {
+    //     await emrService.getEmrResourceInfo(conductedById).then((res) => {
+    //         console.log(res?.data?.data, conductedById, `ress===>1`)
+    //         if (res?.data?.data?.length > 0) {
+    //             let ResourceInfoFromEMRSchema: any = {};
+    //             res?.data?.data?.map((item: any) => {
+    //                 console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
+    //                 if (conductedById === item?.attributes?.providerId) {
+    //                     ResourceInfoFromEMRSchema = {
+    //                         qualification: item?.attributes?.qualification,
+    //                         registrationId: item?.attributes?.registrationId,
+    //                         fullName: item?.attributes?.fullName
+    //                     }
+    //                     setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                     console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+    //                 }
+    //             }
+    //             );
+    //         }
+    //     })
+    // }
+
+    useEffect(() => {
+        const dataElements = document.querySelectorAll('.scroll-to-top');
+        dataElements.forEach(element => {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+    }, []);
+
+    const beforePrint = () => {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            let printContents: any = printContentsElement.innerHTML;
+            let originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            printContentsElement.classList.add('print-scroll');
+        }
+    };
+
+
+    window.onbeforeprint = beforePrint;
+
+    function afterPrint() {
+        const printContentsElement = document.getElementById("data");
+        if (printContentsElement) {
+            printContentsElement.classList.remove('print-scroll');
+        }
+    }
+
+    window.onafterprint = afterPrint;
+
+    return (
+        <>
+            <style jsx>
+                {`
+                  .print-scroll {
+                    height: 100vh; /* Full viewport height */
+                    overflow-y: scroll; /* Enable vertical scrolling */
+                }
+         @page {
+         size: A4;
+         margin: 0;
+         }
+         body {
+         margin: 0;
+         }
+         .page-footer {
+         position: fixed;
+         height:100px;
+         bottom: 0;
+         width: 100%;
+         }
+         .page-header {
+         position: fixed;
+         height:100px;
+         top: 0mm;
+         width: 100%;
+         }
+         .center {
+         text-align: center;
+         }  
+         .page {
+         page-break-after: always;
+         }
+         @media print {
+         thead {
+         display: table-header-group;
+         }
+         tfoot {
+         display: table-footer-group;
+         }
+         button {
+         display: none;
+         }
+         }
+         .notes{
+         padding-top: 20px;
+         }
+         .footer {
+         bottom:0
+         }
+         .urlImg{
+         height: 70px;
+         width: 90px;
+         padding-left: 42rem;
+         }
+         .right{
+         text-align: right;
+         font-weight: 900;
+         }
+         #background{
+         position:fixed;
+         z-index:0;
+         color: #0d745e;
+         font-size: 100px;
+         font-weight: 400px;
+         display: flex;
+         justify-content: center;
+         align-items: center; 
+         top: 0;
+         left: 0;
+         right: 0;
+         bottom: 0;
+         opacity: 0.2;
+         }
+         #bg-text
+         {
+         color:lightgrey;
+         font-size:100px;
+         transform:rotate(300deg);
+         -webkit-transform:rotate(300deg);
+         }
+         .empty-footer {
+         height:100px
+         }
+         .empty-header{
+         height:100px
+         }
+      `}
+            </style>
+
+            <div className="scroll-to-top">
+                <div id="data">
+                    <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
+                        <div className="header1">
+                            <div className="flex print:h-[6rem] pt-[8px]">
+                                <img className="print:w-[49rem]" src={headerPref} />
+                            </div>
+                            <div className="border border-gray-900"></div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <td>
+                                        <div className="empty-header"></div>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div className="content">
+                                            <div className="padding:2px; font-size: 15px;">
+                                                <table className="width: 100%; border-collapse: collapse;">
+                                                    <tr>
+                                                        <td className="p-1">Patient Name</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.fullName}</td>
+                                                        <td className="pl-20">Age</td>
+                                                        <td className="p-1">:&nbsp;{dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td className="p-1">UHID</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.appUserDisplayId}</td>
+                                                        <td className="pl-20">OP Visit No.</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.orderInfo?.visitDisplayId}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td className="p-1">Printed On</td>
+                                                        <td className="p-1">:&nbsp;{moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+                                                        <td className="pl-20">Adm/Consult Doctor</td>
+                                                        <td className="p-1">:&nbsp;{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td className="p-1">Department</td>
+                                                        <td className="p-1">:&nbsp;{"Radiology"}</td>
+                                                        <td className="pl-20">Qualification</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td className="p-1">Registration No.</td>
+                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
+                                                    </tr>
+                                                </table>
+
+                                                <div className="border border-gray-900"></div>
+                                            </div>
+                                            <div className="text-center text-size-30">
+                                                {radiologyData?.serviceType === "AHLL_CARDIOLOGY_CONSULTATION" ? (
+                                                    <h2 className="text-2xl font-bold mt-2 mb-2">DEPARTMENT OF CARDIOLOGY</h2>
+                                                ) : (
+                                                    <h2 className="text-2xl font-bold mt-2 mb-2">DEPARTMENT OF RADIOLOGY</h2>
+                                                )}
+                                                <div className="border border-black-300"></div>
+                                                <h3 className="text-lg">{radiologyData?.testName ? radiologyData?.testName : "--"}</h3>
+                                                <div className="border border-black-300"></div>
+                                            </div>
+                                            <div>
+                                                <div>
+                                                    <div id="background">
+                                                        {radiologyData?.status !== "report_signed_off" ? (
+                                                            <p id="bg-text"> Provisional Report</p>
+                                                        ) : null}
+                                                    </div>
+                                                    <div className="notes p-1">
+                                                        {radiologyData?.reportNotes?.length > 0 ? (
+                                                            <div key={radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.noteId} className="mb-4">
+                                                                <div className="p-2" dangerouslySetInnerHTML={{ __html: radiologyData.reportNotes[radiologyData.reportNotes.length - 1]?.notes }} />
+                                                            </div>
+                                                        ) :
+                                                            "No Reports Available"
+                                                        }
+                                                    </div>
+                                                    <p className="text-center">---End Of The Report---</p>
+                                                    {/* <div className="p-1">
+                                                        {radiologyData?.conductingDoctorInfo?.signUrl ? (
+                                                            <img className="urlImg" src={radiologyData?.conductingDoctorInfo?.signUrl} alt="Doctor's Signature" />
+                                                        ) : null}
+                                                        <p className="text-right">{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</p>
+                                                        <div style={{ textAlign: "right" }}>
+                                                            {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
+                                                        </div>
+                                                        <div style={{ textAlign: "right" }}>{"Cardiology"}</div>
+                                                    </div> */}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="signature-container">
+                                        {
+                                            radiologyData?.conductingDoctorInfo?.signUrl ? <img
+                                                src={radiologyData?.conductingDoctorInfo?.signUrl}
+                                                alt="Dynamic Image"
+                                                style={{ height: '50px', width: '100px', float: "right" }}
+                                            /> : null
+                                        }
+
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td className="text-right">
+                                        <div>
+                                            {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
+                                        </div>
+                                        <div>
+                                            {/* Uncomment and modify the line below to display qualification if needed */}
+                                            {/* {getEmrResourceInfoFromEMR?.qualification || "--"} */}
+                                        </div>
+                                        <div>Radiology</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                            <tfoot>
+                                <tr>
+                                    <td>
+                                        <div className="empty-footer">&nbsp;</div>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div className="footer1">
+                            <div className="border border-gray-900"></div>
+                            <div className="flex print:max-h-[6rem] pb-2">
+                                <img className="print:w-[49rem]" src={footerContentPref} />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
+export default RadiologyPdf;

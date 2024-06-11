@@ -1450,7 +1450,7 @@ position:absolute;
       });
     }
   });
-  const narrowBarWidth = 0.205; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+  const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
 
   // Function to determine PCS value requirements based on the narrow bar width
   const getPcsValueRequirement = (nbWidth) => {
@@ -1538,7 +1538,7 @@ position:absolute;
   // };
 
   function getAgeFromEpoch(epochSeconds) {
-    let currentTimestamp = Math.floor(Date.now() / 1000);
+    let currentTimestamp = Math.floor(Date.now()/1000);
     let ageInSeconds = currentTimestamp - epochSeconds;
     let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
     ageInYears = Math.floor(ageInYears);
@@ -2174,13 +2174,13 @@ position:absolute;
               <div id={contest?.sampleId} className="barcode-container">
                 
                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.fullName}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    {contest?.customerInfo?.fullName?.slice(0, 24)}
+                    &nbsp;&nbsp;
                     {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="80"
+                    height="60"
                     width={narrowBarWidthInUnits}
                     format="CODE128"
                     fontSize="16"
@@ -2201,7 +2201,7 @@ position:absolute;
                
                  
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.sampleType} - {contest?.department}
+                  {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
                   </div>
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
