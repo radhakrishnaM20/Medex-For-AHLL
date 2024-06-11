@@ -15,6 +15,7 @@ import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../model
 import Fuse from "fuse.js";
 import { Sku_Type } from "../../models/MedexSku";
 import ScmSlider from "./ScmSlider";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -33,8 +34,8 @@ class Constants {
 const ScmDashboard = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
 
   const [dailogData, setDailogData] = useState<any>();
@@ -51,8 +52,8 @@ const ScmDashboard = () => {
   });
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -299,18 +300,15 @@ const ScmDashboard = () => {
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [
-                  moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-                ],
+                Today: [moment().startOf("day"), moment().endOf("day")],
                 "Last Week": [
-                  moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  moment().subtract(6, "d").startOf("day"),
+                  moment().endOf("day"),
                 ],
                 "This Month": [
-                  moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-                  moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
-                ]
+                  moment().startOf("month"),
+                  moment().endOf("month"),
+                ],
               }}
               open={openCalendar}
               onChange={onDateChange}
@@ -403,8 +401,8 @@ const ScmDashboard = () => {
             <button
               disabled={count.current == 1 ? true : false}
               className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
                 }`}
               onClick={() => listOrders(Constants.FIRSTPAGE)}
             >
@@ -413,8 +411,8 @@ const ScmDashboard = () => {
             <button
               disabled={count.current == 1 ? true : false}
               className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
                 }`}
               onClick={() => listOrders(Constants.PREVIOUSPAGE)}
               title="Previous"
@@ -444,13 +442,13 @@ const ScmDashboard = () => {
                   : false
               }
               className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
-                  count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                    1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
+                count.current ==
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
                 }`}
               onClick={() => listOrders(Constants.NEXTPAGE)}
               title="Next"
@@ -480,13 +478,13 @@ const ScmDashboard = () => {
                   : false
               }
               className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
-                  count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                    1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
+                count.current ==
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
                 }`}
               onClick={() => listOrders(Constants.LASTPAGE)}
             >

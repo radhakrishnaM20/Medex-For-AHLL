@@ -18,6 +18,8 @@ import moment from "moment";
 import NProgress from "nprogress";
 import { DatePicker, Button } from "antd";
 import LeadsModal from "../Billing/LeadsModal";
+import 'moment-timezone';
+
 
 const { RangePicker } = DatePicker;
 
@@ -34,8 +36,8 @@ class Constants {
 
 function LeadsDashboard(medexUid: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
@@ -67,9 +69,11 @@ function LeadsDashboard(medexUid: any) {
     (state: any) => state.loggedInUserInfo
   );
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
