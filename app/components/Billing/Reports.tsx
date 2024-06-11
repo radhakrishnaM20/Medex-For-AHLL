@@ -15,7 +15,7 @@ const Reports = ({ medexUser }: any) => {
       mobileNo: medexUser?.appUserInfo?.mobileNumber,
       uhid: medexUser?.appUserDisplayId,
     };
-    const reports: any = await ahlls.getReportsFilter(medexUid);
+    const reports: any = await ahllCustomerReports.getReportsFilter(medexUid);
     setReportsData((reports?.data?.reports).reverse());
   };
 
