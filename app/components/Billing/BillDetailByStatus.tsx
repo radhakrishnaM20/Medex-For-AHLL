@@ -309,7 +309,7 @@ function OpenBill() {
           }
         }
         else {
-          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId === filterByCommon || objItem?.orderBillId === filterByCommon || objItem?.customerInfo?.appUserDisplayId === filterByCommon);
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderBillId?.toLowerCase()=== filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
           result = tempOrdersArray;
         }
       }
