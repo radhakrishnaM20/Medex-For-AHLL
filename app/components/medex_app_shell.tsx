@@ -706,13 +706,13 @@ function MedeXAppShell({
               </Transition.Root>
 
               {/* Static sidebar for desktop */}
-              <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
+              <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r scrollbar-hide">
                 {/* Sidebar component, swap this element with another sidebar if you like */}
                 <div className="flex flex-col flex-grow  bg-cyan-600 pb-4 overflow-y-hidden divide-y divide-primary-800 ">
                   <div className="flex items-center flex-shrink-0 p-4 bg-cyan-600 border-b-white" >
                     <img
                       onClick={() => (window.location.href = "/")}
-                      className="h-12 w-auto cursor-pointer mb-4"
+                      className="h-10 mb-2 w-auto cursor-pointer"
                       src="/ahll_logo_white.png"
                       alt="AHLL"
                     />

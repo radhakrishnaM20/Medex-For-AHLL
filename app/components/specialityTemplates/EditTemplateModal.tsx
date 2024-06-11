@@ -72,7 +72,7 @@ export default function EditTemplateModal({
           </Transition.Child>
 
           <div className="fixed z-10 inset-0 overflow-y-auto">
-            <div className="flex items-end sm:items-center justify-center p-4 text-center sm:p-0">
+            <div className="flex items-end sm:items-center mt-16 justify-center p-4 text-center sm:p-0">
               <Transition.Child
                 as={Fragment}
                 enter="ease-out duration-300"
@@ -86,7 +86,7 @@ export default function EditTemplateModal({
                   className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform 
               transition-all sm:my-8 sm:max-w-5xl lg:w-full"
                 >
-                  <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                  <div className="bg-slate-300 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                     <div className="sm:flex sm:items-start">
                       <div className="mt-3 text-center sm:mt-0 sm:ml-2 sm:text-left">
                         <Dialog.Title
@@ -120,8 +120,8 @@ export default function EditTemplateModal({
                       <button
                         onClick={() => submitHandler()}
                         className="w-full inline-flex justify-center rounded-md border border-transparent 
-                    shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white hover:bg-primary-600 
-                    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-400 sm:ml-3 sm:w-auto 
+                    shadow-sm px-4 py-2 bg-cyan-600 text-base font-medium text-white hover:bg-cyan-600 
+                    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-400 sm:ml-3 sm:w-auto 
                     sm:text-sm"
                       >
                         Update
@@ -130,9 +130,9 @@ export default function EditTemplateModal({
                     <button
                       type="button"
                       className="w-full inline-flex justify-center rounded-md border border-transparent 
-                    shadow-sm px-4 py-2 bg-primary-500 text-base font-medium text-white 
-                    hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 
-                    focus:ring-primary-400 sm:ml-3 sm:w-auto sm:text-sm"
+                    shadow-sm px-4 py-2 bg-cyan-600 text-base font-medium text-white 
+                    hover:bg-cyan-600 focus:outline-none focus:ring-2 focus:ring-offset-2 
+                    focus:ring-cyan-400 sm:ml-3 sm:w-auto sm:text-sm"
                       onClick={() => setOpen(false)}
                     >
                       Close

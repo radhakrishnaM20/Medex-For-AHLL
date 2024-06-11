@@ -3815,7 +3815,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         />
       </div>
 
-      <div className="flex flex-col h-screen overflow-scroll">
+      <div className="flex flex-col h-screen overflow-scroll pb-10">
         <div></div>
         <form
           onSubmit={handleSubmit(onSubmit)}

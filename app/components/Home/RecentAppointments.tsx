@@ -25,7 +25,7 @@ const announcements = [
 
 const RecentAppointments = () => {
   return (
-    <div><section aria-labelledby="announcements-title">
+    <div><section aria-labelledby="announcements-title shadow-lg">
     <div className="rounded-lg bg-white overflow-hidden shadow">
       <div className="p-6">
         <h2 className="text-base font-medium text-gray-900" id="announcements-title">

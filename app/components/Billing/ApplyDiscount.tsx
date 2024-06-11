@@ -972,7 +972,7 @@ function ApplyDiscount({
           </div>
           {discountInfo?.planName || apiSchemaData?.discountInfo?.planName || discretionaryPercentage > 0 ? (
             <div className="py-4 col-start-2 col-span-3 mr-4">
-              <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
+              <div className="sm:flex space-between sm:items-start bg-slate-200 p-4 rounded-lg">
                 <div className="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary-100 sm:mx-0 sm:h-10 sm:w-10">
                   <InformationCircleIcon
                     className="h-6 w-6 text-primary-900"

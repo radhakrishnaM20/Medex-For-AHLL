@@ -573,7 +573,7 @@ const BillCancelAction = ({
         onClose={() => setShowModal(false)}
         show={showModal}
       >
-        <div className="bg-background shadow overflow-scroll sm:rounded-lg">
+        <div className="bg-amber-400 shadow overflow-scroll sm:rounded-lg">
           <div className="px-4 py-4">
             <h5 className="text-md leading-6 font-medium text-secondary-900">
               View Log Details
@@ -587,7 +587,7 @@ const BillCancelAction = ({
               <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
                   <table className="min-w-full divide-y divide-gray-300">
-                    <thead className="bg-secondary-50">
+                    <thead className="bg-slate-200">
                       <tr>
                         <th
                           scope="col"
@@ -829,17 +829,17 @@ const BillCancelAction = ({
                             </Listbox.Label>
                             <div className="relative">
                               <div className="inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
-                                <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-indigo-600">
+                                <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-cyan-600">
                                   <div
                                     onClick={(e) => cancelPackage(e)}
-                                    className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
+                                    className="relative inline-flex items-center bg-cyan-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
                                   >
                                     <CheckIcon className="h-5 w-5" aria-hidden="true" />
                                     <p className="ml-2.5 text-sm font-medium">
                                       {selectedApproval.title}
                                     </p>
                                   </div>
-                                  <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                  <Listbox.Button className="relative inline-flex items-center bg-cyan-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-cyan-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
                                     <span className="sr-only">Change Approval</span>
                                     <ChevronDownIcon
                                       className="h-5 w-5 text-onPrimary"
@@ -865,7 +865,7 @@ const BillCancelAction = ({
                                           className={({ active }) =>
                                             classNames(
                                               active
-                                                ? "text-onPrimary bg-indigo-500"
+                                                ? "text-onPrimary bg-cyan-600"
                                                 : "text-secondary-900",
                                               "cursor-default select-none relative p-4 text-sm"
                                             )
@@ -902,7 +902,7 @@ const BillCancelAction = ({
                                               <p
                                                 className={classNames(
                                                   active
-                                                    ? "text-indigo-200"
+                                                    ? "text-cyan-100"
                                                     : "text-secondary-500",
                                                   "mt-2"
                                                 )}

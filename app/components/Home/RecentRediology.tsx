@@ -45,7 +45,7 @@ const RecentRadiology = () => {
     console.log(radiologyData, "arr")
 
     return (
-        <div className="flex w-[90%] bg-white overflow-hidden rounded">
+        <div className="flex w-[99%] bg-white shadow-lg overflow-hidden rounded">
             <div className="p-6 w-full">
                 <h2
                     className="text-base font-medium text-gray-900"

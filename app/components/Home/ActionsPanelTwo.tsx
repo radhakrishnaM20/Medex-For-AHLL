@@ -408,7 +408,7 @@ const ActionsPanelTwo = () => {
                 setSearchField={setSearchField}
             />
             <div className="flex justify-start pt-16 h-[100%] mb-4 pb-4">
-                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                <div className="block relative p-4 rounded shadow-lg bg-white w-[50%] ">
                     <label
                         htmlFor="title"
                         className="absolute -top-4 left-2 -mt-px inline-block bg-black text-xs font-medium text-gray-900"
@@ -428,7 +428,7 @@ const ActionsPanelTwo = () => {
                         </h5>
                     </div>
                 </div>
-                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                <div className="block relative p-4 rounded shadow-lg bg-white w-[50%] ml-4">
                     <label
                         htmlFor="title"
                         className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"
@@ -448,7 +448,7 @@ const ActionsPanelTwo = () => {
                         </h5>
                     </div>
                 </div>
-                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                <div className="block relative p-4 rounded shadow-lg bg-white w-[50%] ml-4">
                     <label
                         htmlFor="title"
                         className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"
@@ -469,7 +469,7 @@ const ActionsPanelTwo = () => {
                         </h5>
                     </div>
                 </div>
-                <div className="block relative p-4 rounded shadow-md bg-white w-[50%] ml-4">
+                <div className="block relative p-4 rounded shadow-lg bg-white w-[50%] ml-4">
                     <label
                         htmlFor="title"
                         className="absolute -top-4 left-2 -mt-px inline-block bg-white  text-xs font-medium text-gray-900"

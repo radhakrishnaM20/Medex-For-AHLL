@@ -894,7 +894,7 @@ const RefundModel = ({
                       <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                         <div className="shadow overflow-hidden border-b border-gray-200 ">
                           <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-background">
+                            <thead className="bg-slate-300">
                               <tr>
                                 <th
                                   scope="col"

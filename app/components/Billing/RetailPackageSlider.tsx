@@ -76,8 +76,8 @@ function RetailPackageSlider({
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >
-                <Dialog.Panel className="pointer-events-auto w-screen max-w-4xl ">
-                  <div className="flex h-full flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
+                <Dialog.Panel className="pointer-events-auto overflow-y-scroll w-screen max-w-4xl">
+                  <div className="flex h-full mt-20 flex-col w-full overflow-y-scroll bg-white py-4  shadow-xl">
                     <div className="bg-surface rounded-lg py-6 px-4 sm:px-6">
                       <div className="flex items-center justify-between">
                         <div className="ml-3 flex h-7 items-center justify-between w-full">
@@ -158,7 +158,7 @@ function RetailPackageSlider({
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.subGroup?.subGroupName
                                             ? item?.subGroup?.subGroupName
-                                            : item?.itemInfo?.subGroup?.subGroupName                                          }
+                                            : item?.itemInfo?.subGroup?.subGroupName}
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.serviceType ? item?.serviceType : item?.itemInfo?.serviceType}

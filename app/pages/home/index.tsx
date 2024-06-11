@@ -95,11 +95,11 @@ const HomePage = () => {
 
                                     {/* Announcements */}
                                 </div>
-                                <div className='flex  grid grid-cols-2'>
+                                <div className='flex gap-4  grid grid-cols-2'>
                                     <RecentRadiology></RecentRadiology>
                                     <RecentCardiology></RecentCardiology>
                                 </div>
-                                <section aria-labelledby="announcements-title" className="overflow-y-auto scrollbar-hide">
+                                <section aria-labelledby="announcements-title" className="overflow-y-auto pb-10 scrollbar-hide">
                                     <div className="rounded-lg bg-white overflow-hidden border">
                                         <div className="p-6">
                                             <h2 className="text-lg font-extrabold text-gray-900" id="announcements-title">

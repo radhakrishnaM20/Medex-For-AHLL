@@ -252,7 +252,7 @@ export const SampleTransfer = () => {
                       <button
                         onClick={labSampleId}
                         onKeyDown={labSampleId}
-                        className="bg-transparent hover:bg-primary-500 text-primary-700 font-normal hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-1 ml-3"
+                        className=" hover:bg-amber-400 text-primary-700 font-normal hover:text-white py-1 px-4 border border-primary-500 rounded mt-1 ml-3"
                       >
                         Add
                       </button>
@@ -267,7 +267,7 @@ export const SampleTransfer = () => {
                   <button
                     type="button"
                     onClick={() => transferSamples()}
-                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-cyan-700 bg-cyan-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500"
                   >
                     Transfer Samples
                   </button>

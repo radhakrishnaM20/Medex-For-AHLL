@@ -180,11 +180,11 @@ const FulfillmentDetails = () => {
   };
 
   return (
-    <div className="overflow-y-scroll h-screen">
+    <div className="overflow-y-scroll h-screen pb-10">
 
       {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.isFulfillmentPageEnable ?
         <div>
-          <div className="flex justify-between items-center h-20 bg-cyan-600 mb-4">
+          <div className="flex justify-between items-center h-14 bg-cyan-600 mb-4">
             <div className="lg:ml-6 text-2xl text-white flex font-bold">Item Fulfillment</div>
             <div className="flex mr-4">
               <button
@@ -297,7 +297,7 @@ const FulfillmentDetails = () => {
                   </div>
                   <button
                     onClick={openBill}
-                    className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+                    className="text-cyan-700 hover:text-white border border-cyan-700 hover:bg-cyan-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
                   >
                     View Order
                   </button>

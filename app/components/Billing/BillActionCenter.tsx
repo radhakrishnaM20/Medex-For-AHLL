@@ -2836,7 +2836,7 @@ const BillActionCenter = ({
                                   ?.isPrintEstimateEnable ? (
                                   <button
                                     onClick={PrintEstimateFun}
-                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                   >
                                     Print Estimate
                                   </button>
@@ -2854,12 +2854,12 @@ const BillActionCenter = ({
                                       </Listbox.Label>
                                       <div className="relative">
                                         <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-cyan-600">
                                             <div
                                               onClick={() =>
                                                 handleChange(selectedCheckout)
                                               }
-                                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                              className="relative inline-flex items-center bg-cyan-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
                                             >
                                               <CheckIcon
                                                 className="h-5 w-5"
@@ -2870,7 +2870,7 @@ const BillActionCenter = ({
                                               </p>
                                             </div>
 
-                                            <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                            <Listbox.Button className="relative inline-flex items-center bg-cyan-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-cyan-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
                                               <span className="sr-only">
                                                 Change Checkout
                                               </span>
@@ -2897,7 +2897,7 @@ const BillActionCenter = ({
                                                   className={({ active }) =>
                                                     classNames(
                                                       active
-                                                        ? "text-white bg-primary-500"
+                                                        ? "text-white bg-cyan-600"
                                                         : "text-gray-900",
                                                       "cursor-default select-none relative p-4 text-sm"
                                                     )
@@ -2934,7 +2934,7 @@ const BillActionCenter = ({
                                                       <p
                                                         className={classNames(
                                                           active
-                                                            ? "text-primary-200"
+                                                            ? "text-cyan-100"
                                                             : "text-gray-500",
                                                           "mt-2"
                                                         )}
@@ -2984,7 +2984,7 @@ const BillActionCenter = ({
                             <button
                               onClick={createCorporateOrder}
                               disabled={disableCreateOrder}
-                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
+                              className="relative inline-flex items-center hover:bg-cyan-700 bg-cyan-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
                             >
                               {" "}
                               create order{" "}
@@ -3115,7 +3115,7 @@ const BillActionCenter = ({
                             <button
                               onClick={() => printInvoiceFun()}
                               type="submit"
-                              className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              className="inline-flex ml-6 items-center px-4 py-2 text-base font-medium rounded-md shadow-lg text-white bg-[#fbbf24] hover:bg-amber-500 focus:outline-none focus:ring-2 focus:ring-offset-2"
                             >
                               Print Invoice
                             </button>

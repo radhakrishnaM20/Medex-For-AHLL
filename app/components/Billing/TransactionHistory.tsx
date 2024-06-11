@@ -62,8 +62,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   return (
     <div>
       <div className="billTotal-main overflow-y-scroll -mt-4 h-[25rem] pb-16">
-        <div className="flex justify-between bg-surface ">
-          <h4 className="mt-4 text-gray-800 font-bold pl-4">
+        <div className="flex justify-between bg-amber-400">
+          <h4 className="mt-4 text-black font-bold pl-4">
             Transactions History
           </h4>
           <div className="underline text-indigo-600 text-lg font-normal px-8 py-4 cursor-pointer" onClick={() => AllPdfFun()}>All</div>
@@ -152,7 +152,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           }}
                           href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
                           target="_blank"
-                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           rel="noreferrer"
                         >
                           Print

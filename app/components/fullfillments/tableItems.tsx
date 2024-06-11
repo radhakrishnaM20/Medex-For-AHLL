@@ -241,7 +241,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
             type="submit"
             onClick={(e) => orderData(orderId)}
             className={
-              "inline-flex items-center px-4 py-2 mr-6 mt-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+              "inline-flex items-center px-4 py-2 mr-6 mt-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-cyan-600 hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
             }
           >
             <svg
@@ -271,7 +271,7 @@ const TableList = ({  orderId, showUpdate,loading, setLoading }: any) => {
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-background">
+                <thead className="bg-slate-300">
                   <tr>
                     <th
                       scope="col"

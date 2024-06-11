@@ -148,7 +148,7 @@ const RecentOrders = () => {
 
   return (
     <>
-      <div className="flex">
+      <div className="flex shadow-lg">
         <div className="flex w-[80%] bg-white overflow-hidden">
           <div className="p-4 w-96 h-96"> {/* Adjust height here */}
             <Bar data={data} options={options} height={350} /> {/* Adjust height here */}
