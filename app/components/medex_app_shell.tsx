@@ -49,6 +49,9 @@ import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
 import leadsService from "../services/lead.service";
 import moment from "moment";
+import 'moment-timezone';
+
+
 import {
   CollectionOutline,
   Exclamation,
@@ -319,8 +322,10 @@ function MedeXAppShell({
   removeAppshellHtml,
 }: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
+    // moment().startOf("day"),
+    // moment().endOf("day"),
   ];
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -334,9 +339,11 @@ function MedeXAppShell({
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [leads, setLeads] = useState(0);
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [open, setOpen] = useState(true);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");

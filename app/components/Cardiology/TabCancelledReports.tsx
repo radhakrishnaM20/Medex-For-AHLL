@@ -18,18 +18,22 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
+
 
 const { RangePicker } = DatePicker;
 
 function TabCancelledReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -397,7 +401,7 @@ function TabCancelledReports() {
                                         : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {item?.status === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED :item?.status }
+                          {item?.status === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : item?.status}
                         </span>
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">

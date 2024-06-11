@@ -19,6 +19,7 @@ import Loader from "../../components/Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import 'moment-timezone';
 
 
 const { RangePicker } = DatePicker;
@@ -38,8 +39,8 @@ class Constants {
 const Mainbody = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [open, setOpen] = useState<boolean>(false);
   const [dailogData, setDailogData] = useState<any>();
@@ -62,9 +63,11 @@ const Mainbody = () => {
   const [serachResultArray, setSearchResultArray] = useState<any>([])
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -263,7 +266,7 @@ const Mainbody = () => {
 
 
   const FilterOrderByAppointmentId = (e: any) => {
-    let SerchValue =  e.target.value.trim()
+    let SerchValue = e.target.value.trim()
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
     if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
@@ -297,8 +300,8 @@ const Mainbody = () => {
       tempOrdersArray = storeAllData
     }
 
-   
-    setPatientName(() =>SerchValue);
+
+    setPatientName(() => SerchValue);
     setFulfillments(() => tempOrdersArray);
     paginate(1);
   };

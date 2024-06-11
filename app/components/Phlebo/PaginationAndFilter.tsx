@@ -226,7 +226,9 @@ function PaginationAndFilter({
             <RangePicker
               className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
               ranges={{
-                Today: [moment().startOf("day"), moment().endOf("day")],
+                Today: [moment.tz("Asia/Kolkata").startOf('day'),
+                moment.tz("Asia/Kolkata").endOf('day')],
+                
                 "Last Week": [
                   moment().subtract(6, "d").startOf("day"),
                   moment().endOf("day"),
