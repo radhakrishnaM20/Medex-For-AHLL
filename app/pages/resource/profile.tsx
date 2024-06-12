@@ -5,7 +5,7 @@ import FacilityDialogModal from "../../components/dailogModals/facilityDialogMod
 import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
 
 const UserProfile: NextPage = () => {
-  let loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  let loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
 
   const [showFacilityModal, setShowFacilityModal] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(false);
@@ -20,8 +20,8 @@ function sortFacilitiesByName(facilitiesArray:any) {
   const arrayCopy = [...facilitiesArray];
   
   return arrayCopy.sort((a, b) => {
-      const nameA = a.facilityName.toUpperCase();
-      const nameB = b.facilityName.toUpperCase();
+      const nameA = a?.facilityName?.toUpperCase();
+      const nameB = b?.facilityName?.toUpperCase();
       
       if (nameA < nameB) {
           return -1;
@@ -41,10 +41,10 @@ function sortFacilitiesByName(facilitiesArray:any) {
     const sortedRoles = [...roles];
 
     // Sort the array based on the 'roles' property   
-    sortedRoles.sort((roleA, roleB) => {
+    sortedRoles?.sort((roleA, roleB) => {
         // Extract the roles from the objects
-        const nameA = roleA.toLowerCase();
-        const nameB = roleB.toLowerCase();
+        const nameA = roleA?.toLowerCase();
+        const nameB = roleB?.toLowerCase();
 
         // Compare the roles
         if (nameA < nameB) {

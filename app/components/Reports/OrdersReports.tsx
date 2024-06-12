@@ -64,7 +64,7 @@ function OrdersReports() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
-    console.log("dateFiltersdateFilters1",dateFilters)
+    console.log("dateFiltersdateFilters1", dateFilters)
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -214,6 +214,7 @@ function OrdersReports() {
         setReportName(() => event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
+        setSelectAllClicked(false)
         fetchReportsData(selectedOption);
     };
 
@@ -253,65 +254,9 @@ function OrdersReports() {
         setAvailableFields([...availableFields, fieldToRemove]);
     };
 
-
-    // const generateReport = async () => {
-
-    //     let fromDate = epochToDate(dateFilters?.from)
-    //     let todate = epochToDate(dateFilters?.to)
-    //     let fieldName = `ahll_reports_${reportInfo?.view_name}`;
-
-    //     let condition = '';
-    //     if (selectedFacilityName) {
-    //         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
-    //     }
-    //     if (dateParamField) {
-    //         if (condition) {
-    //             condition += ', ';
-    //         }
-    //         condition += `${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}", _lte: "${todate}"}`;
-    //     }
-    //     if (condition) {
-    //         fieldName += `(where: { ${condition} })`;
-    //     }
-
-    //     console.log("fieldNamefieldNamefieldName", fieldName)
-
-    //     let query = "query MyQuery {\n";
-    //     query += `${fieldName} {\n`;
-    //     selectedFields.forEach(field => {
-    //         query += `    ${field}\n`;
-    //     });
-    //     query += "  }\n";
-    //     query += "}\n";
-
-    //     const data = {
-    //         query: query,
-    //         variables: {}
-    //     }
-
-    //     const headers = {
-    //         'Content-Type': 'application/json'
-    //     };
-    //     let response = await hasuraService.reports(data)
-
-    //     // const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-
-    //     const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
-
-    //     if (newData?.length > 0) {
-    //         setOpenDialogBox(true)
-    //         setReportsData(prevData => [...prevData, ...newData]);
-    //     } else {
-    //         setAlertMessage("No Data to Generate Report");
-    //         setAlertMessageStatus(true);
-    //     }
-
-    // };
-
-
     const generateReport = async () => {
         try {
-            console.log('reportInfo',reportInfo)
+            console.log('reportInfo', reportInfo)
             setReportsData(() => [])
 
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
@@ -363,7 +308,7 @@ function OrdersReports() {
                 }`;
 
                 const data = { query };
-                
+
                 response = await hasuraService.reports(data);
                 newData = response?.data?.data?.[fieldName] || [];
             } else if (reportInfo?.reporttype === "scm") {
@@ -384,7 +329,7 @@ function OrdersReports() {
 
                 // response = await hasuraService.reports(data);
             }
-            
+
             if (newData?.length > 0) {
                 setOpenDialogBox(true);
                 setReportsData(prevData => [...prevData, ...newData]);
@@ -471,10 +416,10 @@ function OrdersReports() {
         // Format the date to dd/MM/YYYY 12:59 PM
         return date.format('DD/MM/YYYY h:mm A');
 
-        
+
     }
     function epochToStartDate(epochTimestamp) {
-      
+
 
 
         const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
@@ -589,13 +534,14 @@ function OrdersReports() {
 
 
     const facilityNameForUser = () => {
-        const facilityNames = loggedInUser?.facilities?.map(facility => facility?.facilityName?.trim());
+        let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
+        const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
         setAssignedFacilityNameToUser(facilityNames)
 
         if (facilityNames.length === 1) {
-            setSelectedFacilityName(facilityNames?.[0]);
+            setSelectedFacilityName(facilityNames?.[facilityNames?.length - 1]);
         }
-        console.log(facilityNames[0], "facilityNamesfacilityNames");
+        console.log(facilityNames[0],loggedInUser, "facilityNamesfacilityNames");
     }
     console.log(selectedFacilityName?.length, "selectedFacilityName")
 
@@ -642,6 +588,7 @@ function OrdersReports() {
         setDateParamField("")
         setAvailableFields(null)
         setSelectedFields(null)
+        setAssignedFacilityNameToUser(null)
         setDateFilters(
             {
                 from: DEFAULT_DATE_RANGE[0].unix(),
@@ -704,7 +651,7 @@ function OrdersReports() {
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
                                 {
                                     loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
-                                        <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                             <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
                                         </select> :
                                         <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
@@ -957,6 +904,19 @@ function OrdersReports() {
                     selectedFields={selectedFields}
                     reportsData={reportsData}
                     reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
                 />
             </div>
 
