@@ -33,16 +33,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
 
-  // const [referralBy, setReferralBy] = useState({
-  //   referralTypeId: ApiData?.referralInfo?.referralTypeId
-  //     ? ApiData?.referralInfo?.referralTypeId
-  //     : 101,
-
-  //   referralBy: ApiData?.referralInfo?.referralType
-  //     ? ApiData?.referralInfo?.referralType
-  //     : "Self",
-  // });
-
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -70,8 +60,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
   };
-
-
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
@@ -104,6 +92,21 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
     setSearchKey(() => e.target.value)
+    if (e.target.value?.length === 0) {
+      const updatedReferralInfo = {
+        ...ApiData.referralInfo,
+        referralTypeId: ApiData?.referralInfo?.referralTypeId,
+        referralType: ApiData?.referralInfo?.referralType,
+        referralDisplayId: null,
+        referralName:null
+      };
+  
+      const updatedApiData = {
+        ...ApiData,
+        referralInfo: updatedReferralInfo
+      };
+     setApiSchemaData({...updatedApiData});
+    }
   }
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
@@ -197,6 +200,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
     ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length>0?data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId:null;
     setSearchKey(() => context?.referralName);
+    
     setCursor(0);
   };
 
