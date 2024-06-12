@@ -210,10 +210,11 @@ function OrdersReports() {
         setSelectedFacilityNameEnabled(true);
         setDateParams(null)
         setAvailableFields(() => []);
-        setSelectedFields(() => [])
+         setSelectedFields(() => [])
         setReportName(() => event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
+        setSelectAllClicked(false)
         fetchReportsData(selectedOption);
     };
 
@@ -252,62 +253,6 @@ function OrdersReports() {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
         setAvailableFields([...availableFields, fieldToRemove]);
     };
-
-
-    // const generateReport = async () => {
-
-    //     let fromDate = epochToDate(dateFilters?.from)
-    //     let todate = epochToDate(dateFilters?.to)
-    //     let fieldName = `ahll_reports_${reportInfo?.view_name}`;
-
-    //     let condition = '';
-    //     if (selectedFacilityName) {
-    //         condition += `Center_Name: { _eq: "${selectedFacilityName}" }`;
-    //     }
-    //     if (dateParamField) {
-    //         if (condition) {
-    //             condition += ', ';
-    //         }
-    //         condition += `${dateParamField?.replace(/\s+/g, '_')}:{_gte: "${fromDate}", _lte: "${todate}"}`;
-    //     }
-    //     if (condition) {
-    //         fieldName += `(where: { ${condition} })`;
-    //     }
-
-    //     console.log("fieldNamefieldNamefieldName", fieldName)
-
-    //     let query = "query MyQuery {\n";
-    //     query += `${fieldName} {\n`;
-    //     selectedFields.forEach(field => {
-    //         query += `    ${field}\n`;
-    //     });
-    //     query += "  }\n";
-    //     query += "}\n";
-
-    //     const data = {
-    //         query: query,
-    //         variables: {}
-    //     }
-
-    //     const headers = {
-    //         'Content-Type': 'application/json'
-    //     };
-    //     let response = await hasuraService.reports(data)
-
-    //     // const response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-
-    //     const newData = response?.data?.data?.[`ahll_reports_${reportInfo?.view_name}`];
-
-    //     if (newData?.length > 0) {
-    //         setOpenDialogBox(true)
-    //         setReportsData(prevData => [...prevData, ...newData]);
-    //     } else {
-    //         setAlertMessage("No Data to Generate Report");
-    //         setAlertMessageStatus(true);
-    //     }
-
-    // };
-
 
     const generateReport = async () => {
         try {
@@ -642,6 +587,7 @@ function OrdersReports() {
         setDateParamField("")
         setAvailableFields(null)
         setSelectedFields(null)
+        setAssignedFacilityNameToUser(null)
         setDateFilters(
             {
                 from: DEFAULT_DATE_RANGE[0].unix(),
@@ -957,6 +903,19 @@ function OrdersReports() {
                     selectedFields={selectedFields}
                     reportsData={reportsData}
                     reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
                 />
             </div>
 

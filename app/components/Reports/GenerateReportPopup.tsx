@@ -15,7 +15,19 @@ export default function GenerateReportPopup({
   loading,
   selectedFields,
   reportsData,
-  reportInfo
+  reportInfo,
+  setSelectedFields,
+  availableFields,
+  setAvailableFields,
+  setReports,
+  setReportName,
+  setReportSelected,
+  setCategories,
+  setDateParams,
+  setSelectedFacilityName,
+  setSelectedCategory,
+  setDateParamField,
+  setAssignedFacilityNameToUser
 }: any) {
   const cancelButtonRef = useRef(null);
 
@@ -123,16 +135,29 @@ export default function GenerateReportPopup({
   const setCellBackground = (worksheet, cellAddress, bgColor) => {
     const cell = worksheet[cellAddress];
     if (!cell) {
-      worksheet[cellAddress] = { s: { fill: { bgColor: { rgb: bgColor } } } }; 
+      worksheet[cellAddress] = { s: { fill: { bgColor: { rgb: bgColor } } } };
     } else {
       if (!cell.s) {
-        cell.s = {}; 
+        cell.s = {};
       }
       cell.s.fill = { bgColor: { rgb: bgColor } }; // Set the background color
     }
   };
 
-
+  const handleClose = () => {
+    setOpenPopup(false),
+    setReportName("")
+    setReports([])
+    setReportSelected(false)
+    setCategories([])
+    setDateParams([])
+    setSelectedFacilityName("")
+    setSelectedCategory("")
+    setDateParamField("")
+    setAvailableFields(null)
+    setSelectedFields(null)
+    setAssignedFacilityNameToUser(null)
+  }
 
   return (
     <Transition.Root show={openPopup} as={Fragment}>
@@ -185,7 +210,7 @@ export default function GenerateReportPopup({
                 <button
                   ref={cancelButtonRef}
                   className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300"
-                  onClick={() => setOpenPopup(false)}
+                  onClick={handleClose}
                 >
                   Close
                 </button>
