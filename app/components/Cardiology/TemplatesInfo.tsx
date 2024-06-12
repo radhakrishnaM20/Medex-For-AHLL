@@ -403,11 +403,10 @@ function TemplatesInfo({
 //   };
 
 const printAll = () => {
-window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}`);
-// router.replace({
-//   query: `reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${loggedInUser?.authToken}`,
-// });
-}
+ 
+  // Opening a new window with the appropriate parameters
+  window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}`);
+};
 
   const editDoctor = () => {
     setOpenDocModal(true);

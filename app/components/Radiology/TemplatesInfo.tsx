@@ -413,7 +413,7 @@ function TemplatesInfo({
   // };
   console.log(radiologyData?.fulfillmentDisplayId,exchangeToken,"loggedInUser?.authToken");
   const printAll = () => {
-    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}`);
+    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}`);
     // router.replace({
     //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
     // });
@@ -427,7 +427,7 @@ function TemplatesInfo({
   };
 
   const headerAndFooterFunction = () => {
-    setHeaderAndFooterState(false);
+    // setHeaderAndFooterState(false);
     setHeaderAndFooterState(!headerAndFooterState);
   };
 
@@ -1128,8 +1128,7 @@ position:absolute;
                 ) : null}
               </div>
               <div>
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                  .isRadiologyPrintReportEnable ? (
+                {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
                   printButton ? (
                     <div className="">
                       <button
@@ -1153,8 +1152,7 @@ position:absolute;
                 ) : null}
               </div>
 
-              {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                .isRadiologyViewRemarksEnable ? (
+              {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
                 <div className="">
                   <button
                     className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
