@@ -64,7 +64,7 @@ function OrdersReports() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
-    console.log("dateFiltersdateFilters1",dateFilters)
+    console.log("dateFiltersdateFilters1", dateFilters)
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -210,7 +210,7 @@ function OrdersReports() {
         setSelectedFacilityNameEnabled(true);
         setDateParams(null)
         setAvailableFields(() => []);
-         setSelectedFields(() => [])
+        setSelectedFields(() => [])
         setReportName(() => event.target.value)
         setReportSelected(true);
         const selectedOption = reports.find(report => report.reportname === event.target.value);
@@ -256,7 +256,7 @@ function OrdersReports() {
 
     const generateReport = async () => {
         try {
-            console.log('reportInfo',reportInfo)
+            console.log('reportInfo', reportInfo)
             setReportsData(() => [])
 
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
@@ -308,7 +308,7 @@ function OrdersReports() {
                 }`;
 
                 const data = { query };
-                
+
                 response = await hasuraService.reports(data);
                 newData = response?.data?.data?.[fieldName] || [];
             } else if (reportInfo?.reporttype === "scm") {
@@ -329,7 +329,7 @@ function OrdersReports() {
 
                 // response = await hasuraService.reports(data);
             }
-            
+
             if (newData?.length > 0) {
                 setOpenDialogBox(true);
                 setReportsData(prevData => [...prevData, ...newData]);
@@ -416,10 +416,10 @@ function OrdersReports() {
         // Format the date to dd/MM/YYYY 12:59 PM
         return date.format('DD/MM/YYYY h:mm A');
 
-        
+
     }
     function epochToStartDate(epochTimestamp) {
-      
+
 
 
         const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
@@ -534,13 +534,14 @@ function OrdersReports() {
 
 
     const facilityNameForUser = () => {
-        const facilityNames = loggedInUser?.facilities?.map(facility => facility?.facilityName?.trim());
+        let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
+        const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
         setAssignedFacilityNameToUser(facilityNames)
 
         if (facilityNames.length === 1) {
-            setSelectedFacilityName(facilityNames?.[0]);
+            setSelectedFacilityName(facilityNames?.[facilityNames?.length - 1]);
         }
-        console.log(facilityNames[0], "facilityNamesfacilityNames");
+        console.log(facilityNames[0],loggedInUser, "facilityNamesfacilityNames");
     }
     console.log(selectedFacilityName?.length, "selectedFacilityName")
 
@@ -650,7 +651,7 @@ function OrdersReports() {
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
                                 {
                                     loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
-                                        <select className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                             <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
                                         </select> :
                                         <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
