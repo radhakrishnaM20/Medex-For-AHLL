@@ -340,6 +340,7 @@ function ReportsInfo({
         reportUrl: result.data.data.blobUrl,
         reportData: {
           test: radiologyData?.testName,
+          testId: radiologyData?.testId,
         },
         sourceInfo: {
           sourceName: "",

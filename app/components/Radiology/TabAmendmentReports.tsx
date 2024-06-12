@@ -18,18 +18,21 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
 function TabAmendmentReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -375,25 +378,25 @@ function TabAmendmentReports() {
                         {item.testName}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <span
+                        <span
                           className={
                             item?.status === RadiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : item?.status === RadiologyStatus.REPORT_CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : item?.status === RadiologyStatus.PATIENT_ARRIVED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status === RadiologyStatus.REPORT_DRAFTED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status ===
-                                RadiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                  RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                item?.status ===
-                                  RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : item?.status === RadiologyStatus.PATIENT_ARRIVED
+                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  : item?.status === RadiologyStatus.REPORT_DRAFTED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : item?.status ===
+                                      RadiologyStatus.REPORT_SIGNED_OFF
+                                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                      : item?.status ===
+                                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                        item?.status ===
+                                        RadiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {item?.status}
@@ -422,10 +425,10 @@ function TabAmendmentReports() {
                   ))
                   :
                   <div className="items-center justify-between">
-                 <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                   No Data Found
-                 </h2>
-               </div>}
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
+                  </div>}
               </tbody>
             </table>
           </div>

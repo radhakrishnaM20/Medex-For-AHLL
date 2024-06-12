@@ -18,6 +18,7 @@ import GenerateReportPopup from './GenerateReportPopup';
 import hasuraService from '../../services/hasura.service';
 import DailogBox from '../Billing/DailogBox';
 import scmService from '../../services/scm.service';
+import 'moment-timezone';
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -29,8 +30,8 @@ function classNames(...classes: (string | boolean)[]) {
 
 function OrdersReports() {
     const DEFAULT_DATE_RANGE: any = [
-        moment().subtract(0, "d").startOf("day"),
-        moment().endOf("day"),
+        moment.tz("Asia/Kolkata").startOf('day'),
+        moment.tz("Asia/Kolkata").endOf('day')
     ];
     const [currentPage, setCurrentPage] = useState(1);
     const [postPerPage, setPostPerPage] = useState(10);
@@ -60,9 +61,10 @@ function OrdersReports() {
 
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [dateFilters, setDateFilters] = useState<any>({
-        from: DEFAULT_DATE_RANGE[0].unix(),
-        to: DEFAULT_DATE_RANGE[1].unix(),
+        from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+        to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
+    console.log("dateFiltersdateFilters1",dateFilters)
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo

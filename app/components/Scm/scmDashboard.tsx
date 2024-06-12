@@ -15,6 +15,7 @@ import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../model
 import Fuse from "fuse.js";
 import { Sku_Type } from "../../models/MedexSku";
 import ScmSlider from "./ScmSlider";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
@@ -33,8 +34,8 @@ class Constants {
 const ScmDashboard = () => {
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
 
   const [dailogData, setDailogData] = useState<any>();
@@ -51,8 +52,8 @@ const ScmDashboard = () => {
   });
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -64,7 +65,7 @@ const ScmDashboard = () => {
 
   const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [userSearch, setUserSearch] = useState(null);
-  const [status,setStatus]=useState("")
+  const [status, setStatus] = useState("")
   const [uhid, setUhid] = useState(null)
   const count = useRef(1);
 
@@ -82,9 +83,9 @@ const ScmDashboard = () => {
       const endPage = Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE);
 
       count.current ==
-      (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-        ? endPage
-        : endPage + 1)
+        (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+          ? endPage
+          : endPage + 1)
         ? totalFulfillments % Constants.ITEMS_PER_PAGE == 0
           ? endPage
           : endPage + 1
@@ -94,7 +95,7 @@ const ScmDashboard = () => {
     }
   }
   const [show, setShow] = useState(false);
-const [open ,setOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const showSlider = (e: any) => {
     setShow(true);
   };
@@ -170,14 +171,14 @@ const [open ,setOpen] = useState(false)
     filters["limit"] = Constants.ITEMS_PER_PAGE;
     filters["itemType"] = Sku_Type.SCM_PACKAGE
     // filters["appUserDisplayId"] = "APJ1.Y0VCS2UHQ7HT";
-    
+
     if (statusFilter) filters["status"] = statusFilter;
     if (userSearch) filters["userSearch"] = userSearch;
-    if(uhid) {
+    if (uhid) {
       filters["appUserDisplayId"] = uhid;
     }
     else if (dateFilters.from) {
-        Object.assign(filters, dateFilters);
+      Object.assign(filters, dateFilters);
     }
 
     const statusCountFilters: any = { ...filters };
@@ -201,44 +202,44 @@ const [open ,setOpen] = useState(false)
         const message = `Error Fetching Fulfillmets`;
         toast.error(message);
       });
-      // console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
+    // console.log(statusFilter, userSearch, dateFilters,"orderdatalength");
   };
 
-  
 
-  
+
+
   const openItemTrackDailog = (item: any) => {
     let statusesObj: any = {
-        created: [],
-        confirmed: [],
-        inProgress: [],
-        fulfilled: [],
-        cancelled: [],
-        notFulfilled: []
-      };
-  
-      item?.statusLog?.forEach((logObj: any) => {
-        if (logObj?.status === Status.CREATED) {
-          statusesObj.created.push(logObj);
-        } else if (logObj?.status === Status.CONFIRMED) {
-          statusesObj.confirmed.push(logObj);
-        } else if (logObj?.status === Status.IN_PROGRESS) {
-          statusesObj.inProgress.push(logObj);
-        } else if (logObj?.status === Status.FULFILLED) {
-          statusesObj.fulfilled.push(logObj);
-        } else if (logObj?.status === Status.NOT_FULFILLED) {
-          statusesObj.notFulfilled.push(logObj);
-        } else if (logObj?.status === Status.CANCELLED) {
-          statusesObj.cancelled.push(logObj);
-        }
-      });
+      created: [],
+      confirmed: [],
+      inProgress: [],
+      fulfilled: [],
+      cancelled: [],
+      notFulfilled: []
+    };
+
+    item?.statusLog?.forEach((logObj: any) => {
+      if (logObj?.status === Status.CREATED) {
+        statusesObj.created.push(logObj);
+      } else if (logObj?.status === Status.CONFIRMED) {
+        statusesObj.confirmed.push(logObj);
+      } else if (logObj?.status === Status.IN_PROGRESS) {
+        statusesObj.inProgress.push(logObj);
+      } else if (logObj?.status === Status.FULFILLED) {
+        statusesObj.fulfilled.push(logObj);
+      } else if (logObj?.status === Status.NOT_FULFILLED) {
+        statusesObj.notFulfilled.push(logObj);
+      } else if (logObj?.status === Status.CANCELLED) {
+        statusesObj.cancelled.push(logObj);
+      }
+    });
     setStatusesArray(statusesObj);
   };
 
-  
 
- 
-  
+
+
+
   const filterOrderByName = (e: any) => {
     setUserSearch(e.target.value);
     const usingFuse = new Fuse(fulfillments, {
@@ -371,9 +372,9 @@ const [open ,setOpen] = useState(false)
             </Combobox>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-            <button 
-            onClick={clearFilter}
-            className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
+            <button
+              onClick={clearFilter}
+              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7">
               Reset Filters
             </button>
           </div>
@@ -399,22 +400,20 @@ const [open ,setOpen] = useState(false)
           <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
             <button
               disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
+              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
               onClick={() => listOrders(Constants.FIRSTPAGE)}
             >
               First Page
             </button>
             <button
               disabled={count.current == 1 ? true : false}
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                count.current == 1
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
+              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${count.current == 1
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
               onClick={() => listOrders(Constants.PREVIOUSPAGE)}
               title="Previous"
             >
@@ -434,24 +433,23 @@ const [open ,setOpen] = useState(false)
             <button
               disabled={
                 totalFulfillments == 0 ||
-                count.current ==
+                  count.current ==
                   (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
                     ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
                     : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
+                    1)
                   ? true
                   : false
               }
-              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                totalFulfillments == 0 ||
+              className={`mr-2 inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
                 count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
               onClick={() => listOrders(Constants.NEXTPAGE)}
               title="Next"
             >
@@ -471,24 +469,23 @@ const [open ,setOpen] = useState(false)
             <button
               disabled={
                 totalFulfillments == 0 ||
-                count.current ==
+                  count.current ==
                   (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
                     ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
                     : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
+                    1)
                   ? true
                   : false
               }
-              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
-                totalFulfillments == 0 ||
+              className={`inline-flex bg-white items-center px-2 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${totalFulfillments == 0 ||
                 count.current ==
-                  (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
-                    ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
-                    : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
-                      1)
-                  ? "text-gray-400"
-                  : "hover:bg-gray-100 text-gray-700"
-              }`}
+                (totalFulfillments % Constants.ITEMS_PER_PAGE == 0
+                  ? Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE)
+                  : Math.floor(totalFulfillments / Constants.ITEMS_PER_PAGE) +
+                  1)
+                ? "text-gray-400"
+                : "hover:bg-gray-100 text-gray-700"
+                }`}
               onClick={() => listOrders(Constants.LASTPAGE)}
             >
               Last Page
@@ -562,13 +559,13 @@ const [open ,setOpen] = useState(false)
                 fulfillments?.map((item: any, index: number) => (
                   <tr key={index}>
                     <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1} 
+                      {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
                     </td>
                     <td className="px-6 py-4 shrink whitespace-nowrap text-left text-sm text-gray-500">
                       {item?.fulfillmentDisplayId}
                     </td>
                     <td className="px-6 py-4 break-words text-left text-sm text-gray-500">
-                      {item?.customerInfo?.appUserInfo?.title+ " "+ item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ?  " " + item?.customerInfo?.appUserInfo?.middleName+ " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
+                      {item?.customerInfo?.appUserInfo?.title + " " + item?.customerInfo?.appUserInfo?.firstName + (item?.customerInfo?.appUserInfo?.middleName ? " " + item?.customerInfo?.appUserInfo?.middleName + " " : "") + " " + item?.customerInfo?.appUserInfo?.lastName}
                     </td>
                     <td className="px-6  whitespace-nowrap py-4 text-left text-sm text-gray-500">
                       {item?.itemInfo?.itemName}
@@ -585,15 +582,15 @@ const [open ,setOpen] = useState(false)
                           item?.status === MedexFulfillmentStatus.CREATED
                             ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
                             : item?.status === MedexFulfillmentStatus.INPROGRESS
-                            ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                            : item?.status === MedexFulfillmentStatus.FULFILLED
-                            ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                            : item?.status === MedexFulfillmentStatus.CANCELLED
-                            ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                              : item?.status === MedexFulfillmentStatus.FULFILLED
+                                ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                : item?.status === MedexFulfillmentStatus.CANCELLED
+                                  ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                  : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                         }
                       >
-                       {medexFulfillmentDisplayName(item?.status) }
+                        {medexFulfillmentDisplayName(item?.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4 flex flex-nowrap text-left text-sm font-medium">
@@ -607,22 +604,22 @@ const [open ,setOpen] = useState(false)
                       >
                         Track
                       </button>
-                      
+
                     </td>
                     <td className="px-6 py-4 flex-nowrap text-left text-sm font-medium">
                       <button
-                         onClick={() => {
-                            setOpen(true);
-                            setSelectedUpdateItem(item);
-                            openItemTrackDailog(item);
+                        onClick={() => {
+                          setOpen(true);
+                          setSelectedUpdateItem(item);
+                          openItemTrackDailog(item);
 
-                          }}
+                        }}
                         className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
                       >
                         {item?.status === MedexFulfillmentStatus.FULFILLED || item?.status === MedexFulfillmentStatus.NOTFULFILLED ?
-                        "View" : "Update"}
+                          "View" : "Update"}
                       </button>
-                     
+
                     </td>
                   </tr>
                 ))}{" "}
@@ -640,7 +637,7 @@ const [open ,setOpen] = useState(false)
           selectedTrackingItem={selectedTrackingItem}
           statusesArray={statusesArray}
         />
-         <ScmSlider
+        <ScmSlider
           open={open}
           setOpen={setOpen}
           selectedUpdateItem={selectedUpdateItem}

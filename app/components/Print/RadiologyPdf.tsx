@@ -66,13 +66,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 HeaderFun(),
                 FooterFun(),
             ]);
-
-            setTimeout(PrintFun, 0);
         };
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
             // getDoctorInfo();
+            setTimeout(PrintFun, 1000);
         }
 
     }, []);
@@ -103,29 +102,6 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         })
         // getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById)
     };
-
-
-    // const getDoctorInfo = async (conductedById: any) => {
-    //     await emrService.getEmrResourceInfo(conductedById).then((res) => {
-    //         console.log(res?.data?.data, conductedById, `ress===>1`)
-    //         if (res?.data?.data?.length > 0) {
-    //             let ResourceInfoFromEMRSchema: any = {};
-    //             res?.data?.data?.map((item: any) => {
-    //                 console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
-    //                 if (conductedById === item?.attributes?.providerId) {
-    //                     ResourceInfoFromEMRSchema = {
-    //                         qualification: item?.attributes?.qualification,
-    //                         registrationId: item?.attributes?.registrationId,
-    //                         fullName: item?.attributes?.fullName
-    //                     }
-    //                     setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-    //                     console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
-    //                 }
-    //             }
-    //             );
-    //         }
-    //     })
-    // }
 
     useEffect(() => {
         const dataElements = document.querySelectorAll('.scroll-to-top');
@@ -267,48 +243,76 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                 <tr>
                                     <td>
                                         <div className="content">
-                                            <div className="padding:2px; font-size: 15px;">
-                                                <table className="width: 100%; border-collapse: collapse;">
-                                                    <tr>
-                                                        <td className="p-1">Patient Name</td>
-                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.fullName}</td>
-                                                        <td className="pl-20">Age</td>
-                                                        <td className="p-1">:&nbsp;{dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="p-1">UHID</td>
-                                                        <td className="p-1">:&nbsp;{radiologyData?.customerInfo?.appUserDisplayId}</td>
-                                                        <td className="pl-20">OP Visit No.</td>
-                                                        <td className="p-1">:&nbsp;{radiologyData?.orderInfo?.visitDisplayId}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="p-1">Printed On</td>
-                                                        <td className="p-1">:&nbsp;{moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-                                                        <td className="pl-20">Adm/Consult Doctor</td>
-                                                        <td className="p-1">:&nbsp;{radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="p-1">Department</td>
-                                                        <td className="p-1">:&nbsp;{"Radiology"}</td>
-                                                        <td className="pl-20">Qualification</td>
-                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td className="p-1">Registration No.</td>
-                                                        <td className="p-1">:&nbsp;{getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
-                                                    </tr>
+                                            <div style={{ padding: '10px', fontSize: '11px' }}>
+                                                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Patient Name</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {radiologyData?.customerInfo?.fullName}
+                                                            </td>
+                                                            <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>UHID</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px',width: '33%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {radiologyData?.customerInfo?.appUserDisplayId}
+                                                            </td>
+                                                            <td style={{ padding: '2px', width: '19%',verticalAlign: 'top' }}>OP Visit No.</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px', width: '33%',verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {radiologyData?.orderInfo?.visitDisplayId}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>Printed On</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px',width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
+                                                            </td>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>Adm/Consult Doctor</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px',width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            {radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>Department</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px',width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {"Cardiology"}
+                                                            </td>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>Qualification</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px',width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                                {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style={{ padding: '2px',width: '19%', verticalAlign: 'top' }}>Registration No.</td>
+                                                            <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                            <td style={{ padding: '2px', width: '30%',verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            {getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
                                                 </table>
-
-                                                <div className="border border-gray-900"></div>
                                             </div>
                                             <div className="text-center text-size-30">
+                                                <div className="border border-black-300"></div>
                                                 {radiologyData?.serviceType === "AHLL_CARDIOLOGY_CONSULTATION" ? (
-                                                    <h2 className="text-2xl font-bold mt-2 mb-2">DEPARTMENT OF CARDIOLOGY</h2>
+                                                    <h3 className="font-bold">DEPARTMENT OF CARDIOLOGY</h3>
                                                 ) : (
-                                                    <h2 className="text-2xl font-bold mt-2 mb-2">DEPARTMENT OF RADIOLOGY</h2>
+                                                    <h3 className="font-bold">DEPARTMENT OF RADIOLOGY</h3>
                                                 )}
                                                 <div className="border border-black-300"></div>
-                                                <h3 className="text-lg">{radiologyData?.testName ? radiologyData?.testName : "--"}</h3>
+                                                <h5>{radiologyData?.testName ? radiologyData?.testName : "--"}</h5>
                                                 <div className="border border-black-300"></div>
                                             </div>
                                             <div>

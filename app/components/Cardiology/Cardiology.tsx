@@ -460,9 +460,7 @@ function Cardiology() {
         prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
         reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
-        // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-        //   ? "CARDIOLOGY_REPORT"
-        //   : "CARDIOLOGY_REPORT",
+       
         additionalParams: {
           visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
           orderBillId: cardiologyData?.orderInfo?.orderBillId
@@ -476,9 +474,10 @@ function Cardiology() {
         providerInfo: {
           doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
         },
-        // reportUrl: result?.data?.data?.blobUrl,
+       
         reportData: {
           test: cardiologyData?.testName,
+          testId: cardiologyData?.testId,
         },
         sourceInfo: {
           sourceName: "",
