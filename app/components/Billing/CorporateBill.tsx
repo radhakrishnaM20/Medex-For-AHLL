@@ -367,7 +367,7 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-
+          apiSchemaFormat.capAppointmentId = null;
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
@@ -567,7 +567,7 @@ const CorporateBill = () => {
             description: "",
           },
         };
-        // apiSchemaFormat.refundAmount=0;
+        apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.billType = '';
         setApiSchemaData({ ...apiSchemaFormat });
         setDiscountInfo(() => { });
