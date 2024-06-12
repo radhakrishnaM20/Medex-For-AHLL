@@ -261,6 +261,8 @@ export default function MedexUid() {
     tabs?.map((objCurrent: any) => {
       if (objCurrent?.name === TabNames.CUSTOMER_DETAILS) {
         objCurrent.current = true;
+      } else {
+        objCurrent.current = false;
       }
     });
   };
