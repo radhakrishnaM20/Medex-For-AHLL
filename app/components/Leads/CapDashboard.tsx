@@ -645,7 +645,6 @@ const CapDashboard = () => {
         } catch (e) {
           alert(`something went wrong`);
         }
-
       }
       console.log(`appointmentPackagesa`, appointmentPackages);
 
