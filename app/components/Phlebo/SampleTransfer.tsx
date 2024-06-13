@@ -131,8 +131,8 @@ export const SampleTransfer = () => {
     let dateFilters;
     if (dates && dates.length === 2) {
       dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from:moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(), //dates[0].startOf("day").unix(),
+        to: moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
       };
       console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
@@ -142,8 +142,8 @@ export const SampleTransfer = () => {
     setOpenCalendar(false);
     let filter: any = {};
     console.log(dateFilters?.from, "dateFilters.from");
-    filter["from"] = dateFilters?.from;
-    filter["to"] = dateFilters?.to;
+    filter["from"] = moment.unix(dateFilters?.from).add(5, 'hours').add(30, 'minutes').unix();
+    filter["to"] = moment.unix(dateFilters?.from).add(5, 'hours').add(30, 'minutes').unix();
     filter["status"] = "sample collected";
     console.log(dateFilters, "dateFiltersdateFilters");
 
