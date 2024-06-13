@@ -156,10 +156,10 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 }
          @page {
          size: A4;
-         margin: 0;
+         margin: 5mm 5mm 5mm 5mm;
          }
          body {
-         margin: 0;
+            margin: 5mm 5mm 5mm 5mm;
          }
          .page-footer {
          position: fixed;

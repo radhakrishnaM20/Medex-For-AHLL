@@ -139,7 +139,7 @@ function PaginationAndFilter({
     setOpenCalendar(false);
   };
   const filterOrderByName = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, "FilterOrderByCustomer");
 

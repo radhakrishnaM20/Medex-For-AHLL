@@ -226,7 +226,7 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     let filterSearchKeys = BillingKeys;
 

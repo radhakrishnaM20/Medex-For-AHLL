@@ -266,7 +266,7 @@ const Mainbody = () => {
 
 
   const FilterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
     if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
