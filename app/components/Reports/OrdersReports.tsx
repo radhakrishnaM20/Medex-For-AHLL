@@ -34,6 +34,7 @@ function OrdersReports() {
         moment.tz("Asia/Kolkata").startOf('day'),
         moment.tz("Asia/Kolkata").endOf('day')
     ];
+
     const [currentPage, setCurrentPage] = useState(1);
     const [postPerPage, setPostPerPage] = useState(10);
     const [reportsData, setReportsData] = useState([]);
@@ -209,7 +210,7 @@ function OrdersReports() {
     const handleReportChange = async (event: any) => {
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
-        setDateParamField({})
+        setDateParamField("")
         setDateFilters({})
         setAvailableFields(() => []);
         setSelectedFields(() => [])
@@ -241,13 +242,13 @@ function OrdersReports() {
     };
     const handleHandleParams = async (event: any) => {
         setDateFilters({})
-        if(!event?.target?.value){
-            
+        if (!event?.target?.value) {
+
             setDateParamField("")
-        }else{
+        } else {
             setDateParamField(event?.target?.value)
-        } 
-        
+        }
+
     };
 
 
@@ -300,7 +301,7 @@ function OrdersReports() {
                     }
                 }
             }
-
+            console.log(`dateParamField`, dateParamField)
             if (dateParamField) {
                 const dateCondition = reportInfo?.reporttype === "Financial" ? (() => {
                     const fromDate = epochToStartDate(dateFilters?.from);
@@ -310,7 +311,8 @@ function OrdersReports() {
                 })() : (() => {
                     const fromDate = epochToScmDate(dateFilters?.from);
                     const toDate = epochToScmDate(dateFilters?.to);
-                    return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
+                    const fieldName = `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
+                    return fieldName
                 })();
 
                 if (condition) {
@@ -350,9 +352,14 @@ function OrdersReports() {
                 } catch (error) {
                     body.where = whereClause
                 }
+                try {
+                    response = await scmService.scmReportsData(body);
+                    newData = response?.data?.data
+                } catch (error) {
+                    setAlertMessage("Something went wrong please try again.");
+                    setAlertMessageStatus(true);
+                }
 
-                response = await scmService.scmReportsData(body);
-                newData = response?.data?.data
             }
 
             if (newData?.length > 0) {
@@ -448,15 +455,15 @@ function OrdersReports() {
         const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 
         const day = String(startOfDay.getDate()).padStart(2, '0');
-        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); 
+        const month = String(startOfDay.getMonth() + 1).padStart(2, '0');
         const year = startOfDay.getFullYear();
 
         let hours = startOfDay.getHours();
         const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; 
-        const strHours = '00'; 
+        hours = hours ? hours : 12;
+        const strHours = '00';
 
         return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
 
@@ -608,7 +615,7 @@ function OrdersReports() {
         setSelectedFields(null)
         setAssignedFacilityNameToUser(null)
         setDateFilters(
-            {    
+            {
             }
         )
         setSelectedDateRanges(
@@ -666,22 +673,22 @@ function OrdersReports() {
 
                             <div className="sm:col-span-1 pr-4">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-                                
-                                    
-                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                            <option className='' value='' selected>Select Facility</option>
-                                            {
-                                                reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
-                                                    :
-                                                    <option value="all">Select All</option>
 
-                                            }
-                                            {console.log(`assignedFacilityNameToUser`,loggedInUser)}
-                                            {assignedFacilityNameToUser?.map((res, index) => (
-                                                <option key={index} value={res}>{res}</option>
-                                            ))}
-                                        </select>
-                                
+
+                                <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                    <option className='' value='' selected>Select Facility</option>
+                                    {
+                                        reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
+                                            :
+                                            <option value="all">Select All</option>
+
+                                    }
+                                    {console.log(`assignedFacilityNameToUser`, loggedInUser)}
+                                    {assignedFacilityNameToUser?.map((res, index) => (
+                                        <option key={index} value={res}>{res}</option>
+                                    ))}
+                                </select>
+
                             </div>
                             : null
 
@@ -836,17 +843,22 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-                            {selectedFields?.length > 0 && selectedFacilityName ?
+                            {
+                                loading ?
+                                    <Loader /> :
+                                    selectedFields?.length > 0 && selectedFacilityName ?
+                                        < div className='ml-auto'>
+                                            <button
+                                                onClick={generateReport}
+                                                className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                            >
+                                                Generate Report
+                                            </button>
+                                        </div>
+                                        : null
+                            }
 
-                                <div className='ml-auto'>
-                                    <button
-                                        onClick={generateReport}
-                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                    >
-                                        Generate Report
-                                    </button>
-                                </div>
-                                : null}
+
 
                         </div>
                     </div>
@@ -945,7 +957,7 @@ function OrdersReports() {
                 />
             </div>
 
-        </div>
+        </div >
 
     );
 };
