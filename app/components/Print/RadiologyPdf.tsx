@@ -302,7 +302,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Department</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                                                                {"Cardiology"}
+                                                                {"Radiology"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Qualification</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
