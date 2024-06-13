@@ -240,7 +240,7 @@ function OrdersReports() {
         // objReportName.options[0].value = "";
     };
     const handleHandleParams = async (event: any) => {
-        setDateFilters({})
+        setSelectedDateRanges(DEFAULT_DATE_RANGE)
         if(!event?.target?.value){
             
             setDateParamField("")
