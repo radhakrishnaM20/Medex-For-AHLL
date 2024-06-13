@@ -219,7 +219,7 @@ function InvoiceDashBoard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        let SerchValue = e.target.value.trim()
+        let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData

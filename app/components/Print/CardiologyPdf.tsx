@@ -179,10 +179,10 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                 }
                 @page {
                     size: A4;
-                    margin: 0;
+                    margin: 5mm 5mm 5mm 5mm;
                 }
                 body {
-                    margin: 0;
+                    margin: 5mm 5mm 5mm 5mm;
                 }
                 .page-footer {
                     position: fixed;
@@ -278,7 +278,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                   }
             `}
             </style>
-            <div className="scroll-to-top">
+            <div className="scroll-to-top;">
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">

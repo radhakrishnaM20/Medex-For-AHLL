@@ -15,6 +15,7 @@ import sponsorsService from "../../services/sponsors.service";
 import CapViewPopup from "./CapViewPopup";
 import { SearchCommandPalette } from "../Home/SearchCommandPalette";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import AlertMesseages from "../Billing/AlertMesseages";
 import {
   LineItemStatus,
   MedexOrderStatus,
@@ -68,6 +69,9 @@ const CapDashboard = () => {
   const [capAppointmentData, setCapAppointmentData] = useState("");
   const [capID, setCapID] = useState();
   const [registrationType, setRegistrationType] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -96,7 +100,7 @@ const CapDashboard = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  console.log("dateFiltersdateFilters1", dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -222,7 +226,7 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     let filterSearchKeys = BillingKeys;
 
@@ -348,6 +352,7 @@ const CapDashboard = () => {
             customerDetails?.uhid
           );
           console.log(`userDetails`, userDetails);
+
           if (userDetails) {
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
@@ -442,8 +447,7 @@ const CapDashboard = () => {
         // skuGroup : selectedItemData?.data?.sku?.skuGroup,
         // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
       };
-      const visitdetails = await ordersService.PatientNewVisit(billingObject);
-      OrderSchema.visitId = visitdetails.data.ahllVisitId
+
       //Aggrement Data
       let allAgreements: any = [];
       allAgreements = await sponsorsService.getAgreementBySponsorId(
@@ -484,6 +488,8 @@ const CapDashboard = () => {
         });
       });
       if (appointmentPackages?.length) {
+        const visitdetails = await ordersService.PatientNewVisit(billingObject);
+        OrderSchema.visitId = visitdetails.data.ahllVisitId
         let caplineItems: any = [];
         console.log(`appointmentPackages`, appointmentPackages);
         let targetFacilityInfo = {
@@ -637,24 +643,41 @@ const CapDashboard = () => {
           await ordersService
             .createOrdersData({ ...OrderSchema })
             .then((res: any) => {
-              console.log(`capordersService`, res);
-              router.push(
-                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-              );
+              if (res?.data?.orderId) {
+                console.log(`capordersService`, res);
+                router.push(
+                  `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+                );
+              } else {
+                setAlertMessage(res?.data?.result);
+                setAlertMessageStatus(true);
+                setLoading(false);
+                return;
+              }
             });
-        } catch (e) {
-          alert(`something went wrong`);
+        } catch (e: any) {
+          setAlertMessage(`something went wrong-${e?.message}`);
+          setAlertMessageStatus(true);
+          setLoading(false);
+          return;
         }
       }
+      else {
+        setAlertMessage('Agreement and Package details are not matched.Please try again once...!');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
       console.log(`appointmentPackagesa`, appointmentPackages);
+    } catch (e: any) {
+      setAlertMessage(`something went wrong-${e?.message}`);
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
 
-      // for ()
-    } catch (e) {
-      return e;
     }
-
     setLoading(false);
-    // Aggreement = agreements?.filter((aggreement)=> )
+
   };
 
   console.log(capID, "thisCapId")
@@ -667,6 +690,11 @@ const CapDashboard = () => {
 
   return (
     <>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       <div className="flex flex-col h-screen pb-16">
         <div className="p-2 bg-surface">
           <div className="flex ml-2 mb-2">

@@ -436,6 +436,7 @@ const BillActionCenter = ({
   };
 
   const PrintEstimateFun = () => {
+    console.log(ApiData?.referralInfo?.referralTypeId,"PrintEstimateFun")
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -848,7 +849,7 @@ const BillActionCenter = ({
         return;
       }
     }
-    
+
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -1484,19 +1485,28 @@ const BillActionCenter = ({
     ordersService.createOrdersData(ApiData).then((res) => {
       console.log("ApiData9887878", res?.data);
       if (res?.data?.status == "Success") {
-        setTitleDatavalue("Updated Successfully");
-        setOpen(true);
+        if (res?.data?.result) {
+          // setAlertMessage(res?.data?.result);
+          // setAlertMessageStatus(true);
+          setTitleDatavalue(res?.data?.result);
+          setOpen(true);
+          setLoading(false);
+          setOpenModal(false);
+          return;
+        } else {
+          setTitleDatavalue("Updated Successfully");
+          setOpen(true);
 
-        ApiData.orderId = res?.data?.orderId;
-        setApiSchemaData({ ...ApiData });
-        ;
-        setLoading(false);
-        // Use window.location.replace to reload the page with the new URL
-        let newURL: any;
-        newURL = `${window.location.origin}${window.location.pathname}?orderId=${res?.data?.orderId}`,
-          window.location.replace(newURL);
+          ApiData.orderId = res?.data?.orderId;
+          setApiSchemaData({ ...ApiData });
+          ;
+          setLoading(false);
+          // Use window.location.replace to reload the page with the new URL
+          let newURL: any;
+          newURL = `${window.location.origin}${window.location.pathname}?orderId=${res?.data?.orderId}`,
+            window.location.replace(newURL);
+        }
       }
-
     });
 
   };
@@ -2330,6 +2340,7 @@ const BillActionCenter = ({
       return;
     }
     updateHandler();
+    setOpenModal(() => false);
   };
 
   const openRefundReceiptPopup = () => {
