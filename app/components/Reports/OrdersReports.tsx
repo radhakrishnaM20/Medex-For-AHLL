@@ -399,8 +399,8 @@ function OrdersReports() {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
             const dateFilters = {
-                from: dates[0].startOf("day").set({ hour: 0, minute: 0, second: 0 }).unix(),
-                to: dates[1].endOf("day").set({ hour: 23, minute: 59, second: 59 }).unix(),
+                from: moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(), //dates[0].startOf("day").set({ hour: 0, minute: 0, second: 0 }).unix(),
+                to:moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(), //dates[1].endOf("day").set({ hour: 23, minute: 59, second: 59 }).unix(),
             };
             setDateFilters(dateFilters);
         } else {

@@ -152,8 +152,8 @@ function SearchFilter({
     if (dates && dates.length === 2) {
       // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
+        to: moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {
