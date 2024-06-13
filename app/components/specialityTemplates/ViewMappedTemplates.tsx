@@ -98,8 +98,8 @@ const ViewMappedTemplates = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0]?.from).add(5, 'hours').add(30, 'minutes').unix(),
+        to: moment.unix(dates[1]?.to).add(5, 'hours').add(30, 'minutes').unix(),
       };
       setDateFilters(dateFilters);
     } else {
