@@ -367,7 +367,7 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address;
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
-          apiSchemaFormat.capAppointmentId = null;
+        apiSchemaFormat.capAppointmentId = null;
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
@@ -836,32 +836,39 @@ const CorporateBill = () => {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
     }
     ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
-        apiSchemaData.orderId = res?.data?.orderId;
-        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
-        } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          location.reload();
-        } else if (apiSchemaData?.status == "finalized") {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-          location.reload();
-        }
-        if (estimateRoutingStatus) {
-          setEstimateOrderId(() => res?.data?.orderId);
-          console.log(res?.data?.orderId, "3order");
-          //setShowPopupEstimate(true)
-          setShowEstimatePopup(true);
+      if (res?.data?.status === "Success") {
+        if (res?.data?.result) {
+          setAlertMessage(res?.data?.result);
+          setAlertMessageStatus(true);
+          setLoading(false);
+          return;
+        } else {
+          apiSchemaData.orderId = res?.data?.orderId;
+          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            location.reload();
+          } else if (apiSchemaData?.status == "finalized") {
+            setTitleDatavalue("Updated Successfully");
+            setOpen(true);
+            location.reload();
+          }
+          if (estimateRoutingStatus) {
+            setEstimateOrderId(() => res?.data?.orderId);
+            console.log(res?.data?.orderId, "3order");
+            //setShowPopupEstimate(true)
+            setShowEstimatePopup(true);
 
-          // router.push({
-          //   pathname: "/print/estimatePdf",
-          //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
-          // });
-          //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
+            // router.push({
+            //   pathname: "/print/estimatePdf",
+            //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
+            // });
+            //window.open(`/print/estimatePdf?orderId=${res?.data?.orderId}&authToken=${exchangeToken}}`)
+          }
+          getData();
         }
-        getData();
       } else {
         setTitleDatavalue("Something went wrong");
         setOpen(true);
@@ -874,16 +881,22 @@ const CorporateBill = () => {
       .updateOrdersData(apiSchemaData, apiSchemaData?.orderId)
       .then((res) => {
         if (res?.data?.status == "Success") {
-          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
-          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
-          } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push("./cancelledBill");
-          } else if (apiSchemaData?.status == "finalized") {
-            setTitleDatavalue("Updated Successfully");
-            setOpen(true);
-            router.push("./finalisedBill");
+          if (res?.data?.result) {
+            setAlertMessage(res?.data?.result);
+            setAlertMessageStatus(true);
+            return;
+          } else {
+            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+            } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+            } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+              router.push("./cancelledBill");
+            } else if (apiSchemaData?.status == "finalized") {
+              setTitleDatavalue("Updated Successfully");
+              setOpen(true);
+              router.push("./finalisedBill");
+            }
           }
         } else {
           setTitleDatavalue("something went wrong");
@@ -1112,10 +1125,10 @@ const CorporateBill = () => {
         }
       } else {
         updateOpenOrder();
-        if (!estimateRoutingStatus) {
-          setTitleDatavalue("Updated Successfully");
-          setOpen(true);
-        }
+        // if (!estimateRoutingStatus) {
+        //   setTitleDatavalue("Updated Successfully");
+        //   setOpen(true);
+        // }
       }
     }
     if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
@@ -1409,7 +1422,7 @@ const CorporateBill = () => {
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
-          
+
           if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
             console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
             ResourceInfoFromEMRSchema = {
@@ -1417,8 +1430,8 @@ const CorporateBill = () => {
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            console.log(ResourceInfoFromEMRSchema,"ResourceInfoFromEMRSchema")
-            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema})
+            console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema })
           }
         }
         )

@@ -1911,7 +1911,7 @@ const RetailBill = () => {
       setAlertMessage("Please add Services against the order ...!");
       return;
     }
-    if (apiSchemaData?.referralInfo?.referralTypeId !== "Self") {
+    if (apiSchemaData?.referralInfo?.referralTypeId !== "Self" && apiSchemaData?.referralInfo?.referralTypeId !== "") {
       if (apiSchemaData?.referralInfo?.referralName?.length === 0 || apiSchemaData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
