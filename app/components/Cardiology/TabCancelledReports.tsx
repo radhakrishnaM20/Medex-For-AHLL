@@ -29,8 +29,8 @@ function TabCancelledReports() {
     moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+    to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
   });
   console.log("dateFiltersdateFilters1",dateFilters)
 
