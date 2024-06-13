@@ -31,7 +31,7 @@ function PaginationAndFilter({
     // moment().startOf("day"),
     // moment().endOf("day"),
   ];
-  
+
   const [patientName, setPatientName] = useState("");
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -45,7 +45,7 @@ function PaginationAndFilter({
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
-    console.log(dateFilters,{ startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
+  console.log(dateFilters, { startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
 
   const keys = [
     "customerInfo.fullName",
@@ -66,7 +66,7 @@ function PaginationAndFilter({
     //.add(5, 'hours').add(30, 'minutes').unix()
     filter.from=moment.unix(filter?.from).add(5, 'hours').add(30, 'minutes').unix();
     filter.to=moment.unix(filter?.to).add(5, 'hours').add(30, 'minutes').unix();
-    console.log(filter,"labSampleCollectionlabSampleCollection")
+    console.log(filter, "labSampleCollectionlabSampleCollection")
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
     );
@@ -129,8 +129,8 @@ function PaginationAndFilter({
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
-        to: moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -139,7 +139,7 @@ function PaginationAndFilter({
     setOpenCalendar(false);
   };
   const filterOrderByName = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
+    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, "FilterOrderByCustomer");
 
@@ -228,7 +228,7 @@ function PaginationAndFilter({
               ranges={{
                 Today: [moment.tz("Asia/Kolkata").startOf('day'),
                 moment.tz("Asia/Kolkata").endOf('day')],
-                
+
                 "Last Week": [
                   moment().subtract(6, "d").startOf("day"),
                   moment().endOf("day"),
