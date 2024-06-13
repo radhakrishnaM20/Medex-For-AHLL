@@ -208,7 +208,9 @@ function OrdersReports() {
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
         setSelectedFacilityNameEnabled(true);
-        setDateParams(null)
+        setDateParams([])
+        setDateParamField({})
+        setDateFilters({})
         setAvailableFields(() => []);
         setSelectedFields(() => [])
         setReportName(() => event.target.value)
@@ -228,6 +230,9 @@ function OrdersReports() {
         setFavouriteListArr(() => []);
         setAvailableFields(() => []);
         setSelectedFields(() => [])
+        setDateFilters({})
+        setDateParams([])
+        setDateParamField("")
         setSelectedCategory(event?.target?.value);
         setReports(getScopes.filter((res) => res?.category === event?.target?.value));
         document.getElementById('reportName').value = "";
@@ -235,7 +240,14 @@ function OrdersReports() {
         // objReportName.options[0].value = "";
     };
     const handleHandleParams = async (event: any) => {
-        setDateParamField(event?.target?.value)
+        setDateFilters({})
+        if(!event?.target?.value){
+            
+            setDateParamField("")
+        }else{
+            setDateParamField(event?.target?.value)
+        } 
+        
     };
 
 
@@ -270,9 +282,13 @@ function OrdersReports() {
                         condition += `Center_Name: { _in: ${JSON.stringify(selectedFacilityName)} }`;
                     }
                     if (reportInfo?.reporttype === "scm") {
-                        selectedFacilityName.forEach((res, index) => {
-                            condition += `"Store": { "=" : ${JSON.stringify(res)} }${index < selectedFacilityName.length - 1 ? ',' : ''}`;
-                        });
+                        // condition = `"Store": {`;
+
+                        // selectedFacilityName.forEach((res) => {
+                        //     condition += `"=": ${JSON.stringify(res)} ,`;
+                        // });
+
+                        // condition += '}';
                     }
                 } else {
                     // If selectedFacilityName is a single value
@@ -328,8 +344,12 @@ function OrdersReports() {
                     columns: JSON.stringify(selectedFields),
                     where: {}
                 }
+                try {
+                    body.where = JSON.parse(whereClause)
 
-                body.where = JSON.parse(whereClause)
+                } catch (error) {
+                    body.where = whereClause
+                }
 
                 response = await scmService.scmReportsData(body);
                 newData = response?.data?.data
@@ -418,35 +438,25 @@ function OrdersReports() {
     }
     function epochToDate(epochTimestamp) {
         const date = moment.unix(epochTimestamp);
-
-        // Set the time to 12:59 PM
         date.set({ hour: 12, minute: 59, second: 0, millisecond: 0 });
-
-        // Format the date to dd/MM/YYYY 12:59 PM
         return date.format('DD/MM/YYYY h:mm A');
-
 
     }
     function epochToStartDate(epochTimestamp) {
+        const date = new Date(epochTimestamp * 1000);
 
-
-
-        const date = new Date(epochTimestamp * 1000); // Convert from seconds to milliseconds
-
-        // Set the time to the start of the day (midnight)
         const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 
-        // Format the date to dd/MM/YYYY hh:mm AM/PM
         const day = String(startOfDay.getDate()).padStart(2, '0');
-        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); 
         const year = startOfDay.getFullYear();
 
         let hours = startOfDay.getHours();
         const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; // The hour '0' should be '12'
-        const strHours = '00'; //String(hours).padStart(2, '0');
+        hours = hours ? hours : 12; 
+        const strHours = '00'; 
 
         return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
 
@@ -545,13 +555,10 @@ function OrdersReports() {
             let emp_email = loggedInUser?.email
             const data = await scmService.scmEmpStoresData({ emp_email })
             setAssignedFacilityNameToUser(data?.data)
-            if (data?.data.length === 1) {
+            if (data?.data?.length === 1) {
                 setSelectedFacilityName(data?.[data?.length - 1]);
-
                 console.log(`emp_emaildata`, data?.data)
             }
-
-
         }
     }
 
@@ -563,7 +570,7 @@ function OrdersReports() {
             setFavouriteName(Name)
         }
     }
-    console.log("FavrouitNameFavrouitName", FavrouitName)
+    console.log("FavrouitNameFavrouitName", assignedFacilityNameToUser)
 
     const createFavrouitList = async () => {
 
@@ -601,9 +608,7 @@ function OrdersReports() {
         setSelectedFields(null)
         setAssignedFacilityNameToUser(null)
         setDateFilters(
-            {
-                from: DEFAULT_DATE_RANGE[0].unix(),
-                to: DEFAULT_DATE_RANGE[1].unix(),
+            {    
             }
         )
         setSelectedDateRanges(
@@ -661,19 +666,22 @@ function OrdersReports() {
 
                             <div className="sm:col-span-1 pr-4">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-                                {
-                                    loggedInUser?.facilities.map(facility => facility?.facilityName)?.length === 1 ?
-                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                            <option className='' value={selectedFacilityName}>{selectedFacilityName}</option>
-                                        </select> :
+                                
+                                    
                                         <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                             <option className='' value='' selected>Select Facility</option>
-                                            <option value="all">Select All</option>
+                                            {
+                                                reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
+                                                    :
+                                                    <option value="all">Select All</option>
+
+                                            }
+                                            {console.log(`assignedFacilityNameToUser`,loggedInUser)}
                                             {assignedFacilityNameToUser?.map((res, index) => (
                                                 <option key={index} value={res}>{res}</option>
                                             ))}
                                         </select>
-                                }
+                                
                             </div>
                             : null
 
@@ -828,7 +836,7 @@ function OrdersReports() {
                             >
                                 Reset Filters
                             </button>
-                            {selectedFields?.length > 0 ?
+                            {selectedFields?.length > 0 && selectedFacilityName ?
 
                                 <div className='ml-auto'>
                                     <button

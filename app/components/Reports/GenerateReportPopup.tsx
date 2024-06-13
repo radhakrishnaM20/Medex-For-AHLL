@@ -145,18 +145,18 @@ export default function GenerateReportPopup({
   };
 
   const handleClose = () => {
-    setOpenPopup(false),
-    setReportName("")
-    setReports([])
-    setReportSelected(false)
-    setCategories([])
-    setDateParams([])
-    setSelectedFacilityName("")
-    setSelectedCategory("")
-    setDateParamField("")
-    setAvailableFields(null)
-    setSelectedFields(null)
-    setAssignedFacilityNameToUser(null)
+    setOpenPopup(false)
+    // setReportName("")
+    // setReports([])
+    // setReportSelected(false)
+    // setCategories([])
+    // setDateParams([])
+    // setSelectedFacilityName("")
+    // setSelectedCategory("")
+    // setDateParamField("")
+    // setAvailableFields(null)
+    // setSelectedFields(null)
+    // setAssignedFacilityNameToUser(null)
   }
 
   return (
