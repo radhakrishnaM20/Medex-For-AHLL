@@ -499,6 +499,7 @@ function OrdersReports() {
             console.log(response?.data?.reportTemplate, "response?.data?.reportTemplate")
             // setSelectedFavList(e.target.value)
             const favoriteReport = response?.data?.reportTemplate;
+            console.log("favoriteReportfavoriteReport",)
             if (favoriteReport) {
                 if (Array.isArray(favoriteReport)) {
                     setFavouriteListArr(favoriteReport);
@@ -699,6 +700,7 @@ function OrdersReports() {
                                     <Combobox.Input
                                         id="list"
                                         type="text"
+                                        autoComplete="off" 
                                         placeholder="Select your favs..."
                                         onChange={(e: any) => {
                                             getFavListOnSelection(e);
