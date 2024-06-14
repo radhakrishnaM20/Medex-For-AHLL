@@ -573,6 +573,14 @@ getResourceFromEMR(resourceId:any){
     url: `${this.ordersConfig.url}/${this.ordersConfig.path.emrResource.getResourceFromEMR}?resourceId=${resourceId}`
   })
 }
+
+getDailySummaryReport(params = {}){
+  return axios({
+    method: HTTP_METHODS.GET,
+    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getDailySummaryReport}`,
+    params
+  })
+}
 }
   const ordersService = new OrdersService();
 export default ordersService;

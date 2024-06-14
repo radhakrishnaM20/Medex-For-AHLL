@@ -301,6 +301,7 @@ hasura(){
           bookanappointmentByFacility: "bookanappointment/appointmentDetailsByfacilityId",
           bookanappointment: "bookanappointment/createBookAnAppointment",
           gerenicDocumentUploaded: "orders/updateGenericDocument",
+          getDailySummaryReport:"orders/getDailySummaryReport"
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

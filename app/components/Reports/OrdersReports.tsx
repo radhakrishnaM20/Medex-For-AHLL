@@ -20,6 +20,9 @@ import DailogBox from '../Billing/DailogBox';
 import scmService from '../../services/scm.service';
 import 'moment-timezone';
 import loggedInUser from '../../redux/slices/loggedInUser';
+import ordersService from '../../services/orders.service';
+import * as XLSX from "xlsx";
+
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -58,7 +61,10 @@ function OrdersReports() {
     const [selectAllClicked, setSelectAllClicked] = useState(false);
     const [open, setOpen] = useState(false);
     const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>([])
+    const [asignedFacilityIDsToUser, setAssignedFacilityIDsToUser] = useState<any>([])
     const [titleDataValue, setTitleDatavalue] = useState("");
+
+    const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
 
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [dateFilters, setDateFilters] = useState<any>({
@@ -241,13 +247,13 @@ function OrdersReports() {
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
-        if(!event?.target?.value){
-            
+        if (!event?.target?.value) {
+
             setDateParamField("")
-        }else{
+        } else {
             setDateParamField(event?.target?.value)
-        } 
-        
+        }
+
     };
 
 
@@ -448,15 +454,15 @@ function OrdersReports() {
         const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 
         const day = String(startOfDay.getDate()).padStart(2, '0');
-        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); 
+        const month = String(startOfDay.getMonth() + 1).padStart(2, '0');
         const year = startOfDay.getFullYear();
 
         let hours = startOfDay.getHours();
         const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; 
-        const strHours = '00'; 
+        hours = hours ? hours : 12;
+        const strHours = '00';
 
         return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
 
@@ -537,12 +543,27 @@ function OrdersReports() {
         setCategories(uniqueCategories)
         console.log(`uniqueCategories`, uniqueCategories)
 
+
+        let body = {
+            from: dateFilters?.from,
+            to: dateFilters?.to,
+            // facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        };
+
+        // Fetch data from API
+        let finalData = await ordersService.getDailySummaryReport(body);
+        console.log(finalData, "finalDatafinalDatafinalDatafinalData");
+        setFacilityIDsForSummaryData(finalData?.data?.data)
+
     }
 
 
     const facilityNameForUser = async (selectedOption) => {
         console.log(`selectedOption`, selectedOption)
-
+        let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
+        const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
+        setAssignedFacilityIDsToUser(facilityIDS)
+        console.log("ssignedFacilityIDsToUser", facilityIDS)
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
             const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
@@ -562,6 +583,143 @@ function OrdersReports() {
             }
         }
     }
+
+    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", selectedFacilityName)
+  
+    const downloadExcel = async () => {
+        try {
+            const facilityNameForUser = "Your Facility Name"; // Replace with actual facility name
+    
+              // Convert epoch time to Date objects
+        const startDate = new Date(dateFilters?.from * 1000); // Multiply by 1000 to convert seconds to milliseconds
+        const endDate = new Date(dateFilters?.to * 1000); // Multiply by 1000 to convert seconds to milliseconds
+
+        // Format the dates
+        const formatDate = (date) => {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        };
+
+        const formattedStartDate = formatDate(startDate);
+        const formattedEndDate = formatDate(endDate);
+
+            // Prepare header info
+            const headerInfo = [
+                [],
+                [`Filtered on: Bill Status one of Closed AND Center Name equals ${selectedFacilityName}`],
+                [`${formattedStartDate} to ${formattedEndDate}`],
+                [],
+                ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes"]
+            ];
+    
+            // Prepare data for worksheets
+            const dataWithInsurance = [
+                ...facilityIDsForSummaryData
+                    ?.filter(item => item.Pri_Sponsor !== "None")
+                    .map(item => [item.employerName, item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
+                ["Total",
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.count, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Gross_Amt, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Discount_Amt, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Net_Amt, 0)
+                ]
+            ];
+    
+            // Prepare data for worksheets (dynamic)
+            const dataWithoutInsurance = [
+                ...facilityIDsForSummaryData
+                ?.filter(item => item.Pri_Sponsor === "None")
+                .map(item => [item.Pri_Sponsor , item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
+                ["Total",
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.count, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Gross_Amt, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Discount_Amt, 0),
+                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Net_Amt, 0)
+                ]
+            ];
+    
+            const grandTotal = [
+                [ "Grand Total",
+                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0),
+                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Gross_Amt, 0),
+                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Discount_Amt, 0),
+                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Net_Amt, 0)
+                ]
+            ];
+    
+            const consolidatedData = [
+                ...headerInfo, 
+                ...dataWithInsurance,
+                ...dataWithoutInsurance,
+                ...grandTotal
+            ];
+    
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+    
+            // Add consolidated worksheet
+            let ws = XLSX.utils.aoa_to_sheet(consolidatedData);
+    
+            // Define the border style
+            const borderStyle = {
+                top: { style: "medium" },
+                bottom: { style: "medium" },
+                left: { style: "medium" },
+                right: { style: "medium" }
+            };
+    
+            // Apply border style to each cell
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                for (let C = range.s.c; C <= range.e.c; ++C) {
+                    const cell_address = { c: C, r: R };
+                    const cell_ref = XLSX.utils.encode_cell(cell_address);
+                    if (!ws[cell_ref]) ws[cell_ref] = {}; // create cell if not present
+                    ws[cell_ref].s = { border: borderStyle };
+                }
+            }
+    
+            XLSX.utils.book_append_sheet(wb, ws, "Consolidated Data");
+    
+            // Generate XLSX file as binary string
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
+    
+            // Function to convert binary string to array buffer
+            const s2ab = s => {
+                const buf = new ArrayBuffer(s.length);
+                const view = new Uint8Array(buf);
+                for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
+                return buf;
+            };
+    
+            // Convert XLSX binary string to Blob
+            const blob = new Blob([s2ab(wbout)], { type: "application/octet-stream" });
+    
+            // Create download link element
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.style.display = "none";
+            a.href = url;
+            a.download = "SponsorReport.xlsx";
+    
+            // Append anchor to body and trigger download
+            document.body.appendChild(a);
+            a.click();
+    
+            // Clean up
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+    
+        } catch (error) {
+            console.error("Error generating Excel:", error);
+            // Handle error (e.g., show error message to user)
+        }
+    };
+    
+
+
 
 
     const favouriteName = (e) => {
@@ -609,7 +767,7 @@ function OrdersReports() {
         setSelectedFields(null)
         setAssignedFacilityNameToUser(null)
         setDateFilters(
-            {    
+            {
             }
         )
         setSelectedDateRanges(
@@ -667,22 +825,22 @@ function OrdersReports() {
 
                             <div className="sm:col-span-1 pr-4">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-                                
-                                    
-                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                            <option className='' value='' selected>Select Facility</option>
-                                            {
-                                                reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
-                                                    :
-                                                    <option value="all">Select All</option>
 
-                                            }
-                                            {console.log(`assignedFacilityNameToUser`,loggedInUser)}
-                                            {assignedFacilityNameToUser?.map((res, index) => (
-                                                <option key={index} value={res}>{res}</option>
-                                            ))}
-                                        </select>
-                                
+
+                                <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                    <option className='' value='' selected>Select Facility</option>
+                                    {
+                                        reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
+                                            :
+                                            <option value="all">Select All</option>
+
+                                    }
+                                    {console.log(`assignedFacilityNameToUser`, loggedInUser)}
+                                    {assignedFacilityNameToUser?.map((res, index) => (
+                                        <option key={index} value={res}>{res}</option>
+                                    ))}
+                                </select>
+
                             </div>
                             : null
 
@@ -700,7 +858,7 @@ function OrdersReports() {
                                     <Combobox.Input
                                         id="list"
                                         type="text"
-                                        autoComplete="off" 
+                                        autoComplete="off"
                                         placeholder="Select your favs..."
                                         onChange={(e: any) => {
                                             getFavListOnSelection(e);
@@ -849,7 +1007,14 @@ function OrdersReports() {
                                     </button>
                                 </div>
                                 : null}
-
+                            <div className='ml-auto'>
+                                <button
+                                    onClick={downloadExcel}
+                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                >
+                                    Generate Summary Report
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
