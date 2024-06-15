@@ -90,7 +90,7 @@ function LabSampleCollection() {
 
   const printAll = async() => {
 
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
     printAllBarcodesArray?.map((print) => {
@@ -141,7 +141,7 @@ function LabSampleCollection() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
     console.log(`data===>`, data)
-    const url = "http://192.168.100.216:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
     console.log(`========>`, data);
@@ -325,7 +325,7 @@ function LabSampleCollection() {
   };
 
   const settingBarcodeId = async () => {
-    const currentDate = new Date();
+    const currentDate = moment.unix().add(5, 'hours').add(30, 'minutes').unix();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
   

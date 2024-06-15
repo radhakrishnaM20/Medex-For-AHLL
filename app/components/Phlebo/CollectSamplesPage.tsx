@@ -18,7 +18,7 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from "axios";
-import AlertMesseages from "./AlertMesseages";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -74,7 +74,7 @@ function CollectSamplesPage() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
     printAllBarcodesArray?.map((print) => {
@@ -125,7 +125,7 @@ function CollectSamplesPage() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
     console.log(`data===>`, data)
-    const url = "http://192.168.34.2311:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
     console.log(`========>`, data);
