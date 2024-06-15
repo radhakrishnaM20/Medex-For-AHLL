@@ -18,9 +18,7 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from "axios";
-
-// import { dateNew } from "../Billing/ReUsableFunctions";
-// import {ReactToPrint} from 'react-to-print';
+import AlertMesseages from "./AlertMesseages";
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -40,7 +38,8 @@ function CollectSamplesPage() {
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
   const [isCollapsed, setIsCollapsed] = useState(true);
-
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -74,7 +73,7 @@ function CollectSamplesPage() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = async() => {
+  const printAll = async () => {
     const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
     let data = []
 
@@ -85,18 +84,20 @@ function CollectSamplesPage() {
         "VisitNo": databyOrderId?.orderData?.visitDisplayId,
         "BillNo": databyOrderId?.orderData?.orderBillId,
         "SampleType": print?.sampleType,
-        "SampleDate":  moment(print?.collectedAt*1000).format('DD/MM/YYYY h:mm'),
+        "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
         "MrnNo": print?.customerInfo?.appUserDisplayId,
         "UHID": print?.customerInfo?.appUserDisplayId,
-        "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+        "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
         "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-       
+
 
         // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
       })
     })
-    console.log(`data====>`,data)
-    const res = await axios.post(url,data)
+    console.log(`data====>`, data)
+    const res = await axios.post(url, data);
+    setAlertMessage(res?.data);
+    setAlertMessageStatus(true);
     // printArray();
 
     // const printContents = document.getElementById("printAllBarcodes").innerHTML;
@@ -108,26 +109,28 @@ function CollectSamplesPage() {
     // location.reload();
   };
 
-  const printOne = async(sample) => {
+  const printOne = async (sample) => {
 
-   let data= [{
+    let data = [{
       "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
       "SampleNo": sample?.sampleId,
       "VisitNo": databyOrderId?.orderData?.visitDisplayId,
       "BillNo": databyOrderId?.orderData?.orderBillId,
       "SampleType": sample?.sampleType,
-      "SampleDate":  moment(sample?.collectedAt*1000).format('DD/MM/YYYY h:mm'),
+      "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
-      "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
-console.log(  `data===>`,data)
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    console.log(`data===>`, data)
+    const url = "http://192.168.34.2311:5050/api/device/GetPrintXpml"
 
-    const res = await axios.post(url,data)
-    console.log(`========>`,data)
+    const res = await axios.post(url, data)
+    console.log(`========>`, data);
+    setAlertMessage(res?.data);
+    setAlertMessageStatus(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = printContents;
@@ -1109,6 +1112,11 @@ console.log(  `data===>`,data)
   console.log("extractedDataextractedDataextractedData", extractedData)
   return (
     <>
+    <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
       <style>
         {`
                 .hidden {

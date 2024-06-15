@@ -89,7 +89,9 @@ function TransferSamplesPage() {
       })
     })
     console.log(`data====>`,data)
-    const res = await axios.post(url,data)
+    const res = await axios.post(url,data);
+    setAlertMessage(res?.data);
+    setOpen(true);
     // printArray();
 
     // const printContents = document.getElementById("printAllBarcodes").innerHTML;
@@ -112,7 +114,7 @@ function TransferSamplesPage() {
       "SampleDate": sample?.dateTimeString,
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
-      "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+      "age":  getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
@@ -121,6 +123,8 @@ function TransferSamplesPage() {
 
     const res = await axios.post(url,data)
     console.log(`========>`,data)
+    setAlertMessage(res?.data);
+    setOpen(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
     // const originalContents = document.body.innerHTML;
     // document.body.innerHTML = printContents;
@@ -1230,6 +1234,7 @@ function TransferSamplesPage() {
                 `}
       </style>
       <div className="w-full px-4 sm:px-8 lg:px-8">
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
