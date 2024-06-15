@@ -17,6 +17,7 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
+import axios from "axios";
 
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
@@ -66,25 +67,66 @@ function TransferSamplesPage() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = () => {
+  const printAll = async() => {
+    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    let data = []
+
+    printAllBarcodesArray?.map((print) => {
+      data.push({
+        "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+        "SampleNo": print?.sampleId,
+        "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+        "BillNo": databyOrderId?.orderData?.orderBillId,
+        "SampleType": print?.sampleType,
+        "SampleDate": print?.dateTimeString,
+        "MrnNo": print?.customerInfo?.appUserDisplayId,
+        "UHID": print?.customerInfo?.appUserDisplayId,
+        "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+        "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+       
+
+        // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+      })
+    })
+    console.log(`data====>`,data)
+    const res = await axios.post(url,data)
     // printArray();
 
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    // alert(JSON.stringify(printContents));
-    // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    // document.body.innerHTML = originalContents;
-    location.reload();
+    // const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // // alert(JSON.stringify(printContents));
+    // // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // // document.body.innerHTML = originalContents;
+    // location.reload();
   };
 
-  const printOne = (sampleId) => {
-    const printContents = document.getElementById(sampleId).innerHTML;
-    const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-    location.reload();
+  const printOne = async(sample) => {
+
+   let data= [{
+      "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
+      "SampleNo": sample?.sampleId,
+      "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+      "BillNo": databyOrderId?.orderData?.orderBillId,
+      "SampleType": sample?.sampleType,
+      "SampleDate": sample?.dateTimeString,
+      "MrnNo": sample?.customerInfo?.appUserDisplayId,
+      "UHID": sample?.customerInfo?.appUserDisplayId,
+      "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+      "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
+      // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+    }]
+
+    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+
+    const res = await axios.post(url,data)
+    console.log(`========>`,data)
+    // const printContents = document.getElementById(sampleId).innerHTML;
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // document.body.innerHTML = originalContents;
+    // location.reload();
   };
   const AllTestSamples = async () => {
     let filter: any = {};
@@ -1579,7 +1621,7 @@ function TransferSamplesPage() {
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() =>
-                                      printOne(contest?.sampleId)
+                                      printOne(contest)
                                     }
                                     disabled={contest?.status === "cancelled"}
                                   >
