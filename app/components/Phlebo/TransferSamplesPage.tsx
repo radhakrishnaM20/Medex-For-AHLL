@@ -18,6 +18,7 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from "axios";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 // import { dateNew } from "../Billing/ReUsableFunctions";
 // import {ReactToPrint} from 'react-to-print';
@@ -39,6 +40,8 @@ function TransferSamplesPage() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
+  const [alertMessage,setAlertMessage]= useState("")
+  const [open, setOpen]=useState(false)
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
