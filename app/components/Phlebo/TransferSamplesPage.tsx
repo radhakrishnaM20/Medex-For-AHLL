@@ -68,25 +68,30 @@ function TransferSamplesPage() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async() => {
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:3000/api/device/GetPrintXpml"
     let data = []
 
-    printAllBarcodesArray?.map((print) => {
-      data.push({
-        "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
-        "SampleNo": print?.sampleId,
-        "VisitNo": databyOrderId?.orderData?.visitDisplayId,
-        "BillNo": databyOrderId?.orderData?.orderBillId,
-        "SampleType": print?.sampleType,
-        "SampleDate": print?.dateTimeString,
-        "MrnNo": print?.customerInfo?.appUserDisplayId,
-        "UHID": print?.customerInfo?.appUserDisplayId,
-        "age":  getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
-        "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-       
-
-        // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
-      })
+  
+      printAllBarcodesArray?.map((print) => {
+        if(print?.sampleId){
+          data.push({
+            "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+            "SampleNo": print?.sampleId,
+            "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+            "BillNo": databyOrderId?.orderData?.orderBillId,
+            "SampleType": print?.sampleType,
+            "MrnNo": print?.customerInfo?.appUserDisplayId,
+            "UHID": print?.customerInfo?.appUserDisplayId,
+            "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+            "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+    
+    
+            // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+          })
+        }
+        
+     
+     
     })
     console.log(`data====>`,data)
     const res = await axios.post(url,data);
@@ -111,7 +116,7 @@ function TransferSamplesPage() {
       "VisitNo": databyOrderId?.orderData?.visitDisplayId,
       "BillNo": databyOrderId?.orderData?.orderBillId,
       "SampleType": sample?.sampleType,
-      "SampleDate": sample?.dateTimeString,
+      // "SampleDate": sample?.dateTimeString,
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
       "age":  getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
@@ -119,7 +124,7 @@ function TransferSamplesPage() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
 
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:3000/api/device/GetPrintXpml"
 
     const res = await axios.post(url,data)
     console.log(`========>`,data)

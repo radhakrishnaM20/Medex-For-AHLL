@@ -18,7 +18,8 @@ import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from "axios";
-import AlertMesseages from "./AlertMesseages";
+import AlertMesseages from "../Billing/AlertMesseages";
+
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -74,25 +75,28 @@ function CollectSamplesPage() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    const url = "http://192.168.34.231:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:3000/api/device/GetPrintXpml"
     let data = []
 
     printAllBarcodesArray?.map((print) => {
-      data.push({
-        "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
-        "SampleNo": print?.sampleId,
-        "VisitNo": databyOrderId?.orderData?.visitDisplayId,
-        "BillNo": databyOrderId?.orderData?.orderBillId,
-        "SampleType": print?.sampleType,
-        "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
-        "MrnNo": print?.customerInfo?.appUserDisplayId,
-        "UHID": print?.customerInfo?.appUserDisplayId,
-        "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
-        "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-
-
-        // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
-      })
+      if(print?.sampleId){
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+  
+  
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+      
     })
     console.log(`data====>`, data)
     const res = await axios.post(url, data);
@@ -125,7 +129,7 @@ function CollectSamplesPage() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
     console.log(`data===>`, data)
-    const url = "http://192.168.34.2311:5050/api/device/GetPrintXpml"
+    const url = "http://localhost:3000/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
     console.log(`========>`, data);
