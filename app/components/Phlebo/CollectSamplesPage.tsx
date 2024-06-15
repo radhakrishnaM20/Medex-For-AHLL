@@ -75,7 +75,7 @@ function CollectSamplesPage() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    const url = "http://localhost:3000/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
     printAllBarcodesArray?.map((print) => {
@@ -129,7 +129,7 @@ function CollectSamplesPage() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
     console.log(`data===>`, data)
-    const url = "http://localhost:3000/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
     console.log(`========>`, data);

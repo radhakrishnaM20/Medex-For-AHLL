@@ -91,7 +91,7 @@ function LabSampleCollection() {
   const printAll = async() => {
     console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
-    const url = "http://localhost:3000/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
       printAllBarcodesArray?.map((print) => {
@@ -147,7 +147,7 @@ function LabSampleCollection() {
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
     console.log(`data===>`, data)
-    const url = "http://localhost:3000/api/device/GetPrintXpml"
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
     console.log(`========>`, data);
