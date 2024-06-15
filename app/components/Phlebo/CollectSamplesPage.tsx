@@ -20,7 +20,6 @@ import moment from "moment";
 import axios from "axios";
 import AlertMesseages from "../Billing/AlertMesseages";
 
-
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
   const [consentSample, setConsentSample] = useState([]);
