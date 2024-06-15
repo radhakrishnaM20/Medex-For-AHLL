@@ -78,21 +78,24 @@ function CollectSamplesPage() {
     let data = []
 
     printAllBarcodesArray?.map((print) => {
-      data.push({
-        "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
-        "SampleNo": print?.sampleId,
-        "VisitNo": databyOrderId?.orderData?.visitDisplayId,
-        "BillNo": databyOrderId?.orderData?.orderBillId,
-        "SampleType": print?.sampleType,
-        "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
-        "MrnNo": print?.customerInfo?.appUserDisplayId,
-        "UHID": print?.customerInfo?.appUserDisplayId,
-        "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
-        "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-
-
-        // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
-      })
+      if(print?.sampleId){
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+  
+  
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+      
     })
     console.log(`data====>`, data)
     const res = await axios.post(url, data);
