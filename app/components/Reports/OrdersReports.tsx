@@ -67,6 +67,8 @@ function OrdersReports() {
     const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
 
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
+    const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
+    const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
     const [dateFilters, setDateFilters] = useState<any>({
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
@@ -83,7 +85,7 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-    }, [dateParams])
+    }, [dateParams, summaryFacilityName])
 
     const { authToken }: any = useRouter().query;
 
@@ -216,7 +218,7 @@ function OrdersReports() {
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
         setDateParamField({})
-        setDateFilters({})
+        // setDateFilters({})
         setAvailableFields(() => []);
         setSelectedFields(() => [])
         setReportName(() => event.target.value)
@@ -236,7 +238,7 @@ function OrdersReports() {
         setFavouriteListArr(() => []);
         setAvailableFields(() => []);
         setSelectedFields(() => [])
-        setDateFilters({})
+        // setDateFilters({})
         setDateParams([])
         setDateParamField("")
         setSelectedCategory(event?.target?.value);
@@ -247,6 +249,7 @@ function OrdersReports() {
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
+
         if (!event?.target?.value) {
 
             setDateParamField("")
@@ -255,16 +258,32 @@ function OrdersReports() {
         }
 
     };
-
+    console.log("datefiltereeeeeeee", dateFilters)
 
     const handleFaciltySelection = (event: any) => {
         const selectedValue = event.target.value;
         if (selectedValue === "all") {
+            // setSelectedFacilityName(() => assignedFacilityNameToUser);
+            // const allFacilityNames = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityName) || [];
+            // const allFacilityIds = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityId) || [];
+
+            // setSelectedFacilityName(() => allFacilityNames.join(', ')); // Joining names with a comma
+            // setSelectedFacilityId(() => allFacilityIds); // Set all facility IDs
+            setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
+            console.log("allFacilityNamesallFacilityNamesallFacilityNames",assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
+            // Find the selected facility based on the selected facility name
+            const selectedFacility = loggedInUser?.facilities?.find(facility => facility.facilityName === selectedValue);
+            if (selectedFacility) {
+                setSelectedFacilityId(() => selectedFacility?.facilityId);
+                setSummaryFacilityName(() => selectedFacility?.facilityName)
+            }
         }
     }
+    console.log("selectedFacilityselectedFacilityselectedFacilityselectedFacility", summaryFacilityName)
+
     const handleRemoveField = (fieldToRemove: any) => {
         console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
@@ -409,6 +428,7 @@ function OrdersReports() {
                 to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
             };
             setDateFilters(dateFilters);
+            console.log(dateFilters, "dateFiltersdateFiltersdateFiltersdateFilters");
         } else {
             setDateFilters({});
         }
@@ -545,33 +565,59 @@ function OrdersReports() {
 
 
         let body = {
-            from: dateFilters?.from,
-            to: dateFilters?.to,
-            // facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId
+            from: dateFilters.from,
+            to: dateFilters.to
         };
+        if (selectedFacilityId) {
+            body['facilityId'] = selectedFacilityId;
+        }
+        if (dateParamField) {
+            body['dateField'] = dateParamField;
+        }
+        //  if (selectedFacilityId) {
+        // body['facilityInfo.facilityId'] = { $in: [selectedFacilityId] } //selectedFacilityId?.length > 0 ?  selectedFacilityId : {$in:selectedFacilityId};
+        // // from['metaInfo.updatedAt'] = dateFilters?.from;
+        // // to['metaInfo.updatedAt'] = dateFilters?.to;
+        //  }
+        // console.log(dateFilters, "-1111");
+        // // if (dateParamField?.length > 0) {
+        // body['metaInfo.updatedAt'] = {
+        //     $gte: Number(dateFilters?.from),
+        //     $lte: Number(dateFilters?.to)
+        // }
+
+
+
+
 
         // Fetch data from API
         let finalData = await ordersService.getDailySummaryReport(body);
-        console.log(finalData, "finalDatafinalDatafinalDatafinalData");
+        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
         setFacilityIDsForSummaryData(finalData?.data?.data)
 
     }
-
+console.log(facilityIDsForSummaryData,"?.data?.dafinalDatata")
 
     const facilityNameForUser = async (selectedOption) => {
         console.log(`selectedOption`, selectedOption)
-        let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
-        const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
-        setAssignedFacilityIDsToUser(facilityIDS)
-        console.log("ssignedFacilityIDsToUser", facilityIDS)
+        // let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
+        // const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
+        // setAssignedFacilityIDsToUser(facilityIDS)
+
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
+
             const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
             setAssignedFacilityNameToUser(facilityNames)
+
+            let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
+            const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
+            setAssignedFacilityIDsToUser(facilityIDS)
 
             if (facilityNames.length === 1) {
                 setSelectedFacilityName(facilityNames?.[facilityNames?.length - 1]);
             }
+
         }
         if (selectedOption?.reporttype === "scm") {
             let emp_email = loggedInUser?.email
@@ -584,36 +630,44 @@ function OrdersReports() {
         }
     }
 
-    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", selectedFacilityName)
-  
+    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData,summaryFacilityName)
+
     const downloadExcel = async () => {
         try {
-            const facilityNameForUser = "Your Facility Name"; // Replace with actual facility name
-    
-              // Convert epoch time to Date objects
-        const startDate = new Date(dateFilters?.from * 1000); // Multiply by 1000 to convert seconds to milliseconds
-        const endDate = new Date(dateFilters?.to * 1000); // Multiply by 1000 to convert seconds to milliseconds
 
-        // Format the dates
-        const formatDate = (date) => {
-            const day = String(date.getDate()).padStart(2, '0');
-            const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
-            const year = date.getFullYear();
-            return `${day}-${month}-${year}`;
-        };
+            // Convert epoch time to Date objects
+            const startDate = new Date(dateFilters?.from * 1000); // Multiply by 1000 to convert seconds to milliseconds
+            const endDate = new Date(dateFilters?.to * 1000); // Multiply by 1000 to convert seconds to milliseconds
 
-        const formattedStartDate = formatDate(startDate);
-        const formattedEndDate = formatDate(endDate);
+            // Format the dates
+            const formatDate = (date) => {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+                const year = date.getFullYear();
+                return `${day}-${month}-${year}`;
+            };
+
+            const formattedStartDate = formatDate(startDate);
+            const formattedEndDate = formatDate(endDate);
 
             // Prepare header info
             const headerInfo = [
                 [],
-                [`Filtered on: Bill Status one of Closed AND Center Name equals ${selectedFacilityName}`],
+                // [
+                //     `Filtered on: Bill Status one of Closed AND Center Name equals ${summaryFacilityName?.length > 0 ?
+                //         summaryFacilityName?.join(', ') : selectedFacilityName
+
+                //     }`
+                // ],
+                [
+                    `Filtered on: Bill Status one of Closed AND Center Name equals ${summaryFacilityName
+                    }`
+                ],
                 [`${formattedStartDate} to ${formattedEndDate}`],
                 [],
                 ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes"]
             ];
-    
+
             // Prepare data for worksheets
             const dataWithInsurance = [
                 ...facilityIDsForSummaryData
@@ -626,12 +680,12 @@ function OrdersReports() {
                     facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Net_Amt, 0)
                 ]
             ];
-    
+
             // Prepare data for worksheets (dynamic)
             const dataWithoutInsurance = [
                 ...facilityIDsForSummaryData
-                ?.filter(item => item.Pri_Sponsor === "None")
-                .map(item => [item.Pri_Sponsor , item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
+                    ?.filter(item => item.Pri_Sponsor === "None")
+                    .map(item => [item.Pri_Sponsor, item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
                 ["Total",
                     facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.count, 0),
                     facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Gross_Amt, 0),
@@ -639,29 +693,29 @@ function OrdersReports() {
                     facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Net_Amt, 0)
                 ]
             ];
-    
+
             const grandTotal = [
-                [ "Grand Total",
+                ["Grand Total",
                     facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0),
                     facilityIDsForSummaryData.reduce((sum, item) => sum + item.Gross_Amt, 0),
                     facilityIDsForSummaryData.reduce((sum, item) => sum + item.Discount_Amt, 0),
                     facilityIDsForSummaryData.reduce((sum, item) => sum + item.Net_Amt, 0)
                 ]
             ];
-    
+
             const consolidatedData = [
-                ...headerInfo, 
+                ...headerInfo,
                 ...dataWithInsurance,
                 ...dataWithoutInsurance,
                 ...grandTotal
             ];
-    
+
             // Create workbook
             const wb = XLSX.utils.book_new();
-    
+
             // Add consolidated worksheet
             let ws = XLSX.utils.aoa_to_sheet(consolidatedData);
-    
+
             // Define the border style
             const borderStyle = {
                 top: { style: "medium" },
@@ -669,7 +723,7 @@ function OrdersReports() {
                 left: { style: "medium" },
                 right: { style: "medium" }
             };
-    
+
             // Apply border style to each cell
             const range = XLSX.utils.decode_range(ws['!ref']);
             for (let R = range.s.r; R <= range.e.r; ++R) {
@@ -680,12 +734,12 @@ function OrdersReports() {
                     ws[cell_ref].s = { border: borderStyle };
                 }
             }
-    
+
             XLSX.utils.book_append_sheet(wb, ws, "Consolidated Data");
-    
+
             // Generate XLSX file as binary string
             const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
-    
+
             // Function to convert binary string to array buffer
             const s2ab = s => {
                 const buf = new ArrayBuffer(s.length);
@@ -693,31 +747,31 @@ function OrdersReports() {
                 for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
                 return buf;
             };
-    
+
             // Convert XLSX binary string to Blob
             const blob = new Blob([s2ab(wbout)], { type: "application/octet-stream" });
-    
+
             // Create download link element
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.style.display = "none";
             a.href = url;
             a.download = "SponsorReport.xlsx";
-    
+
             // Append anchor to body and trigger download
             document.body.appendChild(a);
             a.click();
-    
+
             // Clean up
             window.URL.revokeObjectURL(url);
             document.body.removeChild(a);
-    
+
         } catch (error) {
             console.error("Error generating Excel:", error);
             // Handle error (e.g., show error message to user)
         }
     };
-    
+
 
 
 
