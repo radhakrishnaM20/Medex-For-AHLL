@@ -183,10 +183,10 @@ export default function MedexUid() {
   // console.log('orderType', Otype);
   const displayuserDetails = async () => {
     const medexUID = router?.query?.medexUid;
-    
+
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    console.log("medexUserDatamedexUserData",medexUserData)
+    console.log("medexUserDatamedexUserData", medexUserData)
     setMedexUser(() => ({ ...medexUserData }));
     if (
       medexUserData?.employerInfo?.employerId === null ||
@@ -258,6 +258,13 @@ export default function MedexUid() {
     };
     setPrimaryUser(() => primaryFamily);
     familyRelationData(() => primaryFamily);
+    tabs?.map((objCurrent: any) => {
+      if (objCurrent?.name === TabNames.CUSTOMER_DETAILS) {
+        objCurrent.current = true;
+      } else {
+        objCurrent.current = false;
+      }
+    });
   };
 
   function SearchModalViewHandler() {
@@ -417,8 +424,8 @@ export default function MedexUid() {
           PTitle,
           "",
           FName,
-          MName ,
-          LName ,
+          MName,
+          LName,
           name
         )
       }
@@ -507,7 +514,7 @@ export default function MedexUid() {
         storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
       }));
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
-        if(medexUser?.appUserInfo?.mobileNumber!==undefined ||medexUser?.appUserInfo?.mobileNumber!==null){
+        if (medexUser?.appUserInfo?.mobileNumber !== undefined || medexUser?.appUserInfo?.mobileNumber !== null) {
 
           let schema = {
             MobileNumber: medexUser?.appUserInfo?.mobileNumber,
@@ -519,15 +526,6 @@ export default function MedexUid() {
       }
     }
 
-
-
-    // const getScopes = await iamService.getPreferenceByPreferenceType(
-    //   PREFERENCE_TYPES.BILLING_BUTTONS
-    // );
-    // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    // setPreferenceButtons(getScopes?.preferenceInfo.buttons);
-
-
   };
 
   const getPatientActionsFromPreference = async () => {
@@ -537,10 +535,6 @@ export default function MedexUid() {
         value: oneHubUserPreferences.preferenceInfo.customerDashboard.config[key]
       })) :
       [];
-    // let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-    // setTabs(() => objTabs);
-    // if (getScopes?.length > 0) {
-    //   const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PATIENT_MODIFY_ACTIONS);
 
     setPatientActionButtons(navPreferences)
     // }
@@ -567,16 +561,8 @@ export default function MedexUid() {
     }
     setTabs([...tabs]);
   };
-console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
-  // const getPatientDeathButtonsFromPreference = async () => {
-  //   const getScopes = await iamService.getPreferenceByPreferenceType(
-  //     PREFERENCE_TYPES.PATIENT_DEATH
-  //   );
-  //   const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-  //   setPatientDeathButtons(getScopes?.preferenceInfo.buttons);
-  //   console.log(ButtonsFromPreference, `getPatientDeathButtonsFromPreference`);
+  console.log("medexUsermedexUsermedexUsermedexUser", medexUser)
 
-  // };
   const feedbackSliderHandler = (e: any) => {
     setShowFeedbackSlider(true);
   };
@@ -1097,74 +1083,6 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                     primaryUser={primaryUser}
                     displayuserDetails={displayuserDetails}
                   />
-                  {/* {
-                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push({
-                        pathname: `/Registrations/registrationDashboard`,
-                        query: {
-                          prismUHId: Prisamuhid,
-                          editStatus: true,
-                        },
-                      })
-                    }
-                    className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 ml-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                    <span className="px-3">Edit</span>
-                  </button>
-                )
-              } */}
-
-                  {/* {
-                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                  patientDeathButtons?.length > 0 ?
-                    patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push({
-                            pathname: `/Registrations/patientDeath`,
-                            query: {
-                              medexUid: medexUID,
-                            },
-                          })
-                        }
-                        className="ml-2 w-28 h-10 -mr-4 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 ml-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        <span className="ml-1 mr-1">De Activate</span>
-                      </button> : ""
-                    : "")
-              } */}
 
                 </div>
               </div>

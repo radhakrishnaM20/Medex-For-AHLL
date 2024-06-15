@@ -46,7 +46,7 @@ function InvoiceDashBoard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
-    console.log("dateFiltersdateFilters1",dateFilters)
+    console.log("dateFiltersdateFilters1", dateFilters)
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -201,8 +201,8 @@ function InvoiceDashBoard() {
         const dates = selectedDateRanges;
         if (dates && dates.length === 2) {
             const dateFilters = {
-                from: dates[0].startOf("day").unix(),
-                to: dates[1].endOf("day").unix(),
+                from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+                to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
             };
             setDateFilters(dateFilters);
         } else {
@@ -219,7 +219,7 @@ function InvoiceDashBoard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        let SerchValue = e.target.value.trim()
+        let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
         let filterSearchKeys = BillingKeys;
 
         let tempOrdersArray = storeAllData

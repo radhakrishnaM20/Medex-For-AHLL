@@ -127,7 +127,7 @@ function DepositDashboard() {
   ]);
 
   const filterOrderByName = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = getOrders
     if (depositStatus.length || depositStatus === 'Select All') {
       tempOrdersArray = filterOrdersByStatus
@@ -154,8 +154,8 @@ function DepositDashboard() {
   const getData = async (dateFilters: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    let from = dateFilters.from;
-    let to = dateFilters.to;
+    let from =moment.unix(dateFilters?.from).add(5, 'hours').add(30, 'minutes').unix(); //dateFilters.from;
+    let to = moment.unix(dateFilters?.to).add(5, 'hours').add(30, 'minutes').unix();//dateFilters.to;
 
     const filterData = {
       "facilityId": loggedInUser.decodedTokenInfo.facility.facilityId,
@@ -259,8 +259,8 @@ function DepositDashboard() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {

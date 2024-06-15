@@ -131,8 +131,8 @@ export const SampleTransfer = () => {
     let dateFilters;
     if (dates && dates.length === 2) {
       dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
@@ -150,6 +150,7 @@ export const SampleTransfer = () => {
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+
   };
 
   console.log(dateFilters.from, "date");

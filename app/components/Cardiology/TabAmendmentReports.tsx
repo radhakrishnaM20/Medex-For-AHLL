@@ -28,8 +28,8 @@ function TabAmendmentReports() {
     moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+    to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
   });
   console.log("dateFiltersdateFilters1",dateFilters)
 
@@ -60,8 +60,8 @@ function TabAmendmentReports() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
+        to: moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {

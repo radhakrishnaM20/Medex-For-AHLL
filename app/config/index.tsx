@@ -533,7 +533,8 @@ hasura(){
         availableQuantity: "available-quantity/",
         consume_inventory: "individual_inv_consumption/",
         report_columns:"SupplyChainManagement/report_columns",
-        report_data:"SupplyChainManagement/report_data"
+        report_data:"SupplyChainManagement/report_data",
+        emp_access_stores:"/SupplyChainManagement/emp_access_stores"
       },
     };
   }

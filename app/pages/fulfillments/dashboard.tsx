@@ -89,9 +89,6 @@ const Mainbody = () => {
     (state: any) => state.preferences
   );
 
-
-
-
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -148,8 +145,8 @@ const Mainbody = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -266,7 +263,7 @@ const Mainbody = () => {
 
 
   const FilterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
     if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {

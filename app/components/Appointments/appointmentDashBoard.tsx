@@ -168,8 +168,8 @@ const AppointmentDashboard = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
 
       console.log(dateFilters, "DateFilter Calling");
@@ -219,7 +219,7 @@ const AppointmentDashboard = () => {
   };
 
   const FilterOrderByCustomer = (e: any) => {
-    let SerchValue = e.target.value.trim()
+    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
 
