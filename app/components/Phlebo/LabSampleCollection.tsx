@@ -325,7 +325,7 @@ function LabSampleCollection() {
   };
 
   const settingBarcodeId = async () => {
-    const currentDate = moment.unix().add(5, 'hours').add(30, 'minutes').unix();
+    const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
   
