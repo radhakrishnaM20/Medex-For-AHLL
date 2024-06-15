@@ -65,7 +65,7 @@ function OrdersReports() {
     const [titleDataValue, setTitleDatavalue] = useState("");
 
     const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
-
+    const DailySUmmaryReport = "Daily Summary"
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
     const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
@@ -215,6 +215,7 @@ function OrdersReports() {
 
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
+        console.log("event.target.value", event.target.value)
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
         setDateParamField({})
@@ -271,7 +272,7 @@ function OrdersReports() {
             // setSelectedFacilityId(() => allFacilityIds); // Set all facility IDs
             setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
-            console.log("allFacilityNamesallFacilityNamesallFacilityNames",assignedFacilityNameToUser)
+            console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
             // Find the selected facility based on the selected facility name
@@ -596,7 +597,7 @@ function OrdersReports() {
         setFacilityIDsForSummaryData(finalData?.data?.data)
 
     }
-console.log(facilityIDsForSummaryData,"?.data?.dafinalDatata")
+    console.log(facilityIDsForSummaryData, "?.data?.dafinalDatata")
 
     const facilityNameForUser = async (selectedOption) => {
         console.log(`selectedOption`, selectedOption)
@@ -630,7 +631,7 @@ console.log(facilityIDsForSummaryData,"?.data?.dafinalDatata")
         }
     }
 
-    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData,summaryFacilityName)
+    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData, summaryFacilityName)
 
     const downloadExcel = async () => {
         try {
@@ -1061,14 +1062,18 @@ console.log(facilityIDsForSummaryData,"?.data?.dafinalDatata")
                                     </button>
                                 </div>
                                 : null}
-                            <div className='ml-auto'>
-                                <button
-                                    onClick={downloadExcel}
-                                    className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                >
-                                    Generate Summary Report
-                                </button>
-                            </div>
+                            {
+                                reportName === DailySUmmaryReport && selectedFacilityName?.length > 0 ?
+                                    <div className='ml-auto'>
+                                        <button
+                                            onClick={downloadExcel}
+                                            className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                        >
+                                            Generate Summary Report
+                                        </button>
+                                    </div> : null
+                            }
+
                         </div>
                     </div>
                 </div>
