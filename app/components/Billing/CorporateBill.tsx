@@ -261,6 +261,7 @@ const CorporateBill = () => {
       }
 
       if (queryId) {
+        apiSchemaFormat.employerInfo = {};
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
@@ -289,6 +290,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
+        console.log(medexOrder?.data?.ahllVisit?.employerInfo, "employerInfoemployerInfoemployerInfo");
 
         let refundInfoSchema = {
           accountName: "",
@@ -368,7 +370,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
         apiSchemaFormat.capAppointmentId = null;
-        setTableItemData(()=>[]);
+        setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
@@ -572,7 +574,7 @@ const CorporateBill = () => {
         apiSchemaFormat.billType = '';
         setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
-        setTableItemData(()=>[]);
+        setTableItemData(() => []);
         setDiscountInfo(() => { });
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
@@ -1822,20 +1824,22 @@ const CorporateBill = () => {
             : null
           }
 
-
-          <BillCoorporate
-            apiData={apiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setSelectedAgreement={setSelectedAgreement}
-            selectedAgreement={selectedAgreement}
-            setApiSchemaData={setApiSchemaData}
-            documentsRequired={documentsRequired}
-            setDocumentsRequired={setDocumentsRequired}
-            setBillInstructions={setBillInstructions}
-            billInstructions={billInstructions}
-          />
-
+          {
+            apiSchemaData?.employerInfo?.employerId ? (
+              <BillCoorporate
+                apiData={apiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setSelectedAgreement={setSelectedAgreement}
+                selectedAgreement={selectedAgreement}
+                setApiSchemaData={setApiSchemaData}
+                documentsRequired={documentsRequired}
+                setDocumentsRequired={setDocumentsRequired}
+                setBillInstructions={setBillInstructions}
+                billInstructions={billInstructions}
+              />
+            ) : null
+          }
 
           {/* <ValueTransferBillInfo
                   apiData={apiSchemaData}

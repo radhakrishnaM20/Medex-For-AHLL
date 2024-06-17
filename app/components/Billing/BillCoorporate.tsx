@@ -46,12 +46,11 @@ const BillInfo = ({
     }
   };
 
-  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, "billInstructionsbillInstructions")
+  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl,apiData?.employerInfo, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
     setDocumentsRequired(false);
-
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
