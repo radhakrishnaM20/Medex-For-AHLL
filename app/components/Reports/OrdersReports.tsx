@@ -22,6 +22,7 @@ import 'moment-timezone';
 import loggedInUser from '../../redux/slices/loggedInUser';
 import ordersService from '../../services/orders.service';
 import * as XLSX from "xlsx";
+import GenerateSummaryReportPopup from './GenerateSummaryReportPopup';
 
 
 const moment = require("moment");
@@ -85,7 +86,7 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-    }, [dateParams, summaryFacilityName])
+    }, [dateParams, summaryFacilityName,dateParamField])
 
     const { authToken }: any = useRouter().query;
 
@@ -218,7 +219,7 @@ function OrdersReports() {
         console.log("event.target.value", event.target.value)
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
-        setDateParamField({})
+        setDateParamField("")
         // setDateFilters({})
         setAvailableFields(() => []);
         setSelectedFields(() => [])
@@ -283,7 +284,7 @@ function OrdersReports() {
             }
         }
     }
-    console.log("selectedFacilityselectedFacilityselectedFacilityselectedFacility", summaryFacilityName)
+    console.log("selectedFacilityselectedFacilityselectedFacilityselectedFacility", selectedFacilityId,summaryFacilityName)
 
     const handleRemoveField = (fieldToRemove: any) => {
         console.log(`fieldToRemove`, fieldToRemove)
@@ -575,22 +576,7 @@ function OrdersReports() {
         if (dateParamField) {
             body['dateField'] = dateParamField;
         }
-        //  if (selectedFacilityId) {
-        // body['facilityInfo.facilityId'] = { $in: [selectedFacilityId] } //selectedFacilityId?.length > 0 ?  selectedFacilityId : {$in:selectedFacilityId};
-        // // from['metaInfo.updatedAt'] = dateFilters?.from;
-        // // to['metaInfo.updatedAt'] = dateFilters?.to;
-        //  }
-        // console.log(dateFilters, "-1111");
-        // // if (dateParamField?.length > 0) {
-        // body['metaInfo.updatedAt'] = {
-        //     $gte: Number(dateFilters?.from),
-        //     $lte: Number(dateFilters?.to)
-        // }
-
-
-
-
-
+       
         // Fetch data from API
         let finalData = await ordersService.getDailySummaryReport(body);
         console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
@@ -633,145 +619,27 @@ function OrdersReports() {
 
     console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData, summaryFacilityName)
 
-    const downloadExcel = async () => {
-        try {
 
-            // Convert epoch time to Date objects
-            const startDate = new Date(dateFilters?.from * 1000); // Multiply by 1000 to convert seconds to milliseconds
-            const endDate = new Date(dateFilters?.to * 1000); // Multiply by 1000 to convert seconds to milliseconds
-
-            // Format the dates
-            const formatDate = (date) => {
-                const day = String(date.getDate()).padStart(2, '0');
-                const month = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
-                const year = date.getFullYear();
-                return `${day}-${month}-${year}`;
-            };
-
-            const formattedStartDate = formatDate(startDate);
-            const formattedEndDate = formatDate(endDate);
-
-            // Prepare header info
-            const headerInfo = [
-                [],
-                // [
-                //     `Filtered on: Bill Status one of Closed AND Center Name equals ${summaryFacilityName?.length > 0 ?
-                //         summaryFacilityName?.join(', ') : selectedFacilityName
-
-                //     }`
-                // ],
-                [
-                    `Filtered on: Bill Status one of Closed AND Center Name equals ${summaryFacilityName
-                    }`
-                ],
-                [`${formattedStartDate} to ${formattedEndDate}`],
-                [],
-                ["Pri. Sponsor", "Count", "Gross Amt", "Discount Amt", "Net Amt w/o Taxes"]
-            ];
-
-            // Prepare data for worksheets
-            const dataWithInsurance = [
-                ...facilityIDsForSummaryData
-                    ?.filter(item => item.Pri_Sponsor !== "None")
-                    .map(item => [item.employerName, item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
-                ["Total",
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.count, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Gross_Amt, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Discount_Amt, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor !== "None").reduce((sum, item) => sum + item.Net_Amt, 0)
-                ]
-            ];
-
-            // Prepare data for worksheets (dynamic)
-            const dataWithoutInsurance = [
-                ...facilityIDsForSummaryData
-                    ?.filter(item => item.Pri_Sponsor === "None")
-                    .map(item => [item.Pri_Sponsor, item.count, item.Gross_Amt, item.Discount_Amt, item.Net_Amt]),
-                ["Total",
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.count, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Gross_Amt, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Discount_Amt, 0),
-                    facilityIDsForSummaryData.filter(item => item.Pri_Sponsor === "None").reduce((sum, item) => sum + item.Net_Amt, 0)
-                ]
-            ];
-
-            const grandTotal = [
-                ["Grand Total",
-                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.count, 0),
-                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Gross_Amt, 0),
-                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Discount_Amt, 0),
-                    facilityIDsForSummaryData.reduce((sum, item) => sum + item.Net_Amt, 0)
-                ]
-            ];
-
-            const consolidatedData = [
-                ...headerInfo,
-                ...dataWithInsurance,
-                ...dataWithoutInsurance,
-                ...grandTotal
-            ];
-
-            // Create workbook
-            const wb = XLSX.utils.book_new();
-
-            // Add consolidated worksheet
-            let ws = XLSX.utils.aoa_to_sheet(consolidatedData);
-
-            // Define the border style
-            const borderStyle = {
-                top: { style: "medium" },
-                bottom: { style: "medium" },
-                left: { style: "medium" },
-                right: { style: "medium" }
-            };
-
-            // Apply border style to each cell
-            const range = XLSX.utils.decode_range(ws['!ref']);
-            for (let R = range.s.r; R <= range.e.r; ++R) {
-                for (let C = range.s.c; C <= range.e.c; ++C) {
-                    const cell_address = { c: C, r: R };
-                    const cell_ref = XLSX.utils.encode_cell(cell_address);
-                    if (!ws[cell_ref]) ws[cell_ref] = {}; // create cell if not present
-                    ws[cell_ref].s = { border: borderStyle };
-                }
-            }
-
-            XLSX.utils.book_append_sheet(wb, ws, "Consolidated Data");
-
-            // Generate XLSX file as binary string
-            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'binary' });
-
-            // Function to convert binary string to array buffer
-            const s2ab = s => {
-                const buf = new ArrayBuffer(s.length);
-                const view = new Uint8Array(buf);
-                for (let i = 0; i < s.length; i++) view[i] = s.charCodeAt(i) & 0xFF;
-                return buf;
-            };
-
-            // Convert XLSX binary string to Blob
-            const blob = new Blob([s2ab(wbout)], { type: "application/octet-stream" });
-
-            // Create download link element
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.style.display = "none";
-            a.href = url;
-            a.download = "SponsorReport.xlsx";
-
-            // Append anchor to body and trigger download
-            document.body.appendChild(a);
-            a.click();
-
-            // Clean up
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-
-        } catch (error) {
-            console.error("Error generating Excel:", error);
-            // Handle error (e.g., show error message to user)
+    const generateReportSummary = async() => {
+        let body = {
+            from: dateFilters.from,
+            to: dateFilters.to
+        };
+        if (selectedFacilityId) {
+            body['facilityId'] = selectedFacilityId;
         }
-    };
+        if (dateParamField) {
+            body['dateField'] = dateParamField.trim();
+        }
+        console.log("selectedFacilityId",body,selectedFacilityId)
+
+        // Fetch data from API
+        let finalData = await ordersService.getDailySummaryReport(body);
+        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
+        setFacilityIDsForSummaryData(()=>finalData?.data?.data)
+        setOpenDialogBox(true);
+    }
+   
 
 
 
@@ -1066,7 +934,7 @@ function OrdersReports() {
                                 reportName === DailySUmmaryReport && selectedFacilityName?.length > 0 ?
                                     <div className='ml-auto'>
                                         <button
-                                            onClick={downloadExcel}
+                                            onClick={generateReportSummary}
                                             className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                                         >
                                             Generate Summary Report
@@ -1154,6 +1022,29 @@ function OrdersReports() {
                     loading={loading}
                     selectedFields={selectedFields}
                     reportsData={reportsData}
+                    reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                />
+                   <GenerateSummaryReportPopup
+                    openPopup={openDialogBox}
+                    dateFilters={dateFilters}
+                    summaryFacilityName={summaryFacilityName}
+                    setOpenPopup={setOpenDialogBox}
+                    loading={loading}
+                    selectedFields={selectedFields}
+                    facilityIDsForSummaryData={facilityIDsForSummaryData}
                     reportInfo={reportInfo}
                     selectedFields={selectedFields}
                     setSelectedFields={setSelectedFields}
