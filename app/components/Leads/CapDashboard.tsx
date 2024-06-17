@@ -508,7 +508,7 @@ const CapDashboard = () => {
         let localSponshipAmount = 0;
 
         appointmentPackages?.forEach((skuInclusion: any) => {
-          inclusions = []
+          inclusions = [];
           for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
             let objInclusionsSchema: any = {};
             objInclusionsSchema.itemId =
@@ -569,7 +569,7 @@ const CapDashboard = () => {
                 ?.inclusions?.[j].taxGroup
                 ? skuInclusion?.package?.inclusions?.[j].taxGroup
                 : "");
-            inclusions.push(objInclusionsSchema);
+            inclusions.push({...objInclusionsSchema});
           }
           totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
           // console.log(agreementData,"agreementData-123456")
@@ -627,7 +627,6 @@ const CapDashboard = () => {
           };
           customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
           caplineItems.push({ ...lineItemsSchema });
-
         });
         OrderSchema.lineItems = caplineItems;
         OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
@@ -684,7 +683,7 @@ const CapDashboard = () => {
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
-    setCapAppointmentData(res)
+    setCapAppointmentData(() => res)
   };
 
 

@@ -261,6 +261,7 @@ const CorporateBill = () => {
       }
 
       if (queryId) {
+        apiSchemaFormat.employerInfo = {};
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
@@ -289,6 +290,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
+        console.log(medexOrder?.data?.ahllVisit?.employerInfo, "employerInfoemployerInfoemployerInfo");
 
         let refundInfoSchema = {
           accountName: "",
@@ -368,6 +370,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
         apiSchemaFormat.capAppointmentId = null;
+        setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
           apiSchemaFormat,
@@ -569,7 +572,9 @@ const CorporateBill = () => {
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.billType = '';
+        setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
+        setTableItemData(() => []);
         setDiscountInfo(() => { });
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
@@ -1771,9 +1776,7 @@ const CorporateBill = () => {
                 <div className="font-bold w-1/3 ">Consulting Doctor(s) :</div> {/* Set a fixed width for the label */}
                 <select
                   onChange={(e) => consultingDoctorHandler(e)}
-                  className=" h-10 rounded-md border border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-
-                >
+                  className=" h-10 rounded-md border border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
                   <option value="none" hidden>-- Select --</option>
                   {
                     apiSchemaData?.lineItems?.map((objItems: any) => {
@@ -1821,20 +1824,22 @@ const CorporateBill = () => {
             : null
           }
 
-
-          <BillCoorporate
-            apiData={apiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setSelectedAgreement={setSelectedAgreement}
-            selectedAgreement={selectedAgreement}
-            setApiSchemaData={setApiSchemaData}
-            documentsRequired={documentsRequired}
-            setDocumentsRequired={setDocumentsRequired}
-            setBillInstructions={setBillInstructions}
-            billInstructions={billInstructions}
-          />
-
+          {
+            apiSchemaData?.employerInfo?.employerId ? (
+              <BillCoorporate
+                apiData={apiSchemaData}
+                setTableItemData={setTableItemData}
+                tableItemData={tableItemData}
+                setSelectedAgreement={setSelectedAgreement}
+                selectedAgreement={selectedAgreement}
+                setApiSchemaData={setApiSchemaData}
+                documentsRequired={documentsRequired}
+                setDocumentsRequired={setDocumentsRequired}
+                setBillInstructions={setBillInstructions}
+                billInstructions={billInstructions}
+              />
+            ) : null
+          }
 
           {/* <ValueTransferBillInfo
                   apiData={apiSchemaData}

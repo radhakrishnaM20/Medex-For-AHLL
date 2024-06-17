@@ -31,6 +31,8 @@ function RetailPackageSlider({
       }
     });
 
+    console.log(inclusions, tableItemData, "RetailPackageSlider");
+
     let tempTableItemData = [...tableItemData];
 
     tempTableItemData?.map((tableItem: any) => {
@@ -158,7 +160,7 @@ function RetailPackageSlider({
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.subGroup?.subGroupName
                                             ? item?.subGroup?.subGroupName
-                                            : item?.itemInfo?.subGroup?.subGroupName                                          }
+                                            : item?.itemInfo?.subGroup?.subGroupName}
                                         </td>
                                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                           {item?.serviceType ? item?.serviceType : item?.itemInfo?.serviceType}

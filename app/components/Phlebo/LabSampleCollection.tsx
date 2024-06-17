@@ -88,27 +88,78 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = () => {
-    // printArray();
+  const printAll = async() => {
+    console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    console.log(printContents, "printContents")
-    // alert(JSON.stringify(printContents));
-    // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    // document.body.innerHTML = originalContents;
-    location.reload();
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+    let data = []
+
+      printAllBarcodesArray?.map((print) => {
+        if(print?.sampleId){
+          data.push({
+            "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+            "SampleNo": print?.sampleId,
+            "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+            "BillNo": databyOrderId?.orderData?.orderBillId,
+            "SampleType": print?.sampleType,
+            "SampleDate":print?.dateTimeString ? print?.dateTimeString : "",
+            "MrnNo": print?.customerInfo?.appUserDisplayId,
+            "UHID": print?.customerInfo?.appUserDisplayId,
+            "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+            "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+    
+    
+            // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+          })
+        }
+        
+      })
+     
+
+    console.log(`data====>`, data)
+    const res = await axios.post(url, data);
+    setAlertMessage(res?.data);
+    setOpen(true);
+    // // printArray();
+
+    // const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // console.log(printContents, "printContents")
+    // // alert(JSON.stringify(printContents));
+    // // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // // document.body.innerHTML = originalContents;
+    // location.reload();
   };
 
-  const printOne = (sampleId) => {
-    const printContents = document.getElementById(sampleId).innerHTML;
-    console.log(sampleId, "printContents")
-    const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-    location.reload();
+  const printOne = async(sample) => {
+    let data = [{
+      "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
+      "SampleNo": sample?.sampleId,
+      "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+      "BillNo": databyOrderId?.orderData?.orderBillId,
+      "SampleType": sample?.sampleType,
+      "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+      "MrnNo": sample?.customerInfo?.appUserDisplayId,
+      "UHID": sample?.customerInfo?.appUserDisplayId,
+      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
+      // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+    }]
+    console.log(`data===>`, data)
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+
+    const res = await axios.post(url, data)
+    console.log(`========>`, data);
+    setAlertMessage(res?.data);
+    setOpen(true);
+    // const printContents = document.getElementById(sampleId).innerHTML;
+    // console.log(sampleId, "printContents")
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // document.body.innerHTML = originalContents;
+    // location.reload();
   };
   const AllTestSamples = async () => {
     let filter: any = {};
@@ -280,7 +331,7 @@ function LabSampleCollection() {
   };
 
   const settingBarcodeId = async () => {
-    const currentDate = new Date();
+    const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
   
@@ -2105,7 +2156,7 @@ position:absolute;
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() =>
-                                      printOne(contest?.sampleId)
+                                      printOne(contest)
                                     }
                                     disabled={contest?.status === "cancelled"}
                                   >

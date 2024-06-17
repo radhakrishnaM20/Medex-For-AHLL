@@ -36,11 +36,6 @@ RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr-studio-cms.play.hng.one/
 RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=https://temporal.demo.ahll.one/ >> .env.local
 
-
-
-
-
-
 RUN echo NEXT_PUBLIC_MEDEX_IAM=https://ahll.demo.hng.one/api/iam >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://ahll.demo.hng.one/api/masters >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.play.medeintegra.dev >> .env.local
@@ -61,6 +56,7 @@ RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-demo.azurewebsites.net >> .env.local
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=0 >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

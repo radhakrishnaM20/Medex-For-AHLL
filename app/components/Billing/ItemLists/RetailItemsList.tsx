@@ -145,7 +145,7 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
-  const waveOffRegistrationFee = (e: any, contest: any,idx:any) => {
+  const waveOffRegistrationFee = (e: any, contest: any, idx: any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {
       tempTableItemData[idx].isWaivedOff = true;
@@ -498,6 +498,7 @@ const RetailItemsList = ({
   const showRetailPackageSlider = (contest: any) => {
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
+    console.log(contest,"showRetailPackageSlider");
   };
   const showScmPackageSlider = (contest: any) => {
     setScmPackageSlider(true);
@@ -513,9 +514,9 @@ const RetailItemsList = ({
   };
 
   const facilityChangeHandler = (contest: any) => {
-    console.log(contest,"facilityChangeHandler");
-    setFacilityChangeSlider(()=>true);
-    setFacilityChange(()=>contest);
+    console.log(contest, "facilityChangeHandler");
+    setFacilityChangeSlider(() => true);
+    setFacilityChange(() => contest);
   };
 
   const addHomeCollectionForIdDose = (e: any, contest: any) => {
@@ -554,7 +555,7 @@ const RetailItemsList = ({
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
           isSelected = true;
         }
-        
+
       }
     });
 
@@ -615,7 +616,7 @@ const RetailItemsList = ({
                       >
                         ITEM DETAILS
                         {ApiData?.status === MedexOrderStatus?.CLOSED &&
-                          tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE) ? (
+                          tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE || items?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ? (
                           <span className="flex">
                             <div
                               className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -745,7 +746,7 @@ const RetailItemsList = ({
                   </tr>
                 </thead>
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
-                  {mappedItems?.length>0 ? (
+                  {mappedItems?.length > 0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
                       const message = "No items Added";
                       return (
@@ -797,16 +798,16 @@ const RetailItemsList = ({
                               ) : (
                                 contest?.itemName
                               )}
-                              <br/>
-                              {contest?.itemType===Sku_Type?.PACKAGE ? (
+                              <br />
+                              {(contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ? (
                                 <a title="Transfer Facility"
                                   onClick={() => facilityChangeHandler(contest)}
                                   className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                 >
-                                  
-                                  <svg xmlns="http://www.w3.org/2000/svg"  width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
+
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
                                 </a>
-                              ):null}
+                              ) : null}
                             </td>
                           ) : null}
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
@@ -1083,9 +1084,9 @@ const RetailItemsList = ({
                                 ApiData?.status ==
                                 MedexOrderStatus.OPEN ? null : (ApiData?.status ===
                                   MedexOrderStatus.OPEN &&
-                                  contest?.itemType !== "Registration") ||
+                                  contest?.itemType !== Sku_Type.REGISTRATION) ||
                                   (ApiData?.status === MedexOrderStatus.NEW &&
-                                    contest?.itemType !== "Registration") ? (
+                                    contest?.itemType !== Sku_Type.REGISTRATION) ? (
                                 <button
                                   onClick={(e) =>
                                     deleteItems(
@@ -1131,7 +1132,7 @@ const RetailItemsList = ({
                                     onChange={(e) =>
                                       waveOffRegistrationFee(
                                         e.target.checked,
-                                        contest,idx
+                                        contest, idx
                                       )
                                     }
                                     defaultChecked={contest?.discountInfo?.discount > 0 ? true : false} //contest?.isWaivedOff
@@ -1242,7 +1243,7 @@ const RetailItemsList = ({
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
                               ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) &&
-                            contest?.itemType == "package" && contest?.status == LineItemStatus.CREATED ? (
+                            (contest?.itemType === Sku_Type?.PACKAGE ||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE)&& contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
                                 type="checkbox"
