@@ -1553,7 +1553,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.title : null,
         firstName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.firstName : null,
-          middleName:
+        middleName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.middleName : null,
         lastName:
           router?.query?.registrationType === "capAppointment" ? patient?.appUserInfo?.lastName : null,
@@ -1906,7 +1906,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-
+      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
@@ -2047,7 +2047,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
 
       reset({
-        title: editStatus === "true" ? schemaData?.appUserInfo?.title : null,
+        title: editStatus === "true" ? schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + "." : null,
         babyOf: editStatus === "true" ? schemaData?.appUserInfo?.babyOf : null,
         firstName:
           editStatus === "true" ? schemaData?.appUserInfo?.firstName : null,
@@ -2313,6 +2313,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(new Date())?.format("DD/MM/YYYY");
   }
+  console.log(dateValue, "editStatus-dateValue");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -3183,6 +3184,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               setAgeDay(0))
         : "";
     }
+    const date = generalDetails?.ahllDobInEpoch
+      ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+      : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY") : moment(new Date())?.format("DD/MM/YYYY");
+
   };
 
   const dateAuthentic = () => {
@@ -4218,7 +4223,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dateFormat="dd/MM/yyyy"
                                           placeholder="DD/MM/YYYY"
                                           maxDate={new Date()}
-                                          selected={moment(dateValue, "DD/MM/YYYY").toDate()}
+                                          selected={moment(generalDetails?.dob ? generalDetails?.dob : dateValue, "DD/MM/YYYY").toDate()}
                                           onChange={(e) => {
                                             getAge(e);
                                             ValidateDobFunction();
@@ -4228,6 +4233,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                               dob: e,
                                               dobInEpoch: moment(e).unix(),
                                             });
+
                                           }}
                                           onBlur={(e) => AgeValidationFun(e)}
                                           className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -4296,6 +4302,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             dob: e,
                                             dobInEpoch: moment(e).unix(),
                                           });
+
                                         }}
                                         onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"

@@ -17,9 +17,8 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
-
-// import { dateNew } from "../Billing/ReUsableFunctions";
-// import {ReactToPrint} from 'react-to-print';
+import axios from "axios";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -39,7 +38,8 @@ function CollectSamplesPage() {
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
   const [isCollapsed, setIsCollapsed] = useState(true);
-
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
 
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
@@ -73,25 +73,73 @@ function CollectSamplesPage() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = () => {
+  const printAll = async () => {
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+    let data = []
+
+    printAllBarcodesArray?.map((print) => {
+      if(print?.sampleId){
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "SampleDate": moment(print?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+  
+  
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+      
+    })
+    console.log(`data====>`, data)
+    const res = await axios.post(url, data);
+    setAlertMessage(res?.data);
+    setAlertMessageStatus(true);
     // printArray();
 
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    // alert(JSON.stringify(printContents));
-    // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    // document.body.innerHTML = originalContents;
-    location.reload();
+    // const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // // alert(JSON.stringify(printContents));
+    // // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // // document.body.innerHTML = originalContents;
+    // location.reload();
   };
 
-  const printOne = (sampleId) => {
-    const printContents = document.getElementById(sampleId).innerHTML;
-    const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-    location.reload();
+  const printOne = async (sample) => {
+
+    let data = [{
+      "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
+      "SampleNo": sample?.sampleId,
+      "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+      "BillNo": databyOrderId?.orderData?.orderBillId,
+      "SampleType": sample?.sampleType,
+      "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+      "MrnNo": sample?.customerInfo?.appUserDisplayId,
+      "UHID": sample?.customerInfo?.appUserDisplayId,
+      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
+      // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+    }]
+    console.log(`data===>`, data)
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+
+    const res = await axios.post(url, data)
+    console.log(`========>`, data);
+    setAlertMessage(res?.data);
+    setAlertMessageStatus(true);
+    // const printContents = document.getElementById(sampleId).innerHTML;
+    // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // document.body.innerHTML = originalContents;
+    // location.reload();
   };
   const AllTestSamples = async () => {
     let filter: any = {};
@@ -449,7 +497,7 @@ function CollectSamplesPage() {
   };
 
   const getAgeFromEpoch = (dob: any) => {
-    var currentDate = new Date(dob*1000);
+    var currentDate = new Date(dob * 1000);
     if (dob == null || dob == "") {
       return false;
     } else {
@@ -907,27 +955,27 @@ function CollectSamplesPage() {
 `;
 
 
-const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+  const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
 
-// Function to determine PCS value requirements based on the narrow bar width
-const getPcsValueRequirement = (nbWidth) => {
-  if (nbWidth >= 0.165 && nbWidth <= 0.50) {
-    return 0.60;
-  } else if (nbWidth >= 0.130 && nbWidth <= 0.156) {
-    return 0.85;
-  } else {
-    return 'Out of specified range'; // Indicates that the width is out of the specified range
-  }
-};
+  // Function to determine PCS value requirements based on the narrow bar width
+  const getPcsValueRequirement = (nbWidth) => {
+    if (nbWidth >= 0.165 && nbWidth <= 0.50) {
+      return 0.60;
+    } else if (nbWidth >= 0.130 && nbWidth <= 0.156) {
+      return 0.85;
+    } else {
+      return 'Out of specified range'; // Indicates that the width is out of the specified range
+    }
+  };
 
-// Calculate PCS value requirement
-const pcsValueRequirement = getPcsValueRequirement(narrowBarWidth);
+  // Calculate PCS value requirement
+  const pcsValueRequirement = getPcsValueRequirement(narrowBarWidth);
 
-// Convert narrow bar width to the unit expected by the Barcode component (if needed)
-const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
+  // Convert narrow bar width to the unit expected by the Barcode component (if needed)
+  const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
-// Log PCS value requirement for debugging
-console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // Log PCS value requirement for debugging
+  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
 
   const data: any = {
@@ -1067,6 +1115,11 @@ console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
   console.log("extractedDataextractedDataextractedData", extractedData)
   return (
     <>
+    <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
       <style>
         {`
                 .hidden {
@@ -1126,17 +1179,17 @@ console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
           </table>
         </div> */}
         <div className="border border-gray-200 rounded-lg shadow-md">
-        <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50 flex justify-between items-center px-4">
-        <span className="ml-20 sm:col-span-1 text-lg  p-2  font-semibold text-gray-900">Sample Type with Count</span>
-        <button
-          onClick={handleToggle}
-          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-        >
-          {isCollapsed ? 'Show Table' : 'Hide Table'}
-        </button>
-      </h1>
-        
-         
+          <h1 className="py-4 pb-4 pt-3 text-xl bg-surface mt-5 text-center font-sm text-mt-50 flex justify-between items-center px-4">
+            <span className="ml-20 sm:col-span-1 text-lg  p-2  font-semibold text-gray-900">Sample Type with Count</span>
+            <button
+              onClick={handleToggle}
+              className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+            >
+              {isCollapsed ? 'Show Table' : 'Hide Table'}
+            </button>
+          </h1>
+
+
           {!isCollapsed && (
             <table className="w-full table-auto">
               <thead>
@@ -1551,7 +1604,7 @@ console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() =>
-                                      printOne(contest?.sampleId)
+                                      printOne(contest)
                                     }
                                     disabled={contest?.status === "cancelled"}
                                   >
@@ -1621,40 +1674,40 @@ console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
-                
-              <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-              {contest?.customerInfo?.fullName?.slice(0, 24)}
+
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  {contest?.customerInfo?.fullName?.slice(0, 24)}
                   &nbsp;&nbsp;
                   {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                 </div>
-              <div className="barcode-wrapper">
-                <Barcode
-                  height="60"
-                  width={narrowBarWidthInUnits}
-                  format="CODE128"
-                  fontSize="16"
-                  marginLeft="4"
-                  marginTop="4"
-                  textAlign="center"
-                  font="Bahnschrift"
-                  background="#fff"               
-                  lineColor="#000" 
-                  id={contest?.sampleId}
-                  value={contest?.sampleId}
-                  text={databyOrderId?.orderData?.visitDisplayId
-                    ?.concat("|")
-                    ?.concat(contest?.sampleId)}
-                />
-              </div>
-              <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+                <div className="barcode-wrapper">
+                  <Barcode
+                    height="60"
+                    width={narrowBarWidthInUnits}
+                    format="CODE128"
+                    fontSize="16"
+                    marginLeft="4"
+                    marginTop="4"
+                    textAlign="center"
+                    font="Bahnschrift"
+                    background="#fff"
+                    lineColor="#000"
+                    id={contest?.sampleId}
+                    value={contest?.sampleId}
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)}
+                  />
                 </div>
-                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+                  </div>
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                  </div>
                 </div>
               </div>
-            </div>
             ) : null
           )}
       </div>

@@ -305,28 +305,36 @@ const BookAppointments = () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
       console.log("setFNamesetFNamesetFName", medexUser)
-      setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoch)
-      setUHID(() => medexUser?.appUserDisplayId)
-      setTitle(() => medexUser?.appUserInfo?.title)
-      setParentName(() => medexUser?.appUserInfo?.babyOf)
-      setFName(() => medexUser?.appUserInfo?.firstName);
-      setMName(() => medexUser?.appUserInfo?.middleName);
-      setLName(() => medexUser?.appUserInfo?.lastName);
-      setGender(() => medexUser?.appUserInfo?.gender);
+      if (medexUser) {
+        medexUser.appUserInfo.title = medexUser?.appUserInfo?.title?.endsWith('.') ? medexUser?.appUserInfo?.title : medexUser?.appUserInfo?.title + ".";
+        setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoch)
+        setUHID(() => medexUser?.appUserDisplayId)
+        setTitle(() => medexUser?.appUserInfo?.title)
+        setParentName(() => medexUser?.appUserInfo?.babyOf)
+        setFName(() => medexUser?.appUserInfo?.firstName);
+        setMName(() => medexUser?.appUserInfo?.middleName);
+        setLName(() => medexUser?.appUserInfo?.lastName);
+        setGender(() => medexUser?.appUserInfo?.gender);
 
-      const epochMilliseconds = medexUser?.appUserInfo?.dobInEpoch * 1000;
-      const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
-      setDateOfBirth(() => formattedDate);
-      setAge(() => medexUser?.appUserInfo?.age);
-      yearsMonthsdays.years = medexUser?.appUserInfo?.ageYear;
-      yearsMonthsdays.months = medexUser?.appUserInfo?.ageMonth;
-      yearsMonthsdays.days = medexUser?.appUserInfo?.ageDay;
-      yearsMonthsdays.dateOfBirth = moment(medexUser?.appUserInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
-      setYearsMonthsdays({ ...yearsMonthsdays });
-      setEmail(() => medexUser?.appUserInfo?.communication?.emailId);
-      setMobileNo(() => medexUser?.appUserInfo?.mobileNumber);
+        const epochMilliseconds = medexUser?.appUserInfo?.dobInEpoch * 1000;
+        const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
+        setDateOfBirth(() => formattedDate);
+        setAge(() => medexUser?.appUserInfo?.age);
+        yearsMonthsdays.years = medexUser?.appUserInfo?.ageYear;
+        yearsMonthsdays.months = medexUser?.appUserInfo?.ageMonth;
+        yearsMonthsdays.days = medexUser?.appUserInfo?.ageDay;
+        yearsMonthsdays.dateOfBirth = moment(medexUser?.appUserInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
+        setYearsMonthsdays({ ...yearsMonthsdays });
+        setEmail(() => medexUser?.appUserInfo?.communication?.emailId);
+        setMobileNo(() => medexUser?.appUserInfo?.mobileNumber);
 
-      calculateAge(formattedDate);
+        calculateAge(formattedDate);
+      }
+      else {
+        setAlertMessage(`No Record Found Against ${router?.query?.uhid}`);
+        setAlertMessageStatus(true);
+
+      }
     }
   }
   const getUserDetailsByBookAppId = async () => {
@@ -336,28 +344,38 @@ const BookAppointments = () => {
       };
       const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
       console.log(medexUser?.data, "medexUsermedexUsermedexUser")
-      setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
-      if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
-        setUHID(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId)
+      if (medexUser) {
+        setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
+        if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
+          setUHID(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId)
+        }
+        if (!medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.title?.endsWith('.')) {
+          medexUser.data.appointmentDetails[0].customerInfo.title = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.title + ".";
+        }
+        setTitle(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.title)
+        setParentName(() => medexUser?.data?.appointmentDetails?.[0]?.appointmentDetails?.[0]?.customerInfo?.babyOf)
+        setFName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.firstName);
+        setMName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.middleName);
+        setLName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.lastName);
+        setGender(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.gender);
+        const epochMilliseconds = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch * 1000;
+        const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
+        setDateOfBirth(() => formattedDate);
+        console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
+        setAge(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.age);
+        yearsMonthsdays.years = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageYear;
+        yearsMonthsdays.months = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageMonth;
+        yearsMonthsdays.days = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageDay;
+        yearsMonthsdays.dateOfBirth = moment(medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
+        setEmail(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.email);
+        setMobileNo(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.phone);
+        calculateAge(formattedDate);
       }
-      setTitle(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.title)
-      setParentName(() => medexUser?.data?.appointmentDetails?.[0]?.appointmentDetails?.[0]?.customerInfo?.babyOf)
-      setFName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.firstName);
-      setMName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.middleName);
-      setLName(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.lastName);
-      setGender(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.gender);
-      const epochMilliseconds = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch * 1000;
-      const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
-      setDateOfBirth(() => formattedDate);
-      console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
-      setAge(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.age);
-      yearsMonthsdays.years = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageYear;
-      yearsMonthsdays.months = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageMonth;
-      yearsMonthsdays.days = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageDay;
-      yearsMonthsdays.dateOfBirth = moment(medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ahllDobInEpoch)?.format("DD/MM/YYYY");
-      setEmail(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.email);
-      setMobileNo(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.phone);
-      calculateAge(formattedDate);
+      else {
+        setAlertMessage(`No Record Found Against ${router?.query?.bookAppId}`);
+        setAlertMessageStatus(true);
+
+      }
     }
   }
 
