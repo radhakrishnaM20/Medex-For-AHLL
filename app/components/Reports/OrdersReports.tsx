@@ -20,6 +20,10 @@ import DailogBox from '../Billing/DailogBox';
 import scmService from '../../services/scm.service';
 import 'moment-timezone';
 import loggedInUser from '../../redux/slices/loggedInUser';
+import ordersService from '../../services/orders.service';
+import * as XLSX from "xlsx";
+import GenerateSummaryReportPopup from './GenerateSummaryReportPopup';
+
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -58,9 +62,14 @@ function OrdersReports() {
     const [selectAllClicked, setSelectAllClicked] = useState(false);
     const [open, setOpen] = useState(false);
     const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>([])
+    const [asignedFacilityIDsToUser, setAssignedFacilityIDsToUser] = useState<any>([])
     const [titleDataValue, setTitleDatavalue] = useState("");
 
+    const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
+    const DailySUmmaryReport = "Daily Summary"
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
+    const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
+    const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
     const [dateFilters, setDateFilters] = useState<any>({
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
@@ -77,7 +86,7 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-    }, [dateParams])
+    }, [dateParams, summaryFacilityName,dateParamField])
 
     const { authToken }: any = useRouter().query;
 
@@ -207,10 +216,11 @@ function OrdersReports() {
 
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
+        console.log("event.target.value", event.target.value)
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
-        setDateParamField({})
-        setDateFilters({})
+        setDateParamField("")
+        // setDateFilters({})
         setAvailableFields(() => []);
         setSelectedFields(() => [])
         setReportName(() => event.target.value)
@@ -230,7 +240,7 @@ function OrdersReports() {
         setFavouriteListArr(() => []);
         setAvailableFields(() => []);
         setSelectedFields(() => [])
-        setDateFilters({})
+        // setDateFilters({})
         setDateParams([])
         setDateParamField("")
         setSelectedCategory(event?.target?.value);
@@ -241,24 +251,41 @@ function OrdersReports() {
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
-        if(!event?.target?.value){
-            
-            setDateParamField("")
-        }else{
-            setDateParamField(event?.target?.value)
-        } 
-        
-    };
 
+        if (!event?.target?.value) {
+
+            setDateParamField("")
+        } else {
+            setDateParamField(event?.target?.value)
+        }
+
+    };
+    console.log("datefiltereeeeeeee", dateFilters)
 
     const handleFaciltySelection = (event: any) => {
         const selectedValue = event.target.value;
         if (selectedValue === "all") {
+            // setSelectedFacilityName(() => assignedFacilityNameToUser);
+            // const allFacilityNames = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityName) || [];
+            // const allFacilityIds = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityId) || [];
+
+            // setSelectedFacilityName(() => allFacilityNames.join(', ')); // Joining names with a comma
+            // setSelectedFacilityId(() => allFacilityIds); // Set all facility IDs
+            setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
+            console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
+            // Find the selected facility based on the selected facility name
+            const selectedFacility = loggedInUser?.facilities?.find(facility => facility.facilityName === selectedValue);
+            if (selectedFacility) {
+                setSelectedFacilityId(() => selectedFacility?.facilityId);
+                setSummaryFacilityName(() => selectedFacility?.facilityName)
+            }
         }
     }
+    console.log("selectedFacilityselectedFacilityselectedFacilityselectedFacility", selectedFacilityId,summaryFacilityName)
+
     const handleRemoveField = (fieldToRemove: any) => {
         console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
@@ -403,6 +430,7 @@ function OrdersReports() {
                 to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
             };
             setDateFilters(dateFilters);
+            console.log(dateFilters, "dateFiltersdateFiltersdateFiltersdateFilters");
         } else {
             setDateFilters({});
         }
@@ -448,15 +476,15 @@ function OrdersReports() {
         const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
 
         const day = String(startOfDay.getDate()).padStart(2, '0');
-        const month = String(startOfDay.getMonth() + 1).padStart(2, '0'); 
+        const month = String(startOfDay.getMonth() + 1).padStart(2, '0');
         const year = startOfDay.getFullYear();
 
         let hours = startOfDay.getHours();
         const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
         const ampm = hours >= 12 ? 'PM' : 'AM';
         hours = hours % 12;
-        hours = hours ? hours : 12; 
-        const strHours = '00'; 
+        hours = hours ? hours : 12;
+        const strHours = '00';
 
         return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
 
@@ -499,6 +527,7 @@ function OrdersReports() {
             console.log(response?.data?.reportTemplate, "response?.data?.reportTemplate")
             // setSelectedFavList(e.target.value)
             const favoriteReport = response?.data?.reportTemplate;
+            console.log("favoriteReportfavoriteReport",)
             if (favoriteReport) {
                 if (Array.isArray(favoriteReport)) {
                     setFavouriteListArr(favoriteReport);
@@ -536,20 +565,46 @@ function OrdersReports() {
         setCategories(uniqueCategories)
         console.log(`uniqueCategories`, uniqueCategories)
 
-    }
 
+        let body = {
+            from: dateFilters.from,
+            to: dateFilters.to
+        };
+        if (selectedFacilityId) {
+            body['facilityId'] = selectedFacilityId;
+        }
+        if (dateParamField) {
+            body['dateField'] = dateParamField;
+        }
+       
+        // Fetch data from API
+        let finalData = await ordersService.getDailySummaryReport(body);
+        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
+        setFacilityIDsForSummaryData(finalData?.data?.data)
+
+    }
+    console.log(facilityIDsForSummaryData, "?.data?.dafinalDatata")
 
     const facilityNameForUser = async (selectedOption) => {
         console.log(`selectedOption`, selectedOption)
+        // let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
+        // const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
+        // setAssignedFacilityIDsToUser(facilityIDS)
 
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
+
             const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
             setAssignedFacilityNameToUser(facilityNames)
+
+            let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
+            const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
+            setAssignedFacilityIDsToUser(facilityIDS)
 
             if (facilityNames.length === 1) {
                 setSelectedFacilityName(facilityNames?.[facilityNames?.length - 1]);
             }
+
         }
         if (selectedOption?.reporttype === "scm") {
             let emp_email = loggedInUser?.email
@@ -561,6 +616,33 @@ function OrdersReports() {
             }
         }
     }
+
+    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData, summaryFacilityName)
+
+
+    const generateReportSummary = async() => {
+        let body = {
+            from: dateFilters.from,
+            to: dateFilters.to
+        };
+        if (selectedFacilityId) {
+            body['facilityId'] = selectedFacilityId;
+        }
+        if (dateParamField) {
+            body['dateField'] = dateParamField.trim();
+        }
+        console.log("selectedFacilityId",body,selectedFacilityId)
+
+        // Fetch data from API
+        let finalData = await ordersService.getDailySummaryReport(body);
+        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
+        setFacilityIDsForSummaryData(()=>finalData?.data?.data)
+        setOpenDialogBox(true);
+    }
+   
+
+
+
 
 
     const favouriteName = (e) => {
@@ -608,7 +690,7 @@ function OrdersReports() {
         setSelectedFields(null)
         setAssignedFacilityNameToUser(null)
         setDateFilters(
-            {    
+            {
             }
         )
         setSelectedDateRanges(
@@ -666,22 +748,22 @@ function OrdersReports() {
 
                             <div className="sm:col-span-1 pr-4">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-                                
-                                    
-                                        <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                            <option className='' value='' selected>Select Facility</option>
-                                            {
-                                                reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
-                                                    :
-                                                    <option value="all">Select All</option>
 
-                                            }
-                                            {console.log(`assignedFacilityNameToUser`,loggedInUser)}
-                                            {assignedFacilityNameToUser?.map((res, index) => (
-                                                <option key={index} value={res}>{res}</option>
-                                            ))}
-                                        </select>
-                                
+
+                                <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                    <option className='' value='' selected>Select Facility</option>
+                                    {
+                                        reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
+                                            :
+                                            <option value="all">Select All</option>
+
+                                    }
+                                    {console.log(`assignedFacilityNameToUser`, loggedInUser)}
+                                    {assignedFacilityNameToUser?.map((res, index) => (
+                                        <option key={index} value={res}>{res}</option>
+                                    ))}
+                                </select>
+
                             </div>
                             : null
 
@@ -699,6 +781,7 @@ function OrdersReports() {
                                     <Combobox.Input
                                         id="list"
                                         type="text"
+                                        autoComplete="off"
                                         placeholder="Select your favs..."
                                         onChange={(e: any) => {
                                             getFavListOnSelection(e);
@@ -847,6 +930,17 @@ function OrdersReports() {
                                     </button>
                                 </div>
                                 : null}
+                            {
+                                reportName === DailySUmmaryReport && selectedFacilityName?.length > 0 ?
+                                    <div className='ml-auto'>
+                                        <button
+                                            onClick={generateReportSummary}
+                                            className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                        >
+                                            Generate Summary Report
+                                        </button>
+                                    </div> : null
+                            }
 
                         </div>
                     </div>
@@ -928,6 +1022,29 @@ function OrdersReports() {
                     loading={loading}
                     selectedFields={selectedFields}
                     reportsData={reportsData}
+                    reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                />
+                   <GenerateSummaryReportPopup
+                    openPopup={openDialogBox}
+                    dateFilters={dateFilters}
+                    summaryFacilityName={summaryFacilityName}
+                    setOpenPopup={setOpenDialogBox}
+                    loading={loading}
+                    selectedFields={selectedFields}
+                    facilityIDsForSummaryData={facilityIDsForSummaryData}
                     reportInfo={reportInfo}
                     selectedFields={selectedFields}
                     setSelectedFields={setSelectedFields}
