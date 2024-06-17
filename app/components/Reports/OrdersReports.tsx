@@ -51,6 +51,7 @@ function OrdersReports() {
     const [FavrouitName, setFavouriteName] = useState();
     const [alertMessageStatus, setAlertMessageStatus] = useState(false);
     const [openDialogBox, setOpenDialogBox] = useState(false);
+    const [openDialogBoxForSummary, setOpenDialogBoxForSummary] = useState(false);
     const [alertMessage, setAlertMessage] = useState("");
     const [categories, setCategories] = useState([])
     const [reportInfo, setReportInfo] = useState([])
@@ -637,7 +638,7 @@ function OrdersReports() {
         let finalData = await ordersService.getDailySummaryReport(body);
         console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
         setFacilityIDsForSummaryData(()=>finalData?.data?.data)
-        setOpenDialogBox(true);
+        setOpenDialogBoxForSummary(true);
     }
    
 
@@ -1038,10 +1039,10 @@ function OrdersReports() {
                     setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
                 />
                    <GenerateSummaryReportPopup
-                    openPopup={openDialogBox}
+                    openDialogBoxForSummary={openDialogBoxForSummary}
                     dateFilters={dateFilters}
                     summaryFacilityName={summaryFacilityName}
-                    setOpenPopup={setOpenDialogBox}
+                    setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
                     loading={loading}
                     selectedFields={selectedFields}
                     facilityIDsForSummaryData={facilityIDsForSummaryData}

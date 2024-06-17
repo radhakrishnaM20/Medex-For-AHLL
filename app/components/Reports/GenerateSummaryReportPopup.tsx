@@ -9,10 +9,10 @@ import 'jspdf-autotable';
 import { useAppSelector } from '../../redux/hooks';
 
 export default function GenerateSummaryReportPopup({
-  openPopup,
+  openDialogBoxForSummary,
   dateFilters,
   summaryFacilityName,
-  setOpenPopup,
+  setOpenDialogBoxForSummary,
   loading,
   facilityIDsForSummaryData,
   reportInfo,
@@ -420,16 +420,16 @@ const rowsWithTotals = [
 
 
   const handleClose = () => {
-    setOpenPopup(false);
+    setOpenDialogBoxForSummary(false);
   }
 
   return (
-    <Transition.Root show={openPopup} as={Fragment}>
+    <Transition.Root show={openDialogBoxForSummary} as={Fragment}>
       <Dialog
         as="div"
         className="fixed inset-0 z-10 overflow-y-auto"
         initialFocus={cancelButtonRef}
-        onClose={setOpenPopup}
+        onClose={handleClose}
       >
         <Dialog.Overlay className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
 
