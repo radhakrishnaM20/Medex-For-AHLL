@@ -71,6 +71,8 @@ console.log(`capAppointmentData`,capAppointmentData)
                           capAppointmentData?.employerInfo
                             ?.employerName
                         }
+                      
+                        {<>{" ("}{capAppointmentData?.employerInfo?.employeeId}{") "}</>}
                       </div>
                       <div className="text-start text-sm font-medium text-gray-500">
                         Agreement Info:
@@ -80,6 +82,7 @@ console.log(`capAppointmentData`,capAppointmentData)
                           capAppointmentData?.agreementInfo
                             ?.agreementName
                         }
+                        {<>{" ("}{capAppointmentData?.agreementInfo?.agreementDisplayId}{") "}</>}
                       </div>
                     </div>
                   </div>
@@ -106,7 +109,7 @@ console.log(`capAppointmentData`,capAppointmentData)
                                   <span className="font-bold text-md">
                                     {idx + 1}
                                   </span>
-                                  ){item?.packageName}
+                                  ){item?.packageName} {<>{" ("}{item?.packageDisplayId}{") "}</>}
                                 </td>
                               </tr>
                             )
