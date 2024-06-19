@@ -762,6 +762,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSubmit = async (e: any) => {
+    console.log(e, "thisEmail")
+    const emailValidationText = e.emailId;
+    const emailRegex =
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+    // console.log(emailRegex.test(emailValidationText), "emailRegex.test(emailValidationText)")
+    if (emailRegex.test(emailValidationText)) {
+      const domain = emailValidationText.split("@")[1];
+
+      const allowedDomains = /\.(com|in|org)$/;
+
+      if (allowedDomains.test(domain)) {
+        setValidateEmail(true);
+        setEmailValidationMessage("Valid Email Format and Domain");
+      } else {
+        setValidateEmail(false);
+        setEmailValidationMessage("Invalid Domain");
+        return;
+      }
+    } else {
+      setValidateEmail(false);
+      setEmailValidationMessage("Invalid Email Format");
+      return;
+    }
+
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
