@@ -165,11 +165,14 @@ function TabSignedOffReports() {
   };
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setCardiologyDataByFilter(cardiologyData);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setCardiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
+
 
   useEffect(() => {
     getDiagnosisItems();
@@ -208,6 +211,15 @@ function TabSignedOffReports() {
   }
   const FilterByDepartment = (e) => {
     setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    cardiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, testName, patientName);
   }
 
