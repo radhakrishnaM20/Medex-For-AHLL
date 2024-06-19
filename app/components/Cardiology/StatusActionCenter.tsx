@@ -52,7 +52,8 @@ function StatusActionCenter({
     } catch (error) {
       console.log(error);
     }
-    setNextPossibleEvents(events);
+
+
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
         (AllScopes: any) =>
@@ -60,15 +61,22 @@ function StatusActionCenter({
       );
 
       console.log(
-        userPreferences?.preferenceInfo?.cardiologyActions?.config
-          ?.isCardiologyUpdateStatusEnable,
+        userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable
+        , events,
         `userPreferencesradiology`
       );
+      if (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable === true) {
+      }
+      else {
+        events = events?.filter((status: any) => status !== 'cancel');
+      }
+
       setUpdateStatusVisible(
         userPreferences?.preferenceInfo?.cardiologyActions?.config
           ?.isCardiologyUpdateStatusEnable
       );
     }
+    setNextPossibleEvents(events);
   };
 
   const handleSubmit = () => {

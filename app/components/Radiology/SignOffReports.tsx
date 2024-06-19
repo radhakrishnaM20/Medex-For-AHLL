@@ -38,6 +38,9 @@ function SignOffReports() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setDepartmentFilterBy("")
+    setTestName("");
+    setPatientName("")
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -81,6 +84,11 @@ function SignOffReports() {
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
+
+  const [testName, setTestName] = useState("");
+  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
+  const [uniqueDepartments, setUniqueDepartments] = useState([]);
+  const [uniqueTestName, setUniqueTestName] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -168,9 +176,11 @@ function SignOffReports() {
 
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setRadiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
@@ -193,8 +203,13 @@ function SignOffReports() {
 
     const getCollection = await radiologyService.radiologyTests(filters);
     console.log(getCollection?.data?.data, "radiologyData")
-    setRadiologyDataByFilter(getCollection?.data?.data,);
-    setRadiologyData(getCollection?.data?.data,);
+   setRadiologyDataByFilter(getCollection?.data?.data);
+    setRadiologyData(getCollection?.data?.data);
+    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
+    setUniqueDepartments(() => uniqueDepartmentsName)
+
+    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    setUniqueTestName(() => uniqueTestNameList)
   };
 
   {
@@ -212,6 +227,76 @@ function SignOffReports() {
     router.query.reportId = reportId;
     router.push(`./radiology?reportId=${reportId}`);
   };
+
+  const FilterByTestName = (e) => {
+    setTestName(() => e.target.value);
+    AllFilters(departmentFilterBy, e.target.value, patientName);
+  }
+  const FilterByDepartment = (e) => {
+    setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    radiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
+    AllFilters(e.target.value, testName, patientName);
+  }
+
+
+  const FilterByCommon = (e) => {
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
+    setPatientName(() => SerchValue);
+    AllFilters(departmentFilterBy, testName, SerchValue);
+  }
+  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
+    let tempOrdersArray = [...radiologyData]
+    let result: any = tempOrdersArray;
+    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+    }
+    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+    }
+    console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          result = tempOrdersArray;
+        }
+      }
+    }
+    console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setRadiologyDataByFilter(
+      () => result);
+
+  }
+
 
   return (
     <div>
