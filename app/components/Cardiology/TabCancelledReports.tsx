@@ -169,8 +169,16 @@ function TabCancelledReports() {
     setLabNumber(()=>"");
     setDepartmentFilterBy(()=>"");
     setTestName(()=>"")
-    setCardiologyDataByFilter("");
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 
