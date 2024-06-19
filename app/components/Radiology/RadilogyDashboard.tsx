@@ -32,13 +32,16 @@ function RadilogyDashboard() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  console.log("dateFiltersdateFilters1", dateFilters)
 
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setDepartmentFilterBy("")
+    setTestName("");
+    setPatientName("")
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -83,12 +86,12 @@ function RadilogyDashboard() {
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
 
-   
+
   const [testName, setTestName] = useState("");
   const [departmentFilterBy, setDepartmentFilterBy] = useState("");
   const [uniqueDepartments, setUniqueDepartments] = useState([]);
   const [uniqueTestName, setUniqueTestName] = useState([]);
-  
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -128,47 +131,12 @@ function RadilogyDashboard() {
     return dateg;
   };
 
-  const filterOrderByName = (e: any, searchKey: string) => {
-    if (searchKey == "mrNumber") {
-      setLabNumber(e.target.value);
-    } else {
-      setPatientName(e.target.value);
-    }
-
-    if (e.target.value.length > 0) {
-      const usingFuse = new Fuse(radiologyData, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.appUserDisplayId",
-          "customerInfo.phone",
-          "orderInfo.orderDisplayId",
-          "orderInfo.orderId",
-          "status",
-          "testName",
-          "customerInfo.appUserInfo.firstName",
-          "customerInfo.appUserInfo.lastName",
-          "customerInfo.appUserInfo.middleName",
-          "orderInfo.visitDisplayId",
-          "orderInfo.orderBillId"
-        ],
-      });
-
-      let result = usingFuse
-        .search(`^${e.target.value}`)
-        .map((search) => search.item);
-
-      setRadiologyDataByFilter([...result]);
-    } else {
-      setRadiologyDataByFilter(radiologyData);
-    }
-    paginate(1);
-  };
-
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setRadiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
@@ -193,20 +161,11 @@ function RadilogyDashboard() {
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
 
-    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
-    setUniqueTestName(() => uniqueTestNameList)
+    // let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    // setUniqueTestName(() => uniqueTestNameList)
   };
 
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
 
   const routeToRadiology = (reportId: any) => {
     // router.query.reportId = reportId;
@@ -220,6 +179,17 @@ function RadilogyDashboard() {
   }
   const FilterByDepartment = (e) => {
     setDepartmentFilterBy(() => e.target.value);
+
+    const uniqueTestNames = [];
+
+    // Iterate through each object in the 'data' array
+    radiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, testName, patientName);
   }
 
@@ -235,12 +205,12 @@ function RadilogyDashboard() {
     if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+      console.log("tempOrdersArraytempOrdersArray", tempOrdersArray)
     }
-    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+    if ((testName !== "none" && testName !== '') && departmentFilterBy) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+      console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
     }
     console.log(tempOrdersArray, "filterByCommon")
     if (filterByCommon && filterByCommon !== '') {
@@ -334,7 +304,7 @@ function RadilogyDashboard() {
             />
           </div>
 
-           
+
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By Department
@@ -343,14 +313,14 @@ function RadilogyDashboard() {
               onChange={(e) => FilterByDepartment(e)}
               className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               value={departmentFilterBy}
-            > 
+            >
               <option value={"none"}>Select All</option>
-               {uniqueDepartments?.map(department => (
+              {uniqueDepartments?.map(department => (
                 <option key={department} value={department}>
                   {department}
                 </option>
               ))}
-             
+
             </select>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">

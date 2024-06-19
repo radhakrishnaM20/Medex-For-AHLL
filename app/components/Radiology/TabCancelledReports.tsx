@@ -39,6 +39,9 @@ function TabCancelledReports() {
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setDepartmentFilterBy(()=>"")
+    setTestName(()=>"");
+    setPatientName(()=>"")
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -165,11 +168,14 @@ function TabCancelledReports() {
   };
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setRadiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
+
 
   useEffect(() => {
     getDiagnosisItems();
@@ -208,6 +214,15 @@ function TabCancelledReports() {
   }
   const FilterByDepartment = (e) => {
     setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    radiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, testName, patientName);
   }
 

@@ -37,6 +37,9 @@ function TabToSignOffReports() {
 
   const onDateChange = (dates: any, dateStrings: any) => {
     setSelectedDateRanges(dates);
+    setDepartmentFilterBy(()=>"")
+    setTestName(()=>"");
+    setPatientName(()=>"")
     if (!dates) {
       setOpenCalendar(false);
       setDateFilters({});
@@ -160,13 +163,15 @@ function TabToSignOffReports() {
     }
     paginate(1);
   };
-
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setRadiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
+
 
   useEffect(() => {
     getDiagnosisItems();
@@ -204,6 +209,15 @@ function TabToSignOffReports() {
   }
   const FilterByDepartment = (e) => {
     setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    radiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, testName, patientName);
   }
 
