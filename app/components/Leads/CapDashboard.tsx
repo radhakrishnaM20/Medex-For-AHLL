@@ -26,6 +26,7 @@ import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import utilService from "../Utility/util_service";
 import 'moment-timezone';
+import { Sku_Type } from "../../models/MedexSku";
 
 
 const { RangePicker } = DatePicker;
@@ -354,7 +355,7 @@ const CapDashboard = () => {
           console.log(`userDetails`, userDetails);
 
           if (userDetails) {
-            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null) {
+            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null|| userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined" || userDetails?.appUserInfo?.title === "") {
               setAlertMessage('Please update mandatory fields in registration page and try again...!');
               setAlertMessageStatus(() => true);
               if (userDetails?.appUserDisplayId) {
@@ -502,8 +503,6 @@ const CapDashboard = () => {
         });
       });
       if (appointmentPackages?.length) {
-        const visitdetails = await ordersService.PatientNewVisit(billingObject);
-        OrderSchema.visitId = visitdetails.data.ahllVisitId
         let caplineItems: any = [];
         console.log(`appointmentPackages`, appointmentPackages);
         let targetFacilityInfo = {
@@ -653,6 +652,13 @@ const CapDashboard = () => {
         OrderSchema.status = MedexOrderStatus.OPEN;
 
         try {
+          if (caplineItems?.some((objitems:any)=>(objitems?.group?.groupId===null ||objitems?.group?.groupId===undefined ||objitems?.group?.groupId==="" ||objitems?.subGroup?.subGroupId===""||objitems?.subGroup?.subGroupId===null||objitems?.subGroup?.subGroupId===undefined ||objitems?.chargeHeadInfo?.chargeHeadId===""||objitems?.chargeHeadInfo?.chargeHeadId===null ||objitems?.chargeHeadInfo?.chargeHeadId===undefined)||(objitems?.itemType===Sku_Type?.PACKAGE && objitems?.inclusions?.length===0))) {
+            setAlertMessage('Please update mandatory fields in sku and try again...!');
+            setAlertMessageStatus(() => true);
+            return;
+          }
+          const visitdetails = await ordersService.PatientNewVisit(billingObject);
+          OrderSchema.visitId = visitdetails.data.ahllVisitId
           await ordersService
             .createOrdersData({ ...OrderSchema })
             .then((res: any) => {
