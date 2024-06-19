@@ -169,9 +169,10 @@ function TabAddendumReports() {
     setLabNumber(()=>"");
     setDepartmentFilterBy(()=>"");
     setTestName(()=>"")
-    setRadiologyDataByFilter("");
+    setCardiologyDataByFilter("");
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
+
 
 
   useEffect(() => {
