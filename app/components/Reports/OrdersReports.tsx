@@ -196,7 +196,7 @@ function OrdersReports() {
             const dateQuery = {
                 query: `query MyQuery {
                     ahll_reports_ahll_reports {
-                      datefilter
+                      datefilter1
                       reportname
                     }
                   }`
@@ -205,12 +205,13 @@ function OrdersReports() {
 
             // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
             console.log("datefiltersdatefiltersdatefilters", datefilters)
-            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
-
-            let dateArray = dateFields?.datefilter?.trim().split(',');
-            dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
-
-            setDateParams(dateArray?.length ? dateArray : [])
+            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.datefilter1);
+            console.log("dateFieldsdateFieldsdateFieldsdateFields", dateFields);
+            let dateArray = dateFields?.datefilter1?.trim().split(',');
+            console.log("dateArraydateArraydateArray", dateArray);
+            dateArray = dateArray?.map(item => item.replace(/"/g, '').replace('1', '').trim());
+            console.log("dateArraydate",dateArray)
+            setDateParams(dateArray?.length ? dateArray : []);
 
         } catch (error) {
             console.error('Error:', error);
