@@ -783,6 +783,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if (e.title === "" || e.title === null || e.title === undefined || e.title === "undefined." || e.title === "null.") {
+      setAlertMessage("Please fill the mandatory fields");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (e.title === "Baby." || e.title === "Dr.") {
       if (
         userGender === undefined ||
@@ -1906,7 +1912,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
+      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
