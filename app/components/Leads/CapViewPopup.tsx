@@ -15,7 +15,7 @@ export default function CapViewPopup({
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [isBrowser, setIsBrowser] = useState(false);
   const cancelButtonRef = useRef(null);
-console.log(`capAppointmentData`,capAppointmentData)
+  console.log(`capAppointmentData`, capAppointmentData)
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog
@@ -55,33 +55,40 @@ console.log(`capAppointmentData`,capAppointmentData)
                   <PatientInfo patientDetails={capAppointmentData} />
                 </div>
                 <div className="">
-                  <div className="py-6">
-                    <div className="grid grid-cols-4 gap-1 bg-white border rounded-lg px-4 py-4">
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Prefered Time:
+                  <div className="">
+                    <div className="bg-white border rounded-lg px-4 py-4">
+                      <div className="flex">
+                        <div className="text-start text-sm font-medium text-gray-500 w-40">
+                          Preferred Time:
+                        </div>
+                        <div className="text-start text-sm text-gray-900">
+                          {dateNew(capAppointmentData?.preferedTime)}
+                        </div>
                       </div>
-                      <div className="text-start text-sm text-gray-900">
-                        {dateNew(capAppointmentData?.preferedTime)}
+                      <div className="flex mt-2">
+                        <div className="text-start text-sm font-medium text-gray-500 w-40">
+                          Employer Info:
+                        </div>
+                        <div className="text-start text-sm text-gray-900 underline inline-flex">
+                          {capAppointmentData?.employerInfo?.employerName}{" "}
+                          ({capAppointmentData?.employerInfo?.employeeId || "N/A"})
+                        </div>
                       </div>
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Employer Info:
-                      </div>
-                      <div className="text-start text-sm text-gray-900 underline inline-flex">
-                        {
-                          capAppointmentData?.employerInfo
-                            ?.employerName
-                        }
-                      </div>
-                      <div className="text-start text-sm font-medium text-gray-500">
-                        Agreement Info:
-                      </div>
-                      <div className="text-start w-screen text-sm text-gray-900">
-                        {
-                          capAppointmentData?.agreementInfo
-                            ?.agreementName
-                        }
+                      <div className="flex mt-2">
+                        <div className="text-start text-sm font-medium text-gray-500 w-40">
+                          Agreement Info:
+                        </div>
+                        <div className="text-start text-sm text-gray-900">
+                          <div>{capAppointmentData?.agreementInfo?.agreementName}</div>
+                          <div>
+                            {capAppointmentData?.agreementInfo?.agreementDisplayId
+                              ? `(${capAppointmentData?.agreementInfo?.agreementDisplayId})`
+                              : "(N/A)"}
+                          </div>
+                        </div>
                       </div>
                     </div>
+
                   </div>
                 </div>
                 <div className="">
@@ -106,7 +113,7 @@ console.log(`capAppointmentData`,capAppointmentData)
                                   <span className="font-bold text-md">
                                     {idx + 1}
                                   </span>
-                                  ){item?.packageName}
+                                  ){item?.packageName} {<>{" ("}{item?.packageDisplayId ? item?.packageDisplayId : "N/A"}{") "}</>}
                                 </td>
                               </tr>
                             )
@@ -115,16 +122,16 @@ console.log(`capAppointmentData`,capAppointmentData)
                       </table>
                     </div>
                     {capAppointmentData?.status === "CREATED" ?
-                    <button
-                    onClick={() => convertToOrder(capAppointmentData,capAppointmentData?.customerInfo,capAppointmentData?.capAppointmentId)}
-                      className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
-                    >
-                      Create Order
-                    </button>
-                  
-                  :null}
-                  {console.log(capAppointmentData?.capAppointmentId,"capAppointmentData")}
-                    
+                      <button
+                        onClick={() => convertToOrder(capAppointmentData, capAppointmentData?.customerInfo, capAppointmentData?.capAppointmentId)}
+                        className="cursor:alias bg-trasnparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
+                      >
+                        Create Order
+                      </button>
+
+                      : null}
+                    {console.log(capAppointmentData?.capAppointmentId, "capAppointmentData")}
+
                   </div>
                 </div>
               </Dialog.Panel>

@@ -83,6 +83,12 @@ function TabRejectedReports() {
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
 
+  const [testName, setTestName] = useState("");
+  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
+  const [uniqueDepartments, setUniqueDepartments] = useState([]);
+  const [uniqueTestName, setUniqueTestName] = useState([]);
+
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -182,7 +188,13 @@ function TabRejectedReports() {
     }
     const getCollection = await cardiologyService.cardiologyTests(filters);
     console.log(getCollection?.data?.data, "cardiologyData");
+  
     setCardiologyDataByFilter(getCollection?.data?.data);
+    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
+    setUniqueDepartments(() => uniqueDepartmentsName)
+
+    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    setUniqueTestName(() => uniqueTestNameList)
     setCardiologyData(getCollection?.data?.data);
   };
 
@@ -190,6 +202,67 @@ function TabRejectedReports() {
     // router.query.reportId = reportId;
     router.push(`./cardiology?reportId=${reportId}`);
   };
+
+
+  const FilterByTestName = (e) => {
+    setTestName(() => e.target.value);
+    AllFilters(departmentFilterBy, e.target.value, patientName);
+  }
+  const FilterByDepartment = (e) => {
+    setDepartmentFilterBy(() => e.target.value);
+    AllFilters(e.target.value, testName, patientName);
+  }
+
+
+  const FilterByCommon = (e) => {
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
+    setPatientName(() => SerchValue);
+    AllFilters(departmentFilterBy, testName, SerchValue);
+  }
+  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
+    let tempOrdersArray = [...cardiologyData]
+    let result: any = tempOrdersArray;
+    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+    }
+    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+    }
+    console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          result = tempOrdersArray;
+        }
+      }
+    }
+    console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setCardiologyDataByFilter(
+      () => result);
+
+  }
 
   return (
     <div>
@@ -250,14 +323,52 @@ function TabRejectedReports() {
             />
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+           
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Search by UHID/Patient Name/Order Id
+              Filter By Department
+            </label>
+            <select
+              onChange={(e) => FilterByDepartment(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={departmentFilterBy}
+            > 
+              <option value={"none"}>Select All</option>
+               {uniqueDepartments?.map(department => (
+                <option key={department} value={department}>
+                  {department}
+                </option>
+              ))}
+             
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By TestName
+            </label>
+            <select
+
+              onChange={(e) => FilterByTestName(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={testName}
+            >
+              <option value="none">Select All</option>
+              {uniqueTestName?.map(testName => (
+                <option key={testName} value={testName}>
+                  {testName}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By Customer
             </label>
             <input
+              placeholder="Name/PhoneNo/VisitId/BillNo"
               value={patientName}
-              className="max-w-sm w-80 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e, "customerInfo.fullName")}
+              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e) => FilterByCommon(e)}
               type="text"
             />
           </div>

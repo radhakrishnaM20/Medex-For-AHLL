@@ -299,18 +299,6 @@ function OpenBill() {
             result = tempOrdersArray?.filter((objItem: any) => {
               return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
             });
-            // const usingFuse = new Fuse(tempOrdersArray, {
-            //   keys: filterSearchKeys,
-            //   includeMatches: true,
-            //   shouldSort: true,
-            //   includeScore: true,
-            //   threshold: 0.1,
-            //   location: 0,
-            //   distance: 100,
-            //   useExtendedSearch: true,
-            //   maxMatchCharLength: filterByCommon?.length,
-            // });
-            // result = usingFuse.search(`${filterByCommon}`).map((search) => search?.item);
           }
         }
         else {
@@ -328,12 +316,6 @@ function OpenBill() {
 
   const BillingKeys = [
     "customerInfo.fullName",
-    // ,
-    // "customerInfo.phone",
-    // "customerInfo.email",
-    // "customerInfo.appUserDisplayId",
-    // "visitDisplayId",
-    // "orderBillId"
   ];
 
   useEffect(() => {
