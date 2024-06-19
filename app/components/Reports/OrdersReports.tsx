@@ -77,9 +77,6 @@ function OrdersReports() {
     });
     console.log("dateFiltersdateFilters1", dateFilters)
 
-    const [query, setQuery] = useState('');
-
-
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -89,7 +86,6 @@ function OrdersReports() {
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
     useEffect(() => {
-        getFavListOnSelection();
         getReports();
     }, [dateParams, summaryFacilityName, dateParamField])
 
@@ -196,7 +192,7 @@ function OrdersReports() {
             const dateQuery = {
                 query: `query MyQuery {
                     ahll_reports_ahll_reports {
-                      datefilter1
+                      datefilter
                       reportname
                     }
                   }`
@@ -205,13 +201,12 @@ function OrdersReports() {
 
             // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
             console.log("datefiltersdatefiltersdatefilters", datefilters)
-            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.datefilter1);
-            console.log("dateFieldsdateFieldsdateFieldsdateFields", dateFields);
-            let dateArray = dateFields?.datefilter1?.trim().split(',');
-            console.log("dateArraydateArraydateArray", dateArray);
-            dateArray = dateArray?.map(item => item.replace(/"/g, '').replace('1', '').trim());
-            console.log("dateArraydate",dateArray)
-            setDateParams(dateArray?.length ? dateArray : []);
+            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
+
+            let dateArray = dateFields?.datefilter?.trim().split(',');
+            dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
+
+            setDateParams(dateArray?.length ? dateArray : [])
 
         } catch (error) {
             console.error('Error:', error);
@@ -528,22 +523,33 @@ function OrdersReports() {
     };
 
 
-    const getFavListOnSelection = async () => {
-        const FavList = await reportCongif?.getFavoriteList(reportName, authToken)
-        console.log(FavList?.data?.reportTemplate, "FavListFavListFavList")
-        setFavouriteListArr(()=>FavList?.data?.reportTemplate)
+    const getFavListOnSelection = async (e: any) => {
+        const FavList = await reportCongif?.getFavoriteList(reportName, authToken).then((response) => {
+            console.log(response?.data?.reportTemplate, "response?.data?.reportTemplate")
+            // setSelectedFavList(e.target.value)
+            const favoriteReport = response?.data?.reportTemplate;
+            console.log("favoriteReportfavoriteReport",)
+            if (favoriteReport) {
+                if (Array.isArray(favoriteReport)) {
+                    setFavouriteListArr(favoriteReport);
+                } else {
+                    setFavouriteListArr([favoriteReport]);
+                }
+            } else {
+                console.error("Response does not contain favoriteReport:", response);
+            }
+        }).catch((err) => {
+            console.log(err);
+        });
+
     };
 
-    // useEffect(() => {
-    //     getFavListOnSelection();
-    // }, []);
-
-    const onSelectFavList = (e: any) => {
-        setSelectedFavList(e.target.value)
+    const onSelectFavList = (item: any) => {
+        setSelectedFavList(item)
         let selectedList = [];
-        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === e.target.value);
+        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === item);
 
-        console.log(availableFields, selectedList, "thisselectedList")
+        console.log(availableFields, selectedList?.favReportColumns, "thisselectedList")
         setSelectedFields(selectedList?.favReportColumns)
 
         if (selectedList?.favReportColumns) {
@@ -693,7 +699,6 @@ function OrdersReports() {
         );
     };
     console.log("selectedDateRangesselectedDateRanges", selectedDateRanges)
-
     return (
         <div>
             <AlertMesseages
@@ -765,31 +770,75 @@ function OrdersReports() {
 
                         }
                         {reportSelected ? <div>
-                            <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
-                            <div className="relative w-64">
-                                {/* <input
-                                    type="text"
-                                    placeholder="Search..."
-                                    value={query}
-                                    onChange={e => setQuery(e.target.value)}
-                                    className="block w-full rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
-                                /> */}
-                                <select
+                            <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
+                            <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
+                                <Combobox
+                                    onChange={(item: any) => {
+                                        onSelectFavList(item);
+                                    }}
+                                    name="list"
                                     value={selectedFavList}
-                                    onChange={(e) => onSelectFavList(e)}
-                                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
                                 >
-                                    <option value="" selected disabled> Select your favs...</option>
-                                    {favouriteListArr?.length > 0 ? (
-                                        favouriteListArr?.map((item, idx) => (
-                                            <option key={idx} value={item.favReportName}>
-                                                {item.favReportName}
-                                            </option>
-                                        ))
-                                    ) : (
-                                        <option disabled>No results found</option>
-                                    )}
-                                </select>
+                                    <Combobox.Input
+                                        id="list"
+                                        type="text"
+                                        autoComplete="off"
+                                        placeholder="Select your favs..."
+                                        onChange={(e: any) => {
+                                            getFavListOnSelection(e);
+                                        }}
+                                        className="block w-64 rounded-md h-[2.4rem] -mt-2 border-0 -ml-[.8rem] px-3 py-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    />
+                                    {console.log(favouriteListArr?.map(item => item?.favReportName), "favoriteListArr")}
+                                    <Combobox.Options className="overflow-y-auto h-80">
+                                        {favouriteListArr ?
+                                            favouriteListArr?.map((item: any, idx: any) => (
+                                                <Combobox.Option
+                                                    key={idx}
+                                                    value={item?.favReportName}
+                                                    className={({ active }) =>
+                                                        classNames(
+                                                            "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
+                                                            active
+                                                                ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
+                                                                : "text-gray-900 bg-gray-50"
+                                                        )
+                                                    }
+                                                >
+                                                    {({ active, selected }) => (
+                                                        <>
+                                                            <li>
+                                                                <div className="flex overflow-x-auto">
+                                                                    <span
+                                                                        className={classNames(
+                                                                            "truncate",
+                                                                            selected && "font-semibold"
+                                                                        )}
+                                                                    >
+                                                                        <div className="text-sm pl-6">
+                                                                            <span className="text-sm">
+                                                                                {item?.favReportName}
+                                                                            </span>
+                                                                        </div>
+                                                                    </span>
+                                                                </div>
+                                                            </li>
+                                                            {selected && (
+                                                                <span
+                                                                    className={classNames(
+                                                                        "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                                        active
+                                                                            ? "text-white"
+                                                                            : "text-indigo-600"
+                                                                    )}
+                                                                ></span>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </Combobox.Option>
+                                            )) : null}
+                                    </Combobox.Options>
+                                </Combobox>
                             </div>
                         </div> : null}
 
@@ -945,7 +994,7 @@ function OrdersReports() {
                                 ))}
                             </div>
                         </div>
-                        <div className='flex items-end justify-end pb-2 mb-12'>
+                        <div className='flex items-end justify-end pb-2'>
                             <div className="mr-1">
                                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
                                     Enter Favrouite Name
