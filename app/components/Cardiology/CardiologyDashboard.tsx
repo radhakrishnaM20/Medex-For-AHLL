@@ -142,8 +142,16 @@ function CardiologyDashboard() {
     setLabNumber(()=>"");
     setDepartmentFilterBy(()=>"");
     setTestName(()=>"")
-    setCardiologyDataByFilter("");
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 
@@ -157,13 +165,13 @@ function CardiologyDashboard() {
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     // filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
     // filters[]
-    if (dateFilters.from) {
+    if (dateFilters?.from) {
       Object.assign(filters, dateFilters);
     }
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
     console.log(getCollection?.data?.data, "cardiologyData");
-    setCardiologyDataByFilter(getCollection?.data?.data);
+    setCardiologyDataByFilter(()=>getCollection?.data?.data);
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
 

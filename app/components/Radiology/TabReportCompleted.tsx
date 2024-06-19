@@ -169,8 +169,16 @@ function TabReportCompleted() {
     setLabNumber(()=>"");
     setDepartmentFilterBy(()=>"");
     setTestName(()=>"")
-    setRadiologyDataByFilter("");
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setRadiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 
