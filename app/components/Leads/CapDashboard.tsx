@@ -354,6 +354,20 @@ const CapDashboard = () => {
           console.log(`userDetails`, userDetails);
 
           if (userDetails) {
+            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null) {
+              setAlertMessage('Please update mandatory fields in registration page and try again...!');
+              setAlertMessageStatus(() => true);
+              if (userDetails?.appUserDisplayId) {
+                router.push({
+                  pathname: `/Registrations/registrationDashboard`,
+                  query: {
+                    prismUHId: userDetails?.appUserDisplayId,
+                    editStatus: true,
+                  },
+                })
+              }
+              return;
+            }
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
