@@ -57,8 +57,6 @@ const BillInfo = ({
     getAgreementsAfterSaveAsDraft()
   }, [apiData?.agreementInfo?.agreementId])
 
-  // console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
-
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
     const agreement = apiData?.agreementInfo

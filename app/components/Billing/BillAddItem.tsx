@@ -538,6 +538,11 @@ const BillAddItem = ({
         setAlertMessageStatusForProHealth(true);
         return;
       }
+      if((getSkuData?.data?.ratecardSku?.sku?.skuType===Sku_Type?.PACKAGE ||getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) && getSkuData?.data?.ratecardSku?.sku?.inclusions?.length===0){
+        setAlertMessageForProHealth('inclusions are not added in packages.Please try it once again...!');
+        setAlertMessageStatusForProHealth(true);
+        return;
+      }
     
       const skuSchema = {
         targetFacilityInfo: getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
