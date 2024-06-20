@@ -105,12 +105,33 @@ function OrdersReports() {
 
     const fetchReportsData = async (queryData: any) => {
         console.log(`queryData`, queryData)
+        let dateArray: any;
         setReportInfo(queryData)
         // setSelectedFavList('');
         setFavouriteName('');
         setLoading(true);
         try {
             if (queryData?.reporttype === "Financial") {
+
+                const dateQuery = {
+                    query: `query MyQuery {
+                        ahll_reports_ahll_reports {
+                          datefilter1
+                          reportname
+                        }
+                      }`
+                }
+                let datefilters = await hasuraService.reports(dateQuery)
+
+                // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+                console.log("datefiltersdatefiltersdatefilters", datefilters)
+                const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
+
+                dateArray = dateFields?.datefilter1?.trim().split(',');
+                dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+
+                setDateParams(dateArray?.length ? dateArray : [])
+
                 const data = {
                     query: `query MyQuery {
             __type(name: "ahll_reports_${queryData?.view_name}") {
@@ -124,7 +145,41 @@ function OrdersReports() {
                 let response = await hasuraService.reports(data)
 
                 // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-                console.log(response, "responseData")
+                console.log(response, dateArray.map(field => field.replace(/1$/, '')), "responseData")
+                // let filterFileds: any = [];
+                // const removeFields = (response, fieldsToRemove) => {
+                //     fieldsToRemove.filter(field => {
+
+                //         if (response?.data?.data?.__type?.fields !== field) {
+                //             filterFileds.push(response?.data?.data?.__type?.fields)
+                //         }
+                //     });
+                // }
+
+
+
+                // Call the function to remove specified fields
+                let filterData = response?.data?.data?.__type?.fields.filter(field => !dateArray.includes(field.name));
+
+                // Display the modified data object without the specified fields
+                console.log("dhgvhjdvvjhdbhjsdvsdbhjvdshjbv", filterData);
+
+                // response?.data?.data?.__type?.fields.filter(field => field !== dateArray)
+
+                // Call the function to remove specified fields
+                // let filterData = removeFields(response, dateArray);
+
+                let filteredFields = response?.data?.data?.__type?.fields?.filter(field => {
+                    return !dateArray.some(date => field.name.toLowerCase().includes(date.toLowerCase()));
+                });
+                
+
+
+
+
+
+                console.log(filteredFields, "removedElements");
+
                 setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
 
             } else if (queryData?.reporttype === "scm") {
@@ -191,26 +246,6 @@ function OrdersReports() {
                 setAvailableFields(response?.data?.map(field => ({ name: field })))
 
             }
-
-
-            const dateQuery = {
-                query: `query MyQuery {
-                    ahll_reports_ahll_reports {
-                      datefilter
-                      reportname
-                    }
-                  }`
-            }
-            let datefilters = await hasuraService.reports(dateQuery)
-
-            // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-            console.log("datefiltersdatefiltersdatefilters", datefilters)
-            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
-
-            let dateArray = dateFields?.datefilter?.trim().split(',');
-            dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
-
-            setDateParams(dateArray?.length ? dateArray : [])
 
         } catch (error) {
             console.error('Error:', error);
@@ -530,7 +565,7 @@ function OrdersReports() {
     const getFavListOnSelection = async () => {
         const FavList = await reportCongif?.getFavoriteList(reportName, authToken)
         console.log(FavList?.data?.reportTemplate, "FavListFavListFavList")
-        setFavouriteListArr(()=>FavList?.data?.reportTemplate)
+        setFavouriteListArr(() => FavList?.data?.reportTemplate)
     };
 
     // useEffect(() => {
