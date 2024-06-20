@@ -227,7 +227,7 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
+    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     let filterSearchKeys = BillingKeys;
 
@@ -355,7 +355,7 @@ const CapDashboard = () => {
           console.log(`userDetails`, userDetails);
 
           if (userDetails) {
-            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null|| userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined" || userDetails?.appUserInfo?.title === "") {
+            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null || userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined" || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null.") {
               setAlertMessage('Please update mandatory fields in registration page and try again...!');
               setAlertMessageStatus(() => true);
               if (userDetails?.appUserDisplayId) {
@@ -582,7 +582,7 @@ const CapDashboard = () => {
                 ?.inclusions?.[j].taxGroup
                 ? skuInclusion?.package?.inclusions?.[j].taxGroup
                 : "");
-            inclusions.push({...objInclusionsSchema});
+            inclusions.push({ ...objInclusionsSchema });
           }
           totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
           // console.log(agreementData,"agreementData-123456")
@@ -652,7 +652,7 @@ const CapDashboard = () => {
         OrderSchema.status = MedexOrderStatus.OPEN;
 
         try {
-          if (caplineItems?.some((objitems:any)=>(objitems?.group?.groupId===null ||objitems?.group?.groupId===undefined ||objitems?.group?.groupId==="" ||objitems?.subGroup?.subGroupId===""||objitems?.subGroup?.subGroupId===null||objitems?.subGroup?.subGroupId===undefined ||objitems?.chargeHeadInfo?.chargeHeadId===""||objitems?.chargeHeadInfo?.chargeHeadId===null ||objitems?.chargeHeadInfo?.chargeHeadId===undefined)||(objitems?.itemType===Sku_Type?.PACKAGE && objitems?.inclusions?.length===0))) {
+          if (caplineItems?.some((objitems: any) => (objitems?.group?.groupId === null || objitems?.group?.groupId === undefined || objitems?.group?.groupId === "" || objitems?.subGroup?.subGroupId === "" || objitems?.subGroup?.subGroupId === null || objitems?.subGroup?.subGroupId === undefined || objitems?.chargeHeadInfo?.chargeHeadId === "" || objitems?.chargeHeadInfo?.chargeHeadId === null || objitems?.chargeHeadInfo?.chargeHeadId === undefined) || (objitems?.itemType === Sku_Type?.PACKAGE && objitems?.inclusions?.length === 0))) {
             setAlertMessage('Please update mandatory fields in sku and try again...!');
             setAlertMessageStatus(() => true);
             return;
