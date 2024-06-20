@@ -87,7 +87,8 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-    }, [dateParams, summaryFacilityName, dateParamField])
+        getFavListOnSelection();
+    }, [dateParams, summaryFacilityName, dateParamField, selectedFavList])
 
     const { authToken }: any = useRouter().query;
 
@@ -125,9 +126,9 @@ function OrdersReports() {
 
                 dateArray = dateFields?.datefilter1?.trim().split(',');
                 dateArray = dateArray.map(date =>
-                    date.trim() 
-                        .replace(/^\"|\"$/g, '') 
-                        .replace(/1$/, '') 
+                    date.trim()
+                        .replace(/^\"|\"$/g, '')
+                        .replace(/1$/, '')
                 );
 
                 setDateParams(dateArray?.length ? dateArray : [])
@@ -170,7 +171,7 @@ function OrdersReports() {
                     let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
                     return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
                 });
-                
+
 
                 let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
                     let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
@@ -552,7 +553,7 @@ function OrdersReports() {
     const handleFieldClick = (field) => {
         console.log(`field===>`, field)
         setSelectedFields([...selectedFields, field])
-        if (!selectedFields.includes(field)) {
+        if (!selectedFields?.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item?.name !== field));
         } else {
@@ -567,20 +568,29 @@ function OrdersReports() {
         setFavouriteListArr(() => FavList?.data?.reportTemplate)
     };
 
-    const onSelectFavList = (item: any) => {
-        setSelectedFavList(item)
-        let selectedList = [];
-        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === item);
+  
+    const onSelectFavList = (e) => {
+        const selectedValue = e.target.value;
+        setSelectedFavList(selectedValue);
 
-        console.log(availableFields, selectedList?.favReportColumns, "thisselectedList")
-        setSelectedFields(selectedList?.favReportColumns)
+        const selectedList = favouriteListArr?.find((list) => list?.favReportName === selectedValue);
 
-        if (selectedList?.favReportColumns) {
-            const selectedColumns = selectedList?.favReportColumns;
+        console.log('Available Fields:', availableFields);
+        console.log('Selected List:', selectedList);
+
+        setSelectedFields(selectedList?.favReportColumns || []);
+
+        if (selectedList?.favReportColumns?.length > 0) {
+            const selectedColumns = selectedList.favReportColumns;
+            console.log('Selected Columns:', selectedColumns);
+
             const filteredFields = availableFields?.filter(field => !selectedColumns.includes(field?.name));
-            setAvailableFields(filteredFields);
+            console.log('Filtered Fields:', filteredFields);
+
+            setAvailableFields(() => filteredFields);
         }
-    }
+    };
+
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
@@ -793,75 +803,24 @@ function OrdersReports() {
 
                         }
                         {reportSelected ? <div>
-                            <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
-                            <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
-                                <Combobox
-                                    onChange={(item: any) => {
-                                        onSelectFavList(item);
-                                    }}
-                                    name="list"
+                            <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
+                            <div className="relative w-64">
+                                <select
                                     value={selectedFavList}
+                                    onChange={(e) => onSelectFavList(e)}
+                                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
                                 >
-                                    <Combobox.Input
-                                        id="list"
-                                        type="text"
-                                        autoComplete="off"
-                                        placeholder="Select your favs..."
-                                        onChange={(e: any) => {
-                                            getFavListOnSelection(e);
-                                        }}
-                                        className="block w-64 rounded-md h-[2.4rem] -mt-2 border-0 -ml-[.8rem] px-3 py-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                    {console.log(favouriteListArr?.map(item => item?.favReportName), "favoriteListArr")}
-                                    <Combobox.Options className="overflow-y-auto h-80">
-                                        {favouriteListArr ?
-                                            favouriteListArr?.map((item: any, idx: any) => (
-                                                <Combobox.Option
-                                                    key={idx}
-                                                    value={item?.favReportName}
-                                                    className={({ active }) =>
-                                                        classNames(
-                                                            "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
-                                                            active
-                                                                ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
-                                                                : "text-gray-900 bg-gray-50"
-                                                        )
-                                                    }
-                                                >
-                                                    {({ active, selected }) => (
-                                                        <>
-                                                            <li>
-                                                                <div className="flex overflow-x-auto">
-                                                                    <span
-                                                                        className={classNames(
-                                                                            "truncate",
-                                                                            selected && "font-semibold"
-                                                                        )}
-                                                                    >
-                                                                        <div className="text-sm pl-6">
-                                                                            <span className="text-sm">
-                                                                                {item?.favReportName}
-                                                                            </span>
-                                                                        </div>
-                                                                    </span>
-                                                                </div>
-                                                            </li>
-                                                            {selected && (
-                                                                <span
-                                                                    className={classNames(
-                                                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                                        active
-                                                                            ? "text-white"
-                                                                            : "text-indigo-600"
-                                                                    )}
-                                                                ></span>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </Combobox.Option>
-                                            )) : null}
-                                    </Combobox.Options>
-                                </Combobox>
+                                    <option value="" selected disabled> Select your favs...</option>
+                                    {favouriteListArr?.length > 0 ? (
+                                        favouriteListArr?.map((item, idx) => (
+                                            <option key={idx} value={item.favReportName}>
+                                                {item.favReportName}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option disabled>No results found</option>
+                                    )}
+                                </select>
                             </div>
                         </div> : null}
 
@@ -1017,7 +976,7 @@ function OrdersReports() {
                                 ))}
                             </div>
                         </div>
-                        <div className='flex items-end justify-end pb-2'>
+                        <div className='flex items-end justify-end pb-2 mb-20'>
                             <div className="mr-1">
                                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
                                     Enter Favrouite Name
@@ -1025,7 +984,7 @@ function OrdersReports() {
                                 <input
                                     onChange={(e) => favouriteName(e)}
                                     type="text"
-                                    value={FavrouitName ? FavrouitName : selectedFavList}
+                                    value={FavrouitName}
                                     placeholder="Enter Favrouit Name"
                                     className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                 />
