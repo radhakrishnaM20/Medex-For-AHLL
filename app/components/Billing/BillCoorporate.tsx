@@ -42,11 +42,12 @@ const BillInfo = ({
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
+      // console.log(getItems?.data?.agreements,"getItems?.data?.agreements");
       setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
-  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl,apiData?.employerInfo, "billInstructionsbillInstructions")
+  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -81,11 +82,13 @@ const BillInfo = ({
   let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
+
+    console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
-    setTableItemData(tableItemData => []);
+    setTableItemData(() => []);
     // setAgreementPackages([...[]]);
     setAgreementData({ ...agreement });
     setSelectedAgreement({
@@ -113,6 +116,7 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive
     };
+   
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
