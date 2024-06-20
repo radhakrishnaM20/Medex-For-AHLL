@@ -105,7 +105,7 @@ function OrdersReports() {
 
     const fetchReportsData = async (queryData: any) => {
         console.log(`queryData`, queryData)
-        let dateArray: any;
+        let dateArray: any[];
         setReportInfo(queryData)
         // setSelectedFavList('');
         setFavouriteName('');
@@ -162,25 +162,24 @@ function OrdersReports() {
                 let filterData = response?.data?.data?.__type?.fields.filter(field => !dateArray.includes(field.name));
 
                 // Display the modified data object without the specified fields
-                console.log("dhgvhjdvvjhdbhjsdvsdbhjvdshjbv", filterData);
+                console.log("dhgvhjdvvjhdbhjsdvsdbhjvdshjbv", filterData, dateArray);
 
-                // response?.data?.data?.__type?.fields.filter(field => field !== dateArray)
+                let toremove = dateArray.map(item => item.trim().replace(/ /g, '_'));
 
-                // Call the function to remove specified fields
-                // let filterData = removeFields(response, dateArray);
-
-                let filteredFields = response?.data?.data?.__type?.fields?.filter(field => {
-                    return !dateArray.some(date => field.name.toLowerCase().includes(date.toLowerCase()));
+                let filteredFields = response?.data?.data?.__type?.fields?.map(field => {
+                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
+                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
                 });
                 
 
+                let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
+                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
+                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
+                });
 
+                console.log(fieldsToKeep, "removedElements");
 
-
-
-                console.log(filteredFields, "removedElements");
-
-                setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
+                setAvailableFields(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
 
