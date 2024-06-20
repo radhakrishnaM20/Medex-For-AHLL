@@ -128,7 +128,11 @@ function OrdersReports() {
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
                 dateArray = dateFields?.datefilter1?.trim().split(',');
-                dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+                dateArray = dateArray.map(date =>
+                    date.trim() 
+                        .replace(/^\"|\"$/g, '') 
+                        .replace(/1$/, '') 
+                );
 
                 setDateParams(dateArray?.length ? dateArray : [])
 
