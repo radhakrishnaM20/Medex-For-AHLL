@@ -128,8 +128,12 @@ function OrdersReports() {
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
                 dateArray = dateFields?.datefilter1?.trim().split(',');
-                dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
 
+                dateArray = dateArray.map(date =>
+                    date.trim() 
+                        .replace(/^\"|\"$/g, '') 
+                        .replace(/1$/, '') 
+                );
                 setDateParams(dateArray?.length ? dateArray : [])
 
                 const data = {
@@ -146,19 +150,7 @@ function OrdersReports() {
 
                 // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
                 console.log(response, dateArray.map(field => field.replace(/1$/, '')), "responseData")
-                // let filterFileds: any = [];
-                // const removeFields = (response, fieldsToRemove) => {
-                //     fieldsToRemove.filter(field => {
 
-                //         if (response?.data?.data?.__type?.fields !== field) {
-                //             filterFileds.push(response?.data?.data?.__type?.fields)
-                //         }
-                //     });
-                // }
-
-
-
-                // Call the function to remove specified fields
                 let filterData = response?.data?.data?.__type?.fields.filter(field => !dateArray.includes(field.name));
 
                 // Display the modified data object without the specified fields
@@ -170,7 +162,7 @@ function OrdersReports() {
                     let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
                     return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
                 });
-                
+
 
                 let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
                     let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
