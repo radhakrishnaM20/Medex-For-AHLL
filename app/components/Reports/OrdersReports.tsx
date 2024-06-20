@@ -364,7 +364,7 @@ function OrdersReports() {
                     const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
                     const fieldName = dateParamField.trim().replace(/\s+/g, '_');
-                    return `${fieldName}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                    return `${fieldName}1: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 })() : (() => {
                     const fromDate = epochToScmDate(dateFilters?.from);
                     const toDate = epochToScmDate(dateFilters?.to);
@@ -498,7 +498,7 @@ function OrdersReports() {
     function epochToDate(epochTimestamp) {
         const date = moment.unix(epochTimestamp);
         date.set({ hour: 12, minute: 59, second: 0, millisecond: 0 });
-        return date.format('DD/MM/YYYY h:mm A');
+        return date.format('YYYY-MM-DD h:mm A');
 
     }
     function epochToStartDate(epochTimestamp) {
@@ -517,7 +517,7 @@ function OrdersReports() {
         hours = hours ? hours : 12;
         const strHours = '00';
 
-        return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
+        return `${year}-${month}-${day} ${strHours}:${minutes} ${ampm}`;
 
     }
 
