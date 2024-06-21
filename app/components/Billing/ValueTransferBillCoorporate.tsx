@@ -57,7 +57,7 @@ const ValueTransferBillInfo = ({
       let allAgreements = getItems?.data?.agreements;
       let agreement: any = {};
       allAgreements?.filter((agg: any) => {
-        if (agg.agreementId === apiData?.agreementInfo?.agreementId) {
+        if (agg.agreementId === apiData?.agreementInfo?.agreementId &&agg.agreementName===apiData?.agreementInfo?.agreementName ) {
           agreement = agg;
           return;
         }
@@ -206,6 +206,7 @@ const ValueTransferBillInfo = ({
   };
 
   const isCorporateNamesHandler = async (skuInclusion: any) => {
+    
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
@@ -278,6 +279,7 @@ const ValueTransferBillInfo = ({
 
     let inclusions: any = [];
     let objInclusionsSchema = {};
+    console.log(skuInclusion,"skuInclusion?.package");
 
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       objInclusionsSchema.itemId =
@@ -332,7 +334,7 @@ const ValueTransferBillInfo = ({
           : "");
       inclusions.push({ ...objInclusionsSchema });
     }
-
+    
     let lineItemsSchema = {
       agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -429,7 +431,7 @@ const ValueTransferBillInfo = ({
       //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
       lineItemsSchema.taxGroup = taxGroup;
     }
-
+    
     lineItemsSchema.sponsorshipAmount = Number(
       (lineItemsSchema?.sponsorshipAmount).toFixed(2)
     );
@@ -440,7 +442,7 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
     );
-
+    console.log(lineItemsSchema,"skuInclusion?.package-123");
     setModifiedTableItemData([]);
 
     // let valueTransferLineItem = [];

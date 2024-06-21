@@ -104,9 +104,13 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
         if (idKey === 'package.skuId') {
             onSelect(array.find((a: any) => a?.package?.skuId === item?.id))
         }
+        else if (idKey === "packageId") {
+            onSelect(array.find((a: any) => a?.package?.skuId === item?.id))
+        }
         else {
-            // alert(JSON.stringify(item));
-            onSelect(array.find((a: any) => a[idKey] === item?.id &&a[nameKey]===item?.name))
+            // console.log(JSON.stringify(array),"JSON.stringify(array)")
+            // alert(`${idKey}-${JSON.stringify(item)}`);
+            onSelect(array.find((a: any) => a[idKey] === item?.id && a[nameKey] === item?.name))
         }
 
     }
