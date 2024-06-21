@@ -44,6 +44,7 @@ function OrdersReports() {
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
     const [availableFields, setAvailableFields] = useState<any>([]);
+    const [availableFieldsForReports, setAvailableFieldsForReports] = useState<any>([]);
     const [favouriteListArr, setFavouriteListArr] = useState<any>([]);
     const [selectedFavList, setSelectedFavList] = useState();
     const [reportSelected, setReportSelected] = useState(false);
@@ -143,35 +144,9 @@ function OrdersReports() {
           }`,
                     variables: {}
                 };
-                let response = await hasuraService.reports(data)
-
-                // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-                console.log(response, dateArray.map(field => field.replace(/1$/, '')), "responseData")
-                // let filterFileds: any = [];
-                // const removeFields = (response, fieldsToRemove) => {
-                //     fieldsToRemove.filter(field => {
-
-                //         if (response?.data?.data?.__type?.fields !== field) {
-                //             filterFileds.push(response?.data?.data?.__type?.fields)
-                //         }
-                //     });
-                // }
-
-
-
-                // Call the function to remove specified fields
-                let filterData = response?.data?.data?.__type?.fields.filter(field => !dateArray.includes(field.name));
-
-                // Display the modified data object without the specified fields
-                console.log("dhgvhjdvvjhdbhjsdvsdbhjvdshjbv", filterData, dateArray);
+                let response = await hasuraService.reports(data)                
 
                 let toremove = dateArray.map(item => item.trim().replace(/ /g, '_'));
-
-                let filteredFields = response?.data?.data?.__type?.fields?.map(field => {
-                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
-                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
-                });
-
 
                 let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
                     let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
@@ -181,6 +156,7 @@ function OrdersReports() {
                 console.log(fieldsToKeep, "removedElements");
 
                 setAvailableFields(response?.data?.data ? fieldsToKeep : [])
+                setAvailableFieldsForReports(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
 
@@ -244,6 +220,7 @@ function OrdersReports() {
 
 
                 setAvailableFields(response?.data?.map(field => ({ name: field })))
+                setAvailableFieldsForReports(response?.data?.map(field => ({ name: field })))
 
             }
 
@@ -331,6 +308,7 @@ function OrdersReports() {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
 
         setAvailableFields([...availableFields, { name: fieldToRemove }]);
+        setAvailableFieldsForReports([...availableFields, { name: fieldToRemove }]);
     };
     console.log(`availableFields`, availableFields)
 
@@ -495,8 +473,10 @@ function OrdersReports() {
         setSelectedFields([...selectedFields, field]);
         if (availableFields?.length === 1 && availableFields?.[0] === field) {
             setAvailableFields([...availableFields, '']);
+            setAvailableFieldsForReports([...availableFields, '']);
         } else {
             setAvailableFields(availableFields?.filter(f => f !== field));
+            setAvailableFieldsForReports(availableFields?.filter(f => f !== field));
         }
     };
     function epochToScmDate(epochTimestamp) {
@@ -547,6 +527,7 @@ function OrdersReports() {
         if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item !== field));
+            setAvailableFieldsForReports(availableFields?.filter(item => item !== field));
         }
     };
 
@@ -556,8 +537,10 @@ function OrdersReports() {
         if (!selectedFields?.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item?.name !== field));
+            setAvailableFieldsForReports(availableFields?.filter(item => item?.name !== field));
         } else {
             setSelectedFields(selectedFields?.filter(f => f !== field));
+            setAvailableFieldsForReports(selectedFields?.filter(f => f !== field));
         }
     };
 
@@ -584,7 +567,7 @@ function OrdersReports() {
             const selectedColumns = selectedList.favReportColumns;
             console.log('Selected Columns:', selectedColumns);
 
-            const filteredFields = availableFields?.filter(field => !selectedColumns.includes(field?.name));
+            const filteredFields = availableFieldsForReports?.filter(field => !selectedColumns.includes(field?.name));
             console.log('Filtered Fields:', filteredFields);
 
             setAvailableFields(() => filteredFields);
