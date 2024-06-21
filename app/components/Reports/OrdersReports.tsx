@@ -44,6 +44,7 @@ function OrdersReports() {
     const [loading, setLoading] = useState(false);
     const [selectedFields, setSelectedFields] = useState<any>([]);
     const [availableFields, setAvailableFields] = useState<any>([]);
+    const [availableFieldsForReports, setAvailableFieldsForReports] = useState<any>([]);
     const [favouriteListArr, setFavouriteListArr] = useState<any>([]);
     const [selectedFavList, setSelectedFavList] = useState();
     const [reportSelected, setReportSelected] = useState(false);
@@ -87,7 +88,8 @@ function OrdersReports() {
 
     useEffect(() => {
         getReports();
-    }, [dateParams, summaryFacilityName, dateParamField])
+        getFavListOnSelection();
+    }, [dateParams, summaryFacilityName, dateParamField, selectedFavList])
 
     const { authToken }: any = useRouter().query;
 
@@ -101,12 +103,37 @@ function OrdersReports() {
 
     const fetchReportsData = async (queryData: any) => {
         console.log(`queryData`, queryData)
+        let dateArray: any[];
         setReportInfo(queryData)
         // setSelectedFavList('');
         setFavouriteName('');
         setLoading(true);
         try {
             if (queryData?.reporttype === "Financial") {
+
+                const dateQuery = {
+                    query: `query MyQuery {
+                        ahll_reports_ahll_reports {
+                          datefilter1
+                          reportname
+                        }
+                      }`
+                }
+                let datefilters = await hasuraService.reports(dateQuery)
+
+                // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+                console.log("datefiltersdatefiltersdatefilters", datefilters)
+                const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
+
+                dateArray = dateFields?.datefilter1?.trim().split(',');
+                dateArray = dateArray.map(date =>
+                    date.trim()
+                        .replace(/^\"|\"$/g, '')
+                        .replace(/1$/, '')
+                );
+
+                setDateParams(dateArray?.length ? dateArray : [])
+
                 const data = {
                     query: `query MyQuery {
             __type(name: "ahll_reports_${queryData?.view_name}") {
@@ -117,11 +144,19 @@ function OrdersReports() {
           }`,
                     variables: {}
                 };
-                let response = await hasuraService.reports(data)
+                let response = await hasuraService.reports(data)                
 
-                // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-                console.log(response, "responseData")
-                setAvailableFields(response?.data?.data ? response?.data?.data?.__type?.fields : response?.data?.__type?.fields)
+                let toremove = dateArray.map(item => item.trim().replace(/ /g, '_'));
+
+                let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
+                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
+                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
+                });
+
+                console.log(fieldsToKeep, "removedElements");
+
+                setAvailableFields(response?.data?.data ? fieldsToKeep : [])
+                setAvailableFieldsForReports(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
 
@@ -185,28 +220,9 @@ function OrdersReports() {
 
 
                 setAvailableFields(response?.data?.map(field => ({ name: field })))
+                setAvailableFieldsForReports(response?.data?.map(field => ({ name: field })))
 
             }
-
-
-            const dateQuery = {
-                query: `query MyQuery {
-                    ahll_reports_ahll_reports {
-                      datefilter
-                      reportname
-                    }
-                  }`
-            }
-            let datefilters = await hasuraService.reports(dateQuery)
-
-            // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-            console.log("datefiltersdatefiltersdatefilters", datefilters)
-            const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
-
-            let dateArray = dateFields?.datefilter?.trim().split(',');
-            dateArray = dateArray?.map(date => date.replace('/', '').replace(/"/g, ''));
-
-            setDateParams(dateArray?.length ? dateArray : [])
 
         } catch (error) {
             console.error('Error:', error);
@@ -292,6 +308,7 @@ function OrdersReports() {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
 
         setAvailableFields([...availableFields, { name: fieldToRemove }]);
+        setAvailableFieldsForReports([...availableFields, { name: fieldToRemove }]);
     };
     console.log(`availableFields`, availableFields)
 
@@ -334,7 +351,7 @@ function OrdersReports() {
                     const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
                     const fieldName = dateParamField.trim().replace(/\s+/g, '_');
-                    return `${fieldName}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                    return `${fieldName}1: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 })() : (() => {
                     const fromDate = epochToScmDate(dateFilters?.from);
                     const toDate = epochToScmDate(dateFilters?.to);
@@ -456,8 +473,10 @@ function OrdersReports() {
         setSelectedFields([...selectedFields, field]);
         if (availableFields?.length === 1 && availableFields?.[0] === field) {
             setAvailableFields([...availableFields, '']);
+            setAvailableFieldsForReports([...availableFields, '']);
         } else {
             setAvailableFields(availableFields?.filter(f => f !== field));
+            setAvailableFieldsForReports(availableFields?.filter(f => f !== field));
         }
     };
     function epochToScmDate(epochTimestamp) {
@@ -468,7 +487,7 @@ function OrdersReports() {
     function epochToDate(epochTimestamp) {
         const date = moment.unix(epochTimestamp);
         date.set({ hour: 12, minute: 59, second: 0, millisecond: 0 });
-        return date.format('DD/MM/YYYY h:mm A');
+        return date.format('YYYY-MM-DD h:mm A');
 
     }
     function epochToStartDate(epochTimestamp) {
@@ -487,7 +506,7 @@ function OrdersReports() {
         hours = hours ? hours : 12;
         const strHours = '00';
 
-        return `${day}-${month}-${year} ${strHours}:${minutes} ${ampm}`;
+        return `${year}-${month}-${day} ${strHours}:${minutes} ${ampm}`;
 
     }
 
@@ -508,56 +527,53 @@ function OrdersReports() {
         if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item !== field));
+            setAvailableFieldsForReports(availableFields?.filter(item => item !== field));
         }
     };
 
     const handleFieldClick = (field) => {
         console.log(`field===>`, field)
         setSelectedFields([...selectedFields, field])
-        if (!selectedFields.includes(field)) {
+        if (!selectedFields?.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item?.name !== field));
+            setAvailableFieldsForReports(availableFields?.filter(item => item?.name !== field));
         } else {
             setSelectedFields(selectedFields?.filter(f => f !== field));
+            setAvailableFieldsForReports(selectedFields?.filter(f => f !== field));
         }
     };
 
 
-    const getFavListOnSelection = async (e: any) => {
-        const FavList = await reportCongif?.getFavoriteList(reportName, authToken).then((response) => {
-            console.log(response?.data?.reportTemplate, "response?.data?.reportTemplate")
-            // setSelectedFavList(e.target.value)
-            const favoriteReport = response?.data?.reportTemplate;
-            console.log("favoriteReportfavoriteReport",)
-            if (favoriteReport) {
-                if (Array.isArray(favoriteReport)) {
-                    setFavouriteListArr(favoriteReport);
-                } else {
-                    setFavouriteListArr([favoriteReport]);
-                }
-            } else {
-                console.error("Response does not contain favoriteReport:", response);
-            }
-        }).catch((err) => {
-            console.log(err);
-        });
-
+    const getFavListOnSelection = async () => {
+        const FavList = await reportCongif?.getFavoriteList(reportName, authToken)
+        console.log(FavList?.data?.reportTemplate, "FavListFavListFavList")
+        setFavouriteListArr(() => FavList?.data?.reportTemplate)
     };
 
-    const onSelectFavList = (item: any) => {
-        setSelectedFavList(item)
-        let selectedList = [];
-        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === item);
+  
+    const onSelectFavList = (e) => {
+        const selectedValue = e.target.value;
+        setSelectedFavList(selectedValue);
 
-        console.log(availableFields, selectedList?.favReportColumns, "thisselectedList")
-        setSelectedFields(selectedList?.favReportColumns)
+        const selectedList = favouriteListArr?.find((list) => list?.favReportName === selectedValue);
 
-        if (selectedList?.favReportColumns) {
-            const selectedColumns = selectedList?.favReportColumns;
-            const filteredFields = availableFields?.filter(field => !selectedColumns.includes(field?.name));
-            setAvailableFields(filteredFields);
+        console.log('Available Fields:', availableFields);
+        console.log('Selected List:', selectedList);
+
+        setSelectedFields(selectedList?.favReportColumns || []);
+
+        if (selectedList?.favReportColumns?.length > 0) {
+            const selectedColumns = selectedList.favReportColumns;
+            console.log('Selected Columns:', selectedColumns);
+
+            const filteredFields = availableFieldsForReports?.filter(field => !selectedColumns.includes(field?.name));
+            console.log('Filtered Fields:', filteredFields);
+
+            setAvailableFields(() => filteredFields);
         }
-    }
+    };
+
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
@@ -770,75 +786,24 @@ function OrdersReports() {
 
                         }
                         {reportSelected ? <div>
-                            <legend className="text-left pt-2 text-sm font-md text-gray-700  text-base font-bold leading-6">Favorite List</legend>
-                            <div className="relative w-64 rounded-md h-10 border border-black-300 px-3 py-2 shadow-sm focus-within:border-black-600 focus-within:ring-1 focus-within:ring-black-600">
-                                <Combobox
-                                    onChange={(item: any) => {
-                                        onSelectFavList(item);
-                                    }}
-                                    name="list"
+                            <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
+                            <div className="relative w-64">
+                                <select
                                     value={selectedFavList}
+                                    onChange={(e) => onSelectFavList(e)}
+                                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
                                 >
-                                    <Combobox.Input
-                                        id="list"
-                                        type="text"
-                                        autoComplete="off"
-                                        placeholder="Select your favs..."
-                                        onChange={(e: any) => {
-                                            getFavListOnSelection(e);
-                                        }}
-                                        className="block w-64 rounded-md h-[2.4rem] -mt-2 border-0 -ml-[.8rem] px-3 py-2 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    />
-                                    {console.log(favouriteListArr?.map(item => item?.favReportName), "favoriteListArr")}
-                                    <Combobox.Options className="overflow-y-auto h-80">
-                                        {favouriteListArr ?
-                                            favouriteListArr?.map((item: any, idx: any) => (
-                                                <Combobox.Option
-                                                    key={idx}
-                                                    value={item?.favReportName}
-                                                    className={({ active }) =>
-                                                        classNames(
-                                                            "relative hover:bg-indigo-600 hover:text-white text-gray-900 cursor-default select-none py-2 pl-3 pr-9 bg-gray-50 rounded-md z-50",
-                                                            active
-                                                                ? "hover:bg-indigo-600 hover:text-white text-gray-900 bg-gray-50"
-                                                                : "text-gray-900 bg-gray-50"
-                                                        )
-                                                    }
-                                                >
-                                                    {({ active, selected }) => (
-                                                        <>
-                                                            <li>
-                                                                <div className="flex overflow-x-auto">
-                                                                    <span
-                                                                        className={classNames(
-                                                                            "truncate",
-                                                                            selected && "font-semibold"
-                                                                        )}
-                                                                    >
-                                                                        <div className="text-sm pl-6">
-                                                                            <span className="text-sm">
-                                                                                {item?.favReportName}
-                                                                            </span>
-                                                                        </div>
-                                                                    </span>
-                                                                </div>
-                                                            </li>
-                                                            {selected && (
-                                                                <span
-                                                                    className={classNames(
-                                                                        "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                                        active
-                                                                            ? "text-white"
-                                                                            : "text-indigo-600"
-                                                                    )}
-                                                                ></span>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </Combobox.Option>
-                                            )) : null}
-                                    </Combobox.Options>
-                                </Combobox>
+                                    <option value="" selected disabled> Select your favs...</option>
+                                    {favouriteListArr?.length > 0 ? (
+                                        favouriteListArr?.map((item, idx) => (
+                                            <option key={idx} value={item.favReportName}>
+                                                {item.favReportName}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option disabled>No results found</option>
+                                    )}
+                                </select>
                             </div>
                         </div> : null}
 
@@ -994,7 +959,7 @@ function OrdersReports() {
                                 ))}
                             </div>
                         </div>
-                        <div className='flex items-end justify-end pb-2'>
+                        <div className='flex items-end justify-end pb-2 mb-20'>
                             <div className="mr-1">
                                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
                                     Enter Favrouite Name
@@ -1002,7 +967,7 @@ function OrdersReports() {
                                 <input
                                     onChange={(e) => favouriteName(e)}
                                     type="text"
-                                    value={FavrouitName ? FavrouitName : selectedFavList}
+                                    value={FavrouitName}
                                     placeholder="Enter Favrouit Name"
                                     className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                 />
