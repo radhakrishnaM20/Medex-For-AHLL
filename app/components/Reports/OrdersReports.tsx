@@ -199,7 +199,7 @@ function OrdersReports() {
         setSelectedCategory(event?.target?.value);
         setReports(getScopes.filter((res) => res?.category === event?.target?.value));
         document.getElementById('reportName').value = "";
-       
+
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
@@ -217,7 +217,7 @@ function OrdersReports() {
     const handleFaciltySelection = (event: any) => {
         const selectedValue = event.target.value;
         if (selectedValue === "all") {
-           
+
             setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
             console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
@@ -417,14 +417,14 @@ function OrdersReports() {
         const day = String(date.getDate()).padStart(2, '0');
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const year = date.getFullYear();
-    
+
         const minutes = '00';
         const ampm = 'AM';
         const strHours = '00';
-    
+
         return `${year}-${month}-${day} ${strHours}:${minutes} ${ampm}`;
     }
-    
+
     let indexOfLastPost = currentPage * postPerPage;
     let indexOfFirstPost = indexOfLastPost - postPerPage;
     let currentPostInPage = orderDataByFilter?.slice(
@@ -497,7 +497,7 @@ function OrdersReports() {
     }
 
     const facilityNameForUser = async (selectedOption) => {
-       
+
 
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
@@ -526,7 +526,7 @@ function OrdersReports() {
 
     function modifyName(str) {
         if (str.length === 0) {
-            return str; 
+            return str;
         }
         let modifiedStr = str.replace(/_/g, ' ');
         if (modifiedStr.endsWith('1')) {
@@ -534,7 +534,7 @@ function OrdersReports() {
         }
         return modifiedStr;
     }
-    
+
 
 
 
@@ -686,7 +686,7 @@ function OrdersReports() {
                         {reportSelected ? <div>
                             <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
                             <div className="relative w-64">
-                               
+
                                 <select
                                     value={selectedFavList}
                                     onChange={(e) => onSelectFavList(e)}
@@ -820,7 +820,6 @@ function OrdersReports() {
                                     <span>
                                         <option className='divide-y capitalize text-sm hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={handleSelectAll}>Select All</option>
 
-
                                     </span> : null
                                 }
                                 {availableFields?.map((field, index) => (
@@ -831,15 +830,15 @@ function OrdersReports() {
 
                             </div>
 
-                            <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
+                            <div className="max-w-3xl rounded-lg w-96 mr-24 border-2 overflow-scroll"
                                 onDragOver={(e) => handleDragOver(e)}
                                 onDrop={(e) => handleDropSelected(e)}>
-                                <legend className="text-center pt-2 text-md font-lg text-gray-900  text-base font-bold leading-6">Selected Items</legend><hr />
+                                <legend className="text-center pt-2 text-md font-lg text-gray-900 text-base font-bold leading-6 w-40 mx-auto">Selected Items</legend><hr />
                                 {selectedFields?.map((field, index) => (
                                     <div key={index} onDragStart={(e) => handleDragStart(e, field)}>
-                                        <ol>
-                                            <li className="py-3.5 pl-4 capitalize pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                                {index + 1}. {field}
+                                      
+                                            <li className="divide-y capitalize text-sm hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200">
+                                                 {modifyName(field)}
                                                 <button onClick={() => handleRemoveField(field)}>
                                                     <a
                                                         href="#"
@@ -852,7 +851,7 @@ function OrdersReports() {
                                                     </a>
                                                 </button>
                                             </li>
-                                        </ol>
+                                        
                                     </div>
                                 ))}
                             </div>
