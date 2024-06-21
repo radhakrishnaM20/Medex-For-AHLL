@@ -77,6 +77,9 @@ function OrdersReports() {
     });
     console.log("dateFiltersdateFilters1", dateFilters)
 
+    const [query, setQuery] = useState('');
+
+
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
@@ -86,9 +89,9 @@ function OrdersReports() {
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
     useEffect(() => {
-        getReports();
         getFavListOnSelection();
-    }, [dateParams, summaryFacilityName, dateParamField, selectedFavList])
+        getReports();
+    }, [dateParams, summaryFacilityName, dateParamField])
 
     const { authToken }: any = useRouter().query;
 
@@ -125,12 +128,7 @@ function OrdersReports() {
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
                 dateArray = dateFields?.datefilter1?.trim().split(',');
-                dateArray = dateArray.map(date =>
-                    date.trim()
-                        .replace(/^\"|\"$/g, '')
-                        .replace(/1$/, '')
-                );
-
+                dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
                 setDateParams(dateArray?.length ? dateArray : [])
 
                 const data = {
@@ -145,104 +143,20 @@ function OrdersReports() {
                 };
                 let response = await hasuraService.reports(data)
 
-                // let response = await axios.post('http://localhost:8080/v1/graphql', data, { headers });
-                console.log(response, dateArray.map(field => field.replace(/1$/, '')), "responseData")
-                // let filterFileds: any = [];
-                // const removeFields = (response, fieldsToRemove) => {
-                //     fieldsToRemove.filter(field => {
+                const toremove = dateArray.map(item => item.trim().replace(/ /g, '_').toLowerCase());
 
-                //         if (response?.data?.data?.__type?.fields !== field) {
-                //             filterFileds.push(response?.data?.data?.__type?.fields)
-                //         }
-                //     });
-                // }
-
-
-
-                // Call the function to remove specified fields
-                let filterData = response?.data?.data?.__type?.fields.filter(field => !dateArray.includes(field.name));
-
-                // Display the modified data object without the specified fields
-                console.log("dhgvhjdvvjhdbhjsdvsdbhjvdshjbv", filterData, dateArray);
-
-                let toremove = dateArray.map(item => item.trim().replace(/ /g, '_'));
-
-                let filteredFields = response?.data?.data?.__type?.fields?.map(field => {
-                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
-                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
+                const fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
+                    const fieldNameWithUnderscores = field.name.replace(/ /g, '_').toLowerCase();
+                    return !toremove.some(date => fieldNameWithUnderscores.includes(date));
                 });
-
-
-                let fieldsToKeep = response?.data?.data?.__type?.fields?.filter(field => {
-                    let fieldNameWithUnderscores = field.name.replace(/ /g, '_');
-                    return !toremove.some(date => fieldNameWithUnderscores.toLowerCase().includes(date.toLowerCase()));
-                });
-
-                console.log(fieldsToKeep, "removedElements");
 
                 setAvailableFields(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
-
-
                 let name = {
                     view_name: queryData?.view_name
                 }
                 let response = await scmService.scmReports(name)
-                console.log(response, "responseData")
-
-                // let dataFields = [
-
-                //     "Store",
-                //     "Supplier Name",
-                //     "Invoice No.",
-                //     "Invoice Date",
-                //     "GRN No.",
-                //     "Revised Debit Amt",
-                //     "Original Debit Amt",
-                //     "Difference in Debit Amt",
-                //     "Net Amount",
-                //     "Cash/Credit",
-                //     "CED Amount",
-                //     "Center Name",
-                //     "Cess",
-                //     "CGST Tax",
-                //     "CIN No.",
-                //     "Consumables Tax",
-                //     "Drug License No.",
-                //     "Due Date",
-                //     "Form 8H",
-                //     "GRN Date",
-                //     "Date",
-                //     "GST Tax",
-                //     "i-GST Tax",
-                //     "Invoice Discount",
-                //     "Invoice Status",
-                //     "Item Tax Amount",
-                //     "Items Amount",
-                //     "Discount",
-                //     "Items Scheme Discount",
-                //     "Mod. Date Time",
-                //     "Other Charges",
-                //     "Paid Date",
-                //     "PAN No.",
-                //     "PO Date",
-                //     "PO No.",
-                //     "Purchase Type",
-                //     "Round Off",
-                //     "SGST Tax",
-                //     "Stock Type",
-                //     "Store GSTIN No.",
-                //     "Supplier Code",
-                //     "Store Type",
-                //     "Supplier GSTIN No.",
-                //     "Supplier State",
-                //     "Tax Type",
-                //     "User"
-
-                // ]
-
-
                 setAvailableFields(response?.data?.map(field => ({ name: field })))
 
             }
@@ -252,7 +166,6 @@ function OrdersReports() {
         }
         setLoading(false);
     };
-    console.log(`availableFields`, availableFields)
 
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
@@ -286,8 +199,7 @@ function OrdersReports() {
         setSelectedCategory(event?.target?.value);
         setReports(getScopes.filter((res) => res?.category === event?.target?.value));
         document.getElementById('reportName').value = "";
-        // const objReportName = document.getElementById('reportName');
-        // objReportName.options[0].value = "";
+       
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
@@ -305,18 +217,13 @@ function OrdersReports() {
     const handleFaciltySelection = (event: any) => {
         const selectedValue = event.target.value;
         if (selectedValue === "all") {
-            // setSelectedFacilityName(() => assignedFacilityNameToUser);
-            // const allFacilityNames = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityName) || [];
-            // const allFacilityIds = assignedFacilityNameToUser?.facilities?.map(facility => facility.facilityId) || [];
-
-            // setSelectedFacilityName(() => allFacilityNames.join(', ')); // Joining names with a comma
-            // setSelectedFacilityId(() => allFacilityIds); // Set all facility IDs
+           
             setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
             console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
-            // Find the selected facility based on the selected facility name
+
             const selectedFacility = loggedInUser?.facilities?.find(facility => facility.facilityName === selectedValue);
             if (selectedFacility) {
                 setSelectedFacilityId(() => selectedFacility?.facilityId);
@@ -324,19 +231,17 @@ function OrdersReports() {
             }
         }
     }
-    console.log("selectedFacilityselectedFacilityselectedFacilityselectedFacility", selectedFacilityId, summaryFacilityName)
+
 
     const handleRemoveField = (fieldToRemove: any) => {
-        console.log(`fieldToRemove`, fieldToRemove)
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
-
         setAvailableFields([...availableFields, { name: fieldToRemove }]);
     };
-    console.log(`availableFields`, availableFields)
+
 
     const generateReport = async () => {
         try {
-            console.log('reportInfo', reportInfo)
+
             setReportsData(() => [])
 
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
@@ -373,7 +278,7 @@ function OrdersReports() {
                     const fromDate = epochToStartDate(dateFilters?.from);
                     const toDate = epochToDate(dateFilters?.to);
                     const fieldName = dateParamField.trim().replace(/\s+/g, '_');
-                    return `${fieldName}1: { _gte: "${fromDate}", _lte: "${toDate}" }`;
+                    return `${fieldName}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 })() : (() => {
                     const fromDate = epochToScmDate(dateFilters?.from);
                     const toDate = epochToScmDate(dateFilters?.to);
@@ -390,7 +295,6 @@ function OrdersReports() {
             let newData
             if (reportInfo?.reporttype === "Financial") {
                 const whereClause = condition ? `(where: { ${condition} })` : '';
-                console.log(whereClause, "datadatadatadata");
                 const query = `query MyQuery {
                     ${fieldName}${whereClause} {
                         ${selectedFields.join('\n    ')}
@@ -470,7 +374,6 @@ function OrdersReports() {
                 to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
             };
             setDateFilters(dateFilters);
-            console.log(dateFilters, "dateFiltersdateFiltersdateFiltersdateFilters");
         } else {
             setDateFilters({});
         }
@@ -500,7 +403,6 @@ function OrdersReports() {
         }
     };
     function epochToScmDate(epochTimestamp) {
-        console.log(`epochTimestamp`)
         return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
 
     }
@@ -512,26 +414,17 @@ function OrdersReports() {
     }
     function epochToStartDate(epochTimestamp) {
         const date = new Date(epochTimestamp * 1000);
-
-        const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-
-        const day = String(startOfDay.getDate()).padStart(2, '0');
-        const month = String(startOfDay.getMonth() + 1).padStart(2, '0');
-        const year = startOfDay.getFullYear();
-
-        let hours = startOfDay.getHours();
-        const minutes = String(startOfDay.getMinutes()).padStart(2, '0');
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        hours = hours % 12;
-        hours = hours ? hours : 12;
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+    
+        const minutes = '00';
+        const ampm = 'AM';
         const strHours = '00';
-
+    
         return `${year}-${month}-${day} ${strHours}:${minutes} ${ampm}`;
-
     }
-
-
-
+    
     let indexOfLastPost = currentPage * postPerPage;
     let indexOfFirstPost = indexOfLastPost - postPerPage;
     let currentPostInPage = orderDataByFilter?.slice(
@@ -551,9 +444,8 @@ function OrdersReports() {
     };
 
     const handleFieldClick = (field) => {
-        console.log(`field===>`, field)
         setSelectedFields([...selectedFields, field])
-        if (!selectedFields?.includes(field)) {
+        if (!selectedFields.includes(field)) {
             setSelectedFields([...selectedFields, field]);
             setAvailableFields(availableFields?.filter(item => item?.name !== field));
         } else {
@@ -564,41 +456,28 @@ function OrdersReports() {
 
     const getFavListOnSelection = async () => {
         const FavList = await reportCongif?.getFavoriteList(reportName, authToken)
-        console.log(FavList?.data?.reportTemplate, "FavListFavListFavList")
         setFavouriteListArr(() => FavList?.data?.reportTemplate)
     };
 
-  
-    const onSelectFavList = (e) => {
-        const selectedValue = e.target.value;
-        setSelectedFavList(selectedValue);
 
-        const selectedList = favouriteListArr?.find((list) => list?.favReportName === selectedValue);
+    const onSelectFavList = (e: any) => {
+        setSelectedFavList(e.target.value)
+        let selectedList = [];
+        selectedList = favouriteListArr?.find((list: any) => list?.favReportName === e.target.value);
+        setSelectedFields(selectedList?.favReportColumns)
 
-        console.log('Available Fields:', availableFields);
-        console.log('Selected List:', selectedList);
-
-        setSelectedFields(selectedList?.favReportColumns || []);
-
-        if (selectedList?.favReportColumns?.length > 0) {
-            const selectedColumns = selectedList.favReportColumns;
-            console.log('Selected Columns:', selectedColumns);
-
+        if (selectedList?.favReportColumns) {
+            const selectedColumns = selectedList?.favReportColumns;
             const filteredFields = availableFields?.filter(field => !selectedColumns.includes(field?.name));
-            console.log('Filtered Fields:', filteredFields);
-
-            setAvailableFields(() => filteredFields);
+            setAvailableFields(filteredFields);
         }
-    };
-
+    }
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
 
         const uniqueCategories = [...new Set(getScopes?.map(item => item?.category))];
         setCategories(uniqueCategories)
-        console.log(`uniqueCategories`, uniqueCategories)
-
 
         let body = {
             from: dateFilters.from,
@@ -613,17 +492,12 @@ function OrdersReports() {
 
         // Fetch data from API
         let finalData = await ordersService.getDailySummaryReport(body);
-        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
         setFacilityIDsForSummaryData(finalData?.data?.data)
 
     }
-    console.log(facilityIDsForSummaryData, "?.data?.dafinalDatata")
 
     const facilityNameForUser = async (selectedOption) => {
-        console.log(`selectedOption`, selectedOption)
-        // let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
-        // const facilityIDS = availableFacilitiesIds?.map(facility => facility?.facilityId?.trim());
-        // setAssignedFacilityIDsToUser(facilityIDS)
+       
 
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
@@ -646,12 +520,22 @@ function OrdersReports() {
             setAssignedFacilityNameToUser(data?.data)
             if (data?.data?.length === 1) {
                 setSelectedFacilityName(data?.[data?.length - 1]);
-                console.log(`emp_emaildata`, data?.data)
             }
         }
     }
 
-    console.log("facilityIDsForSummaryDatafacilityIDsForSummaryData", facilityIDsForSummaryData, summaryFacilityName)
+    function modifyName(str) {
+        if (str.length === 0) {
+            return str; 
+        }
+        let modifiedStr = str.replace(/_/g, ' ');
+        if (modifiedStr.endsWith('1')) {
+            modifiedStr = modifiedStr.slice(0, -1);
+        }
+        return modifiedStr;
+    }
+    
+
 
 
     const generateReportSummary = async () => {
@@ -665,11 +549,9 @@ function OrdersReports() {
         if (dateParamField) {
             body['dateField'] = dateParamField.trim();
         }
-        console.log("selectedFacilityId", body, selectedFacilityId)
 
         // Fetch data from API
         let finalData = await ordersService.getDailySummaryReport(body);
-        console.log(finalData?.data?.data, body, "finalDatafinalDatafinalDatafinalData");
         setFacilityIDsForSummaryData(() => finalData?.data?.data)
         setOpenDialogBoxForSummary(true);
     }
@@ -680,13 +562,11 @@ function OrdersReports() {
 
 
     const favouriteName = (e) => {
-
-        let Name = e?.target?.value
-        if (Name) {
-            setFavouriteName(Name)
+        if (e?.target?.value) {
+            setFavouriteName(e?.target?.value)
         }
     }
-    console.log("FavrouitNameFavrouitName", assignedFacilityNameToUser)
+
 
     const createFavrouitList = async () => {
 
@@ -707,7 +587,7 @@ function OrdersReports() {
         setTitleDatavalue("Favorite List Created");
         setOpen(true);
         setFavouriteName('');
-        console.log(list, "thisListonPostAPICall")
+
     }
 
 
@@ -731,7 +611,8 @@ function OrdersReports() {
             DEFAULT_DATE_RANGE
         );
     };
-    console.log("selectedDateRangesselectedDateRanges", selectedDateRanges)
+
+
     return (
         <div>
             <AlertMesseages
@@ -805,6 +686,7 @@ function OrdersReports() {
                         {reportSelected ? <div>
                             <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
                             <div className="relative w-64">
+                               
                                 <select
                                     value={selectedFavList}
                                     onChange={(e) => onSelectFavList(e)}
@@ -833,7 +715,7 @@ function OrdersReports() {
                                 <select onChange={handleHandleParams} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                     <option className='' value="">Select a Date Field</option>
                                     {dateParams?.map((res, index) => (
-                                        <option key={index} value={res}>{res}</option>
+                                        <option key={index} value={res}>{modifyName(res)}</option>
                                     ))}
                                 </select>
                             </div>
@@ -895,7 +777,6 @@ function OrdersReports() {
                                 </div>
                             </> : null}
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                            {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
                             <button
                                 onClick={clearFilter}
                                 className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
@@ -944,12 +825,12 @@ function OrdersReports() {
                                 }
                                 {availableFields?.map((field, index) => (
                                     <>
-                                        <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name ? field?.name : field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? field?.name : field}</option>
+                                        <option className='divide-y capitalize text-sm  hover:bg-gray-200 p-2 divide-gray-200 border-b border-t border-gray-200' onClick={() => handleFieldClick(field?.name ? field?.name : field)} key={index} draggable onDragStart={(e) => handleDragStart(e, field?.name)}> {index + 1}.  {field?.name ? modifyName(field?.name) : field}</option>
                                     </>
                                 ))}
 
                             </div>
-                            {console.log(selectedFields, "selectedFields")}
+
                             <div className="max-w-3xl rounded-lg w-96 ml-24 border-2 overflow-auto"
                                 onDragOver={(e) => handleDragOver(e)}
                                 onDrop={(e) => handleDropSelected(e)}>
@@ -976,7 +857,7 @@ function OrdersReports() {
                                 ))}
                             </div>
                         </div>
-                        <div className='flex items-end justify-end pb-2 mb-20'>
+                        <div className='flex items-end justify-end pb-2 mb-12'>
                             <div className="mr-1">
                                 <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
                                     Enter Favrouite Name
@@ -984,7 +865,7 @@ function OrdersReports() {
                                 <input
                                     onChange={(e) => favouriteName(e)}
                                     type="text"
-                                    value={FavrouitName}
+                                    value={FavrouitName ? FavrouitName : selectedFavList}
                                     placeholder="Enter Favrouit Name"
                                     className="w-80 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                                 />
