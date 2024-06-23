@@ -355,6 +355,34 @@ const CapDashboard = () => {
           console.log(`userDetails`, userDetails);
 
           if (userDetails) {
+            let years = 0; let months = 0; let days = 0
+            if (userDetails?.appUserInfo?.dobInEpoch < 0) {
+              const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+              const timestamp2 = moment().unix();
+              const date2 = moment.unix(timestamp2);
+              const duration = moment.duration(date2.diff(timestamp1));
+              years = duration.years();
+              months = duration?.months();
+              days = duration?.days();
+            } else {
+              const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+              const timestamp2 = moment().unix();
+
+              const date2 = moment.unix(timestamp2);
+
+              // Calculate the difference in milliseconds
+              const duration = moment.duration(date2.diff(timestamp1));
+              years = duration.years();
+              months = duration?.months();
+              days = duration?.days();
+            }
+
+            if (years > 125 || (years === 125 && (months > 0 || days > 0))) {
+              setAlertMessage('Age should not be more then 125 years.Please check it once again ...!');
+              setAlertMessageStatus(() => true);
+              return;
+            }
+
             if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null || userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined" || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null.") {
               setAlertMessage('Please update mandatory fields in registration page and try again...!');
               setAlertMessageStatus(() => true);
@@ -880,6 +908,18 @@ const CapDashboard = () => {
                       >
                         Patient UHID
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Bill No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Visit Id
+                      </th>
 
                       <th
                         scope="col"
@@ -936,6 +976,12 @@ const CapDashboard = () => {
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.uhid}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.orderBillId ? res?.billedInfo?.orderBillId : '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.visitDisplayId ? res?.billedInfo?.visitDisplayId : '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
