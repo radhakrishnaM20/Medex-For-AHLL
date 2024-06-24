@@ -542,7 +542,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <th className="font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
                                 Receipt No.
                               </th>
-                              <th className="font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="font-semibold text-left lg:text-xs print:text-[.6rem] font-serif">
                                 Payment Mode
                               </th>
                               <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -558,7 +558,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     {idx + 1}
                                   </td>
 
-                                  <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
+                                  <td className="text-center pl-10 lg:text-xs print:text-[.6rem] text font-serif">
                                     {dateNew(data?.paymentDate)
                                       ? moment
                                           .unix(data?.paymentDate)
@@ -572,7 +572,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       : "--"}
                                   </td>
 
-                                  <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
+                                  <td className="text-left lg:text-xs print:text-[.6rem] text font-serif">
                                     {data?.paymentMethod
                                       ? (data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod)
                                       : "--"}
