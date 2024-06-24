@@ -344,9 +344,11 @@ export default function MedexUid() {
   // useEffect(() => {
   //   displayuserDetails()
   // }, [customerType])
-
+  function isInvalid(value:any) {
+    return value === undefined || value === null || value === "undefined" || value === ""|| value === " "|| value === "null." || value === "undefined.";
+  }
   const Placeorder = async (e: any) => {
-    if (Address === undefined || Address === null || Address === "undefined" || Address === "" || Gender === "" || Gender === "undefined" || Gender === undefined || Gender === null ||PTitle==="" ||PTitle===null ||PTitle===undefined ||PTitle==="undefined"||PTitle==="undefined.") {
+    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
