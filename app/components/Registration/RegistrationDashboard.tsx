@@ -843,6 +843,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if (
+      searchPincode === "" ||  searchPincode === " " ||
+      searchPincode === null ||
+      searchPincode === undefined || searchArea===null|| searchArea===undefined|| searchArea===""  || searchArea===" " 
+    ) {
+      setPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
+      setLoading(false);
+      return;
+    }
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -1499,10 +1510,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           window.location.reload();
         }
       }
-
-
-
-
       // getFormData();
     })();
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
@@ -1525,11 +1532,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
-      const date_ofBirth = moment.unix(tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch).format('DD/MM/YYYY');
+      const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
+      const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
 
+      const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
+
+      console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
         appUserInfo: {
@@ -1555,7 +1566,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
 
 
-      let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
+      let dob = (patient?.appUserInfo?.dobInEpoch);
       dobInEpochToAge(dob);
       setInputValueForEmpId(patient?.employerInfo?.employeeId);
       setSelectedSponsor(patient?.employerInfo?.employerName);
@@ -1699,15 +1710,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
-      const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
-      let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
+      // const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
+    
+      const epochTimeInSeconds = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch;
+      // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
+      const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
+      console.log(epochTimeInSeconds,date_ofBirth,"date_ofBirth")
+      // let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
 
-      // Check if dob is a valid date
-      if (isNaN(dobData.getTime())) {
-        // If not a valid date, assign default value or handle the error accordingly
-        // For example, assign current date as default
-        dobData = new Date();
-      }
+      // // Check if dob is a valid date
+      // if (isNaN(date_ofBirth.getTime())) {
+      //   // If not a valid date, assign default value or handle the error accordingly
+      //   // For example, assign current date as default
+      //   date_ofBirth = new Date();
+      // }
       // let babyField = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title 
       if (tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title === "Baby.") {
         setBabyField(true);
@@ -1720,7 +1736,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           middleName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.middleName,
           lastName: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.lastName,
           mobileNumber: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.phone,
-          dob: dobData,
+          dob: date_ofBirth,
           gender: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.gender,
           dobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
           ahllDobInEpoch: tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch,
@@ -1742,7 +1758,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSchemaData({ ...tempSchemaData });
       setGeneralDetails({
         ...generalDetails,
-        dob: dobData,
+        dob: date_ofBirth,
         dobInEpoch: patient?.appUserInfo?.dobInEpoch,
         ahllDobInEpoch: patient?.appUserInfo?.dobInEpoch,
       });
@@ -2518,6 +2534,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         if (monthsDiff <= 3 && days > 0) {
           days--;
         }
+
         setAgeYear(years);
         setAgeMonth(months);
         setAgeDay(days);
@@ -2530,6 +2547,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const dobInEpochToAge = (dob: any) => {
+    console.log(dob, "ageYearsFunctions")
     let monthAge: any;
 
     var currentDate = new Date(dob);

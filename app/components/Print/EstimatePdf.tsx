@@ -567,10 +567,10 @@ const EstimatePdf = ({
                               <th className="font-semibold font-serif lg:text-xs print:text-[.6rem] pt-1">
                                 #
                               </th>
-                              <th className="pl-2 font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="pl-2 font-semibold text-left lg:text-xs print:text-[.6rem] font-serif">
                                 Department
                               </th>
-                              <th className="break-words pl-2 font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="break-words pl-2 font-semibold text-left lg:text-xs print:text-[.6rem] font-serif">
                                 Description of Service
                               </th>
                               <th className="pl-2 font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -616,17 +616,15 @@ const EstimatePdf = ({
                                   <td className=" lg:text-xs print:text-[.6rem] font-serif text-center">
                                     {index + 1}
                                   </td>
-                                  <td className="pl-2 lg:text-xs print:text-[.6rem] text-center break-words font-serif">
+                                  <td className="pl-2 lg:text-xs print:text-[.6rem] text-left break-words font-serif">
                                     {item?.chargeHeadInfo?.chargeHeadName
                                       ? item?.chargeHeadInfo?.chargeHeadName
                                       : "--"}
                                   </td>
-                                  <td className="break-words pl-2 lg:text-xs print:text-[.6rem] text-center font-serif">
+                                  <td className="break-words pl-2 lg:text-xs print:text-[.6rem] text-left font-serif">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
-                                    {/* {len(item?.itemName)} */}
-                                    {/* { console.log(len(item?.itemName), "MagicMadnessHeavenSins")} */}
                                   </td>
                                   <td className="text-center pl-2 flex-start lg:pt-3 lg:text-xs print:text-[.6rem] font-serif">
                                     {item?.group?.sacNumber
