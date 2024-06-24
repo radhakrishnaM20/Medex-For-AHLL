@@ -608,6 +608,8 @@ function OrdersReports() {
         setAssignedFacilityNameToUser(null)
         setDateFilters(
             {
+                from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+                to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFA
             }
         )
         setSelectedDateRanges(
