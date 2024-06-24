@@ -692,10 +692,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
                                   #
                                 </th>
-                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-serif">
                                   Department
                                 </th>
-                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" break-words pl-1 text-left font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Description of Service
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
@@ -757,21 +757,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
                                       {index + 1}
                                     </td>
-                                    <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                      {/* {item?.itemDescription === "Registration"
-                                      ? "Registration"
-                                      : item?.departmentInfo?.departmentName ||
-                                        item?.careProviderInfo?.specialityInfo
-                                          ?.specialityName ||
-                                        item?.inclusions?.[0]?.departmentInfo
-                                          ?.departmentName || item?.itemDescription ||
-                                        "--"} */}
+                                    <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
                                       {item?.chargeHeadInfo?.chargeHeadName
                                         ? item?.chargeHeadInfo?.chargeHeadName
                                         : "--"}
                                     </td>
-                                    <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
-                                      {/* {item?.itemName ? (item?.itemName): "--"} */}
+                                    <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
                                       {item?.itemName
                                         ? underscoreWordBreak(item?.itemName)
                                         : "--"}
@@ -1371,12 +1362,12 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                           ? dateNew(data?.paymentDate)
                                           : "-"}
                                       </div>
-                                      <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-40 lg:text-xs print:text-[.5rem] font-serif text-left">
+                                      <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-36 lg:text-xs print:text-[.5rem] font-serif text-left">
                                         {data?.paymentDisplayId
                                           ? data?.paymentDisplayId
                                           : "--"}
                                       </div>
-                                      <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
+                                      <div className="lg:w-20 print:w-16  pl-4 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
                                         {data?.paymentMethod ===
                                           "medex_patientDeposit"
                                           ? "Deposit"
