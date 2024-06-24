@@ -169,10 +169,20 @@ function SignOffReports() {
 
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setCardiologyDataByFilter(cardiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 

@@ -48,7 +48,7 @@ function StatusActionCenter({
   console.log(getScopes, "getScopesgetScopes");
 
   const handleSubmit = () => {
-    apiBody.status = selectedStatus === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED :selectedStatus;
+    apiBody.status = selectedStatus === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : selectedStatus;
     updateRadiologyData();
   }
 
@@ -62,7 +62,7 @@ function StatusActionCenter({
     } catch (error) {
       console.log(error);
     }
-    setNextPossibleEvents(events);
+
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
         (AllScopes: any) =>
@@ -71,14 +71,20 @@ function StatusActionCenter({
 
       console.log(
         userPreferences?.preferenceInfo?.radiologyActions?.config
-          ?.isRadiologyUpdateStatusEnable,
+          ?.isRadiologyCancelTestEnable, events,
         `userPreferencesradiology`
       );
+      if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+      }
+      else {
+        events = events?.filter((status: any) => status !== 'cancel');
+      }
       setUpdateStatusVisible(
         userPreferences?.preferenceInfo?.radiologyActions?.config
           ?.isRadiologyUpdateStatusEnable
       );
     }
+    setNextPossibleEvents(events);
   };
 
   useEffect(() => {
@@ -320,7 +326,7 @@ function StatusActionCenter({
                     : "--"}
                 </dd>
               </div>
-      
+
               <div className="flex">
                 <div className="-mt-[1rem]">
                   {
@@ -619,7 +625,7 @@ function StatusActionCenter({
           setOpen={setOpen}
           message={alertMessage}
         />
-              <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
+        <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
 
 
       </div>

@@ -762,6 +762,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSubmit = async (e: any) => {
+    console.log(e, "thisEmail")
+    const emailValidationText = e.emailId;
+    const emailRegex =
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
+    // console.log(emailRegex.test(emailValidationText), "emailRegex.test(emailValidationText)")
+    if (emailRegex.test(emailValidationText)) {
+      const domain = emailValidationText.split("@")[1];
+
+      const allowedDomains = /\.(com|in|org)$/;
+
+      if (allowedDomains.test(domain)) {
+        setValidateEmail(true);
+        setEmailValidationMessage("Valid Email Format and Domain");
+      } else {
+        setValidateEmail(false);
+        setEmailValidationMessage("Invalid Domain");
+        return;
+      }
+    } else {
+      setValidateEmail(false);
+      setEmailValidationMessage("Invalid Email Format");
+      return;
+    }
+
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
@@ -779,6 +803,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (!validateEmail) {
       setAlertMessage("Invalid Email format");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
+    if (e.title === "" || e.title === null || e.title === undefined || e.title === "undefined." || e.title === "null.") {
+      setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
       setLoading(false);
       return;
@@ -1922,7 +1952,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
+      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (

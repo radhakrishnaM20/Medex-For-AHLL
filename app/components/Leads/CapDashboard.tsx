@@ -26,6 +26,7 @@ import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import utilService from "../Utility/util_service";
 import 'moment-timezone';
+import { Sku_Type } from "../../models/MedexSku";
 
 
 const { RangePicker } = DatePicker;
@@ -226,7 +227,7 @@ const CapDashboard = () => {
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
+    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     let filterSearchKeys = BillingKeys;
 
@@ -354,6 +355,48 @@ const CapDashboard = () => {
           console.log(`userDetails`, userDetails);
 
           if (userDetails) {
+            let years = 0; let months = 0; let days = 0
+            if (userDetails?.appUserInfo?.dobInEpoch < 0) {
+              const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+              const timestamp2 = moment().unix();
+              const date2 = moment.unix(timestamp2);
+              const duration = moment.duration(date2.diff(timestamp1));
+              years = duration.years();
+              months = duration?.months();
+              days = duration?.days();
+            } else {
+              const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+              const timestamp2 = moment().unix();
+
+              const date2 = moment.unix(timestamp2);
+
+              // Calculate the difference in milliseconds
+              const duration = moment.duration(date2.diff(timestamp1));
+              years = duration.years();
+              months = duration?.months();
+              days = duration?.days();
+            }
+
+            if (years > 125 || (years === 125 && (months > 0 || days > 0))) {
+              setAlertMessage('Age should not be more then 125 years.Please check it once again ...!');
+              setAlertMessageStatus(() => true);
+              return;
+            }
+
+            if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined" || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined" || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null || userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined" || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null.") {
+              setAlertMessage('Please update mandatory fields in registration page and try again...!');
+              setAlertMessageStatus(() => true);
+              if (userDetails?.appUserDisplayId) {
+                router.push({
+                  pathname: `/Registrations/registrationDashboard`,
+                  query: {
+                    prismUHId: userDetails?.appUserDisplayId,
+                    editStatus: true,
+                  },
+                })
+              }
+              return;
+            }
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
@@ -488,8 +531,6 @@ const CapDashboard = () => {
         });
       });
       if (appointmentPackages?.length) {
-        const visitdetails = await ordersService.PatientNewVisit(billingObject);
-        OrderSchema.visitId = visitdetails.data.ahllVisitId
         let caplineItems: any = [];
         console.log(`appointmentPackages`, appointmentPackages);
         let targetFacilityInfo = {
@@ -569,7 +610,7 @@ const CapDashboard = () => {
                 ?.inclusions?.[j].taxGroup
                 ? skuInclusion?.package?.inclusions?.[j].taxGroup
                 : "");
-            inclusions.push({...objInclusionsSchema});
+            inclusions.push({ ...objInclusionsSchema });
           }
           totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
           // console.log(agreementData,"agreementData-123456")
@@ -639,6 +680,13 @@ const CapDashboard = () => {
         OrderSchema.status = MedexOrderStatus.OPEN;
 
         try {
+          if (caplineItems?.some((objitems: any) => (objitems?.group?.groupId === null || objitems?.group?.groupId === undefined || objitems?.group?.groupId === "" || objitems?.subGroup?.subGroupId === "" || objitems?.subGroup?.subGroupId === null || objitems?.subGroup?.subGroupId === undefined || objitems?.chargeHeadInfo?.chargeHeadId === "" || objitems?.chargeHeadInfo?.chargeHeadId === null || objitems?.chargeHeadInfo?.chargeHeadId === undefined) || (objitems?.itemType === Sku_Type?.PACKAGE && objitems?.inclusions?.length === 0))) {
+            setAlertMessage('Please update mandatory fields in sku and try again...!');
+            setAlertMessageStatus(() => true);
+            return;
+          }
+          const visitdetails = await ordersService.PatientNewVisit(billingObject);
+          OrderSchema.visitId = visitdetails.data.ahllVisitId
           await ordersService
             .createOrdersData({ ...OrderSchema })
             .then((res: any) => {
@@ -860,6 +908,18 @@ const CapDashboard = () => {
                       >
                         Patient UHID
                       </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Bill No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Visit Id
+                      </th>
 
                       <th
                         scope="col"
@@ -916,6 +976,12 @@ const CapDashboard = () => {
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.uhid}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.orderBillId ? res?.billedInfo?.orderBillId : '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.visitDisplayId ? res?.billedInfo?.visitDisplayId : '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}

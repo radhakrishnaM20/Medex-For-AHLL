@@ -259,7 +259,7 @@ const CorporateBill = () => {
         setTableItemData(tableItemData => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
       }
-
+      
       if (queryId) {
         apiSchemaFormat.employerInfo = {};
         vistId = queryId;
