@@ -631,7 +631,7 @@ const BillActionCenter = ({
     });
 
     let cancelInfo = {
-      cancelledAt: moment(new Date()).unix(),
+      // cancelledAt: moment(new Date()).unix(),
       cancelledBy: "",
       cancelReason: reason,
       description: "",
