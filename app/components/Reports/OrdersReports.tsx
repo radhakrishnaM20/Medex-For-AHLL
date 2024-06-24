@@ -121,12 +121,13 @@ function OrdersReports() {
                         }
                       }`
                 }
+                console.log("dateQuerydateQuery",dateQuery)
                 let datefilters = await hasuraService.reports(dateQuery)
 
                 // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
                 console.log("datefiltersdatefiltersdatefilters", datefilters)
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
-
+console.log(dateFields,"dateFieldsdateFieldsdateFieldsdateFieldsdateFields")
                 dateArray = dateFields?.datefilter1?.trim().split(',');
                 dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
                 setDateParams(dateArray?.length ? dateArray : [])
@@ -289,6 +290,7 @@ function OrdersReports() {
                     condition += ', ';
                 }
                 condition += dateCondition;
+                console.log("dateConditiondateConditiondateConditiondateCondition",dateCondition)
             }
             // console.log(reportInfo,"dateParamFielddateParamField");
             let response
@@ -502,7 +504,11 @@ function OrdersReports() {
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
 
-            const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
+            const facilityNames = availableFacilities
+            ?.map(facility => facility?.facilityName?.trim())
+            .filter(Boolean) // Remove any null or undefined values
+            .sort((a, b) => a.localeCompare(b)); 
+      
             setAssignedFacilityNameToUser(facilityNames)
 
             let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
