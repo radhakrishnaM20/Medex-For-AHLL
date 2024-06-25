@@ -304,7 +304,7 @@ function PaginationAndFilter({
               Filter By
             </label>
             <input
-              placeholder="Name/PhoneNo/OrderID"
+              placeholder="Name/PhoneNo/SampleID/OrderID"
               value={patientName}
               className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => filterOrderByName(e)}
