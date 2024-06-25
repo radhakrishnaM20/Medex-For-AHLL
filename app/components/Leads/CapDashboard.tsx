@@ -223,7 +223,7 @@ const CapDashboard = () => {
     "customerInfo.fullName",
     "customerInfo.phone",
     "capOrderDisplayId",
-    "customerInfo?.uhid",
+    "billedInfo?.customerInfo?.uhid",
   ];
 
   const filterOrderByAppointmentId = (e: any) => {
@@ -975,7 +975,7 @@ const CapDashboard = () => {
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
+                            {res?.billedInfo?.customerInfo?.appUserDisplayId ? res?.billedInfo?.customerInfo?.appUserDisplayId : '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.billedInfo?.orderBillId ? res?.billedInfo?.orderBillId : '--'}
