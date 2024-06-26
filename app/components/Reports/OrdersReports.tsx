@@ -519,7 +519,10 @@ function OrdersReports() {
         if (selectedOption?.reporttype === "Financial") {
             let availableFacilities = loggedInUser?.facilities?.filter(facility => facility.facilityName !== "")
 
-            const facilityNames = availableFacilities?.map(facility => facility?.facilityName?.trim());
+            const facilityNames = availableFacilities
+                ?.map(facility => facility?.facilityName?.trim())
+                .filter(Boolean) // Remove any null or undefined values
+                .sort((a, b) => a.localeCompare(b)); // S
             setAssignedFacilityNameToUser(facilityNames)
 
             let availableFacilitiesIds = loggedInUser?.facilities?.filter(facility => facility.facilityId !== "")
@@ -622,6 +625,8 @@ function OrdersReports() {
         setAssignedFacilityNameToUser(null)
         setDateFilters(
             {
+                from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+                to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFA
             }
         )
         setSelectedDateRanges(
