@@ -184,7 +184,7 @@ const CapDashboard = () => {
 
   useEffect(() => {
     list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+  }, [dateFilters]);
 
   const list = async (action: any) => {
     console.log(action, "TheActionsData");
@@ -195,8 +195,8 @@ const CapDashboard = () => {
     };
 
     const appointmentsData = await ordersService.appointmentsList(filters);
-    setCapAppointmentList(appointmentsData?.data?.capOrders);
-    setStoreAllData(appointmentsData?.data?.capOrders);
+    setCapAppointmentList(() => appointmentsData?.data?.capOrders);
+    setStoreAllData(() => appointmentsData?.data?.capOrders);
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
   };
 
@@ -207,79 +207,88 @@ const CapDashboard = () => {
     "customerInfo?.uhid",
   ];
 
-  //  const FilterOrderByCustomer = (e: any) => {
-
-  //   let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
-  //   console.log("FilterOrderByCustomer",SerchValue,capAppointmentList)
-  //   let tempOrdersArray = [...storeAllData];
-  //   console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
-
-  //   if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
-  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-  //       mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
-  //       mode?.customerInfo?.uhid?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-  //       mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-  //       mode?.capAppointmentDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
-  //     );
-  //   }
-
-  //   if (SerchValue?.length === 0 && statusFilter ) {
-  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter );
-  //     console.log("tempOrdersArray13313", tempOrdersArray);
-  //   }
-
-  //   if (SerchValue?.length > 0 && statusFilter ) {
-  //     tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter  &&
-  //       (
-  //         mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase().trim()) ||
-  //         mode?.customerInfo?.uhid?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-  //         mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-  //         mode?.capAppointmentDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
-  //       )
-  //     );
-  //   }
-  //   setPatientName(() => SerchValue);
-  //   setCapAppointmentList(() => tempOrdersArray);
-  //   paginate(1);
-
-  // };
   const FilterOrderByCustomer = (e: any) => {
     // Normalize the search value by trimming whitespace and joining words
     const searchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
-    console.log("FilterOrderByCustomer", searchValue, capAppointmentList);
+    console.log("FilterOrderByCustomer", statusFilter, searchValue, capAppointmentList);
 
     // Create a copy of the original data to filter
-    let filteredAppointments = [...storeAllData];
+    let filteredAppointments: any = [];
 
-    // Check if there is a search value and if the status filter is not set or default
-    if (searchValue.length > 0 && (statusFilter === 'default' || !statusFilter)) {
-      filteredAppointments = filteredAppointments.filter((appointment: any) =>
-        appointment.customerInfo.fullName.toLowerCase().includes(searchValue.toLowerCase()) ||
-        appointment.customerInfo.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
-        appointment.customerInfo.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
-        appointment.capAppointmentDisplayId.toLowerCase().includes(searchValue.toLowerCase())
+    // Determine filtering logic based on status and patient name
+    if (statusFilter !== null && statusFilter !== "default" && searchValue?.length === 0) {
+      // Filter by status only
+      filteredAppointments = storeAllData.filter((appointment: any) => appointment.status === statusFilter);
+      console.log("Filtered by status only:", filteredAppointments);
+    } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
+      // Filter by patient name only
+      filteredAppointments = storeAllData.filter((appointment: any) =>
+        appointment?.customerInfo?.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
       );
-    }
-
-    // If there is no search value but there is a status filter, filter by status only
-    if (searchValue.length === 0 && statusFilter) {
-      filteredAppointments = filteredAppointments.filter((appointment: any) => appointment.status === statusFilter);
-      console.log("Filtered by status only", filteredAppointments);
-    }
-
-    // If there is both a search value and a status filter, filter by both criteria
-    if (searchValue.length > 0 && statusFilter) {
-      filteredAppointments = filteredAppointments.filter((appointment: any) =>
+      console.log("Filtered by patient name only:", filteredAppointments);
+    } else if (statusFilter && statusFilter !== "default" && searchValue?.length > 0) {
+      // Filter by both status and patient name
+      filteredAppointments = storeAllData.filter((appointment: any) =>
         appointment.status === statusFilter &&
         (
-          appointment.customerInfo.fullName.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.customerInfo.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.capAppointmentDisplayId.toLowerCase().includes(searchValue.toLowerCase())
+          appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
         )
       );
+      console.log("Filtered by both status and patient name:", filteredAppointments);
+    } else {
+      // No filters applied, show all data
+      filteredAppointments = [...storeAllData];
+      console.log("No filters applied, showing all data:", filteredAppointments);
     }
 
+    // // Check if there is a search value and if the status filter is not set or default
+    // if (searchValue?.length > 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter==="default" || !statusFilter)) {
+    //   alert(`${statusFilter}-${CapStatus?.DEFAULT}`);
+    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
+    //     appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue) ||
+    //     appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue?.toLowerCase()) ||
+    //     appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //     appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //     appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase()))
+    // }
+
+    // // If there is no search value but there is a status filter, filter by status only
+    // if (searchValue.length === 0 && statusFilter !== CapStatus?.DEFAULT && statusFilter!==null) {
+    //   filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
+    //   console.log("Filtered by status only", filteredAppointments);
+    // }
+
+    // if (searchValue.length === 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter===null)) {
+    //   filteredAppointments = [...storeAllData];
+    //   console.log("Filtered by status only", filteredAppointments);
+    // }
+
+    // // If there is both a search value and a status filter, filter by both criteria
+    // if (searchValue.length > 0 && statusFilter) {
+    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
+    //     appointment.status === statusFilter &&
+    //     (
+    //       appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
+    //     )
+    //   );
+    // }
+
+    console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
     // Update the state with the filtered appointments and reset pagination to page 1
     setPatientName(searchValue);
     setCapAppointmentList(filteredAppointments);
@@ -287,42 +296,8 @@ const CapDashboard = () => {
   };
 
 
-  // const UpdateDataFromStatus = (e: any) => {
-  //   console.log("FilterOrderByCustomer",capAppointmentList)
-  //   setStatusFilter(e.target.value);
-  //   let tempOrdersArray = [...storeAllData];
-  //   let tempFilteredData=[];
-  //   console.log("abababab", capAppointmentList, patientName, e.target.value);
 
-  //   if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
-  //     tempFilteredData = storeAllData?.filter((mode: any) => mode?.status === e.target.value);
-
-  //     console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempFilteredData);
-  //   } else if (patientName?.length > 0 && e.target.value === "default") {
-  //     tempFilteredData = storeAllData?.filter((appointment: any) => (
-  //       appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-  //       appointment?.capAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-  //       appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-  //       appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
-  //     ));
-  //     console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempFilteredData);
-  //   } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
-  //     tempFilteredData = storeAllData?.filter((appointment: any) => (
-  //       (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
-  //         appointment?.capAppointmentDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-  //         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-  //         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.status === e.target.value 
-  //     ));
-  //     console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value , tempFilteredData);
-  //   } else {
-  //     tempFilteredData = [...storeAllData];
-  //   }
-  //   setCapAppointmentList([...tempFilteredData]);
-  //   paginate(1);
-
-  // };
-
-  const UpdateDataFromStatus = (e:any) => {
+  const UpdateDataFromStatus = (e: any) => {
     const statusValue = e.target.value;
     console.log("Status filter value:", statusValue);
     console.log("Initial capAppointmentList:", capAppointmentList);
@@ -346,7 +321,9 @@ const CapDashboard = () => {
         appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase())
+        appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
       );
       console.log("Filtered by patient name only:", tempFilteredData);
     } else if (statusValue && statusValue !== "default" && patientName) {
@@ -357,7 +334,9 @@ const CapDashboard = () => {
           appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
           appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
           appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase())
+          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
         )
       );
       console.log("Filtered by both status and patient name:", tempFilteredData);
@@ -367,9 +346,10 @@ const CapDashboard = () => {
       console.log("No filters applied, showing all data:", tempFilteredData);
     }
 
-    // Update the state with the filtered appointments and reset pagination to page 1
-    setCapAppointmentList(tempFilteredData);
+    // console.log(tempFilteredData, "UpdateDataFromStatus")
     paginate(1);
+    // Update the state with the filtered appointments and reset pagination to page 1
+    setCapAppointmentList([...tempFilteredData]);
 
     // Update pagination state
     setCurrentPage(1);
@@ -377,7 +357,7 @@ const CapDashboard = () => {
     setDisableNext(tempFilteredData.length <= postPerPage);
   };
 
-
+  console.log(capAppointmentList, "UpdateDataFromStatus")
 
   useEffect(() => {
     // list();
