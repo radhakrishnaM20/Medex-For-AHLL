@@ -36,6 +36,7 @@ function PaginationAndFilter({
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [totalNoOfTest, setTotalNoOfTest] = useState(0);
   let filter: any = {};
 
   const [dateFilters, setDateFilters] = useState<any>({
@@ -64,8 +65,8 @@ function PaginationAndFilter({
     const objSampleObject: any = [];
     setLoading(true);
     //.add(5, 'hours').add(30, 'minutes').unix()
-    filter.from=moment.unix(filter?.from).add(5, 'hours').add(30, 'minutes').unix();
-    filter.to=moment.unix(filter?.to).add(5, 'hours').add(30, 'minutes').unix();
+    filter.from = moment.unix(filter?.from).add(5, 'hours').add(30, 'minutes').unix();
+    filter.to = moment.unix(filter?.to).add(5, 'hours').add(30, 'minutes').unix();
     console.log(filter, "labSampleCollectionlabSampleCollection")
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
@@ -81,6 +82,7 @@ function PaginationAndFilter({
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
         );
         testCount[0].noOfTests = testCount[0].noOfTests + 1;
+        setTotalNoOfTest(() => testCount[0].noOfTests)
       } else {
         let orderSchema = {
           orderBillId: items?.orderInfo?.orderBillId,
@@ -94,8 +96,10 @@ function PaginationAndFilter({
           uhid: items?.customerInfo?.appUserDisplayId,
           age: items?.customerInfo?.appUserInfo?.ageYear,
           collectedAt: items?.collectedAt,
+          sampleId: items?.sampleId
         };
         objSampleObject.push({ ...orderSchema });
+        console.log(objSampleObject, "objSampleObjectobjSampleObject");
       }
     });
     setGetOrders(objSampleObject);
@@ -138,21 +142,46 @@ function PaginationAndFilter({
     }
     setOpenCalendar(false);
   };
-  const filterOrderByName = (e: any) => {
+  const filterOrderByName = async (e: any) => {
     let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
-    let tempOrdersArray = [...storeAllData];
+    let tempOrdersArray: any = [...storeAllData];
     console.log(e.target.value, e.target.value?.length, storeAllData, "FilterOrderByCustomer");
 
     if (SerchValue?.length > 0) {
-      console.log(tempOrdersArray, "tempOrdersArray");
-      tempOrdersArray = tempOrdersArray?.filter((order: any) =>
-        order?.uhid?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
-        order?.customerName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
-        order?.mobileNo?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-        order?.orderDisplayId?.toString().includes(SerchValue) ||
-        order?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-        order?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
+
+      const labSampleId: any = await phleboservice.labSampleId(
+        SerchValue
       );
+      console.log("labSampleIdlabSampleIdlabSampleId-123", labSampleId)
+      if (labSampleId?.data?.sampleCollectionItems?.length > 0) {
+        tempOrdersArray = [{
+          orderBillId: labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderBillId,
+          visitDisplayId: labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.visitDisplayId,
+          orderId: labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
+          orderDisplayId: labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderDisplayId,
+          customerName: labSampleId?.data?.sampleCollectionItems?.[0]?.customerInfo?.fullName,
+          mobileNo: labSampleId?.data?.sampleCollectionItems?.[0]?.customerInfo?.phone,
+          noOfTests: totalNoOfTest,
+          createdAt: labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderClosedAt,
+          uhid: labSampleId?.data?.sampleCollectionItems?.[0]?.customerInfo?.appUserDisplayId,
+          age: labSampleId?.data?.sampleCollectionItems?.[0]?.customerInfo?.appUserInfo?.ageYear,
+          collectedAt: labSampleId?.data?.sampleCollectionItems?.[0]?.collectedAt,
+          sampleId: labSampleId?.data?.sampleCollectionItems?.[0]?.sampleId
+        }];
+        console.log("labSampleIdlabSampleIdlabSampleId", tempOrdersArray, labSampleId)
+        console.log(tempOrdersArray, "tempOrdersArray");
+        tempOrdersArray = tempOrdersArray?.filter((order: any) => order?.orderBillId === labSampleId?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderBillId)
+
+      } else {
+        tempOrdersArray = tempOrdersArray?.filter((order: any) =>
+          order?.uhid?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+          order?.customerName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
+          order?.mobileNo?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          order?.orderDisplayId?.toString().includes(SerchValue) ||
+          order?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
+          order?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()))
+      }
+      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
     }
 
     paginate(1);
@@ -275,7 +304,7 @@ function PaginationAndFilter({
               Filter By
             </label>
             <input
-              placeholder="Name/PhoneNo/OrderID"
+              placeholder="Name/PhoneNo/SampleID/OrderID"
               value={patientName}
               className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => filterOrderByName(e)}

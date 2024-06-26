@@ -167,26 +167,7 @@ const CapDashboard = () => {
     }
     setOpenCalendar(false);
   };
-  const addStatusFilter = async (e: any) => {
-    setOrderStatus(e?.target?.value);
-    //=======Calling API for Status Filter Starts===========//
-    let filters: any = {
-      status: e.target.value,
-      from: dateFilters?.from * 1,
-      to: dateFilters?.to * 1,
-    };
-    if (e.target.value === "default")
-      filters = {
-        from: dateFilters?.from * 1,
-        to: dateFilters?.to * 1,
-      };
-    const capAppointments = await ordersService.appointmentsList(filters);
-    setCapAppointmentList(capAppointments?.data?.capOrders);
-    setStoreAllData(capAppointments?.data?.capOrders);
-    setOrderDataByFilter(capAppointments?.data?.capOrders);
 
-    //=======Calling API for Status Filter Ends===========//
-  };
 
   const clearFilter = () => {
     setStatusFilter(null);
@@ -195,15 +176,15 @@ const CapDashboard = () => {
 
     // setDateFilters({});
     setDateFilters({
-      from: DEFAULT_DATE_RANGE[0].unix(),
-      to: DEFAULT_DATE_RANGE[1].unix(),
+      from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+      to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
   useEffect(() => {
     list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+  }, [dateFilters]);
 
   const list = async (action: any) => {
     console.log(action, "TheActionsData");
@@ -214,8 +195,8 @@ const CapDashboard = () => {
     };
 
     const appointmentsData = await ordersService.appointmentsList(filters);
-    setCapAppointmentList(appointmentsData?.data?.capOrders);
-    setStoreAllData(appointmentsData?.data?.capOrders);
+    setCapAppointmentList(() => appointmentsData?.data?.capOrders);
+    setStoreAllData(() => appointmentsData?.data?.capOrders);
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
   };
 
@@ -223,56 +204,160 @@ const CapDashboard = () => {
     "customerInfo.fullName",
     "customerInfo.phone",
     "capOrderDisplayId",
-    "customerInfo?.uhid",
+    "billedInfo?.customerInfo?.uhid",
   ];
 
-  const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
-    setPatientName(() => SerchValue);
-    let filterSearchKeys = BillingKeys;
+  const FilterOrderByCustomer = (e: any) => {
+    // Normalize the search value by trimming whitespace and joining words
+    const searchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
+    console.log("FilterOrderByCustomer", statusFilter, searchValue, capAppointmentList);
 
-    let tempOrdersArray = storeAllData;
-    if (orderStatus.length === 0) {
-      if (orderStatus.length !== 0) {
-        tempOrdersArray = storeAllData?.filter((item: any) => {
-          if (item.status == orderStatus) {
-            return item;
-          }
-        });
-      } else {
-        tempOrdersArray = storeAllData;
-      }
+    // Create a copy of the original data to filter
+    let filteredAppointments: any = [];
+
+    // Determine filtering logic based on status and patient name
+    if (statusFilter !== null && statusFilter !== "default" && searchValue?.length === 0) {
+      // Filter by status only
+      filteredAppointments = storeAllData.filter((appointment: any) => appointment.status === statusFilter);
+      console.log("Filtered by status only:", filteredAppointments);
+    } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
+      // Filter by patient name only
+      filteredAppointments = storeAllData.filter((appointment: any) =>
+        appointment?.customerInfo?.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
+      );
+      console.log("Filtered by patient name only:", filteredAppointments);
+    } else if (statusFilter && statusFilter !== "default" && searchValue?.length > 0) {
+      // Filter by both status and patient name
+      filteredAppointments = storeAllData.filter((appointment: any) =>
+        appointment.status === statusFilter &&
+        (
+          appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
+        )
+      );
+      console.log("Filtered by both status and patient name:", filteredAppointments);
+    } else {
+      // No filters applied, show all data
+      filteredAppointments = [...storeAllData];
+      console.log("No filters applied, showing all data:", filteredAppointments);
     }
 
-    if (BillingKeys?.length) {
-      filterSearchKeys = BillingKeys;
-    }
+    // // Check if there is a search value and if the status filter is not set or default
+    // if (searchValue?.length > 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter==="default" || !statusFilter)) {
+    //   alert(`${statusFilter}-${CapStatus?.DEFAULT}`);
+    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
+    //     appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue) ||
+    //     appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue?.toLowerCase()) ||
+    //     appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //     appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //     appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase()))
+    // }
 
+    // // If there is no search value but there is a status filter, filter by status only
+    // if (searchValue.length === 0 && statusFilter !== CapStatus?.DEFAULT && statusFilter!==null) {
+    //   filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
+    //   console.log("Filtered by status only", filteredAppointments);
+    // }
 
-    const usingFuse = new Fuse(tempOrdersArray, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-      includeMatches: true,
-      shouldSort: true,
-      includeScore: true,
-      threshold: 0.6,
-      location: 0,
-      distance: 100,
-      //  maxPatternLength: 32,
-      minMatchCharLength: 4,
-    });
+    // if (searchValue.length === 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter===null)) {
+    //   filteredAppointments = [...storeAllData];
+    //   console.log("Filtered by status only", filteredAppointments);
+    // }
 
-    let result: any = usingFuse
-      .search(`^${SerchValue}`)
-      .map((search) => search.item);
+    // // If there is both a search value and a status filter, filter by both criteria
+    // if (searchValue.length > 0 && statusFilter) {
+    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
+    //     appointment.status === statusFilter &&
+    //     (
+    //       appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+    //       appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
+    //     )
+    //   );
+    // }
+
+    console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
+    // Update the state with the filtered appointments and reset pagination to page 1
+    setPatientName(searchValue);
+    setCapAppointmentList(filteredAppointments);
     paginate(1);
-    setCapAppointmentList(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
-    setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
   };
+
+
+
+  const UpdateDataFromStatus = (e: any) => {
+    const statusValue = e.target.value;
+    console.log("Status filter value:", statusValue);
+    console.log("Initial capAppointmentList:", capAppointmentList);
+    console.log("Stored patient name:", patientName);
+    console.log("Original storeAllData:", storeAllData);
+
+    // Update the status filter state
+    setStatusFilter(statusValue);
+
+    // Initialize the filtered data array
+    let tempFilteredData = [];
+
+    // Determine filtering logic based on status and patient name
+    if (statusValue && statusValue !== "default" && !patientName) {
+      // Filter by status only
+      tempFilteredData = storeAllData.filter((appointment: any) => appointment.status === statusValue);
+      console.log("Filtered by status only:", tempFilteredData);
+    } else if ((!statusValue || statusValue === "default") && patientName) {
+      // Filter by patient name only
+      tempFilteredData = storeAllData.filter((appointment: any) =>
+        appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
+      );
+      console.log("Filtered by patient name only:", tempFilteredData);
+    } else if (statusValue && statusValue !== "default" && patientName) {
+      // Filter by both status and patient name
+      tempFilteredData = storeAllData.filter((appointment: any) =>
+        appointment.status === statusValue &&
+        (
+          appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
+        )
+      );
+      console.log("Filtered by both status and patient name:", tempFilteredData);
+    } else {
+      // No filters applied, show all data
+      tempFilteredData = [...storeAllData];
+      console.log("No filters applied, showing all data:", tempFilteredData);
+    }
+
+    // console.log(tempFilteredData, "UpdateDataFromStatus")
+    paginate(1);
+    // Update the state with the filtered appointments and reset pagination to page 1
+    setCapAppointmentList([...tempFilteredData]);
+
+    // Update pagination state
+    setCurrentPage(1);
+    setDisablePrevious(true);
+    setDisableNext(tempFilteredData.length <= postPerPage);
+  };
+
+  console.log(capAppointmentList, "UpdateDataFromStatus")
 
   useEffect(() => {
     // list();
@@ -801,14 +886,14 @@ const CapDashboard = () => {
                 Filter By Status
               </label>
               <select
-                onChange={(e: any) => addStatusFilter(e)}
+                onChange={(e: any) => UpdateDataFromStatus(e)}
                 value={statusFilter}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 {" "}
-                <option value={CapStatus.DEFAULT}>Filter By Status</option>
-                <option value={CapStatus.CREATED}>Created</option>
-                <option value={CapStatus.CONVERTED}>Converted</option>
+                <option value={CapStatus.DEFAULT}>default</option>
+                <option value={CapStatus.CREATED}>CREATED</option>
+                <option value={CapStatus.CONVERTED}>CONVERTED</option>
               </select>
             </div>
 
@@ -820,7 +905,7 @@ const CapDashboard = () => {
                 placeholder="Appointment Id, Name, UHID, Phone No."
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByAppointmentId(e)}
+                onChange={(e) => FilterOrderByCustomer(e)}
                 type="text"
               />
             </div>
@@ -851,9 +936,9 @@ const CapDashboard = () => {
           </p>
           <div className="flex items-center" aria-label="Pagination">
             <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-              <div className="p-4  mt-89 pb-4">
-                {capAppointmentList?.length >= 10 ? (
-                  <div className="items-end ">
+              <div className="p-4 mt-89 pb-4">
+                {capAppointmentList?.length > postPerPage ? (
+                  <div className="items-end">
                     <Pagination
                       postPerPage={postPerPage}
                       totalPosts={capAppointmentList?.length}
@@ -866,9 +951,7 @@ const CapDashboard = () => {
                       setDisableNext={setDisableNext}
                     />
                   </div>
-                ) : (
-                  ""
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -879,7 +962,7 @@ const CapDashboard = () => {
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <div className="overflow-x-auto h-[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-background">
                     <tr>
@@ -901,7 +984,6 @@ const CapDashboard = () => {
                       >
                         Customer Name
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
@@ -920,14 +1002,12 @@ const CapDashboard = () => {
                       >
                         Visit Id
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -938,7 +1018,7 @@ const CapDashboard = () => {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Aggrement Name
+                        Agreement Name
                       </th>
                       <th
                         scope="col"
@@ -946,7 +1026,6 @@ const CapDashboard = () => {
                       >
                         Status
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -963,9 +1042,6 @@ const CapDashboard = () => {
                         <tr key={index}>
                           {console.log(res, "capResponse")}
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {index +
-                            (count.current - 1) * Constants.ITEMS_PER_PAGE +
-                            1} */}
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -975,21 +1051,21 @@ const CapDashboard = () => {
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
+                            {res?.billedInfo?.customerInfo?.appUserDisplayId ? res?.billedInfo?.customerInfo?.appUserDisplayId : '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.billedInfo?.orderBillId ? res?.billedInfo?.orderBillId : '--'}
+                            {res?.billedInfo?.orderBillId || '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.billedInfo?.visitDisplayId ? res?.billedInfo?.visitDisplayId : '--'}
+                            {res?.billedInfo?.visitDisplayId || '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 text-sm text-gray-500">
                             {res?.employerInfo?.employerName}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 text-sm text-gray-500">
                             {res?.agreementInfo?.agreementName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
@@ -1002,57 +1078,21 @@ const CapDashboard = () => {
                             >
                               {res?.status}
                             </span>
-                            <td className="flex-nowrap text-center text-sm font-medium">
-                              {/* <button
-                              onClick={() => openViewPopup(res)}
-                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
-                            >
-                              View
-                            </button> */}
-                            </td>
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                          >
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                             <div className="flex">
-
-                              {/* <div
-                                className="space-x-3 space-y-3"
-                                onClick={() => {
-                                  convertToOrder(res,res?.customerInfo);
-                                }}
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Bill Details"
                               >
-                                <div
-                                  className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                  data-tip="Bill Details"
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                    title="Bill Details"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6 hover:fill-slate-300 "
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                  </a>
-                                </div>
-                              </div> */}
-                              <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Bill Details" >
                                 <button
                                   onClick={() => openViewPopup(res)}
-                                  className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
+                                  className="cursor:alias bg-transparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
                                 >
                                   View
                                 </button>
                               </div>
                             </div>
-
                           </td>
                         </tr>
                       ))
@@ -1061,6 +1101,7 @@ const CapDashboard = () => {
                 </table>
               </div>
             </div>
+
           </div>
         </div>
       </div>
