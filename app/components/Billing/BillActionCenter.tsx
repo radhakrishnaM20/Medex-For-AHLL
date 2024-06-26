@@ -1464,11 +1464,11 @@ const BillActionCenter = ({
     }
     let validateOrder = false;
     if (tableItemData?.length > 0) {
-      if ((tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false)||tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount!==0)) && tableItemData?.length === 1) {
+      if ((tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false) || tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount > 0)) && tableItemData?.length === 1) {
         validateOrder = true;
-      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION) && tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount!==0)) {
+      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION && objitem?.totalAfterDiscount > 0)) {
         validateOrder = true;
-        alert('hello')
+        // alert('hello')
       }
     }
     if (validateOrder === true && (ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || (ApiData?.discountInfo?.discountInfo?.discountValue !== 100 && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE)) {
