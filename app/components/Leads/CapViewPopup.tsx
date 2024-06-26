@@ -6,6 +6,7 @@ import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
 import ordersService from "../../services/orders.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import DailogBox from "../Billing/DailogBox";
+import GoBackPopUp from "../GoBackUp";
 
 export default function CapViewPopup({
   open,
@@ -20,16 +21,27 @@ export default function CapViewPopup({
   const [searchOrderId, setSearchOrderId] = useState<any>();
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [titleDataValue, setTitleDataValue] = useState("");
+  const [tagBillNoVisible, setTagBillNoVisible] = useState(false);
+  const [openAlert, setOpenAlert] = useState(false);
 
   const cancelButtonRef = useRef(null);
   console.log(`capAppointmentData`, capAppointmentData)
 
+  const confirmAlertHandler = () => {
+    setOpenAlert(true);
+  }
   const handleSearchButtonClick = async () => {
     let updateCapApppoiuntmentData = await ordersService.updateOrderDetailsToCap(searchOrderId, capAppointmentData?.capAppointmentId)
     console.log(updateCapApppoiuntmentData, "updateCapApppoiuntmentData")
     setTitleDataValue(updateCapApppoiuntmentData?.data?.data)
     setAlertMessageStatus(true)
 
+  }
+  const TagBillNoHandler = async () => {
+    setTagBillNoVisible(true);
+  }
+  const handleCancelClick = async () => {
+    setTagBillNoVisible(false);
   }
   return (
     <Transition.Root show={open} as={Fragment}>
@@ -173,26 +185,45 @@ export default function CapViewPopup({
                         >
                           Create Order
                         </button>
-                        <div className="flex items-center">
-                          <label className="mt-4 ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                            Search By Order ID
-                          </label>
-                          <input
-                            placeholder="Enter Order ID"
-                            value={searchOrderId}
-                            onChange={(e) => setSearchOrderId(e.target.value)}
-                            className="mt-4 max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md ml-2"
-                            type="text"
-                          />
-                        </div>
                         {
-                          searchOrderId?.length > 0 ?
+                          tagBillNoVisible === false ? (
                             <button
-                              className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3 ml-2"
-                              onClick={handleSearchButtonClick}
+                              onClick={() => TagBillNoHandler()}
+                              className="mt-4 cursor-alias bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded"
                             >
-                              Update
-                            </button> : null
+                              Tag Bill No
+                            </button>
+                          ) : null
+                        }
+                        {
+                          tagBillNoVisible === true ?
+                            <>
+                              <div className="flex items-center">
+                                <label className="mt-4 ml-1 block text-secondary-700 text-sm font-bold mb-2">
+                                  Tag Bill No
+                                </label>
+                                <input
+                                  placeholder="Enter Bill No"
+                                  value={searchOrderId}
+                                  onChange={(e) => setSearchOrderId(e.target.value)}
+                                  className="mt-4 max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md ml-2"
+                                  type="text"
+                                />
+                              </div>
+                              {searchOrderId?.length > 0 ?
+                                <button
+                                  className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3 ml-2"
+                                  onClick={confirmAlertHandler}
+                                >
+                                  Update Bill No
+                                </button> : null}
+                              <button
+                                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3 ml-2"
+                                onClick={handleCancelClick}
+                              >
+                                Cancel
+                              </button>
+                            </> : null
                         }
 
                       </div>
@@ -211,6 +242,9 @@ export default function CapViewPopup({
               setOpen={setAlertMessageStatus}
               titleDataValue={titleDataValue}
             />
+          </div>
+          <div>
+          <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSearchButtonClick} contentMessage={`Are you sure want to update Bill No ${searchOrderId}`} />
           </div>
         </div>
       </Dialog>
