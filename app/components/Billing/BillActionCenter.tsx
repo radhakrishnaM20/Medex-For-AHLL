@@ -14,6 +14,7 @@ import {
   DiscountApplyingAs,
   ValueTransferItemStatus,
   CreditFor,
+  DISCOUNT_TYPES,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -1460,13 +1461,22 @@ const BillActionCenter = ({
         return;
       }
     }
-    if (ApiData?.dueAmount > 0) {
+    let validateOrder = false;
+    if (tableItemData?.length > 0) {
+      if (tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false) && tableItemData?.length === 1) {
+        validateOrder = true;
+      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION)) {
+        validateOrder = true;
+      }
+    }
+    if (validateOrder === true && (ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || (ApiData?.discountInfo?.discountInfo?.discountValue !== 100 && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE)) {
       setAlertMessageStatus(true);
       setAlertMessage("Please make payment before proceeding....!");
       setLoading(false);
       setDisableCreateOrder(false);
       return;
     }
+
     setOpenModal(() => true);
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
