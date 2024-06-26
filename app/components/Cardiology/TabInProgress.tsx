@@ -59,8 +59,8 @@ function TabInProgress() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: moment.unix(dates[0]).add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
-        to: moment.unix(dates[1]).add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0]).unix(), //.add(5, 'hours').add(30, 'minutes').unix(),//dates[0].startOf("day").unix(),
+        to: moment.unix(dates[1]).unix(), //.add(5, 'hours').add(30, 'minutes').unix(),//dates[1].endOf("day").unix(),
       };
       setDateFilters(dateFilters);
     } else {

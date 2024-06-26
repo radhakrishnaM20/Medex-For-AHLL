@@ -65,8 +65,8 @@ function PaginationAndFilter({
     const objSampleObject: any = [];
     setLoading(true);
     //.add(5, 'hours').add(30, 'minutes').unix()
-    filter.from = moment.unix(filter?.from).add(5, 'hours').add(30, 'minutes').unix();
-    filter.to = moment.unix(filter?.to).add(5, 'hours').add(30, 'minutes').unix();
+    filter.from = moment.unix(filter?.from).unix() //.add(5, 'hours').add(30, 'minutes').unix();
+    filter.to = moment.unix(filter?.to).unix()//.add(5, 'hours').add(30, 'minutes').unix();
     console.log(filter, "labSampleCollectionlabSampleCollection")
     const labSampleCollection: any = await phleboservice.labSampleCollection(
       filter
