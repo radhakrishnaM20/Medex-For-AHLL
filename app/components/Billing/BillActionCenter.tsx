@@ -436,7 +436,7 @@ const BillActionCenter = ({
   };
 
   const PrintEstimateFun = () => {
-    console.log(ApiData?.referralInfo?.referralTypeId,"PrintEstimateFun")
+    console.log(ApiData?.referralInfo?.referralTypeId, "PrintEstimateFun")
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -1459,6 +1459,13 @@ const BillActionCenter = ({
         setDisableCreateOrder(false);
         return;
       }
+    }
+    if (ApiData?.dueAmount > 0) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please make payment before proceeding....!");
+      setLoading(false);
+      setDisableCreateOrder(false);
+      return;
     }
     setOpenModal(() => true);
     let openDate = moment(new Date()).unix();
