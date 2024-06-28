@@ -54,7 +54,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     reset,
     formState: { errors },
   } = useForm();
-  const { submitButton } = useContext(SubmitButtonContext);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [
@@ -3883,6 +3882,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         schemaData={schemaData}
         userPopup={userPopup}
         setUserPopup={setUserPopup}
+        loading={loading}
+        setLoading={setLoading}
         postApiCallForRegistration={postApiCallForRegistration}
         registrationData={registrationData}
       />
@@ -8069,11 +8070,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             </button>
             {/* )} */}
           </div>
-          {loading ? (
-            <div className="">
-              <Loader />
-            </div>
-          ) : null}
         </form>
       </div>
       <AlertMesseages
