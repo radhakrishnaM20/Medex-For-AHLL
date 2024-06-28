@@ -6,7 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
@@ -17,6 +17,8 @@ import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
 import { SortAscending } from "heroicons-react";
+import { width } from "pdfkit/js/page";
+import OrderStatus from "./OrdersStatus";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -53,7 +55,7 @@ const BillAddDoctors = ({
   ApiData,
   tableItemData,
   itemsFromRateCard,
-  setItemsFromRateCard,
+  setItemsFromRateCard
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -127,51 +129,51 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-//   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
-// console.log(item,"itemememeemmeme")
-//     let bookingAppointmentTwice = false
+  //   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
+  // console.log(item,"itemememeemmeme")
+  //     let bookingAppointmentTwice = false
 
-//     tableItemData?.map((tableItem: any) => {
-//       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
-//         bookingAppointmentTwice = true
-//       }
-//     })
+  //     tableItemData?.map((tableItem: any) => {
+  //       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
+  //         bookingAppointmentTwice = true
+  //       }
+  //     })
 
-//     if (bookingAppointmentTwice) {
-//       setQuery('')
-//       setAlertMessage('cannot book same appointment twice with same doctor')
-//       setAlertMessageStatus(true)
-//       return;
-//     }
+  //     if (bookingAppointmentTwice) {
+  //       setQuery('')
+  //       setAlertMessage('cannot book same appointment twice with same doctor')
+  //       setAlertMessageStatus(true)
+  //       return;
+  //     }
 
-//     item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
-//     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
+  //     item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
+  //     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
 
-//     allDocsFromConsultation?.map((doc: any) => {
-//       doc?.doctorTariffs?.map((docId: any) => {
-//         if (docId?.doctorId === item?.doctorId) {
-//           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-//           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-//           item.serviceType = doc?.serviceType;
-//           item.skuType = docId?.speciality
-//             ? docId?.speciality
-//             : docId?.specialityInfo?.specialityName;
-//         }
-//       });
-//     });
+  //     allDocsFromConsultation?.map((doc: any) => {
+  //       doc?.doctorTariffs?.map((docId: any) => {
+  //         if (docId?.doctorId === item?.doctorId) {
+  //           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
+  //           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
+  //           item.serviceType = doc?.serviceType;
+  //           item.skuType = docId?.speciality
+  //             ? docId?.speciality
+  //             : docId?.specialityInfo?.specialityName;
+  //         }
+  //       });
+  //     });
 
 
-//     setSpecialityName(
-//       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
-//     );
-//     setSelectedDoctorDetails(item);
-//     setQuery('')
-//     checkVisitType(item);
-//     setOpenSelectDoctorPopUp(true)
-//   };
+  //     setSpecialityName(
+  //       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
+  //     );
+  //     setSelectedDoctorDetails(item);
+  //     setQuery('')
+  //     checkVisitType(item);
+  //     setOpenSelectDoctorPopUp(true)
+  //   };
 
   const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
-    console.log('item-1', item,doctorRateCardId, getDocsFromSearch)
+    console.log('item-1', item, doctorRateCardId, getDocsFromSearch)
     let bookingAppointmentTwice = false;
     tableItemData?.map((tableItem: any) => {
       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
@@ -186,7 +188,7 @@ const BillAddDoctors = ({
       return;
     }
     console.log(getDocsFromSearch, item, "getDocsFromSearch");
-    
+
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item.rateCardId = doc.doctorRateCardId;
@@ -195,10 +197,10 @@ const BillAddDoctors = ({
         // item.skuType = item?.speciality
         //   ? item?.speciality
         //   : item?.specialityInfo?.specialityName;
-        
+
         let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
         // doc?.doctorTariffs?.map((docId: any) => {
-        console.log(doc, item,objDocTariffs, "getDocsFromSearch-123");
+        console.log(doc, item, objDocTariffs, "getDocsFromSearch-123");
         if (objDocTariffs?.length > 0) {
           // item.rateCardId = getDocsFromSearch?.doctorRateCardId;
           // item.rateCardName = getDocsFromSearch?.doctorRateCardName;
@@ -231,6 +233,7 @@ const BillAddDoctors = ({
     setVisitData(visitData?.data?.visitData);
 
   };
+  
 
   return (
     <>
@@ -329,6 +332,7 @@ const BillAddDoctors = ({
               </div>
             </Combobox>
           </div>
+
         </div>
         <Slider
           show={show}

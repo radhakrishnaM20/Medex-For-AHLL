@@ -141,7 +141,7 @@ const BillActionCenter = ({
   onlyRegFeeIsPresent,
   commanApproval,
   resetButtonDisable,
-  buttonDisable
+  buttonDisable, remarks
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -447,6 +447,7 @@ const BillActionCenter = ({
         return;
       }
     }
+    ApiData.remarks = remarks;
     if (router?.query?.orderId) {
       updateHandler();
       window.open(
@@ -818,6 +819,7 @@ const BillActionCenter = ({
           checkOut = true;
         }
       }
+      ApiData.remarks = remarks;
       if (checkOut) {
 
         if (
@@ -884,7 +886,7 @@ const BillActionCenter = ({
         setLoading(false);
         return;
       }
-
+      ApiData.remarks = remarks;
       console.log(ApiData, "discount approval ahndler Button handler");
       let approvalLog = {};
       ApiData.status = MedexOrderStatus.DISCOUNT_PENDING;
@@ -1479,7 +1481,7 @@ const BillActionCenter = ({
       setDisableCreateOrder(false);
       return;
     }
-
+    ApiData.remarks = remarks;
     setOpenModal(() => true);
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
@@ -2353,7 +2355,7 @@ const BillActionCenter = ({
         return;
       }
     }
-
+    ApiData.remarks = remarks;
     setOpenModal(() => true);
     if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
