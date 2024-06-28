@@ -1396,6 +1396,8 @@ const BillActionCenter = ({
   };
   console.log(ApiData, "validatevalidatevalidate-111");
   const createCorporateOrder = async () => {
+    setLoading(true);
+    setDisableCreateOrder(true);
 
     if (router?.query?.visitId) {
       const medexOrder = await ordersService
@@ -1407,6 +1409,7 @@ const BillActionCenter = ({
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
         setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
+        setDisableCreateOrder(() => false);
         return;
       }
     }
@@ -1415,13 +1418,11 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
+        setDisableCreateOrder(() => false);
         return;
       }
     }
 
-
-    setLoading(true);
-    setDisableCreateOrder(true);
     // setPrintInvoice(false);
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
