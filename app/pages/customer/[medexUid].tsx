@@ -601,12 +601,12 @@ export default function MedexUid() {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                       {utilService.getDisplayName(
-                        medexUser?.appUserInfo.title || '',
-                        medexUser?.appUserInfo.fullName,
-                        medexUser?.appUserInfo.firstName,
-                        medexUser?.appUserInfo.middleName,
-                        medexUser?.appUserInfo.lastName,
-                        medexUser?.appUserInfo.babyOf
+                        medexUser?.appUserInfo?.title || '',
+                        medexUser?.appUserInfo?.fullName,
+                        medexUser?.appUserInfo?.firstName,
+                        medexUser?.appUserInfo?.middleName,
+                        medexUser?.appUserInfo?.lastName,
+                        medexUser?.appUserInfo?.babyOf
                       )}
                     </dd>
                   </div>
@@ -851,12 +851,12 @@ export default function MedexUid() {
                   <dd className="mt-1 text-2xl text-onSurface lg:text-[16px] break-words">
                     {/* {(FName + " " + LName) || name} */}
                     {utilService.getDisplayName(
-                      medexUser?.appUserInfo.title || '',
-                      medexUser?.appUserInfo.fullName,
-                      medexUser?.appUserInfo.firstName,
-                      medexUser?.appUserInfo.middleName,
-                      medexUser?.appUserInfo.lastName,
-                      medexUser?.appUserInfo.babyOf
+                      medexUser?.appUserInfo?.title || '',
+                      medexUser?.appUserInfo?.fullName,
+                      medexUser?.appUserInfo?.firstName,
+                      medexUser?.appUserInfo?.middleName,
+                      medexUser?.appUserInfo?.lastName,
+                      medexUser?.appUserInfo?.babyOf
                     )}
                   </dd>
                   <div className="relative flex items-start grid grid-cols-6">

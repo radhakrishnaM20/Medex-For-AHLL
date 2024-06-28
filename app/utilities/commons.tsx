@@ -52,7 +52,7 @@ export const dobInEpochToAge = (dob: any) => {
       }
       console.log(monthAge, "monthAge")
       let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge > 0 ? monthAge + "Mths" : ""
+        monthAge == -1 ? 11 + "Mths" : (monthAge > 0 ? monthAge + "Mths" : "")
       }  ${dateAge > 0 ? dateAge + "Days" : ""} `;
     return age;
     }

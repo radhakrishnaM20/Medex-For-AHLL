@@ -1,7 +1,8 @@
 /* eslint-disable react/no-unknown-property */
 /* eslint-disable react/no-unescaped-entities */
 //@ts-noCheck
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
+import { SubmitButtonContext } from './UserPopup';
 import { nanoid, customAlphabet } from "nanoid";
 import blobService from "../../services/blob.service";
 import { useRef, useCallback } from "react";
@@ -40,10 +41,9 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import TemplateContentWthSignature from "./TemplateContentWthSignature";
 import appointmentScheduler from "../../services/appointmentScaduler.service";
-
-
 import bookappointment from "../../services/bookappointment.service";
 import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
+import UserPopup from "./UserPopup";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -54,6 +54,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     reset,
     formState: { errors },
   } = useForm();
+  const { submitButton } = useContext(SubmitButtonContext);
   const [loading, setLoading] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [
@@ -79,6 +80,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [sponsorsList, setSponsorsList] = useState([]);
   const [storeSponsorList, setStoreSponsorList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
+  const [userPopup, setUserPopup] = useState(false);
   const [editStatus] = useState(router.query?.editStatus);
   const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
@@ -158,6 +160,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [maidenName, setMaidenName] = useState("");
   const [capAppointmentData, setCapAppointmentData] = useState();
   const [bookAppointmentData, setBookAppointmentData] = useState();
+  const [registrationData, setRegistrationData] = useState();
   const [subFilterData, setSubFilterData] = useState<any>([]);
   const [lastId, setLastId] = useState({ lastIndex: 0 });
   const [tempId, setTempId] = useState({ tempIndex: 0 });
@@ -368,6 +371,19 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
+    if (router?.query?.userPhoneNumber) {
+      let uhidForUser = await generateUhidOnSubmit();
+
+      if (
+        uhidForUser === "Please Configure Prism Prefix AT Facility Creation"
+      ) {
+        setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+      schemaPassing.uhid = uhidForUser;
+    }
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
@@ -762,6 +778,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSubmit = async (e: any) => {
+   
+    if (router?.query?.prismUHId) {
+      if (router?.query?.prismUHId === null || router?.query?.prismUHId === undefined||router?.query?.prismUHId === "null" || router?.query?.prismUHId === "undefined") {
+        setAlertMessage("Please enter prism UHID");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+      if (router?.query?.prismUHId !== prismUHID) {
+        setAlertMessage("Please enter currect prism UHID");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+    if (router?.query?.userPhoneNumber) {
+      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined||router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined") {
+        setAlertMessage("Please enter mobile number");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+      if (phoneNumber !== router?.query?.userPhoneNumber) {
+        setAlertMessage("Please enter currect mobile number");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+
     console.log(e, "thisEmail")
     const emailValidationText = e.emailId;
     const emailRegex =
@@ -847,9 +894,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(false);
     }
     if (
-      searchPincode === "" ||  searchPincode === " " ||
+      searchPincode === "" || searchPincode === " " ||
       searchPincode === null ||
-      searchPincode === undefined || searchArea===null|| searchArea===undefined|| searchArea===""  || searchArea===" " 
+      searchPincode === undefined || searchArea === null || searchArea === undefined || searchArea === "" || searchArea === " "
     ) {
       setPincodeValidation(true);
       setAlertMessageStatus(true);
@@ -1068,16 +1115,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           return;
         }
       }
-      uhidForUser = await generateUhidOnSubmit();
 
-      if (
-        uhidForUser === "Please Configure Prism Prefix AT Facility Creation"
-      ) {
-        setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
-        setAlertMessageStatus(true);
-        setLoading(false);
-        return;
-      }
     }
     if (schemaEmployerInfo?.employerId) {
       registrationInfo.registrationFeeStatus =
@@ -1152,11 +1190,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    setRegistrationData(schemaPassing);
+    setUserPopup(true);
     // if(schemaData)
     //post api call
 
-    postApiCallForRegistration(schemaPassing);
 
+    // console.log(submitButton, "bg-surface postApiCallForRegistration text-lg")
+    // if(submitButton){
+    //   postApiCallForRegistration(schemaPassing);
+    // }
   };
 
   function addressHide(e: any) {
@@ -1714,11 +1757,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
       // const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
-    
+
       const epochTimeInSeconds = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch;
       // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
-      console.log(epochTimeInSeconds,date_ofBirth,"date_ofBirth")
+      console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth")
       // let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
 
       // // Check if dob is a valid date
@@ -3836,6 +3879,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   return (
     <>
+      <UserPopup
+        schemaData={schemaData}
+        userPopup={userPopup}
+        setUserPopup={setUserPopup}
+        postApiCallForRegistration={postApiCallForRegistration}
+        registrationData={registrationData}
+      />
       <PatientConsentFormModal
         title="patientConsentForm"
         onClose={onClosed}
@@ -8010,14 +8060,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               Cancel
             </button>
 
-            {loading ? null : (
-              <button
-                onClick={() => ValidationFun()}
-                className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              >
-                Submit
-              </button>
-            )}
+            {/* {loading ? null : ( */}
+            <button
+              onClick={() => ValidationFun()}
+              className="ml-3 mb-8 inline-flex justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            >
+              Submit
+            </button>
+            {/* )} */}
           </div>
           {loading ? (
             <div className="">
