@@ -16,9 +16,6 @@ import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
-import { SortAscending } from "heroicons-react";
-import { width } from "pdfkit/js/page";
-import OrderStatus from "./OrdersStatus";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
