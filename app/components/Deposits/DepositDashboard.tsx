@@ -154,8 +154,8 @@ function DepositDashboard() {
   const getData = async (dateFilters: any) => {
     setLoading(true);
     setOrderDataByFilter([]);
-    let from =moment.unix(dateFilters?.from).add(5, 'hours').add(30, 'minutes').unix(); //dateFilters.from;
-    let to = moment.unix(dateFilters?.to).add(5, 'hours').add(30, 'minutes').unix();//dateFilters.to;
+    let from =moment.unix(dateFilters?.from).unix(); //.add(5, 'hours').add(30, 'minutes').unix(); //dateFilters.from;
+    let to = moment.unix(dateFilters?.to).unix(); //.add(5, 'hours').add(30, 'minutes').unix();//dateFilters.to;
 
     const filterData = {
       "facilityId": loggedInUser.decodedTokenInfo.facility.facilityId,

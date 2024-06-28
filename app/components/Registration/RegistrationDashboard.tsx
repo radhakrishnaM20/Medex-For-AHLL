@@ -889,6 +889,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       setLoading(false);
       return;
+    } else{
+      setDobValidation(false);
+      setAlertMessageStatus(false);
     }
     if (
       searchPincode === "" || searchPincode === " " ||

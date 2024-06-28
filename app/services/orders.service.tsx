@@ -581,6 +581,14 @@ getDailySummaryReport(params = {}){
     params
   })
 }
+
+
+async updateOrderDetailsToCap(orderId:any,capAppointmentId:any){
+  return await axios({
+    method: HTTP_METHODS.POST,
+    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
+  });
+}
 }
   const ordersService = new OrdersService();
 export default ordersService;

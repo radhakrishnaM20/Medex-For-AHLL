@@ -153,6 +153,23 @@ function OrdersReports() {
                 setAvailableFields(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
+                const dateQuery = {
+                    query: `query MyQuery {
+                        ahll_reports_ahll_reports {
+                          datefilter
+                          reportname
+                        }
+                      }`
+                }
+                let datefilters = await hasuraService.reports(dateQuery)
+
+                // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+                console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
+                const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
+                console.log(`dateFields`, dateFields)
+                dateArray = dateFields?.datefilter?.trim().split(',');
+                dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+                setDateParams(dateArray?.length ? dateArray : [])
                 let name = {
                     view_name: queryData?.view_name
                 }

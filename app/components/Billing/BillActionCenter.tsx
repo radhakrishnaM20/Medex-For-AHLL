@@ -14,6 +14,7 @@ import {
   DiscountApplyingAs,
   ValueTransferItemStatus,
   CreditFor,
+  DISCOUNT_TYPES,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -49,6 +50,7 @@ import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
 import Loader from "./Loader";
 import OrderStatus from "./OrdersStatus";
+import { visitTypes } from "../../schemaFiles/consultation";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -139,7 +141,7 @@ const BillActionCenter = ({
   onlyRegFeeIsPresent,
   commanApproval,
   resetButtonDisable,
-  buttonDisable
+  buttonDisable, remarks
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -436,7 +438,7 @@ const BillActionCenter = ({
   };
 
   const PrintEstimateFun = () => {
-    console.log(ApiData?.referralInfo?.referralTypeId,"PrintEstimateFun")
+    console.log(ApiData?.referralInfo?.referralTypeId, "PrintEstimateFun")
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -445,6 +447,7 @@ const BillActionCenter = ({
         return;
       }
     }
+    ApiData.remarks = remarks;
     if (router?.query?.orderId) {
       updateHandler();
       window.open(
@@ -816,6 +819,7 @@ const BillActionCenter = ({
           checkOut = true;
         }
       }
+      ApiData.remarks = remarks;
       if (checkOut) {
 
         if (
@@ -882,7 +886,7 @@ const BillActionCenter = ({
         setLoading(false);
         return;
       }
-
+      ApiData.remarks = remarks;
       console.log(ApiData, "discount approval ahndler Button handler");
       let approvalLog = {};
       ApiData.status = MedexOrderStatus.DISCOUNT_PENDING;
@@ -1394,6 +1398,8 @@ const BillActionCenter = ({
   };
   console.log(ApiData, "validatevalidatevalidate-111");
   const createCorporateOrder = async () => {
+    setLoading(true);
+    setDisableCreateOrder(true);
 
     if (router?.query?.visitId) {
       const medexOrder = await ordersService
@@ -1405,6 +1411,7 @@ const BillActionCenter = ({
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
         setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
+        setDisableCreateOrder(() => false);
         return;
       }
     }
@@ -1413,13 +1420,11 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
+        setDisableCreateOrder(() => false);
         return;
       }
     }
 
-
-    setLoading(true);
-    setDisableCreateOrder(true);
     // setPrintInvoice(false);
     const billInstructionsRequired = billInstructionsForValidation?.filter(
       (instruction: any) => instruction?.isDocumentRequired === true
@@ -1460,6 +1465,23 @@ const BillActionCenter = ({
         return;
       }
     }
+    let validateOrder = false;
+    if (tableItemData?.length > 0) {
+      if ((tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false) || tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount > 0)) && tableItemData?.length === 1) {
+        validateOrder = true;
+      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION && objitem?.totalAfterDiscount > 0)) {
+        validateOrder = true;
+        // alert('hello')
+      }
+    }
+    if (validateOrder === true && (ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || (ApiData?.discountInfo?.discountInfo?.discountValue !== 100 && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE)) {
+      setAlertMessageStatus(true);
+      setAlertMessage("Please make payment before proceeding....!");
+      setLoading(false);
+      setDisableCreateOrder(false);
+      return;
+    }
+    ApiData.remarks = remarks;
     setOpenModal(() => true);
     let openDate = moment(new Date()).unix();
     (ApiData.openInfo.openedAt = openDate),
@@ -2333,7 +2355,7 @@ const BillActionCenter = ({
         return;
       }
     }
-
+    ApiData.remarks = remarks;
     setOpenModal(() => true);
     if (apiSchemaData.orderType === MedexOrderType?.RETAIL) {
       saveOrderAsDraft();
