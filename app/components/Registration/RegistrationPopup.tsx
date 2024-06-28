@@ -2,24 +2,38 @@ import React from "react";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 
-function convertToDateOfBirth(dateString : any) {
-    const date = new Date(dateString);
-  
-    // if (isNaN(date)) {
-    //   throw new Error("Invalid date string");
-    // }
-  
-    const day = date.getDate();
-    const month = date.getMonth() + 1;
-    const year = date.getFullYear();
-  
-    const dateOfBirth = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${year}`;
-    return dateOfBirth;
-  }
 
-  
 
 const RegistrationPopup = (schemaData: any) => {
+
+    // function convertToDateOfBirth(dateString: any) {
+    //     const date = new Date(dateString);
+
+    //     // if (isNaN(date)) {
+    //     //   throw new Error("Invalid date string");
+    //     // }
+
+    //     const day = date.getDate();
+    //     const month = date.getMonth() + 1;
+    //     const year = date.getFullYear();
+
+    //     const dateOfBirth = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${year}`;
+    //     return dateOfBirth;
+    // }
+
+    function epochToDate(epoch : any) {
+        // Convert the epoch time to a JavaScript Date object
+        const date = new Date(epoch * 1000);
+    
+        // Extract the day, month, and year from the Date object
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const year = date.getFullYear();
+    
+        // Format the date as DD/MM/YYYY
+        return `${day}/${month}/${year}`;
+    }
+
     console.log(schemaData?.schemaData?.appUserInfo, "bg-surface  text-lg")
     return (
         <div className="py-6">
@@ -39,7 +53,7 @@ const RegistrationPopup = (schemaData: any) => {
                 <div className="text-start text-md font-medium text-gray-500">Last Name:</div>
                 <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.lastName}</div>
                 <div className="text-start text-md font-medium text-gray-500">Date of Birth:</div>
-                <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.dob? schemaData?.schemaData?.appUserInfo?.dob: convertToDateOfBirth(schemaData?.schemaData?.appUserInfo?.dob)}</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{ epochToDate(schemaData?.schemaData?.appUserInfo?.dobInEpoch)}</div>
                 <div className="text-start text-md font-medium text-gray-500">Age:</div>
                 <div className="text-start text-md text-gray-900 underline inline-flex">{dobInEpochToAge(dateNew(schemaData?.schemaData?.appUserInfo?.dobInEpoch))}</div>
                 <div className="text-start text-md font-medium text-gray-500">Contact Info:</div>
