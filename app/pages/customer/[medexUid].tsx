@@ -348,7 +348,7 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === ""|| value === " "|| value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle)) {
+    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
