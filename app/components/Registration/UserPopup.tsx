@@ -3,19 +3,7 @@ import router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import RegistrationPopup from "./RegistrationPopup";
 
-interface SubmitButtonContextType {
-  submitButton: boolean;
-  setSubmitButton: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-const defaultSubmitButtonContext: SubmitButtonContextType = {
-  submitButton: false,
-  setSubmitButton: () => {},
-};
-
-export const SubmitButtonContext = createContext<SubmitButtonContextType>(defaultSubmitButtonContext);
-
-export default function UserPopup({ userPopup,postApiCallForRegistration, setUserPopup,registrationData, schemaData }: any) {
+export default function UserPopup({setLoading, userPopup,postApiCallForRegistration, setUserPopup,registrationData, schemaData }: any) {
 
   const [submitButton, setSubmitButton] = useState(false);
   const [isBrowser, setIsBrowser] = useState(false);
@@ -28,10 +16,10 @@ export default function UserPopup({ userPopup,postApiCallForRegistration, setUse
 
   const cancelFun = () => {
     setUserPopup(false);
+    setLoading(false);
     setSubmitButton(false);
   };
   return (
-    <SubmitButtonContext.Provider value={{ submitButton, setSubmitButton }}>
       <Transition.Root show={userPopup} as={Fragment}>
         <Dialog
           as="div"
@@ -89,6 +77,5 @@ export default function UserPopup({ userPopup,postApiCallForRegistration, setUse
           </div>
         </Dialog>
       </Transition.Root>
-    </SubmitButtonContext.Provider>
   );
 }
