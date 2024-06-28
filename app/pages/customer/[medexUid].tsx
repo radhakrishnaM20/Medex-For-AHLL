@@ -65,7 +65,7 @@ export default function MedexUid() {
   const [Age, SetAge] = useState<any>();
   const [Months, SetMonths] = useState<string>();
   const [Gender, SetGender] = useState<string>();
-  const [Mnumber, SetMnumber] = useState<string>();
+  const [Mnumber, SetMnumber] = useState<string>('');
   const [Altnumber, SetAltnumber] = useState<string>();
   const [Kinname, SetKinname] = useState<string>();
   const [Kinrelation, SetKinrelation] = useState<string>();
@@ -348,8 +348,25 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === ""|| value === " "|| value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle)) {
+    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle) ||isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
+      setAlertMessageStatus(() => true);
+      if (AppUserDisplayId) {
+        router.push({
+          pathname: `/Registrations/registrationDashboard`,
+          query: {
+            prismUHId: AppUserDisplayId,
+            editStatus: true,
+          },
+        })
+      }
+      return;
+    }
+    var regex = /^[0-9]*$/;
+    
+    let isValid = regex.test(Mnumber);
+    if(!isValid){
+      setAlertMessage('Please update Mobile Number in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
         router.push({
