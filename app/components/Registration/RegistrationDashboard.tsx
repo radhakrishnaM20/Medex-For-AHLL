@@ -382,6 +382,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
       schemaPassing.uhid = uhidForUser;
+      schemaPassing.appUserDisplayId=uhidForUser
     }
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;

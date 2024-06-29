@@ -123,6 +123,7 @@ const CorporateBill = () => {
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
+    setLoading(true);
     apiSchemaFormat.supportedDocuments = [];
     apiSchemaFormat.visitDisplayId = null;
     apiSchemaFormat.orderBillId = null;
@@ -655,8 +656,10 @@ const CorporateBill = () => {
 
     } catch (error: any) {
       console.log(error.message);
+      setLoading(false);
     }
     getCreditNoteByPatientId();
+    setLoading(false);
   };
 
   console.log(apiSchemaData, "api schema data first");
