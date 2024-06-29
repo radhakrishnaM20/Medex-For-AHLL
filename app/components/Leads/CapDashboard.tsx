@@ -412,7 +412,6 @@ const CapDashboard = () => {
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
-    //  JSON.parse(JSON.stringify(OrderSchema))
     console.log(`OrderSchema-1111`, customerDetails?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
@@ -482,6 +481,7 @@ const CapDashboard = () => {
               }
               return;
             }
+
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
@@ -583,7 +583,7 @@ const CapDashboard = () => {
       );
       console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
 
-      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId)
+      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId && res?.agreementName === capAppointment?.agreementInfo?.agreementName)
       console.log(`agreements`, agreementDetails);
 
       OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
