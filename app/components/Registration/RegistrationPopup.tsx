@@ -1,0 +1,69 @@
+import React from "react";
+import { dobInEpochToAge } from "../../utilities/commons";
+import { dateNew } from "../Billing/ReUsableFunctions";
+
+
+
+const RegistrationPopup = (schemaData: any) => {
+
+    // function convertToDateOfBirth(dateString: any) {
+    //     const date = new Date(dateString);
+
+    //     // if (isNaN(date)) {
+    //     //   throw new Error("Invalid date string");
+    //     // }
+
+    //     const day = date.getDate();
+    //     const month = date.getMonth() + 1;
+    //     const year = date.getFullYear();
+
+    //     const dateOfBirth = `${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${year}`;
+    //     return dateOfBirth;
+    // }
+
+    function epochToDate(epoch : any) {
+        // Convert the epoch time to a JavaScript Date object
+        const date = new Date(epoch * 1000);
+    
+        // Extract the day, month, and year from the Date object
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+        const year = date.getFullYear();
+    
+        // Format the date as DD/MM/YYYY
+        return `${day}/${month}/${year}`;
+    }
+
+    console.log(schemaData?.schemaData?.appUserInfo, "bg-surface  text-lg")
+    return (
+        <div className="py-6">
+            <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+                User Details:-
+            </div>
+            <br></br>
+            <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                <div className="text-start text-md font-medium text-gray-500">Title:</div>
+                <div className="text-start text-md text-gray-900">
+                    {schemaData?.schemaData?.appUserInfo?.title}
+                </div>
+                <div className="text-start text-md font-medium text-gray-500">Gender:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.gender}</div>
+                <div className="text-start text-md font-medium text-gray-500">First Name:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.firstName}</div>
+                <div className="text-start text-md font-medium text-gray-500">Last Name:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.lastName}</div>
+                <div className="text-start text-md font-medium text-gray-500">Date of Birth:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{ epochToDate(schemaData?.schemaData?.appUserInfo?.dobInEpoch)}</div>
+                <div className="text-start text-md font-medium text-gray-500">Age:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{dobInEpochToAge(dateNew(schemaData?.schemaData?.appUserInfo?.dobInEpoch))}</div>
+                <div className="text-start text-md font-medium text-gray-500">Contact Info:</div>
+                <div className="text-start text-md text-gray-900">+91 {schemaData?.schemaData?.appUserInfo?.mobileNumber}</div>
+                <div className="text-start text-md font-medium text-gray-500">Email:</div>
+                <div className="text-start text-md text-gray-900 underline inline-flex">{schemaData?.schemaData?.appUserInfo?.email}</div>
+            </div>
+            <div className="text-center text-lg font-medium text-red-500">Do you want to proceed with the User Details</div>
+        </div>
+    )
+}
+
+export default RegistrationPopup;

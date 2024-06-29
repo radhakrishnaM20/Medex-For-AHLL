@@ -65,7 +65,7 @@ export default function MedexUid() {
   const [Age, SetAge] = useState<any>();
   const [Months, SetMonths] = useState<string>();
   const [Gender, SetGender] = useState<string>();
-  const [Mnumber, SetMnumber] = useState<string>();
+  const [Mnumber, SetMnumber] = useState<string>('');
   const [Altnumber, SetAltnumber] = useState<string>();
   const [Kinname, SetKinname] = useState<string>();
   const [Kinrelation, SetKinrelation] = useState<string>();
@@ -362,6 +362,22 @@ export default function MedexUid() {
       }
       return;
     }
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(Mnumber);
+    if(!isValid){
+      setAlertMessage('Please update Mobile Number in registration page and try again...!');
+      setAlertMessageStatus(() => true);
+      if (AppUserDisplayId) {
+        router.push({
+          pathname: `/Registrations/registrationDashboard`,
+          query: {
+            prismUHId: AppUserDisplayId,
+            editStatus: true,
+          },
+        })
+      }
+      return;
+    }
 
     let flowName = e.value;
     let employerInfo: any = null;
@@ -601,12 +617,12 @@ export default function MedexUid() {
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                       {utilService.getDisplayName(
-                        medexUser?.appUserInfo.title || '',
-                        medexUser?.appUserInfo.fullName,
-                        medexUser?.appUserInfo.firstName,
-                        medexUser?.appUserInfo.middleName,
-                        medexUser?.appUserInfo.lastName,
-                        medexUser?.appUserInfo.babyOf
+                        medexUser?.appUserInfo?.title || '',
+                        medexUser?.appUserInfo?.fullName,
+                        medexUser?.appUserInfo?.firstName,
+                        medexUser?.appUserInfo?.middleName,
+                        medexUser?.appUserInfo?.lastName,
+                        medexUser?.appUserInfo?.babyOf
                       )}
                     </dd>
                   </div>
@@ -851,12 +867,12 @@ export default function MedexUid() {
                   <dd className="mt-1 text-2xl text-onSurface lg:text-[16px] break-words">
                     {/* {(FName + " " + LName) || name} */}
                     {utilService.getDisplayName(
-                      medexUser?.appUserInfo.title || '',
-                      medexUser?.appUserInfo.fullName,
-                      medexUser?.appUserInfo.firstName,
-                      medexUser?.appUserInfo.middleName,
-                      medexUser?.appUserInfo.lastName,
-                      medexUser?.appUserInfo.babyOf
+                      medexUser?.appUserInfo?.title || '',
+                      medexUser?.appUserInfo?.fullName,
+                      medexUser?.appUserInfo?.firstName,
+                      medexUser?.appUserInfo?.middleName,
+                      medexUser?.appUserInfo?.lastName,
+                      medexUser?.appUserInfo?.babyOf
                     )}
                   </dd>
                   <div className="relative flex items-start grid grid-cols-6">
