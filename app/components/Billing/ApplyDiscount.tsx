@@ -476,6 +476,7 @@ function ApplyDiscount({
           : DiscountType?.PERCENTAGE;
         lineItem.discountInfo.discount = discountValue ? discountValue : 0;
         lineItem.discountInfo.discountRule = discountRule;
+        tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
       }
       setTableItemData([...tableItemData]);
     }
@@ -585,7 +586,6 @@ function ApplyDiscount({
       setOpen(true);
     }
   };
-
 
 
   const getApprovers = async () => {
