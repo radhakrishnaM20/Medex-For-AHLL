@@ -42,7 +42,8 @@ const GenericDocumentsUpload = ({
       const imageData = { file: e.target?.result };
       //   setGenericDocs(imageData);
     };
-    if (file[0]?.size > 2560000) {
+    console.log(file[0]?.size, "file[0]?.size");
+    if (file[0]?.size > 26214400) {
       setAlertMessageStatus(true);
       setAlertMessage('please select a file less than 25mb');
       setLoading(false);
@@ -66,9 +67,9 @@ const GenericDocumentsUpload = ({
         url: result?.data?.data?.blobUrl,
         documentName: result?.data?.data?.extraInfo?.fileOriginalName,
         createdAt: moment(new Date())?.unix(),
-        createdBy:loggedInUser?.resourceId
+        createdBy: loggedInUser?.resourceId
       });
-      setGenericDocs(genericDocs);
+      setGenericDocs(()=>genericDocs);
       setLoading(false);
     }
     else {
