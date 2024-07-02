@@ -7721,7 +7721,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               {...field}
                               type="text"
                               name="EmployeeId"
-                              maxLength="15"
+                              maxLength="25"
                               required
                               disabled={!employeeNumberRequired}
                               id="EmployeeId"
