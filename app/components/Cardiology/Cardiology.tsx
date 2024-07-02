@@ -107,7 +107,7 @@ function Cardiology() {
       ? getData?.suggestedScmItems
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
-    apiBody.isProHealth=getData?.isProHealth;
+    apiBody.isProHealth = getData?.isProHealth;
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
@@ -460,7 +460,7 @@ function Cardiology() {
         prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
         reportDescription: "",
         reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
-       
+
         additionalParams: {
           visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
           orderBillId: cardiologyData?.orderInfo?.orderBillId
@@ -474,7 +474,7 @@ function Cardiology() {
         providerInfo: {
           doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
         },
-       
+
         reportData: {
           test: cardiologyData?.testName,
           testId: cardiologyData?.testId,
@@ -482,7 +482,8 @@ function Cardiology() {
         sourceInfo: {
           sourceName: "",
         },
-        reportRefId: cardiologyData?.fulfillmentDisplayId
+        reportRefId: cardiologyData?.fulfillmentDisplayId,
+        isProHealth:cardiologyData?.isProHealth
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
