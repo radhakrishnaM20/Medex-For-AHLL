@@ -777,9 +777,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const onSubmit = async (e: any) => {
-   
+
     if (router?.query?.prismUHId) {
-      if (router?.query?.prismUHId === null || router?.query?.prismUHId === undefined||router?.query?.prismUHId === "null" || router?.query?.prismUHId === "undefined") {
+      if (router?.query?.prismUHId === null || router?.query?.prismUHId === undefined || router?.query?.prismUHId === "null" || router?.query?.prismUHId === "undefined") {
         setAlertMessage("Please enter prism UHID");
         setAlertMessageStatus(true);
         setLoading(false);
@@ -794,7 +794,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (router?.query?.userPhoneNumber) {
-      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined||router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined") {
+      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined") {
         setAlertMessage("Please enter mobile number");
         setAlertMessageStatus(true);
         setLoading(false);
@@ -831,6 +831,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setEmailValidationMessage("Invalid Email Format");
       return;
     }
+
+    if (employeeNumberRequired) {
+      const empIdRegex = /^\s*\S.*$/;
+      if(!empIdRegex.test(e?.EmployeeId)) {
+        setAlertMessage("Enter valid Employee Id");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+    console.log(e, "employeeNumberRequired")
 
     setLoading(true);
     const dateString = generalDetails?.dob;
@@ -888,7 +900,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlertMessageStatus(true);
       setLoading(false);
       return;
-    } else{
+    } else {
       setDobValidation(false);
       setAlertMessageStatus(false);
     }
@@ -3866,7 +3878,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .catch((err) => {
         console.log(err);
       })
-
   }
 
   const GenderFunction = (e) => {
@@ -3874,7 +3885,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGenderField("");
     }
   }
-
 
   return (
     <>
@@ -4315,7 +4325,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth
                                     <span className="text-red-700 flex">*</span>
                                   </label>
-                                  {console.log(dateValue, "rendering", "dob to render")}
+                                  {console.log(dateValue, generalDetails?.dob, "rendering", "dob to render")}
                                   <Controller
                                     render={({ field }) => (
                                       dateValue !== "Invalid date" && (
@@ -7728,8 +7738,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               autoComplete="EmployeeId"
                               value={inputValueForEmpId}
                               onChangeCapture={(e) =>
-                                setInputValueForEmpId(e.target.value)
-                              }
+                                setInputValueForEmpId(e.target.value)}
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
@@ -7766,8 +7775,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               disabled={!employeeNumberRequired}
                               value={inputValueForEmpId}
                               onChangeCapture={(e) =>
-                                setInputValueForEmpId(e.target.value)
-                              }
+                                setInputValueForEmpId(e.target.value)}
                               placeholder="EmployeeId"
                               autoComplete="EmployeeId"
                               className="block h-6 -mt-1 w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
