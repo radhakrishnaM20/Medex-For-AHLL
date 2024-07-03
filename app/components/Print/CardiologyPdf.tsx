@@ -17,6 +17,7 @@ import {
     MedexOrderType,
     MedexOrderStatus,
     LineItemStatus,
+    OrderType,
 } from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
@@ -364,6 +365,19 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                                 {getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
                                                             </td>
                                                         </tr>
+                                                        {
+                                                            cardiologyData?.orderInfo?.orderType === OrderType?.CORPORATE_AGREEMENT ? (
+                                                                <>
+                                                                    <tr>
+                                                                        <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Employeer Id</td>
+                                                                        <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                                            {cardiologyData?.employerInfo?.employeeId ? cardiologyData?.employerInfo?.employeeId : "--"}
+                                                                        </td>
+
+                                                                    </tr></>
+                                                            ) : null
+                                                        }
                                                     </tbody>
                                                 </table>
 

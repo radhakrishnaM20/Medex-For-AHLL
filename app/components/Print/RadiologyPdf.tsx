@@ -15,6 +15,7 @@ import {
     MedexOrderType,
     MedexOrderStatus,
     LineItemStatus,
+    OrderType,
 } from "../../models/MedexOrder";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
@@ -89,8 +90,8 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
 
     const radiologyDataApi = async () => {
         try {
-           await HeaderFun();
-           await FooterFun();
+            await HeaderFun();
+            await FooterFun();
             const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData?.data?.data);
             setRadiologyData({ ...getData?.data?.data });
@@ -323,6 +324,19 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                                 {getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
                                                             </td>
                                                         </tr>
+                                                        {
+                                                            radiologyData?.orderInfo?.orderType === OrderType?.CORPORATE_AGREEMENT ? (
+                                                                <>
+                                                                    <tr>
+                                                                        <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Employeer Id</td>
+                                                                        <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
+                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                                            {radiologyData?.employerInfo?.employeeId ? radiologyData?.employerInfo?.employeeId : "--"}
+                                                                        </td>
+
+                                                                    </tr></>
+                                                            ) : null
+                                                        }
                                                     </tbody>
                                                 </table>
                                             </div>
