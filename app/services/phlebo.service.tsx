@@ -80,8 +80,8 @@ class PhleboService {
 
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}/${sampleId}`,
-      headers
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}`,
+       data:sampleId
     });
   }
 
