@@ -25,10 +25,12 @@ import AlertMesseages from "../Billing/AlertMesseages";
 
 function TransferSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
+  const [resendCheckbox, setResendCheckbox] = useState(false);
   const [consentSample, setConsentSample] = useState([]);
   const [selectedTests, setSelectedTests] = useState<any>([]);
   const [selectAll, setSelectAll] = useState(false);
   const [getOrders, setGetOrders] = useState<any>([]);
+  const [collectedIds, setCollectedIds] = useState([]);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const postPerPage = 150;
@@ -40,8 +42,8 @@ function TransferSamplesPage() {
   const [databyOrderId, setDataByOrderId] = useState({ orderData: null });
   const [hidePrintAll, setHidePrintAll] = useState(false);
   const [subStatusArray, setSubStatusArray] = useState([]);
-  const [alertMessage,setAlertMessage]= useState("")
-  const [open, setOpen]=useState(false)
+  const [alertMessage, setAlertMessage] = useState("")
+  const [open, setOpen] = useState(false)
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -70,34 +72,34 @@ function TransferSamplesPage() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = async() => {
+  const printAll = async () => {
     const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
-  
-      printAllBarcodesArray?.map((print) => {
-        if(print?.sampleId){
-          data.push({
-            "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
-            "SampleNo": print?.sampleId,
-            "VisitNo": databyOrderId?.orderData?.visitDisplayId,
-            "BillNo": databyOrderId?.orderData?.orderBillId,
-            "SampleType": print?.sampleType,
-            "MrnNo": print?.customerInfo?.appUserDisplayId,
-            "UHID": print?.customerInfo?.appUserDisplayId,
-            "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
-            "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-    
-    
-            // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
-          })
-        }
-        
-     
-     
+
+    printAllBarcodesArray?.map((print) => {
+      if (print?.sampleId) {
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+
+
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+
+
+
     })
-    console.log(`data====>`,data)
-    const res = await axios.post(url,data);
+    console.log(`data====>`, data)
+    const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
     // printArray();
@@ -111,9 +113,9 @@ function TransferSamplesPage() {
     // location.reload();
   };
 
-  const printOne = async(sample) => {
+  const printOne = async (sample) => {
 
-   let data= [{
+    let data = [{
       "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
       "SampleNo": sample?.sampleId,
       "VisitNo": databyOrderId?.orderData?.visitDisplayId,
@@ -122,15 +124,15 @@ function TransferSamplesPage() {
       // "SampleDate": sample?.dateTimeString,
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
-      "age":  getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
 
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
-    const res = await axios.post(url,data)
-    console.log(`========>`,data)
+    const res = await axios.post(url, data)
+    console.log(`========>`, data)
     setAlertMessage(res?.data);
     setOpen(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
@@ -319,7 +321,7 @@ function TransferSamplesPage() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         "SAMPLE_TYPE"
       );
-      
+
       const sequenceNo = response?.data?.sequenceNo;
       if (sequenceNo !== "null" && sequenceNo?.length > 0) {
         return sequenceNo;
@@ -334,7 +336,7 @@ function TransferSamplesPage() {
     const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
-  
+
     // Helper function to generate sampleId if needed
     const generateSampleIdIfNeeded = async (selItems: any, barcodeExist: any[]) => {
       if (barcodeExist?.length > 0) {
@@ -348,7 +350,7 @@ function TransferSamplesPage() {
         selItems.sampleId = await generateSampleId();
       }
     };
-  
+
     for (const selItems of selectedTests) {
       if (objSampleType) {
         const barcodeExist = selectedTests?.filter(
@@ -356,7 +358,7 @@ function TransferSamplesPage() {
             orderSample?.sampleType === selItems?.sampleType &&
             orderSample?.sampleId !== null
         );
-  
+
         if (barcodeExist?.length > 0) {
           if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
@@ -378,7 +380,7 @@ function TransferSamplesPage() {
             selItems.sampleId = await generateSampleId();
           }
         }
-  
+
       } else {
         const barcodeExist = selectedTests?.filter(
           (orderSample: any) =>
@@ -386,7 +388,7 @@ function TransferSamplesPage() {
             orderSample?.sampleType === selItems?.sampleType &&
             orderSample?.sampleId !== null
         );
-  
+
         if (barcodeExist?.length > 0) {
           if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
@@ -410,9 +412,9 @@ function TransferSamplesPage() {
         }
       }
     }
-  
+
     setSelectedTests([...selectedTests]);
-  
+
     const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
     orderDataByFilter?.forEach((item: any) => {
       const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
@@ -420,7 +422,7 @@ function TransferSamplesPage() {
         updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
       }
     });
-  
+
     setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
     setGetOrders([...selectedTests]);
     collectSamples();
@@ -632,7 +634,7 @@ function TransferSamplesPage() {
 
   const getAgeFromEpoch = (dob: any) => {
     // var currentDate = new Date(dob);
-    var currentDate = new Date(dob*1000);
+    var currentDate = new Date(dob * 1000);
     if (dob == null || dob == "") {
       return false;
     } else {
@@ -1207,6 +1209,41 @@ function TransferSamplesPage() {
     hidingPrintBarcodeButtons();
   }, [currentPostInPage]);
 
+
+  const ResendSamples = () => {
+    setResendCheckbox(true);
+  }
+
+  const ResendLabSamples = (event, sampleId) => {
+    if (event?.target?.checked) {
+      setCollectedIds(prevIds => [...prevIds, sampleId]);
+    } else {
+      setCollectedIds(prevIds => prevIds.filter(id => id !== sampleId));
+    }
+  }
+
+  const ReSendSamples = async () => {
+    setLoading(true)
+    let updatedSamples: any = await phleboservice.resendSamplesByBillNo(collectedIds)
+    console.log(updatedSamples, "updatedSamples")
+    const message = updatedSamples?.data?.message;
+    if (message) {
+      if (typeof message === 'string') {
+        setAlertMessage(message);
+      } else {
+        setAlertMessage(JSON.stringify(message));
+      }
+      setOpen(true);
+      setLoading(false);
+    } else {
+      setAlertMessage("No message returned from server.");
+      setOpen(true);
+    }
+  }
+
+
+  console.log(collectedIds, "setCollectedIds")
+
   return (
     <>
       <style>
@@ -1242,7 +1279,7 @@ function TransferSamplesPage() {
                 `}
       </style>
       <div className="w-full px-4 sm:px-8 lg:px-8">
-      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
         <OrderDetails getOrders={getOrders} />
         <PatientDetails getOrders={getOrders} />
 
@@ -1275,6 +1312,24 @@ function TransferSamplesPage() {
                   Transferred Samples
                 </h1>
               </div>
+              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                <button
+                  className="bg-transparent text-sm hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
+                  onClick={ResendSamples}
+                >
+                  Select Samples
+                </button>
+              </div>
+              {resendCheckbox ?
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                  <button
+                    className="bg-transparent text-sm hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
+                    onClick={ReSendSamples}
+                  >
+                    Resend Sample
+                  </button>
+                </div> : null
+              }
 
               <div class="flex items-center justify-right">
                 <div
@@ -1400,6 +1455,19 @@ function TransferSamplesPage() {
                           // checkedcheckAll={allNotChecked}
                           />
                         </th>
+                        {resendCheckbox ?
+                          <th
+                            scope="col"
+                            className="px-3 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
+                          >
+                            <input
+                              id=""
+                              type="checkbox"
+                              value=""
+                              className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                            />
+                          </th> : null
+                        }
                         <th
                           scope="col"
                           className="px-3 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
@@ -1498,6 +1566,18 @@ function TransferSamplesPage() {
                                 />
                               )}
                             </td>
+                            {resendCheckbox ?
+                              <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
+                                <input
+                                  id="default-checkbox"
+                                  type="checkbox"
+                                  onClick={(event) => ResendLabSamples(event, contest?.sampleCollectionItemId)}
+                                  value=""
+                                  className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                                />
+                              </td> : null
+                            }
+
                             <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
                             </td>
@@ -1706,40 +1786,40 @@ function TransferSamplesPage() {
               <div class="mb-32 ">
                 {console.log(contest, "contest")}
                 <div id={contest?.sampleId} className="barcode-container">
-                
-                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+
+                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.fullName?.slice(0, 24)}
                     &nbsp;&nbsp;
                     {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
                   </div>
-                <div className="barcode-wrapper">
-                  <Barcode
-                    height="60"
-                    width={narrowBarWidthInUnits}
-                    format="CODE128"
-                    fontSize="16"
-                    marginLeft="4"
-                    marginTop="4"
-                    textAlign="center"
-                    font="Bahnschrift"
-                    background="#fff"               
-                    lineColor="#000" 
-                    id={contest?.sampleId}
-                    value={contest?.sampleId}
-                    text={databyOrderId?.orderData?.visitDisplayId
-                      ?.concat("|")
-                      ?.concat(contest?.sampleId)}
-                  />
-                </div>
-                <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    <strong>{`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}</strong>
+                  <div className="barcode-wrapper">
+                    <Barcode
+                      height="60"
+                      width={narrowBarWidthInUnits}
+                      format="CODE128"
+                      fontSize="16"
+                      marginLeft="4"
+                      marginTop="4"
+                      textAlign="center"
+                      font="Bahnschrift"
+                      background="#fff"
+                      lineColor="#000"
+                      id={contest?.sampleId}
+                      value={contest?.sampleId}
+                      text={databyOrderId?.orderData?.visitDisplayId
+                        ?.concat("|")
+                        ?.concat(contest?.sampleId)}
+                    />
                   </div>
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                  <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                    <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                      <strong>{`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}</strong>
+                    </div>
+                    <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                      {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}
+                    </div>
                   </div>
                 </div>
-              </div>
               </div>
             ) : null
           )}

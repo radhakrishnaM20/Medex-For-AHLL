@@ -120,8 +120,8 @@ class CONFIG {
 
   iam() {
     return {
-      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
-      // url: "http://localhost:3005",
+      //url: process.env.NEXT_PUBLIC_MEDEX_IAM,
+       url: "http://localhost:3005",
       path: {
         exchangeToken: "ahll/token/exchange",
         preferences: {
@@ -239,7 +239,7 @@ hasura(){
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //  url: "http://localhost:3002",
+     //   url: "http://localhost:3002",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -405,6 +405,7 @@ hasura(){
           update: "lab-sample-collection",
           cancelSample: "lab-sample-collection",
           updateSampleType: "lab-sample-collection",
+          resendSamplesByBillNo:"lab-sample-collection/resendLanSamplesToITDose"
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
