@@ -70,7 +70,7 @@ class PhleboService {
   }
 
   
-  resendSamplesByBillNo(billNo: any,authToken?: string) {
+  resendSamplesByBillNo(sampleId: any,authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -80,7 +80,7 @@ class PhleboService {
 
     return axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}/${billNo}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}/${sampleId}`,
       headers
     });
   }
