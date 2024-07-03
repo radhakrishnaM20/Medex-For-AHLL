@@ -114,10 +114,33 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                     );
                 }
             })
+            getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById);
         } catch (error: any) {
             console.log("radiologyDataApi", error?.message)
         }
     };
+    const getDoctorInfo = async (consuctingDoctorId: any) => {
+        await emrService.getEmrResourceInfo(consuctingDoctorId).then((res) => {
+            console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+            if (res?.data?.data?.length > 0) {
+                let ResourceInfoFromEMRSchema: any = {};
+                res?.data?.data?.map((item: any) => {
+                    console.log("rajaraaaaaa", item, consuctingDoctorId)
+                    if (consuctingDoctorId === item?.attributes?.providerId) {
+                        console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
+                        ResourceInfoFromEMRSchema = {
+                            qualification: item?.attributes?.qualification,
+                            registrationId: item?.attributes?.registrationId,
+                            fullName: item?.attributes?.fullName
+                        }
+                        setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+
+                    }
+                }
+                );
+            }
+        })
+    }
 
     useEffect(() => {
         const dataElements = document.querySelectorAll('.scroll-to-top');
@@ -401,6 +424,10 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                             {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
                                         <div>
+                                            {getEmrDoctorInfoFromEMR?.qualification || "--"}
+                                        </div>
+                                        <div>
+                                            {getEmrDoctorInfoFromEMR?.registrationId || "--"}
                                             {/* Uncomment and modify the line below to display qualification if needed */}
                                             {/* {getEmrResourceInfoFromEMR?.qualification || "--"} */}
                                         </div>
