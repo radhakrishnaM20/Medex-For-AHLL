@@ -127,7 +127,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 res?.data?.data?.map((item: any) => {
                     console.log("rajaraaaaaa", item, consuctingDoctorId)
                     if (consuctingDoctorId === item?.attributes?.providerId) {
-                        console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
+                        console.log("ResourceInfoFromEMRSchema-111111132232424",item, ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
                             registrationId: item?.attributes?.registrationId,
@@ -423,14 +423,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                         <div>
                                             {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        <div>
+                                        {/* <div>
                                             {getEmrDoctorInfoFromEMR?.qualification || "--"}
-                                        </div>
-                                        <div>
+                                        </div> */}
+                                        {/* <div>
                                             {getEmrDoctorInfoFromEMR?.registrationId || "--"}
-                                            {/* Uncomment and modify the line below to display qualification if needed */}
-                                            {/* {getEmrResourceInfoFromEMR?.qualification || "--"} */}
-                                        </div>
+                                        </div> */}
                                         <div>Radiology</div>
                                     </td>
                                 </tr>

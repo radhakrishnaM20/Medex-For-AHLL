@@ -429,12 +429,12 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                         <div>
                                             {cardiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        <div>
+                                        {/* <div>
                                         {getEmrDoctorInfoFromEMR?.qualification || "--"}
                                         </div>
                                         <div>
                                             {getEmrDoctorInfoFromEMR?.registrationId || "--"}
-                                        </div>
+                                        </div> */}
                                         <div>Cardiology</div>
                                     </td>
                                 </tr>
