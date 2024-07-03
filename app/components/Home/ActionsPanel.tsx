@@ -98,6 +98,13 @@ const actions = [
     value: "regenerateInvoice",
   },
   {
+    name: "Resend Lab Samples",
+    href: "/regenerateBill/regenerateSamples",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "resendLabSample"
+  },
+  {
     name: "Leads",
     href: "/leads/dashboard",
     icon: UserGroupIcon,
