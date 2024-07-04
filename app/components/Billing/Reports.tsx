@@ -155,13 +155,14 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.providerInfo?.doctorName}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  <div
-                                    className="relative before:z-10 before:absolute before:-left-[2rem] before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/5 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                    data-tip="View"
-                                  >
-                                    <button onClick={() => getReport(contest, true)}>With Header</button>
-                                    <button onClick={() => getReport(contest, false)}>Without Header</button>
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ? null :
+                                    <>
+                                      <button className=" text-xs bg-primary-500 mr-4 font-semibold text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, true)}>With Header</button>
+                                      <button className="text-xs bg-red-500  font-semibold text-white py-1 px-2 border border-red-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, false)}>Without Header</button>
+                                    </>
+                                  }
 
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ?
                                     <a
                                       rel="noreferrer"
                                       href={contest?.reportUrl}
@@ -182,8 +183,8 @@ const Reports = ({ medexUser }: any) => {
                                           d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
                                         />
                                       </svg>
-                                    </a>
-                                  </div>
+                                    </a> : null
+                                  }
                                 </td>
                               </tr>
                             );
