@@ -11,6 +11,12 @@ class SponsorsService {
             url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployers}`,
         });
     }
+    async getEmployersByName(employerName:any) {
+        return await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployersByName}/${employerName}`,
+        })
+    }
 
     getAgreementBySponsorId(employerId: string) {
         return axios({

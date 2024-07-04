@@ -43,11 +43,12 @@ class CONFIG {
 
   iamMaster() {
     return {
-      url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
-      // url: "http://localhost:3006",
+      // url: process.env.NEXT_PUBLIC_MEDEX_IAM_MASTERS,
+      url: "http://localhost:3006",
       path: {
         employers: {
           getEmployers: "employers",
+          getEmployersByName: "employers/name",
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
           employers: "employers",
