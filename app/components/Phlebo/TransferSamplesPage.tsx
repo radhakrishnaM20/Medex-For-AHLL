@@ -1312,14 +1312,17 @@ function TransferSamplesPage() {
                   Transferred Samples
                 </h1>
               </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-                <button
-                  className="bg-transparent text-sm hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
-                  onClick={ResendSamples}
-                >
-                  Select Samples
-                </button>
-              </div>
+              {oneHubUserPreferences?.preferenceInfo?.resendLabSample?.isEnabled ?
+                <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+                  <button
+                    className="bg-transparent text-sm hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
+                    onClick={ResendSamples}
+                  >
+                    Select Samples
+                  </button>
+                </div> : null
+              }
+
               {resendCheckbox ?
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                   <button
