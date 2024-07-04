@@ -120,8 +120,8 @@ class CONFIG {
 
   iam() {
     return {
-      //url: process.env.NEXT_PUBLIC_MEDEX_IAM,
-       url: "http://localhost:3005",
+      url: process.env.NEXT_PUBLIC_MEDEX_IAM,
+      //  url: "http://localhost:3005",
       path: {
         exchangeToken: "ahll/token/exchange",
         preferences: {
