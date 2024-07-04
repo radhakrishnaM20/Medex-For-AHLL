@@ -1226,19 +1226,19 @@ function TransferSamplesPage() {
     setLoading(true)
     let updatedSamples: any = await phleboservice.resendSamplesByBillNo(collectedIds)
     console.log(updatedSamples, "updatedSamples")
-    // const message = updatedSamples?.data?.message;
-    // if (message) {
-    //   if (typeof message === 'string') {
-    //     setAlertMessage(message);
-    //   } else {
-    //     setAlertMessage(JSON.stringify(message));
-    //   }
-    //   setOpen(true);
-    //   setLoading(false);
-    // } else {
-    //   setAlertMessage("No message returned from server.");
-    //   setOpen(true);
-    // }
+    const message = updatedSamples?.data?.message;
+    if (message) {
+      if (typeof message === 'string') {
+        setAlertMessage(message);
+      } else {
+        setAlertMessage(JSON.stringify(message));
+      }
+      setOpen(true);
+      setLoading(false);
+    } else {
+      setAlertMessage("No message returned from server.");
+      setOpen(true);
+    }
   }
 
 
