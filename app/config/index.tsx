@@ -48,6 +48,7 @@ class CONFIG {
       path: {
         employers: {
           getEmployers: "employers",
+          getEmployersByName: "employers/name",
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
           employers: "employers",
