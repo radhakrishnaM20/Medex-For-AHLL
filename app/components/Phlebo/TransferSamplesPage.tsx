@@ -1241,6 +1241,16 @@ function TransferSamplesPage() {
     }
   }
 
+  const selectAllLabSample = (e,getOrders) => {
+    console.log(getOrders, "getOrders")
+    if (e?.target?.checked) {
+      const allIds = getOrders.map(contest => contest.sampleCollectionItemId);
+      setCollectedIds(allIds);
+    } else {
+      setCollectedIds([]);
+    }
+  }
+
 
   console.log(collectedIds, "setCollectedIds")
 
@@ -1466,6 +1476,7 @@ function TransferSamplesPage() {
                             <input
                               id=""
                               type="checkbox"
+                              onClick={(e) => selectAllLabSample(e, getOrders)}
                               value=""
                               className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                             />
@@ -1574,6 +1585,7 @@ function TransferSamplesPage() {
                                 <input
                                   id="default-checkbox"
                                   type="checkbox"
+                                  checked={collectedIds.includes(contest.sampleCollectionItemId)}
                                   onClick={(event) => ResendLabSamples(event, contest?.sampleCollectionItemId)}
                                   value=""
                                   className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"

@@ -834,7 +834,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (employeeNumberRequired) {
-      const empIdRegex = /^\s*\S.*$/;
+      const empIdRegex = /^[a-zA-Z0-9]+([ -_!@#$%^&*()]+[a-zA-Z0-9]+)*$/;
       if(!empIdRegex.test(e?.EmployeeId)) {
         setAlertMessage("Enter valid Employee Id");
         setAlertMessageStatus(true);
@@ -842,9 +842,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
-
-    console.log(e, "employeeNumberRequired")
-
+    
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
