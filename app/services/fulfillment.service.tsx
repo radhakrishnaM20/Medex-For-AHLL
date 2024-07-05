@@ -75,6 +75,20 @@ class FulfillmentService {
       data
   });
   }
+  itDoseReportsWithHeader(data:any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.reportsWithHeader}`,
+      data
+  });
+  }
+  itDoseReportsPrint(data:any){
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.reportsPrint}`,
+      data
+  });
+  }
 }
 
 const fulfillmentService = new FulfillmentService();
