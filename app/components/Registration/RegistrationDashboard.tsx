@@ -1491,9 +1491,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   useEffect(() => {
     (async () => {
       setSubFilterData(() => []);
-      const sponsors = await sponsorsService.getEmployers();
       // let sponsors
-      setStoreSponsorList(sponsors?.data?.employers);
+
       let scopesFromPreference;
 
       if (getScopes?.length > 0) {
@@ -1520,16 +1519,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           employerName: "none",
         },
       ];
-      sponsors?.data?.employers.push(...noneSchema);
-      setSponsorsList(sponsors?.data?.employers);
 
-      setSubFilterData(
-        sponsors?.data?.employers
-          ?.sort((a: any, b: any) =>
-            a?.employerName?.localeCompare(b?.employerName)
-          )
-          ?.slice(0, limit ? limit : 20)
-      );
+      setSponsorsList([...noneSchema]);
+
+     
       setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -3692,40 +3685,38 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setSelectedSponsor(() => e.target.value);
     callingEmployerFilter(e, e.target.value);
   };
-  const searchTextSubject = new Subject<string>();
-  searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
-    searchEmployer(text);
-  });
-  const searchEmployer = async (e: any) => {
-    if (e.length > 0) {
-      const usingFuse1 = new Fuse(storeSponsorList, {
-        keys: ["employerName"],
-        includeMatches: true,
-        shouldSort: true,
-        includeScore: true,
-        threshold: 0.3,
-        location: 0,
-        distance: 100,
-        minMatchCharLength: 3,
-      });
+  // const searchTextSubject = new Subject<string>();
+  // searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+  //   searchEmployer(text);
+  // });
+  // const searchEmployer = async (e: any) => {
+  //   if (e.length > 0) {
+  //     const usingFuse1 = new Fuse(storeSponsorList, {
+  //       keys: ["employerName"],
+  //       includeMatches: true,
+  //       shouldSort: true,
+  //       includeScore: true,
+  //       threshold: 0.3,
+  //       location: 0,
+  //       distance: 100,
+  //       minMatchCharLength: 3,
+  //     });
 
-      const result: any = await usingFuse1
-        .search(`^${e}`)
-        .map((search) => search.item);
-      setStoreSponsorList(() => result);
-      setSubFilterData(() => result?.slice(0, limit ? limit : 20));
-    }
-  };
+  //     const result: any = await usingFuse1
+  //       .search(`^${e}`)
+  //       .map((search) => search.item);
+  //     setStoreSponsorList(() => result);
+  //     setSubFilterData(() => result?.slice(0, limit ? limit : 20));
+  //   }
+  // };
   const callingEmployerFilter = async (e: any, empName: any) => {
     setLoading(true);
     setSponsorsList([]);
     setSubFilterData([]);
     setCursor(0);
     e.preventDefault();
-    if (empName?.length >= 3) {
-      await searchTextSubject.next(empName);
-    } else {
-      const sponsors = await sponsorsService.getEmployers();
+    if (e.target.value?.length >= 3) {
+      const sponsors = await sponsorsService.getEmployersByName(e.target.value);
       setStoreSponsorList(() => sponsors?.data?.employers);
       setSubFilterData(() =>
         sponsors?.data?.employers
@@ -3734,7 +3725,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           )
           ?.slice(0, limit ? limit : 20)
       );
-    }
+    } 
     setLoading(false);
   };
 

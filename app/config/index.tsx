@@ -48,6 +48,7 @@ class CONFIG {
       path: {
         employers: {
           getEmployers: "employers",
+          getEmployersByName: "employers/name",
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
           employers: "employers",
@@ -239,7 +240,7 @@ hasura(){
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-     //   url: "http://localhost:3002",
+      //  url: "http://localhost:3001",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -249,6 +250,9 @@ hasura(){
           itemUpdate: "fulfillments",
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
+          reportsWithHeader:"webhook/fulfillments/report/itdose/blob/upload",
+          reportsPrint:"webhook/fulfillments/report/print"
+
         },
         leads: {
           createLead: 'leads/create',
