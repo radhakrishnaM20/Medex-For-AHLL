@@ -89,7 +89,6 @@ function OrdersReports() {
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
     useEffect(() => {
-        getFavListOnSelection();
         getReports();
     }, [dateParams, summaryFacilityName, dateParamField])
 
@@ -199,7 +198,24 @@ function OrdersReports() {
         setSelectAllClicked(false)
         fetchReportsData(selectedOption);
         facilityNameForUser(selectedOption);
+        getFavListOnSelection(event.target.value);
+        if (event.target.value === "Daily Summary") {
 
+            let body = {
+                from: dateFilters.from,
+                to: dateFilters.to
+            };
+            if (selectedFacilityId) {
+                body['facilityId'] = selectedFacilityId;
+            }
+            if (dateParamField) {
+                body['dateField'] = dateParamField;
+            }
+    
+            // Fetch daily summary report data from API
+            let finalData = await ordersService.getDailySummaryReport(body);
+            setFacilityIDsForSummaryData(finalData?.data?.data);
+        }
 
     };
 
@@ -471,8 +487,8 @@ function OrdersReports() {
     };
 
 
-    const getFavListOnSelection = async () => {
-        const FavList = await reportCongif?.getFavoriteList(reportName, authToken)
+    const getFavListOnSelection = async (objReportName) => {
+        const FavList = await reportCongif?.getFavoriteList(objReportName, authToken)
         setFavouriteListArr(() => FavList?.data?.reportTemplate)
     };
 
@@ -492,25 +508,8 @@ function OrdersReports() {
     let getScopes = useAppSelector((state: any) => state?.preferences)?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REPORTS_TEMPLATE_CONFIG)?.preferenceInfo?.reportTemplates;
 
     const getReports = async () => {
-
         const uniqueCategories = [...new Set(getScopes?.map(item => item?.category))];
-        setCategories(uniqueCategories)
-
-        let body = {
-            from: dateFilters.from,
-            to: dateFilters.to
-        };
-        if (selectedFacilityId) {
-            body['facilityId'] = selectedFacilityId;
-        }
-        if (dateParamField) {
-            body['dateField'] = dateParamField;
-        }
-
-        // Fetch data from API
-        let finalData = await ordersService.getDailySummaryReport(body);
-        setFacilityIDsForSummaryData(finalData?.data?.data)
-
+        setCategories(uniqueCategories);
     }
 
     const facilityNameForUser = async (selectedOption) => {
@@ -674,7 +673,7 @@ function OrdersReports() {
                             <select id="reportName" onChange={handleReportChange} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                 <option value="" selected>Select a report</option>
                                 {reports?.length > 0 && (
-                                    reports.map((report, index) => (
+                                    reports?.map((report, index) => (
                                         <option key={index} value={report?.reportname}>{report?.reportname}</option>
                                     ))
                                 )}

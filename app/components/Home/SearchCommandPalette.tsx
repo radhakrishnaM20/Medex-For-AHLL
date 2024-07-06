@@ -113,6 +113,7 @@ export const SearchCommandPalette = ({
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
      clearLocalStorage();
+     setUsersData(() => []);
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
@@ -151,7 +152,7 @@ export const SearchCommandPalette = ({
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-      setUsersData(() => []);
+      
       const users = await usersService.searchUserByUhid(searchedValue);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
@@ -362,7 +363,7 @@ export const SearchCommandPalette = ({
 
   const close = () => {
     setSearchedValue("")
-    setUsersData([])
+    setUsersData(()=>[])
     setShowLoader(false)
     setShow(false);
     clearLocalStorage();
