@@ -64,7 +64,7 @@ const VisitDetails = ({
   const selectNew = () => {
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
-      tempItem[0].typeOfVisit =visitTypes?.NEW; //visitTypes?.NEW_VISIT; //"newVisit";
+      tempItem[0].typeOfVisit =visitTypes?.NEW_VISIT; //visitTypes?.NEW_VISIT; //"newVisit";
       tempItem[0].visitCharge = tempItem?.[0]?.newVisitTariff;
       tempItem[0].skuType = consultations?.CONSULTATION;//'consultation'
       tempItem[0].serviceType = tempItem?.[0]?.serviceType ? tempItem?.[0]?.serviceType : tempItem?.sku?.serviceType;
@@ -80,7 +80,7 @@ const VisitDetails = ({
       setOpen(false);
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
-      tempItem.typeOfVisit =visitTypes?.NEW; //"newVisit";
+      tempItem.typeOfVisit =visitTypes?.NEW_VISIT; //"newVisit";
       tempItem.visitCharge = tempItem?.newVisitTariff;
       tempItem.skuType =consultations?.CONSULTATION;// 'consultation'
       tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
