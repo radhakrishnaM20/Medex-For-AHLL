@@ -1538,7 +1538,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    setLoading(true);
+    
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1611,7 +1611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       // getFormData();
     })();
-    setLoading(false);
+    
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
