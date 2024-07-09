@@ -62,6 +62,8 @@ export const SearchCommandPalette = ({
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState(false);
+  const [userDataOnClick, setUserDataOnClick] = useState();
+  const [userDataOnClickState, setUserDataOnClickState] = useState(false)
   const [searchedValue, setSearchedValue] = useState("");
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
@@ -636,6 +638,11 @@ export const SearchCommandPalette = ({
     }
   }
 
+  const UserClickHandler = (activeOption) => {
+    setUserDataOnClickState(true);
+    setUserDataOnClick(activeOption)
+  }
+
   return (
     <div>
       <Transition.Root
@@ -684,6 +691,7 @@ export const SearchCommandPalette = ({
                             setShowLoader(true);
                             setUsersData([]);
                             setSearchedValue(event?.target?.value);
+                            setUserDataOnClickState(false);
                           }}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
@@ -722,7 +730,7 @@ export const SearchCommandPalette = ({
                                       <Combobox.Option
                                         as="div"
                                         key={person.uhid}
-                                        onClick={(e) => e.preventDefault()}
+                                        onClick={(e) =>  {e.preventDefault(), UserClickHandler(activeOption)}}
                                         value={person}
                                         className={({ active }) =>
                                           classNames(
@@ -953,13 +961,13 @@ export const SearchCommandPalette = ({
                               )}
                             </div>
 
-                            {activeOption && (
+                            {userDataOnClickState && (
                               <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                                 <div className="flex-none p-6 text-center">
                                   <img
                                     src={
-                                      activeOption?.dp
-                                        ? activeOption?.dp
+                                      userDataOnClick?.dp
+                                        ? userDataOnClick?.dp
                                         : "../images/df.png"
                                     }
                                     width="40px"
@@ -970,16 +978,16 @@ export const SearchCommandPalette = ({
                                   <applet></applet>
                                   <h2 className="mt-3 font-semibold text-gray-900">
                                     {utilService.getDisplayName(
-                                      activeOption?.title,
-                                      activeOption?.fullName,
-                                      activeOption?.firstName,
-                                      activeOption?.middleName,
-                                      activeOption?.lastName,
-                                      activeOption?.babyOf
+                                      userDataOnClick?.title,
+                                      userDataOnClick?.fullName,
+                                      userDataOnClick?.firstName,
+                                      userDataOnClick?.middleName,
+                                      userDataOnClick?.lastName,
+                                      userDataOnClick?.babyOf
                                     )}
                                   </h2>
                                   <p className="text-sm leading-6 text-gray-500">
-                                    {activeOption.role}
+                                    {userDataOnClick?.role}
                                   </p>
                                 </div>
                                 <div className="flex flex-auto flex-col justify-between p-6">
@@ -989,37 +997,37 @@ export const SearchCommandPalette = ({
                                     </dt>
                                     <dd className="truncate">
                                       {console.log(
-                                        convertToDDMMYYYY(activeOption?.dob),
+                                        convertToDDMMYYYY(userDataOnClick?.dob),
                                         moment(
-                                          activeOption?.ahllDobInEpoch * 1000
+                                          userDataOnClick?.ahllDobInEpoch * 1000
                                         ).format("DD/MM/YYYY"),
                                         "activeOption"
                                       )}
-                                      {activeOption?.ahllDobInEpoch
+                                      {userDataOnClick?.ahllDobInEpoch
                                         ? moment(
-                                          activeOption?.ahllDobInEpoch * 1000
+                                          userDataOnClick?.ahllDobInEpoch * 1000
                                         ).format("DD/MM/YYYY")
-                                        : convertToDDMMYYYY(activeOption?.dob)}
+                                        : convertToDDMMYYYY(userDataOnClick?.dob)}
                                     </dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       Phone
                                     </dt>
-                                    <dd>{activeOption?.mobileNumber}</dd>
+                                    <dd>{userDataOnClick?.mobileNumber}</dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       Email
                                     </dt>
                                     <dd className="truncate">
                                       <a
-                                        href={`mailto:${activeOption.appUserInfo?.email}`}
+                                        href={`mailto:${userDataOnClick?.appUserInfo?.email}`}
                                         className="text-primary-600 underline"
                                       >
-                                        {activeOption?.email}
+                                        {userDataOnClick?.email}
                                       </a>
                                     </dd>
                                     <dt className="col-end-1 font-semibold text-gray-900">
                                       UHID
                                     </dt>
-                                    <dd>{activeOption?.uhid}</dd>
+                                    <dd>{userDataOnClick?.uhid}</dd>
                                     {familyTag ? (
                                       <>
                                         <dt className="col-end-1 font-semibold text-gray-900">
