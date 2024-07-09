@@ -1048,7 +1048,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const targetDate = currentDate.add(-ageYear, 'years').add(-ageMonth, 'months').add(-ageDay, 'days');
 
     const validateDate = currentDate1.add(-125, 'years')
-    console.log(validateDate, targetDate, ageYear, ageMonth, ageDay, "validate-125");
+    // console.log(validateDate, targetDate, ageYear, ageMonth, ageDay, "validate-125");
     if (new Date(validateDate) > new Date(targetDate)) {
       setAlertMessageStatus(true);
       setAlertMessage("should not allow more then 125 years of the user");
@@ -1538,6 +1538,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
+    setLoading(true);
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1610,6 +1611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       // getFormData();
     })();
+    setLoading(false);
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
@@ -2470,17 +2472,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let year = new Date(dateValue)?.getFullYear();
 
   const currentDate = moment();
-  const currentDate1 = moment();
+  const currentYear = new Date()?.getFullYear();
+  const currentMonth = new Date()?.getMonth() + 1;
+  const currentDay = new Date()?.getDate();
 
-  const targetDate = currentDate.add(-year, 'years').add(-month, 'months').add(-day, 'days');
+  let age = currentYear - year;
+  if (currentMonth < month || (currentMonth === month && currentDay < day)) {
+    age--;
+  }
 
-  const validateDate = currentDate1.add(-125, 'years')
-
-  if (new Date(validateDate) > new Date(targetDate)) {
+  if (age > 125) {
     dateValue = null;
   }
 
-  console.log(dateValue, "editStatus-dateValue");
+  // console.log(dateValue, year, month, day, targetDate, "editStatus-dateValue");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
