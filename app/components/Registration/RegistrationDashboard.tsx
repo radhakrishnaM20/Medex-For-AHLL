@@ -382,8 +382,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
       schemaPassing.uhid = uhidForUser;
-      schemaPassing.appUserDisplayId=uhidForUser
+      schemaPassing.appUserDisplayId = uhidForUser
     }
+    let objDob: any = ""
+
+    const ddmmyyyyRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+    const jsDateRegex = /^[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2}:\d{2} GMT[+-]\d{4} \([\w\s]+\)$/;
+
+    if (jsDateRegex.test(schemaPassing?.appUserInfo?.dob)) {
+      let dateObj = new Date(schemaPassing?.appUserInfo?.dob);
+      let day = String(dateObj.getDate()).padStart(2, '0'); // Ensure 2 digits
+      let month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+      let year = dateObj.getFullYear();
+      objDob = `${day}/${month}/${year}`
+      schemaPassing.appUserInfo.dob = objDob
+    }
+    schemaPassing.appUserInfo.dob = '10/05/1885';
+    console.log(schemaPassing?.appUserInfo, "postApiCallForRegistration");
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
@@ -835,14 +850,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (employeeNumberRequired) {
       const empIdRegex = /^[a-zA-Z0-9]+([ -_!@#$%^&*()]+[a-zA-Z0-9]+)*$/;
-      if(!empIdRegex.test(e?.EmployeeId)) {
+      if (!empIdRegex.test(e?.EmployeeId)) {
         setAlertMessage("Enter valid Employee Id");
         setAlertMessageStatus(true);
         setLoading(false);
         return;
       }
     }
-    
+
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
@@ -1009,6 +1024,40 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       country: searchCountry,
       pincode: searchPincode,
     };
+    let objDob: any = ""
+    let day = 0; let month = 0; let year = 0;
+    objDob = generalDetails?.dob ? generalDetails?.dob : e.dob;
+    const ddmmyyyyRegex = /^\d{2}\/\d{2}\/\d{4}$/;
+    const jsDateRegex = /^[A-Z][a-z]{2} [A-Z][a-z]{2} \d{2} \d{4} \d{2}:\d{2}:\d{2} GMT[+-]\d{4} \([\w\s]+\)$/;
+    console.log(objDob, "validateDatevalidateDate");
+    // if (ddmmyyyyRegex.test(objDob)) {
+    //   day = (new Date(objDob)?.getDate()) // Ensure 2 digits
+    //   month = (new Date(objDob)?.getMonth() + 1) // Months are zero-based
+    //   year = new Date(objDob)?.getFullYear();
+    // }
+    // else if (jsDateRegex.test(objDob)) {
+    //   let dateObj = new Date(objDob);
+    //   day = String(dateObj.getDate()).padStart(2, '0'); // Ensure 2 digits
+    //   month = String(dateObj.getMonth() + 1).padStart(2, '0'); // Months are zero-based
+    //   year = dateObj.getFullYear();
+    // }
+
+    const currentDate = moment();
+    const currentDate1 = moment();
+
+    const targetDate = currentDate.add(-ageYear, 'years').add(-ageMonth, 'months').add(-ageDay, 'days');
+
+    const validateDate = currentDate1.add(-125, 'years')
+    // console.log(validateDate, targetDate, ageYear, ageMonth, ageDay, "validate-125");
+    if (new Date(validateDate) > new Date(targetDate)) {
+      setAlertMessageStatus(true);
+      setAlertMessage("should not allow more then 125 years of the user");
+      setLoading(false);
+      return;
+    }
+    objDob = `${day}/${month}/${year}`
+    // schemaPassing.appUserInfo.dob = objDob
+
     schemaGeneralDetails = {
       title: e.title,
       mobileNumber: phoneNumber,
@@ -1041,7 +1090,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           : e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: generalDetails?.dob ? generalDetails?.dob : e.dob,
+      dob: objDob, //generalDetails?.dob ? moment(generalDetails?.dob)?.format("DD/MM/YYYY") : e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -1489,6 +1538,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
+    
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1522,7 +1572,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setSponsorsList([...noneSchema]);
 
-     
+
       setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1561,6 +1611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       // getFormData();
     })();
+    
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
@@ -1579,6 +1630,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId) {
       patient = await usersService.getUserByUHID(uhid);
+      console.log(patient, "getDetailsByUhidgetDetailsByUhidgetDetailsByUhid");
+
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
@@ -2369,9 +2422,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (schemaData?.appUserInfo?.title == "Baby.") {
         setBabyField(true);
       }
-      setStartDate(() =>
-        moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
-      );
+      if (dateValue === null) {
+        setAgeYear(() => 0);
+        setAgeMonth(() => 0);
+        setAgeDay(() => 0);
+        setGeneralDetails((objgen: any) => ({ ...objgen, dob: null, dobInEpoch: null }));
+      }
+      // setStartDate(() =>
+      //   moment(schemaData?.appUserInfo?.dob).format("DD/MM/YYYY")
+      // );
     }
 
   };
@@ -2408,7 +2467,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(new Date())?.format("DD/MM/YYYY");
   }
-  console.log(dateValue, "editStatus-dateValue");
+  let day = (new Date(dateValue)?.getDate()) // Ensure 2 digits
+  let month = (new Date(dateValue)?.getMonth() + 1) // Months are zero-based
+  let year = new Date(dateValue)?.getFullYear();
+
+  const currentDate = moment();
+  const currentYear = new Date()?.getFullYear();
+  const currentMonth = new Date()?.getMonth() + 1;
+  const currentDay = new Date()?.getDate();
+
+  let age = currentYear - year;
+  if (currentMonth < month || (currentMonth === month && currentDay < day)) {
+    age--;
+  }
+
+  if (age > 125) {
+    dateValue = null;
+  }
+
+  // console.log(dateValue, year, month, day, targetDate, "editStatus-dateValue");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -3125,6 +3202,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const calculateDOBByYear = async (e: any) => {
+
     var todayDate = new Date();
     let ageyear: any = todayDate.getFullYear();
     if (e?.target?.value?.length > 0) {
@@ -3262,7 +3340,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             (e.target.value = ""),
             setAgeYear(0),
             setAgeMonth(0),
-            setAgeDay(0))
+            setAgeDay(0),
+            setGeneralDetails((objGen: any) => ({ ...objGen, dob: null, dobInEpoch: null })))
       : "";
 
     if (babyField) {
@@ -3278,7 +3357,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               (e.target.value = ""),
               setAgeYear(0),
               setAgeMonth(0),
-              setAgeDay(0))
+              setAgeDay(0),
+              setGeneralDetails((objGen: any) => ({ ...objGen, dob: null, dobInEpoch: null })))
         : "";
     }
     const date = generalDetails?.ahllDobInEpoch
@@ -3725,7 +3805,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           )
           ?.slice(0, limit ? limit : 20)
       );
-    } 
+    }
     setLoading(false);
   };
 
@@ -4325,7 +4405,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dateFormat="dd/MM/yyyy"
                                           placeholder="DD/MM/YYYY"
                                           maxDate={new Date()}
-                                          selected={moment(generalDetails?.dob ? generalDetails?.dob : dateValue, "DD/MM/YYYY").toDate()}
+                                          selected={generalDetails?.dob ? moment(generalDetails?.dob, "DD/MM/YYYY").toDate() : dateValue ? moment(dateValue, "DD/MM/YYYY").toDate() : null}
                                           onChange={(e) => {
                                             getAge(e);
                                             ValidateDobFunction();

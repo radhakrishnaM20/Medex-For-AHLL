@@ -108,7 +108,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                     scope="col"
                     className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Order ID
+                    Visit ID
                   </th>
                   <th
                     scope="col"
@@ -172,7 +172,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                         </div>
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.orderDisplayId}
+                        {OpenOrdersData?.visitDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {OpenOrdersData?.orderBillId}
