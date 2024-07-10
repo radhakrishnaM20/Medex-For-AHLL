@@ -20,7 +20,8 @@ class ApprovalRateCard {
         return axios({
             method: HTTP_METHODS.PATCH,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.rateCardApprove}`,
-            data
+            data,
+            timeout: 300000
         })
     }
     getApprovalHierarchyIdHandler(params = {}) {
