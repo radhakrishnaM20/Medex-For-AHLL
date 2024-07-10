@@ -1083,7 +1083,7 @@ export const SearchCommandPalette = ({
                                             type="button"
                                             className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                             onClick={(e) => {
-                                              setPatientJSONData(activeOption?.uhid);
+                                              setPatientJSONData(userDataOnClick?.uhid);
                                               setShow(false);
                                               setUsersData(() => []);
                                               setSearchedValue("")
@@ -1099,7 +1099,7 @@ export const SearchCommandPalette = ({
                                             .isBookNewAppointmentEnable ?
                                             <button
                                               type="button"
-                                              onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
+                                              onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
                                               className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                             >
                                               Book Appointment
@@ -1132,7 +1132,7 @@ export const SearchCommandPalette = ({
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                       onClick={(e) => {
-                                        createCapAppointment(activeOption);
+                                        createCapAppointment(userDataOnClick);
                                         setShow(false);
                                         setUsersData(() => []);
                                         setSearchedValue("")
@@ -1147,7 +1147,7 @@ export const SearchCommandPalette = ({
                                     <button
                                       type="button"
                                       className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={() => { setActiveOptionState(activeOption); setOpenAlert(() => true) }}
+                                      onClick={() => { setActiveOptionState(userDataOnClick); setOpenAlert(() => true) }}
                                     // onClick={(e) => {
                                     //   createBookAnAppointment(activeOption)
                                     //   setShow(false);
