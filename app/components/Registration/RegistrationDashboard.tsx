@@ -1538,7 +1538,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    
+
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1611,7 +1611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       // getFormData();
     })();
-    
+
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
@@ -2443,7 +2443,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       )
       : schemaData?.appUserInfo?.dobInEpoch
         ? moment(schemaData?.appUserInfo?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : moment(new Date())?.format("DD/MM/YYYY");
+        : null;//moment(new Date())?.format("DD/MM/YYYY");
   } else {
     if (
       isNaN(generalDetails?.ahllDobInEpoch) ||
@@ -2453,36 +2453,38 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       dateValue = generalDetails?.ahllDobInEpoch
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY") : moment(new Date())?.format("DD/MM/YYYY");;
+        : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY") : null; //moment(new Date())?.format("DD/MM/YYYY");;
     }
   }
 
   if (isComingFromEditAsBaby) {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-      : moment(new Date())?.format("DD/MM/YYYY");
+      : null;//moment(new Date())?.format("DD/MM/YYYY");
   }
   if (router?.query?.comingFromPrism === "true") {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-      : moment(new Date())?.format("DD/MM/YYYY");
+      : null; //moment(new Date())?.format("DD/MM/YYYY");
   }
-  let day = (new Date(dateValue)?.getDate()) // Ensure 2 digits
-  let month = (new Date(dateValue)?.getMonth() + 1) // Months are zero-based
-  let year = new Date(dateValue)?.getFullYear();
+  if (dateValue != null) {
+    let day = (new Date(dateValue)?.getDate()) // Ensure 2 digits
+    let month = (new Date(dateValue)?.getMonth() + 1) // Months are zero-based
+    let year = new Date(dateValue)?.getFullYear();
 
-  const currentDate = moment();
-  const currentYear = new Date()?.getFullYear();
-  const currentMonth = new Date()?.getMonth() + 1;
-  const currentDay = new Date()?.getDate();
+    const currentDate = moment();
+    const currentYear = new Date()?.getFullYear();
+    const currentMonth = new Date()?.getMonth() + 1;
+    const currentDay = new Date()?.getDate();
 
-  let age = currentYear - year;
-  if (currentMonth < month || (currentMonth === month && currentDay < day)) {
-    age--;
-  }
+    let age = currentYear - year;
+    if (currentMonth < month || (currentMonth === month && currentDay < day)) {
+      age--;
+    }
 
-  if (age > 125) {
-    dateValue = null;
+    if (age > 125) {
+      dateValue = null;
+    }
   }
 
   // console.log(dateValue, year, month, day, targetDate, "editStatus-dateValue");
