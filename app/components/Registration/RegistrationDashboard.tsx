@@ -809,11 +809,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    console.log(e, "thisEmail")
     const emailValidationText = e.emailId;
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-    // console.log(emailRegex.test(emailValidationText), "emailRegex.test(emailValidationText)")
     if (emailRegex.test(emailValidationText)) {
       const domain = emailValidationText.split("@")[1];
 
@@ -845,7 +843,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     
     setLoading(true);
     const dateString = generalDetails?.dob;
-    console.log(dateString,"dobcoming-1")
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
 
@@ -1201,14 +1198,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    console.log(schemaPassing, "schemaPassing")
     setRegistrationData(schemaPassing);
     setUserPopup(true);
     // if(schemaData)
     //post api call
 
 
-    // console.log(submitButton, "bg-surface postApiCallForRegistration text-lg")
     // if(submitButton){
     //   postApiCallForRegistration(schemaPassing);
     // }
@@ -1591,7 +1586,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
 
-      console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
         appUserInfo: {
@@ -1623,7 +1617,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(patient?.appUserInfo?.dobInEpoch);
-        console.log(date_ofBirth,"patient?.appUserInfo?.dobInEpoch")
 
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
@@ -1752,7 +1745,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
-    console.log(patient,"thispatientdata")
     getRegisteredData(patient);
   };
 
@@ -1768,7 +1760,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const epochTimeInSeconds = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch;
       // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
-      console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth")
       // let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
 
       // // Check if dob is a valid date
@@ -2412,7 +2403,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : moment(new Date())?.format("DD/MM/YYYY");
   }
-  console.log(dateValue, "editStatus-dateValue");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -2602,7 +2592,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const dobInEpochToAge = (dob: any) => {
     let monthAge: any;
     var currentDate = new Date(dob);
-    console.log(currentDate,dob, "ageYearsFunctions")
 
     if (dob == null || dob == "") {
       return false;
@@ -2633,7 +2622,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           yearAge--;
         }
       }
-      console.log(yearAge,monthAge,dateAge, "yearAge,monthAge,dateAge")
       setAgeYear(yearAge);
       setAgeMonth(monthAge);
       setAgeDay(dateAge);
@@ -2703,7 +2691,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //     ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
     //     : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
     //   dateValue = moment(date).format("DD/MM/YYYY");
-    //   console.log(date, "ahllDobInEpoch")
     // }
     if (e?.target?.value == "Baby.") {
       setBabyField(true);
@@ -2998,7 +2985,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   //   if (getScopes?.length > 0) {
   //     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
-  //     console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, " buttonss111");
   //     setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template ? scopesFromPreference?.[0]?.preferenceInfo?.template : "")
   //   }
   // }
@@ -3234,7 +3220,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //     CalculateDOB();
   //     setAuthenticatedDOB(false);
   //   } else if (babyField) {
-  //     console.log(ageYear, "ageYear")
   //     CalculateDOBForBaby(ageYear, ageMonth, ageDay);
   //   } else {
   //     setAuthenticatedDOB(true);
@@ -4320,7 +4305,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth
                                     <span className="text-red-700 flex">*</span>
                                   </label>
-                                  {console.log(dateValue, generalDetails?.dob, "rendering", "dob to render")}
                                   <Controller
                                     render={({ field }) => (
                                       dateValue !== "Invalid date" && (
@@ -4383,7 +4367,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(dateValue, generalDetails?.dob, "rendering")}
                                 <Controller
                                   render={({ field }) => (
                                     dateValue !== "Invalid date" && (
@@ -4455,12 +4438,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearOne",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -4505,12 +4482,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearTwo",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <div className="flex">
@@ -4580,12 +4551,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearThree",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
