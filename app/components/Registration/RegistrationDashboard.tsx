@@ -845,6 +845,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     
     setLoading(true);
     const dateString = generalDetails?.dob;
+    console.log(dateString,"dobcoming-1")
     const formatString = "DD/MM/YYYY";
     const timestamp = moment.utc(dateString, formatString).valueOf() / 1000;
 
@@ -1601,8 +1602,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           mobileNumber: tempCapAppointmentData?.data?.capOrder?.customerInfo?.phone,
           dob: date_ofBirth,
           gender: tempCapAppointmentData?.data?.capOrder?.customerInfo?.gender,
-          dobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
-          ahllDobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
+          dobInEpoch: epochTimeInSeconds,
+          ahllDobInEpoch: epochTimeInSeconds,
           communication: {
             emailId: tempCapAppointmentData?.data?.capOrder?.customerInfo?.email,
             isEmailVerified: false,
@@ -1614,7 +1615,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           employerName: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerName
         }
       };
-      console.log(patient?.appUserinfo?.dob,"employerInfo:")
 
 
      // let dob = (patient?.appUserInfo?.dobInEpoch);
@@ -1627,7 +1627,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      console.log(tempSchemaData, date_ofBirth,"tempSchemaData")
       setSchemaData({ ...tempSchemaData });
 
       employerNameId.name = patient?.employerInfo?.employerName;
@@ -1712,7 +1711,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           },
         };
       }
-     // dobInEpochToAge(dob);
+      dobInEpochToAge(dob);
       setGender(tempPatient?.[0]?.gender);
     }
     setPrismUHID(uhid);
@@ -1947,7 +1946,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId || router?.query?.registrationType==="capAppointment") {
       let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
-      console.log(dob, "getRegisteredData")
         dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
