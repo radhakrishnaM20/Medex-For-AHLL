@@ -1711,7 +1711,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           },
         };
       }
-      dobInEpochToAge(dob);
+      //dobInEpochToAge(dob);
       setGender(tempPatient?.[0]?.gender);
     }
     setPrismUHID(uhid);
