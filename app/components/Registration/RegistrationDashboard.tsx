@@ -1200,6 +1200,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    console.log(schemaPassing, "schemaPassing")
     setRegistrationData(schemaPassing);
     setUserPopup(true);
     // if(schemaData)
@@ -1582,7 +1583,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
-      const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
+      const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ?  epochTimeInMilliseconds /1000 : epochTimeInMilliseconds;
 
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
@@ -1613,17 +1614,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           employerName: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerName
         }
       };
+      console.log(patient?.appUserinfo?.dob,"employerInfo:")
 
 
-      let dob = (patient?.appUserInfo?.dobInEpoch);
-      dobInEpochToAge(dob);
+     // let dob = (patient?.appUserInfo?.dobInEpoch);
       setInputValueForEmpId(patient?.employerInfo?.employeeId);
       setSelectedSponsor(patient?.employerInfo?.employerName);
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(patient?.appUserInfo?.dobInEpoch);
+        console.log(date_ofBirth,"patient?.appUserInfo?.dobInEpoch")
+
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
+      console.log(tempSchemaData, date_ofBirth,"tempSchemaData")
       setSchemaData({ ...tempSchemaData });
 
       employerNameId.name = patient?.employerInfo?.employerName;
@@ -1708,6 +1712,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           },
         };
       }
+     // dobInEpochToAge(dob);
       setGender(tempPatient?.[0]?.gender);
     }
     setPrismUHID(uhid);
@@ -1748,7 +1753,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
-
+    console.log(patient,"thispatientdata")
     getRegisteredData(patient);
   };
 
@@ -1939,10 +1944,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getRegisteredData = async (patient: any) => {
     setLoading(false);
     const schemaData = patient;
-    if (router?.query?.prismUHId) {
+    if (router?.query?.prismUHId || router?.query?.registrationType==="capAppointment") {
       let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
-      dobInEpochToAge(dob);
+      console.log(dob, "getRegisteredData")
+        dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -2596,10 +2602,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const dobInEpochToAge = (dob: any) => {
-    console.log(dob, "ageYearsFunctions")
     let monthAge: any;
-
     var currentDate = new Date(dob);
+    console.log(currentDate,dob, "ageYearsFunctions")
+
     if (dob == null || dob == "") {
       return false;
     } else {
@@ -2629,6 +2635,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           yearAge--;
         }
       }
+      console.log(yearAge,monthAge,dateAge, "yearAge,monthAge,dateAge")
       setAgeYear(yearAge);
       setAgeMonth(monthAge);
       setAgeDay(dateAge);
