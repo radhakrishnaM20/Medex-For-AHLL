@@ -39,19 +39,19 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
     const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
     const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
-    const HeaderFun = async () => {
+    const HeaderFun = async (facilityId: any) => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES?.PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken
+            PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken, facilityId
         );
         // console.log(getScopes,"getScopes?.preferenceInfo?.headerLogo")
         setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     };
 
-    const FooterFun = async () => {
+    const FooterFun = async (facilityId: any) => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken
+            PREFERENCE_TYPES.CARDIOLOGY_PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken, facilityId
         );
         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
@@ -82,10 +82,11 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     const CardiologyPdfData = async () => {
         try {
-            await HeaderFun()
-            await FooterFun()
+
             const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData);
+            await HeaderFun(getData?.facilityInfo?.facilityId);
+            await FooterFun(getData?.facilityInfo?.facilityId);
             setCardiologyData({ ...getData });
             await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
                 // console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
