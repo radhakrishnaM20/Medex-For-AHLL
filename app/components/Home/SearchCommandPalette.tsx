@@ -699,7 +699,7 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={capPhoneNumber || userUhid || undefined}
+                          value={searchedValue || capPhoneNumber || userUhid || undefined}
                           onChange={(event) => {
                             // setShowLoader(true);
                             setUsersData([]);
