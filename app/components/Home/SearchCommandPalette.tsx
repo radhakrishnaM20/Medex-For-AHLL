@@ -105,15 +105,15 @@ export const SearchCommandPalette = ({
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
-  useEffect(() => {
-    const timeout = setTimeout(() => { searchingHandler() }, 400)
-    return () => clearTimeout(timeout)
-  }, [searchedValue])
+  // useEffect(() => {
+  //   const timeout = setTimeout(() => { searchingHandler() }, 400)
+  //   return () => clearTimeout(timeout)
+  // }, [searchedValue])
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
-     clearLocalStorage();
-     setUsersData(() => []);
+    clearLocalStorage();
+    setUsersData(() => []);
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
@@ -152,7 +152,7 @@ export const SearchCommandPalette = ({
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-      
+
       const users = await usersService.searchUserByUhid(searchedValue);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
@@ -192,7 +192,7 @@ export const SearchCommandPalette = ({
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
-   //clearLocalStorage();
+    //clearLocalStorage();
 
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
@@ -291,7 +291,7 @@ export const SearchCommandPalette = ({
       let customerInfo = {
         appUserDisplayId: medexUser?.appUserDisplayId,
         title: medexUser?.appUserInfo?.title,
-        babyOf:medexUser?.appUserInfo?.babyOf,
+        babyOf: medexUser?.appUserInfo?.babyOf,
         firstName: medexUser?.appUserInfo?.firstName,
         firstName: medexUser?.appUserInfo?.firstName,
         middleName: medexUser?.appUserInfo?.middleName,
@@ -363,7 +363,7 @@ export const SearchCommandPalette = ({
 
   const close = () => {
     setSearchedValue("")
-    setUsersData(()=>[])
+    setUsersData(() => [])
     setShowLoader(false)
     setShow(false);
     clearLocalStorage();
@@ -396,17 +396,37 @@ export const SearchCommandPalette = ({
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
+
     if (
+
       ["Enter", "Tab"].includes(event.key) ||
+
       [13, 9].includes(event.keyCode)
+
     ) {
+
+      if (event.keyCode === 13) {
+
+        setShowLoader(true);
+
+        const timeout = setTimeout(() => { searchingHandler() }, 400)
+
+        return () => clearTimeout(timeout)
+
+      }
       event.preventDefault();
     } else if (
+
       event.key === "Escape" ||
+
       event.keyCode === 27
+
     ) {
+
       usersData.length && setUsersData([]);
+
     }
+
   };
 
   const relationMapping = async () => {
@@ -679,9 +699,9 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={capPhoneNumber || userUhid || undefined}
+                          value={searchedValue || capPhoneNumber || userUhid || undefined}
                           onChange={(event) => {
-                            setShowLoader(true);
+                            // setShowLoader(true);
                             setUsersData([]);
                             setSearchedValue(event?.target?.value);
                           }}
@@ -1061,33 +1081,33 @@ export const SearchCommandPalette = ({
                                       !registrationType
                                     ) ? (
                                     <>
-                                    {
-                                       registrationType === "newBookAppointment" ? null:
-                                      <button
-                                        type="button"
-                                        className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                        onClick={(e) => {
-                                          setPatientJSONData(activeOption?.uhid);
-                                          setShow(false);
-                                          setUsersData(() => []);
-                                          setSearchedValue("")
-                                        }}
-                                      >
-                                        View Profile
-                                      </button>
-                                    }
                                       {
-                                         registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null:
-                                        oneHubUserPreferences?.preferenceInfo
-                                          .customerDashboard.config
-                                          .isBookNewAppointmentEnable ?
+                                        registrationType === "newBookAppointment" ? null :
                                           <button
                                             type="button"
-                                            onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
-                                            className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                            className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                            onClick={(e) => {
+                                              setPatientJSONData(activeOption?.uhid);
+                                              setShow(false);
+                                              setUsersData(() => []);
+                                              setSearchedValue("")
+                                            }}
                                           >
-                                            Book Appointment
-                                          </button> : null
+                                            View Profile
+                                          </button>
+                                      }
+                                      {
+                                        registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null :
+                                          oneHubUserPreferences?.preferenceInfo
+                                            .customerDashboard.config
+                                            .isBookNewAppointmentEnable ?
+                                            <button
+                                              type="button"
+                                              onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
+                                              className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                            >
+                                              Book Appointment
+                                            </button> : null
                                       }
 
                                     </>
