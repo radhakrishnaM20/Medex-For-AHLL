@@ -114,13 +114,10 @@ export const SearchCommandPalette = ({
     let phoneNumber = searchedValue;
     clearLocalStorage();
     setUsersData(() => []);
-    //localStorage.setItem("userPhoneNumber", event?.target?.value);
-    //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
     setQuery(searchedValue);
     setSearchMno(searchedValue);
     setPhnNumber(searchedValue);
-
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
       const users = await usersService.searchUserByPhoneNumber(phoneNumber);
       users.sort(function (a, b) {
@@ -133,7 +130,7 @@ export const SearchCommandPalette = ({
         return 0;
       });
 
-      setUsersData(users);
+      setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
       }
@@ -146,16 +143,12 @@ export const SearchCommandPalette = ({
         users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
-
       setSearchByUHID(false);
     } else if (
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-
       const users = await usersService.searchUserByUhid(searchedValue);
-      // const prismUhid = await iamService.GetPrismID(event.target.value);
-      // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -335,6 +328,7 @@ export const SearchCommandPalette = ({
     // setOpen(true);
     // setAlertForSelectRelation();
     const medexUser = await usersService.getUserByUHID(uhid);
+    console.log(medexUser, "medexUsermedexUser")
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
@@ -343,9 +337,9 @@ export const SearchCommandPalette = ({
         setNoUserDialog(true);
       }
     } else {
-      setFamilyMemberdata(medexUser);
+      setFamilyMemberdata(() => medexUser);
 
-      goBackToDashboard(medexUser);
+      goBackToDashboard(() => medexUser);
       if (familyTag) {
         // router.push({
         //   pathname: `/customer/${primaryUser.medexUID}`,
@@ -384,9 +378,11 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
+    relationMapping();
+  }, []);
+  useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
-      relationMapping();
     }
     if (userUhid || capPhoneNumber) {
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
@@ -396,37 +392,24 @@ export const SearchCommandPalette = ({
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
-
-    if (
-
-      ["Enter", "Tab"].includes(event.key) ||
-
-      [13, 9].includes(event.keyCode)
-
-    ) {
-
-      if (event.keyCode === 13) {
-
-        setShowLoader(true);
-
-        const timeout = setTimeout(() => { searchingHandler() }, 400)
-
-        return () => clearTimeout(timeout)
-
+    if (showLoader === false) {
+      if (
+        ["Enter", "Tab"].includes(event.key) ||
+        [13, 9].includes(event.keyCode)
+      ) {
+        if (event.keyCode === 13) {
+          setShowLoader(true);
+          const timeout = setTimeout(() => { searchingHandler() }, 400)
+          return () => clearTimeout(timeout)
+        }
+        event.preventDefault();
+      } else if (
+        event.key === "Escape" ||
+        event.keyCode === 27
+      ) {
+        usersData.length && setUsersData([]);
       }
-      event.preventDefault();
-    } else if (
-
-      event.key === "Escape" ||
-
-      event.keyCode === 27
-
-    ) {
-
-      usersData.length && setUsersData([]);
-
     }
-
   };
 
   const relationMapping = async () => {
@@ -760,12 +743,12 @@ export const SearchCommandPalette = ({
                                                   ? person?.dp
                                                   : "../images/df.png"
                                               }
-                                              width="20px"
-                                              height="20px"
+                                              width="30px"
+                                              height="30px"
                                               alt="22"
                                               className="h-6 w-6 flex-none rounded-full"
                                             />
-                                            <span className="ml-3 flex-auto break-all">
+                                            <span className="ml-3 flex-auto break-all text-blue-800 text-base">
                                               {utilService.getDisplayName(
                                                 person?.title,
                                                 person?.fullName,
@@ -850,7 +833,7 @@ export const SearchCommandPalette = ({
 
                               {dataFound === false &&
                                 usersData?.length == 0 &&
-                                searchedValue?.length == 10 &&
+                                searchedValue?.length === 10 &&
                                 !isNaN(searchedValue) ? (
                                 <div>
                                   <div className="bg-white px-2 rounded-lg mb-5 ">
@@ -999,7 +982,7 @@ export const SearchCommandPalette = ({
                                     )}
                                   </h2>
                                   <p className="text-sm leading-6 text-gray-500">
-                                    {activeOption.role}
+                                    {activeOption?.role}
                                   </p>
                                 </div>
                                 <div className="flex flex-auto flex-col justify-between p-6">
@@ -1030,7 +1013,7 @@ export const SearchCommandPalette = ({
                                     </dt>
                                     <dd className="truncate">
                                       <a
-                                        href={`mailto:${activeOption.appUserInfo?.email}`}
+                                        href={`mailto:${activeOption?.appUserInfo?.email}`}
                                         className="text-primary-600 underline"
                                       >
                                         {activeOption?.email}
