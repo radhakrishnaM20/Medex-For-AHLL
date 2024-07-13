@@ -1824,11 +1824,11 @@ const BookAppointments = () => {
 
                               <input
                                 type="text" tabIndex={11}
-                                name="age"
+                                name="ageYears"
                                 maxLength={3}
                                 placeholder="Age is years"
                                 disabled={isDateAuthentic}
-                                id="age"
+                                id="ageYears"
                                 onChange={(e: any) => {
                                   calculateDateOfBirth(e.target.value, yearsMonthsdays?.months, yearsMonthsdays?.days)
                                 }}
@@ -1847,12 +1847,12 @@ const BookAppointments = () => {
                               <input
                                 type="text" tabIndex={12}
                                 placeholder="Age in Months"
-                                name="age"
+                                name="ageMonth"
                                 disabled={isDateAuthentic}
                                 onChange={(e: any) => {
                                   calculateDateOfBirth(yearsMonthsdays?.years, e.target.value, yearsMonthsdays?.days)
                                 }}
-                                id="age"
+                                id="ageMonth"
                                 className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={yearsMonthsdays?.months === null ? "" : yearsMonthsdays?.months}
                               />
@@ -1867,13 +1867,13 @@ const BookAppointments = () => {
                               <input
                                 type="text" tabIndex={13}
                                 disabled={isDateAuthentic}
-                                name="age"
+                                name="ageDay"
                                 maxLength={2}
                                 placeholder="Age in Days"
                                 onChange={(e: any) => {
                                   calculateDateOfBirth(yearsMonthsdays?.years, yearsMonthsdays?.months, e.target.value)
                                 }}
-                                id="age"
+                                id="ageDay"
                                 className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 value={yearsMonthsdays?.days === null ? "" : yearsMonthsdays?.days}
                               />

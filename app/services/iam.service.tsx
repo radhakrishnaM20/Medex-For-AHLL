@@ -25,7 +25,7 @@ class IAM {
 
   async getPreferenceByPreferenceType(
     preferenceType: string,
-    authToken?: string
+    authToken?: string,facilityId?:string
   ) {
     let headers: any = {
       "Content-Type": "application/json",
@@ -35,7 +35,7 @@ class IAM {
     }
     const res = await axios({
       method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}?facilityId=${facilityId}`,
       headers,
     });
     return res?.data?.preference;
