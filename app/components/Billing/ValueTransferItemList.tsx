@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { MedexOrderType } from "../../models/MedexOrder";
+import React, { useState, useEffect } from "react";
+import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import TaxModal from "../Billing/TaxModal";
 import Slider from "../Billing/slider";
 
@@ -14,6 +14,7 @@ function ValueTransferItemList({
   const [show, setShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
   const [selectedTaxGroup, setSelectedTaxGroup] = useState<any>();
+  const [capAppPackageId, setCapAppPackageId] = useState({ text: "", index: -1 });
   const openTaxModal = () => {
     setopen(true);
   };
@@ -37,10 +38,38 @@ function ValueTransferItemList({
     setShow(true);
     setSliderInclusions(contest);
   };
+
+  console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
+  const capAppontmentPackageChangeHandler = (text: any, index: any) => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(text.target.value);
+    if (isValid === true) {
+      const newTableItemData = [...itemData];
+      // newTableItemData[index].capAppointmentPackageId = text;
+      newTableItemData[index] = {
+        ...newTableItemData[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setItemData(() => newTableItemData);
+      const objValueTransfer = {
+        lineItems: newTableItemData,
+      };
+      apiData.valueTransferInfo = objValueTransfer;
+      setApiData({ ...apiData });
+    }
+  }
+  const handleKeyDown = (event: any) => {
+    const key = event.key;
+
+    // Allow only number keys (0-9) and control keys
+    if (!/[0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+      event.preventDefault();
+    }
+  };
   return (
     <div>
       {apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-        itemData.length ? (
+        itemData?.length ? (
         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8 mt-4">
           <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -58,6 +87,12 @@ function ValueTransferItemList({
                       className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                     >
                       PACKAGE NAME
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      CAP App.Package Id
                     </th>
                     <th
                       scope="col"
@@ -128,6 +163,9 @@ function ValueTransferItemList({
                         >
                           {contest?.itemName}
                         </a>
+                      </td>
+                      <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
+                        <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown} />
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.status}

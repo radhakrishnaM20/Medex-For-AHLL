@@ -323,7 +323,7 @@ function OrdersReports() {
                 }
                 condition += dateCondition;
             }
-            // console.log(reportInfo,"dateParamFielddateParamField");
+            console.log(reportInfo,"dateParamFielddateParamField");
             let response
             let newData
             if (reportInfo?.reporttype === "Financial") {

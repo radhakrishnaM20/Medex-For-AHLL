@@ -721,13 +721,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const ValidationsForDobFeilds = () => {
+    // console.log(schemaData?.appUserInfo?.dobInEpoch,generalDetails?.dobInEpoch, ageYear, ageMonth, ageDay, "ValidationsForDobFeilds")
     if (
       !(schemaData?.appUserInfo?.dobInEpoch
         ? schemaData?.appUserInfo?.dobInEpoch
-        : generalDetails?.dobInEpoch) ||
-      !(ageYear || ageMonth || ageDay) || (schemaData?.appUserInfo?.dobInEpoch
+        : generalDetails?.dobInEpoch)
+      || (ageYear < 0 || ageMonth < 0 || ageDay < 0)
+      ||
+      !(ageYear || ageMonth || ageDay)
+      || ((schemaData?.appUserInfo?.dobInEpoch
         ? schemaData?.appUserInfo?.dobInEpoch
-        : generalDetails?.dobInEpoch < 0) || (ageYear < 0 || ageMonth < 0 || ageDay < 0)
+        : generalDetails?.dobInEpoch) < 0)
     ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
@@ -824,11 +828,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    console.log(e, "thisEmail")
     const emailValidationText = e.emailId;
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
-    // console.log(emailRegex.test(emailValidationText), "emailRegex.test(emailValidationText)")
     if (emailRegex.test(emailValidationText)) {
       const domain = emailValidationText.split("@")[1];
 
@@ -924,6 +926,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       searchPincode === undefined || searchArea === null || searchArea === undefined || searchArea === "" || searchArea === " "
     ) {
       setPincodeValidation(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
+      setLoading(false);
+      return;
+    }
+    if ((!inputValueForEmpId || inputValueForEmpId === "") && router?.query?.registrationType === "capAppointment") {
+      setemployeeNumberRequired(true);
       setAlertMessageStatus(true);
       setAlertMessage("Please fill the mandatory fields");
       setLoading(false);
@@ -1255,7 +1264,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //post api call
 
 
-    // console.log(submitButton, "bg-surface postApiCallForRegistration text-lg")
     // if(submitButton){
     //   postApiCallForRegistration(schemaPassing);
     // }
@@ -1635,14 +1643,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
-      const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
+      const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ? epochTimeInMilliseconds / 1000 : epochTimeInMilliseconds;
 
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
 
-      console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
         appUserInfo: {
@@ -1653,8 +1660,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           mobileNumber: tempCapAppointmentData?.data?.capOrder?.customerInfo?.phone,
           dob: date_ofBirth,
           gender: tempCapAppointmentData?.data?.capOrder?.customerInfo?.gender,
-          dobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
-          ahllDobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
+          dobInEpoch: epochTimeInSeconds,
+          ahllDobInEpoch: epochTimeInSeconds,
           communication: {
             emailId: tempCapAppointmentData?.data?.capOrder?.customerInfo?.email,
             isEmailVerified: false,
@@ -1667,14 +1674,25 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       };
 
+      // let dob = (patient?.appUserInfo?.dobInEpoch);
+      if (patient?.employerInfo?.employeeId) {
+        setInputValueForEmpId(patient?.employerInfo?.employeeId);
+        setemployeeNumberRequired(false);
+      } else {
+        setemployeeNumberRequired(true);
+        setInputValueForEmpId("");
+      }
+      if (patient?.employerInfo?.employerName) {
+        setSelectedSponsor(patient?.employerInfo?.employerName);
+      } else {
+        setSelectedSponsor("");
+      }
 
-      let dob = (patient?.appUserInfo?.dobInEpoch);
-      dobInEpochToAge(dob);
-      setInputValueForEmpId(patient?.employerInfo?.employeeId);
-      setSelectedSponsor(patient?.employerInfo?.employerName);
+
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(patient?.appUserInfo?.dobInEpoch);
+
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
       setSchemaData({ ...tempSchemaData });
@@ -1761,6 +1779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           },
         };
       }
+      //dobInEpochToAge(dob);
       setGender(tempPatient?.[0]?.gender);
     }
     setPrismUHID(uhid);
@@ -1801,7 +1820,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
-
+    let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
+    dobInEpochToAge(dob);
     getRegisteredData(patient);
   };
 
@@ -1817,7 +1837,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const epochTimeInSeconds = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch;
       // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
-      console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth")
       // let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
 
       // // Check if dob is a valid date
@@ -2191,7 +2210,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setEmployerNameId((employer: any) => ({ ...employer, name: schemaData?.employerInfo?.employerName, id: schemaData?.employerInfo?.employerId }))
       const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies;
       setInsuranceData(() => tempInsuranceInfo);
-      setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
+      if (schemaData?.employerInfo?.employeeId) {
+        setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
+      }
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
 
       reset({
@@ -2675,10 +2696,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const dobInEpochToAge = (dob: any) => {
-    console.log(dob, "ageYearsFunctions")
     let monthAge: any;
-
     var currentDate = new Date(dob);
+
     if (dob == null || dob == "") {
       return false;
     } else {
@@ -2777,7 +2797,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //     ? dateNewc(moment(generalDetails?.ahllDobInEpoch * 1000).unix())
     //     : dateNewc(moment(generalDetails?.dobInEpoch * 1000).unix());
     //   dateValue = moment(date).format("DD/MM/YYYY");
-    //   console.log(date, "ahllDobInEpoch")
     // }
     if (e?.target?.value == "Baby.") {
       setBabyField(true);
@@ -3072,7 +3091,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   //   if (getScopes?.length > 0) {
   //     const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REGISTRATION_CONCENT_FORM);
-  //     console.log(scopesFromPreference?.[0]?.preferenceInfo?.template, " buttonss111");
   //     setConsentTemplate(scopesFromPreference?.[0]?.preferenceInfo?.template ? scopesFromPreference?.[0]?.preferenceInfo?.template : "")
   //   }
   // }
@@ -3309,7 +3327,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //     CalculateDOB();
   //     setAuthenticatedDOB(false);
   //   } else if (babyField) {
-  //     console.log(ageYear, "ageYear")
   //     CalculateDOBForBaby(ageYear, ageMonth, ageDay);
   //   } else {
   //     setAuthenticatedDOB(true);
@@ -4230,6 +4247,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <Controller
                             render={({ field }) => (
                               <input
+                                {...console.log(field, "thispatientdatafirstnamenotcoming")}
                                 {...field}
                                 type="text"
                                 name="firstName"
@@ -4240,6 +4258,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 id="firstName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
+
                               />
                             )}
                             name="firstName"
@@ -4397,7 +4416,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     Date of Birth
                                     <span className="text-red-700 flex">*</span>
                                   </label>
-                                  {console.log(dateValue, generalDetails?.dob, "rendering", "dob to render")}
                                   <Controller
                                     render={({ field }) => (
                                       dateValue !== "Invalid date" && (
@@ -4460,7 +4478,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(dateValue, generalDetails?.dob, "rendering")}
                                 <Controller
                                   render={({ field }) => (
                                     dateValue !== "Invalid date" && (
@@ -4532,12 +4549,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearOne",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -4582,12 +4593,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearTwo",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <div className="flex">
@@ -4657,12 +4662,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
-                                "renderingYearThree",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -7736,7 +7735,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </InfiniteScroll>
                         </div>
                       ) : null}
-                      {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
+                      {(schemaData?.deactivatedInfo?.deactivatedAt || (selectedSponsor !== "" && router?.query?.registrationType === "capAppointment")) ? null : (
                         <button
                           className=" text-xs underline"
                           onClick={clearData}

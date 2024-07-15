@@ -42,11 +42,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
     console.log(reportRefId, authToken, status, "reportRefId, authToken, status")
 
 
-    const HeaderFun = async () => {
+    const HeaderFun = async (facilityId:any) => {
         try {
             const getScopes = await iamService.getPreferenceByPreferenceType(
-                PREFERENCE_TYPES.PRINT_LOGOS,
-                authToken || (loggedInUser && loggedInUser.authToken) // Using logical OR operator for token selection
+                PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
+                authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
+                facilityId
             );
             setHeadePref(getScopes?.preferenceInfo?.headerLogo);
         } catch (error) {
@@ -54,12 +55,14 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         }
     };
 
-    const FooterFun = async () => {
+    const FooterFun = async (facilityId:any) => {
         try {
             const getScopes = await iamService.getPreferenceByPreferenceType(
-                PREFERENCE_TYPES.PRINT_LOGOS,
-                authToken || (loggedInUser && loggedInUser.authToken) // Using logical OR operator for token selection
+                PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
+                authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
+                facilityId
             );
+            console.log(getScopes?.preferenceInfo,authToken?.decodedTokenInfo,"getScopes?.preferenceInfo");
             setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
         } catch (error) {
             console.error("Error fetching footer preferences:", error); // Log any errors that occur during the process
@@ -90,10 +93,11 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
 
     const radiologyDataApi = async () => {
         try {
-            await HeaderFun();
-            await FooterFun();
+           
             const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData?.data?.data);
+            await HeaderFun(getData?.data?.data?.facilityInfo?.facilityId);
+            await FooterFun(getData?.data?.data?.facilityInfo?.facilityId);
             setRadiologyData({ ...getData?.data?.data });
             await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
                 console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)
