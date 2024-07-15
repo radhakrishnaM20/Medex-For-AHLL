@@ -141,7 +141,9 @@ const BillActionCenter = ({
   onlyRegFeeIsPresent,
   commanApproval,
   resetButtonDisable,
-  buttonDisable, remarks
+  buttonDisable, remarks,
+  checkOutButtonDisbale, 
+  setCheckOutButtonDisbale
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -184,7 +186,7 @@ const BillActionCenter = ({
     (state: any) => state.preferences
   );
   const [disableCreateOrder, setDisableCreateOrder] = useState(false)
-  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
+  // const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",

@@ -916,6 +916,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if ((!inputValueForEmpId || inputValueForEmpId === "") && router?.query?.registrationType === "capAppointment") {
+      setemployeeNumberRequired(true);
+      setAlertMessageStatus(true);
+      setAlertMessage("Please fill the mandatory fields");
+      setLoading(false);
+      return;
+    }
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -1615,8 +1622,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
 
       // let dob = (patient?.appUserInfo?.dobInEpoch);
-      setInputValueForEmpId(patient?.employerInfo?.employeeId);
-      setSelectedSponsor(patient?.employerInfo?.employerName);
+      if (patient?.employerInfo?.employeeId) {
+        setInputValueForEmpId(patient?.employerInfo?.employeeId);
+        setemployeeNumberRequired(false);
+      } else {
+        setemployeeNumberRequired(true);
+        setInputValueForEmpId("");
+      }
+      if (patient?.employerInfo?.employerName) {
+        setSelectedSponsor(patient?.employerInfo?.employerName);
+      } else {
+        setSelectedSponsor("");
+      }
+
+
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
         let epochInDob = convertEpochToDob(patient?.appUserInfo?.dobInEpoch);
@@ -2138,7 +2157,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // setEmployerNameId((employer: any) => ({ ...employer, name: schemaData?.employerInfo?.employerName, id: schemaData?.employerInfo?.employerId }))
       const tempInsuranceInfo = schemaData?.employerInfo?.insurance_companies;
       setInsuranceData(() => tempInsuranceInfo);
-      setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
+      if (schemaData?.employerInfo?.employeeId) {
+        setInputValueForEmpId(schemaData?.employerInfo?.employeeId);
+      }
       setInputValueForInsurance(schemaData?.employerInfo?.insurance);
 
       reset({
@@ -7631,7 +7652,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           </InfiniteScroll>
                         </div>
                       ) : null}
-                      {schemaData?.deactivatedInfo?.deactivatedAt ? null : (
+                      {(schemaData?.deactivatedInfo?.deactivatedAt || (selectedSponsor !== "" && router?.query?.registrationType === "capAppointment")) ? null : (
                         <button
                           className=" text-xs underline"
                           onClick={clearData}

@@ -161,7 +161,6 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         OrderDataFun(),
         CreditNoteData(),
       ]);
-
       setTimeout(PrintFun, 3500);
     };
 
