@@ -149,6 +149,7 @@ const RetailBill = () => {
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
   const [loadingFulfilments, setLoadingFulfilments] = useState(false)
   const [remarks, setRemarks] = useState("");
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -2367,7 +2368,7 @@ const RetailBill = () => {
   // }, [tableItemData])
 
   const onItemSelected = async (items: any) => {
-
+    setCheckOutButtonDisbale(() => true)
     let serviceValidate = false;
     if (items?.sku?.skuType === Sku_Type?.PACKAGE || items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) {
       // console.log(items,"onItemSelected1234")
@@ -2915,6 +2916,7 @@ const RetailBill = () => {
     }
     // applyDiscount(discountInfo);
     // }
+    
     return tableItemData;
   };
 
@@ -3219,6 +3221,8 @@ const RetailBill = () => {
             commanApproval={!showButtons}
             resetButtonDisable={false}
             remarks={remarks}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            checkOutButtonDisbale={checkOutButtonDisbale}
           />
         </div>
 
@@ -3323,6 +3327,7 @@ const RetailBill = () => {
             applyDiscountPlan={applyDiscountPlan}
             discountInfo={discountInfo}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
@@ -3380,6 +3385,7 @@ const RetailBill = () => {
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
             creditNoteId={creditNoteId}
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
+            
           />
 
           <ConsultationForm
