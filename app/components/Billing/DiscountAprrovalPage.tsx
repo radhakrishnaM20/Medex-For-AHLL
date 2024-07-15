@@ -87,6 +87,7 @@ const RetailBill = () => {
   const [isDiscountCleared, setIsDiscountCleared] = useState(false);
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState()
   const [buttonDisable, setButtonDisable] = useState(false);
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   let estimateRoutingStatus = false;
 
   let getScopes: any = [];
@@ -1114,6 +1115,7 @@ const RetailBill = () => {
             commanApproval={!showButtons}
             resetButtonDisable={!showResetButtons}
             buttonDisable={buttonDisable}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1162,6 +1164,7 @@ const RetailBill = () => {
             setMappedItems={setMappedItems}
             isDiscountEnabled={getDiscountStatus}
             disable={discountAdmin}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}
