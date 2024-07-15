@@ -472,35 +472,35 @@ const CorporateItemsList = ({
     setCustomAttributes(contest);
   };
 
-  useEffect(() => {
-    if (capAppPackageId?.index !== -1) {
-      const newTableItemData = [...tableItemData];
-      newTableItemData[capAppPackageId.index] = {
-        ...newTableItemData[capAppPackageId.index],
-        capAppointmentPackageId: capAppPackageId.text
-      };
-      setTableItemData(() => newTableItemData);
-
-      // Update the relevant item in mappedItems
-      const newMappedItems = [...mappedItems];
-      newMappedItems[capAppPackageId.index] = {
-        ...newMappedItems[capAppPackageId.index],
-        capAppointmentPackageId: capAppPackageId.text
-      };
-      setMappedItems(() => newMappedItems);
-    }
-  }, [capAppPackageId]);
-
-  console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(text.target.value);
+    let isValid = regex.test(text?.target?.value);
     if (isValid === true) {
-      setCapAppPackageId((obj) => ({ ...obj, text: text?.target?.value, index: index }))
+      const newMappedItems = [...mappedItems];
+      newMappedItems[index] = {
+        ...newMappedItems[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setMappedItems(() => newMappedItems);
+      
+      const newTableItemData = [...tableItemData];
+      newTableItemData[index] = {
+        ...newTableItemData[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setTableItemData(() => newTableItemData);
     }
-    // tableItemData[index].capAppointmentPackageId = text?.target?.value;
-    // mappedItems[index].capAppointmentPackageId = text?.target?.value;
+
   }
+  const handleKeyDown = (event:any) => {
+    const key = event.key;
+
+    // Allow only number keys (0-9) and control keys
+    if (!/[0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+      event.preventDefault();
+    }
+  };
+  
 
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
@@ -733,7 +733,7 @@ const CorporateItemsList = ({
                       const message = "No items Added";
                       return (
                         <tr
-                          key={idx}
+                          key={idx + 1}
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
@@ -812,7 +812,8 @@ const CorporateItemsList = ({
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                             <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} />
+                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)}  onKeyDown={handleKeyDown}
+                              />
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
@@ -1269,11 +1270,11 @@ const CorporateItemsList = ({
                         </th>
                       ) : null}
                       <th
-                          scope="col"
-                          className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                        >
-                          CAP App.Package Id
-                        </th>
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        CAP App.Package Id
+                      </th>
 
                       {ApiData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1446,8 +1447,8 @@ const CorporateItemsList = ({
                                 </td>
                               ) : null}
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.capAppointmentPackageId}
-                                </td>
+                                {contest?.capAppointmentPackageId}
+                              </td>
                               {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <div>

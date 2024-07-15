@@ -38,30 +38,34 @@ function ValueTransferItemList({
     setShow(true);
     setSliderInclusions(contest);
   };
-  useEffect(() => {
-    const newTableItemData = [...itemData];
-    if (capAppPackageId?.index !== -1) {
-      newTableItemData[capAppPackageId.index] = {
-        ...newTableItemData[capAppPackageId.index],
-        capAppointmentPackageId: capAppPackageId.text
-      };
-      setItemData(() => newTableItemData);
-    }
-    const objValueTransfer = {
-      lineItems: newTableItemData,
-    };
-    apiData.valueTransferInfo = objValueTransfer;
-    setApiData({ ...apiData });
-  }, [capAppPackageId]);
 
   console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(text.target.value);
     if (isValid === true) {
-      setCapAppPackageId((obj) => ({ ...obj, text: text?.target?.value, index: index }))
+      const newTableItemData = [...itemData];
+      // newTableItemData[index].capAppointmentPackageId = text;
+      newTableItemData[index] = {
+        ...newTableItemData[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setItemData(() => newTableItemData);
+      const objValueTransfer = {
+        lineItems: newTableItemData,
+      };
+      apiData.valueTransferInfo = objValueTransfer;
+      setApiData({ ...apiData });
     }
   }
+  const handleKeyDown = (event: any) => {
+    const key = event.key;
+
+    // Allow only number keys (0-9) and control keys
+    if (!/[0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+      event.preventDefault();
+    }
+  };
   return (
     <div>
       {apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
@@ -161,7 +165,7 @@ function ValueTransferItemList({
                         </a>
                       </td>
                       <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} />
+                        <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown} />
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.status}
