@@ -385,8 +385,10 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
+    if (exchangeToken) {
     relationMapping();
-  }, []);
+    }
+  }, [exchangeToken]);
   useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
