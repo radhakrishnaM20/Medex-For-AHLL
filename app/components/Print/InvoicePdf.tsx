@@ -155,11 +155,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   useEffect(() => {
     const fetchData = async () => {
       await Promise.all([
+        HeaderFun(),
+        FooterFun(),
         InvoicePdfData(),
         OrderDataFun(),
         CreditNoteData(),
-        HeaderFun(),
-        FooterFun(),
       ]);
 
       setTimeout(PrintFun, 3500);

@@ -6,7 +6,7 @@ class IAM {
   iamConfig = configService.iam();
   iamMasterConfig = configService.iamMaster();
   // consultationData = configService.GetConsultationData();
-  constructor() {}
+  constructor() { }
 
   getExchangeToken(auth0IdToken: string, facilityId?: any, role?: string) {
     return axios({
@@ -25,7 +25,7 @@ class IAM {
 
   async getPreferenceByPreferenceType(
     preferenceType: string,
-    authToken?: string,facilityId?:string
+    authToken?: string, facilityId?: string
   ) {
     let headers: any = {
       "Content-Type": "application/json",
@@ -33,11 +33,20 @@ class IAM {
     if (authToken) {
       headers.Authorization = `Bearer ${authToken}`;
     }
-    const res = await axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}?facilityId=${facilityId}`,
-      headers,
-    });
+    let res: any = {}
+    if (facilityId) {
+      res = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}?facilityId=${facilityId}`,
+        headers,
+      });
+    } else {
+      res = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
+        headers,
+      });
+    }
     return res?.data?.preference;
   }
   async getPreferences() {
@@ -167,7 +176,7 @@ class IAM {
     });
     return res;
   }
-  async getSignature(resourceId: string,authToken?:any) {
+  async getSignature(resourceId: string, authToken?: any) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -193,7 +202,7 @@ class IAM {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.iamConfig.url}/${this.iamConfig.path.resource.updatePassword}`,
-     
+
     });
   }
   getAnnouncements() {
