@@ -101,6 +101,7 @@ const CorporateBill = () => {
   const [consultingDoctors, setConsultingDoctors] = useState();
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [remarks, setRemarks] = useState("");
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
     doctorName: "",
@@ -1765,6 +1766,8 @@ const CorporateBill = () => {
             commanApproval={false}
             resetButtonDisable={false}
             remarks={remarks}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            checkOutButtonDisbale={checkOutButtonDisbale}
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>

@@ -775,6 +775,7 @@ const CapDashboard = () => {
           await ordersService
             .createOrdersData({ ...OrderSchema })
             .then((res: any) => {
+              console.log(res?.data, "cap Appointment conversion");
               if (res?.data?.orderId) {
                 console.log(`capordersService`, res);
                 router.push(

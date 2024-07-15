@@ -57,7 +57,8 @@ const RetailItemsList = ({
   actionDisabled,
   applyDiscountPlan,
   discountInfo,
-  applyDiscountForDiscretionaryDiscount
+  applyDiscountForDiscretionaryDiscount,
+  setCheckOutButtonDisbale
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -480,7 +481,12 @@ const RetailItemsList = ({
     } else {
       setActionDisabled ? setActionDisabled(false) : null
     }
+   
   }, [tableItemData]);
+
+  useEffect(()=>{
+    setCheckOutButtonDisbale(()=>false);
+  },[mappedItems?.length])
 
   const showSlider = (contest: any) => {
     setShow(true);
