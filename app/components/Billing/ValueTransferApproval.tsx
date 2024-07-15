@@ -73,7 +73,7 @@ const BillCancelProgress = () => {
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [approvalLogId, setApprovalLogId] = useState<any>()
-
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
 
   const getData = async () => {
     let amountPaid = 0;
@@ -330,6 +330,7 @@ const BillCancelProgress = () => {
                 setMappedItems={setMappedItems}
                 cancelledItems={cancelledItems}
                 setCancelledItems={setCancelledItems}
+                setCheckOutButtonDisbale={setCheckOutButtonDisbale}
               />
             </div>
             <div>
