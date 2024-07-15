@@ -33,15 +33,14 @@ class IAM {
     if (authToken) {
       headers.Authorization = `Bearer ${authToken}`;
     }
-    let res: any = {};
+    let res: any = {}
     if (facilityId) {
       res = await axios({
         method: HTTP_METHODS.GET,
         url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}?facilityId=${facilityId}`,
         headers,
       });
-    }
-    else {
+    } else {
       res = await axios({
         method: HTTP_METHODS.GET,
         url: `${this.iamConfig.url}/${this.iamConfig.path.preferences.getPreferenceByPreferenceType}/${preferenceType}`,
