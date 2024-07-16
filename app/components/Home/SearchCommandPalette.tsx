@@ -699,7 +699,7 @@ export const SearchCommandPalette = ({
                             // setShowLoader(true);
                             setUsersData([]);
                             setSearchedValue(event?.target?.value);
-                           
+                            setDataFound(()=>true)
                             setUserDataOnClickState(false);
                           }}
                           onKeyDown={(e) => onKeyDownHandler(e)}
@@ -847,7 +847,7 @@ export const SearchCommandPalette = ({
 
                               {dataFound === false &&
                                 usersData?.length == 0 &&
-                                searchedValue?.length === 10 &&
+                                //  searchedValue?.length === 10 &&
                                 !isNaN(searchedValue) ? (
                                 <div>
                                   <div className="bg-white px-2 rounded-lg mb-5 ">
