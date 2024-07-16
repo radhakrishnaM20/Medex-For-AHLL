@@ -202,8 +202,8 @@ function OrdersReports() {
         if (event.target.value === "Daily Summary") {
 
             let body = {
-                from: dateFilters.from,
-                to: dateFilters.to
+                from: dateFilters?.from,
+                to: dateFilters?.to
             };
             if (selectedFacilityId) {
                 body['facilityId'] = selectedFacilityId;
