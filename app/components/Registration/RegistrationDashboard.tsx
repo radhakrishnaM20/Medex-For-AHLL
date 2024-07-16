@@ -397,7 +397,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       objDob = `${day}/${month}/${year}`
       schemaPassing.appUserInfo.dob = objDob
     }
-    schemaPassing.appUserInfo.dob = '10/05/1885';
+    // schemaPassing.appUserInfo.dob = '10/05/1885';
     // console.log(schemaPassing?.appUserInfo, "postApiCallForRegistration");
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -573,11 +573,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
   };
   const cancelButtonFun = () => {
-    if (router?.query?.prismUHId) {
-      router.push(`/customer/${schemaData.medexUID}`);
-    } else if (editStatus) {
-      router.push(`/customer/${schemaData.medexUID}`);
-    } else {
+    if ((router?.query?.prismUHId ||editStatus) && schemaData?.medexUID) {
+      router.push(`/customer/${schemaData?.medexUID}`);
+    } 
+    // else if (editStatus && schemaData?.medexUID) {
+    //   router.push(`/customer/${schemaData?.medexUID}`);
+    // }
+     else {
       router.push(`/home`);
     }
   };
