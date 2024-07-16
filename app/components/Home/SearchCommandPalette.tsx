@@ -99,7 +99,7 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-  const capPhoneNumber = localStorage.getItem("userPhoneNumber");
+  let capPhoneNumber = localStorage.getItem("userPhoneNumber");
 
   const userUhid = localStorage.getItem("userUhid");
 
@@ -694,11 +694,12 @@ export const SearchCommandPalette = ({
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={searchedValue || capPhoneNumber || userUhid || undefined}
+                          value={searchedValue ? searchedValue : userUhid ? userUhid : capPhoneNumber ? capPhoneNumber : undefined}
                           onChange={(event) => {
                             // setShowLoader(true);
                             setUsersData([]);
                             setSearchedValue(event?.target?.value);
+                           
                             setUserDataOnClickState(false);
                           }}
                           onKeyDown={(e) => onKeyDownHandler(e)}
@@ -738,7 +739,7 @@ export const SearchCommandPalette = ({
                                       <Combobox.Option
                                         as="div"
                                         key={person.uhid}
-                                        onClick={(e) =>  {e.preventDefault(), UserClickHandler(activeOption)}}
+                                        onClick={(e) => { e.preventDefault(), UserClickHandler(activeOption) }}
                                         value={person}
                                         className={({ active }) =>
                                           classNames(
