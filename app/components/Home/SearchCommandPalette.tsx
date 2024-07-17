@@ -788,7 +788,8 @@ export const SearchCommandPalette = ({
                                           classNames(
                                             "flex cursor-default select-none items-center rounded-md p-2",
                                             active &&
-                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700",
+                                            userDataOnClick?.uhid === person?.uhid && "bg-primary-100" //"bg-[#bbf7d0]"
                                           )
                                         }
                                       >
@@ -1011,7 +1012,7 @@ export const SearchCommandPalette = ({
                               <>
                                 <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
                                   <div className="flex-none p-6 text-center">
-                                    Selected Patient Details
+                                    {userDataOnClick ? "Selected Patient Details" : "Please Select Patient"}
                                   </div>
                                   <div className="flex-none p-6 text-center">
                                     <img
