@@ -65,7 +65,7 @@ export const SearchCommandPalette = ({
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState(false);
-  const [userDataOnClick, setUserDataOnClick] = useState();
+  const [userDataOnClick, setUserDataOnClick] = useState<any>({});
   const [userDataOnClickState, setUserDataOnClickState] = useState(false)
   const [searchedValue, setSearchedValue] = useState(capPhoneNumber);
   const [noUserDialog, setNoUserDialog] = useState(false);
@@ -102,21 +102,20 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-  
-
   const userUhid = localStorage.getItem("userUhid");
 
-  console.log(capPhoneNumber, userUhid, "capPhoneNumber");
+  console.log(capPhoneNumber, userDataOnClick, userUhid, "capPhoneNumber");
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
   useEffect(() => {
-    localStorage.removeItem("userPhoneNumber") ;
+    localStorage.removeItem("userPhoneNumber");
   }, [searchedValue])
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
     clearLocalStorage();
+    setUserDataOnClick(() => { });
     setUsersData(() => []);
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
@@ -386,6 +385,7 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     relationMapping();
+    setUserDataOnClick(() => { });
   }, []);
   useEffect(() => {
     if (exchangeToken) {
@@ -395,7 +395,7 @@ export const SearchCommandPalette = ({
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
-
+    setUserDataOnClick(() => { });
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
@@ -724,7 +724,8 @@ export const SearchCommandPalette = ({
                             // setShowLoader(true);
                             setUsersData([]);
                             setSearchedValue(event?.target?.value);
-                            setDataFound(() => true)
+                            setUserDataOnClick(() => { });
+                            setDataFound(() => true);
                             setUserDataOnClickState(false);
                           }}
                           onKeyDown={(e) => onKeyDownHandler(e)}
@@ -734,8 +735,9 @@ export const SearchCommandPalette = ({
                           onClick={(e) => {
                             setUsersData([]);
                             setDataFound(() => true);
+                            setUserDataOnClick(() => { });
                             setUserDataOnClickState(false);
-                            dataSearchHandler(e)
+                            dataSearchHandler(e);
                           }}
                           aria-label="Search"
                         >
@@ -881,7 +883,7 @@ export const SearchCommandPalette = ({
                               )}
 
                               {dataFound === false &&
-                                usersData?.length == 0 &&
+                                usersData?.length === 0 &&
                                 //  searchedValue?.length === 10 &&
                                 !isNaN(searchedValue) ? (
                                 <div>
@@ -1044,13 +1046,6 @@ export const SearchCommandPalette = ({
                                         D.O.B
                                       </dt>
                                       <dd className="truncate">
-                                        {/* {console.log(
-                                        convertToDDMMYYYY(userDataOnClick?.dob),
-                                        moment(
-                                          userDataOnClick?.ahllDobInEpoch * 1000
-                                        ).format("DD/MM/YYYY"),
-                                        "activeOption"
-                                      )} */}
                                         {userDataOnClick?.ahllDobInEpoch
                                           ? moment(
                                             userDataOnClick?.ahllDobInEpoch * 1000
