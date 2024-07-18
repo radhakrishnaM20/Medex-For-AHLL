@@ -1034,6 +1034,7 @@ const PostBillDiscountApprovalPage = () => {
             resetButtonDisable={!showResetButtons}
             buttonDisable={buttonDisable}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            setLoading={setLoading}
           />
           {loading ? <Loader /> : null}
         </div>

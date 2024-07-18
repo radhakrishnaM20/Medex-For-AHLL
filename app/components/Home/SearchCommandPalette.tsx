@@ -1011,7 +1011,7 @@ export const SearchCommandPalette = ({
                             {usersData?.length > 0 && (
                               <>
                                 <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
-                                  <div className="flex-none p-6 text-center">
+                                  <div className="flex-none p-6 text-center bg-primary-100 text-blue-800">
                                     {userDataOnClick ? "Selected Patient Details" : "Please Select Patient"}
                                   </div>
                                   <div className="flex-none p-6 text-center">
@@ -1157,16 +1157,23 @@ export const SearchCommandPalette = ({
                                     ) : null}
                                     {!familyTag &&
                                       // (userUhid || capPhoneNumber) &&
-                                      registrationType === "capAppointment" ? (
+                                      registrationType === "capAppointment" && userDataOnClick ? (
                                       <button
                                         type="button"
                                         className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                         onClick={(e) => {
-                                          createCapAppointment(userDataOnClick);
-                                          setShow(false);
-                                          setUsersData(() => []);
-                                          setSearchedValue("")
-                                          clearLocalStorage()
+                                          if (userDataOnClick) {
+                                            createCapAppointment(userDataOnClick);
+                                            setShow(false);
+                                            setUsersData(() => []);
+                                            setSearchedValue("")
+                                            clearLocalStorage()
+                                          } else {
+                                            setAlertMessage('Please Select User'); 
+                                            setAlertMessageStatus(true);
+                                            e.preventDefault();
+                                          }
+
                                         }}
                                       >
                                         Place Order

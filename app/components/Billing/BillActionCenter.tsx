@@ -142,8 +142,10 @@ const BillActionCenter = ({
   commanApproval,
   resetButtonDisable,
   buttonDisable, remarks,
-  checkOutButtonDisbale, 
-  setCheckOutButtonDisbale
+  checkOutButtonDisbale,
+  setCheckOutButtonDisbale,
+  cleardiscountButtonDisbale,
+  setCleardiscountButtonDisbale
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -238,6 +240,16 @@ const BillActionCenter = ({
     }
     getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
+
+
+  useEffect(() => {
+    if (checkOutButtonDisbale === true) {
+      setLoading(() => true);
+    } else {
+      setLoading(() => false);
+    }
+
+  }, checkOutButtonDisbale)
 
   const getCancellationDateFun = async () => {
     if (getScopes?.length > 0) {
@@ -842,7 +854,7 @@ const BillActionCenter = ({
 
   const discountApprovalHandler = async () => {
     setLoading(true);
-
+    setCleardiscountButtonDisbale(() => true);
     if (
       ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.DiscretionaryDiscount
@@ -897,7 +909,7 @@ const BillActionCenter = ({
         createdAt: moment(new Date()).unix(),
         createdBy: loggedInUser,
       };
-      
+
       if (
         ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount

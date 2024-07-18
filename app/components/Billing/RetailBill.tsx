@@ -150,6 +150,7 @@ const RetailBill = () => {
   const [loadingFulfilments, setLoadingFulfilments] = useState(false)
   const [remarks, setRemarks] = useState("");
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
+  const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -3223,6 +3224,8 @@ const RetailBill = () => {
             remarks={remarks}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             checkOutButtonDisbale={checkOutButtonDisbale}
+            setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+            cleardiscountButtonDisbale={cleardiscountButtonDisbale}
           />
         </div>
 
@@ -3347,6 +3350,9 @@ const RetailBill = () => {
               setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
               discountApprover={discountApprover}
               setDiscountApprover={setDiscountApprover}
+              setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+              setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+            cleardiscountButtonDisbale={cleardiscountButtonDisbale}
             />
           ) : null}
 

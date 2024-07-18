@@ -151,8 +151,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
-          console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
           if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+            // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
               registrationId: item?.attributes?.registrationId,
