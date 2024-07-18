@@ -42,7 +42,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
     console.log(reportRefId, authToken, status, "reportRefId, authToken, status")
 
 
-    const HeaderFun = async (facilityId:any) => {
+    const HeaderFun = async (facilityId: any) => {
         try {
             const getScopes = await iamService.getPreferenceByPreferenceType(
                 PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
@@ -55,14 +55,14 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
         }
     };
 
-    const FooterFun = async (facilityId:any) => {
+    const FooterFun = async (facilityId: any) => {
         try {
             const getScopes = await iamService.getPreferenceByPreferenceType(
                 PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
                 authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
                 facilityId
             );
-            console.log(getScopes?.preferenceInfo,authToken?.decodedTokenInfo,"getScopes?.preferenceInfo");
+            console.log(getScopes?.preferenceInfo, authToken?.decodedTokenInfo, "getScopes?.preferenceInfo");
             setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
         } catch (error) {
             console.error("Error fetching footer preferences:", error); // Log any errors that occur during the process
@@ -93,7 +93,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
 
     const radiologyDataApi = async () => {
         try {
-           
+
             const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData?.data?.data);
             await HeaderFun(getData?.data?.data?.facilityInfo?.facilityId);
@@ -131,14 +131,13 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 res?.data?.data?.map((item: any) => {
                     console.log("rajaraaaaaa", item, consuctingDoctorId)
                     if (consuctingDoctorId === item?.attributes?.providerId) {
-                        console.log("ResourceInfoFromEMRSchema-111111132232424",item, ResourceInfoFromEMRSchema)
+                        console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
                             registrationId: item?.attributes?.registrationId,
                             fullName: item?.attributes?.fullName
                         }
                         setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-
                     }
                 }
                 );
@@ -427,12 +426,12 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                         <div>
                                             {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        {/* <div>
+                                        <div>
                                             {getEmrDoctorInfoFromEMR?.qualification || "--"}
-                                        </div> */}
-                                        {/* <div>
+                                        </div>
+                                        <div>
                                             {getEmrDoctorInfoFromEMR?.registrationId || "--"}
-                                        </div> */}
+                                        </div>
                                         <div>Radiology</div>
                                     </td>
                                 </tr>

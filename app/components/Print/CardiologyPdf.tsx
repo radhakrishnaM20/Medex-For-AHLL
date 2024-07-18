@@ -82,7 +82,6 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     const CardiologyPdfData = async () => {
         try {
-
             const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData);
             await HeaderFun(getData?.facilityInfo?.facilityId);
@@ -128,7 +127,6 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                             fullName: item?.attributes?.fullName
                         }
                         setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-
                     }
                 }
                 );
@@ -430,12 +428,12 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                         <div>
                                             {cardiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        {/* <div>
-                                        {getEmrDoctorInfoFromEMR?.qualification || "--"}
+                                        <div>
+                                            {getEmrDoctorInfoFromEMR?.qualification || "--"}
                                         </div>
                                         <div>
                                             {getEmrDoctorInfoFromEMR?.registrationId || "--"}
-                                        </div> */}
+                                        </div>
                                         <div>Cardiology</div>
                                     </td>
                                 </tr>
