@@ -787,7 +787,7 @@ export const SearchCommandPalette = ({
                                         className={({ active }) =>
                                           classNames(
                                             "flex cursor-default select-none items-center rounded-md p-2",
-                                            active &&
+                                            (active && userDataOnClick?.uhid !== person?.uhid) &&
                                             "bg-secondary-200 hover:text-base hover:text-black text-secondary-700",
                                             userDataOnClick?.uhid === person?.uhid && "bg-primary-100" //"bg-[#bbf7d0]"
                                           )
