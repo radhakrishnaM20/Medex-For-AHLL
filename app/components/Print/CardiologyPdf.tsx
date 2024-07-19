@@ -107,8 +107,8 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                     );
                 }
             })
-            if (cardiologyData?.conductingDoctorInfo?.conductedById) {
-                getDoctorInfo();
+            if (getData?.conductingDoctorInfo?.conductedById) {
+                getDoctorInfo(getData?.conductingDoctorInfo?.conductedById);
             }
         } catch (error: any) {
             console.log("CardiologyPdfData", error?.message)
@@ -116,14 +116,14 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     };
 
-    const getDoctorInfo = async () => {
-        await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+    const getDoctorInfo = async (conductedDoctorId:any) => {
+        await emrService.getEmrResourceInfo(conductedDoctorId).then((res) => {
             console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa", item, cardiologyData?.conductingDoctorInfo?.conductedById)
-                    if (cardiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+                    console.log("rajaraaaaaa", item, conductedDoctorId)
+                    if (conductedDoctorId === item?.attributes?.providerId) {
                         console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,

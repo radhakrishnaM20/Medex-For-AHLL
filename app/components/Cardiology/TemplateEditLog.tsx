@@ -31,6 +31,8 @@ function TemplateEditLog({
   reversedReportNotes,
   setCardiologyData,
   setReversedReportNotes,
+  disableSaveButton,
+  setDisableSaveButton
 }: any) {
   const conductionStatus = [
     "Patient Arrived",
@@ -124,6 +126,7 @@ function TemplateEditLog({
     setTemplateModal(true);
     setLoading(true);
     setTemplateInfo(notes);
+    setDisableSaveButton(()=>false);
     setLoading(false);
   };
 
@@ -362,6 +365,8 @@ function TemplateEditLog({
         loading={loading}
         setCardiologyData={setCardiologyData}
         setReversedReportNotes={setReversedReportNotes}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
       ></TemplatesModal>
 
       <ViewTemplateNotes

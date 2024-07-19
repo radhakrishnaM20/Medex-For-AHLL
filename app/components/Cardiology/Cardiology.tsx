@@ -45,7 +45,7 @@ function Cardiology() {
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -483,7 +483,7 @@ function Cardiology() {
           sourceName: "",
         },
         reportRefId: cardiologyData?.fulfillmentDisplayId,
-        isProHealth:cardiologyData?.isProHealth
+        isProHealth: cardiologyData?.isProHealth
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
@@ -525,6 +525,8 @@ function Cardiology() {
         setOpenDocModal={setOpenDocModal}
         loading={loading}
         setLoading={setLoading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -536,6 +538,8 @@ function Cardiology() {
           setReversedReportNotes={setReversedReportNotes}
           loading={loading}
           setLoading={setLoading}
+          disableSaveButton={disableSaveButton}
+          setDisableSaveButton={setDisableSaveButton}
         />
       </div>
       {/* {console.log("hideScmTestInfo", hideScmTestInfo)}

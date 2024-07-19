@@ -36,6 +36,8 @@ function TemplatesInfo({
   updateRadiologyData,
   openDocModal,
   setOpenDocModal,
+  setDisableSaveButton,
+  disableSaveButton
 }: any) {
   const router = useRouter();
 
@@ -1225,6 +1227,8 @@ position:absolute;
             setRadiologyData={setRadiologyData}
             reversedReportNotes={reversedReportNotes}
             setReversedReportNotes={setReversedReportNotes}
+            setDisableSaveButton={setDisableSaveButton}
+            disableSaveButton={disableSaveButton}
           ></TemplatesPreviewModal>
         ) : null}
         <ConductingDoctorModal

@@ -484,6 +484,7 @@ const CapDashboard = () => {
                   query: {
                     prismUHId: userDetails?.appUserDisplayId,
                     editStatus: true,
+                    registrationType:'capAppointment'
                   },
                 })
               }
