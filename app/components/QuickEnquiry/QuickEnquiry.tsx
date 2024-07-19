@@ -36,6 +36,7 @@ function QuickEnquiry() {
     );
     const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
     const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+    const [loading, setLoading] = useState(false);
     const apiSchemaFormat: any = ordersSchema;
     apiSchemaFormat.orderType = MedexOrderType?.RETAIL;
     apiSchemaFormat.status = MedexOrderStatus.OPEN;
@@ -864,6 +865,7 @@ function QuickEnquiry() {
                         discountInfo={discountInfo}
                         applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
                         setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                        setLoading={setLoading}
                     />
                     {
                         tableItemData?.length > 0 && <ApplyDiscount

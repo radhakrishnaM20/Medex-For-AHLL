@@ -21,14 +21,17 @@ const TemplatesModal = ({
   setLastObjAddendum,
   setRadiologyData,
   setReversedReportNotes,
+  setDisableSaveButton,
+  disableSaveButton
 }: any) => {
+  
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
     templateInfo?.templateContent
       ? templateInfo?.templateContent
       : apiBody?.templateInfo?.templateContent
   );
-  const [disableSaveButton, setDisableSaveButton] = useState(false);
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
   const [newDataTemplate, setNewDataTemplate] =
     useState();
     // templateInfo?.templateContent

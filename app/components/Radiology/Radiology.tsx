@@ -42,7 +42,7 @@ function Radiology() {
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-
+  const [disableSaveButton, setDisableSaveButton] = useState(false)
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -511,7 +511,7 @@ function Radiology() {
           sourceName: "",
         },
         reportRefId: radiologyData?.fulfillmentDisplayId,
-        isProHealth:radiologyData?.isProHealth
+        isProHealth: radiologyData?.isProHealth
       };
       await ahllCustomerReports.createReports(createReportObj);
       console.log(createReportObj, "createreportcreatereport");
@@ -550,6 +550,8 @@ function Radiology() {
         setOpenDocModal={setOpenDocModal}
         loading={loading}
         setLoading={setLoading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -561,6 +563,8 @@ function Radiology() {
           setReversedReportNotes={setReversedReportNotes}
           loading={loading}
           setLoading={setLoading}
+          disableSaveButton={disableSaveButton}
+          setDisableSaveButton={setDisableSaveButton}
         />
       </div>
       {console.log("hideScmTestInfo", hideScmTestInfo)}

@@ -21,6 +21,8 @@ const TemplatesModal = ({
   setLastObjAddendum,
   setCardiologyData,
   setReversedReportNotes,
+  disableSaveButton,
+  setDisableSaveButton
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -34,7 +36,7 @@ const TemplatesModal = ({
   //   ? templateInfo?.templateContent
   //   : apiBody?.templateInfo?.templateContent
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const [disableSaveButton, setDisableSaveButton] = useState(false);
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -87,6 +89,7 @@ const TemplatesModal = ({
     setOpen(false);
   };
   console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
+  
   const updateNotesHandler = async () => {
     console.log("apiBody?.reportNotes", apiBody?.reportNotes);
 

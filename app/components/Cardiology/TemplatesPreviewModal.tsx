@@ -24,6 +24,8 @@ const TemplatesPreviewModal = ({
   setCardiologyData,
   reversedReportNotes,
   setReversedReportNotes,
+  disableSaveButton,
+  setDisableSaveButton
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -36,7 +38,7 @@ const TemplatesPreviewModal = ({
   const [templateContent, setTemplateContent] = useState();
   const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState({});
-  const [disableSaveButton, setDisableSaveButton] = useState(false);
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
 
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences

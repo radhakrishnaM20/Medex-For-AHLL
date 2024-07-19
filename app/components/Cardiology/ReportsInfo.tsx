@@ -29,6 +29,7 @@ function ReportsInfo({
   const [logo, setLogo] = useState("");
   const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [sentTosignOffDetails, setSentTosignOffDetails] = useState({});
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -567,6 +568,8 @@ function ReportsInfo({
         apiBody={apiBody}
         setApiBody={setApiBody}
         loading={loading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
       ></TemplatesModal>
     </div>
   );
