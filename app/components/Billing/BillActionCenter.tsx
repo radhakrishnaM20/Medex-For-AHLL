@@ -1478,6 +1478,7 @@ const BillActionCenter = ({
         return;
       }
     }
+    console.log(ApiData?.discountInfo, "ApiData?.discountInfoApiData?.discountInfo");
     let validateOrder = false;
     if (tableItemData?.length > 0) {
       if ((tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false) || tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount > 0)) && tableItemData?.length === 1) {
@@ -1487,11 +1488,12 @@ const BillActionCenter = ({
         // alert('hello')
       }
     }
-    if (validateOrder === true && (ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || (ApiData?.discountInfo?.discountInfo?.discountValue !== 100 && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE)) {
+    if (validateOrder === true && ((ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || ((ApiData?.discountInfo?.discountInfo?.discount !== 100||ApiData?.discountInfo?.discountInfo?.discountValue !== 100) && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE))) {
       setAlertMessageStatus(true);
       setAlertMessage("Please make payment before proceeding....!");
       setLoading(false);
       setDisableCreateOrder(false);
+      setCheckOutButtonDisbale(false);
       return;
     }
     ApiData.remarks = remarks;
@@ -3030,13 +3032,13 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && resetButtonDisable === false)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
 
-                        (ApiData?.totalAfterDiscount === 0
+                        (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
-                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100
+                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100 && tableItemData?.length > 0
                           &&
                           ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
                           && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))

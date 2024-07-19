@@ -58,7 +58,8 @@ const RetailItemsList = ({
   applyDiscountPlan,
   discountInfo,
   applyDiscountForDiscretionaryDiscount,
-  setCheckOutButtonDisbale
+  setCheckOutButtonDisbale,
+  setLoading
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -584,6 +585,8 @@ const RetailItemsList = ({
   //   setHideValueTransfer(cancelledItems.length > 0);
   // }, [tableItemData, cancelledItems]);
 
+  // Use useEffect to set loading to true after the rendering of the loop
+  
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -754,7 +757,7 @@ const RetailItemsList = ({
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems?.length > 0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      const message = "No items Added";
+                      setLoading(()=>false);
                       return (
                         <tr key={idx}>
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1302,7 +1305,7 @@ const RetailItemsList = ({
                           )
                           }
                         </tr>
-                      );
+                      )
                     })
                   ) : (
                     <tr>
@@ -1310,7 +1313,9 @@ const RetailItemsList = ({
                         No Items Added
                       </td>
                     </tr>
-                  )}
+                  )
+                  }
+                  
                 </tbody>
               </table>
             </div>
