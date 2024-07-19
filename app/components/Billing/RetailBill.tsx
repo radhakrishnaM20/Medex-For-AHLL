@@ -2917,10 +2917,12 @@ const RetailBill = () => {
     }
     // applyDiscount(discountInfo);
     // }
-    setLoading(()=>false);
+    setLoading(() => false);
+
+    // setTimeout(() => {
+    // }, 2000);
     return tableItemData;
   };
-
 
   useEffect(() => {
     console.log(`apiSchemaData?.status`, apiSchemaData?.status)
@@ -3353,7 +3355,7 @@ const RetailBill = () => {
               setDiscountApprover={setDiscountApprover}
               setCheckOutButtonDisbale={setCheckOutButtonDisbale}
               setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
-            cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+              cleardiscountButtonDisbale={cleardiscountButtonDisbale}
             />
           ) : null}
 
@@ -3392,7 +3394,7 @@ const RetailBill = () => {
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
             creditNoteId={creditNoteId}
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
-            
+
           />
 
           <ConsultationForm

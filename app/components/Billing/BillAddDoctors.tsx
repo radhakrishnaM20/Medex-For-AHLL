@@ -227,7 +227,7 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewDays,
       selectedDoc?.numberOfReviewsAllowed
     );
-    setVisitData(visitData?.data?.visitData);
+    setVisitData({...visitData?.data?.visitData});
 
   };
   

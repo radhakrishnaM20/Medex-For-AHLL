@@ -27,7 +27,7 @@ const SelectedDoctotVisitDetailPopUp = ({
   setVisitAction,
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
-
+  const [loading, setLoading] = useState(true);
   console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
     setOpen(()=>false);
@@ -83,6 +83,8 @@ const SelectedDoctotVisitDetailPopUp = ({
                         doctorSourcefrom={doctorSourcefrom}
                         bookAppointmentData={bookAppointmentData}
                         setVisitAction={setVisitAction}
+                        setLoading={setLoading}
+                        loading={loading}
                       />
                     </div>
                   </div>
