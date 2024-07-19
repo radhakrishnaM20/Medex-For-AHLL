@@ -30,10 +30,11 @@ const TemplatesModal = ({
   );
   const [newDataTemplate, setNewDataTemplate] =
     useState();
-    // templateInfo?.templateContent
-    //   ? templateInfo?.templateContent
-    //   : apiBody?.templateInfo?.templateContent
+  // templateInfo?.templateContent
+  //   ? templateInfo?.templateContent
+  //   : apiBody?.templateInfo?.templateContent
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -62,8 +63,8 @@ const TemplatesModal = ({
         ? dataTemplate
         : JSON.stringify(dataTemplate)
       : templateInfo?.templateContent
-      ? templateInfo?.templateContent
-      : apiBody?.templateInfo?.templateContent;
+        ? templateInfo?.templateContent
+        : apiBody?.templateInfo?.templateContent;
 
     const combinedContent = `
     <br>
@@ -212,11 +213,17 @@ const TemplatesModal = ({
                                   {oneHubUserPreferences?.preferenceInfo
                                     .cardiologyActions.config
                                     .isCardiologySaveTemplateEnable ||
-                                  oneHubUserPreferences?.preferenceInfo
-                                    .cardiologyActions.config
-                                    .isCardiologySaveTemplateEnable ? (
+                                    oneHubUserPreferences?.preferenceInfo
+                                      .cardiologyActions.config
+                                      .isCardiologySaveTemplateEnable ? (
                                     <button
-                                      onClick={updateNotesHandler}
+                                      onClick={(event) => {
+                                        if (!disableSaveButton) {
+                                          setDisableSaveButton(true);
+                                          updateNotesHandler()
+                                        }
+                                      }
+                                      }
                                       className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     >
                                       SAVE

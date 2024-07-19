@@ -34,7 +34,8 @@ const ItemsList = ({
   applyDiscountPlan,
   discountInfo,
   applyDiscountForDiscretionaryDiscount,
-  setCheckOutButtonDisbale
+  setCheckOutButtonDisbale,
+  setLoading
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -213,6 +214,7 @@ const ItemsList = ({
           discountInfo={discountInfo}
           applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+          setLoading={setLoading}
         />
       ) : (
         ""

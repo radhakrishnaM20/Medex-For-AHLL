@@ -2917,7 +2917,7 @@ const RetailBill = () => {
     }
     // applyDiscount(discountInfo);
     // }
-    
+    setLoading(()=>false);
     return tableItemData;
   };
 
@@ -3331,6 +3331,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            setLoading={setLoading}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount

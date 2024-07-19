@@ -590,6 +590,7 @@ function ApplyDiscount({
       setCheckOutButtonDisbale(() => false);
       setOpen(true);
     }
+    setCheckOutButtonDisbale(() => false);
   };
 
 

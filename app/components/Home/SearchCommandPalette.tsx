@@ -1108,33 +1108,38 @@ export const SearchCommandPalette = ({
                                       ) ? (
                                       <>
                                         {
-                                          registrationType === "newBookAppointment" ? null :
-                                            <button
-                                              type="button"
-                                              className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                              onClick={(e) => {
-                                                setPatientJSONData(userDataOnClick?.uhid);
-                                                setShow(false);
-                                                setUsersData(() => []);
-                                                setSearchedValue("")
-                                              }}
-                                            >
-                                              View Profile
-                                            </button>
+                                          userDataOnClick ? <>
+                                            {
+                                              registrationType === "newBookAppointment" ? null :
+                                                <button
+                                                  type="button"
+                                                  className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                  onClick={(e) => {
+                                                    setPatientJSONData(userDataOnClick?.uhid);
+                                                    setShow(false);
+                                                    setUsersData(() => []);
+                                                    setSearchedValue("")
+                                                  }}
+                                                >
+                                                  View Profile
+                                                </button>
+                                            }
+                                            {
+                                              registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null :
+                                                oneHubUserPreferences?.preferenceInfo
+                                                  .customerDashboard.config
+                                                  .isBookNewAppointmentEnable ?
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
+                                                    className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                  >
+                                                    Book Appointment
+                                                  </button> : null
+                                            }
+                                          </> : null
                                         }
-                                        {
-                                          registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null :
-                                            oneHubUserPreferences?.preferenceInfo
-                                              .customerDashboard.config
-                                              .isBookNewAppointmentEnable ?
-                                              <button
-                                                type="button"
-                                                onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
-                                                className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                              >
-                                                Book Appointment
-                                              </button> : null
-                                        }
+
 
                                       </>
                                     ) : null}
@@ -1169,7 +1174,7 @@ export const SearchCommandPalette = ({
                                             setSearchedValue("")
                                             clearLocalStorage()
                                           } else {
-                                            setAlertMessage('Please Select User'); 
+                                            setAlertMessage('Please Select User');
                                             setAlertMessageStatus(true);
                                             e.preventDefault();
                                           }

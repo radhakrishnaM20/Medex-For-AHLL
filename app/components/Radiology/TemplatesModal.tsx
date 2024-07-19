@@ -28,6 +28,7 @@ const TemplatesModal = ({
       ? templateInfo?.templateContent
       : apiBody?.templateInfo?.templateContent
   );
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
   const [newDataTemplate, setNewDataTemplate] =
     useState();
     // templateInfo?.templateContent
@@ -87,6 +88,8 @@ const TemplatesModal = ({
   };
   console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
   const updateNotesHandler = async () => {
+    setOpen(false);
+    // alert('Hi');
     console.log("apiBody?.reportNotes", apiBody?.reportNotes);
 
     const selectedTemplate = apiBody?.reportNotes
@@ -133,7 +136,7 @@ const TemplatesModal = ({
         setRadiologyData({ ...res });
         let reportNotes = res?.reportNotes;
         setReversedReportNotes([...reportNotes]?.reverse());
-        setOpen(false);
+        
       });
   };
 
@@ -217,7 +220,13 @@ const TemplatesModal = ({
                                     .cardiologyActions.config
                                     .isCardiologySaveTemplateEnable ? (
                                     <button
-                                      onClick={updateNotesHandler}
+                                    onClick={(event) => {
+                                      if (!disableSaveButton) {
+                                        setDisableSaveButton(true);
+                                        updateNotesHandler()
+                                      }
+                                    }
+                                    }
                                       className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     >
                                       SAVE

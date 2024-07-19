@@ -74,11 +74,12 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         }
 
     }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-    useEffect(() => {
-        if (cardiologyData?.conductingDoctorInfo?.conductedById) {
-            getDoctorInfo();
-        }
-    }, [cardiologyData?.conductingDoctorInfo?.conductedById])
+
+    // useEffect(() => {
+    //     if (cardiologyData?.conductingDoctorInfo?.conductedById) {
+    //         getDoctorInfo();
+    //     }
+    // }, [cardiologyData?.conductingDoctorInfo?.conductedById])
 
     const CardiologyPdfData = async () => {
         try {
@@ -106,6 +107,9 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                     );
                 }
             })
+            if (cardiologyData?.conductingDoctorInfo?.conductedById) {
+                getDoctorInfo();
+            }
         } catch (error: any) {
             console.log("CardiologyPdfData", error?.message)
         }
