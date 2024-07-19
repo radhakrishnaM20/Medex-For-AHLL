@@ -477,22 +477,24 @@ const CorporateItemsList = ({
     let isValid = regex.test(text?.target?.value);
     if (isValid === true) {
       const newMappedItems = [...mappedItems];
-      newMappedItems[index] = {
-        ...newMappedItems[index],
-        capAppointmentPackageId: text?.target?.value
-      };
+      newMappedItems[index].capAppointmentPackageId = text?.target?.value;
+      // newMappedItems[index] = {
+      //   ...newMappedItems[index],
+      //   capAppointmentPackageId: text?.target?.value
+      // };
       setMappedItems(() => newMappedItems);
-      
+
       const newTableItemData = [...tableItemData];
-      newTableItemData[index] = {
-        ...newTableItemData[index],
-        capAppointmentPackageId: text?.target?.value
-      };
+      newTableItemData[index].capAppointmentPackageId = text?.target?.value;
+      // newTableItemData[index] = {
+      //   ...newTableItemData[index],
+      //   capAppointmentPackageId: text?.target?.value
+      // };
       setTableItemData(() => newTableItemData);
     }
 
   }
-  const handleKeyDown = (event:any) => {
+  const handleKeyDown = (event: any) => {
     const key = event.key;
 
     // Allow only number keys (0-9) and control keys
@@ -500,7 +502,7 @@ const CorporateItemsList = ({
       event.preventDefault();
     }
   };
-  
+
 
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
@@ -812,8 +814,8 @@ const CorporateItemsList = ({
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                             <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)}  onKeyDown={handleKeyDown}
-                              />
+                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
+                            />
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
