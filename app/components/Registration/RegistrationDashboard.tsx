@@ -573,13 +573,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
   };
   const cancelButtonFun = () => {
-    if ((router?.query?.prismUHId ||editStatus) && schemaData?.medexUID) {
+    if ((router?.query?.prismUHId || editStatus) && schemaData?.medexUID) {
       router.push(`/customer/${schemaData?.medexUID}`);
-    } 
+    }
     // else if (editStatus && schemaData?.medexUID) {
     //   router.push(`/customer/${schemaData?.medexUID}`);
     // }
-     else {
+    else {
       router.push(`/home`);
     }
   };
@@ -1638,11 +1638,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
-    if (router?.query?.prismUHId) {
+    if (uhid !== "" && uhid !== null && uhid !== undefined) {
       patient = await usersService.getUserByUHID(uhid);
       // console.log(patient, "getDetailsByUhidgetDetailsByUhidgetDetailsByUhid");
-
-    } else {
+    }
+    else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
       const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ? epochTimeInMilliseconds / 1000 : epochTimeInMilliseconds;
@@ -1651,7 +1651,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
-
+      setPrismUHID(() => router.query?.prismUHId);
 
       patient = {
         appUserInfo: {
@@ -2076,7 +2076,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
+      if (schemaData?.appUserInfo?.title) {
+        schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
+      }
+
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
@@ -2447,7 +2450,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setBabyField(true);
       }
       // console.log(generalDetails, dateValue, ageYear, ageMonth, ageDay, "getRegistrationData-1234");
-      if (generalDetails?.dob === null ||generalDetails?.dob === "") {
+      if (generalDetails?.dob === null || generalDetails?.dob === "") {
         setAgeYear(() => 0);
         setAgeMonth(() => 0);
         setAgeDay(() => 0);
@@ -2515,7 +2518,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     // console.log(dateValue, generalDetails, age, schemaData?.appUserInfo?.age, "editStatus-dateValue");
   }
-
+  console.log(schemaData, "schemaData-123456schemaData-123456");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
