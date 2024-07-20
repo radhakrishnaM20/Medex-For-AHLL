@@ -357,8 +357,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    capAppointmentDetails();
-    bookAppointmentDetails();
+    if(router?.query?.capID){
+      capAppointmentDetails();
+    }
+    if(router.query?.registrationType==="newBookAppointment"){
+      bookAppointmentDetails();
+    }
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length]);
@@ -1577,7 +1581,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
-    if (router?.query?.prismUHId) {
+    if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
