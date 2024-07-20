@@ -1651,7 +1651,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
-      setPrismUHID(() => router.query?.prismUHId);
 
       patient = {
         appUserInfo: {
@@ -1784,7 +1783,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       //dobInEpochToAge(dob);
       setGender(tempPatient?.[0]?.gender);
     }
-    setPrismUHID(uhid);
+    setPrismUHID(() => router.query?.prismUHId);
     setSchemaData(patient);
 
     if (patient?.appUserInfo?.title == "Baby.") {
