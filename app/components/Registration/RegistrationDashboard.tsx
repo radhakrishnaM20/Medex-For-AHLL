@@ -357,8 +357,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    capAppointmentDetails();
-    bookAppointmentDetails();
+    if(router?.query?.capID){
+      capAppointmentDetails();
+    }
+    if(router.query?.registrationType==="newBookAppointment"){
+      bookAppointmentDetails();
+    }
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length]);
@@ -382,7 +386,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
       schemaPassing.uhid = uhidForUser;
-      schemaPassing.appUserDisplayId = uhidForUser
+      schemaPassing.appUserDisplayId=uhidForUser
     }
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -835,14 +839,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (employeeNumberRequired) {
       const empIdRegex = /^[a-zA-Z0-9]+([ -_!@#$%^&*()]+[a-zA-Z0-9]+)*$/;
-      if (!empIdRegex.test(e?.EmployeeId)) {
+      if(!empIdRegex.test(e?.EmployeeId)) {
         setAlertMessage("Enter valid Employee Id");
         setAlertMessageStatus(true);
         setLoading(false);
         return;
       }
     }
-
+    
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
@@ -1522,7 +1526,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setSponsorsList([...noneSchema]);
 
-
+     
       setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1577,7 +1581,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
-    if (router?.query?.prismUHId) {
+    if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
@@ -1675,6 +1679,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         employerId:
           router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employerId : null,
       });
+
     }
     setGender(patient?.appUserInfo?.gender)
 
@@ -3724,7 +3729,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           )
           ?.slice(0, limit ? limit : 20)
       );
-    }
+    } 
     setLoading(false);
   };
 
@@ -4483,7 +4488,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           setOpen(true));
                                     }}
                                     onBlur={(e) => AgeValidationFun(e)}
-                                    className="block w-24   pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? "" : ageYear}
                                   />
                                 )}
@@ -4518,7 +4523,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         AgeValidationFunForBabyMonth(e);
                                       }}
                                       id="age"
-                                      className="block w-24  placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       value={!ageMonth ? "" : ageMonth}
                                     />
                                   </div>
@@ -4549,7 +4554,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         AgeValidationFunForBabyDay(e);
                                       }}
                                       id="age"
-                                      className="block w-24 pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       value={!ageDay ? "" : ageDay}
                                     />
                                   </div>
@@ -4607,7 +4612,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         ),
                                           setOpen(true));
                                     }}
-                                    className="block w-24   pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     // value={
                                     //   ageYear >= 3 ? ageYear + " years" : 0
                                     // }
@@ -4650,7 +4655,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         AgeValidationFunForMonth(e)
                                       }
                                       id="age"
-                                      className="block w-24 pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
@@ -4692,7 +4697,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         AgeValidationFunForDay(e)
                                       }
                                       id="age"
-                                      className="block w-24 pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                      className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       // value={
                                       //   ageYear > 3
                                       //     ? 0
