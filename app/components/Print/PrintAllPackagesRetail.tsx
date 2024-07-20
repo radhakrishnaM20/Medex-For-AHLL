@@ -225,31 +225,7 @@ const PrintAllPackagesRetail = () => {
                                 </div>
                               </div>
                             </div>
-                            {/* <div className="flex justify-between mt-10">
-                              <div>
-                                {ordersData?.lineItems?.map(
-                                  (item: any, index: number) => (
-                                    <>
-                                      {item?.inclusions?.length &&
-                                      item?.status !== "cancelled" ? (
-                                        <div className="flex">
-                                          <div className="font-serif font-semibold lg:text-xs print:text-[.7rem]">
-                                            Package:
-                                          </div>
-                                          <div className="lg:text-xs print:text-[.7rem] font-serif">
-                                            {item?.itemName
-                                              ? item?.itemName
-                                              : ""}
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        ""
-                                      )}
-                                    </>
-                                  )
-                                )}
-                              </div>
-                            </div> */}
+                            
                           </div>
                           <div>
                             <div className="flex pl-4">

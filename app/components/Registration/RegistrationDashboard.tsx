@@ -1611,7 +1611,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         getDetailsByUhidForBookAppointment();
       }
 
-      if (router.query?.prismUHId) {
+      if (router.query?.prismUHId && router?.query?.registrationType !== "capAppointment") {
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
       } else {
@@ -1638,7 +1638,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
-    if (router?.query?.prismUHId) {
+    if (uhid) {
       patient = await usersService.getUserByUHID(uhid);
       // console.log(patient, "getDetailsByUhidgetDetailsByUhidgetDetailsByUhid");
 
