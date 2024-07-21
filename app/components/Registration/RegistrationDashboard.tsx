@@ -1589,7 +1589,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ? epochTimeInMilliseconds / 1000 : epochTimeInMilliseconds;
 
 
-      const date_ofBirth = moment(epochTimeInSeconds).format("DD/MM/YYYY");
+      const date_ofBirth = moment(epochTimeInSeconds * 1000).format("DD/MM/YYYY");
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
