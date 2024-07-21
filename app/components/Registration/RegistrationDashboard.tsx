@@ -357,10 +357,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    if(router?.query?.capID){
+    if (router?.query?.capID) {
       capAppointmentDetails();
     }
-    if(router.query?.registrationType==="newBookAppointment"){
+    if (router.query?.registrationType === "newBookAppointment") {
       bookAppointmentDetails();
     }
     // templateFunc()     uncomment when consent from comes from IAM preferences
@@ -386,7 +386,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
       schemaPassing.uhid = uhidForUser;
-      schemaPassing.appUserDisplayId=uhidForUser
+      schemaPassing.appUserDisplayId = uhidForUser
     }
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
@@ -839,14 +839,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (employeeNumberRequired) {
       const empIdRegex = /^[a-zA-Z0-9]+([ -_!@#$%^&*()]+[a-zA-Z0-9]+)*$/;
-      if(!empIdRegex.test(e?.EmployeeId)) {
+      if (!empIdRegex.test(e?.EmployeeId)) {
         setAlertMessage("Enter valid Employee Id");
         setAlertMessageStatus(true);
         setLoading(false);
         return;
       }
     }
-    
+
     setLoading(true);
     const dateString = generalDetails?.dob;
     const formatString = "DD/MM/YYYY";
@@ -1526,7 +1526,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
       setSponsorsList([...noneSchema]);
 
-     
+
       setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
       // const salutaions = await iamService.getSalutations();
       // setSalutionsTitles(salutaions?.data?.salutations);
@@ -1588,7 +1588,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
       const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ? epochTimeInMilliseconds / 1000 : epochTimeInMilliseconds;
 
-      const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
+      const date_ofBirth = moment(epochTimeInSeconds * 1000).format("DD/MM/YYYY");
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
@@ -1714,7 +1714,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       setGender(tempPatient?.[0]?.gender);
     }
-    setPrismUHID(uhid);
+    setPrismUHID(router?.query?.prismUHId);
     setSchemaData(patient);
 
     if (patient?.appUserInfo?.title == "Baby.") {
@@ -1752,7 +1752,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
-
     getRegisteredData(patient);
   };
 
@@ -3729,7 +3728,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           )
           ?.slice(0, limit ? limit : 20)
       );
-    } 
+    }
     setLoading(false);
   };
 
