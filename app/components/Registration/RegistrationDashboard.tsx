@@ -1620,7 +1620,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       };
 
 
-      let dob = (patient?.appUserInfo?.dobInEpoch);
+      let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
       dobInEpochToAge(dob);
       setInputValueForEmpId(patient?.employerInfo?.employeeId);
       setSelectedSponsor(patient?.employerInfo?.employerName);
@@ -2388,7 +2388,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       )
       : schemaData?.appUserInfo?.dobInEpoch
         ? moment(schemaData?.appUserInfo?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : moment(new Date())?.format("DD/MM/YYYY");
+        : null// moment(new Date())?.format("DD/MM/YYYY");
   } else {
     if (
       isNaN(generalDetails?.ahllDobInEpoch) ||
@@ -2398,19 +2398,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       dateValue = generalDetails?.ahllDobInEpoch
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY") : moment(new Date())?.format("DD/MM/YYYY");;
+        : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+          : null;// moment(new Date())?.format("DD/MM/YYYY");;
     }
   }
 
   if (isComingFromEditAsBaby) {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-      : moment(new Date())?.format("DD/MM/YYYY");
+      : null; // moment(new Date())?.format("DD/MM/YYYY");
   }
   if (router?.query?.comingFromPrism === "true") {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-      : moment(new Date())?.format("DD/MM/YYYY");
+      : null;// moment(new Date())?.format("DD/MM/YYYY");
   }
   console.log(dateValue, "editStatus-dateValue");
   useEffect(() => {
@@ -4329,7 +4330,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dateFormat="dd/MM/yyyy"
                                           placeholder="DD/MM/YYYY"
                                           maxDate={new Date()}
-                                          selected={moment(generalDetails?.dob ? generalDetails?.dob : dateValue, "DD/MM/YYYY").toDate()}
+                                          selected={generalDetails?.dob ? moment(generalDetails?.dob, "DD/MM/YYYY").toDate() : dateValue ? moment(dateValue, "DD/MM/YYYY").toDate() : null}
                                           onChange={(e) => {
                                             getAge(e);
                                             ValidateDobFunction();
