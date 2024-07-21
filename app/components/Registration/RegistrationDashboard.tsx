@@ -1586,9 +1586,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
-      const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
+      const epochTimeInSeconds = epochTimeInMilliseconds.toString().length > 10 ? epochTimeInMilliseconds / 1000 : epochTimeInMilliseconds;
 
-      const date_ofBirth = moment(epochTimeInSeconds * 1000).format("DD/MM/YYYY");
+
+      const date_ofBirth = moment(epochTimeInSeconds).format("DD/MM/YYYY");
       let parts = tempCapAppointmentData?.data?.capOrder?.customerInfo?.fullName.split(" ");
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
@@ -1604,8 +1605,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           mobileNumber: tempCapAppointmentData?.data?.capOrder?.customerInfo?.phone,
           dob: date_ofBirth,
           gender: tempCapAppointmentData?.data?.capOrder?.customerInfo?.gender,
-          dobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
-          ahllDobInEpoch: tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch,
+          dobInEpoch: epochTimeInSeconds,
+          ahllDobInEpoch: epochTimeInSeconds,
           communication: {
             emailId: tempCapAppointmentData?.data?.capOrder?.customerInfo?.email,
             isEmailVerified: false,
@@ -2004,7 +2005,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title : schemaData?.appUserInfo?.title + ".";
+      schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title + "." : schemaData?.appUserInfo?.title;
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
       if (
