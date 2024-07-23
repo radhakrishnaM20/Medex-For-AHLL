@@ -1167,7 +1167,7 @@ const CorporateBill = () => {
     const medexOrder = await ordersService
       .getOrderByVisitId(
         router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));

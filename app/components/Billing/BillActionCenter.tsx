@@ -702,7 +702,7 @@ const BillActionCenter = ({
       const medexVisit = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
         );
 
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
@@ -1418,7 +1418,7 @@ const BillActionCenter = ({
       const medexOrder = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,medexOrder?.data?.order?.orderDisplayId
         );
       // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
       if (medexOrder?.data?.order) {
@@ -2352,7 +2352,7 @@ const BillActionCenter = ({
       const medexOrder = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId,medexOrder?.data?.order?.orderDisplayId
         );
       // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
       if (medexOrder?.data?.order) {

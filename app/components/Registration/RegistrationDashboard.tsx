@@ -1800,8 +1800,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       };
 
-
-      let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
+      let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
+      // let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
       dobInEpochToAge(dob);
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
@@ -1944,8 +1944,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
     const schemaData = patient;
     if (router?.query?.prismUHId) {
-      let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
+      // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
+      let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
       dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;

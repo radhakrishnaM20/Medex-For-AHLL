@@ -533,7 +533,7 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
   })
 }
 
-  getOrderByVisitId(visitId: any, facilityId: string, authToken?: string) {
+  getOrderByVisitId(visitId: any, facilityId: string, authToken?: string,orderDisplayId?:string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -543,7 +543,7 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
 
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByVisitId}/${visitId}?facilityId=${facilityId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByVisitId}/${visitId}?facilityId=${facilityId}&orderDisplayId=${orderDisplayId}`,
       headers
     });
   }
