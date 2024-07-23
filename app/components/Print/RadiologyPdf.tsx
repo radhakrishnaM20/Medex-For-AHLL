@@ -293,60 +293,60 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Patient Name</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {radiologyData?.customerInfo?.fullName}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top',whiteSpace: 'normal', wordBreak: 'break-word'}}>
                                                                 {dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>UHID</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {radiologyData?.customerInfo?.appUserDisplayId}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>OP Visit No.</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {radiologyData?.orderInfo?.visitDisplayId}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Printed On</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word'}}>
                                                                 {moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Advised/Pres Doctor</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {radiologyData?.prescribedInfo?.doctorName ? radiologyData?.prescribedInfo?.doctorName : "--"}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Department</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word'}}>
                                                                 {"Radiology"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Qualification</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Referred By</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {radiologyData?.referralInfo?.referralName ? radiologyData?.referralInfo?.referralName : "--"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Registration No.</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
                                                             </td>
                                                         </tr>
@@ -356,7 +356,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                                     <tr>
                                                                         <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Employeer Id</td>
                                                                         <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                             {radiologyData?.employerInfo?.employeeId ? radiologyData?.employerInfo?.employeeId : "--"}
                                                                         </td>
 
@@ -426,7 +426,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                         <div>
                                             {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        <div>
+                                        <div style={{whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                             {getEmrDoctorInfoFromEMR?.qualification || "--"}
                                         </div>
                                         <div>

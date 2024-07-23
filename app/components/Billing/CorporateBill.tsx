@@ -246,6 +246,7 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
+        apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order');
@@ -374,6 +375,7 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = "";
+        apiSchemaFormat.prescribedInfo = {};
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
