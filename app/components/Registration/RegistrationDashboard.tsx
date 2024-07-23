@@ -237,6 +237,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   );
   const [sponsorDropdown, setSponsorDropdown] = useState(false);
   const { authToken }: any = useRouter().query;
+  const [appUserId, setAppUserId] = useState<any>();
+  const [appId, setAppId] = useState<any>();
 
   let personalInfo;
   let identificationDetails: any;
@@ -783,6 +785,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const onSubmit = async (e: any) => {
 
+    schemaData.appId = appId;
+    schemaData.appUserId = appUserId;
     if (router?.query?.prismUHId) {
       if (router?.query?.prismUHId === null || router?.query?.prismUHId === undefined || router?.query?.prismUHId === "null" || router?.query?.prismUHId === "undefined") {
         setAlertMessage("Please enter prism UHID");
@@ -1158,9 +1162,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
     };
-    if (schemaData?.appId) {
-      schemaPassing["appId"] = schemaData?.appId;
-      schemaPassing["appUserId"] = schemaData?.appUserId;
+    if (schemaData?.appId || appId) {
+      schemaPassing["appId"] = appId ? appId : schemaData?.appId;
+      schemaPassing["appUserId"] = setAppUserId ? appUserId : schemaData?.appUserId;
     }
 
     if (schemaData?.medexUID) {
@@ -1554,7 +1558,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (router?.query?.registrationType === "newBookAppointment") {
         getDetailsByUhidForBookAppointment();
       }
-
       if (router.query?.prismUHId) {
         getDetailsByUhid(router.query?.prismUHId);
         setRoute(`/customer/${medexUID}`);
@@ -1578,11 +1581,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
+  console.log(schemaData, appId, appUserId, "schemaDataschemaDataschemaDataschemaData");
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
     if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
+      setAppId(() => patient?.appId);
+      setAppUserId(() => patient?.appUserId);
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
@@ -1597,6 +1603,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
+        appId: appId,
+        appUserId: appUserId,
         appUserInfo: {
           title: tempCapAppointmentData?.data?.capOrder?.customerInfo?.title,
           firstName: FirstName,
@@ -1618,7 +1626,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           employerName: tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerName
         }
       };
-
+      console.log(patient, "date_ofBirth-patient");
 
       let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
       dobInEpochToAge(dob);
@@ -1761,6 +1769,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId) {
       patient = await usersService.getUserByUHID(uhid);
+      setAppId(() => patient?.appId);
+      setAppUserId(() => patient?.appUserId);
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
       // const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
@@ -1769,15 +1779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
       const date_ofBirth = moment.unix(epochTimeInSeconds).format('DD/MM/YYYY');
       console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth")
-      // let dobData = date_ofBirth ? new Date(date_ofBirth) : new Date();
 
-      // // Check if dob is a valid date
-      // if (isNaN(date_ofBirth.getTime())) {
-      //   // If not a valid date, assign default value or handle the error accordingly
-      //   // For example, assign current date as default
-      //   date_ofBirth = new Date();
-      // }
-      // let babyField = tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title 
       if (tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.title === "Baby.") {
         setBabyField(true);
       }
@@ -1941,6 +1943,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let value: any;
 
   const getRegisteredData = async (patient: any) => {
+    console.log("getRegisteredDatagetRegisteredData", patient);
     setLoading(false);
     const schemaData = patient;
     if (router?.query?.prismUHId) {
@@ -2005,6 +2008,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
+
       schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title + "." : schemaData?.appUserInfo?.title;
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
