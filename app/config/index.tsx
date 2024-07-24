@@ -154,7 +154,8 @@ class CONFIG {
           tags: "tags"
         },
         doctors: {
-          getDoctors: "resources/facility"
+          getDoctors: "resources/facility",
+          getAllDoctors: "resources/list"
         },
         resource: {
           updatePassword: "resources/update/password",

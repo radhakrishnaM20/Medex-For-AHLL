@@ -578,14 +578,6 @@ const CapDashboard = () => {
         orderType: "corporate_aggrement",
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        // registrationInfo: {
-        //   registrationFee: registrationInfo?.registrationFee,
-        //   registrationFeeRequired: registrationInfo?.registrationFeeRequired,
-        //   registrationFeeStatus: registrationInfo?.registrationFeeStatus,
-        // },
-        // chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
-        // skuGroup : selectedItemData?.data?.sku?.skuGroup,
-        // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
       };
 
       //Aggrement Data

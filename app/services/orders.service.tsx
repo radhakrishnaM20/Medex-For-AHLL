@@ -533,7 +533,7 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
   })
 }
 
-  getOrderByVisitId(visitId: any, facilityId: string, authToken?: string,orderDisplayId?:string) {
+  getOrderByVisitId(visitId: any, facilityId: string ,orderDisplayId?:string,authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };

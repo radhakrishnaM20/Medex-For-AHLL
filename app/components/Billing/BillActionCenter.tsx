@@ -453,6 +453,13 @@ const BillActionCenter = ({
 
   const PrintEstimateFun = () => {
     console.log(ApiData?.referralInfo?.referralTypeId, "PrintEstimateFun")
+
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -688,6 +695,12 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -702,7 +715,7 @@ const BillActionCenter = ({
       const medexVisit = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId, apiSchemaData?.orderDisplayId
         );
 
       setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexVisit?.data?.order?.visitId, checkoutId: medexVisit?.data?.order?.checkoutId }));
@@ -867,7 +880,12 @@ const BillActionCenter = ({
         return;
       }
     }
-
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -1418,7 +1436,7 @@ const BillActionCenter = ({
       const medexOrder = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId,medexOrder?.data?.order?.orderDisplayId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.orderDisplayId
         );
       // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
       if (medexOrder?.data?.order) {
@@ -1427,6 +1445,13 @@ const BillActionCenter = ({
         setDisableCreateOrder(() => false);
         return;
       }
+    }
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setDisableCreateOrder(() => false);
+      return;
     }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
@@ -1488,7 +1513,7 @@ const BillActionCenter = ({
         // alert('hello')
       }
     }
-    if (validateOrder === true && ((ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || ((ApiData?.discountInfo?.discountInfo?.discount !== 100||ApiData?.discountInfo?.discountInfo?.discountValue !== 100) && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE))) {
+    if (validateOrder === true && ((ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || ((ApiData?.discountInfo?.discountInfo?.discount !== 100 || ApiData?.discountInfo?.discountInfo?.discountValue !== 100) && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE))) {
       setAlertMessageStatus(true);
       setAlertMessage("Please make payment before proceeding....!");
       setLoading(false);
@@ -2352,16 +2377,21 @@ const BillActionCenter = ({
       const medexOrder = await ordersService
         .getOrderByVisitId(
           router?.query?.visitId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId,medexOrder?.data?.order?.orderDisplayId
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.orderDisplayId
         );
-      // console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder")
+
       if (medexOrder?.data?.order) {
         setAlertMessageStatus(true);
         setAlertMessage(`Already requested by ${medexOrder?.data?.order?.orderBillId ? medexOrder?.data?.order?.orderBillId : medexOrder?.data?.order?.orderDisplayId}`);
         return;
       }
     }
-
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
