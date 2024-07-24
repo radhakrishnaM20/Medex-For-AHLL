@@ -513,24 +513,6 @@ const CapDashboard = () => {
               userDetails?.appUserInfo.babyOf
             )
 
-            //#region 
-            // ((userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === null)
-            //   ? " "
-            //   : userDetails?.appUserInfo?.title) +
-            //   " " +
-            //   (userDetails?.appUserInfo?.firstName === undefined || userDetails?.appUserInfo?.firstName === null)
-            //   ? " "
-            //   : userDetails?.appUserInfo?.firstName +
-            //     " " +
-            //     (userDetails?.appUserInfo?.middleName === undefined || userDetails?.appUserInfo?.middleName === null)
-            //     ? " "
-            //     : userDetails?.appUserInfo?.middleName +
-            //       " " +
-            //       (userDetails?.appUserInfo?.lastName === undefined || userDetails?.appUserInfo?.lastName === null)
-            //       ? " "
-            //       : userDetails?.appUserInfo?.lastName,
-            //#endregion
-
             OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
             OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
             OrderSchema.customerInfo.phone =
@@ -578,14 +560,6 @@ const CapDashboard = () => {
         orderType: "corporate_aggrement",
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        // registrationInfo: {
-        //   registrationFee: registrationInfo?.registrationFee,
-        //   registrationFeeRequired: registrationInfo?.registrationFeeRequired,
-        //   registrationFeeStatus: registrationInfo?.registrationFeeStatus,
-        // },
-        // chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
-        // skuGroup : selectedItemData?.data?.sku?.skuGroup,
-        // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
       };
 
       //Aggrement Data
