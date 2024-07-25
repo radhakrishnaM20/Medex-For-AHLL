@@ -74,7 +74,7 @@ const BillCancelProgress = () => {
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
-
+  const [loading, setLoading] = useState(false);
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -331,6 +331,7 @@ const BillCancelProgress = () => {
                 cancelledItems={cancelledItems}
                 setCancelledItems={setCancelledItems}
                 setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                setLoading={setLoading}
               />
             </div>
             <div>
