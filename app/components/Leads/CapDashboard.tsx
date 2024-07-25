@@ -603,7 +603,7 @@ const CapDashboard = () => {
         let objAgreementPackages: any ;
         if (objCapPackages?.length > 0) {
            objAgreementPackages = await sponsorsService.getPackagesByAgreementIdAndPackageIds(
-            allAgreements?.data?.agreementPackages?.[0]?.agreementId, objCapPackages
+            allAgreements?.data?.agreements?.[0]?.agreementId, objCapPackages
           );
           
         } else {
