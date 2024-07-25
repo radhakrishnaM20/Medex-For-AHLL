@@ -144,7 +144,9 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-    apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+    if( e.target.value!=CardiologyStatus?.ASSIGNED_TO_DOCTOR){
+      apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+    }
 
     if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');

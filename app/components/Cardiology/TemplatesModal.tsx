@@ -16,7 +16,7 @@ const TemplatesModal = ({
   setApiBody,
   apiBody,
   loading,
-  cardiologyData,
+  cardiologyUpdateData,
   lastObjAddendum,
   setLastObjAddendum,
   setCardiologyData,
@@ -91,6 +91,9 @@ const TemplatesModal = ({
   console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
   
   const updateNotesHandler = async () => {
+    if(apiBody?.conductingDoctorInfo?.conductedById==="" ||apiBody?.conductingDoctorInfo?.conductedById===null ||apiBody?.conductingDoctorInfo?.conductedById===undefined){
+      apiBody.status= cardiologyUpdateData?.status;
+    }
     console.log("apiBody?.reportNotes", apiBody?.reportNotes);
 
     const selectedTemplate = apiBody?.reportNotes
@@ -186,7 +189,7 @@ const TemplatesModal = ({
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                      {cardiologyData?.status == "Completed" ? (
+                      {cardiologyUpdateData?.status == "Completed" ? (
                         <div className="flex justify-between">
                           <div>
                             <Dialog.Title

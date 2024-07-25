@@ -70,7 +70,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-            setTimeout(PrintFun, 1000);
+            setTimeout(PrintFun, 3000);
         }
 
     }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
@@ -116,7 +116,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     };
 
-    const getDoctorInfo = async (conductedDoctorId:any) => {
+    const getDoctorInfo = async (conductedDoctorId: any) => {
         await emrService.getEmrResourceInfo(conductedDoctorId).then((res) => {
             console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
             if (res?.data?.data?.length > 0) {
@@ -323,7 +323,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>UHID</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word'}}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.customerInfo?.appUserDisplayId}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>OP Visit No.</td>
@@ -335,7 +335,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Printed On</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top',whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Advised/Pres Doctor</td>
@@ -352,7 +352,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Qualification</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}> 
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
                                                             </td>
                                                             {/* , overflow: 'hidden', textOverflow: 'ellipsis' */}
@@ -433,11 +433,11 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                         <div>
                                             {cardiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        <div style={{whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                            {getEmrDoctorInfoFromEMR?.qualification || "--"}
+                                        <div style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                                            {getEmrDoctorInfoFromEMR?.qualification ? getEmrDoctorInfoFromEMR?.qualification : "--"}
                                         </div>
                                         <div>
-                                            {getEmrDoctorInfoFromEMR?.registrationId || "--"}
+                                            {getEmrDoctorInfoFromEMR?.registrationId ? getEmrDoctorInfoFromEMR?.registrationId : "--"}
                                         </div>
                                         <div>Cardiology</div>
                                     </td>
