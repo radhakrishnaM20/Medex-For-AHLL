@@ -486,10 +486,17 @@ const CapDashboard = () => {
                 query: {
                   prismUHId: userDetails?.appUserDisplayId,
                   editStatus: true,
-                  registrationType: 'capAppointment',
-                  capID: capAppointment?.capAppointmentId
                 },
               })
+              // router.push({
+              //   pathname: `/Registrations/registrationDashboard`,
+              //   query: {
+              //     prismUHId: userDetails?.appUserDisplayId,
+              //     editStatus: true,
+              //     registrationType: 'capAppointment',
+              //     capID: capAppointment?.capAppointmentId
+              //   },
+              // })
             }
             return;
           }
