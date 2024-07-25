@@ -146,8 +146,9 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-
-    apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
+    if (e.target.value !== RadiologyStatus?.ASSIGNED_TO_DOCTOR) {
+      apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
+    }
 
 
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
@@ -162,7 +163,7 @@ function StatusActionCenter({
     setOpenCommentBox(true);
     console.log(e.target.value, `123212`);
     const body = {
-      status: apiBody?.status.toLowerCase(),
+      status: apiBody?.status?.toLowerCase(),
       event: e.target.value,
       subStatus: subStatusState
     };
@@ -173,7 +174,8 @@ function StatusActionCenter({
       }
     }
 
-    console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl")
+    console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl");
+
     const statusLogSchema = {
       status: apiBody.status,
       // subStatus: subStatusState,

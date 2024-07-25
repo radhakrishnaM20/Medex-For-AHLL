@@ -723,7 +723,7 @@ export const SearchCommandPalette = ({
                           onChange={(event) => {
                             // setShowLoader(true);
                             setUsersData([]);
-                            setSearchedValue(event?.target?.value);
+                            setSearchedValue(event?.target?.value?.toUpperCase());
                             setUserDataOnClick(() => { });
                             setDataFound(() => true);
                             setUserDataOnClickState(false);

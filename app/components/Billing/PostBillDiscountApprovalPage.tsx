@@ -1091,6 +1091,7 @@ const PostBillDiscountApprovalPage = () => {
             disable={discountAdmin}
             setActionDisabled={setActionDisabled}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            setLoading={setLoading}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}

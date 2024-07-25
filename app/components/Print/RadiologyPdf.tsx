@@ -85,7 +85,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, status, "reportRefId,authToken");
             fetchData();
             // getDoctorInfo();
-            setTimeout(PrintFun, 1000);
+            setTimeout(PrintFun, 3000);
         }
 
     }, []);
@@ -131,13 +131,13 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 res?.data?.data?.map((item: any) => {
                     console.log("rajaraaaaaa", item, consuctingDoctorId)
                     if (consuctingDoctorId === item?.attributes?.providerId) {
-                        console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
                             registrationId: item?.attributes?.registrationId,
                             fullName: item?.attributes?.fullName
                         }
                         setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+                        console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
                     }
                 }
                 );
@@ -298,7 +298,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top',whiteSpace: 'normal', wordBreak: 'break-word'}}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}
                                                             </td>
                                                         </tr>
@@ -317,7 +317,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Printed On</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word'}}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Advised/Pres Doctor</td>
@@ -329,7 +329,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Department</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word'}}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {"Radiology"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Qualification</td>
@@ -426,11 +426,11 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                                         <div>
                                             {radiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        <div style={{whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                            {getEmrDoctorInfoFromEMR?.qualification || "--"}
+                                        <div style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                                            {getEmrDoctorInfoFromEMR?.qualification ? getEmrDoctorInfoFromEMR?.qualification : "--"}
                                         </div>
                                         <div>
-                                            {getEmrDoctorInfoFromEMR?.registrationId || "--"}
+                                            {getEmrDoctorInfoFromEMR?.registrationId ? getEmrDoctorInfoFromEMR?.registrationId : "--"}
                                         </div>
                                         <div>Radiology</div>
                                     </td>
