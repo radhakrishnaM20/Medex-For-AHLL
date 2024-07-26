@@ -199,23 +199,23 @@ function OrdersReports() {
         fetchReportsData(selectedOption);
         facilityNameForUser(selectedOption);
         getFavListOnSelection(event.target.value);
-        if (event.target.value === "Daily Summary") {
+        // if (event.target.value === "Daily Summary") {
 
-            let body = {
-                from: dateFilters.from,
-                to: dateFilters.to
-            };
-            if (selectedFacilityId) {
-                body['facilityId'] = selectedFacilityId;
-            }
-            if (dateParamField) {
-                body['dateField'] = dateParamField;
-            }
-    
-            // Fetch daily summary report data from API
-            let finalData = await ordersService.getDailySummaryReport(body);
-            setFacilityIDsForSummaryData(finalData?.data?.data);
-        }
+        //     let body = {
+        //         from: dateFilters?.from,
+        //         to: dateFilters?.to
+        //     };
+        //     if (selectedFacilityId) {
+        //         body['facilityId'] = selectedFacilityId;
+        //     }
+        //     if (dateParamField) {
+        //         body['dateField'] = dateParamField;
+        //     }
+
+        //     // Fetch daily summary report data from API
+        //     let finalData = await ordersService.getDailySummaryReport(body);
+        //     setFacilityIDsForSummaryData(finalData?.data?.data);
+        // }
 
     };
 
@@ -323,7 +323,7 @@ function OrdersReports() {
                 }
                 condition += dateCondition;
             }
-            // console.log(reportInfo,"dateParamFielddateParamField");
+            console.log(reportInfo, "dateParamFielddateParamField");
             let response
             let newData
             if (reportInfo?.reporttype === "Financial") {
@@ -554,13 +554,11 @@ function OrdersReports() {
         return modifiedStr;
     }
 
-
-
-
     const generateReportSummary = async () => {
+        setLoading(()=>true);
         let body = {
-            from: dateFilters.from,
-            to: dateFilters.to
+            from: dateFilters?.from,
+            to: dateFilters?.to
         };
         if (selectedFacilityId) {
             body['facilityId'] = selectedFacilityId;
@@ -573,12 +571,8 @@ function OrdersReports() {
         let finalData = await ordersService.getDailySummaryReport(body);
         setFacilityIDsForSummaryData(() => finalData?.data?.data)
         setOpenDialogBoxForSummary(true);
+        setLoading(()=>false);
     }
-
-
-
-
-
 
     const favouriteName = (e) => {
         if (e?.target?.value) {
@@ -900,50 +894,57 @@ function OrdersReports() {
                         </div>
                     </>
                 )}
-                <GenerateReportPopup
-                    openPopup={openDialogBox}
-                    setOpenPopup={setOpenDialogBox}
-                    loading={loading}
-                    selectedFields={selectedFields}
-                    reportsData={reportsData}
-                    reportInfo={reportInfo}
-                    selectedFields={selectedFields}
-                    setSelectedFields={setSelectedFields}
-                    availableFields={availableFields}
-                    setAvailableFields={setAvailableFields}
-                    setReports={setReports}
-                    setReportName={setReportName}
-                    setReportSelected={setReportSelected}
-                    setCategories={setCategories}
-                    setDateParams={setDateParams}
-                    setSelectedFacilityName={setSelectedFacilityName}
-                    setSelectedCategory={setSelectedCategory}
-                    setDateParamField={setDateParamField}
-                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
-                />
-                <GenerateSummaryReportPopup
-                    openDialogBoxForSummary={openDialogBoxForSummary}
-                    dateFilters={dateFilters}
-                    summaryFacilityName={summaryFacilityName}
-                    setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
-                    loading={loading}
-                    selectedFields={selectedFields}
-                    facilityIDsForSummaryData={facilityIDsForSummaryData}
-                    reportInfo={reportInfo}
-                    selectedFields={selectedFields}
-                    setSelectedFields={setSelectedFields}
-                    availableFields={availableFields}
-                    setAvailableFields={setAvailableFields}
-                    setReports={setReports}
-                    setReportName={setReportName}
-                    setReportSelected={setReportSelected}
-                    setCategories={setCategories}
-                    setDateParams={setDateParams}
-                    setSelectedFacilityName={setSelectedFacilityName}
-                    setSelectedCategory={setSelectedCategory}
-                    setDateParamField={setDateParamField}
-                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
-                />
+                {
+                    loading ?
+                        <Loader /> :
+                        <>
+                            <GenerateReportPopup
+                                openPopup={openDialogBox}
+                                setOpenPopup={setOpenDialogBox}
+                                loading={loading}
+                                selectedFields={selectedFields}
+                                reportsData={reportsData}
+                                reportInfo={reportInfo}
+                                selectedFields={selectedFields}
+                                setSelectedFields={setSelectedFields}
+                                availableFields={availableFields}
+                                setAvailableFields={setAvailableFields}
+                                setReports={setReports}
+                                setReportName={setReportName}
+                                setReportSelected={setReportSelected}
+                                setCategories={setCategories}
+                                setDateParams={setDateParams}
+                                setSelectedFacilityName={setSelectedFacilityName}
+                                setSelectedCategory={setSelectedCategory}
+                                setDateParamField={setDateParamField}
+                                setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                            />
+                            <GenerateSummaryReportPopup
+                                openDialogBoxForSummary={openDialogBoxForSummary}
+                                dateFilters={dateFilters}
+                                summaryFacilityName={summaryFacilityName}
+                                setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
+                                loading={loading}
+                                selectedFields={selectedFields}
+                                facilityIDsForSummaryData={facilityIDsForSummaryData}
+                                reportInfo={reportInfo}
+                                selectedFields={selectedFields}
+                                setSelectedFields={setSelectedFields}
+                                availableFields={availableFields}
+                                setAvailableFields={setAvailableFields}
+                                setReports={setReports}
+                                setReportName={setReportName}
+                                setReportSelected={setReportSelected}
+                                setCategories={setCategories}
+                                setDateParams={setDateParams}
+                                setSelectedFacilityName={setSelectedFacilityName}
+                                setSelectedCategory={setSelectedCategory}
+                                setDateParamField={setDateParamField}
+                                setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                            />
+                        </>
+                }
+
             </div>
 
         </div>

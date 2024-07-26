@@ -19,6 +19,7 @@ import router, { useRouter } from "next/router";
 import { Sku_Type } from "../../../models/MedexSku";
 import moment from "moment";
 import ChangeFacilitySlider from "../ChangeFacilitySlider";
+import { map } from "rxjs";
 
 let corpTaxAmountSum = 0;
 
@@ -55,6 +56,7 @@ const CorporateItemsList = ({
   const [approvalListOrders, setApprovalListOrders] = useState<any>();
   const [facilityChangeSlider, setFacilityChangeSlider] = useState(false);
   const [facilityChange, setFacilityChange] = useState([]);
+  const [capAppPackageId, setCapAppPackageId] = useState({ text: "", index: -1 });
   const openTaxModal = () => {
     setopen(true);
   };
@@ -448,9 +450,9 @@ const CorporateItemsList = ({
   // console.log(ApiData, "api data in setting total amount");
 
   const facilityChangeHandler = (contest: any) => {
-    console.log(contest,"facilityChangeHandler");
-    setFacilityChangeSlider(()=>true);
-    setFacilityChange(()=>contest);
+    console.log(contest, "facilityChangeHandler");
+    setFacilityChangeSlider(() => true);
+    setFacilityChange(() => contest);
   };
 
   const showSlider = (contest: any) => {
@@ -470,11 +472,40 @@ const CorporateItemsList = ({
     setCustomAttributes(contest);
   };
 
+  const capAppontmentPackageChangeHandler = (text: any, index: any) => {
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(text?.target?.value);
+    if (isValid === true) {
+      const newMappedItems = [...mappedItems];
+      newMappedItems[index] = {
+        ...newMappedItems[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setMappedItems(() => newMappedItems);
+      
+      const newTableItemData = [...tableItemData];
+      newTableItemData[index] = {
+        ...newTableItemData[index],
+        capAppointmentPackageId: text?.target?.value
+      };
+      setTableItemData(() => newTableItemData);
+    }
+
+  }
+  const handleKeyDown = (event:any) => {
+    const key = event.key;
+
+    // Allow only number keys (0-9) and control keys
+    if (!/[0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+      event.preventDefault();
+    }
+  };
+  
 
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
     let isSelected = false;
-  
+
     tempTableItemData.forEach((item: any) => {
       if (item.itemId === contest.itemId) {
         if (e.target.checked) {
@@ -485,12 +516,12 @@ const CorporateItemsList = ({
         }
       }
     });
-  
-    setMappedItems(()=>tempTableItemData);
-    setItemSelectedForValueTransfer(tempTableItemData?.some((valueTransReq:any)=>valueTransReq?.valueTransfer===ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
+
+    setMappedItems(() => tempTableItemData);
+    setItemSelectedForValueTransfer(tempTableItemData?.some((valueTransReq: any) => valueTransReq?.valueTransfer === ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
   };
 
-  
+
   const PrintAllPackages = () => {
     window.open(`/print/printAllPackagesCorporate?orderId=${ApiData?.orderId}`)
     router.replace({
@@ -550,6 +581,12 @@ const CorporateItemsList = ({
                         </th>
                       </>
                     ) : null}
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      CAP App.Package Id
+                    </th>
                     {ApiData?.orderType ===
                       MedexOrderType.CORPORATE_AGREEMENT ? null : (
                       <th
@@ -696,7 +733,7 @@ const CorporateItemsList = ({
                       const message = "No items Added";
                       return (
                         <tr
-                          key={idx}
+                          key={idx + 1}
                           className={
                             (ApiData?.status === MedexOrderStatus.OPEN ||
                               ApiData?.status === MedexOrderStatus.NEW) &&
@@ -745,15 +782,15 @@ const CorporateItemsList = ({
                                   contest?.itemName
                                 )}
                               </div>
-                              {contest?.itemType===Sku_Type?.PACKAGE ? (
+                              {contest?.itemType === Sku_Type?.PACKAGE ? (
                                 <a title="Transfer Facility"
                                   onClick={() => facilityChangeHandler(contest)}
                                   className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
                                 >
-                                  
-                                  <svg xmlns="http://www.w3.org/2000/svg"  width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
+
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="24" enable-background="new 0 0 32 24" id="transfer"><path fill="#4e4e50" d="M32 20H7.992v4L0 18l7.992-6v4H32zM0 8h24v4l8-6-8-6v4H0z"></path></svg>
                                 </a>
-                              ):null}
+                              ) : null}
                             </td>
                           ) : null}
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
@@ -773,6 +810,11 @@ const CorporateItemsList = ({
                               </div>
                             </td>
                           ) : null}
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
+                            <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
+                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)}  onKeyDown={handleKeyDown}
+                              />
+                          </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                               {contest?.itemName}
@@ -1101,7 +1143,7 @@ const CorporateItemsList = ({
                             ApiData?.lineItems?.some(
                               (items: any) => items.itemId === contest?.itemId
                             ) &&
-                              
+
                               contest?.cancelRequestRaised === true && contest?.status !== LineItemStatus.CANCELLED ? (
                               <td className="ml-2">
                                 <input
@@ -1114,7 +1156,7 @@ const CorporateItemsList = ({
                                       ApiData?.status ===
                                       MedexOrderStatus?.CANCELLED) ||
                                     contest?.status === LineItemStatus.CANCELLED
-                                    
+
                                   }
 
                                   className="diabled: bg-gray-100 border-gray-100"
@@ -1227,6 +1269,12 @@ const CorporateItemsList = ({
                           Package Name
                         </th>
                       ) : null}
+                      <th
+                        scope="col"
+                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                      >
+                        CAP App.Package Id
+                      </th>
 
                       {ApiData?.orderType ===
                         MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1398,6 +1446,9 @@ const CorporateItemsList = ({
                                   </div>
                                 </td>
                               ) : null}
+                              <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {contest?.capAppointmentPackageId}
+                              </td>
                               {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <div>
@@ -1834,7 +1885,7 @@ const CorporateItemsList = ({
         apiData={ApiData}
         mappedItems={mappedItems}
       ></Slider>
-        <ChangeFacilitySlider
+      <ChangeFacilitySlider
         show={facilityChangeSlider}
         setShow={setFacilityChangeSlider}
         facilityChange={facilityChange}

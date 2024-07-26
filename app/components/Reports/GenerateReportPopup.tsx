@@ -221,8 +221,8 @@ export default function GenerateReportPopup({
 
                   <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
                     {
-                      loading ?
-                        <Loader /> :
+                      // loading ?
+                      //   <Loader /> :
                         <>
 
                           <table className="min-w-full divide-y divide-gray-300 border">

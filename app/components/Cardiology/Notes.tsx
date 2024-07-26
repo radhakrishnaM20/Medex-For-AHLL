@@ -55,7 +55,7 @@ const TechnicianNotes = ({
     };
     setConductingDoctor(conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-
+    apiBody.status = CardiologyStatus?.ASSIGNED_TO_DOCTOR;
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 

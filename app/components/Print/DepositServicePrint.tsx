@@ -88,7 +88,7 @@ const DepositServicePrint = ({
         FooterFun()
       ]);
       
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 2000);
     };
     
     fetchData();

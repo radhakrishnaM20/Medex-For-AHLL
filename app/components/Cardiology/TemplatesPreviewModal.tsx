@@ -24,6 +24,8 @@ const TemplatesPreviewModal = ({
   setCardiologyData,
   reversedReportNotes,
   setReversedReportNotes,
+  disableSaveButton,
+  setDisableSaveButton
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -36,6 +38,8 @@ const TemplatesPreviewModal = ({
   const [templateContent, setTemplateContent] = useState();
   const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState({});
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
+
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -69,8 +73,8 @@ const TemplatesPreviewModal = ({
         ? dataTemplate
         : JSON.stringify(dataTemplate)
       : templateInfo?.templateContent
-      ? templateInfo?.templateContent
-      : apiBody?.templateInfo?.templateContent;
+        ? templateInfo?.templateContent
+        : apiBody?.templateInfo?.templateContent;
 
     const combinedContent = `
     <br>
@@ -110,6 +114,8 @@ const TemplatesPreviewModal = ({
   }
 
   const saveTemplateHandler = async () => {
+    setOpen(false);
+    setDisableSaveButton(() => true);
     // if (Object.keys(selectedTemplate).length === 0 ) {
     //   toast.error("Select Template");
     //   // setOpen(true)
@@ -178,7 +184,7 @@ const TemplatesPreviewModal = ({
           toast.error(message);
         });
     }
-    setOpen(false);
+    
     // }
     const getData = await cardiologyService.cardiologyTestByReportId(
       apiBody?.reportId
@@ -186,6 +192,7 @@ const TemplatesPreviewModal = ({
     let reportNotes: any = getData?.reportNotes;
     setReversedReportNotes([...reportNotes]?.reverse());
     setCardiologyData({ ...getData });
+
   };
 
   const templatesList = async () => {
@@ -302,12 +309,17 @@ const TemplatesPreviewModal = ({
                         </div>
 
                         <div>
-                          <button
-                            onClick={saveTemplateHandler}
-                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            SAVE
-                          </button>
+                          {
+                            disableSaveButton === false ? (
+                              <button
+                                onClick={saveTemplateHandler}
+                                className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              >
+                                SAVE
+                              </button>
+                            ) : null
+                          }
+
                         </div>
                       </div>
 
@@ -324,7 +336,7 @@ const TemplatesPreviewModal = ({
                         setTemplateContent={setTemplateContent}
                       />
                       {cardiologyData?.status ===
-                      CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
                         <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
                           <p className="text-center font-extrabold text-decoration-line: underline mb-2">
                             Old Report

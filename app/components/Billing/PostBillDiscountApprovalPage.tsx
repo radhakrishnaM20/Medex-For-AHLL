@@ -103,6 +103,7 @@ const PostBillDiscountApprovalPage = () => {
     useState(false);
   const [discountApprover, setDiscountApprover] = useState();
   const [isDiscountCleared, setIsDiscountCleared] = useState(false);
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   let getScopes: any = [];
@@ -1032,6 +1033,8 @@ const PostBillDiscountApprovalPage = () => {
             commanApproval={!showButtons}
             resetButtonDisable={!showResetButtons}
             buttonDisable={buttonDisable}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            setLoading={setLoading}
           />
           {loading ? <Loader /> : null}
         </div>
@@ -1087,6 +1090,8 @@ const PostBillDiscountApprovalPage = () => {
             isDiscountEnabled={getDiscountStatus}
             disable={discountAdmin}
             setActionDisabled={setActionDisabled}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            setLoading={setLoading}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}

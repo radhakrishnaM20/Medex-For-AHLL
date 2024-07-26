@@ -50,7 +50,10 @@ function ApplyDiscount({
   isSelectedDiscretionaryDiscount,
   setIsSelectedDiscretionaryDisocunt,
   discountApprover,
-  setDiscountApprover
+  setDiscountApprover,
+  setCheckOutButtonDisbale,
+  cleardiscountButtonDisbale,
+  setCleardiscountButtonDisbale
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -403,6 +406,7 @@ function ApplyDiscount({
     //     }
     //   });
     // });
+    setCheckOutButtonDisbale(() => false);
     console.log("tempTableItemData33", tempTableItemData)
     setSelectedItem(() => "");
     setApiSchemaData({ ...apiSchemaData });
@@ -421,7 +425,7 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
-
+    setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {
         discountType: DiscountType?.PERCENTAGE,
@@ -583,8 +587,10 @@ function ApplyDiscount({
       setAlertMessage(
         "Discount plan not applicable for any of the line items."
       );
+      setCheckOutButtonDisbale(() => false);
       setOpen(true);
     }
+    setCheckOutButtonDisbale(() => false);
   };
 
 
@@ -962,6 +968,7 @@ function ApplyDiscount({
               (discountInfo?.discountStatus ? discountInfo?.discountStatus !== DiscountStatus.approved : apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.approved) ? (
               <div className="w-42 mt-3 mr-2 mt-8">
                 <button
+                  disabled={cleardiscountButtonDisbale}
                   onClick={(e) => clearDiscount(true)}
                   className=" inline-flex   items-center mx-2 px-3 py-1 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >

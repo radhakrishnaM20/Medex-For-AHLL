@@ -39,19 +39,19 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
     const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
     const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
-    const HeaderFun = async () => {
+    const HeaderFun = async (facilityId: any) => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES?.PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken
+            PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken, facilityId
         );
         // console.log(getScopes,"getScopes?.preferenceInfo?.headerLogo")
         setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     };
 
-    const FooterFun = async () => {
+    const FooterFun = async (facilityId: any) => {
         const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken
+            PREFERENCE_TYPES.CARDIOLOGY_PRINT_LOGOS,
+            authToken ? authToken : loggedInUser?.authToken, facilityId
         );
         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
@@ -70,22 +70,23 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
         if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
-            setTimeout(PrintFun, 1000);
+            setTimeout(PrintFun, 3000);
         }
 
     }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-    useEffect(() => {
-        if (cardiologyData?.conductingDoctorInfo?.conductedById) {
-            getDoctorInfo();
-        }
-    }, [cardiologyData?.conductingDoctorInfo?.conductedById])
+
+    // useEffect(() => {
+    //     if (cardiologyData?.conductingDoctorInfo?.conductedById) {
+    //         getDoctorInfo();
+    //     }
+    // }, [cardiologyData?.conductingDoctorInfo?.conductedById])
 
     const CardiologyPdfData = async () => {
         try {
-            await HeaderFun()
-            await FooterFun()
             const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData);
+            await HeaderFun(getData?.facilityInfo?.facilityId);
+            await FooterFun(getData?.facilityInfo?.facilityId);
             setCardiologyData({ ...getData });
             await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
                 // console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
@@ -106,20 +107,23 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                     );
                 }
             })
+            if (getData?.conductingDoctorInfo?.conductedById) {
+                getDoctorInfo(getData?.conductingDoctorInfo?.conductedById);
+            }
         } catch (error: any) {
             console.log("CardiologyPdfData", error?.message)
         }
 
     };
 
-    const getDoctorInfo = async () => {
-        await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+    const getDoctorInfo = async (conductedDoctorId: any) => {
+        await emrService.getEmrResourceInfo(conductedDoctorId).then((res) => {
             console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
             if (res?.data?.data?.length > 0) {
                 let ResourceInfoFromEMRSchema: any = {};
                 res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa", item, cardiologyData?.conductingDoctorInfo?.conductedById)
-                    if (cardiologyData?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+                    console.log("rajaraaaaaa", item, conductedDoctorId)
+                    if (conductedDoctorId === item?.attributes?.providerId) {
                         console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                         ResourceInfoFromEMRSchema = {
                             qualification: item?.attributes?.qualification,
@@ -127,7 +131,6 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                             fullName: item?.attributes?.fullName
                         }
                         setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-
                     }
                 }
                 );
@@ -308,60 +311,61 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Patient Name</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.customerInfo?.fullName}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>UHID</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.customerInfo?.appUserDisplayId}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>OP Visit No.</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.orderInfo?.visitDisplayId}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Printed On</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Advised/Pres Doctor</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.prescribedInfo?.doctorName ? cardiologyData?.prescribedInfo?.doctorName : "--"}
                                                             </td>
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Department</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {"Cardiology"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Qualification</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}
                                                             </td>
+                                                            {/* , overflow: 'hidden', textOverflow: 'ellipsis' */}
                                                         </tr>
                                                         <tr>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Reffered By</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {cardiologyData?.referralInfo?.referralName ? cardiologyData?.referralInfo?.referralName : "--"}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Registration No.</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                            <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                 {getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
                                                             </td>
                                                         </tr>
@@ -371,7 +375,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                                     <tr>
                                                                         <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Employeer Id</td>
                                                                         <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
-                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                                        <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                                                                             {cardiologyData?.employerInfo?.employeeId ? cardiologyData?.employerInfo?.employeeId : "--"}
                                                                         </td>
 
@@ -429,12 +433,12 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                         <div>
                                             {cardiologyData?.conductingDoctorInfo?.conductedByName || "--"}
                                         </div>
-                                        {/* <div>
-                                        {getEmrDoctorInfoFromEMR?.qualification || "--"}
+                                        <div style={{ whiteSpace: 'normal', wordBreak: 'break-word' }}>
+                                            {getEmrDoctorInfoFromEMR?.qualification ? getEmrDoctorInfoFromEMR?.qualification : "--"}
                                         </div>
                                         <div>
-                                            {getEmrDoctorInfoFromEMR?.registrationId || "--"}
-                                        </div> */}
+                                            {getEmrDoctorInfoFromEMR?.registrationId ? getEmrDoctorInfoFromEMR?.registrationId : "--"}
+                                        </div>
                                         <div>Cardiology</div>
                                     </td>
                                 </tr>

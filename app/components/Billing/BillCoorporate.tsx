@@ -95,7 +95,7 @@ const BillInfo = ({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent: agreement?.sponsershipPercentage,
+      sponsorshipPercent: agreement?.sponsershipPercentage ? agreement?.sponsershipPercentage : 0,
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
@@ -116,7 +116,7 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive
     };
-   
+
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
@@ -274,6 +274,7 @@ const BillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
+      capAppointmentPackageId: null,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
       },

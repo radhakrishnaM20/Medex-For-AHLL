@@ -88,33 +88,33 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = async() => {
+  const printAll = async () => {
     console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
     const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
-      printAllBarcodesArray?.map((print) => {
-        if(print?.sampleId){
-          data.push({
-            "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
-            "SampleNo": print?.sampleId,
-            "VisitNo": databyOrderId?.orderData?.visitDisplayId,
-            "BillNo": databyOrderId?.orderData?.orderBillId,
-            "SampleType": print?.sampleType,
-            "SampleDate":print?.dateTimeString ? print?.dateTimeString : "",
-            "MrnNo": print?.customerInfo?.appUserDisplayId,
-            "UHID": print?.customerInfo?.appUserDisplayId,
-            "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
-            "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-    
-    
-            // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
-          })
-        }
-        
-      })
-     
+    printAllBarcodesArray?.map((print) => {
+      if (print?.sampleId) {
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "SampleDate": print?.dateTimeString ? print?.dateTimeString : "",
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+
+
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+
+    })
+
 
     console.log(`data====>`, data)
     const res = await axios.post(url, data);
@@ -132,7 +132,7 @@ function LabSampleCollection() {
     // location.reload();
   };
 
-  const printOne = async(sample) => {
+  const printOne = async (sample) => {
     let data = [{
       "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
       "SampleNo": sample?.sampleId,
@@ -230,7 +230,7 @@ function LabSampleCollection() {
       setSelectAll(false);
       // setSelectedTests([]);
     }
-
+    setDisableBarCode(()=>false);
     // });
   };
   const checkOne = (e: any, sample: any) => {
@@ -273,6 +273,7 @@ function LabSampleCollection() {
         }
       });
     }
+    setDisableBarCode(()=>false);
   };
   const hidingPrintBarcodeButton = () => {
     let tests;
@@ -319,8 +320,8 @@ function LabSampleCollection() {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         "SAMPLE_TYPE"
       );
-      
-       sequenceNo = response?.data?.sequenceNo;
+
+      sequenceNo = response?.data?.sequenceNo;
       if (sequenceNo !== "null" && sequenceNo?.length > 0) {
         return sequenceNo;
       }
@@ -330,11 +331,13 @@ function LabSampleCollection() {
     return sequenceNo;
   };
 
+  const [disableBarCode, setDisableBarCode] = useState(false);
   const settingBarcodeId = async () => {
+    
     const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
-  
+
     // Helper function to generate sampleId if needed
     const generateSampleIdIfNeeded = async (selItems: any, barcodeExist: any[]) => {
       if (barcodeExist?.length > 0) {
@@ -348,7 +351,7 @@ function LabSampleCollection() {
         selItems.sampleId = await generateSampleId();
       }
     };
-  
+
     for (const selItems of selectedTests) {
       if (objSampleType) {
         const barcodeExist = selectedTests?.filter(
@@ -356,7 +359,7 @@ function LabSampleCollection() {
             orderSample?.sampleType === selItems?.sampleType &&
             orderSample?.sampleId !== null
         );
-  
+
         if (barcodeExist?.length > 0) {
           if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
@@ -378,7 +381,7 @@ function LabSampleCollection() {
             selItems.sampleId = await generateSampleId();
           }
         }
-  
+
       } else {
         const barcodeExist = selectedTests?.filter(
           (orderSample: any) =>
@@ -386,7 +389,7 @@ function LabSampleCollection() {
             orderSample?.sampleType === selItems?.sampleType &&
             orderSample?.sampleId !== null
         );
-  
+
         if (barcodeExist?.length > 0) {
           if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
@@ -410,9 +413,9 @@ function LabSampleCollection() {
         }
       }
     }
-  
+
     setSelectedTests([...selectedTests]);
-  
+
     const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
     orderDataByFilter?.forEach((item: any) => {
       const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
@@ -420,14 +423,15 @@ function LabSampleCollection() {
         updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
       }
     });
-  
+
     setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
     setGetOrders([...selectedTests]);
     collectSamples();
     setHidePrintAll(true);
+    
   };
-  
-  
+
+
 
   const collectSamples = async () => {
     let body: any[] = [];
@@ -1589,7 +1593,7 @@ position:absolute;
   // };
 
   function getAgeFromEpoch(epochSeconds) {
-    let currentTimestamp = Math.floor(Date.now()/1000);
+    let currentTimestamp = Math.floor(Date.now() / 1000);
     let ageInSeconds = currentTimestamp - epochSeconds;
     let ageInYears = ageInSeconds / (60 * 60 * 24 * 365.25);  // Average year length, accounting for leap years
     ageInYears = Math.floor(ageInYears);
@@ -1773,21 +1777,21 @@ position:absolute;
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
                 >
-                  {selectedTests.length > 0 ? (
-                    <div className="position:fixed; sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                        .config.isGenerateBarcodesEnable ? (
-                        <button
-                          onClick={() => settingBarcodeId()}
-                          type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Generate Barcode
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
+                  {
+                    selectedTests.length > 0 ? (
+                      <div className="position:fixed; sm:col-span-1">
+                        {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
+                          .config.isGenerateBarcodesEnable ? (
+                          <button
+                            onClick={() => { if (!disableBarCode) { setDisableBarCode(() => true); settingBarcodeId() } }}
+                            type="button"
+                            className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Generate Barcode
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
                   {selectedTests.sampleId !== "null" ? (
                     <div className=" sm:col-span-1">
                       {/* <ReactToPrint
@@ -2223,12 +2227,12 @@ position:absolute;
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
-                
+
                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.fullName?.slice(0, 24)}
-                    &nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                  </div>
+                  {contest?.customerInfo?.fullName?.slice(0, 24)}
+                  &nbsp;&nbsp;
+                  {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                </div>
                 <div className="barcode-wrapper">
                   <Barcode
                     height="60"
@@ -2239,8 +2243,8 @@ position:absolute;
                     marginTop="4"
                     textAlign="center"
                     font="Bahnschrift"
-                    background="#fff"               
-                    lineColor="#000" 
+                    background="#fff"
+                    lineColor="#000"
                     id={contest?.sampleId}
                     value={contest?.sampleId}
                     text={databyOrderId?.orderData?.visitDisplayId
@@ -2249,10 +2253,10 @@ position:absolute;
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-               
-                 
+
+
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                  {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+                    {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
                   </div>
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}

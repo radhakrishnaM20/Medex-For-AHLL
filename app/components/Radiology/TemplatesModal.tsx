@@ -16,23 +16,27 @@ const TemplatesModal = ({
   setApiBody,
   apiBody,
   loading,
-  radiologyData,
+  radiologyUpdatedData,
   lastObjAddendum,
   setLastObjAddendum,
   setRadiologyData,
   setReversedReportNotes,
+  setDisableSaveButton,
+  disableSaveButton
 }: any) => {
+
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
     templateInfo?.templateContent
       ? templateInfo?.templateContent
       : apiBody?.templateInfo?.templateContent
   );
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
   const [newDataTemplate, setNewDataTemplate] =
     useState();
-    // templateInfo?.templateContent
-    //   ? templateInfo?.templateContent
-    //   : apiBody?.templateInfo?.templateContent
+  // templateInfo?.templateContent
+  //   ? templateInfo?.templateContent
+  //   : apiBody?.templateInfo?.templateContent
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
@@ -62,8 +66,8 @@ const TemplatesModal = ({
         ? dataTemplate
         : JSON.stringify(dataTemplate)
       : templateInfo?.templateContent
-      ? templateInfo?.templateContent
-      : apiBody?.templateInfo?.templateContent;
+        ? templateInfo?.templateContent
+        : apiBody?.templateInfo?.templateContent;
 
     const combinedContent = `
     <br>
@@ -87,7 +91,12 @@ const TemplatesModal = ({
   };
   console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
   const updateNotesHandler = async () => {
-    console.log("apiBody?.reportNotes", apiBody?.reportNotes);
+    if(apiBody?.conductingDoctorInfo?.conductedById==="" ||apiBody?.conductingDoctorInfo?.conductedById===null ||apiBody?.conductingDoctorInfo?.conductedById===undefined){
+      apiBody.status= radiologyUpdatedData?.status;
+    }
+    setOpen(false);
+    // alert('Hi');
+    console.log("apiBody?.reportNotes", apiBody);
 
     const selectedTemplate = apiBody?.reportNotes
       ? apiBody?.reportNotes?.[0]
@@ -133,7 +142,7 @@ const TemplatesModal = ({
         setRadiologyData({ ...res });
         let reportNotes = res?.reportNotes;
         setReversedReportNotes([...reportNotes]?.reverse());
-        setOpen(false);
+
       });
   };
 
@@ -182,7 +191,7 @@ const TemplatesModal = ({
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                      {radiologyData?.status == "Completed" ? (
+                      {radiologyUpdatedData?.status == "Completed" ? (
                         <div className="flex justify-between">
                           <div>
                             <Dialog.Title
@@ -209,15 +218,21 @@ const TemplatesModal = ({
                                   </Dialog.Title>
                                 </div>
                                 <div>
-                                  
+
                                   {oneHubUserPreferences?.preferenceInfo
                                     .radiologyActions.config
                                     .isRadiologySaveTemplateEnable ||
-                                  oneHubUserPreferences?.preferenceInfo
-                                    .cardiologyActions.config
-                                    .isCardiologySaveTemplateEnable ? (
+                                    oneHubUserPreferences?.preferenceInfo
+                                      .cardiologyActions.config
+                                      .isCardiologySaveTemplateEnable ? (
                                     <button
-                                      onClick={updateNotesHandler}
+                                      onClick={(event) => {
+                                        if (!disableSaveButton) {
+                                          setDisableSaveButton(true);
+                                          updateNotesHandler()
+                                        }
+                                      }
+                                      }
                                       className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     >
                                       SAVE

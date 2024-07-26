@@ -101,6 +101,7 @@ const CorporateBill = () => {
   const [consultingDoctors, setConsultingDoctors] = useState();
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [remarks, setRemarks] = useState("");
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
     doctorName: "",
@@ -245,6 +246,7 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
+        apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order');
@@ -373,6 +375,7 @@ const CorporateBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = "";
+        apiSchemaFormat.prescribedInfo = {};
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
@@ -1765,6 +1768,8 @@ const CorporateBill = () => {
             commanApproval={false}
             resetButtonDisable={false}
             remarks={remarks}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+            checkOutButtonDisbale={checkOutButtonDisbale}
           />
           {/* {loading ? <Loader loading = {loading} /> : null} */}
         </div>
