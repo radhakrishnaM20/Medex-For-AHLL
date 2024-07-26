@@ -543,7 +543,7 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
 
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByVisitId}/${visitId}?facilityId=${facilityId}&orderDisplayId=${orderDisplayId}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByVisitId}/${visitId}?facilityId=${facilityId}`,//&orderDisplayId=${orderDisplayId}
       headers
     });
   }
