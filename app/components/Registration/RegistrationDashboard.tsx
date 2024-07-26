@@ -80,6 +80,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [storeSponsorList, setStoreSponsorList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [userPopup, setUserPopup] = useState(false);
+  const [userDemographicState, setUserDemographicState] = useState();
   const [editStatus] = useState(router.query?.editStatus);
   const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
@@ -237,7 +238,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   );
   const [sponsorDropdown, setSponsorDropdown] = useState(false);
   const { authToken }: any = useRouter().query;
-  
+
 
   let personalInfo;
   let identificationDetails: any;
@@ -1167,7 +1168,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo: registrationInfo,
     };
     if (schemaData?.appId) {
-      schemaPassing["appId"] =  schemaData?.appId;
+      schemaPassing["appId"] = schemaData?.appId;
       schemaPassing["appUserId"] = schemaData?.appUserId;
     }
 
@@ -1499,7 +1500,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSalutionsTitles(objSort); //
     }
   };
-
+  // console.log(userDemographicState,"userDemographicState");
   useEffect(() => {
     (async () => {
       setSubFilterData(() => []);
@@ -1521,6 +1522,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         );
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
         setIsConsentFormRequiredBlock(consentFormPreference?.[0]?.preferenceInfo?.isConsentRequired)
+      }
+
+      if (getScopes?.length > 0) {
+        const userDemographicDetails = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+        );
+
+        setUserDemographicState(userDemographicDetails);
+
       }
 
 
@@ -1605,7 +1616,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
-       
+
         appUserInfo: {
           title: tempCapAppointmentData?.data?.capOrder?.customerInfo?.title,
           firstName: FirstName,
@@ -1770,7 +1781,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId) {
       patient = await usersService.getUserByUHID(uhid);
-      
+
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
       // const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
@@ -3973,99 +3984,107 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                     </div>
                   ) : null}
                   <div className="grid grid-cols-9 gap-x-20 gap-y-6">
-                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="title"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Title
-                        <span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <select
-                            {...field}
-                            id="title"
-                            className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            onChangeCapture={(e) => setGenderRadioButton(e)}
+                    {
+                      userDemographicState?.[0]?.preferenceInfo?.userTitle?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism) ? null :
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="title"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                            <option hidden>Select</option>
-                            {salutionsTitles?.map((title: any, idx: any) => (
-                              <option
-                                key={idx}
-                                value={title}
-                                style={{ marginLeft: "20px" }}
+                            Title
+                            <span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <select
+                                {...field}
+                                id="title"
+                                className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                onChangeCapture={(e) => setGenderRadioButton(e)}
                               >
-                                {title}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                        name="title"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {errors.title && errors.title.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          Title is required
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="col-span-6 sm:col-span-3 -mt-2">
-                      <label className="text-base font-semibold text-gray-900">
-                        Gender<span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <fieldset className="mt-2">
-                            <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
-                              {genders.map((gender) => (
-                                <div key={gender} className="flex items-center">
-                                  <input
-                                    {...field}
-                                    id={gender}
-                                    type="radio"
-                                    radioGroup="a"
-                                    // defaultChecked={gender === schemaData?.appUserInfo?.gender}
-                                    checked={
-                                      gender === userGender?.toLocaleLowerCase()
-                                    }
-                                    className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
-                                    onChange={(e: any) => {
-                                      GenderFunction(e),
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          gender: e.target.value,
-                                        });
-                                      setGender(e.target.value);
-                                      field.onChange(e.target.value);
-                                    }}
-                                    value={gender}
-                                    name={gender}
-                                  />
-
-                                  <label
-                                    htmlFor={gender}
-                                    className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                <option hidden>Select</option>
+                                {salutionsTitles?.map((title: any, idx: any) => (
+                                  <option
+                                    key={idx}
+                                    value={title}
+                                    style={{ marginLeft: "20px" }}
                                   >
-                                    {gender}
-                                  </label>
+                                    {title}
+                                  </option>
+                                ))}
+                              </select>
+                            )}
+                            name="title"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {errors.title && errors.title.type === "required" && (
+                            <p role="alert" className="text-red-500 text-xs pt-1">
+                              Title is required
+                            </p>
+                          )}
+                        </div>
+                    }
+                    {
+                      userDemographicState?.[0]?.preferenceInfo?.userGender?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism) ? null :
+                        <div className="col-span-6 sm:col-span-3 -mt-2">
+                          <label className="text-base font-semibold text-gray-900">
+                            Gender<span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <fieldset className="mt-2">
+                                <div className="space-y-4 sm:flex sm:items-center sm:space-y-0 sm:space-x-10">
+                                  {genders.map((gender) => (
+                                    <div key={gender} className="flex items-center">
+                                      <input
+                                        {...field}
+                                        id={gender}
+                                        type="radio"
+                                        radioGroup="a"
+                                        // defaultChecked={gender === schemaData?.appUserInfo?.gender}
+                                        checked={
+                                          gender === userGender?.toLocaleLowerCase()
+                                        }
+                                        className="h-4 w-4 border-gray-300 -mt-2 text-indigo-600 focus:ring-indigo-500"
+                                        onChange={(e: any) => {
+                                          GenderFunction(e),
+                                            setGeneralDetails({
+                                              ...generalDetails,
+                                              gender: e.target.value,
+                                            });
+                                          setGender(e.target.value);
+                                          field.onChange(e.target.value);
+                                        }}
+                                        value={gender}
+                                        name={gender}
+                                      />
+
+                                      <label
+                                        htmlFor={gender}
+                                        className="ml-3 -mt-2 block text-sm font-medium text-gray-700 capitalize"
+                                      >
+                                        {gender}
+                                      </label>
+                                    </div>
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
-                          </fieldset>
-                        )}
-                        name="gender"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {
-                        genderFieldReq ?
-                          <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
-                      }
-                    </div>
-                    {babyField ? (
+                              </fieldset>
+                            )}
+                            name="gender"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                          {
+                            genderFieldReq ?
+                              <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
+                          }
+                        </div>
+                    }
+
+
+                    {
+                    babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                         <label
                           htmlFor="BabyOf"
