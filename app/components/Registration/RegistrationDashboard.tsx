@@ -4389,6 +4389,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     className="-mt-2"
                                     onClick={() => dateAuthentic()}
                                     checked={isDateAuthentic}
+                                    disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                     type="checkbox"
                                   />
                                 </div>
@@ -4458,7 +4459,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <input
                                   className="-mt-2"
                                   onClick={() => dateAuthentic()}
-                                  checked={isDateAuthentic}
+                                  checked={isDateAuthentic }
+                                  disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                   type="checkbox"
                                 />
                               </div>
@@ -4469,7 +4471,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     </>
 
-                    {userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism) ? null : babyField ? (
+                    {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
                           <div className="flex -ml-3">
