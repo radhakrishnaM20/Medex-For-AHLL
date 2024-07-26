@@ -278,7 +278,12 @@ const BillActionCenter = ({
         });
         return;
       }
-
+    }
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
     }
 
     if (ApiData?.depositId) {
