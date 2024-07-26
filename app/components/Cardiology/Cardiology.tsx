@@ -161,11 +161,6 @@ function Cardiology() {
 
   const updateCardiologyData = async (e: any) => {
 
-    // window.open(`/print/cardiologyPdf?reportId=${apiBody?.reportId}`),
-    // router.replace({
-    //   query: `reportId=${apiBody?.reportId}&authToken=${loggedInUser?.authToken}`,
-    // });
-
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let cardiologyData = apiBody;

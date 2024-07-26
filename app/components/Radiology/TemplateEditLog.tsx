@@ -363,6 +363,7 @@ function TemplateEditLog({
         apiBody={apiBody}
         setApiBody={setApiBody}
         loading={loading}
+        radiologyUpdatedData={radiologyData}
         setRadiologyData={setRadiologyData}
         setReversedReportNotes={setReversedReportNotes}
         disableSaveButton={disableSaveButton}

@@ -55,7 +55,7 @@ const TechnicianNotes = ({
     };
     setConductingDoctor(conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-
+    apiBody.status = RadiologyStatus?.ASSIGNED_TO_DOCTOR;
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 
@@ -71,8 +71,8 @@ const TechnicianNotes = ({
           ? passingRateCards + "," + id?.doctorRateCardId
           : id?.doctorRateCardId
         : passingRateCards?.length
-        ? passingRateCards + "," + id?.rateCardId
-        : id?.rateCardId;
+          ? passingRateCards + "," + id?.rateCardId
+          : id?.rateCardId;
     });
     console.log(passingRateCards, "scopesFromPreference");
 
@@ -177,14 +177,14 @@ const TechnicianNotes = ({
             >
               <Dialog.Panel className="relative bg-white rounded-lg  pt-5 pb-4 text-center overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-xl sm:w-full sm:p-6 ">
                 {radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED &&
-                !radiologyData?.reportNotes?.length&& radiologyData?.statusLog?.[radiologyData?.statusLog?.length - 1]?.status !== RadiologyStatus.REPORT_CANCELLED ? (
+                  !radiologyData?.reportNotes?.length && radiologyData?.statusLog?.[radiologyData?.statusLog?.length - 1]?.status !== RadiologyStatus.REPORT_CANCELLED ? (
                   <div>Choose Template Before updating the status...</div>
-                ) : radiologyData?.statusLog?.[radiologyData?.statusLog?.length - 1]?.status !== RadiologyStatus.REPORT_CANCELLED &&(
+                ) : radiologyData?.statusLog?.[radiologyData?.statusLog?.length - 1]?.status !== RadiologyStatus.REPORT_CANCELLED && (
                   <div>
                     <div>Updating the status!</div>
 
                     {radiologyData?.status ===
-                    RadiologyStatus.REPORT_DRAFTED ? (
+                      RadiologyStatus.REPORT_DRAFTED ? (
                       <div className="pt-4 pb-2 m-4">
                         <div className="flex px-4 mb-4">
                           <p className=" ">
@@ -201,13 +201,13 @@ const TechnicianNotes = ({
                                   conductingDoctor?.conductedByName
                                     ? conductingDoctor?.conductedByName
                                     : apiBody?.conductingDoctorInfo
-                                        ?.conductedByName
+                                      ?.conductedByName
                                 }
                                 value={
                                   conductingDoctor?.conductedByName
                                     ? conductingDoctor?.conductedByName
                                     : apiBody?.conductingDoctorInfo
-                                        ?.conductedByName
+                                      ?.conductedByName
                                 }
                                 onChange={(item) => doctorHandler(item)}
                               >
@@ -224,67 +224,67 @@ const TechnicianNotes = ({
                                   <ul>
                                     {getDocsFromSearch?.length > 0
                                       ? getDocsFromSearch && (
-                                          <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                            {getDocsFromSearch?.map(
-                                              (item: any, idx: any) => (
-                                                <Combobox.Option
-                                                  key={idx}
-                                                  value={item}
-                                                  className={({ active }) =>
-                                                    classNames(
-                                                      "relative  cursor-default select-none py-2 pl-3 pr-9",
-                                                      active
-                                                        ? "bg-indigo-600 text-white"
-                                                        : "text-gray-900"
-                                                    )
-                                                  }
-                                                >
-                                                  {({ active, selected }) => (
-                                                    <>
-                                                      <li>
-                                                        <div className="flex  overflow-y-auto ">
-                                                          <span
-                                                            className={classNames(
-                                                              "truncate",
-                                                              selected &&
-                                                                "font-semibold"
-                                                            )}
-                                                          >
-                                                            <div className="text-sm">
-                                                              {item?.doctorName}{" "}
-                                                              -{" "}
-                                                              {item?.speciality
-                                                                ? item?.speciality
-                                                                : item
-                                                                    ?.specialityInfo
-                                                                    ?.specialityName}
-                                                            </div>
-                                                          </span>
-                                                        </div>
-                                                      </li>
-                                                      {selected && (
+                                        <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                                          {getDocsFromSearch?.map(
+                                            (item: any, idx: any) => (
+                                              <Combobox.Option
+                                                key={idx}
+                                                value={item}
+                                                className={({ active }) =>
+                                                  classNames(
+                                                    "relative  cursor-default select-none py-2 pl-3 pr-9",
+                                                    active
+                                                      ? "bg-indigo-600 text-white"
+                                                      : "text-gray-900"
+                                                  )
+                                                }
+                                              >
+                                                {({ active, selected }) => (
+                                                  <>
+                                                    <li>
+                                                      <div className="flex  overflow-y-auto ">
                                                         <span
                                                           className={classNames(
-                                                            "absolute inset-y-0 right-0 flex items-center pr-4",
-                                                            active
-                                                              ? "text-white"
-                                                              : "text-indigo-600"
+                                                            "truncate",
+                                                            selected &&
+                                                            "font-semibold"
                                                           )}
                                                         >
-                                                          <CheckIcon
-                                                            className="h-5 w-5"
-                                                            aria-hidden="true"
-                                                          />
-                                                          {item?.doctorName}
+                                                          <div className="text-sm">
+                                                            {item?.doctorName}{" "}
+                                                            -{" "}
+                                                            {item?.speciality
+                                                              ? item?.speciality
+                                                              : item
+                                                                ?.specialityInfo
+                                                                ?.specialityName}
+                                                          </div>
                                                         </span>
-                                                      )}
-                                                    </>
-                                                  )}
-                                                </Combobox.Option>
-                                              )
-                                            )}
-                                          </Combobox.Options>
-                                        )
+                                                      </div>
+                                                    </li>
+                                                    {selected && (
+                                                      <span
+                                                        className={classNames(
+                                                          "absolute inset-y-0 right-0 flex items-center pr-4",
+                                                          active
+                                                            ? "text-white"
+                                                            : "text-indigo-600"
+                                                        )}
+                                                      >
+                                                        <CheckIcon
+                                                          className="h-5 w-5"
+                                                          aria-hidden="true"
+                                                        />
+                                                        {item?.doctorName}
+                                                      </span>
+                                                    )}
+                                                  </>
+                                                )}
+                                              </Combobox.Option>
+                                            )
+                                          )}
+                                        </Combobox.Options>
+                                      )
                                       : null}
                                   </ul>
                                 </div>
@@ -307,9 +307,9 @@ const TechnicianNotes = ({
                       <div className="mt-5 sm:mt-6 px-2">
                         {radiologyData?.status ===
                           RadiologyStatus.REPORT_DRAFTED &&
-                        !conductingDoctor?.conductedByName &&
-                        !radiologyData?.conductingDoctorInfo
-                          ?.conductedByName ? (
+                          !conductingDoctor?.conductedByName &&
+                          !radiologyData?.conductingDoctorInfo
+                            ?.conductedByName ? (
                           <button
                             disabled={true}
                             type="button"

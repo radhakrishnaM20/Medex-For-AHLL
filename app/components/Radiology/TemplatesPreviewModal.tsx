@@ -113,6 +113,8 @@ const TemplatesPreviewModal = ({
   }
 
   const saveTemplateHandler = async () => {
+    // console.log(apiBody, "saveTemplateHandler");
+    // alert(apiBody?.status);
     setOpen(false);
     let tempReportNotes = [];
 

@@ -52,6 +52,8 @@ class CONFIG {
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
           employers: "employers",
+          getAgreemntsByEmployerId: "sponsor/agreements/getAgreemntsByEmployerId",
+          getPackagesByAgreementIdAndPackages: "sponsor/agreements/getPackagesByAgreement",
         },
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
