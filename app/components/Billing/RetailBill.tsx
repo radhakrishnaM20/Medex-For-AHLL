@@ -668,8 +668,7 @@ const RetailBill = () => {
         );
       }
       else if (queryId) {
-        // let tempApiSchemaData={...ordersSchema}
-        // setApiSchemaData(tempApiSchemaData)
+       
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -678,8 +677,7 @@ const RetailBill = () => {
         if (getScopes?.length > 0) {
           let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
           selectedItemData =
-            await skuservice.getRegistrationFeeInfo(skuDisplayId)
-          console.log("selectedItemData2222", selectedItemData)
+            await skuservice.getRegistrationFeeInfo(skuDisplayId);
         }
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
 
@@ -780,7 +778,6 @@ const RetailBill = () => {
         apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.rateCardInfo.rateCardId = "";
         apiSchemaFormat.rateCardInfo.rateCardName = "";
-
         apiSchemaFormat.referralInfo.referralId = "";
         apiSchemaFormat.referralInfo.referralType = "";
         apiSchemaFormat.referralInfo.referralName = "";
@@ -3010,7 +3007,7 @@ const RetailBill = () => {
     const medexOrder = await ordersService
       .getOrderByVisitId(
         router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));

@@ -567,7 +567,6 @@ const CapDashboard = () => {
         orderType: "corporate_aggrement",
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-
       };
 
       //Aggrement Data

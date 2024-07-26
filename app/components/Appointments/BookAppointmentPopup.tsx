@@ -550,11 +550,10 @@ export default function BookAppointmentPopup({
         }
       });
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
-      OrderSchema.visitId = visitdetails.data.ahllVisitId
-
+      OrderSchema.visitId = visitdetails.data.ahllVisitId;
+      OrderSchema.visitDisplayId = visitdetails.data.visitDisplayId;
       OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
       OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
-
 
       let targetFacilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -682,15 +681,6 @@ export default function BookAppointmentPopup({
         medexUserData?.registrationInfo?.registrationFeeRequired &&
         medexUserData?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT"
       ) {
-
-        // if (getScopes?.length > 0) {
-        //   let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
-        //   // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
-        //   console.log("prefernecespreferneces", preferneces?.preferenceInfo)
-        //   selectedItemData =
-        //     // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
-        //     await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-        // }
 
         lineItemsSchema.cancelRequestRaised = false,
           lineItemsSchema.group = {

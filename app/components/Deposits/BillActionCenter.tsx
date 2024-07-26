@@ -260,7 +260,7 @@ const BillActionCenter = ({
     if (router?.query?.visitId) {
       const medexVisit = await depositservice
         .getDepositByVisitId(
-          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,
+          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,ApiData?.depositId
         );
       console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
 
@@ -278,7 +278,12 @@ const BillActionCenter = ({
         });
         return;
       }
-
+    }
+    if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
+      setAlertMessage('Please Select Referral Type');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
     }
 
     if (ApiData?.depositId) {
@@ -468,8 +473,8 @@ const BillActionCenter = ({
           <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
             <div className="flex">
               <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
-                {ApiData?.orderDisplayId
-                  ? ApiData?.orderDisplayId
+                {ApiData?.visitDisplayId
+                  ? ApiData?.visitDisplayId
                   : ApiData?.customerInfo?.appUserDisplayId}
               </h3>
 

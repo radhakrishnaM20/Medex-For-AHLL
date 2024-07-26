@@ -55,7 +55,9 @@ const BillInfo = ({
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
-    getAgreementsAfterSaveAsDraft()
+    if(apiData?.agreementInfo?.agreementId){
+      getAgreementsAfterSaveAsDraft()
+    }
   }, [apiData?.agreementInfo?.agreementId])
 
   const getAgreementsAfterSaveAsDraft = async () => {

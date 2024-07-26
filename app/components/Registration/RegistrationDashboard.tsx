@@ -80,6 +80,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [storeSponsorList, setStoreSponsorList] = useState([]);
   const [prismUHID, setPrismUHID] = useState<any>("");
   const [userPopup, setUserPopup] = useState(false);
+  const [userDemographicState, setUserDemographicState] = useState();
   const [editStatus] = useState(router.query?.editStatus);
   const [sponsorsDetails, setSponsorsDetails] = useState();
   const [paymentPreference, setPayamentPreference] = useState<any>(null);
@@ -237,7 +238,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   );
   const [sponsorDropdown, setSponsorDropdown] = useState(false);
   const { authToken }: any = useRouter().query;
-  
+
 
   let personalInfo;
   let identificationDetails: any;
@@ -1167,7 +1168,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       registrationInfo: registrationInfo,
     };
     if (schemaData?.appId) {
-      schemaPassing["appId"] =  schemaData?.appId;
+      schemaPassing["appId"] = schemaData?.appId;
       schemaPassing["appUserId"] = schemaData?.appUserId;
     }
 
@@ -1499,7 +1500,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSalutionsTitles(objSort); //
     }
   };
-
+  // console.log(userDemographicState,"userDemographicState");
   useEffect(() => {
     (async () => {
       setSubFilterData(() => []);
@@ -1521,6 +1522,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         );
         setPayamentPreference(registrationFeeScopesFromPreference?.[0]);
         setIsConsentFormRequiredBlock(consentFormPreference?.[0]?.preferenceInfo?.isConsentRequired)
+      }
+
+      if (getScopes?.length > 0) {
+        const userDemographicDetails = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+        );
+
+        setUserDemographicState(userDemographicDetails);
+
       }
 
 
@@ -1605,7 +1616,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       console.log(epochTimeInMilliseconds, epochTimeInSeconds, date_ofBirth, "date_ofBirth")
 
       patient = {
-       
+
         appUserInfo: {
           title: tempCapAppointmentData?.data?.capOrder?.customerInfo?.title,
           firstName: FirstName,
@@ -1770,7 +1781,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId) {
       patient = await usersService.getUserByUHID(uhid);
-      
+
     } else {
       let tempBookAppointmentData = await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
       // const date_ofBirth = moment.unix(tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
@@ -1802,8 +1813,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       };
 
-
-      let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
+      let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
+      // let dob = dateNew(patient?.appUserInfo?.dobInEpoch);
       dobInEpochToAge(dob);
       let tempSchemaData = { ...patient };
       if (patient?.appUserInfo?.dobInEpoch) {
@@ -1947,8 +1958,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setLoading(false);
     const schemaData = patient;
     if (router?.query?.prismUHId) {
-      let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
+      // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
+      let dob = (patient?.appUserInfo?.dobInEpoch * 1000);
       dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
@@ -3985,6 +3997,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <select
                             {...field}
                             id="title"
+                            disabled={userDemographicState?.[0]?.preferenceInfo?.userTitle?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                             className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             onChangeCapture={(e) => setGenderRadioButton(e)}
                           >
@@ -4010,7 +4023,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </p>
                       )}
                     </div>
-
                     <div className="col-span-6 sm:col-span-3 -mt-2">
                       <label className="text-base font-semibold text-gray-900">
                         Gender<span className="text-red-700">*</span>
@@ -4026,6 +4038,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     id={gender}
                                     type="radio"
                                     radioGroup="a"
+                                    disabled={userDemographicState?.[0]?.preferenceInfo?.userGender?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                     // defaultChecked={gender === schemaData?.appUserInfo?.gender}
                                     checked={
                                       gender === userGender?.toLocaleLowerCase()
@@ -4064,50 +4077,54 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           <div className="text-red-500 pt-2 text-xs">{genderField}</div> : null
                       }
                     </div>
-                    {babyField ? (
-                      <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                        <label
-                          htmlFor="BabyOf"
-                          className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
-                        >
-                          Baby's parent Name
-                          <span className="text-red-700">*</span>
-                        </label>
-                        <Controller
-                          render={({ field }) => (
-                            <input
-                              {...field}
-                              type="text"
-                              name="babyOf"
-                              // pattern="^[a-zA-Z' ]*$"
-                              pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
-                              maxLength="50"
-                              onChangeCapture={(e) => { BabyNameValidation(e), setBabyNameField(e?.target?.value) }}
-                              id="babyOf"
-                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                              placeholder="Baby's parent Name"
-                            />
+
+
+                    {
+                      babyField ? (
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="BabyOf"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-onPrimary px-1 text-xs font-medium text-gray-900"
+                          >
+                            Baby's parent Name
+                            <span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="babyOf"
+                                // pattern="^[a-zA-Z' ]*$"
+                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                maxLength="50"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userParentName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                onChangeCapture={(e) => { BabyNameValidation(e), setBabyNameField(e?.target?.value) }}
+                                id="babyOf"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="Baby's parent Name"
+                              />
+                            )}
+                            name="babyOf"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {babyNameMessage ?
+                            <div className="text-red-500 text-xs">
+                              Baby's Parent name is required
+                            </div> : null
+                          }
+                          {errors.babyOf && errors.babyOf.type === "required" && (
+                            <p role="alert" className="text-red-500 text-xs">
+                            </p>
                           )}
-                          name="babyOf"
-                          control={control}
-                          rules={{ required: true }}
-                        />
-                        {babyNameMessage ?
-                          <div className="text-red-500 text-xs">
-                            Baby's Parent name is required
-                          </div> : null
-                        }
-                        {errors.babyOf && errors.babyOf.type === "required" && (
-                          <p role="alert" className="text-red-500 text-xs">
-                          </p>
-                        )}
-                        {
-                          <div className="text-red-500 pt-2 text-xs">
-                            {babyNameValidation}
-                          </div>
-                        }
-                      </div>
-                    ) : null}
+                          {
+                            <div className="text-red-500 pt-2 text-xs">
+                              {babyNameValidation}
+                            </div>
+                          }
+                        </div>
+                      ) : null}
 
                     {babyField ? (
                       <>
@@ -4128,6 +4145,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                                 onChangeCapture={(e) => FNameValidation(e)}
                                 onInput={(e) => getPatientName(e)}
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userFirstName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                 id="firstName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
@@ -4164,6 +4182,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 maxLength="50"
                                 onChangeCapture={(e) => FNameValidation(e)}
                                 onInput={(e) => getPatientName(e)}
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userFirstName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                 id="firstName"
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="First Name"
@@ -4190,46 +4209,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </>
                     )}
-                    <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="middleName"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Middle Name
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="middleName"
-                            pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
-                            maxLength="50"
-                            id="middleName"
-                            onChangeCapture={(e) => MNameValidation(e)}
-                            onInput={(e) => getMiddlename(e)}
-                            // onChange={(e) => {
-                            //   setGeneralDetails({
-                            //     ...generalDetails,
-                            //     middleName: e.target.value,
-                            //   });
-                            //   field.onChange(e.target.value);
-                            // }}
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            placeholder="Middle Name"
-                            value={field?.value}
-                          />
-                        )}
-                        name="middleName"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {
-                        <div className="text-red-500 text-xs">
-                          {mNameValidationMessage}
-                        </div>
-                      }
-                    </div>
+                    {
+                      <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                        <label
+                          htmlFor="middleName"
+                          className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                        >
+                          Middle Name
+                        </label>
+                        <Controller
+                          render={({ field }) => (
+                            <input
+                              {...field}
+                              type="text"
+                              name="middleName"
+                              pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                              maxLength="50"
+                              id="middleName"
+                              onChangeCapture={(e) => MNameValidation(e)}
+                              onInput={(e) => getMiddlename(e)}
+                              disabled={userDemographicState?.[0]?.preferenceInfo?.userMiddleName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+
+                              className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              placeholder="Middle Name"
+                              value={field?.value}
+                            />
+                          )}
+                          name="middleName"
+                          control={control}
+                          rules={{ required: false }}
+                        />
+                        {
+                          <div className="text-red-500 text-xs">
+                            {mNameValidationMessage}
+                          </div>
+                        }
+                      </div>
+                    }
                     {babyField ? (
                       <>
                         <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
@@ -4248,6 +4264,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 maxLength="50"
                                 name="lastName"
                                 id="lastName"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userLastName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="Last Name"
                                 onChangeCapture={(e) => LNameValidation(e)}
@@ -4283,6 +4300,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 name="lastName"
                                 maxLength="50"
                                 id="lastName"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userLastName?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                 className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                 placeholder="Last Name"
                                 onChangeCapture={(e) => LNameValidation(e)}
@@ -4334,6 +4352,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           dateFormat="dd/MM/yyyy"
                                           placeholder="DD/MM/YYYY"
                                           maxDate={new Date()}
+                                          disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                           selected={generalDetails?.dob ? moment(generalDetails?.dob, "DD/MM/YYYY").toDate() : dateValue ? moment(dateValue, "DD/MM/YYYY").toDate() : null}
                                           onChange={(e) => {
                                             getAge(e);
@@ -4370,6 +4389,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     className="-mt-2"
                                     onClick={() => dateAuthentic()}
                                     checked={isDateAuthentic}
+                                    disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                     type="checkbox"
                                   />
                                 </div>
@@ -4404,6 +4424,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         placeholderText="DD/MM/YYYY"
                                         dateFormatCalendar={"MMM yyyy"}
                                         maxDate={new Date()}
+                                        disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                         onChange={(e) => {
                                           getAge(e);
                                           ValidateDobFunction();
@@ -4438,7 +4459,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 <input
                                   className="-mt-2"
                                   onClick={() => dateAuthentic()}
-                                  checked={isDateAuthentic}
+                                  checked={isDateAuthentic }
+                                  disabled={userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                   type="checkbox"
                                 />
                               </div>
@@ -4448,6 +4470,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       }
 
                     </>
+
                     {babyField ? (
                       <div className="relative col-span-6 h-8 sm:col-span-3 px-3 py-2 shadow-sm focus-within:ring-indigo-600">
                         <div className="grid grid-cols-3 gap-6">
@@ -4473,7 +4496,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age is years"
-                                    disabled={isDateAuthentic}
+                                    disabled={isDateAuthentic ||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                     id="age"
                                     onChange={(e: any) => {
                                       e?.target?.value <= 15 && e?.target?.value >= 0
@@ -4523,7 +4546,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       type="text"
                                       placeholder="Age in Months"
                                       name="age"
-                                      disabled={isDateAuthentic}
+                                      disabled={isDateAuthentic||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                       onChange={(e) => {
                                         AgeValidationFunForBabyMonth(e);
                                       }}
@@ -4551,7 +4574,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     <input
                                       {...field}
                                       type="text"
-                                      disabled={isDateAuthentic}
+                                      disabled={isDateAuthentic||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                       name="age"
                                       maxLength={2}
                                       placeholder="Age in Days"
@@ -4598,7 +4621,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                     name="age"
                                     maxLength={3}
                                     placeholder="Age in years"
-                                    disabled={isDateAuthentic}
+                                    disabled={isDateAuthentic ||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                     id="age"
                                     onChange={(e: any) => {
                                       e?.target?.value <= 125 && e?.target?.value >= 0
@@ -4648,7 +4671,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={isDateAuthentic}
+                                      disabled={isDateAuthentic||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                       // maxLength={2}
                                       placeholder="Age in Months"
                                       // onChange={(e: any) => {
@@ -4691,7 +4714,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       type="text"
                                       name="age"
-                                      disabled={isDateAuthentic}
+                                      disabled={isDateAuthentic ||userDemographicState?.[0]?.preferenceInfo?.userDateOfBirth?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       // onChange={(e: any) => {
@@ -4725,50 +4748,52 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div>
                       </div>
                     )}
-                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <div className="grid grid-cols-3 gap-6">
-                        <div className="col-span-6 sm:col-span-4">
-                          <label
-                            htmlFor="preferredLanguage"
-                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                          >
-                            Preferred Language
-                          </label>
-                          <Controller
-                            render={({ field }) => (
-                              <select
-                                {...field}
-                                id="preferredLanguage"
-                                className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                        <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <div className="grid grid-cols-3 gap-6">
+                            <div className="col-span-6 sm:col-span-4">
+                              <label
+                                htmlFor="preferredLanguage"
+                                className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                               >
-                                <option hidden>Select Language</option>
-                                <option
-                                  value="English"
-                                  style={{ marginLeft: "20px" }}
-                                >
-                                  English
-                                </option>
-                                <option
-                                  value="Hindi"
-                                  style={{ marginLeft: "20px" }}
-                                >
-                                  Hindi
-                                </option>
-                                <option
-                                  value="Telugu"
-                                  style={{ marginLeft: "20px" }}
-                                >
-                                  Telugu
-                                </option>
-                              </select>
-                            )}
-                            name="preferredLanguage"
-                            control={control}
-                            rules={{ required: false }}
-                          />
+                                Preferred Language
+                              </label>
+                              <Controller
+                                render={({ field }) => (
+                                  <select
+                                    {...field}
+                                    id="preferredLanguage"
+                                    disabled={userDemographicState?.[0]?.preferenceInfo?.userPreferredLanguage?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                    className="block w-full h-6 -mt-1 border-0 px-3 py-1 text-gray-500 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  >
+                                    <option hidden>Select Language</option>
+                                    <option
+                                      value="English"
+                                      style={{ marginLeft: "20px" }}
+                                    >
+                                      English
+                                    </option>
+                                    <option
+                                      value="Hindi"
+                                      style={{ marginLeft: "20px" }}
+                                    >
+                                      Hindi
+                                    </option>
+                                    <option
+                                      value="Telugu"
+                                      style={{ marginLeft: "20px" }}
+                                    >
+                                      Telugu
+                                    </option>
+                                  </select>
+                                )}
+                                name="preferredLanguage"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
+                    
                     <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
                       <label
                         htmlFor="mobileNumber"
@@ -4797,130 +4822,138 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         rules={{ required: false }}
                       />
                     </div>
-                    <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Alternate Mobile Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="mobileNumber"
-                            //pattern="^[0-9]+$"
-                            pattern="^\d{10}$"
-                            id="mobileNumber"
-                            maxLength={10}
-                            autoComplete="mobileNumber"
-                            placeholder="Mobile Number"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            onChange={(e) => {
-                              MobileNumberValidation(e),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  altMobileNumber: e.target.value,
-                                });
-                              field.onChange(e.target.value);
-                            }}
-                          />
-                        )}
-                        name="altMobileNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
-                      {
-                        <div className="text-red-500 pt-3 text-sm">
-                          {alternateNumberValidationMessage}
-                        </div>
-                      }
-                    </div>
-                    <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="email-address"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Email address<span className="text-red-700">*</span>
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="email-address"
-                            id="email-address"
-                            maxlength="75"
-                            autoComplete="email"
-                            placeholder="Email"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            onChange={(e) => {
-                              emailValidation(e),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  communication: { emailId: e.target.value },
-                                });
-                              field.onChange(e.target.value);
-                            }}
-                          />
-                        )}
-                        name="emailId"
-                        control={control}
-                        rules={{ required: true }}
-                      />
-                      {
-                        <div className="text-red-500 pt-1 text-sm">
-                          <div>
-                            <div
-                              className={
-                                emailValidationMessage ==
-                                  "Valid Email Format and Domain"
-                                  ? "text-green-600 text-xs text"
-                                  : "text-red-500 text-xs text"
-                              }
-                            >
-                              {emailValidationMessage}
-                            </div>
-                          </div>
-                        </div>
-                      }
-                      {schemaData?.appUserInfo?.communication
-                        ?.isEmailVerified === false ? (
-                        <div className="relative h-8 shadow-sm ">
-                          <span className="text-xs px-2 text-red-500 -mt-4">
-                            Email not Verified
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              sendEmail(
-                                schemaData?.appUserInfo?.communication?.emailId
-                              ),
-                                setAlertMessage("Sent Mail Successfully"),
-                                setAlertMessageStatus(true);
-                            }}
-                            className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    
+                        <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="mobileNumber"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                            Resend
-                          </button>
+                            Alternate Mobile Number
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="mobileNumber"
+                                //pattern="^[0-9]+$"
+                                pattern="^\d{10}$"
+                                id="mobileNumber"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userAlternateMobileNumber?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                maxLength={10}
+                                autoComplete="mobileNumber"
+                                placeholder="Mobile Number"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                onChange={(e) => {
+                                  MobileNumberValidation(e),
+                                    setGeneralDetails({
+                                      ...generalDetails,
+                                      altMobileNumber: e.target.value,
+                                    });
+                                  field.onChange(e.target.value);
+                                }}
+                              />
+                            )}
+                            name="altMobileNumber"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                          {
+                            <div className="text-red-500 pt-3 text-sm">
+                              {alternateNumberValidationMessage}
+                            </div>
+                          }
                         </div>
-                      ) : schemaData?.appUserInfo?.communication
-                        ?.isEmailVerified ? (
-                        schemaData?.appUserInfo?.communication
-                          ?.isEmailVerified !== false &&
-                          router?.query?.prismUHId ? (
-                          <p className="text-xs py-3 text-lime-500">
-                            Verified Email
-                          </p>
-                        ) : null
-                      ) : null}
-                      {errors.emailId && errors.emailId.type === "required" && (
-                        <p role="alert" className="text-red-500 text-xs pt-1">
-                          Email Address is required
-                        </p>
-                      )}
-                    </div>
+                    
+                    
+                      
+                        <div className="relative rounded-md h-8 border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                          <label
+                            htmlFor="email-address"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Email address<span className="text-red-700">*</span>
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="email-address"
+                                id="email-address"
+                                maxlength="75"
+                                autoComplete="email"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userEmail?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                placeholder="Email"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                onChange={(e) => {
+                                  emailValidation(e),
+                                    setGeneralDetails({
+                                      ...generalDetails,
+                                      communication: { emailId: e.target.value },
+                                    });
+                                  field.onChange(e.target.value);
+                                }}
+                              />
+                            )}
+                            name="emailId"
+                            control={control}
+                            rules={{ required: true }}
+                          />
+                          {
+                            <div className="text-red-500 pt-1 text-sm">
+                              <div>
+                                <div
+                                  className={
+                                    emailValidationMessage ==
+                                      "Valid Email Format and Domain"
+                                      ? "text-green-600 text-xs text"
+                                      : "text-red-500 text-xs text"
+                                  }
+                                >
+                                  {emailValidationMessage}
+                                </div>
+                              </div>
+                            </div>
+                          }
+                          {schemaData?.appUserInfo?.communication
+                            ?.isEmailVerified === false ? (
+                            <div className="relative h-8 shadow-sm ">
+                              <span className="text-xs px-2 text-red-500 -mt-4">
+                                Email not Verified
+                              </span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  sendEmail(
+                                    schemaData?.appUserInfo?.communication?.emailId
+                                  ),
+                                    setAlertMessage("Sent Mail Successfully"),
+                                    setAlertMessageStatus(true);
+                                }}
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userEmail?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                className="-mt-2 inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-1 py-1 text-xs leading-4 text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                              >
+                                Resend
+                              </button>
+                            </div>
+                          ) : schemaData?.appUserInfo?.communication
+                            ?.isEmailVerified ? (
+                            schemaData?.appUserInfo?.communication
+                              ?.isEmailVerified !== false &&
+                              router?.query?.prismUHId ? (
+                              <p className="text-xs py-3 text-lime-500">
+                                Verified Email
+                              </p>
+                            ) : null
+                          ) : null}
+                          {errors.emailId && errors.emailId.type === "required" && (
+                            <p role="alert" className="text-red-500 text-xs pt-1">
+                              Email Address is required
+                            </p>
+                          )}
+                        </div>
+                    
                   </div>
                 </div>
               </div>
