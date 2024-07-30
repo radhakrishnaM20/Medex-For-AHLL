@@ -43,6 +43,7 @@ function Radiology() {
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [disableSaveButton, setDisableSaveButton] = useState(false)
+  const [reportStatus, setReportStatus] = useState(null);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -104,6 +105,7 @@ function Radiology() {
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     apiBody.isProHealth = getData?.isProHealth;
+    setReportStatus(() => getData?.status);
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
@@ -131,7 +133,6 @@ function Radiology() {
     if (apiBody?.conductingDoctorInfo) {
       getDoctorResourceList();
     }
-
 
   }, [router?.query?.reportId, loggedInUser]);
 
@@ -161,11 +162,14 @@ function Radiology() {
   console.log("radiologyDataradiologyData", radiologyData)
   const updateRadiologyData = async (e: any) => {
 
-    // window.open(`/print/radiologyPdf?reportId=${radiologyData?.reportId}`),
-    // router.replace({
-    //   query: `reportId=${radiologyData?.reportId}&authToken=${loggedInUser?.authToken}`,
-    // });
-
+    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
+      apiBody.status = reportStatus;
+    }
+    else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
+      apiBody.status = reportStatus;
+    } else {
+      apiBody.status = reportStatus;
+    }
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
@@ -532,6 +536,7 @@ function Radiology() {
         apiBody={apiBody}
         loading={loading}
         setLoading={setLoading}
+        setReportStatus={setReportStatus}
       />
       <TemplatesInfo
         radiologyData={radiologyData}

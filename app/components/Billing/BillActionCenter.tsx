@@ -319,9 +319,11 @@ const BillActionCenter = ({
   };
 
   const ReviewButtonHandler = async () => {
+    setOpenModal(()=>true);
     if (!tableItemData?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCEL_REQUESTED) || cancelledItems?.length === 0) {
       setAlertMessage("Please Select Items For Cancelling...");
       setAlertMessageStatus(true);
+      setOpenModal(()=>false);
       return;
     }
 
@@ -341,11 +343,11 @@ const BillActionCenter = ({
         }
       });
       setCancelRequestedCount(() => Number(selectedCancelRequestedCount));
-      console.log(
-        "cancelRequestedCount",
-        Number(selectedCancelRequestedCount),
-        ApiData?.lineItems?.length
-      );
+      // console.log(
+      //   "cancelRequestedCount",
+      //   Number(selectedCancelRequestedCount),
+      //   ApiData?.lineItems?.length
+      // );
     });
     console.log("tableItemData", tableItemData);
     if (ApiData?.refundableAmount > 0) {
@@ -375,6 +377,7 @@ const BillActionCenter = ({
             } else {
               setAlertMessage("Please Select Items For Cancelling...");
               setAlertMessageStatus(true);
+              setOpenModal(()=>false);
               return;
             }
           }
@@ -383,7 +386,9 @@ const BillActionCenter = ({
               "Please add approval heirarchy before performing order cancellation"
             );
             setAlertMessageStatus(true);
+            // setOpenModal(()=>false);
           }
+          setOpenModal(()=>false);
         });
     }
     else {
@@ -695,10 +700,12 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    setOpenModal(()=>true);
     if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
       setAlertMessage('Please Select Referral Type');
       setAlertMessageStatus(true);
       setLoading(false);
+      setOpenModal(()=>false);
       return;
     }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
@@ -706,6 +713,7 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
+        setOpenModal(()=>false);
         return;
       }
     }
@@ -791,7 +799,6 @@ const BillActionCenter = ({
     let checkOut = false;
     if (e.title === CheckoutType?.CHECKOUT) {
 
-      setCheckOutButtonDisbale(() => false);
       // setOpenModal(() => true);
       // setPrintInvoice(false);
       const billInstructionsRequired = billInstructionsForValidation?.filter(
@@ -806,6 +813,7 @@ const BillActionCenter = ({
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         setLoading(false);
+        setOpenModal(()=>false);
         setCheckOutButtonDisbale(() => false);
         return;
       } else if (
@@ -823,6 +831,7 @@ const BillActionCenter = ({
           setAlertMessage("Please upload the supported documents....!");
           setLoading(false);
           setCheckOutButtonDisbale(() => false);
+          setOpenModal(()=>false);
           return;
         }
         if (billInstructionsRequired?.length !== validate?.length) {
@@ -830,6 +839,7 @@ const BillActionCenter = ({
           setAlertMessage("Please upload the supported documents....!");
           setLoading(false);
           setCheckOutButtonDisbale(() => false);
+          setOpenModal(()=>false);
           return;
         }
       }
@@ -848,7 +858,6 @@ const BillActionCenter = ({
       }
       ApiData.remarks = remarks;
       if (checkOut) {
-
         if (
           apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
           apiSchemaData?.status === MedexOrderStatus?.OPEN
@@ -861,6 +870,7 @@ const BillActionCenter = ({
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
+        setOpenModal(()=>false);
       }
     }
   };
@@ -2465,7 +2475,7 @@ const BillActionCenter = ({
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
-
+setOpenModal(()=>true);
     const medexOrder = await ordersService
       .getOrderByOrderId(
         ApiData?.orderId,
@@ -2475,6 +2485,7 @@ const BillActionCenter = ({
     if (medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt) {
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
+      setOpenModal(()=>false);
     } else {
       if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
         || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
@@ -2482,18 +2493,7 @@ const BillActionCenter = ({
       ) {
         try {
           await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
-            //   if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-            //     router.push({
-            //       pathname: "/billing/retailBill",
-            //       query: { orderId: ApiData?.orderId },
-            //     });
-            //   } else if (ApiData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
-            //     router.push({
-            //       pathname: "/billing/corporatebill",
-            //       query: { orderId: ApiData?.orderId },
-            //     });
-            //   }
-            // })
+            setOpenModal(()=>false);
             location.reload()
           })
         } catch (error: any) {
@@ -2876,7 +2876,7 @@ const BillActionCenter = ({
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <div>
                         <button
-                          onClick={updateHandler}
+                          onClick={()=>{setOpenModal(()=>true); updateHandler()}}
                           style={{
                             pointerEvents: "initial",
                           }}

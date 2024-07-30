@@ -5,17 +5,17 @@ import { Dialog, Transition } from '@headlessui/react';
 
 const Model = ({ show, onClose, children }: any) => {
     const [isBrowser, setIsBrowser] = useState(false);
-
-
+    
     const handleCloseClick = (e: any) => {
-        e.preventDefault();
+        // e.preventDefault();
+        setIsBrowser(()=>false);
         onClose();
     };
 
     return (
         <>
             <Transition.Root show={show ? show : false} as={Fragment} >
-                <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto" onClose={setIsBrowser}>
+                <Dialog as="div" className="fixed z-10 inset-0 overflow-y-auto" onClose={(e:any)=>handleCloseClick(e)}>
                     <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                         <Transition.Child
                             as={Fragment}

@@ -318,7 +318,7 @@ const BillAddItem = ({
       collectRateCardId,
       serviceGroup
     );
-    callingSubGroup?.data?.skuSubGroups.map((res: any) => {
+    callingSubGroup?.data?.skuSubGroups?.map((res: any) => {
       setServiceSubGroups1(res?.skuSubGroups);
     });
   };

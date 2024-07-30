@@ -123,7 +123,7 @@ const TemplatesModal = ({
     apiBody?.reportNotes?.push(reportNotesSchema);
     console.log("apiBody before update", apiBody?.reportNotes);
     let radiologyData = apiBody;
-    console.log(radiologyData?.reportNotes, "updated template info");
+    console.log(radiologyData, "updated template info");
     await radiologyService
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
