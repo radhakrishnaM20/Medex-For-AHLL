@@ -2335,6 +2335,7 @@ const RetailBill = () => {
       pathname: "../billing/pendingDiscountOrders",
     });
   };
+  
 
   const rejectDiscount = () => {
     let tempApiSchemaData = { ...apiSchemaData };
