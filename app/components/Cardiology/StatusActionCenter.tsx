@@ -24,7 +24,8 @@ function StatusActionCenter({
   updateCardiologyData,
   apiBody,
   loading,
-  setLoading
+  setLoading,
+  setReportStatus
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -144,9 +145,11 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-    if( e.target.value!=CardiologyStatus?.ASSIGNED_TO_DOCTOR){
-      apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
-    }
+    setReportStatus(()=>e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value);
+
+    // if( e.target.value!=CardiologyStatus?.ASSIGNED_TO_DOCTOR){
+    //   apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+    // }
 
     if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -608,6 +611,7 @@ function StatusActionCenter({
         cardiologyData={cardiologyData}
         // setApiBody={setApiBody}
         updateCardiologyData={updateCardiologyData}
+        setReportStatus={setReportStatus}
       // rejectDiscount={rejectDiscount}
       />
       <AlertMesseages

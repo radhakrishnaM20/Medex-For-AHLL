@@ -9,7 +9,7 @@ import reportCongif from '../../services/reportConfig.service';
 import AlertMesseages from "../Billing/AlertMesseages";
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
-import Modal from '../Billing/Modal';
+import Model from '../Billing/model';
 import ReportsPopUp from './reporstPopUp';
 import { DatePicker, Button } from "antd";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
@@ -23,6 +23,7 @@ import loggedInUser from '../../redux/slices/loggedInUser';
 import ordersService from '../../services/orders.service';
 import * as XLSX from "xlsx";
 import GenerateSummaryReportPopup from './GenerateSummaryReportPopup';
+import { timeout } from 'rxjs';
 
 
 const moment = require("moment");
@@ -148,7 +149,6 @@ function OrdersReports() {
                     const fieldNameWithUnderscores = field.name.replace(/ /g, '_').toLowerCase();
                     return !toremove.some(date => fieldNameWithUnderscores.includes(date));
                 });
-
                 setAvailableFields(response?.data?.data ? fieldsToKeep : [])
 
             } else if (queryData?.reporttype === "scm") {
@@ -182,7 +182,7 @@ function OrdersReports() {
         }
         setLoading(false);
     };
-
+    console.log(loading, "loading-123");
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
         console.log("event.target.value", event.target.value)
@@ -273,8 +273,8 @@ function OrdersReports() {
 
 
     const generateReport = async () => {
+        setLoading(() => true);
         try {
-
             setReportsData(() => [])
 
             const fieldName = `ahll_reports_${reportInfo?.view_name}`;
@@ -370,6 +370,10 @@ function OrdersReports() {
             console.error("Error generating report:", error);
             // Handle error, show error message, etc.
         }
+        setTimeout(() => {
+            setLoading(() => false);
+        }, 50000);
+
     };
 
     const handleDragStart = (e, field) => {
@@ -555,7 +559,7 @@ function OrdersReports() {
     }
 
     const generateReportSummary = async () => {
-        setLoading(()=>true);
+        setLoading(() => true);
         let body = {
             from: dateFilters?.from,
             to: dateFilters?.to
@@ -571,7 +575,7 @@ function OrdersReports() {
         let finalData = await ordersService.getDailySummaryReport(body);
         setFacilityIDsForSummaryData(() => finalData?.data?.data)
         setOpenDialogBoxForSummary(true);
-        setLoading(()=>false);
+        setLoading(() => false);
     }
 
     const favouriteName = (e) => {
@@ -640,6 +644,7 @@ function OrdersReports() {
                 setOpen={setOpen}
                 titleDataValue={titleDataValue}
             />
+            <Model onClose={() => setLoading(false)} show={loading} />
             <div className="px-4 sm:px-6 lg:px-8">
                 <div className="sm:flex sm:items-center">
                     <div className="sm:flex-auto">
@@ -800,25 +805,29 @@ function OrdersReports() {
                             </button>
                             {selectedFields?.length > 0 && selectedFacilityName ?
 
-                                <div className='ml-auto'>
-                                    <button
-                                        onClick={generateReport}
-                                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-                                    >
-                                        Generate Report
-                                    </button>
-                                </div>
+                                loading ? <Loader loading={loading} /> : <>
+                                    <div className='ml-auto'>
+                                        <button
+                                            onClick={generateReport}
+                                            className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                                        >
+                                            Generate Report
+                                        </button>
+                                    </div>
+                                </>
+
                                 : null}
                             {
                                 reportName === DailySUmmaryReport && selectedFacilityName?.length > 0 ?
-                                    <div className='ml-auto'>
+
+                                    loading ? <Loader loading={loading} /> : <><div className='ml-auto'>
                                         <button
                                             onClick={generateReportSummary}
                                             className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                                         >
                                             Generate Summary Report
                                         </button>
-                                    </div> : null
+                                    </div></> : null
                             }
 
                         </div>
@@ -894,57 +903,50 @@ function OrdersReports() {
                         </div>
                     </>
                 )}
-                {
-                    loading ?
-                        <Loader /> :
-                        <>
-                            <GenerateReportPopup
-                                openPopup={openDialogBox}
-                                setOpenPopup={setOpenDialogBox}
-                                loading={loading}
-                                selectedFields={selectedFields}
-                                reportsData={reportsData}
-                                reportInfo={reportInfo}
-                                selectedFields={selectedFields}
-                                setSelectedFields={setSelectedFields}
-                                availableFields={availableFields}
-                                setAvailableFields={setAvailableFields}
-                                setReports={setReports}
-                                setReportName={setReportName}
-                                setReportSelected={setReportSelected}
-                                setCategories={setCategories}
-                                setDateParams={setDateParams}
-                                setSelectedFacilityName={setSelectedFacilityName}
-                                setSelectedCategory={setSelectedCategory}
-                                setDateParamField={setDateParamField}
-                                setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
-                            />
-                            <GenerateSummaryReportPopup
-                                openDialogBoxForSummary={openDialogBoxForSummary}
-                                dateFilters={dateFilters}
-                                summaryFacilityName={summaryFacilityName}
-                                setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
-                                loading={loading}
-                                selectedFields={selectedFields}
-                                facilityIDsForSummaryData={facilityIDsForSummaryData}
-                                reportInfo={reportInfo}
-                                selectedFields={selectedFields}
-                                setSelectedFields={setSelectedFields}
-                                availableFields={availableFields}
-                                setAvailableFields={setAvailableFields}
-                                setReports={setReports}
-                                setReportName={setReportName}
-                                setReportSelected={setReportSelected}
-                                setCategories={setCategories}
-                                setDateParams={setDateParams}
-                                setSelectedFacilityName={setSelectedFacilityName}
-                                setSelectedCategory={setSelectedCategory}
-                                setDateParamField={setDateParamField}
-                                setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
-                            />
-                        </>
-                }
-
+                <GenerateReportPopup
+                    openPopup={openDialogBox}
+                    setOpenPopup={setOpenDialogBox}
+                    // setLoading={setLoading}
+                    selectedFields={selectedFields}
+                    reportsData={reportsData}
+                    reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                />
+                <GenerateSummaryReportPopup
+                    openDialogBoxForSummary={openDialogBoxForSummary}
+                    dateFilters={dateFilters}
+                    summaryFacilityName={summaryFacilityName}
+                    setOpenDialogBoxForSummary={setOpenDialogBoxForSummary}
+                    // loading={loading}
+                    selectedFields={selectedFields}
+                    facilityIDsForSummaryData={facilityIDsForSummaryData}
+                    reportInfo={reportInfo}
+                    selectedFields={selectedFields}
+                    setSelectedFields={setSelectedFields}
+                    availableFields={availableFields}
+                    setAvailableFields={setAvailableFields}
+                    setReports={setReports}
+                    setReportName={setReportName}
+                    setReportSelected={setReportSelected}
+                    setCategories={setCategories}
+                    setDateParams={setDateParams}
+                    setSelectedFacilityName={setSelectedFacilityName}
+                    setSelectedCategory={setSelectedCategory}
+                    setDateParamField={setDateParamField}
+                    setAssignedFacilityNameToUser={setAssignedFacilityNameToUser}
+                />
             </div>
 
         </div>

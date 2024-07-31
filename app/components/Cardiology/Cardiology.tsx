@@ -46,7 +46,7 @@ function Cardiology() {
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [disableSaveButton, setDisableSaveButton] = useState(false);
-
+  const [reportStatus, setReportStatus] = useState(null);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -72,6 +72,7 @@ function Cardiology() {
   }, [userPreferences]);
 
   const apiBody = CardiologyReportSchema;
+
   const getDiagnosisItems = async (reportId: any) => {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
@@ -108,6 +109,7 @@ function Cardiology() {
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     apiBody.isProHealth = getData?.isProHealth;
+    setReportStatus(()=>getData?.status);
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
@@ -159,8 +161,17 @@ function Cardiology() {
     })
   }
 
+ 
   const updateCardiologyData = async (e: any) => {
-
+    console.log("radiologyDataradiologyData", cardiologyData,reportStatus,apiBody)
+    if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
+      apiBody.status = reportStatus;
+    }
+    else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
+      apiBody.status = reportStatus;
+    } else {
+      apiBody.status = reportStatus;
+    }
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let cardiologyData = apiBody;
@@ -502,6 +513,7 @@ function Cardiology() {
         apiBody={apiBody}
         loading={loading}
         setLoading={setLoading}
+        setReportStatus={setReportStatus}
       />
       <TemplatesInfo
         cardiologyData={cardiologyData}

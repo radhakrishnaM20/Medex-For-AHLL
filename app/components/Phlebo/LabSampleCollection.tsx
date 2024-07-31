@@ -332,25 +332,12 @@ function LabSampleCollection() {
   };
 
   const [disableBarCode, setDisableBarCode] = useState(false);
+
   const settingBarcodeId = async () => {
     
     const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
-
-    // Helper function to generate sampleId if needed
-    const generateSampleIdIfNeeded = async (selItems: any, barcodeExist: any[]) => {
-      if (barcodeExist?.length > 0) {
-        const existingSampleId = barcodeExist[0]?.sampleId;
-        if (existingSampleId === null || existingSampleId === undefined) {
-          selItems.sampleId = await generateSampleId();
-        } else {
-          selItems.sampleId = existingSampleId;
-        }
-      } else {
-        selItems.sampleId = await generateSampleId();
-      }
-    };
 
     for (const selItems of selectedTests) {
       if (objSampleType) {

@@ -25,6 +25,7 @@ const TechnicianNotes = ({
   setApiBody,
   setTechnicianNotes,
   technicianNotes,
+  setReportStatus
 }: any) => {
   const [reason, setReason] = useState("");
   const [logo, setLogo] = useState("");
@@ -47,6 +48,7 @@ const TechnicianNotes = ({
     apiBody.technicianNotes = e.target.value;
   };
   console.log(apiBody, "e.target.value1");
+
   const doctorHandler = (items: any) => {
     let conductingDoctorInfo = {
       conductedByName: items?.doctorName,
@@ -55,7 +57,8 @@ const TechnicianNotes = ({
     };
     setConductingDoctor(conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-    apiBody.status = RadiologyStatus?.ASSIGNED_TO_DOCTOR;
+    //apiBody.status = RadiologyStatus?.ASSIGNED_TO_DOCTOR;
+    setReportStatus(()=>RadiologyStatus?.ASSIGNED_TO_DOCTOR);
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 

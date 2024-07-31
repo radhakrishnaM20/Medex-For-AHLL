@@ -13,7 +13,7 @@ export default function GenerateSummaryReportPopup({
   dateFilters,
   summaryFacilityName,
   setOpenDialogBoxForSummary,
-  loading,
+  // loading,
   facilityIDsForSummaryData,
   reportInfo,
   setSelectedFields,
@@ -230,7 +230,7 @@ const handleDownloadPDF = () => {
 let totalWithInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
 let totalWithoutInsurance = { count: 0, gross_Amt: 0, discount_Amt: 0, net_Amt: 0, customerAmount: 0, employerAmount: 0 };
 
-facilityIDsForSummaryData.forEach(item => {
+facilityIDsForSummaryData?.forEach(item => {
   if (item.pri_Sponsor !== "Retail(s)") {
     totalWithInsurance.count += item.count;
     totalWithInsurance.gross_Amt += item.gross_Amt;
@@ -480,8 +480,9 @@ const rowsWithTotals = [
               <div className="mt-18 flow-root h-96 overflow-y-auto">
                 <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                   <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                    {loading ?
-                      <Loader /> :
+                    {
+                    // loading ?
+                    //   <Loader loading={loading} /> :
                       <table className="min-w-full divide-y divide-gray-300 border">
                         <thead>
                           <tr>

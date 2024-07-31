@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { Fragment, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { dateNewr, dateNew, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
@@ -12,7 +12,7 @@ import { useAppSelector } from '../../redux/hooks';
 export default function GenerateReportPopup({
   openPopup,
   setOpenPopup,
-  loading,
+  // setLoading,
   selectedFields,
   reportsData,
   reportInfo,
@@ -37,6 +37,9 @@ export default function GenerateReportPopup({
   console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
 
 
+  // useEffect(() => {
+  //   setLoading(() => false);
+  // }, [reportsData])
   const handleDownloadPDF = () => {
     if (reportsData.length === 0) {
       alert("No data available to download.");
@@ -220,41 +223,31 @@ export default function GenerateReportPopup({
                 <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
 
                   <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                    {
-                      // loading ?
-                      //   <Loader /> :
-                        <>
-
-                          <table className="min-w-full divide-y divide-gray-300 border">
-                            <thead>
-                              <tr>
-                                {selectedFields?.map((field: any, index: any) => (
-                                  <th key={index} scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
-                                    {field}
-                                  </th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody className="bg-white">
-                              {reportsData?.length > 0 ?
-                                reportsData?.slice(0, 10).map((report: any, rowIndex: any) => (
-                                  <tr key={rowIndex} className={`${rowIndex % 2 === 0 ? 'even:bg-gray-50' : 'border'}`}>
-                                    {selectedFields?.map((field: any, colIndex: any) => (
-                                      <td key={colIndex} className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-3">
-                                        {report[field]}
-                                      </td>
-                                    ))}
-                                  </tr>
-                                )) :
-                                null
-                              }
-                            </tbody>
-                          </table>
-                        </>
-
-                    }
-
-
+                    <table className="min-w-full divide-y divide-gray-300 border">
+                      <thead>
+                        <tr>
+                          {selectedFields?.map((field: any, index: any) => (
+                            <th key={index} scope="col" className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-3">
+                              {field}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white">
+                        {reportsData?.length > 0 ?
+                          reportsData?.slice(0, 10).map((report: any, rowIndex: any) => (
+                            <tr key={rowIndex} className={`${rowIndex % 2 === 0 ? 'even:bg-gray-50' : 'border'}`}>
+                              {selectedFields?.map((field: any, colIndex: any) => (
+                                <td key={colIndex} className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-3">
+                                  {report[field]}
+                                </td>
+                              ))}
+                            </tr>
+                          )) :
+                          null
+                        }
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
