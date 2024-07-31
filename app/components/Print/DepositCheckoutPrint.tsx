@@ -81,24 +81,26 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     const medexDeposit = async () => {
       await depositservice
         .getDepositsByDepositId(depositId ? depositId : depositID)
-        .then((res: any) => {
+        .then(async(res: any) => {
+          await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
           setMedexDepositData(res?.data?.depositData);
         });
     };
 
-    const HeaderFun = async () => {
+    const HeaderFun = async (facilityId:any) => {
       const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
+        PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
       );
       setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-    };
-
-    const FooterFun = async () => {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
-      );
       setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
+
+    // const FooterFun = async () => {
+    //   const getScopes = await iamService.getPreferenceByPreferenceType(
+    //     PREFERENCE_TYPES.PRINT_LOGOS
+    //   );
+    //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    // };
 
     const PrintFun = () => {
       window.print();
@@ -118,8 +120,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         await Promise.all([
           depositCheckoutPrintFun(),
           medexDeposit(),
-          HeaderFun(),
-          FooterFun(),
+          // HeaderFun(),
+          // FooterFun(),
         ]);
 
         setTimeout(PrintFun, 1500);

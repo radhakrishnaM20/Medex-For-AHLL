@@ -51,6 +51,7 @@ const CheckoutPrint = ({}: any) => {
       authToken
     );
     let resourceId = res?.data?.order?.metaInfo?.updatedBy
+    await HeaderFun(res?.data?.order?.facilityInfo?.facilityId);
         if(resourceId){
           const sig = iamService.getSignature(resourceId).then((res) => {
             console.log(res?.data?.resource,  "thisResponseFronSig")
@@ -64,19 +65,20 @@ const CheckoutPrint = ({}: any) => {
     setPrintAfterData(true);
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async(facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS
+  //   );
+    
+  // };
 
   const PrintFun = () => {
     window.print();
@@ -94,11 +96,11 @@ const CheckoutPrint = ({}: any) => {
     const fetchData = async () => {
       await Promise.all([
         data(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
       
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 3500);
     };
     
     fetchData();

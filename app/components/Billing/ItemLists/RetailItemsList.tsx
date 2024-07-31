@@ -482,12 +482,12 @@ const RetailItemsList = ({
     } else {
       setActionDisabled ? setActionDisabled(false) : null
     }
-   
+
   }, [tableItemData]);
 
-  useEffect(()=>{
-    setCheckOutButtonDisbale(()=>false);
-  },[mappedItems?.length])
+  useEffect(() => {
+    setCheckOutButtonDisbale(() => false);
+  }, [mappedItems?.length])
 
   const showSlider = (contest: any) => {
     setShow(true);
@@ -505,7 +505,7 @@ const RetailItemsList = ({
   const showRetailPackageSlider = (contest: any) => {
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
-    console.log(contest,"showRetailPackageSlider");
+    console.log(contest, "showRetailPackageSlider");
   };
   const showScmPackageSlider = (contest: any) => {
     setScmPackageSlider(true);
@@ -586,7 +586,7 @@ const RetailItemsList = ({
   // }, [tableItemData, cancelledItems]);
 
   // Use useEffect to set loading to true after the rendering of the loop
-  
+
   return (
     <>
       <div className="flex flex-col border p-4">
@@ -757,7 +757,7 @@ const RetailItemsList = ({
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems?.length > 0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      setLoading(()=>false);
+                      setLoading(() => false);
                       return (
                         <tr key={idx}>
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -845,51 +845,66 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.isIncrementAllowed === true ||
-                              (contest?.isDecrementAllowed === true &&
-                                (ApiData.status === MedexOrderStatus.NEW ||
-                                  ApiData.status === MedexOrderStatus.OPEN)) ? (
-                              <div>
-                                <input
-                                  type="number"
-                                  defaultValue={0}
-                                  value={contest?.unitPrice}
-                                  disabled={
-                                    ApiData?.orderType ===
-                                      MedexOrderType?.CUSTOM &&
-                                      ApiData?.status == MedexOrderStatus.OPEN
-                                      ? true
-                                      : !isEditable
-                                  }
-                                  className="w-24 py-1 px-2 rounded-lg"
-                                  onChange={(e) => {
-                                    settingTotalAmount(e, contest, idx);
-                                  }}
-                                />
-                                {contest?.isIncrementAllowed === true &&
-                                  contest?.isDecrementAllowed ===
-                                  true ? null : contest?.isIncrementAllowed ===
-                                    true &&
-                                    contest?.minimumUnitPrice >
-                                    contest?.unitPrice ? (
-                                  <p className="text-xs py-1 text-red-600">
-                                    enter price above{" "}
-                                    {contest?.minimumUnitPrice}
-                                  </p>
-                                ) : contest?.isDecrementAllowed === true &&
-                                  contest?.maximumUnitPrice <
-                                  contest?.unitPrice ? (
-                                  <p className="text-xs py-1 text-red-600">
-                                    enter price below{" "}
-                                    {contest?.maximumUnitPrice}
-                                  </p>
-                                ) : null}
-                              </div>
-                            ) : contest?.item?.itemPrice ? (
-                              Number(contest?.item?.itemPrice).toFixed(2)
-                            ) : (
-                              Number(contest?.unitPrice).toFixed(2)
-                            )}
+                            {
+                              ((ApiData.status === MedexOrderStatus.NEW ||
+                                ApiData.status === MedexOrderStatus.OPEN) && contest?.itemType === Sku_Type?.CONSULTATION) ? (<div>
+                                  <input
+                                    type="number"
+                                    defaultValue={0}
+                                    value={contest?.unitPrice}
+                                    // disabled={ !isEditable
+                                    // }
+                                    className="w-24 py-1 px-2 rounded-lg"
+                                    onChange={(e) => {
+                                      settingTotalAmount(e, contest, idx);
+                                    }}
+                                  />
+                                </div>) : (
+                                contest?.isIncrementAllowed === true ||
+                                  (contest?.isDecrementAllowed === true &&
+                                    (ApiData.status === MedexOrderStatus.NEW ||
+                                      ApiData.status === MedexOrderStatus.OPEN)) ? (
+                                  <div>
+                                    <input
+                                      type="number"
+                                      defaultValue={0}
+                                      value={contest?.unitPrice}
+                                      disabled={
+                                        ApiData?.orderType ===
+                                          MedexOrderType?.CUSTOM &&
+                                          ApiData?.status == MedexOrderStatus.OPEN
+                                          ? true
+                                          : !isEditable
+                                      }
+                                      className="w-24 py-1 px-2 rounded-lg"
+                                      onChange={(e) => {
+                                        settingTotalAmount(e, contest, idx);
+                                      }}
+                                    />
+                                    {contest?.isIncrementAllowed === true &&
+                                      contest?.isDecrementAllowed ===
+                                      true ? null : contest?.isIncrementAllowed ===
+                                        true &&
+                                        contest?.minimumUnitPrice >
+                                        contest?.unitPrice ? (
+                                      <p className="text-xs py-1 text-red-600">
+                                        enter price above{" "}
+                                        {contest?.minimumUnitPrice}
+                                      </p>
+                                    ) : contest?.isDecrementAllowed === true &&
+                                      contest?.maximumUnitPrice <
+                                      contest?.unitPrice ? (
+                                      <p className="text-xs py-1 text-red-600">
+                                        enter price below{" "}
+                                        {contest?.maximumUnitPrice}
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                ) : contest?.item?.itemPrice ? (
+                                  Number(contest?.item?.itemPrice).toFixed(2)
+                                ) : (
+                                  Number(contest?.unitPrice).toFixed(2)
+                                ))}
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                             {contest?.itemType !== Sku_Type.SCM_PACKAGE
@@ -1252,7 +1267,7 @@ const RetailItemsList = ({
                             !hideValueTransfer &&
                             !ApiData?.postBillDiscount?.discountInfo
                               ?.discountValue && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) &&
-                            (contest?.itemType === Sku_Type?.PACKAGE ||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE)&& contest?.status == LineItemStatus.CREATED ? (
+                            (contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && contest?.status == LineItemStatus.CREATED ? (
                             <td className="w-8 text-center ">
                               <input
                                 type="checkbox"
@@ -1315,7 +1330,7 @@ const RetailItemsList = ({
                     </tr>
                   )
                   }
-                  
+
                 </tbody>
               </table>
             </div>

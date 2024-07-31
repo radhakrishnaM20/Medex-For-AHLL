@@ -50,6 +50,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 facilityId
             );
             setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+            setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
         } catch (error) {
             console.error("Error fetching header preferences:", error); // Log any errors that occur during the process
         }
@@ -97,7 +98,7 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
             const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
             console.log("getData444455", getData?.data?.data);
             await HeaderFun(getData?.data?.data?.facilityInfo?.facilityId);
-            await FooterFun(getData?.data?.data?.facilityInfo?.facilityId);
+            // await FooterFun(getData?.data?.data?.facilityInfo?.facilityId);
             setRadiologyData({ ...getData?.data?.data });
             await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
                 console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)

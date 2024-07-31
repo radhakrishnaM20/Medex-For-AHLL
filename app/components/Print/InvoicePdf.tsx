@@ -90,6 +90,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         authToken
       ).then(async (response) => {
         let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
+        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+        // await FooterFun(facilityId);
         await iamService.getSignature(resourceId, authToken).then((res) => {
           setUserSignature({ ...res?.data?.resource })
           setOrdersData(response?.data?.order);
@@ -130,18 +132,20 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       });
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId: any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken, facilityId
     );
+    console.log(getScopes, facilityId, "getScopes?.preferenceInfo?.headerLogo");
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
-  const FooterFun = async () => {
+  const FooterFun = async (facilityId: any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken, facilityId
     );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
@@ -155,8 +159,8 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   useEffect(() => {
     const fetchData = async () => {
       await Promise.all([
-        HeaderFun(),
-        FooterFun(),
+        // HeaderFun(),
+        // FooterFun(),
         InvoicePdfData(),
         OrderDataFun(),
         CreditNoteData(),

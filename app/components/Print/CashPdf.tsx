@@ -59,7 +59,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           authToken
         )
 
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -137,21 +138,22 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     }
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -165,8 +167,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       await Promise.all([
         InvoiceData(),
         CashPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
       
       setTimeout(PrintFun, 1500);
