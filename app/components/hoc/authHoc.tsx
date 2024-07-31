@@ -100,7 +100,9 @@ export default function withAuthHoc(WrappedComponent: any) {
         const objSession: any = prefRes.data?.preferences?.filter((objfil: any) => objfil?.preferenceType === PREFERENCE_TYPES?.SESSION_TIME_OUT);
         console.log(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut), "objSession?.preferenceInfo?.sessionTimeOut")
         if (objSession?.length > 0) {
-          setSESSION_DURATION(() => (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) * 60 * 1000));
+          if(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut)>0){
+            setSESSION_DURATION(() => (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) * 60 * 1000));
+          }
         }
         dispatch(storeLoggedInUserPreferencesInfo(prefRes.data?.preferences));
       },
