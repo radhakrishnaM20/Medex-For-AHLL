@@ -58,7 +58,7 @@ export default function withAuthHoc(WrappedComponent: any) {
           window.removeEventListener('keypress', throttledResetTimeout);
         };
       }
-    }, [isAuthenticated, SESSION_DURATION, resetTimeout]);
+    }, [SESSION_DURATION,isAuthenticated, resetTimeout]);
 
     function throttle(func: any, limit: any) {
       let inThrottle: any;
@@ -106,7 +106,7 @@ export default function withAuthHoc(WrappedComponent: any) {
       },
       []
     );
-    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
+    console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
     const clearLocalStorage = useCallback(() => {
       localStorage.removeItem("exchangeToken");
     }, []);
