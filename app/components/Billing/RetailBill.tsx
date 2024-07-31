@@ -668,7 +668,7 @@ const RetailBill = () => {
         );
       }
       else if (queryId) {
-       
+
         const medexOrder = await ordersService.getPDetailsByVisit(
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -2623,6 +2623,17 @@ const RetailBill = () => {
         taxAmount: 0,
         taxAfterDiscount: 0,
         sponsorshipAmount: 0,
+        baseUnitPrice:
+          items?.sku?.skuPrice ||
+            (items?.newVisitTariff &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+              items?.visitCharge &&
+              apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+            ? items?.sku?.skuPrice
+              ? items?.sku?.skuPrice
+              : items?.visitCharge
+            : items?.skuPrice,
+        discountAmount: 0
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
@@ -2914,7 +2925,7 @@ const RetailBill = () => {
     }
     // applyDiscount(discountInfo);
     // }
-    setLoading(()=>false);
+    setLoading(() => false);
     return tableItemData;
   };
 
@@ -3007,7 +3018,7 @@ const RetailBill = () => {
     const medexOrder = await ordersService
       .getOrderByVisitId(
         router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId, apiSchemaData?.orderDisplayId
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
@@ -3350,7 +3361,7 @@ const RetailBill = () => {
               setDiscountApprover={setDiscountApprover}
               setCheckOutButtonDisbale={setCheckOutButtonDisbale}
               setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
-            cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+              cleardiscountButtonDisbale={cleardiscountButtonDisbale}
             />
           ) : null}
 
@@ -3389,7 +3400,7 @@ const RetailBill = () => {
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
             creditNoteId={creditNoteId}
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
-            
+
           />
 
           <ConsultationForm

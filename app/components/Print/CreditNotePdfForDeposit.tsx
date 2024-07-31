@@ -131,7 +131,10 @@ const CreditNotePdfForDeposit = ({
   const DepositData = async () => {
     const data = await depositservice
       .depositHistoryByDepositId(depositId)
-      .then((res) => res.data?.depositData).catch((err) => {
+      .then(async(res) => {
+        res.data?.depositData;
+        await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
+      }).catch((err) => {
         console.log(err);
       });
     setDepositData(data);
@@ -139,21 +142,22 @@ const CreditNotePdfForDeposit = ({
   };
 
   console.log("depositData", depositData)
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -168,8 +172,8 @@ const CreditNotePdfForDeposit = ({
         CreditNoteData(),
         DepositData(),
         // OrdersData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
 
       setTimeout(PrintFun, 1500);

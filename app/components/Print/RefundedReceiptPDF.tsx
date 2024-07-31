@@ -88,7 +88,8 @@ const RefundedReceiptPDF = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               return (
@@ -114,11 +115,12 @@ const RefundedReceiptPDF = ({
     }
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
   const FooterFun = async () => {
@@ -143,8 +145,8 @@ const RefundedReceiptPDF = ({
     InvoicePdfData();
     OrdersPdfData();
     RefundReceiptPdfData();
-    HeaderFun();
-    FooterFun();
+    // HeaderFun();
+    // FooterFun();
 
     const myTimeout = setTimeout(PrintFun, 1500);
   }, [download, open]);

@@ -100,7 +100,8 @@ const CreditNotePdf = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then((response) => {
+      .then(async(response) => {
+       await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
@@ -108,21 +109,22 @@ const CreditNotePdf = ({
       });
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+    
+  // };
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -150,8 +152,8 @@ const CreditNotePdf = ({
       await Promise.all([
         CreditNoteData(),
         OrdersData(),
-        HeaderFun(),
-        FooterFun(),
+        // HeaderFun(),
+        // FooterFun(),
       ]);
 
       setTimeout(PrintFun, 1500);
