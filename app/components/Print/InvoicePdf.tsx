@@ -1468,7 +1468,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                               </div>
                               <div>
-                                <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-2">
+                                <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-2">
                                   {isFloat(Number(invoiceData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount).toFixed(
                                       2
@@ -1479,7 +1479,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                   (ApiData?.payments || invoiceData?.payments) ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {creditNote?.length
                                       ? isFloat(
                                         Number(
@@ -1513,7 +1513,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
 
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1521,7 +1521,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1530,7 +1530,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
@@ -1549,7 +1549,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {isFloat(
                                       Number(
                                         invoiceData?.totalAmount -
@@ -1568,7 +1568,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4">
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||
