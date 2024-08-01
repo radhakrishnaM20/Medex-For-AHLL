@@ -412,7 +412,8 @@ hasura(){
           update: "lab-sample-collection",
           cancelSample: "lab-sample-collection",
           updateSampleType: "lab-sample-collection",
-          resendSamplesByBillNo:"lab-sample-collection/resendLanSamplesToITDose"
+          resendSamplesByBillNo:"lab-sample-collection/resendLanSamplesToITDose",
+          getTestByTestId: "lab-sample-collection/testByTestId",
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
