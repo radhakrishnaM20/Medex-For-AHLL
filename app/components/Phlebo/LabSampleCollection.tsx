@@ -313,12 +313,13 @@ function LabSampleCollection() {
     // setSelectedTests(testSamples);
   };
   const barcodeId = customAlphabet("0123456789", 12);
+  // console.log(databyOrderId?.orderData?.customerInfo?.appUserDisplayId,databyOrderId?.orderData?.customerInfo?.fullName,"databyOrderId?.customerInfo?.fullName")
   const generateSampleId = async (tetsId: any) => {
     let sequenceNo
     try {
       const response = await ordersService.getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "SAMPLE_TYPE"
+        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId, databyOrderId?.orderData?.customerInfo?.fullName
       );
       sequenceNo = response?.data?.sequenceNo;
       if (sequenceNo !== "null" && sequenceNo?.length > 0) {

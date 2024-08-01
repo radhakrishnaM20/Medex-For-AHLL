@@ -58,7 +58,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-
         .then(async(response: any) => {
           await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
           const paymentlist = response?.data?.order?.payments?.filter(
@@ -103,7 +102,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -139,6 +139,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   };
 
   const HeaderFun = async (facilityId:any) => {
+    // alert('Hi');
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken,facilityId
@@ -171,7 +172,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         // FooterFun()
       ]);
       
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 3500);
     };
     
     fetchData();

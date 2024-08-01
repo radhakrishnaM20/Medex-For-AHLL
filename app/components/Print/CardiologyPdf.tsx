@@ -53,7 +53,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
             PREFERENCE_TYPES.CARDIOLOGY_PRINT_LOGOS,
             authToken ? authToken : loggedInUser?.authToken, facilityId
         );
-        
+
     };
 
     const PrintFun = () => {
@@ -83,33 +83,34 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
     const CardiologyPdfData = async () => {
         try {
-            const getData = await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+            const getDataPromise =await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+            const getData =  getDataPromise;
+
             console.log("getData444455", getData);
-            await HeaderFun(getData?.facilityInfo?.facilityId);
-            // await FooterFun(getData?.facilityInfo?.facilityId);
+
+            const headerPromise = HeaderFun(getData?.facilityInfo?.facilityId);
+
             setCardiologyData({ ...getData });
-            await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
-                // console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+
+            const emrResourceInfoPromise =await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
                 if (res?.data?.data?.length > 0) {
-                    let ResourceInfoFromEMRSchema: any = {};
-                    res?.data?.data?.map((item: any) => {
-                        console.log("rajaraaaaaa", item, getData?.prescribedInfo?.doctorId)
+                    let ResourceInfoFromEMRSchema = {};
+                    res?.data?.data?.forEach((item:any) => {
                         if (getData?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
-                            // console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
                             ResourceInfoFromEMRSchema = {
                                 qualification: item?.attributes?.qualification,
                                 registrationId: item?.attributes?.registrationId,
                                 fullName: item?.attributes?.fullName
-                            }
+                            };
                             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
                         }
-                    }
-                    );
+                    });
                 }
-            })
-            if (getData?.conductingDoctorInfo?.conductedById) {
-                getDoctorInfo(getData?.conductingDoctorInfo?.conductedById);
-            }
+            });
+
+            const doctorInfoPromise =await getData?.conductingDoctorInfo?.conductedById ? getDoctorInfo(getData?.conductingDoctorInfo?.conductedById) : Promise.resolve();
+
+            await Promise.all([headerPromise, emrResourceInfoPromise, doctorInfoPromise]);
         } catch (error: any) {
             console.log("CardiologyPdfData", error?.message)
         }
