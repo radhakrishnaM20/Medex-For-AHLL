@@ -411,7 +411,31 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     @page{ 
         margin: 0;
         size: A5 landscape;
-    }`}
+    }
+    .lg-text-xs {
+      font-size: 0.75rem;
+  }
+
+  .print-text-05rem {
+      font-size: 0.5rem;
+  }
+
+  .text-right {
+      text-align: right;
+  }
+
+  .font-serif {
+      font-family: serif;
+  }
+
+  .text-gray-600 {
+      color: #4a5568; /* Ensure this color is not too light for printing */
+  }
+
+  .ml-2 {
+      margin-left: 0.5rem;
+  }
+    `}
       </style>
       <div id="data">
         <div className="pr-4 pl-4 bg-white">
@@ -935,7 +959,18 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     </td>
                                   )}
                                   <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
-                                    {isFloat(
+                                  {isFloat(
+                                      Number(
+                                        item?.totalAfterDiscount
+                                      )
+                                    )
+                                      ? Number(
+                                        item?.totalAfterDiscount
+                                      ).toFixed(2)
+                                      : Number(
+                                        item?.totalAfterDiscount
+                                      ) + ".00" || "0.00"}
+                                    {/* {isFloat(
                                       Number(
                                         item?.totalAfterDiscount > 0
                                           ? item?.totalAfterDiscount
@@ -951,7 +986,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                         item?.totalAfterDiscount > 0
                                           ? item?.totalAfterDiscount
                                           : item?.netValue
-                                      ) + ".00" || "0.00"}
+                                      ) + ".00" || "0.00"} */}
                                   </td>
                                 </tr>
                               )
@@ -1433,7 +1468,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                               </div>
                               <div>
-                                <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-2">
+                                <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-2">
                                   {isFloat(Number(invoiceData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount).toFixed(
                                       2
@@ -1444,7 +1479,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                   (ApiData?.payments || invoiceData?.payments) ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {creditNote?.length
                                       ? isFloat(
                                         Number(
@@ -1478,7 +1513,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
 
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1486,7 +1521,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                   </div>
                                 ) : null}
                                 {ApiData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1495,7 +1530,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
@@ -1514,7 +1549,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {isFloat(
                                       Number(
                                         invoiceData?.totalAmount -
@@ -1533,7 +1568,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-right font-serif text-gray-600 ml-4">
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-gray-600 ml-4">
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||

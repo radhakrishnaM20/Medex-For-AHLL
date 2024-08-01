@@ -84,6 +84,13 @@ class PhleboService {
        data:sampleId
     });
   }
+  getTestByTestId(testId: any,orderDisplayId:number) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getTestByTestId}/${testId}/orderId/${orderDisplayId}`
+
+    });
+  }
 
 }
 
