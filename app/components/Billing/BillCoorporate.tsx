@@ -55,7 +55,7 @@ const BillInfo = ({
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
-    if(apiData?.agreementInfo?.agreementId){
+    if (apiData?.agreementInfo?.agreementId) {
       getAgreementsAfterSaveAsDraft()
     }
   }, [apiData?.agreementInfo?.agreementId])
@@ -203,6 +203,11 @@ const BillInfo = ({
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
 
+    if (skuInclusion?.package?.inclusions?.length === 0) {
+      setAlertMessage("Please Add Inclusions in this Package and try again once...!");
+      setOpen(true);
+      return;
+    }
 
     let agreementInfo = {
       aggrementId: apiData?.agreementInfo.agreementId,
