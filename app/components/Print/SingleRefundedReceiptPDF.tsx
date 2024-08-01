@@ -116,6 +116,7 @@ const SingleRefundedReceiptPDF = ({
           depositIdData
         )
         .then((res) => res.data?.depositData);
+       await HeaderFun(data[0]?.facilityInfo?.facilityId);
       setCashPdfData(data)
       setPayment(data[0]?.payments)
     }
