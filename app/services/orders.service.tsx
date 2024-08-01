@@ -16,7 +16,7 @@ class OrdersService {
     });
   }
 
-  uploadGenericDocument(data: any,orderId:any) {
+  uploadGenericDocument(data: any, orderId: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.gerenicDocumentUploaded}/${orderId}`,
@@ -55,7 +55,7 @@ class OrdersService {
     });
   }
 
-  getOrderByOrderBillId(orderBillID: any,authToken?: string) {
+  getOrderByOrderBillId(orderBillID: any, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -70,9 +70,9 @@ class OrdersService {
     });
   }
 
-  
 
-  regenerateInvoiceByOrderId(orderId: any,authToken?: string) {
+
+  regenerateInvoiceByOrderId(orderId: any, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -111,7 +111,7 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderByStatus}/${orderStatus}?facilityId=${facilityId}`,
     });
   }
- 
+
   getOrderByDiscountStatus() {
     return axios({
       method: HTTP_METHODS.GET,
@@ -133,7 +133,7 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
     });
   }
-  getOrderListForFDE(facilityId: string, startDate: number, endDate: number,userBy?:any) {
+  getOrderListForFDE(facilityId: string, startDate: number, endDate: number, userBy?: any) {
     return axios({
       method: HTTP_METHODS.GET,
       //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
@@ -219,13 +219,13 @@ class OrdersService {
 
 
 
-  getOrdersForBillReport(facilityId: any, resourceId:any, from: any, to:any) {
+  getOrdersForBillReport(facilityId: any, resourceId: any, from: any, to: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersForBillReport}?facilityId=${facilityId}&&resourceId=${resourceId}&&from=${from}&&to=${to}`
     })
   }
-  
+
   updateConsultionInfo(orderId: string, lineItemId: string, itemId: string, data: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
@@ -234,8 +234,8 @@ class OrdersService {
     })
   }
 
-  updateCareProvider(orderId: string, lineItemId: string, itemId: string, fulfillmentId: string, careProviderInfo: any, configuration :any, isTransferred: boolean) {
-    const data = {fulfillmentId, careProviderInfo, configuration, isTransferred};
+  updateCareProvider(orderId: string, lineItemId: string, itemId: string, fulfillmentId: string, careProviderInfo: any, configuration: any, isTransferred: boolean) {
+    const data = { fulfillmentId, careProviderInfo, configuration, isTransferred };
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCareProvider}/${orderId}/${lineItemId}/${itemId}/care-provider/update`,
@@ -275,13 +275,13 @@ class OrdersService {
     });
   }
 
-  valueTransfer(orderId: any,emailId:any,approvalStatus:any ) {
+  valueTransfer(orderId: any, emailId: any, approvalStatus: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.createOrderForValueTransfer}/${orderId}/${emailId}/${approvalStatus}`
     });
   }
- 
+
   createApprovallog(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
@@ -302,36 +302,35 @@ class OrdersService {
     });
   }
 
-  resetApprovals(orderId: any, loggedInUserMailId:any, orderStatus:any){
+  resetApprovals(orderId: any, loggedInUserMailId: any, orderStatus: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.reset}/${orderId}/${loggedInUserMailId}/${orderStatus}`
     })
   }
-  resetDepositApprovals(depositId: any, loggedInUserMailId:any, orderStatus:any){
+  resetDepositApprovals(depositId: any, loggedInUserMailId: any, orderStatus: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.resetDeposit}/${depositId}/${loggedInUserMailId}/${orderStatus}`
     })
   }
 
-  getCommanApprovalsList(from: any, to: any , approvalType?:any ) {
-    let objApprovalType: any ;
-    if(approvalType)
-   {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}&approvalType=${approvalType}`,
-    });
-   }
-   else{
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}`,
-    });
-   }
+  getCommanApprovalsList(from: any, to: any, approvalType?: any) {
+    let objApprovalType: any;
+    if (approvalType) {
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}&approvalType=${approvalType}`,
+      });
+    }
+    else {
+      return axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}`,
+      });
+    }
 
-   
+
   }
 
 
@@ -343,24 +342,23 @@ class OrdersService {
     });
   }
 
-  updateApproval(approvalHierarchyId:any, emailId:any, status:any,rejectionReason?:any ){
-    if(rejectionReason){
+  updateApproval(approvalHierarchyId: any, emailId: any, status: any, rejectionReason?: any) {
+    if (rejectionReason) {
       return axios({
         method: HTTP_METHODS.PATCH,
         url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}&rejectionReason=${rejectionReason}`
       })
     }
-    else
-    {
+    else {
       return axios({
         method: HTTP_METHODS.PATCH,
         url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
       })
     }
-   
+
   }
-  
-  isApproverAllowedToApprove( emailId:any, countAllowed:any ){
+
+  isApproverAllowedToApprove(emailId: any, countAllowed: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.isApproverAllowedToApprove}?&emailId=${emailId}&countAllowed=${countAllowed}`
@@ -374,7 +372,7 @@ class OrdersService {
     });
   }
 
-  createTemplate(data: any){
+  createTemplate(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.createTemplate}`,
@@ -382,14 +380,14 @@ class OrdersService {
     });
   }
 
-  getTemplatesList(filter: any){
+  getTemplatesList(filter: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}`,
-      params:filter
+      params: filter
     })
   }
-  getTemplateFromTemplateId(templateIds: any){
+  getTemplateFromTemplateId(templateIds: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplatesList}`,
@@ -398,111 +396,111 @@ class OrdersService {
       }
     })
   }
-  getTemplateForTestMap(testId: string, departmentId: string){
+  getTemplateForTestMap(testId: string, departmentId: string) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateForTestMap}?departmentId=${departmentId}&testId=${testId}`,
-     
+
     })
   }
-  getTemplateByDeptId(deptId : any){
+  getTemplateByDeptId(deptId: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
     })
   }
-  assignTemplatesToTest(data: any){
+  assignTemplatesToTest(data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.assignTemplatesToTest}`,
       data
     });
   }
- 
-  getTemplatesByTest(data: any){
+
+  getTemplatesByTest(data: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateAssignedToTest}`,
-      params:data
+      params: data
     })
   }
-  getTemplatesByTemplateId(templateId: any){
+  getTemplatesByTemplateId(templateId: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}?templateId=${templateId}`
     })
   }
-  getAllTestsTemplates(data:any){
+  getAllTestsTemplates(data: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}`,
-      params:data
+      params: data
     })
   }
 
-  deleteTemplate(testId : any, templateId: any){
+  deleteTemplate(testId: any, templateId: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplate}?testId=${testId}&templateId=${templateId}`
     })
   }
 
-  getPaymentsByCheckoutId(data: any){
+  getPaymentsByCheckoutId(data: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.checkOutConfig.url}/${this.checkOutConfig.path.payments.checkoutByCheckoutId}?checkoutId=${data}`,
     })
   }
-  getOrdersWebhookForMissedTransactions(checkoutId:any,facilityId:any) {
+  getOrdersWebhookForMissedTransactions(checkoutId: any, facilityId: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.ordersWebhook}/${checkoutId}/${facilityId}`,
     })
-    
+
   }
 
-  async getReportList(appId:any,reportType:any,body:any){
+  async getReportList(appId: any, reportType: any, body: any) {
     return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?appId=${appId}&reportType=${reportType}`,
-      data : body
+      data: body
     });
   }
 
-  async getReportFieldsForServiceBook(appId:any,reportType:any,body:any){
+  async getReportFieldsForServiceBook(appId: any, reportType: any, body: any) {
     return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFieldsForServiceBook}?appId=${appId}&reportType=${reportType}`,
-      data : body
+      data: body
     });
   }
 
-  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, authToken: String){
-  
-  
-    let Schema={
-      facilityId:facilityId,
-      sequenceNumberType:sequenceNumberType
+  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, uhid: string, fullName: string, authToken: String) {
+    let Schema = {
+      facilityId: facilityId,
+      sequenceNumberType: sequenceNumberType,
+      uhid: uhid,
+      patientName: fullName
     }
     return await axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getUHIDfromSequenceNumber}`,
-      data:Schema
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getSequenceNumberForSampleType}`,
+      data: Schema
     })
   }
-  
-  async updateOrderInvoiceUrl(orderId:string,invoiceUrl:any){
+
+  async updateOrderInvoiceUrl(orderId: string, invoiceUrl: any) {
     return await axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderInvoiceUrl}/${orderId}`,
-      data : {invoiceUrl}
+      data: { invoiceUrl }
     });
   }
-  async deleteTemplateAfterMapping(departmentId: any,testId: any){
-   return await axios({
-     method:HTTP_METHODS?.PUT,
-     url:`${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplateAfterMapping}?departmentId=${departmentId}&testId=${testId}`
-   })
+  async deleteTemplateAfterMapping(departmentId: any, testId: any) {
+    return await axios({
+      method: HTTP_METHODS?.PUT,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.deleteTemplateAfterMapping}?departmentId=${departmentId}&testId=${testId}`
+    })
   }
 
 
@@ -514,26 +512,26 @@ class OrdersService {
   }
   appointmentsList(params = {}) {
     return axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}`,
-        params
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}`,
+      params
     });
-}
-
-getCapAppointmentByAppointmentId(capId: any, authToken?: string){
-  let headers: any = {
-    "Content-Type": "application/json",
-  };
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
   }
-  return axios({
-    method:HTTP_METHODS.GET,
-    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
-  })
-}
 
-  getOrderByVisitId(visitId: any, facilityId: string ,orderDisplayId?:string,authToken?: string) {
+  getCapAppointmentByAppointmentId(capId: any, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
+    })
+  }
+
+  getOrderByVisitId(visitId: any, facilityId: string, orderDisplayId?: string, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -547,48 +545,48 @@ getCapAppointmentByAppointmentId(capId: any, authToken?: string){
       headers
     });
   }
-  getWorkFlowStatusByOrderId(orderId:any ){
+  getWorkFlowStatusByOrderId(orderId: any) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getWorkFlowStatusByorderId}/${orderId}/workflow/status`
     })
   }
-  bookAppointmentsList(params = {},facilityId:string) {
+  bookAppointmentsList(params = {}, facilityId: string) {
     return axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.bookanappointmentByFacility}/${facilityId}`,
-        params
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.bookanappointmentByFacility}/${facilityId}`,
+      params
     });
-}
-bookAnAppointments(data:any) {
-  return axios({
+  }
+  bookAnAppointments(data: any) {
+    return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.bookanappointment}`,
       data
-  });
-}
-getResourceFromEMR(resourceId:any){
-  return axios({
-    method: HTTP_METHODS.GET,
-    url: `${this.ordersConfig.url}/${this.ordersConfig.path.emrResource.getResourceFromEMR}?resourceId=${resourceId}`
-  })
-}
+    });
+  }
+  getResourceFromEMR(resourceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.emrResource.getResourceFromEMR}?resourceId=${resourceId}`
+    })
+  }
 
-getDailySummaryReport(params = {}){
-  return axios({
-    method: HTTP_METHODS.GET,
-    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getDailySummaryReport}`,
-    params
-  })
-}
+  getDailySummaryReport(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getDailySummaryReport}`,
+      params
+    })
+  }
 
 
-async updateOrderDetailsToCap(orderId:any,capAppointmentId:any){
-  return await axios({
-    method: HTTP_METHODS.POST,
-    url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
-  });
+  async updateOrderDetailsToCap(orderId: any, capAppointmentId: any) {
+    return await axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
+    });
+  }
 }
-}
-  const ordersService = new OrdersService();
+const ordersService = new OrdersService();
 export default ordersService;

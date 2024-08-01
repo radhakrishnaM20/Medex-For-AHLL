@@ -310,6 +310,7 @@ hasura(){
           gerenicDocumentUploaded: "orders/updateGenericDocument",
           getDailySummaryReport:"orders/getDailySummaryReport",
           updateOrderDetailsToCap:"orders",
+          getSequenceNumberForSampleType: 'sequence-numbers/generateSampleType',
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
