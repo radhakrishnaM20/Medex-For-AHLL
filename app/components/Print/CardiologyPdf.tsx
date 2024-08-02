@@ -396,8 +396,8 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                                                     <h3 className="font-bold"><b>DEPARTMENT OF RADIOLOGY</b></h3>
                                                 )}
                                                 <div className="border border-black-300"></div>
-                                                <h5>{cardiologyData?.testName ? cardiologyData?.testName : "--"}</h5>
-                                                <div className="border border-black-300"></div>
+                                                {/* <h5>{cardiologyData?.testName ? cardiologyData?.testName : "--"}</h5>
+                                                <div className="border border-black-300"></div> */}
                                             </div>
                                             <div>
                                                 <div id="background">

@@ -390,6 +390,63 @@ const RetailItemsList = ({
 
     setCancelledItems([...cancelledItems]);
   };
+  const consultationFeeEditableHandler = (e: any, contest: any, idx: any) => {
+    if (e.target.value > 1000000) {
+      setAlertMessage("max value exceeded")
+      setAlertMessageStatus(true)
+      return
+    }
+    alert(`Hello - ${e.target.value} - ${contest?.baseUnitPrice}`);
+    setPriceOfItemForCustom(e.target.value);
+
+    if (e.target.value < 0) {
+      e.target.value = 0;
+    } else {
+      if (Number(e.target.value) < Number(contest?.baseUnitPrice)) {
+        setAlertMessage(`consultation Fee should not be less then actual price - ${contest?.baseUnitPrice}`);
+        setAlertMessageStatus(true)
+        return
+      }
+      tableItemData?.forEach((items: any) => {
+        if (items?.itemId === contest?.itemId && items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
+          if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+            items.priceAfterDiscount =
+              Number(items?.unitPrice) * Number(items?.quantity) -
+              Number(items?.unitPrice) *
+              Number(items?.quantity) *
+              (Number(items?.discountInfo?.discount
+                ? items?.discountInfo?.discount / 100
+                : 0))
+            items.priceAfterDiscount = Number(items?.priceAfterDiscount)
+          } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+
+            items.priceAfterDiscount =
+              Number(items?.unitPrice) * Number(items?.quantity) - ((items?.discountInfo?.discount
+                ? items?.discountInfo?.discount
+                : 0));
+            items.priceAfterDiscount = Number(items.priceAfterDiscount)
+          } else {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+            items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
+          }
+          return Number(items?.maxCustomPrice);
+        }
+      });
+
+      setTableItemData([...tableItemData]);
+    }
+  };
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     if (e.target.value > 1000000) {
@@ -856,7 +913,7 @@ const RetailItemsList = ({
                                     // }
                                     className="w-24 py-1 px-2 rounded-lg"
                                     onChange={(e) => {
-                                      settingTotalAmount(e, contest, idx);
+                                      consultationFeeEditableHandler(e, contest, idx);
                                     }}
                                   />
                                 </div>) : (
