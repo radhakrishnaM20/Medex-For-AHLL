@@ -396,7 +396,7 @@ const RetailItemsList = ({
       setAlertMessageStatus(true)
       return
     }
-    alert(`Hello - ${e.target.value} - ${contest?.baseUnitPrice}`);
+    // alert(`Hello - ${e.target.value} - ${contest?.baseUnitPrice}`);
     setPriceOfItemForCustom(e.target.value);
 
     if (e.target.value < 0) {
