@@ -13,7 +13,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 import { toast } from "react-toastify";
 import 'moment-timezone';
-
+import AlertMesseages from "../Billing/AlertMesseages";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -37,8 +37,9 @@ export const SampleTransfer = () => {
   const [loading, setLoading] = useState(false);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
-
+  const [open, setOpen] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [dateFilters, setDateFilters] = useState<any>({
@@ -100,7 +101,12 @@ export const SampleTransfer = () => {
 
   const transferSamples = async () => {
     let sampleCollectionItemIds: any = [];
-    singleSample.map((contest: any) => {
+    if (singleSample?.some((objSampls: any) => objSampls?.sampleId === null || objSampls?.sampleId === undefined || objSampls?.sampleId === "" || objSampls?.sampleId === "--" || objSampls?.sampleId === " ")) {
+      setAlertMessage('Please generate Sample Id');
+      setOpen(true);
+      return;
+    }
+    singleSample?.map((contest: any) => {
       sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
     });
 
@@ -232,6 +238,7 @@ export const SampleTransfer = () => {
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.isEnabled ? (
         <div>
           <div>
