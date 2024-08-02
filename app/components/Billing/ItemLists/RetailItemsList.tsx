@@ -390,64 +390,7 @@ const RetailItemsList = ({
 
     setCancelledItems([...cancelledItems]);
   };
-  const consultationFeeEditableHandler = (e: any, contest: any, idx: any) => {
-    if (e.target.value > 1000000) {
-      setAlertMessage("max value exceeded")
-      setAlertMessageStatus(true)
-      return
-    }
-    // alert(`Hello - ${e.target.value} - ${contest?.baseUnitPrice}`);
-    setPriceOfItemForCustom(e.target.value);
-
-    if (e.target.value < 0) {
-      e.target.value = 0;
-    } else {
-      if (Number(e.target.value) < Number(contest?.baseUnitPrice)) {
-        setAlertMessage(`consultation Fee should not be less then actual price - ${contest?.baseUnitPrice}`);
-        setAlertMessageStatus(true)
-        return
-      }
-      tableItemData?.forEach((items: any) => {
-        if (items?.itemId === contest?.itemId && items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
-          if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
-            items.priceAfterDiscount =
-              Number(items?.unitPrice) * Number(items?.quantity) -
-              Number(items?.unitPrice) *
-              Number(items?.quantity) *
-              (Number(items?.discountInfo?.discount
-                ? items?.discountInfo?.discount / 100
-                : 0))
-            items.priceAfterDiscount = Number(items?.priceAfterDiscount)
-          } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
-
-            items.priceAfterDiscount =
-              Number(items?.unitPrice) * Number(items?.quantity) - ((items?.discountInfo?.discount
-                ? items?.discountInfo?.discount
-                : 0));
-            items.priceAfterDiscount = Number(items.priceAfterDiscount)
-          } else {
-            items.unitPrice = Number(e.target.value)
-              ? Number(e.target.value)
-              : 0;
-            items.price = Number(items?.quantity) * Number(items?.unitPrice);
-            items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
-          }
-          return Number(items?.maxCustomPrice);
-        }
-      });
-
-      setTableItemData([...tableItemData]);
-    }
-  };
-
+  
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     if (e.target.value > 1000000) {
       setAlertMessage("max value exceeded")
@@ -455,24 +398,7 @@ const RetailItemsList = ({
       return
     }
     setPriceOfItemForCustom(e.target.value);
-    // if(contest?.isIncrementAllowed===true && (contest?.isDecrementAllowed===false||contest?.isDecrementAllowed===undefined))
-    // {
-    //   // alert(`incremental -${contest?.isIncrementAllowed}`);
-    //   if(e.target.value<contest?.minimumUnitPrice){
-    //     setAlertMessageStatus(true);
-    //     setAlertMessage(`Unitprice should not be decreased then ${contest?.minimumUnitPrice}`);
-    //     return;
-    //   }
-    // }
-    // if((contest?.isIncrementAllowed===false ||contest?.isIncrementAllowed===undefined) && contest?.isDecrementAllowed===true)
-    // {
-    //   // alert(`decremental -${contest?.isDecrementAllowed}-${e.target.value}-${contest?.maximumUnitPrice}`);
-    //   if(e.target.value>contest?.maximumUnitPrice){
-    //     setAlertMessageStatus(true);
-    //     setAlertMessage(`Unitprice should not be increased then ${contest?.maximumUnitPrice}`);
-    //     return;
-    //   }
-    // }
+    
     if (e.target.value < 0) {
       e.target.value = 0;
     } else {
@@ -530,6 +456,12 @@ const RetailItemsList = ({
       } else if (
         item?.isDecrementAllowed &&
         item?.maximumUnitPrice < item?.unitPrice
+      ) {
+        return item;
+      }
+      else if (
+        item?.itemType===Sku_Type?.CONSULTATION &&
+        item?.baseUnitPrice > item?.unitPrice
       ) {
         return item;
       }
@@ -913,9 +845,20 @@ const RetailItemsList = ({
                                     // }
                                     className="w-24 py-1 px-2 rounded-lg"
                                     onChange={(e) => {
-                                      consultationFeeEditableHandler(e, contest, idx);
+                                      settingTotalAmount(e, contest, idx);
                                     }}
+                                  // onKeyUp={(e) => {
+                                  //   consultationFeeEditableValidationHandler(e, contest, idx);
+                                  // }}
                                   />
+                                  {
+                                    contest?.baseUnitPrice >
+                                      contest?.unitPrice ? (
+                                      <p className="text-xs py-1 text-red-600">
+                                        enter price above{" "}
+                                        {contest?.baseUnitPrice}
+                                      </p>
+                                    ) : null}
                                 </div>) : (
                                 contest?.isIncrementAllowed === true ||
                                   (contest?.isDecrementAllowed === true &&
