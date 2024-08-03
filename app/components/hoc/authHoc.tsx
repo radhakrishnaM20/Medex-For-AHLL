@@ -124,7 +124,7 @@ export default function withAuthHoc(WrappedComponent: any) {
     // skip authentication to print page routes
     const printPageRoutePath = '/print';
     if (printPageRoutePath === router.pathname?.substring(0, printPageRoutePath.length)) {
-      return <WrappedComponent
+      return <WrappedComponent onClick={() => setSESSION_DURATION(2 * 60 * 1000)}
         localLogin={localLogin}
         localLogout={localLogout}
         clearLocalStorage={clearLocalStorage}
@@ -139,7 +139,7 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     return (
       isAuthenticated && (
-        <WrappedComponent
+        <WrappedComponent onClick={() => setSESSION_DURATION(2 * 60 * 1000)}
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}

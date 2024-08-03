@@ -212,6 +212,7 @@ function RetailValueTransferBillInfo({
         (obj: any) =>
           obj.applicableToId === itemData?.chargeHeadInfo?.chargeHeadId ||
           obj.applicableToId === itemData?.group?.groupId ||
+          obj.applicableToId === itemData?.subGroup?.subGroupId ||
           obj.applicableToId === itemData?.itemId
       )
       ?.sort((a, b) => b?.priority - a?.priority);
@@ -244,6 +245,17 @@ function RetailValueTransferBillInfo({
         discountRule = discObject?.[j];
 
         console.log("item-SkuGroup", discObject?.[j]);
+      }
+      else if (
+        discObject?.[j]?.applicableType ===
+        DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+        itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
+      ) {
+        discountValue = discObject?.[j]?.discountValue;
+        discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
+
+        console.log("item-SkuSubGroup", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
         itemData?.itemId === discObject?.[j]?.applicableToId

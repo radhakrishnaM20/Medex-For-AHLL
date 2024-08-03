@@ -226,6 +226,7 @@ export class DiscountApplyingAs {
 export class DISCOUNT_APPLICABLE_TYPE {
   static CHARGEHEAD = "CHARGEHEAD";
   static SKU_GROUP = "SKU_GROUP";
+  static SKU_SUB_GROUP = "SKU_SUB_GROUP";
   static SKU = "SKU";
 }
 
