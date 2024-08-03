@@ -928,7 +928,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (generalDetails?.dob) {
-      const givenDate = new Date(generalDetails?.dob?.format("YYYY-MM-DD"));
+      const givenDate = new Date(generalDetails?.dob);
       const today = new Date();
 
       const yearDifference = today.getFullYear() - givenDate.getFullYear();
