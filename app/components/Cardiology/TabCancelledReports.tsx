@@ -19,7 +19,7 @@ import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
 import 'moment-timezone';
-
+import Model from "../Billing/model";
 
 const { RangePicker } = DatePicker;
 
@@ -70,7 +70,7 @@ function TabCancelledReports() {
     }
     setOpenCalendar(false);
   };
-
+  const [openModal, setOpenModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
@@ -188,6 +188,7 @@ function TabCancelledReports() {
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
+    setOpenModal(()=>true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -206,6 +207,7 @@ function TabCancelledReports() {
     let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
     setUniqueTestName(() => uniqueTestNameList)
     setCardiologyData(getCollection?.data?.data);
+    setOpenModal(()=>false);
   };
 
   const routeToCardiology = (reportId: any) => {
@@ -285,6 +287,7 @@ function TabCancelledReports() {
 
   return (
     <div>
+       <Model onClose={() => setOpenModal(false)} show={openModal} />
       <div className="p-4 pt-8 bg-surface ">
         <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
           Doctor Dashboard (cardiology Reports)

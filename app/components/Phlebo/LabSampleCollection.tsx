@@ -319,7 +319,8 @@ function LabSampleCollection() {
     try {
       const response = await ordersService.getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId, databyOrderId?.orderData?.customerInfo?.fullName
+        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId, 
+        databyOrderId?.orderData?.customerInfo?.fullName
       );
       sequenceNo = response?.data?.sequenceNo;
       if (sequenceNo !== "null" && sequenceNo?.length > 0) {

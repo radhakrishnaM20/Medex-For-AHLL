@@ -475,7 +475,7 @@ class OrdersService {
     });
   }
 
-  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, uhid: string, fullName: string, authToken: String) {
+  async getUHIDfromSequenceNumber(facilityId: any, sequenceNumberType: any, uhid: string, fullName: string, authToken?: String) {
     let Schema = {
       facilityId: facilityId,
       sequenceNumberType: sequenceNumberType,

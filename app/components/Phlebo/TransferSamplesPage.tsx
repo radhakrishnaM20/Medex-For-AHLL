@@ -319,7 +319,8 @@ function TransferSamplesPage() {
     try {
       const response = await ordersService.getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "SAMPLE_TYPE"
+        "SAMPLE_TYPE",databyOrderId?.orderData?.customerInfo?.appUserDisplayId, 
+        databyOrderId?.orderData?.customerInfo?.fullName
       );
 
       const sequenceNo = response?.data?.sequenceNo;
