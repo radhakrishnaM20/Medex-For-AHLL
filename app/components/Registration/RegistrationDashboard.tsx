@@ -927,6 +927,43 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if (generalDetails?.dob) {
+      const givenDate = new Date(generalDetails?.dob?.format("YYYY-MM-DD"));
+      const today = new Date();
+
+      const yearDifference = today.getFullYear() - givenDate.getFullYear();
+      const monthDifference = today.getMonth() - givenDate.getMonth();
+      const dayDifference = today.getDate() - givenDate.getDate();
+
+      let totalYears = yearDifference;
+
+      if (monthDifference < 0 || (monthDifference === 0 && dayDifference < 0)) {
+        totalYears--;
+      }
+      if (totalYears > 125) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Age should not be more then 125 year(s)");
+        setLoading(false);
+        return;
+      }
+    } else if (generalDetails?.dobInEpoch) {
+      const date = moment.unix(generalDetails?.dobInEpoch)?.utc();
+      const today = new Date();
+
+      let yearDifference = today.getFullYear() - date.year();
+      const monthDifference = today.getMonth() - date.month();
+      const dayDifference = today.getDate() - date.day();
+      if (monthDifference < 0 || (monthDifference === 0 && dayDifference < 0)) {
+        yearDifference--;
+      }
+      // alert(`${yearDifference}`);
+      if (yearDifference > 125) {
+        setAlertMessageStatus(true);
+        setAlertMessage("Age should not be more then 125 year(s)");
+        setLoading(false);
+        return;
+      }
+    }
 
     personalInfo = {
       nextToKinName: e.nextToKinName,
@@ -2436,12 +2473,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue = generalDetails?.dobInEpoch
       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
       : null;// moment(new Date())?.format("DD/MM/YYYY");
-      // if(dateValue===null){
-      //   setDobValidation(()=>true);
-      // }
-      // else{
-      //   setDobValidation(()=>false);
-      // }
+    // if(dateValue===null){
+    //   setDobValidation(()=>true);
+    // }
+    // else{
+    //   setDobValidation(()=>false);
+    // }
   }
   console.log(dateValue, "editStatus-dateValue");
   useEffect(() => {
@@ -3195,7 +3232,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
         : generalDetails?.dobInEpoch ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY") : null// moment(new Date())?.format("DD/MM/YYYY");
       dateValue = date !== null ? date : null;//moment(date).format("DD/MM/YYYY")
-      console.log(ageMonth,ageDay, generalDetails?.ahllDobInEpoch,generalDetails?.dobInEpoch,date,dateValue,"date,dateValue");
+      console.log(ageMonth, ageDay, generalDetails?.ahllDobInEpoch, generalDetails?.dobInEpoch, date, dateValue, "date,dateValue");
       setDobValidation(() => dateValue === null ? true : false);
     }
   };
