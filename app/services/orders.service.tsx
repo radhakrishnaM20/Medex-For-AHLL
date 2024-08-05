@@ -587,6 +587,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
     });
   }
+  updateCustomerDataByCAPAppointmentId(bookAppointmentId:any, data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCustomerInfoByCAPAppointmentId}/${bookAppointmentId}`,
+      data,
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;

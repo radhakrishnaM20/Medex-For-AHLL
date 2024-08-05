@@ -44,6 +44,7 @@ import appointmentScheduler from "../../services/appointmentScaduler.service";
 import bookappointment from "../../services/bookappointment.service";
 import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
 import UserPopup from "./UserPopup";
+import OrdersService from "../../services/orders.service";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -506,6 +507,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
 
     }
+    if (router?.query.registrationType === "capAppointment") {
+      let customerInfo = {
+        appUserDisplayId: schemaPassing?.appUserDisplayId,
+        title: schemaPassing?.appUserInfo?.title,
+        babyOf: schemaPassing?.appUserInfo.babyOf,
+        firstName: schemaPassing?.appUserInfo?.firstName,
+        middleName: schemaPassing?.appUserInfo?.middleName,
+        lastName: schemaPassing?.appUserInfo?.lastName,
+        age: schemaPassing?.appUserInfo?.age,
+        gender: schemaPassing?.appUserInfo?.gender,
+        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+        phone: schemaPassing?.appUserInfo?.mobileNumber,
+        email: schemaPassing?.appUserInfo?.communication.emailId,
+        uhid: schemaPassing?.appUserDisplayId,
+        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+        fullName: utilService.getDisplayName(
+          schemaPassing?.appUserInfo?.title,
+          "",
+          schemaPassing?.appUserInfo?.firstName,
+          schemaPassing?.appUserInfo?.middleName,
+          schemaPassing?.appUserInfo?.lastName,
+          schemaPassing?.appUserInfo.babyOf
+        ),
+      }
+      let BookAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
+
+    }
 
   };
   const sendEmail = async (emailId: any, medexUID: any) => {
@@ -808,7 +837,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (router?.query?.userPhoneNumber) {
-      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined") {
+      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined" || router?.query?.userPhoneNumber === "" || router?.query?.userPhoneNumber === " " ) {
         setAlertMessage("Please enter mobile number");
         setAlertMessageStatus(true);
         setLoading(false);
@@ -947,7 +976,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     } else if (generalDetails?.dobInEpoch) {
-      const date = moment.unix(generalDetails?.dobInEpoch)?.utc();
+      const date =moment.unix(generalDetails?.dobInEpoch).tz('Asia/Kolkata') //moment.unix(generalDetails?.dobInEpoch)?.utc();
       const today = new Date();
 
       let yearDifference = today.getFullYear() - date.year();
@@ -2225,8 +2254,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
         ageYear:
           editStatus === "true" ? schemaData?.appUserInfo?.ageMonth : null,
-        mobileNumber:
-          editStatus === "true" ? schemaData?.appUserInfo?.mobileNumber : null,
+        mobileNumber: schemaData?.appUserInfo?.mobileNumber,
+        // editStatus === "true" ? schemaData?.appUserInfo?.mobileNumber : null,
         altMobileNumber:
           editStatus === "true"
             ? schemaData?.appUserInfo?.altMobileNumber
