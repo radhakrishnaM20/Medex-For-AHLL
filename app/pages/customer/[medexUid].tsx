@@ -36,6 +36,7 @@ import utilService from "../../components/Utility/util_service";
 import skuservice from "../../services/sku.service";
 import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
+import CapAppointments from "../../components/Leads/CapAppointments";
 
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
@@ -47,6 +48,7 @@ class TabNames {
   static Appointments = "Appointments";
   static Reports = "Reports";
   static GenericDocuments = "Generic Documents";
+  static CAPLeads = "CAP Appointments";
   // static PatientDeposit = "Patient Deposit";
 }
 
@@ -122,6 +124,7 @@ export default function MedexUid() {
     { name: TabNames.Appointments, href: "#", current: false, isActive: false, value: "isCustomerAppointmentsEnable" },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
     { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
+    // { name: TabNames.CAPLeads, href: "#", current: false, isActive: true, value: "isCustomerCAPLeadsEnable" },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -347,11 +350,11 @@ export default function MedexUid() {
   // useEffect(() => {
   //   displayuserDetails()
   // }, [customerType])
-  function isInvalid(value:any) {
-    return value === undefined || value === null || value === "undefined" || value === ""|| value === " "|| value === "null." || value === "undefined.";
+  function isInvalid(value: any) {
+    return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-    if (isInvalid(Address)|| isInvalid(Gender) ||isInvalid(PTitle) || isInvalid(Mnumber)) {
+    if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
@@ -367,7 +370,7 @@ export default function MedexUid() {
     }
     var regex = /^[0-9]*$/;
     let isValid = regex.test(Mnumber);
-    if(!isValid){
+    if (!isValid) {
       setAlertMessage('Please update Mobile Number in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
@@ -508,7 +511,7 @@ export default function MedexUid() {
     );
   }
 
-  const getScopesFromPreference = async (preferneces:any) => {
+  const getScopesFromPreference = async (preferneces: any) => {
     let actionButtons = [{ name: "retail", value: "isRetailBillingEnable" },
     { name: "corporate_agreement", value: "isSponserBillingEnable" },
     { name: "deposits", value: "isDepositsBillingEnable" }]
@@ -526,7 +529,7 @@ export default function MedexUid() {
 
       })
       // const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
-      setPreferenceButtons(()=>scopesFromPreference)
+      setPreferenceButtons(() => scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
       setLoyaltyPoints((objloyalty) => ({
@@ -534,7 +537,7 @@ export default function MedexUid() {
         storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
       }));
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
-        if (medexUser?.appUserInfo?.mobileNumber !== undefined && medexUser?.appUserInfo?.mobileNumber !== null&& medexUser?.appUserInfo?.mobileNumber !== "") {
+        if (medexUser?.appUserInfo?.mobileNumber !== undefined && medexUser?.appUserInfo?.mobileNumber !== null && medexUser?.appUserInfo?.mobileNumber !== "") {
 
           let schema = {
             MobileNumber: medexUser?.appUserInfo?.mobileNumber,
@@ -548,7 +551,7 @@ export default function MedexUid() {
 
   };
 
-  const getPatientActionsFromPreference = async (preferneces:any) => {
+  const getPatientActionsFromPreference = async (preferneces: any) => {
     let navPreferences: any = preferneces && preferneces?.preferenceInfo?.customerDashboard ?
       Object?.keys(preferneces.preferenceInfo.customerDashboard.config).map((key: any) => ({
         key: key,
@@ -556,10 +559,10 @@ export default function MedexUid() {
       })) :
       [];
 
-    setPatientActionButtons(()=>navPreferences)
+    setPatientActionButtons(() => navPreferences)
     // }
   };
-  const getTabsFromPreference = async (preferneces:any) => {
+  const getTabsFromPreference = async (preferneces: any) => {
 
     if (getScopes?.length > 0) {
 
@@ -798,6 +801,8 @@ export default function MedexUid() {
 
       case TabNames?.GenericDocuments:
         return <GenericDocs medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
+      // case TabNames?.CAPLeads:
+      //   return <CapAppointments appUserDisplayId={medexUser?.appUserDisplayId} />
     }
   };
 

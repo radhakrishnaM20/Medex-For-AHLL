@@ -505,36 +505,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ),
       }
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
-
     }
-    if (router?.query.registrationType === "capAppointment") {
-      let customerInfo = {
-        appUserDisplayId: schemaPassing?.appUserDisplayId,
-        title: schemaPassing?.appUserInfo?.title,
-        babyOf: schemaPassing?.appUserInfo.babyOf,
-        firstName: schemaPassing?.appUserInfo?.firstName,
-        middleName: schemaPassing?.appUserInfo?.middleName,
-        lastName: schemaPassing?.appUserInfo?.lastName,
-        age: schemaPassing?.appUserInfo?.age,
-        gender: schemaPassing?.appUserInfo?.gender,
-        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-        phone: schemaPassing?.appUserInfo?.mobileNumber,
-        email: schemaPassing?.appUserInfo?.communication.emailId,
-        uhid: schemaPassing?.appUserDisplayId,
-        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
-        fullName: utilService.getDisplayName(
-          schemaPassing?.appUserInfo?.title,
-          "",
-          schemaPassing?.appUserInfo?.firstName,
-          schemaPassing?.appUserInfo?.middleName,
-          schemaPassing?.appUserInfo?.lastName,
-          schemaPassing?.appUserInfo.babyOf
-        ),
-      }
-      let BookAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
+    // if (router?.query.registrationType?.toLowerCase() === "cap") {
+    //   let customerInfo = {
+    //     appUserDisplayId: schemaPassing?.appUserDisplayId,
+    //     title: schemaPassing?.appUserInfo?.title,
+    //     babyOf: schemaPassing?.appUserInfo.babyOf,
+    //     firstName: schemaPassing?.appUserInfo?.firstName,
+    //     middleName: schemaPassing?.appUserInfo?.middleName,
+    //     lastName: schemaPassing?.appUserInfo?.lastName,
+    //     age: schemaPassing?.appUserInfo?.age,
+    //     gender: schemaPassing?.appUserInfo?.gender,
+    //     dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+    //     phone: schemaPassing?.appUserInfo?.mobileNumber,
+    //     email: schemaPassing?.appUserInfo?.communication.emailId,
+    //     uhid: schemaPassing?.appUserDisplayId,
+    //     temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+    //     permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+    //     fullName: utilService.getDisplayName(
+    //       schemaPassing?.appUserInfo?.title,
+    //       "",
+    //       schemaPassing?.appUserInfo?.firstName,
+    //       schemaPassing?.appUserInfo?.middleName,
+    //       schemaPassing?.appUserInfo?.lastName,
+    //       schemaPassing?.appUserInfo.babyOf
+    //     ),
+    //   }
+    //   let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
 
-    }
+    // }
 
   };
   const sendEmail = async (emailId: any, medexUID: any) => {
@@ -837,7 +836,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     if (router?.query?.userPhoneNumber) {
-      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined" || router?.query?.userPhoneNumber === "" || router?.query?.userPhoneNumber === " " ) {
+      if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined" || router?.query?.userPhoneNumber === "" || router?.query?.userPhoneNumber === " ") {
         setAlertMessage("Please enter mobile number");
         setAlertMessageStatus(true);
         setLoading(false);
@@ -976,7 +975,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     } else if (generalDetails?.dobInEpoch) {
-      const date =moment.unix(generalDetails?.dobInEpoch).tz('Asia/Kolkata') //moment.unix(generalDetails?.dobInEpoch)?.utc();
+      const date = moment.unix(generalDetails?.dobInEpoch).tz('Asia/Kolkata') //moment.unix(generalDetails?.dobInEpoch)?.utc();
       const today = new Date();
 
       let yearDifference = today.getFullYear() - date.year();
@@ -2087,7 +2086,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-
+      console.log(schemaData, "schemaData.appUserInfo.title");
       schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith('.') ? schemaData?.appUserInfo?.title : (schemaData?.appUserInfo?.title === undefined || schemaData?.appUserInfo?.title === null) ? schemaData?.appUserInfo?.title + "." : schemaData?.appUserInfo?.title;
       setSchemaData({ ...tempSchemaData });
       setUrl(schemaData?.appUserInfo?.dp);
