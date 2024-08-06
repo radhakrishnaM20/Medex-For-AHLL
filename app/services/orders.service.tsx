@@ -518,7 +518,7 @@ class OrdersService {
     });
   }
 
-  getCapAppointmentByAppointmentId(capId: any, authToken?: string) {
+  getCAPAppointmentsAppUserDisplayId(facilityId:string,appUserId: any, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -527,7 +527,7 @@ class OrdersService {
     }
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCAPAppointmentsAppUserDisplayId}/${appUserId}/facility/${facilityId}`
     })
   }
 
@@ -586,6 +586,25 @@ class OrdersService {
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
     });
+  }
+  updateCustomerDataByCAPAppointmentId(bookAppointmentId:any, data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCustomerInfoByCAPAppointmentId}/${bookAppointmentId}`,
+      data,
+    });
+  }
+  getCapAppointmentByAppointmentId(capId: any, authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
+    })
   }
 }
 const ordersService = new OrdersService();

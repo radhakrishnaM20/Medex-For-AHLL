@@ -25,7 +25,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
         };
         const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
         setAppointmentsList(
-            medexUser?.data?.appointmentDetails.sort((a: any, b: any) => b.appointmentDate - a.appointmentDate)
+            medexUser?.data?.appointmentDetails?.sort((a: any, b: any) => b?.appointmentDate - a?.appointmentDate)
         );
         setLoading(false);
     };

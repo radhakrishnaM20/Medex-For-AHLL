@@ -315,20 +315,7 @@ export const SearchCommandPalette = ({
       clearLocalStorage();
       setShow(() => false);
     }
-    // if (medexUser) {
-    //   convertToOrder(bookAppointmentData, activeOption);
-    //   setCapRegUhid(activeOption?.uhid);
-    //   setShow(false);
-    //   setUsersData(() => []);
-    //   setSearchedValue("");
-    //   clearLocalStorage();
-    // } else {
-    //   setCapRegUhid(activeOption?.uhid);
-    //   setNoUserFound(true);
-    //   setShow(false);
-    //   setUsersData(() => []);
-    //   clearLocalStorage();
-    // }
+
   };
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
@@ -678,7 +665,7 @@ export const SearchCommandPalette = ({
     setUserDataOnClickState(true);
     setUserDataOnClick(activeOption)
   }
-
+  const regex = new RegExp(/^(?=.*[a-zA-Z0-9.])(?=.*[0-9])[A-Za-z0-9]+$/);
   return (
     <div>
       <Transition.Root
@@ -1114,11 +1101,12 @@ export const SearchCommandPalette = ({
                                                 <button
                                                   type="button"
                                                   className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                  disabled={regex.test(userDataOnClick?.uhid)}
                                                   onClick={(e) => {
                                                     setPatientJSONData(userDataOnClick?.uhid);
                                                     setShow(false);
                                                     setUsersData(() => []);
-                                                    setSearchedValue("")
+                                                    setSearchedValue("");
                                                   }}
                                                 >
                                                   View Profile
@@ -1131,6 +1119,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
+                                                    disabled={regex.test(userDataOnClick?.uhid)}
                                                     onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                                   >
@@ -1272,9 +1261,11 @@ export const SearchCommandPalette = ({
                           className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                           onClick={() => {
                             setNoUserDialog(false);
-                            localStorage.setItem("UserUhid", selectedUhid);
+                            localStorage.setItem("UserUhid", userDataOnClick?.uhid,selectedUhid);
                             let newURL: any;
-                            newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
+                            // registrationType === "capAppointment" ?
+                            //   newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
                             //   pathname: "/Registrations/registrationDashboard",
@@ -1357,7 +1348,9 @@ export const SearchCommandPalette = ({
                             onClick={() => {
                               setNoUserFound(false);
                               let newURL: any;
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${capRegUhid}&editStatus=true&comingFromPrism=true`;
+                              // registrationType === "capAppointment" ?
+                              // newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
                           >

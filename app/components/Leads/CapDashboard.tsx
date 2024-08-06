@@ -20,6 +20,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  OrderType,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
@@ -564,7 +565,7 @@ const CapDashboard = () => {
         patientDetails: [
           OrderSchema?.customerInfo
         ],
-        orderType: "corporate_aggrement",
+        orderType: OrderType?.CORPORATE_AGREEMENT,
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       };
