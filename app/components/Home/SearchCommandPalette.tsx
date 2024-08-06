@@ -1263,8 +1263,8 @@ export const SearchCommandPalette = ({
                             setNoUserDialog(false);
                             localStorage.setItem("UserUhid", userDataOnClick?.uhid,selectedUhid);
                             let newURL: any;
-                            registrationType === "capAppointment" ?
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                            // registrationType === "capAppointment" ?
+                            //   newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
                               newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
@@ -1348,8 +1348,8 @@ export const SearchCommandPalette = ({
                             onClick={() => {
                               setNoUserFound(false);
                               let newURL: any;
-                              registrationType === "capAppointment" ?
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              // registrationType === "capAppointment" ?
+                              // newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
                               newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
