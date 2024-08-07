@@ -12,6 +12,7 @@ import {
 } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
+import Model from "../../components/Billing/model";
 
 const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const router = useRouter()
@@ -23,10 +24,12 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [openModal, setOpenModal] = useState(false);
   //code for getordersbypatient id
   const Ordersbyid = async () => {
+    setOpenModal(()=>true);
     setLoading(true);
-
+   
     let data = {
       patientId: medexUserId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -36,6 +39,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.date - a.date)
     );
     setLoading(false);
+    setOpenModal(()=>false);
   };
   useEffect(() => {
     Ordersbyid();
@@ -84,6 +88,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
         titleDataValue={titleDataValue}
         routingPath={routingUrl}
       />
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       {loading ? (
         <Loader open={loading} setOpen={setLoading} />
       ) : (

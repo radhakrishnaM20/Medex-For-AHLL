@@ -64,7 +64,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         const getRefferalsData: any = await referralService.listDoctors();
         getRefferalsData?.data?.data?.map((objRef: any) => {
           referrals.referralId = objRef?.resourceId;
-          referrals.referralName = objRef?.prefixType ? objRef?.prefixType + " " + objRef?.firstName + " " + objRef?.lastName : objRef?.firstName + " " + objRef?.lastName;
+          referrals.referralName = objRef?.user_metadata?.fullName;
           referralData.push({ ...referrals });
         })
         setData(referralData);
@@ -216,7 +216,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       const getRefferalsData: any = await referralService.listDoctors();
       getRefferalsData?.data?.data?.map((objRef: any) => {
         referrals.referralId = objRef?.resourceId;
-        referrals.referralName = objRef?.prefixType ? objRef?.prefixType + " " + objRef?.firstName + " " + objRef?.lastName : objRef?.firstName + " " + objRef?.lastName;
+        referrals.referralName = objRef?.user_metadata?.fullName;
         referralData.push({ ...referrals });
       })
       setData(referralData);

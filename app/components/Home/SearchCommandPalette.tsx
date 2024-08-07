@@ -265,11 +265,24 @@ export const SearchCommandPalette = ({
   const setValueForRelation = (e: any) => {
     setRelation(e.target.value);
   };
-
+console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
   const createCapAppointment = async (activeOption: any) => {
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
-      convertToOrder(capAppointmentData, activeOption);
+      // // let objCustomerInfo={
+      // //   title:activeOption?.title,
+      // //   firstName:activeOption?.firstName,
+      // //   middleName:activeOption?.middleName,lastName:activeOption?.lastName,
+      // //   age:activeOption?.age,gender:activeOption?.gender,dobInEpoch:activeOption?.dobInEpoch,
+      // //   phone:activeOption?.mobileNumber,uhid:activeOption?.uhid,address:activeOption?.address,
+      // //   city:activeOption?.city,email:activeOption?.email,state:activeOption?.state,
+      // //   fullName:activeOption?.fullName,dp:activeOption?.dp,babyOf:activeOption?.babyOf
+      // // }
+
+      // setCapAppointmentData({...capAppointmentData,customerInfo:objCustomerInfo })
+      // // capAppointmentData.customerInfo.title=activeOption?.title;
+
+      convertToOrder(capAppointmentData,activeOption);
       setCapRegUhid(activeOption?.uhid);
       setShow(false);
       setUsersData(() => []);
@@ -1261,10 +1274,10 @@ export const SearchCommandPalette = ({
                           className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                           onClick={() => {
                             setNoUserDialog(false);
-                            localStorage.setItem("UserUhid", userDataOnClick?.uhid,selectedUhid);
+                            localStorage.setItem("UserUhid", userDataOnClick?.uhid, selectedUhid);
                             let newURL: any;
-                            // registrationType === "capAppointment" ?
-                            //   newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                            registrationType === "capAppointment" ?
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
                               newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
@@ -1348,9 +1361,9 @@ export const SearchCommandPalette = ({
                             onClick={() => {
                               setNoUserFound(false);
                               let newURL: any;
-                              // registrationType === "capAppointment" ?
-                              // newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
+                              registrationType === "capAppointment" ?
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
                           >

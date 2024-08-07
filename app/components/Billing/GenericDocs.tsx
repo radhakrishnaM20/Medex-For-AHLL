@@ -3,18 +3,19 @@ import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import Loader from "./Loader";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
-
+import Model from "../Billing/model";
 
 const GenericDocs = ({ medexUserId }: any) => {
 
     const [Orderslist, setOrderslist] = useState<any>([]);
     const [loading, setLoading] = useState(false);
-
+    const [openModal, setOpenModal] = useState(false);
     const loggedInUser: any = useAppSelector(
         (state) => state.loggedInUserInfo
     );
 
     const Ordersbyid = async () => {
+        setOpenModal(() => true);
         let payLoad = {
             patientId: medexUserId,
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -25,6 +26,7 @@ const GenericDocs = ({ medexUserId }: any) => {
             setOrderslist(ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.date - a.date));
             setLoading(false);
         }
+        setOpenModal(() => false);
     };
     useEffect(() => {
         Ordersbyid();
@@ -38,6 +40,7 @@ const GenericDocs = ({ medexUserId }: any) => {
 
     return (
         <>
+            <Model onClose={() => setOpenModal(false)} show={openModal} />
             {loading ? (
                 <Loader open={loading} setOpen={setLoading} />
             ) : (

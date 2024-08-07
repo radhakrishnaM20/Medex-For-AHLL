@@ -6,8 +6,7 @@ import { useAppSelector } from "../../redux/hooks";
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
 import CapViewPopup from "./CapViewPopup";
-
-// import BookAppointmentPopup from "./BookAppointmentPopup";
+import Model from "../Billing/model";
 
 const CapAppointments = ({ appUserDisplayId }: any) => {
     const router = useRouter()
@@ -20,14 +19,16 @@ const CapAppointments = ({ appUserDisplayId }: any) => {
         (state: any) => state.loggedInUserInfo
     );
     const [capAppointmentData, setCapAppointmentData] = useState("");
-
+    const [openModal, setOpenModal] = useState(false);
     const getAppointmentsByUser = async () => {
+        setOpenModal(()=>true);
         setLoading(true);
         const medexUser = await ordersService.getCAPAppointmentsAppUserDisplayId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, appUserDisplayId,loggedInUser?.decodedTokenInfo?.authToken);
         setAppointmentsList(
             medexUser?.data?.capOrders?.sort((a: any, b: any) => b?.appointmentDate - a?.appointmentDate)
         );
         setLoading(false);
+        setOpenModal(()=>false);
     };
     useEffect(() => {
         getAppointmentsByUser();
@@ -40,6 +41,7 @@ const CapAppointments = ({ appUserDisplayId }: any) => {
       };
     return (
         <>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
             {loading ? (
                 <Loader open={loading} setOpen={setLoading} />
             ) : (

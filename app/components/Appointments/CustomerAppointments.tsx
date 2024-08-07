@@ -6,6 +6,7 @@ import { useAppSelector } from "../../redux/hooks";
 import Loader from "../../components/Billing/Loader";
 import appointmentScheduler from "../../services/appointmentScaduler.service";
 import BookAppointmentPopup from "./BookAppointmentPopup";
+import Model from "../Billing/model";
 
 const CustomerAppointments = ({ appUserDisplayId }: any) => {
     const router = useRouter()
@@ -17,8 +18,10 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    const [openModal, setOpenModal] = useState(false);
     //code for getordersbypatient id
     const getAppointmentsByUser = async () => {
+        setOpenModal(()=>true);
         setLoading(true);
         let queryParams = {
             appUserDisplayId: appUserDisplayId
@@ -28,6 +31,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
             medexUser?.data?.appointmentDetails?.sort((a: any, b: any) => b?.appointmentDate - a?.appointmentDate)
         );
         setLoading(false);
+        setOpenModal(()=>false);
     };
     useEffect(() => {
         getAppointmentsByUser();
@@ -39,6 +43,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
     };
     return (
         <>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
             {loading ? (
                 <Loader open={loading} setOpen={setLoading} />
             ) : (

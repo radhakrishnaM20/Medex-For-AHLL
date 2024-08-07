@@ -1130,10 +1130,11 @@ const CapDashboard = () => {
           open={viewPopupState}
           setOpen={setViewPopupState}
           capAppointmentData={capAppointmentData}
-          convertToOrder={convertToOrder}
+          // setCapAppointmentData={setCapAppointmentData}
+          // convertToOrder={convertToOrder}
         />
       </div>
-      {phoneNumber || userUhid ? (
+      {/* {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
@@ -1142,14 +1143,14 @@ const CapDashboard = () => {
             userUhid={userUhid}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
-            convertToOrder={convertToOrder}
+            // convertToOrder={convertToOrder}
             noUserFound={noUserFound}
             setNoUserFound={setNoUserFound}
             capID={capID}
           />
 
         </div>
-      ) : null}
+      ) : null} */}
     </>
   );
 };
