@@ -606,6 +606,12 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getCapAppointmentByAppointmentId}/${capId}`
     })
   }
+  getOrderChartsList(facilityId: string, startDate: number, endDate: number) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.orderCharts}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;

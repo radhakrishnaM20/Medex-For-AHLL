@@ -8,7 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
-
+import Model from "../Billing/model";
 function DepositsServicePanel({ medexUser }: any) {
   const [depositPanel, setDepositPanel] = useState([]);
   const [convertedOrderSum, setConvertedOrderSum] = useState(0);
@@ -16,8 +16,9 @@ function DepositsServicePanel({ medexUser }: any) {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
+  const [openModal, setOpenModal] = useState(false);
   const DepositsByPhoneNumber = async () => {
+    setOpenModal(()=>true);
     setLoading(true);
     const filterData = {
       "facilityId":loggedInUser.decodedTokenInfo.facility.facilityId,
@@ -28,6 +29,7 @@ function DepositsServicePanel({ medexUser }: any) {
     );
     setDepositPanel(getDepositsByPhoneNumber?.data?.depositData);
     setLoading(false);
+    setOpenModal(()=>false);
   };
   const router = useRouter();
 
@@ -37,6 +39,7 @@ function DepositsServicePanel({ medexUser }: any) {
 
   return (
     <>
+    <Model onClose={() => setOpenModal(false)} show={openModal} />
       {loading ? (
         <Loader open={loading} setOpen={setLoading} />
       ) : (

@@ -37,7 +37,7 @@ import skuservice from "../../services/sku.service";
 import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
 import CapAppointments from "../../components/Leads/CapAppointments";
-
+import Model from "../../components/Billing/model";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -102,7 +102,7 @@ export default function MedexUid() {
   //router check
   const routerNew = useRouter();
   routerNew.query?.showPackage;
-
+  const [openModal, setOpenModal] = useState(false);
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -124,7 +124,7 @@ export default function MedexUid() {
     { name: TabNames.Appointments, href: "#", current: false, isActive: false, value: "isCustomerAppointmentsEnable" },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
     { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
-    // { name: TabNames.CAPLeads, href: "#", current: false, isActive: true, value: "isCustomerCAPLeadsEnable" },
+    { name: TabNames.CAPLeads, href: "#", current: false, isActive: true, value: "isCustomerCAPLeadsEnable" },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -188,6 +188,7 @@ export default function MedexUid() {
   };
   console.log('oneHubUserPreferences', oneHubUserPreferences);
   const displayuserDetails = async () => {
+    setOpenModal(()=>true);
     const medexUID = router?.query?.medexUid;
 
     // alert(medexUID);
@@ -271,6 +272,7 @@ export default function MedexUid() {
         objCurrent.current = false;
       }
     });
+    setOpenModal(()=>false);
   };
 
   function SearchModalViewHandler() {
@@ -301,7 +303,9 @@ export default function MedexUid() {
   // };
 
   useEffect(() => {
+
     displayuserDetails();
+
     // getScopesFromPreference();
     // getPatientActionsFromPreference();
     // getTabsFromPreference();
@@ -801,8 +805,8 @@ export default function MedexUid() {
 
       case TabNames?.GenericDocuments:
         return <GenericDocs medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
-      // case TabNames?.CAPLeads:
-      //   return <CapAppointments appUserDisplayId={medexUser?.appUserDisplayId} />
+      case TabNames?.CAPLeads:
+        return <CapAppointments appUserDisplayId={medexUser?.appUserDisplayId} />
     }
   };
 
@@ -843,6 +847,7 @@ export default function MedexUid() {
           message={alertMessage}
         />
       ) : null}
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       {oneHubUserPreferences?.preferenceInfo.customerDashboard.isEnabled ?
         <div className="bg-background h-full w-full">
           <div

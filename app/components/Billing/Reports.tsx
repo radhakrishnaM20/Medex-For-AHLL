@@ -6,10 +6,11 @@ import fulfillmentService from "../../services/fulfillment.service";
 import { Router, useRouter } from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
+import Model from "../Billing/model";
 
 const Reports = ({ medexUser }: any) => {
   const router = useRouter();
-
+  const [openModal, setOpenModal] = useState(false);
   const [reportsData, setReportsData] = useState<any>();
   const [alertMessageStatus, setAlertMessageStatus] = useState(false)
   const [alertMessage, setAlertMessage] = useState("")
@@ -18,6 +19,7 @@ const Reports = ({ medexUser }: any) => {
     (state) => state.loggedInUserInfo
   );
   const getReportsHandler = async () => {
+    setOpenModal(()=>true);
     const medexUid = {
       medexUid: medexUser?.medexUID,
       mobileNo: medexUser?.appUserInfo?.mobileNumber,
@@ -25,8 +27,10 @@ const Reports = ({ medexUser }: any) => {
     };
     const reports: any = await ahllCustomerReports.getReportsFilter(medexUid);
     setReportsData((reports?.data?.reports).reverse());
+    setOpenModal(()=>false);
   };
   const getReport = async (contest: any, header: boolean) => {
+    setOpenModal(()=>true);
     setLoading(true)
 
     let body = {
@@ -40,13 +44,14 @@ const Reports = ({ medexUser }: any) => {
     if (res?.data?.response.retry) {
       setAlertMessageStatus(true)
       setAlertMessage("Please try after 5 minutes...")
+      setOpenModal(()=>false);
     } else {
       setLoading(false)
       window.open(res?.data?.response, '_blank');
 
     }
     setLoading(false)
-
+    setOpenModal(()=>false);
   }
 
   useEffect(() => {
@@ -54,6 +59,7 @@ const Reports = ({ medexUser }: any) => {
   }, [loggedInUser]);
   return (
     <>
+    <Model onClose={() => setOpenModal(false)} show={openModal} />
       {alertMessageStatus ? (
         <AlertMesseages
           open={alertMessageStatus}

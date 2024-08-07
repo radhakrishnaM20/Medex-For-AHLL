@@ -45,6 +45,7 @@ import bookappointment from "../../services/bookappointment.service";
 import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
 import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
+import Model from "../Billing/model";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -172,7 +173,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [cursor, setCursor] = useState<number>(0);
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
-
+  const [openModal, setOpenModal] = useState(false);
 
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
@@ -377,6 +378,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
+    setOpenModal(() => true);
     if (router?.query?.userPhoneNumber) {
       let uhidForUser = await generateUhidOnSubmit();
 
@@ -386,11 +388,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
         setAlertMessageStatus(true);
         setLoading(false);
+        setOpenModal(() => false);
         return;
       }
       schemaPassing.uhid = uhidForUser;
       schemaPassing.appUserDisplayId = uhidForUser
     }
+
     const addUser = await usersService.addUser(schemaPassing);
     const medexUID = addUser?.medexUID;
 
@@ -506,35 +510,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
     }
-    // if (router?.query.registrationType?.toLowerCase() === "cap") {
-    //   let customerInfo = {
-    //     appUserDisplayId: schemaPassing?.appUserDisplayId,
-    //     title: schemaPassing?.appUserInfo?.title,
-    //     babyOf: schemaPassing?.appUserInfo.babyOf,
-    //     firstName: schemaPassing?.appUserInfo?.firstName,
-    //     middleName: schemaPassing?.appUserInfo?.middleName,
-    //     lastName: schemaPassing?.appUserInfo?.lastName,
-    //     age: schemaPassing?.appUserInfo?.age,
-    //     gender: schemaPassing?.appUserInfo?.gender,
-    //     dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-    //     phone: schemaPassing?.appUserInfo?.mobileNumber,
-    //     email: schemaPassing?.appUserInfo?.communication.emailId,
-    //     uhid: schemaPassing?.appUserDisplayId,
-    //     temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-    //     permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
-    //     fullName: utilService.getDisplayName(
-    //       schemaPassing?.appUserInfo?.title,
-    //       "",
-    //       schemaPassing?.appUserInfo?.firstName,
-    //       schemaPassing?.appUserInfo?.middleName,
-    //       schemaPassing?.appUserInfo?.lastName,
-    //       schemaPassing?.appUserInfo.babyOf
-    //     ),
-    //   }
-    //   let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
-
-    // }
-
+    if (router?.query.registrationType?.toLowerCase() === "cap" || router?.query?.registrationType?.toLowerCase() === "capappointment") {
+      let customerInfo = {
+        appUserDisplayId: schemaPassing?.appUserDisplayId,
+        title: schemaPassing?.appUserInfo?.title,
+        babyOf: schemaPassing?.appUserInfo.babyOf,
+        firstName: schemaPassing?.appUserInfo?.firstName,
+        middleName: schemaPassing?.appUserInfo?.middleName,
+        lastName: schemaPassing?.appUserInfo?.lastName,
+        age: schemaPassing?.appUserInfo?.age,
+        gender: schemaPassing?.appUserInfo?.gender,
+        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+        phone: schemaPassing?.appUserInfo?.mobileNumber,
+        email: schemaPassing?.appUserInfo?.communication.emailId,
+        uhid: schemaPassing?.appUserDisplayId,
+        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+        fullName: utilService.getDisplayName(
+          schemaPassing?.appUserInfo?.title,
+          "",
+          schemaPassing?.appUserInfo?.firstName,
+          schemaPassing?.appUserInfo?.middleName,
+          schemaPassing?.appUserInfo?.lastName,
+          schemaPassing?.appUserInfo.babyOf
+        ),
+      }
+      let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
+    }
+    setOpenModal(() => false);
   };
   const sendEmail = async (emailId: any, medexUID: any) => {
     var emailTemplate = `<!DOCTYPE html>
@@ -820,6 +823,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if (router?.query?.registrationType?.toLowerCase() === "capappointment" && (!employerNameId?.name || !employerNameId?.id)) {
+      setAlertMessage("Please enter employerName and Employee Id");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
     if (router?.query?.prismUHId) {
       if (router?.query?.prismUHId === null || router?.query?.prismUHId === undefined || router?.query?.prismUHId === "null" || router?.query?.prismUHId === "undefined") {
         setAlertMessage("Please enter prism UHID");
@@ -935,6 +944,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay) || (ageYear < 0) || (ageMonth < 0) || (ageDay < 0)
     ) {
+      
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -1567,6 +1577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   // console.log(userDemographicState,"userDemographicState");
   useEffect(() => {
+    
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1646,8 +1657,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           window.location.reload();
         }
       }
-      // getFormData();
+      
     })();
+   
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
@@ -1767,6 +1779,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
     }
+    if (router?.query?.registrationType?.toLowerCase() === "capappointment") {
+      setemployeeNumberRequired(
+        (patient?.employerInfo?.employeeId === "" || patient?.employerInfo?.employeeId === null || patient?.employerInfo?.employeeId === undefined || patient?.employerInfo?.employeeId === " ") ? true : false
+      );
+      setSelectedSponsor(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
+      setSearchKey(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
+    } else {
+      setemployeeNumberRequired(true);
+    }
     setGender(patient?.appUserInfo?.gender)
 
     if (!patient) {
@@ -1838,6 +1859,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
+    
     getRegisteredData(patient);
   };
 
@@ -2456,7 +2478,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setBabyField(true);
       }
       if (dateValue && generalDetails?.dob) {
-        alert('Heee')
+        // alert('Heee')
         setDobValidation(() => true);
       }
       else {
@@ -7687,7 +7709,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       <form
                         onSubmit={(e) => callingEmployerFilter(e, searchKey)}
                       >
-                        {router?.query?.registrationType === "capAppointment" ?
+                        {router?.query?.registrationType === "capAppointment" && selectedSponsor ?
                           <input
                             type="text"
                             placeholder="Search by sponsor..."
@@ -8202,6 +8224,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             {/* )} */}
           </div>
         </form>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
       </div>
       <AlertMesseages
         open={alertMessageStatus}

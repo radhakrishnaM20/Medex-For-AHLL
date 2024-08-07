@@ -312,7 +312,8 @@ hasura(){
           updateOrderDetailsToCap:"orders",
           getSequenceNumberForSampleType: 'sequence-numbers/generateSampleType',
           updateCustomerInfoByCAPAppointmentId:"orders/updateCustomerInfoByCAPAppointmentId",
-          getCAPAppointmentsAppUserDisplayId:"orders/capAppointmentsByAppUserId"
+          getCAPAppointmentsAppUserDisplayId:"orders/capAppointmentsByAppUserId",
+          orderCharts:'orders/orderCharts'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
