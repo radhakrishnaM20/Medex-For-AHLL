@@ -1785,6 +1785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setSelectedSponsor(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
       setSearchKey(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
+      setEmployerNameId({ name: patient?.employerInfo?.employerName, id: patient?.employerInfo?.employeeId });
     } else {
       setemployeeNumberRequired(true);
     }
