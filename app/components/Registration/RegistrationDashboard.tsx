@@ -823,7 +823,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    if (router?.query?.registrationType?.toLowerCase() === "capappointment" && (!employerNameId?.name || !employerNameId?.id)) {
+    if (router?.query?.registrationType?.toLowerCase() === "capappointment" ||router?.query?.registrationType?.toLowerCase() === "cap" && (!employerNameId?.name || !employerNameId?.id)) {
       setAlertMessage("Please enter employerName and Employee Id");
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1779,7 +1779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
     }
-    if (router?.query?.registrationType?.toLowerCase() === "capappointment") {
+    if (router?.query?.registrationType?.toLowerCase() === "capappointment" ||router?.query?.registrationType?.toLowerCase() === "cap") {
       setemployeeNumberRequired(
         (patient?.employerInfo?.employeeId === "" || patient?.employerInfo?.employeeId === null || patient?.employerInfo?.employeeId === undefined || patient?.employerInfo?.employeeId === " ") ? true : false
       );
