@@ -342,7 +342,7 @@ hasura(){
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
           updateAhllCreditNoteByCreditNoteId: "credit-notes/update",
           creditnoteByDepositId: "credit-notes/creditnoteByDepositId",
-
+          getCreditNotesByResourceId:"credit-notes/getCreditNotesByResourceId"
         },
         deposits: {
           createDeposit: "deposits/createDeposit",

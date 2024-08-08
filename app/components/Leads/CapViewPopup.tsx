@@ -143,8 +143,6 @@ export default function CapViewPopup({
           return;
         }
 
-        // ||userDetails?.employerInfo?.employeeId===null||userDetails?.employerInfo?.employeeId===undefined ||userDetails?.employerInfo?.employeeId==="undefined"||userDetails?.employerInfo?.employeeId===""
-        // ||userDetails?.employerInfo?.employerName===null||userDetails?.employerInfo?.employerName===undefined ||userDetails?.employerInfo?.employerName==="undefined"||userDetails?.employerInfo?.employerName===""||!userDetails?.employerInfo
 
         if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined"
           || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined"
@@ -153,6 +151,9 @@ export default function CapViewPopup({
           || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null."
           || capAppointment?.employerInfo?.employerId === null || capAppointment?.employerInfo?.employerId === undefined || capAppointment?.employerInfo?.employerId === "" || capAppointment?.employerInfo?.employerId === "undefined"
           || capAppointment?.employerInfo?.employerName === null || capAppointment?.employerInfo?.employerName === undefined || capAppointment?.employerInfo?.employerName === "" || capAppointment?.employerInfo?.employerName === "undefined"
+          || userDetails?.employerInfo?.employeeId === null || userDetails?.employerInfo?.employeeId === undefined || userDetails?.employerInfo?.employeeId === "undefined" || userDetails?.employerInfo?.employeeId === ""
+          || userDetails?.employerInfo?.employerName === null || userDetails?.employerInfo?.employerName === undefined || userDetails?.employerInfo?.employerName === "undefined" || userDetails?.employerInfo?.employerName === "" || !userDetails?.employerInfo
+
         ) {
           setAlertMessage('Please update mandatory fields in registration page and try again...!');
           setAlertMessageStatus(() => true);
@@ -162,6 +163,7 @@ export default function CapViewPopup({
               query: {
                 prismUHId: userDetails?.appUserDisplayId,
                 editStatus: true,
+                registrationType:'CAP'
               },
             })
           }
