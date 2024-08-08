@@ -142,7 +142,7 @@ const CapAppointments = ({ appUserDisplayId }: any) => {
                                                 {appopintmentData?.customerInfo?.phone}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                                                {appopintmentData?.orderInfo?.orderBillId?appopintmentData?.orderInfo?.orderBillId:'--'}
+                                                {appopintmentData?.billedInfo?.orderBillId?appopintmentData?.billedInfo?.orderBillId:'--'}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {
