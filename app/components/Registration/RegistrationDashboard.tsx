@@ -823,7 +823,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    if (router?.query?.registrationType?.toLowerCase() === "capappointment" ||router?.query?.registrationType?.toLowerCase() === "cap" && (!employerNameId?.name || !employerNameId?.id)) {
+    if ((router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") && (!employerNameId?.name || !employerNameId?.id)) {
       setAlertMessage("Please enter employerName and Employee Id");
       setAlertMessageStatus(true);
       setLoading(false);
@@ -944,7 +944,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       !(e.dobInEpoch ? e.dobInEpoch : generalDetails?.dobInEpoch) ||
       !(ageYear || ageMonth || ageDay) || (ageYear < 0) || (ageMonth < 0) || (ageDay < 0)
     ) {
-      
+
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -1577,7 +1577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
   // console.log(userDemographicState,"userDemographicState");
   useEffect(() => {
-    
+
     (async () => {
       setSubFilterData(() => []);
       // let sponsors
@@ -1657,9 +1657,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           window.location.reload();
         }
       }
-      
+
     })();
-   
+
   }, [router, router?.query?.prismUHId, getScopes?.length, preferencesList]);
 
   useEffect(() => {
@@ -1779,12 +1779,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
 
     }
-    if (router?.query?.registrationType?.toLowerCase() === "capappointment" ||router?.query?.registrationType?.toLowerCase() === "cap") {
+    if (router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") {
       setemployeeNumberRequired(
         (patient?.employerInfo?.employeeId === "" || patient?.employerInfo?.employeeId === null || patient?.employerInfo?.employeeId === undefined || patient?.employerInfo?.employeeId === " ") ? true : false
       );
-      setSelectedSponsor(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
-      setSearchKey(patient?.employerInfo?.employerName===null||patient?.employerInfo?.employerName===undefined||patient?.employerInfo?.employerName===""||patient?.employerInfo?.employerName===" "?"":patient?.employerInfo?.employerName);
+      setSelectedSponsor(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
+      setSearchKey(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
+      setEmployerNameId({ name: patient?.employerInfo?.employerName, id: patient?.employerInfo?.employeeId });
     } else {
       setemployeeNumberRequired(true);
     }
@@ -1859,10 +1860,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.comingFromPrism) {
       setShowIdentificationNumber(true);
     }
-    
+
     getRegisteredData(patient);
   };
-
+  console.log(employerNameId, "employerNameIdemployerNameId");
   const getDetailsByUhidForBookAppointment = async (uhid: any) => {
     let patient: any;
 
@@ -7882,8 +7883,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               placeholder="EmployeeId"
                               autoComplete="EmployeeId"
                               value={inputValueForEmpId}
-                              onChangeCapture={(e) =>
-                                setInputValueForEmpId(e.target.value)}
+                              onChangeCapture={(e) => {
+                                setInputValueForEmpId(e.target.value);
+                                setEmployerNameId((employer: any) => ({ ...employer, id: e.target.value }))
+                              }
+                              }
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
