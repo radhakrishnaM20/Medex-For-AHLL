@@ -489,7 +489,7 @@ export default function CapViewPopup({
       return;
 
     }
-    // setCreateOrderButton(() => false);
+    setCreateOrderButton(() => false);
     setLoading(false);
   };
 
