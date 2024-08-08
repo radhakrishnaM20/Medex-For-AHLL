@@ -194,8 +194,6 @@ const OrderStatus = () => {
       let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) => defaultTabs?.value === scopes.key && scopes?.value === true))
       setTabs(() => objTabs);
     }
-
-
   };
 
   const getAllTheRecordsForCash = async () => {
@@ -206,6 +204,7 @@ const OrderStatus = () => {
     let allPaymentsByDate: any = [];
     let orderCashPerDayForCash;
     let acknowledgedAmount = 0; // Initialize acknowledged amount
+    let creditNoteStatus;
     let paramsForToday = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       resourceId: loggedInUser?.resourceId,
@@ -360,9 +359,6 @@ const OrderStatus = () => {
   };
 
 
-
-
-
   let orderStatus: any;
   let depositPatientHistory: any;
   let depositService: any;
@@ -397,6 +393,7 @@ const OrderStatus = () => {
   let depositAdjustAllAmountTotal = 0;
   let cancelledRefundedAmountTotal = 0;
   let allPayments: any = [];
+  let creditNoteStatus: any;
   const [date, setDate] = useState([
     {
       startDate: new Date(),
@@ -449,6 +446,14 @@ const OrderStatus = () => {
         setDepositHistoryList(depositPatientHistory?.data?.depositHistoryData)
 
 
+        //get Credit Notes For Facility Manager
+
+        creditNoteStatus = await ahllCashAcknowledgmentService.getCreditNotesByResourceId({
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          fromDate: dateFilters?.from,
+          toDate: dateFilters?.to
+        });
+
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
         console.log(paymentOrderList, "paymentOrderList11111")
         const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo);
@@ -488,10 +493,19 @@ const OrderStatus = () => {
         console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
         let params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          paymentReceivedById: loggedInUser?.resourceId,
+          resourceId: loggedInUser?.resourceId,
           fromDate: fromDateFilter,
           toDate: toDateFilter,
         };
+
+        //get Credit Notes For Facility Manager
+
+        creditNoteStatus = await ahllCashAcknowledgmentService.getCreditNotesByResourceId({
+          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          resourceId: loggedInUser?.resourceId,
+          fromDate: dateFilters?.from,
+          toDate: dateFilters?.to
+        });
 
         let from = dateFilters.from;
         let to = dateFilters.to;
@@ -661,18 +675,20 @@ const OrderStatus = () => {
         paidOrdersAmount = 0;
         // setTotalOrdersAmount(0);
       }
-      let RefundedAmount = orderStatus?.data?.orders?.reduce((accumulator: any, items: any) => {
-        if (items?.refundAmount > 0) {
-          return Number(accumulator) + Number(items?.refundAmount);
-        } else {
-          return Number(accumulator) + 0;
-        }
-      },
-        0);
-      paidOrdersAmount = Number(paidOrdersAmount) - Number(RefundedAmount);
-      cancelledRefundedAmountTotal= Number(RefundedAmount);
+      let RefundedAmount = creditNoteStatus?.data?.creditNotes?.length > 0 ? creditNoteStatus?.data?.creditNotes?.map((objCreditNotes: any) => {
+        objCreditNotes?.reduce((accumulator: any, items: any) => {
+          if (items?.transactionDate >= dateFilters?.from && items?.transactionDate <= dateFilters?.to) {
+            return Number(accumulator) + Number(items?.refundedAmount);
+          } else {
+            return Number(accumulator) + 0;
+          }
+        },
+          0);
+      }) : 0
+      paidOrdersAmount = Number(paidOrdersAmount);  //- Number(RefundedAmount);
+      cancelledRefundedAmountTotal = Number(RefundedAmount);
       setTotalOrdersAmount(() => paidOrdersAmount);
-      console.log("totalAMountPaid", paidOrdersAmount, RefundedAmount);
+      console.log("totalAMountPaid", creditNoteStatus?.data?.creditNotes, paidOrdersAmount, RefundedAmount);
       // setOrderTypeCount({
       //   ...orderTypeCount, cancelledAdjust: RefundedAmount
       // });
@@ -969,7 +985,7 @@ const OrderStatus = () => {
         depositService: depositServiceAllAmountTotal,
         depositHistory: depositPatientHistoryAllAmountTotal,
         depositAdjust: depositAdjustAllAmountTotal,
-        cancelledAdjust:cancelledRefundedAmountTotal
+        cancelledAdjust: cancelledRefundedAmountTotal
       });
 
     } catch (error: any) {
@@ -1601,17 +1617,17 @@ const OrderStatus = () => {
               ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
               : orderTypeCountTotalAmount?.depositAdjust + '.00'}`,
           },
-          {
-            value: `${orderTypeCount?.cancelledAdjust}`,
-            itemStyle: {
-              color: "red",
-              shadowBlur: 3,
-              shadowColor: "red"
-            },
-            name: `${MedexOrderType.CANCELLED_REFUNDED} Rs.${isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
-              ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
-              : orderTypeCountTotalAmount?.cancelledAdjust + '.00'}`,
-          },
+          // {
+          //   value: `${orderTypeCount?.cancelledAdjust}`,
+          //   itemStyle: {
+          //     color: "red",
+          //     shadowBlur: 3,
+          //     shadowColor: "red"
+          //   },
+          //   name: `${MedexOrderType.CANCELLED_REFUNDED} Rs.${isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
+          //     ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
+          //     : orderTypeCountTotalAmount?.cancelledAdjust + '.00'}`,
+          // },
         ],
       },
     ],
@@ -2630,6 +2646,7 @@ const OrderStatus = () => {
                         </div>
                       </div>
                     </div>
+                    {/*
                     <div className="grid grid-cols-6 gap-1 pb-2">
                       <div className="text-xs text-gray-700 font-bold -mt-9">
                         <span className="text-6xl font-bold text-red-500">
@@ -2642,7 +2659,7 @@ const OrderStatus = () => {
                       </div>
                       <div className="text-xs font-bold pt-1 ml-5 ">
                         {"--"}
-                        {/* {orderTypeCount?.depositAdjust} */}
+                         {orderTypeCount?.depositAdjust} 
                       </div>
 
                       <div className="text-gray-400 text-sm font-bold pl-1 pt-1 -ml-5">
@@ -2659,6 +2676,7 @@ const OrderStatus = () => {
                         </div>
                       </div>
                     </div>
+*/}
                   </div>
                 </div>
               </div>
