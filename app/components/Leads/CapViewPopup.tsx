@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useRef, useState, useEffect } from "react";
 import Router from "next/router";
 import { Dialog, Transition } from "@headlessui/react";
 import PatientInfo from "./patientInfo";
@@ -52,6 +52,10 @@ export default function CapViewPopup({
   const confirmAlertHandler = () => {
     setOpenAlert(true);
   }
+  useEffect(() => {
+    open == true ?? setCreateOrderButton(() => false);
+  }, [open])
+
   const handleSearchButtonClick = async () => {
     let updateCapApppoiuntmentData = await ordersService.updateOrderDetailsToCap(searchOrderId, capAppointmentData?.capAppointmentId)
     console.log(updateCapApppoiuntmentData, "updateCapApppoiuntmentData")
@@ -163,7 +167,8 @@ export default function CapViewPopup({
               query: {
                 prismUHId: userDetails?.appUserDisplayId,
                 editStatus: true,
-                registrationType:'CAP'
+                registrationType: 'CAP',
+                capID:capAppointment?.capAppointmentId
               },
             })
           }
