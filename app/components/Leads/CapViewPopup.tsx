@@ -18,6 +18,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { Sku_Type } from "../../models/MedexSku";
 import SearchCommandPalette from "../Home/SearchCommandPalette";
 import Model from "../Billing/model";
+import { capOrdersSchema,ordersSchema } from "../../schemaFiles/orders";
 
 export default function CapViewPopup({
   open,
@@ -79,7 +80,7 @@ export default function CapViewPopup({
     setOpenModal(() => true);
     setCapID(() => capAppointment?.capAppointmentId);
     setViewPopupState(false)
-    const OrderSchema = JSON.parse(JSON.stringify(capAppointment));
+    const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
     console.log(`OrderSchema-1111`, capAppointment, customerDetails);
 
@@ -168,7 +169,7 @@ export default function CapViewPopup({
                 prismUHId: userDetails?.appUserDisplayId,
                 editStatus: true,
                 registrationType: 'CAP',
-                capID:capAppointment?.capAppointmentId
+                capID: capAppointment?.capAppointmentId
               },
             })
           }
@@ -421,6 +422,7 @@ export default function CapViewPopup({
             customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
             caplineItems.push({ ...lineItemsSchema });
           });
+
           OrderSchema.lineItems = caplineItems;
           OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
           OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);

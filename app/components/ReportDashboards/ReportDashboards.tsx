@@ -1220,6 +1220,7 @@ const ReportDashboards = (tableId: any) => {
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
+        console.log(selectedReportColumns?.data?.data,objSelfWithdraw,"combineResultcombineResultcombineResult");
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let transformedDataBeforeDateFilter: any = [];
