@@ -685,7 +685,7 @@ const OrderStatus = () => {
         },
           0);
       }) : 0
-      paidOrdersAmount = Number(paidOrdersAmount);  //- Number(RefundedAmount);
+      paidOrdersAmount = Number(paidOrdersAmount) ;//- Number(RefundedAmount);
       cancelledRefundedAmountTotal = Number(RefundedAmount);
       setTotalOrdersAmount(() => paidOrdersAmount);
       console.log("totalAMountPaid", creditNoteStatus?.data?.creditNotes, paidOrdersAmount, RefundedAmount);
@@ -2646,8 +2646,8 @@ const OrderStatus = () => {
                         </div>
                       </div>
                     </div>
-                    {/*
-                    <div className="grid grid-cols-6 gap-1 pb-2">
+
+                    {/* <div className="grid grid-cols-6 gap-1 pb-2">
                       <div className="text-xs text-gray-700 font-bold -mt-9">
                         <span className="text-6xl font-bold text-red-500">
                           .
@@ -2659,7 +2659,7 @@ const OrderStatus = () => {
                       </div>
                       <div className="text-xs font-bold pt-1 ml-5 ">
                         {"--"}
-                         {orderTypeCount?.depositAdjust} 
+                        {orderTypeCount?.depositAdjust}
                       </div>
 
                       <div className="text-gray-400 text-sm font-bold pl-1 pt-1 -ml-5">
@@ -2675,8 +2675,8 @@ const OrderStatus = () => {
                             : orderTypeCountTotalAmount?.cancelledAdjust + '.00' : '0.00'}
                         </div>
                       </div>
-                    </div>
-*/}
+                    </div> */}
+
                   </div>
                 </div>
               </div>
