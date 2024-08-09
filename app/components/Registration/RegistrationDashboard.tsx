@@ -123,9 +123,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.prismUHId ? true : false
   );
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
-  const [phoneNumber, setPhoneNumber] = useState(
-    router?.query?.userPhoneNumber
-  );
+  const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);//
+  const [isPhoneNumberAvailable, setIsPhoneNumberAvailable] = useState(router?.query?.userPhoneNumber ? true : false);
   const [url, setUrl] = useState<string | null>(null);
   const [babyNameField, setBabyNameField] = useState();
   const [babyNameMessage, setBabyNameMessage] = useState(false);
@@ -857,6 +856,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setLoading(false);
         return;
       }
+    }
+    if (!phoneNumber || phoneNumber?.length > 10) {
+      setAlertMessage("Please enter currect mobile number");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setIsPhoneNumberAvailable(() => false);
+      return;
     }
 
     console.log(e, "thisEmail")
@@ -2067,6 +2073,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchPermanentArea(selectedPermanentAddress?.localityName);
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
+      setIsPhoneNumberAvailable(schemaData?.appUserInfo?.mobileNumber ? true : false);
       setSelectedSponsor(schemaData?.employerInfo?.employerName);
       setSearchKey(schemaData?.employerInfo?.employerName);
       setPatientAge(schemaData?.appUserInfo?.age);
@@ -3422,6 +3429,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setIsDateAuthentic(!isDateAuthentic);
     setAgeYear(0), setAgeMonth(0), setAgeDay(0);
   };
+
+  const phoneNumberHandler = (e) => {
+    var regex = /^[0-9]*$/
+    let isValid = regex.test(e.target.value);
+    if (isValid === true) {
+      setPhoneNumber(() => e.target.value);
+    }
+    // setDisabled(false);
+  }
 
   const getValidMobileNumber = () => {
     var regex = /^[0-9]*$/;
@@ -4915,26 +4931,53 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       >
                         Mobile Number<span className="text-red-700">*</span>
                       </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            Length={10}
-                            required
-                            pattern="[1-9]{1}[0-9]{9}"
+                      {
+                        isPhoneNumberAvailable ? (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                Length={10}
+                                required
+                                pattern="[1-9]{1}[0-9]{9}"
+                                name="mobileNumber"
+                                disabled={disabled}
+                                id="mobileNumber"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="Mobile Number"
+                                value={getValidMobileNumber()}
+                              />
+                            )}
                             name="mobileNumber"
-                            disabled={disabled}
-                            id="mobileNumber"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            placeholder="Mobile Number"
-                            value={getValidMobileNumber()}
+                            control={control}
+                            rules={{ required: false }}
                           />
-                        )}
-                        name="mobileNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                        ) : (
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                Length={10}
+                                required
+                                pattern="[1-9]{1}[0-9]{9}"
+                                name="mobileNumber"
+                                maxLength={10}
+                                id="mobileNumber"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                placeholder="Mobile Number"
+                                onChange={(e) => phoneNumberHandler(e)}
+                                value={phoneNumber}
+                              />
+                            )}
+                            name="mobileNumber"
+                            control={control}
+                            rules={{ required: false }}
+                          />
+                        )
+                      }
+
                     </div>
 
                     <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
