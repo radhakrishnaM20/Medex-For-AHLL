@@ -823,7 +823,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    if ((router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") && (!employerNameId?.name || !employerNameId?.id)) {
+    if ((router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") && (!employerNameId?.id || !inputValueForEmpId)) {
       setAlertMessage("Please enter employerName and Employee Id");
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1785,7 +1785,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       );
       setSelectedSponsor(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
       setSearchKey(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
-      setEmployerNameId({ name: patient?.employerInfo?.employerName, id: patient?.employerInfo?.employeeId });
+      setEmployerNameId({ name: patient?.employerInfo?.employerName, id: patient?.employerInfo?.employerId });
     } else {
       setemployeeNumberRequired(true);
     }
@@ -7885,7 +7885,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               value={inputValueForEmpId}
                               onChangeCapture={(e) => {
                                 setInputValueForEmpId(e.target.value);
-                                setEmployerNameId((employer: any) => ({ ...employer, id: e.target.value }))
+                                // setEmployerNameId((employer: any) => ({ ...employer, id: e.target.value }))
                               }
                               }
                               className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
