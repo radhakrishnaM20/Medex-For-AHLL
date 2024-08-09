@@ -555,7 +555,7 @@ export default function CapViewPopup({
                         </div>
                         <div className="text-start text-sm text-gray-900 underline inline-flex">
                           {capAppointmentData?.employerInfo?.employerName}{" "}
-                          ({capAppointmentData?.employerInfo?.employeeId || "N/A"})
+                          ({capAppointmentData?.employerInfo?.employerDisplayId || "N/A"})
                         </div>
                       </div>
                       <div className="flex mt-2">
