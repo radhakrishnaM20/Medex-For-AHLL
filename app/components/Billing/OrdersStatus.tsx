@@ -394,6 +394,7 @@ const OrderStatus = () => {
   let cancelledRefundedAmountTotal = 0;
   let allPayments: any = [];
   let creditNoteStatus: any;
+  let RefundedAmount = 0;
   const [date, setDate] = useState([
     {
       startDate: new Date(),
@@ -470,7 +471,7 @@ const OrderStatus = () => {
         // Convert the Set back to an array
         const uniquePayments = Array.from(uniquePaymentsSet);
 
-        console.log(uniquePayments, "uniquePayments");
+        console.log(uniquePayments, creditNoteStatus, "uniquePayments");
 
 
         const totalCashPaymentAmount = allPayments
@@ -675,20 +676,24 @@ const OrderStatus = () => {
         paidOrdersAmount = 0;
         // setTotalOrdersAmount(0);
       }
-      let RefundedAmount = creditNoteStatus?.data?.creditNotes?.length > 0 ? creditNoteStatus?.data?.creditNotes?.map((objCreditNotes: any) => {
-        objCreditNotes?.reduce((accumulator: any, items: any) => {
+      const objCredits = creditNoteStatus?.data?.creditNotes.reduce((accumulator: any, currentValue: any) => {
+        return accumulator.concat(currentValue?.refundedInfo);
+      }, []);
+      RefundedAmount = creditNoteStatus?.data?.creditNotes?.length > 0 ?
+        objCredits?.reduce((accumulator: any, items: any) => {
           if (items?.transactionDate >= dateFilters?.from && items?.transactionDate <= dateFilters?.to) {
+            console.log(items, accumulator, "objCreditNotesobjCreditNotes");
             return Number(accumulator) + Number(items?.refundedAmount);
           } else {
             return Number(accumulator) + 0;
           }
         },
-          0);
-      }) : 0
-      paidOrdersAmount = Number(paidOrdersAmount) ;//- Number(RefundedAmount);
+          0) : 0;
+
+      paidOrdersAmount = Number(paidOrdersAmount) - Number(RefundedAmount);
       cancelledRefundedAmountTotal = Number(RefundedAmount);
       setTotalOrdersAmount(() => paidOrdersAmount);
-      console.log("totalAMountPaid", creditNoteStatus?.data?.creditNotes, paidOrdersAmount, RefundedAmount);
+      console.log("totalAMountPaid", objCredits, paidOrdersAmount, RefundedAmount);
       // setOrderTypeCount({
       //   ...orderTypeCount, cancelledAdjust: RefundedAmount
       // });
@@ -824,6 +829,7 @@ const OrderStatus = () => {
         depositHistory: depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.transactionType === "credit")?.length,
         depositService: depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length,
         depositAdjust: depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.transactionType === "debit")?.length,
+        cancelledAdjust: RefundedAmount > 0 ? 1 : 0,//RefundedAmount
       });
       //This State Returns The Every statusType  Of Orders Count like ex: Retail:200 , custome : 199 , corporate : 23
       setOrderStatusCount({
@@ -1617,17 +1623,17 @@ const OrderStatus = () => {
               ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
               : orderTypeCountTotalAmount?.depositAdjust + '.00'}`,
           },
-          // {
-          //   value: `${orderTypeCount?.cancelledAdjust}`,
-          //   itemStyle: {
-          //     color: "red",
-          //     shadowBlur: 3,
-          //     shadowColor: "red"
-          //   },
-          //   name: `${MedexOrderType.CANCELLED_REFUNDED} Rs.${isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
-          //     ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
-          //     : orderTypeCountTotalAmount?.cancelledAdjust + '.00'}`,
-          // },
+          {
+            value: `${orderTypeCount?.cancelledAdjust}`,
+            itemStyle: {
+              color: "grey",
+              shadowBlur: 3,
+              shadowColor: "grey"
+            },
+            name: `${MedexOrderType.CANCELLED_REFUNDED} Rs.${isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
+              ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
+              : orderTypeCountTotalAmount?.cancelledAdjust + '.00'}`,
+          },
         ],
       },
     ],
@@ -2497,9 +2503,9 @@ const OrderStatus = () => {
                   Total Price
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {totalOrdersAmount > 0 ? isFloat(totalOrdersAmount)
+                  {isFloat(totalOrdersAmount)
                     ? Number(totalOrdersAmount).toFixed(2)
-                    : totalOrdersAmount + '.00' : "0.00"}
+                    : totalOrdersAmount + '.00'}
                 </p>
               </div>
             </div>
@@ -2647,9 +2653,9 @@ const OrderStatus = () => {
                       </div>
                     </div>
 
-                    {/* <div className="grid grid-cols-6 gap-1 pb-2">
+                    <div className="grid grid-cols-6 gap-1 pb-2">
                       <div className="text-xs text-gray-700 font-bold -mt-9">
-                        <span className="text-6xl font-bold text-red-500">
+                        <span className="text-6xl font-bold text-grey-500">
                           .
                         </span>
                         Cancelled/Refunded
@@ -2659,23 +2665,21 @@ const OrderStatus = () => {
                       </div>
                       <div className="text-xs font-bold pt-1 ml-5 ">
                         {"--"}
-                        {orderTypeCount?.depositAdjust}
+                        {/* {orderTypeCount?.cancelledAdjust} */}
                       </div>
 
                       <div className="text-gray-400 text-sm font-bold pl-1 pt-1 -ml-5">
                         Amount
                       </div>
-                      <div className="relative before:z-6 before:absolute text-xs before:left-[-12rem] before:top-full before:w-max before:max-w-xs before:-translate-x-4/5 before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:top-4 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                        data-tip="This Amount should be subtracted from the total Price"
-                      >
-                        <div className="text-xs font-bold pl-0 pt-1 -ml-5" style={{ color: "red" }}>
-                          {" "}
-                          Rs.{orderTypeCountTotalAmount?.cancelledAdjust !== null && orderTypeCountTotalAmount?.cancelledAdjust != undefined ? isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
-                            ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
-                            : orderTypeCountTotalAmount?.cancelledAdjust + '.00' : '0.00'}
-                        </div>
+
+                      <div className="text-xs font-bold pl-0 pt-1 -ml-5" style={{ color: "grey" }}>
+                        {" "}
+                        Rs.{orderTypeCountTotalAmount?.cancelledAdjust !== null && orderTypeCountTotalAmount?.cancelledAdjust != undefined ? isFloat(orderTypeCountTotalAmount?.cancelledAdjust)
+                          ? Number(orderTypeCountTotalAmount?.cancelledAdjust).toFixed(2)
+                          : orderTypeCountTotalAmount?.cancelledAdjust + '.00' : '0.00'}
                       </div>
-                    </div> */}
+
+                    </div>
 
                   </div>
                 </div>
