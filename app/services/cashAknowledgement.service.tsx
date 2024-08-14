@@ -47,8 +47,9 @@ class AHLLCASHACKNOWLEDGEMENT {
     }
     getCreditNotesByResourceId(params = {}) {
         return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNotesByResourceId}`, params
+            method: HTTP_METHODS.POST,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNotesByResourceId}`,
+            data: params
         })
     }
 }
