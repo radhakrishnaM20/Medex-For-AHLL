@@ -424,10 +424,13 @@ const OrderStatus = () => {
     try {
       depositServiceAmount = 0;
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
-        orderStatus = await ordersService.getOrderList(
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          fromDateFilter,
-          toDateFilter,
+        orderStatus = //await ordersService.getOrderList(
+          await ahllCashAcknowledgmentService.getOrdersByResourceId(
+            {
+              facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+              fromDate: fromDateFilter,
+              toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
+            }
         );
 
         setFmFlag(true);
