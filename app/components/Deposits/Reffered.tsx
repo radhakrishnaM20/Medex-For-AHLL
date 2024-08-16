@@ -49,7 +49,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const referalServices = async () => {
     if (ApiData?.referralInfo.referralTypeId) {
-      let referrals:any = {
+      let referrals: any = {
         referralId: null,
         referralName: null
       };
@@ -134,14 +134,14 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         referralTypeId: ApiData?.referralInfo?.referralTypeId,
         referralType: ApiData?.referralInfo?.referralType,
         referralDisplayId: null,
-        referralName:null
+        referralName: null
       };
-  
+
       const updatedApiData = {
         ...ApiData,
         referralInfo: updatedReferralInfo
       };
-     setApiSchemaData({...updatedApiData});
+      setApiSchemaData({ ...updatedApiData });
     }
   }
   const searchTextSubject = new Subject<string>();
@@ -189,7 +189,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const getRefferdBy = async (e: any) => {
     ApiData.referralInfo.referralName = ""
-
+    setLoading(() => true);
     setSearchedValue("");
     if (e.target.value === "Self") {
       ApiData.referralInfo.referralName = "Self"
@@ -206,7 +206,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     };
     setSearchKey(() => "");
     setApiSchemaData(updatedApiData);
-    let referrals:any = {
+    let referrals: any = {
       referralId: null,
       referralName: null
     };
@@ -226,7 +226,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       const getRefferalsData: any = await referralService.listDoctors();
       getRefferalsData?.data?.data?.map((objRef: any) => {
         referrals.referralId = objRef?.resourceId;
-        referrals.referralName =  objRef?.user_metadata?.fullName;
+        referrals.referralName = objRef?.user_metadata?.fullName;
         referralData.push({ ...referrals });
       })
       setData(referralData);
@@ -242,11 +242,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setData(referralData);
       setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
     }
-    // const getRefferalsData: any = await referralService.listReferrals();
-    // setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === e.target.value));
-    // setSubFilterData(() => getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value)?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
-    
     setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+    setLoading(() => false);
   };
 
   // const doctroSearchHandler = (e: any) => {
@@ -271,9 +268,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
-    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length>0?data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId:null;
+    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId : null;
     setSearchKey(() => context?.referralName);
-    
+
     setCursor(0);
   };
 
