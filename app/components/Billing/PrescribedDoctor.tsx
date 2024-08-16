@@ -16,6 +16,7 @@ import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import skuservice from "../../services/sku.service";
 import AlertMesseages from "./AlertMesseages";
 import emrService from "../../services/emr.service";
+import Loader from "./Loader";
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
@@ -28,6 +29,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     awarenessSourceId: "",
     awarenessSourceName: ""
   });
+  const [loading, setLoading] = useState(false);
   const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
@@ -126,7 +128,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
 
   const consultingDoctorHandler = async (e: any) => {
-    setPrescriptionButtonEnable(true)
+    setLoading(()=>true);
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e)
     let objConsultingDoc = {
@@ -169,8 +171,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         setEmrResourceInfoFromEMR({})
       }
     })
-
+    setPrescriptionButtonEnable(true)
     setSelectedDoctors({ ...objConsultingDoc });
+    setLoading(()=>false);
   }
 
   console.log(getEmrResourceInfoFromEMR, "getEmrResourceInfoFromEMR")
@@ -642,6 +645,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                 </div>
               </div>
               {
+                loading ? <Loader loading={loading} /> :
                 PrescriptionButtonEnable ? <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
                   <div >
                     <div >
