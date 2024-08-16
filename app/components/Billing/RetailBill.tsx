@@ -3211,7 +3211,7 @@ const RetailBill = () => {
             approveDiscount={approveDiscount}
             rejectDiscount={rejectDiscount}
             checkoutHide={checkoutHide}
-            orderID={apiSchemaData.orderId}
+            orderID={apiSchemaData?.orderId}
             cancelledItems={cancelledItems}
             setCancelledItems={setCancelledItems}
             ApiOrderId={orderId}
@@ -3425,7 +3425,7 @@ const RetailBill = () => {
             ApiData={apiSchemaData}
           />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
-            apiSchemaData.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.OPEN ||
             (apiSchemaData?.status === MedexOrderStatus.PENDING &&
               !apiSchemaData?.isComingFromValueTransfer) ? null : (
             <TableList

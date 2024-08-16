@@ -41,9 +41,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
   }, [userPreferences]);
 
-  useEffect(async()=>{
+  useEffect(async () => {
     if (ApiData?.referralInfo?.referralTypeId) {
-      
+
       let referrals = {
         referralId: null,
         referralName: null
@@ -84,7 +84,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setSearchKey(() => ApiData?.referralInfo?.referralName ? ApiData?.referralInfo?.referralName : "");
       setCursor(0);
     }
-  },[ApiData?.referralInfo?.referralTypeId])
+  }, [ApiData?.referralInfo?.referralTypeId])
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
@@ -177,7 +177,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const getRefferdBy = async (e: any) => {
     ApiData.referralInfo.referralName = ""
-
+    setLoading(() => true);
     setSearchedValue("");
     if (e.target.value === "Self") {
       ApiData.referralInfo.referralName = "Self"
@@ -232,7 +232,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setData(referralData);
       setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
     }
+
     setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+    setLoading(() => false);
   };
 
 
@@ -263,9 +265,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
     ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId : null;
-
     setSearchKey(() => context?.referralName);
-    
+
     setCursor(0);
   };
 
