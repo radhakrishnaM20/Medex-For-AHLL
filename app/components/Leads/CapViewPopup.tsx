@@ -59,8 +59,8 @@ export default function CapViewPopup({
 
   const handleSearchButtonClick = async () => {
     let updateCapApppoiuntmentData = await ordersService.updateOrderDetailsToCap(searchOrderId, capAppointmentData?.capAppointmentId)
-    console.log(updateCapApppoiuntmentData, "updateCapApppoiuntmentData")
-    setTitleDataValue(updateCapApppoiuntmentData?.data?.data)
+    console.log(updateCapApppoiuntmentData?.data, "updateCapApppoiuntmentData")
+    setAlertMessage(updateCapApppoiuntmentData?.data?.data)
     setAlertMessageStatus(true)
 
   }
