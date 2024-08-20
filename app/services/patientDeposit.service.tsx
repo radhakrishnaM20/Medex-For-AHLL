@@ -60,6 +60,12 @@ class AHLLBillingPatientDeposit {
         }
        
     }
+    getPatientDepositByAppUserDisplayId(appUserDisplayId: any) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.patientDeposit.getPatientDepositByAppUserDisplayId}/${appUserDisplayId}`
+        })
+    }
 }
 const patientDepositService = new AHLLBillingPatientDeposit();
 export default patientDepositService;

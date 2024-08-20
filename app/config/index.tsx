@@ -395,7 +395,7 @@ hasura(){
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
           PatientDepositCreditWebhook: "webhook/patientDeposit-credit/create",
           successCallBackWebHook: "webhook/patientDeposit-credit/successCallBackByCheckoutId",
-
+          getPatientDepositByAppUserDisplayId: "patientDeposit/getPatientDepositByAppUserDisplayId",
         },
         reports: {
           getAllReports: 'reports/allReports',
