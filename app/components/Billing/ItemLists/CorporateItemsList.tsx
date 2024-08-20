@@ -496,7 +496,7 @@ const CorporateItemsList = ({
     const key = event.key;
 
     // Allow only number keys (0-9) and control keys
-    if (!/[0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+    if (!/[a-zA-z0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
       event.preventDefault();
     }
   };

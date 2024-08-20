@@ -159,6 +159,7 @@ const OrderStatus = () => {
   const [flag, setFlag] = useState(false);
   const [tableFalg, setTableFlag] = useState(false);
   const [reamrks, setRemarks] = useState("");
+  const [creditNotesCount, setCreditNotesCount] = useState(0);
   const [getAcknowledgementsState, setgetAcknowledgementsState] = useState<any>(
     []
   );
@@ -326,8 +327,11 @@ const OrderStatus = () => {
       }
     }
 
+
+
     // Combine payment lists
     const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments) || [];
+    console.log(orderStatus?.data?.orders, paymentOrderList, "orderStatus?.data?.orders");
     const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo) || [];
     const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments) || [];
     allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
@@ -459,7 +463,6 @@ const OrderStatus = () => {
           fromDate: dateFilters?.from,
           toDate: dateFilters?.to
         });
-
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
         console.log(paymentOrderList, "paymentOrderList11111")
         const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => {
@@ -468,7 +471,7 @@ const OrderStatus = () => {
           }
           return [];
         });
-        console.log(paymentDepositList,depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
+        console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
@@ -517,7 +520,7 @@ const OrderStatus = () => {
           fromDate: dateFilters?.from,
           toDate: dateFilters?.to
         });
-
+       
         let from = dateFilters.from;
         let to = dateFilters.to;
 
@@ -539,7 +542,7 @@ const OrderStatus = () => {
           }
           return [];
         });
-        console.log(paymentDepositList,depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
+        console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
@@ -688,7 +691,7 @@ const OrderStatus = () => {
           0
         );
         paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-        console.log(objCash,paidOrdersAmount,"paidOrdersAmountpaidOrdersAmountpaidOrdersAmount")
+        console.log(objCash, paidOrdersAmount, "paidOrdersAmountpaidOrdersAmountpaidOrdersAmount")
       } else {
         paidOrdersAmount = 0;
         // setTotalOrdersAmount(0);
@@ -710,6 +713,7 @@ const OrderStatus = () => {
       paidOrdersAmount = Number(paidOrdersAmount) - Number(RefundedAmount);
       cancelledRefundedAmountTotal = Number(RefundedAmount);
       setTotalOrdersAmount(() => paidOrdersAmount);
+      setCreditNotesCount(() => creditNoteStatus?.data?.creditNotes?.length);
       console.log("totalAMountPaid", objCredits, paidOrdersAmount, RefundedAmount);
       // setOrderTypeCount({
       //   ...orderTypeCount, cancelledAdjust: RefundedAmount
@@ -2521,7 +2525,7 @@ const OrderStatus = () => {
                   Total Price
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
-                 
+
                   {isFloat(totalOrdersAmount)
                     ? Number(totalOrdersAmount).toFixed(2)
                     : totalOrdersAmount + '.00'}
@@ -2683,8 +2687,8 @@ const OrderStatus = () => {
                         Count
                       </div>
                       <div className="text-xs font-bold pt-1 ml-5 ">
-                        {"--"}
-                        {/* {orderTypeCount?.cancelledAdjust} */}
+
+                        {creditNotesCount > 0 ? creditNotesCount : '--'}
                       </div>
 
                       <div className="text-gray-400 text-sm font-bold pl-1 pt-1 -ml-5">
