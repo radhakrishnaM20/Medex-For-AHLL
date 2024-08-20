@@ -21,6 +21,8 @@ import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import 'moment-timezone';
 
+import department from "../../services/department.service";
+import { CheckIcon } from "@heroicons/react/outline";
 
 const { RangePicker } = DatePicker;
 
@@ -37,6 +39,7 @@ class Constants {
 }
 
 const Mainbody = () => {
+  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
   // Default date range - Last week
   const DEFAULT_DATE_RANGE: any = [
     moment.tz("Asia/Kolkata").startOf('day'),
@@ -66,7 +69,7 @@ const Mainbody = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  console.log("dateFiltersdateFilters1", dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -88,14 +91,19 @@ const Mainbody = () => {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+  const [departmentList, setDepartmentList] = useState<any>([]);
+  const [subDepartmentList, setSubDepartmentList] = useState<any>([]);
+  const [query, setQuery] = useState("");
+  const [selectDepartment, setSelectDepartment] = useState("");
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
+  useEffect(() => {
+    departmentsList();
+  }, [])
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
@@ -161,8 +169,6 @@ const Mainbody = () => {
 
   const listOrders = async (action: any) => {
     setLoading(true);
-    //  getRequiredPageNumber(action);
-
 
     let filters: any = {
       from: dateFilters?.from * 1,
@@ -184,6 +190,16 @@ const Mainbody = () => {
 
     setLoading(false);
   };
+
+
+  const departmentsList = async () => {
+    setLoading(true);
+    let objDepartments = await department.getDepartmentsByClinetId(loggedInUser?.clientId);
+    setDepartmentList(() => objDepartments?.data?.departments?.sort((a: any, b: any) => a?.departmentName?.localeCompare(b?.departmentName)));
+    setSubDepartmentList(() => objDepartments?.data?.departments?.sort((a: any, b: any) => a?.departmentName?.localeCompare(b?.departmentName)))
+    setLoading(false);
+  };
+
 
   const clearDataAfterFirstPage = () => {
     setStatus('')
@@ -260,81 +276,62 @@ const Mainbody = () => {
       pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
   };
 
+  const getFilteredDataForAll = (objStatus: any, objDepartment: any, objCustomer: any) => {
+    let tempOrdersArray = [...storeAllData];
 
+    tempOrdersArray = tempOrdersArray?.filter((mode: any) => {
+      const customerFullName = mode?.customerInfo?.fullName?.toLowerCase().trim();
+      const appUserDisplayId = mode?.customerInfo?.appUserDisplayId?.toLowerCase();
+      const phone = mode?.customerInfo?.phone?.toLowerCase();
+      const orderBillId = mode?.orderInfo?.orderBillId?.toLowerCase();
+      const visitDisplayId = mode?.orderInfo?.visitDisplayId?.toLowerCase();
+      const status = mode?.status?.toLowerCase();
+      const departmentInfo = mode?.itemInfo?.departmentInfo?.departmentName?.toLowerCase();
+
+      let matchesSearch = true;
+      let isCancelled = true;
+      let objDepartmentCheck = true;
+
+      if (objCustomer !== "" && objCustomer !== " " && objCustomer !== undefined && objCustomer !== null) {
+        matchesSearch =
+          customerFullName?.includes(objCustomer?.toLowerCase()) ||
+          appUserDisplayId?.includes(objCustomer?.toLowerCase()) ||
+          phone?.includes(objCustomer?.toLowerCase()) ||
+          orderBillId?.includes(objCustomer?.toLowerCase()) ||
+          visitDisplayId?.includes(objCustomer?.toLowerCase());
+      }
+
+      if (objStatus !== "" && objStatus !== " " && objStatus !== undefined && objStatus !== null && objStatus !== "default") {
+        isCancelled = status?.includes(objStatus.toLowerCase());
+      }
+
+      if (objDepartment !== "" && objDepartment !== " " && objDepartment !== undefined && objDepartment !== null) {
+        objDepartmentCheck = departmentInfo?.includes(objDepartment?.toLowerCase());
+      }
+      console.log(matchesSearch, isCancelled, objDepartmentCheck, objCustomer, objDepartment, objStatus, "FilterOrderByAppointmentId")
+      return matchesSearch && isCancelled && objDepartmentCheck;
+    });
+
+    setFulfillments(() => tempOrdersArray);
+    paginate(1);
+
+  }
 
   const FilterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
-    let tempOrdersArray = [...storeAllData];
-    console.log(e.target.value, e.target.value?.length, storeAllData, statusFilter?.length, "FilterOrderByAppointmentId");
-    if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase()) ||
-        mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-        mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-        mode?.orderInfo?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-        mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
-      );
-      console.log(tempOrdersArray, "tempOrdersArraytempOrdersArray1113133131131133131");
-    }
 
-    else if (SerchValue?.length === 0 && statusFilter?.length > 0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === statusFilter);
-      console.log("tempOrdersArray13313", tempOrdersArray);
-    }
-
-    else if (SerchValue?.length > 0 && statusFilter?.length > 0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
-        mode?.status === statusFilter &&
-        (
-          mode?.customerInfo?.fullName?.toLowerCase().trim().includes(SerchValue?.toLowerCase().trim()) ||
-          mode?.customerInfo?.appUserDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-          mode?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-          mode?.orderInfo?.orderBillId?.toLowerCase().includes(SerchValue?.toLowerCase()) ||
-          mode?.orderInfo?.visitDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
-        )
-      )
-    } else {
-      tempOrdersArray = storeAllData
-    }
+    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
 
 
     setPatientName(() => SerchValue);
-    setFulfillments(() => tempOrdersArray);
-    paginate(1);
+    getFilteredDataForAll(statusFilter, selectDepartment, SerchValue);
+
   };
 
   const UpdateDataFromStatus = (e: any) => {
     console.log('e.target.value', e.target.value);
-    let tempOrdersArray = storeAllData;
-    console.log('tempOrdersArray', tempOrdersArray);
-    if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
-      tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.status === e.target.value);
-      console.log("Filtered data:", tempOrdersArray, e.target.value);
-      console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
-    } else if (patientName?.length > 0 && e.target.value === "default") {
-      tempOrdersArray = tempOrdersArray?.filter((fulfillments: any) => (
-        fulfillments?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        fulfillments?.orderInfo?.orderBillId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        fulfillments?.orderInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        fulfillments?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        fulfillments?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
-      ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
-    } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
-      tempOrdersArray = tempOrdersArray?.filter((fulfillments: any) => (
-        (fulfillments?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-          fulfillments?.orderInfo?.orderBillId?.toLowerCase().includes(patientName.toLowerCase()) ||
-          fulfillments?.orderInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase()) ||
-          fulfillments?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-          fulfillments?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && fulfillments?.status === e.target.value
-      ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value, tempOrdersArray);
-    } else {
-      tempOrdersArray = storeAllData;
-    }
+    let objStatus = e.target.value;
     setStatusFilter(() => e.target.value);
-    setFulfillments(() => tempOrdersArray);
-    paginate(1);
+    getFilteredDataForAll(objStatus, selectDepartment, patientName);
   };
 
 
@@ -353,6 +350,22 @@ const Mainbody = () => {
       DEFAULT_DATE_RANGE
     );
   }
+  const selectDepartmentHandler = (item: any) => {
+    setSelectDepartment(() => item?.departmentName);
+    setQuery(() => item?.departmentName);
+    let objDept = item?.departmentName;
+    getFilteredDataForAll(statusFilter, objDept, patientName);
+  }
+
+  const filterDepartment = async (e: any) => {
+    e.preventDefault();
+    const objDeptData = departmentList?.filter((objDept: any) => objDept?.departmentName?.toLowerCase()?.includes(e.target?.value?.toLowerCase()));
+    setSelectDepartment(() => e.target.value);
+    setSubDepartmentList(() => objDeptData);
+    if (e.target.value?.length === 0) {
+      getFilteredDataForAll(statusFilter, e.target.value, patientName);
+    }
+  };
 
   return (
     <div className="h-screen ">
@@ -425,6 +438,91 @@ const Mainbody = () => {
             </select>
           </div>
 
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+            <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+              Filter By Department
+            </label>
+            <Combobox
+              className="w-80"
+              as="div"
+              value={
+                query
+              }
+              onChange={(item: any) => {
+                selectDepartmentHandler(item);
+              }}
+            >
+              <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+                <Combobox.Input
+                  placeholder="Search by doctor or speciality..."
+                  className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    filterDepartment(e);
+                  }}
+                  autoComplete="off"
+                  defaultValue={selectDepartment}
+                />
+                <ul>
+                  {subDepartmentList?.length > 0 && selectDepartment?.length>0
+                    ? subDepartmentList && (
+                      <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                        {subDepartmentList?.map((items: any, idx: any) =>
+                          <Combobox.Option
+                            key={idx}
+                            value={items}
+                            className={({ active }) =>
+                              classNames(
+                                "relative cursor-default select-none py-2 pl-3 pr-9",
+                                active
+                                  ? "bg-indigo-600 text-white"
+                                  : "text-gray-900"
+                              )
+                            }
+                          >
+                            {({ active, selected }) => (
+                              <>
+                                <li>
+                                  <div className="flex overflow-auto">
+                                    <span
+                                      className={classNames(
+                                        "hyphens-auto",
+                                        selected && "font-semibold"
+                                      )}
+                                    >
+                                      <div className="text-sm">
+                                        {items?.departmentName}
+                                      </div>
+                                    </span>
+                                  </div>
+                                </li>
+                                {selected && (
+                                  <span
+                                    className={classNames(
+                                      "absolute inset-y-0 right-0 flex items-center pr-4",
+                                      active
+                                        ? "text-white"
+                                        : "text-indigo-600"
+                                    )}
+                                  >
+                                    <CheckIcon
+                                      className="h-5 w-5"
+                                      aria-hidden="true"
+                                    />
+                                  </span>
+                                )}
+                              </>
+                            )}
+                          </Combobox.Option>
+
+                        )}
+                      </Combobox.Options>
+                    )
+                    : null}
+                </ul>
+              </div>
+            </Combobox>
+          </div>
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
@@ -528,6 +626,12 @@ const Mainbody = () => {
                       scope="col"
                       className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
                     >
+                      DEPARTMENT
+                    </th>
+                    <th
+                      scope="col"
+                      className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
+                    >
                       STATUS
                     </th>
                     <th
@@ -574,6 +678,9 @@ const Mainbody = () => {
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                               {(item?.itemInfo?.group?.groupName ? item?.itemInfo?.group?.groupName : "--")}
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
+                              {(item?.itemInfo?.departmentInfo?.departmentName ? item?.itemInfo?.departmentInfo?.departmentName : "--")}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                               <span

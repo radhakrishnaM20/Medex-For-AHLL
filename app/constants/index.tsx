@@ -96,6 +96,7 @@ export enum PAYMENT_MODES {
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
   MEDEX_PATIENTDEPOSIT="medex_patientDeposit",
+  PAYMENT_GATEWAY = "Payment GateWay"
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",

@@ -69,6 +69,7 @@ const OrderStatus = () => {
     patientfinance: 0,
     bajajfinance: 0,
     earlyfinance: 0,
+    paymentgateway: 0,
   });
   const [orderStatusCount, setOrderStatusCount] = useState<any>({
     newOrders: 0,
@@ -395,6 +396,7 @@ const OrderStatus = () => {
   let allPayments: any = [];
   let creditNoteStatus: any;
   let RefundedAmount = 0;
+  let paymentGateWay = 0;
   const [date, setDate] = useState([
     {
       startDate: new Date(),
@@ -431,7 +433,7 @@ const OrderStatus = () => {
               fromDate: fromDateFilter,
               toDate: toDateFilter, //toDateFilter?.e ndOf("day").unix(),
             }
-        );
+          );
 
         setFmFlag(true);
         console.log("orderStatusorderStatusorderStatus", orderStatus?.data?.orders)
@@ -460,8 +462,13 @@ const OrderStatus = () => {
 
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
         console.log(paymentOrderList, "paymentOrderList11111")
-        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo);
-        console.log(paymentDepositList, "paymentDepositList11111");
+        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => {
+          if (deposit?.paymentInfo && deposit?.transactionType === 'credit') {
+            return deposit?.paymentInfo;
+          }
+          return [];
+        });
+        console.log(paymentDepositList,depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
@@ -526,8 +533,13 @@ const OrderStatus = () => {
 
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
         console.log(paymentOrderList, "paymentOrderList11111")
-        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo);
-        console.log(paymentDepositList, "paymentDepositList11111");
+        const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => {
+          if (deposit?.paymentInfo && deposit?.transactionType === 'credit') {
+            return deposit?.paymentInfo;
+          }
+          return [];
+        });
+        console.log(paymentDepositList,depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
         console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
@@ -558,8 +570,6 @@ const OrderStatus = () => {
       paidOrdersAmount = 0;
       console.log(depositPatientHistory, allPayments?.filter((objfil: any) => objfil?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE), "thisDepositeArr")
 
-      // orderStatus?.data?.orders?.map((orders: any) => {
-      // console.log("paymentspayments", orders)
       allPayments?.map((payMode: any) => {
         if (payMode?.paymentDate >= dateFilters?.from && payMode?.paymentDate <= dateFilters?.to) {
           if (payMode?.paymentGateway === PAYMENT_MODES?.PHONEPE) {
@@ -658,9 +668,12 @@ const OrderStatus = () => {
             earlyFinAmount =
               Number(earlyFinAmount) + Number(payMode.paymentAmount / 100);
           }
+          if (payMode?.paymentGateway === PAYMENT_MODES?.PAYMENT_GATEWAY) {
+            paymentGateWay =
+              Number(paymentGateWay) + Number(payMode.paymentAmount / 100);
+          }
         }
       });
-
 
       if (allPayments?.length > 0) {
         console.log(allPayments, "allPaymentsallPayments")
@@ -675,6 +688,7 @@ const OrderStatus = () => {
           0
         );
         paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
+        console.log(objCash,paidOrdersAmount,"paidOrdersAmountpaidOrdersAmountpaidOrdersAmount")
       } else {
         paidOrdersAmount = 0;
         // setTotalOrdersAmount(0);
@@ -721,6 +735,7 @@ const OrderStatus = () => {
       ordersTransationMode.patientfinance = patientFinanceAmount;
       ordersTransationMode.bajajfinance = bajajFinAmount;
       ordersTransationMode.earlyfinance = earlyFinAmount;
+      ordersTransationMode.paymentgateway = paymentGateWay;
       setOrdersTransationMode({ ...ordersTransationMode });
       console.log("ordersTransationMode", ordersTransationMode)
       //=============Orders Payment Modes  StarEndsts=============//
@@ -1622,7 +1637,7 @@ const OrderStatus = () => {
               shadowBlur: 3,
               shadowColor: "red"
             },
-            name: `${MedexOrderType.DEPOSITS_SERVICE} Rs.${isFloat(orderTypeCountTotalAmount?.depositAdjust)
+            name: `${MedexOrderType.DEPOSIT_ADJUSTED} Rs.${isFloat(orderTypeCountTotalAmount?.depositAdjust)
               ? Number(orderTypeCountTotalAmount?.depositAdjust).toFixed(2)
               : orderTypeCountTotalAmount?.depositAdjust + '.00'}`,
           },
@@ -2506,6 +2521,7 @@ const OrderStatus = () => {
                   Total Price
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
+                 
                   {isFloat(totalOrdersAmount)
                     ? Number(totalOrdersAmount).toFixed(2)
                     : totalOrdersAmount + '.00'}

@@ -8,6 +8,7 @@ export class MedexOrderType {
   static DEPOSITS_SERVICE = "deposits service"; 
   static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
   static CANCELLED_REFUNDED = "Cancelled/Refunded"; 
+  static DEPOSIT_ADJUSTED = "Deposit Adjusted"; 
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"

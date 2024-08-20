@@ -18,7 +18,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { Sku_Type } from "../../models/MedexSku";
 import SearchCommandPalette from "../Home/SearchCommandPalette";
 import Model from "../Billing/model";
-import { capOrdersSchema,ordersSchema } from "../../schemaFiles/orders";
+import { capOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
 
 export default function CapViewPopup({
   open,
@@ -54,7 +54,7 @@ export default function CapViewPopup({
     setOpenAlert(true);
   }
   useEffect(() => {
-    open == true ?? setCreateOrderButton(() => false);
+    setCreateOrderButton(() => false);
   }, [open])
 
   const handleSearchButtonClick = async () => {

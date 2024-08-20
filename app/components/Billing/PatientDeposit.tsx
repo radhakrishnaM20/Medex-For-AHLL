@@ -122,7 +122,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     if (medexUser?.appUserId) {
       // const patientDeposit: any =
       await patientDepositService
-        .getPatientDepositByAppUserId(medexUser?.appUserId)
+        .getPatientDepositByAppUserDisplayId(medexUser?.appUserDisplayId)
         .then((res: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
           console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")

@@ -360,15 +360,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-    if (router?.query?.capID) {
-      capAppointmentDetails();
-    }
+   
     if (router.query?.registrationType === "newBookAppointment") {
       bookAppointmentDetails();
     }
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
-  }, [getScopes?.length]);
+  }, [getScopes?.length, router.query?.registrationType]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -1685,6 +1683,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
+      
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
@@ -1784,16 +1783,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           router?.query?.registrationType === "capAppointment" ? patient?.employerInfo?.employerId : null,
       });
 
-    }
-    if (router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") {
-      setemployeeNumberRequired(
-        (patient?.employerInfo?.employeeId === "" || patient?.employerInfo?.employeeId === null || patient?.employerInfo?.employeeId === undefined || patient?.employerInfo?.employeeId === " ") ? true : false
-      );
-      setSelectedSponsor(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
-      setSearchKey(patient?.employerInfo?.employerName === null || patient?.employerInfo?.employerName === undefined || patient?.employerInfo?.employerName === "" || patient?.employerInfo?.employerName === " " ? "" : patient?.employerInfo?.employerName);
-      setEmployerNameId({ name: patient?.employerInfo?.employerName, id: patient?.employerInfo?.employerId });
-    } else {
-      setemployeeNumberRequired(true);
     }
     setGender(patient?.appUserInfo?.gender)
 
@@ -2052,6 +2041,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     console.log("getRegisteredDatagetRegisteredData", patient);
     setLoading(false);
     const schemaData = patient;
+    if (router?.query?.capID) {
+      capAppointmentDetails();
+    }
     if (router?.query?.prismUHId) {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
@@ -2074,8 +2066,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setIsPhoneNumberAvailable(schemaData?.appUserInfo?.mobileNumber ? true : false);
-      setSelectedSponsor(schemaData?.employerInfo?.employerName);
-      setSearchKey(schemaData?.employerInfo?.employerName);
+      if (router?.query?.registrationType?.toLowerCase() === "capappointment" || router?.query?.registrationType?.toLowerCase() === "cap") {
+        setSelectedSponsor(capAppointmentData?.employerInfo?.employeeName);
+        setSearchKey(capAppointmentData?.employerInfo?.employerName);
+        setemployeeNumberRequired((capAppointmentData?.employerInfo?.employeeId === "" || capAppointmentData?.employerInfo?.employeeId === null || capAppointmentData?.employerInfo?.employeeId === undefined || capAppointmentData?.employerInfo?.employeeId === " ") ? true : false);
+        setEmployerNameId({ name: capAppointmentData?.employerInfo?.employerName, id: capAppointmentData?.employerInfo?.employerId });
+      }
+      else {
+        setSelectedSponsor(schemaData?.employerInfo?.employerName);
+        setSearchKey(schemaData?.employerInfo?.employerName);
+      }
       setPatientAge(schemaData?.appUserInfo?.age);
       setDocsUrl(schemaData?.employerInfo?.documents);
       setIsCustomerDomestic(
@@ -4005,11 +4005,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken)
       .then((response: any) => {
         setCapAppointmentData(response?.data?.capOrder);
+        setInputValueForEmpId(() => response?.data?.capOrder?.employerInfo?.employeeId);
+        setEmployerNameId((objEmployee) => ({ ...objEmployee, id: response?.data?.capOrder?.employerInfo?.employerId, name: response?.data?.capOrder?.employerInfo?.employerName }));
+        setSelectedSponsor(() => response?.data?.capOrder?.employerInfo?.employerName);
+        setemployeeNumberRequired(
+          (response?.data?.capOrder?.employerInfo?.employeeId === "" || response?.data?.capOrder?.employerInfo?.employeeId === null || response?.data?.capOrder?.employerInfo?.employeeId === undefined || response?.data?.capOrder?.employerInfo?.employeeId === " ") ? true : false
+        );
       })
       .catch((err) => {
         console.log(err);
       })
   }
+  console.log(capAppointmentData, selectedSponsor, employerNameId, "capAppointmentData");
   const bookAppointmentDetails = async () => {
 
     await bookappointment.getBookAppointmentBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, router?.query?.capID)
