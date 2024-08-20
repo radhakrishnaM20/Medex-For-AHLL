@@ -857,12 +857,12 @@ const BillActionCenter = ({
         }
       }
       ApiData.remarks = remarks;
+      ApiData.lineItems = tableItemData;
       if (checkOut) {
         if (
-          apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-          apiSchemaData?.status === MedexOrderStatus?.OPEN
+          ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
+          ApiData?.status === MedexOrderStatus?.OPEN
         ) {
-          apiSchemaData.lineItems = tableItemData;
           console.log(`apiSchemaData=====>`, ApiData)
           await ordersService.createOrdersData(ApiData);
         }
