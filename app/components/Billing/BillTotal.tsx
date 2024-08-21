@@ -1033,14 +1033,18 @@ const BillTotal = ({
   }, [refundAfterPostBill, ApiData, tableItemData]);
 
   const getRefundedAmountOnOrder = async () => {
+    let creditNoteArray:any;
+   if(apiSchemaData?.orderId!==null && apiSchemaData?.orderId!==undefined){
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
       apiSchemaData?.orderId
     );
-    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
+     creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
     let refundedAmountFromCancel = creditNoteArray?.reduce(
       (acc: any, item: any) => acc + item?.creditAmount,
       0
     );
+   }
+    
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;

@@ -24,7 +24,8 @@ const BillInfo = ({
   documentsRequired,
   setDocumentsRequired,
   setBillInstructions,
-  billInstructions
+  billInstructions,
+  setShown
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -84,7 +85,7 @@ const BillInfo = ({
   let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
-
+    setShown(()=>false);
     console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
@@ -189,7 +190,7 @@ const BillInfo = ({
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
-
+    setShown(()=>false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
@@ -315,8 +316,9 @@ const BillInfo = ({
       taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
     tableItemData.push({ ...lineItemsSchema });
-
+    
     setTableItemData([...tableItemData]);
+    // setShown(()=>true);
   };
 
   const showSlider = (e) => {
