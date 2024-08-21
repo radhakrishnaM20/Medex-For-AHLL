@@ -35,7 +35,7 @@ const ItemsList = ({
   discountInfo,
   applyDiscountForDiscretionaryDiscount,
   setCheckOutButtonDisbale,
-  setLoading
+  setLoading,setShown
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -116,6 +116,7 @@ const ItemsList = ({
           }
         }
         updateMappedItems();
+        setShown(()=>true);
       }
     })();
   }, [tableItemData]);

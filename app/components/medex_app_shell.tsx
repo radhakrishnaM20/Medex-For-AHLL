@@ -515,7 +515,7 @@ function MedeXAppShell({
         !removeAppshellHtml ? (
           <div className="min-h-full bg-white overflow-hidden">
             <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
-              {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
+              {/* {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
                 <NovuProvider
                   subscriberId={loggedInUser?.resourceId}
                   applicationIdentifier={
@@ -525,7 +525,7 @@ function MedeXAppShell({
                   socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
                 >
                   <PopoverWrapper />
-                </NovuProvider> : null}
+                </NovuProvider> : null} */}
 
               {oneHubUserPreferences?.preferenceInfo?.home?.config?.isGetSupportEnable
                 ? <button

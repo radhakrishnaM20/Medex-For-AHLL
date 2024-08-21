@@ -319,11 +319,11 @@ const BillActionCenter = ({
   };
 
   const ReviewButtonHandler = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     if (!tableItemData?.some((objItems: any) => objItems?.status === LineItemStatus?.CANCEL_REQUESTED) || cancelledItems?.length === 0) {
       setAlertMessage("Please Select Items For Cancelling...");
       setAlertMessageStatus(true);
-      setOpenModal(()=>false);
+      setOpenModal(() => false);
       return;
     }
 
@@ -377,7 +377,7 @@ const BillActionCenter = ({
             } else {
               setAlertMessage("Please Select Items For Cancelling...");
               setAlertMessageStatus(true);
-              setOpenModal(()=>false);
+              setOpenModal(() => false);
               return;
             }
           }
@@ -388,7 +388,7 @@ const BillActionCenter = ({
             setAlertMessageStatus(true);
             // setOpenModal(()=>false);
           }
-          setOpenModal(()=>false);
+          setOpenModal(() => false);
         });
     }
     else {
@@ -529,15 +529,18 @@ const BillActionCenter = ({
   };
 
   const creditNoteData = () => {
-    creditNoteService
-      .creditnoteByOrderId(
-        orderId ? orderId : creditNoteID,
-        // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
-      )
-      .then((response) => {
-        setCreditNote([...response?.data?.CreditNote]);
-      });
+    if ((orderId !== null && orderId !== undefined) || (creditNoteID !== null && creditNoteID !== undefined)) {
+      console.log(orderId, creditNoteID, "orderId,creditNoteID");
+      creditNoteService
+        .creditnoteByOrderId(
+          orderId ? orderId : creditNoteID,
+          // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+          authToken
+        )
+        .then((response) => {
+          setCreditNote([...response?.data?.CreditNote]);
+        });
+    }
   };
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
@@ -700,12 +703,12 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
       setAlertMessage('Please Select Referral Type');
       setAlertMessageStatus(true);
       setLoading(false);
-      setOpenModal(()=>false);
+      setOpenModal(() => false);
       return;
     }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
@@ -713,7 +716,7 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
-        setOpenModal(()=>false);
+        setOpenModal(() => false);
         return;
       }
     }
@@ -813,7 +816,7 @@ const BillActionCenter = ({
         setAlertMessageStatus(true);
         setAlertMessage("Please upload the supported documents....!");
         setLoading(false);
-        setOpenModal(()=>false);
+        setOpenModal(() => false);
         setCheckOutButtonDisbale(() => false);
         return;
       } else if (
@@ -831,7 +834,7 @@ const BillActionCenter = ({
           setAlertMessage("Please upload the supported documents....!");
           setLoading(false);
           setCheckOutButtonDisbale(() => false);
-          setOpenModal(()=>false);
+          setOpenModal(() => false);
           return;
         }
         if (billInstructionsRequired?.length !== validate?.length) {
@@ -839,7 +842,7 @@ const BillActionCenter = ({
           setAlertMessage("Please upload the supported documents....!");
           setLoading(false);
           setCheckOutButtonDisbale(() => false);
-          setOpenModal(()=>false);
+          setOpenModal(() => false);
           return;
         }
       }
@@ -870,7 +873,7 @@ const BillActionCenter = ({
       } else {
         setAlertMessage("Not authorised to go for checkout");
         setAlertMessageStatus(true);
-        setOpenModal(()=>false);
+        setOpenModal(() => false);
       }
     }
   };
@@ -2475,7 +2478,7 @@ const BillActionCenter = ({
 
   console.log("approval reset preference", oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable)
   const approvalReset = async () => {
-setOpenModal(()=>true);
+    setOpenModal(() => true);
     const medexOrder = await ordersService
       .getOrderByOrderId(
         ApiData?.orderId,
@@ -2485,7 +2488,7 @@ setOpenModal(()=>true);
     if (medexOrder?.data?.order?.metaInfo?.updatedAt != ApiData?.metaInfo?.updatedAt) {
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
-      setOpenModal(()=>false);
+      setOpenModal(() => false);
     } else {
       if (ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
         || ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
@@ -2493,7 +2496,7 @@ setOpenModal(()=>true);
       ) {
         try {
           await ordersService.resetApprovals(ApiData?.orderId, loggedInUser?.email, ApiData?.status).then((res: any) => {
-            setOpenModal(()=>false);
+            setOpenModal(() => false);
             location.reload()
           })
         } catch (error: any) {
@@ -2876,7 +2879,7 @@ setOpenModal(()=>true);
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <div>
                         <button
-                          onClick={()=>{setOpenModal(()=>true); updateHandler()}}
+                          onClick={() => { setOpenModal(() => true); updateHandler() }}
                           style={{
                             pointerEvents: "initial",
                           }}

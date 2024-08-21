@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
@@ -17,7 +17,7 @@ import {
   LineItemStatus,
   TransactionSource,
 } from "../../models/MedexOrder";
-import BillActionCenter from "./BillActionCenter";
+// import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
@@ -41,7 +41,11 @@ import { optionHandler } from "./ReUsableFunctions";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import emrService from "../../services/emr.service";
+import dynamic from "next/dynamic";
 
+const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
+  loading: () => { return (<p className="text-red-400">Action buttons are loading.Please wait...</p>) }
+});
 const CorporateBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -59,6 +63,7 @@ const CorporateBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
+  const [shown, setShown] = useState(false);
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const [creditNotePopup, setCreditNotePopup] = useState(false);
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -124,6 +129,7 @@ const CorporateBill = () => {
   console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
+
     setLoading(true);
     apiSchemaFormat.supportedDocuments = [];
     apiSchemaFormat.visitDisplayId = null;
@@ -136,6 +142,7 @@ const CorporateBill = () => {
     setMappedItems([]);
     try {
       if (router?.query?.orderId) {
+        setShown(() => true);
         const medexOrder = await ordersService
           .getOrderByOrderId(
             objOrderId,
@@ -1169,7 +1176,7 @@ const CorporateBill = () => {
     const medexOrder = await ordersService
       .getOrderByVisitId(
         router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,apiSchemaData?.orderDisplayId
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId, apiSchemaData?.orderDisplayId
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
@@ -1693,6 +1700,12 @@ const CorporateBill = () => {
   const onChangeRemarksHandler = async (e: any) => {
     setRemarks(() => e?.target?.value);
   }
+  // Loader component
+  const Loader = () => (
+    <div>
+      <p className="text-red-400">Action buttons are loading.Please wait...</p>
+    </div>
+  );
 
   return (
     <>
@@ -1728,50 +1741,54 @@ const CorporateBill = () => {
       </div>
       <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
-          <BillActionCenter
-            ApiData={apiSchemaData}
-            updateHandler={updateHandler}
-            EstimateHandler={EstimateHandler}
-            partialAmountChange={partialAmountChange}
-            canceRefund={canceRefund}
-            partialPayHandler={partialPayHandler}
-            hidecancel={hidecancel}
-            setHideCancel={setHideCancel}
-            tableItemData={tableItemData}
-            setApiSchemaData={setApiSchemaData}
-            checkoutHide={checkoutHide}
-            documentsRequired={documentsRequired}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            totalRefundedAmount={totalRefundedAmount}
-            setTotalRefundedAmount={setTotalRefundedAmount}
-            emailConfiguration={emailConfiguration}
-            preferenceResponse={preferenceResponse}
-            invoiceApiData={invoiceApiData}
-            setInvoiceApiData={setInvoiceApiData}
-            setTableItemData={setTableItemData}
-            setDocumentsRequired={setDocumentsRequired}
-            itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
-            approvalsList={approvalsList}
-            setApprovalsList={setApprovalsList}
-            dueAmountForEmail={dueAmountForEmail}
-            totalAfterDiscountForEmail={totalAfterDiscountForEmail}
-            refundableAmountForEmail={refundableAmountForEmail}
-            amountPaidForEmail={amountPaidForEmail}
-            totalAmountForEmail={totalAmountForEmail}
-            billInstructionsForValidation={billInstructions}
-            setApiData={setApiSchemaData}
-            fulfillmentData={fulfillmentData}
-            loading={loading}
-            setLoading={setLoading}
-            selectedAgreement={selectedAgreement}
-            commanApproval={false}
-            resetButtonDisable={false}
-            remarks={remarks}
-            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
-            checkOutButtonDisbale={checkOutButtonDisbale}
-          />
-          {/* {loading ? <Loader loading = {loading} /> : null} */}
+          {
+            shown &&
+            <Suspense fallback={<Loader />}>
+              <BillActionCenter
+                ApiData={apiSchemaData}
+                updateHandler={updateHandler}
+                EstimateHandler={EstimateHandler}
+                partialAmountChange={partialAmountChange}
+                canceRefund={canceRefund}
+                partialPayHandler={partialPayHandler}
+                hidecancel={hidecancel}
+                setHideCancel={setHideCancel}
+                tableItemData={tableItemData}
+                setApiSchemaData={setApiSchemaData}
+                checkoutHide={checkoutHide}
+                documentsRequired={documentsRequired}
+                cancelledItems={cancelledItems}
+                setCancelledItems={setCancelledItems}
+                totalRefundedAmount={totalRefundedAmount}
+                setTotalRefundedAmount={setTotalRefundedAmount}
+                emailConfiguration={emailConfiguration}
+                preferenceResponse={preferenceResponse}
+                invoiceApiData={invoiceApiData}
+                setInvoiceApiData={setInvoiceApiData}
+                setTableItemData={setTableItemData}
+                setDocumentsRequired={setDocumentsRequired}
+                itemSelectedForValueTrnasfer={itemSelectedForValueTrnasfer}
+                approvalsList={approvalsList}
+                setApprovalsList={setApprovalsList}
+                dueAmountForEmail={dueAmountForEmail}
+                totalAfterDiscountForEmail={totalAfterDiscountForEmail}
+                refundableAmountForEmail={refundableAmountForEmail}
+                amountPaidForEmail={amountPaidForEmail}
+                totalAmountForEmail={totalAmountForEmail}
+                billInstructionsForValidation={billInstructions}
+                setApiData={setApiSchemaData}
+                fulfillmentData={fulfillmentData}
+                loading={loading}
+                setLoading={setLoading}
+                selectedAgreement={selectedAgreement}
+                commanApproval={false}
+                resetButtonDisable={false}
+                remarks={remarks}
+                setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                checkOutButtonDisbale={checkOutButtonDisbale}
+              />
+            </Suspense>
+          }
         </div>
         <BillCustomerInfo customerDetails={apiSchemaData} />
 
@@ -1858,6 +1875,7 @@ const CorporateBill = () => {
                 setDocumentsRequired={setDocumentsRequired}
                 setBillInstructions={setBillInstructions}
                 billInstructions={billInstructions}
+                setShown={setShown}
               />
             ) : null
           }
@@ -1890,7 +1908,7 @@ const CorporateBill = () => {
                   cancelledItems={cancelledItems}
                   setCancelledItems={setCancelledItems}
                   setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-
+                  setShown={setShown}
                 />
               </div>
               <div>
