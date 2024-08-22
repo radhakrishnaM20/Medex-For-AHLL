@@ -311,7 +311,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                 </td>
                                 <td className="px-2 py-4 break-words w-96 text-sm text-gray-500">
                                   {res?.itemName}
-                                  {res?.itemType === Sku_Type?.CONSULTATION && (items?.isProHealth === false || !items?.isProHealth) ? (
+                                  {res?.itemType === Sku_Type?.CONSULTATION  ? (
                                     <div>
                                       <button
                                         onClick={(e) => {
@@ -389,7 +389,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                   </div>
                                 )}
                               {(items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION && (items?.isProHealth === false || !items?.isProHealth) &&
+                                Sku_Type.CONSULTATION  &&
                                 (items?.orderInfo?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ||
                                   items?.orderInfo?.orderType ===
@@ -430,7 +430,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                   }
                                 </div>
                               ) : (items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION && (items?.isProHealth == false ||!items?.isProHealth) &&
+                                Sku_Type.CONSULTATION  &&
                                 (items?.orderInfo?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ||
                                   items?.orderInfo?.orderType ===

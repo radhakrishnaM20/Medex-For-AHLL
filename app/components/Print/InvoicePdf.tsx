@@ -86,11 +86,11 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     await ordersService
       .getOrderByOrderId(
         orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityId,
         authToken
       ).then(async (response) => {
         let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
-        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+
         // await FooterFun(facilityId);
         await iamService.getSignature(resourceId, authToken).then((res) => {
           setUserSignature({ ...res?.data?.resource })
@@ -110,6 +110,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             console.log(err);
           });
       })
+    await HeaderFun(facilityId);
   }
 
   let sum = 0;
@@ -168,8 +169,10 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
       setTimeout(PrintFun, 5000);
     };
 
-    fetchData();
-  }, []);
+    if (typeof window !== "undefined" && orderId !== undefined && facilityId !== undefined && authToken !== undefined) {
+      fetchData();
+    }
+  }, [orderId, facilityId, authToken]);
 
   let date, month, year;
 
@@ -959,7 +962,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
                                     </td>
                                   )}
                                   <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
-                                  {isFloat(
+                                    {isFloat(
                                       Number(
                                         item?.totalAfterDiscount
                                       )
