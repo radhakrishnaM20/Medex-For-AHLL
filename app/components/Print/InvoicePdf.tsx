@@ -90,8 +90,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
         authToken
       ).then(async (response) => {
         let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
-        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
-        // await FooterFun(facilityId);
+        
         await iamService.getSignature(resourceId, authToken).then((res) => {
           setUserSignature({ ...res?.data?.resource })
           setOrdersData(response?.data?.order);
@@ -110,6 +109,7 @@ const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
             console.log(err);
           });
       })
+      await HeaderFun(facilityId);
   }
 
   let sum = 0;
