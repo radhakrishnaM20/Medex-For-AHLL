@@ -7,7 +7,7 @@ import iamService from '../../services/iam.service';
 import { LineItemStatus } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 
-function invoicePdf({ usersignature,
+const invoicePdf = ({ usersignature,
   objOrderData,
   cancelledItemsFromOrders,
   invoiceData,
@@ -15,7 +15,7 @@ function invoicePdf({ usersignature,
   headerPref,
   footerPref, creditNote,
   creditNoteLineItemData,
-  totalCreditAmt }: any) {
+  totalCreditAmt }: any) => {
 
   return <Invoicepdf usersignature={usersignature}
     objOrderData={objOrderData}
@@ -53,7 +53,7 @@ export async function getServerSideProps(context: any) {
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       context.query?.authToken
     ).then(async (response) => {
-      let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy     
+      let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
       objOrderData = response?.data?.order;
       await iamService.getSignature(resourceId, context.query?.authToken).then((res) => {
         usersignature = res?.data?.resource;
@@ -71,14 +71,14 @@ export async function getServerSideProps(context: any) {
           console.log(err);
         });
     })
-    
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      context.query?.authToken, context.query?.facilityId
-    );
-    console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
-    headerPref = getScopes?.preferenceInfo?.headerLogo;
-    footerPref = getScopes?.preferenceInfo?.footerLogo;
+
+  const getScopes = await iamService.getPreferenceByPreferenceType(
+    PREFERENCE_TYPES.PRINT_LOGOS,
+    context.query?.authToken, context.query?.facilityId
+  );
+  console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
+  headerPref = getScopes?.preferenceInfo?.headerLogo;
+  footerPref = getScopes?.preferenceInfo?.footerLogo;
 
   await ordersService
     .getInvoiceByOrderIdwithToken(context.query?.orderId, context.query?.authToken)
