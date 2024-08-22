@@ -25,7 +25,7 @@ import radiologyService from "../../services/radiology.service";
 
 const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
-    const { reportRefId, authToken, status }: any =
+    const { reportRefId, authToken, status,facilityId }: any =
         useRouter().query;
     const router = useRouter();
     const loggedInUser: any = useAppSelector(
@@ -82,14 +82,14 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
                 radiologyDataApi()
             ]);
         };
-        if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
+        if (reportRefId!==undefined && facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, status, "reportRefId,authToken");
             fetchData();
             // getDoctorInfo();
             setTimeout(PrintFun, 3000);
         }
 
-    }, []);
+    }, [reportRefId,authToken,facilityId]);
 
 
     const radiologyDataApi = async () => {

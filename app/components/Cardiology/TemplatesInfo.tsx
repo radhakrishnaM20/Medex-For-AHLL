@@ -407,7 +407,7 @@ function TemplatesInfo({
 const printAll = () => {
  
   // Opening a new window with the appropriate parameters
-  window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}`);
+  window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${cardiologyData?.facilityInfo?.facilityId}`);
 };
 
   const editDoctor = () => {
