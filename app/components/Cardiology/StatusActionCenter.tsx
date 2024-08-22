@@ -25,7 +25,8 @@ function StatusActionCenter({
   apiBody,
   loading,
   setLoading,
-  setReportStatus
+  setReportStatus,
+  setCardiologyData
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -81,10 +82,15 @@ function StatusActionCenter({
   };
 
   const handleSubmit = () => {
-    apiBody.status = selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    // let objStatus = selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    setReportStatus(() => CardiologyStatus?.REPORT_CANCELLED);
+    apiBody.status = CardiologyStatus?.REPORT_CANCELLED;  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    cardiologyData.status = CardiologyStatus?.REPORT_CANCELLED;
+    setCardiologyData((objCardio: any) => ({ ...objCardio, status: CardiologyStatus?.REPORT_CANCELLED }));  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
     updateCardiologyData();
   }
-  console.log(cardiologyData, "cardiologyDatacardiologyData-----!!!!")
+  console.log(cardiologyData, selectedStatus, apiBody, "cardiologyDatacardiologyData-----!!!!");
+
   useEffect(() => {
 
     getNextPossibleEvents();
@@ -137,7 +143,7 @@ function StatusActionCenter({
       return age;
     }
   };
-
+  console.log(apiBody, `123212`);
   const updateStatus = async (e: any) => {
 
     if (e.target.value === CardiologyStatus?.CANCELLED || e.target.value === CardiologyStatus?.REPORT_CANCELLED) {
@@ -145,11 +151,7 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-    setReportStatus(()=>e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value);
-
-    // if( e.target.value!=CardiologyStatus?.ASSIGNED_TO_DOCTOR){
-    //   apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
-    // }
+    setReportStatus(() => e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value);
 
     if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -160,11 +162,11 @@ function StatusActionCenter({
     }
 
     setLoading(true);
-    setOpenCommentBox(true);
+    if (e.target.value !== CardiologyStatus?.CANCELLED) {
+      setOpenCommentBox(true);
+    }
 
-
-    console.log(e.target.value, `123212`);
-
+    
 
     if (e.target.value !== CardiologyStatus?.CANCELLED) {
       if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
@@ -172,7 +174,7 @@ function StatusActionCenter({
       }
     }
     setLoading(false);
-
+    // alert(e.target.value);
     const statusLogSchema = {
       status: e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value,
       // subStatus: subStatusState,

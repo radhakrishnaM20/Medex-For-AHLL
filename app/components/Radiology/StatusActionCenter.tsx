@@ -22,7 +22,7 @@ function StatusActionCenter({
   apiBody,
   loading,
   setLoading,
-  setReportStatus
+  setReportStatus,setRadiologyData
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -48,7 +48,10 @@ function StatusActionCenter({
   console.log(getScopes, "getScopesgetScopes");
 
   const handleSubmit = () => {
-    apiBody.status = selectedStatus === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    setReportStatus(() => RadiologyStatus?.REPORT_CANCELLED);
+    apiBody.status = RadiologyStatus?.REPORT_CANCELLED;  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    radiologyData.status = RadiologyStatus?.REPORT_CANCELLED;
+    setRadiologyData((objCardio: any) => ({ ...objCardio, status: RadiologyStatus?.REPORT_CANCELLED }));  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
     updateRadiologyData();
   }
 
