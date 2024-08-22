@@ -19,15 +19,7 @@ import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
 // import jwtDecode from "jwt-decode";
 
-const Invoicepdf = ({ usersignature,
-  objOrderData,
-  cancelledItemsFromOrders,
-  invoiceData,
-  hasConsultation,
-  headerPref,
-  footerContentPref, creditNote,
-  creditNoteLineItemData,
-  totalCreditAmt }: any) => {
+const Invoicepdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any =
     useRouter().query;
@@ -36,59 +28,59 @@ const Invoicepdf = ({ usersignature,
   );
   // let objFacilityId: any = jwtDecode(authToken);
   // console.log(useRouter().query, jwtDecode(authToken), objFacilityId?.facility?.facilityId, "useRouter().query");
-  // const exchangeToken = localStorage.getItem("exchangeToken");
-  // const [invoiceData, setInvoiceData] = useState<any>();
+  const exchangeToken = localStorage.getItem("exchangeToken");
+  const [invoiceData, setInvoiceData] = useState<any>();
   const [headingName, setHeadingName] = useState<any>();
   const [payment, setPayment] = useState<any>();
-  // const [headerPref, setHeadePref] = useState<any>();
-  // const [footerContentPref, setFooterContentPref] = useState<any>();
+  const [headerPref, setHeadePref] = useState<any>();
+  const [footerContentPref, setFooterContentPref] = useState<any>();
   const [ordersData, setOrdersData] = useState<any>();
-  // const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
-  // const [creditNote, setCreditNote] = useState<any>();
+  const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
+  const [creditNote, setCreditNote] = useState<any>();
   const [consultation, setConsultation] = useState();
-  // const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
+  const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
   const [userSignature, setUserSignature] = useState<any>();
-  // const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
-  useState(false);
+  const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
+    useState(false);
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let localTotalPaidAmount = 0;
 
-  // const InvoicePdfData = async () => {
-  //   const data = await ordersService
-  //     .getInvoiceByOrderIdwithToken(orderId, authToken)
-  //     .then((response: any) => {
-  //       setInvoiceData({ ...response?.data?.invoice });
-  //       let date = response?.data?.invoice?.createdAt;
+  const InvoicePdfData = async () => {
+    const data = await ordersService
+      .getInvoiceByOrderIdwithToken(orderId, authToken)
+      .then((response: any) => {
+        setInvoiceData({ ...response?.data?.invoice });
+        let date = response?.data?.invoice?.createdAt;
 
-  //       var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-  //       let unixdata = new Date(dateString).setMinutes(
-  //         new Date(dateString).getMinutes() + 330
-  //       );
+        var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+        let unixdata = new Date(dateString).setMinutes(
+          new Date(dateString).getMinutes() + 330
+        );
 
-  //       setInvoiceData((invoiceData: any) => ({
-  //         ...invoiceData,
-  //         createdAt: new Date(dateString).setMinutes(
-  //           new Date(dateString).getMinutes() + 330
-  //         ),
-  //       }));
-  //       if (response && response.data && response.data.invoice) {
-  //         const { invoice } = response.data;
+        setInvoiceData((invoiceData: any) => ({
+          ...invoiceData,
+          createdAt: new Date(dateString).setMinutes(
+            new Date(dateString).getMinutes() + 330
+          ),
+        }));
+        if (response && response.data && response.data.invoice) {
+          const { invoice } = response.data;
 
-  //         if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
-  //           const hasConsultation = invoice.lineItems.some((item: any) => item.itemType === "consultation" && item.careProviderInfo?.visitType === "main");
+          if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
+            const hasConsultation = invoice.lineItems.some((item: any) => item.itemType === "consultation" && item.careProviderInfo?.visitType === "main");
 
-  //           setConsultation(hasConsultation);
-  //         }
-  //       }
-  //     })
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-  // };
+            setConsultation(hasConsultation);
+          }
+        }
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
-  // console.log(consultation, "consultation")
+  console.log(consultation, "consultation")
 
   const OrderDataFun = async () => {
     await ordersService
@@ -99,7 +91,6 @@ const Invoicepdf = ({ usersignature,
       ).then(async (response) => {
         let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
 
-        // await FooterFun(facilityId);
         await iamService.getSignature(resourceId, authToken).then((res) => {
           setUserSignature({ ...res?.data?.resource })
           setOrdersData(response?.data?.order);
@@ -121,43 +112,43 @@ const Invoicepdf = ({ usersignature,
     await HeaderFun(facilityId);
   }
 
-  // let sum = 0;
-  // const CreditNoteData = async () => {
-  //   const data = await creditNoteService
-  //     .creditnoteByOrderId(orderId, authToken)
-  //     .then((response) => {
-  //       setCreditNote(response?.data?.CreditNote);
-  //       setCreditNoteLineItemData(
-  //         response?.data?.CreditNote?.flatMap((item: any) => item.lineItems)
-  //       );
-  //       setTotalCreditAmt(
-  //         response?.data?.CreditNote?.map((Amount: any) =>
-  //           Number(Amount?.creditAmount)
-  //         ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
-  //       );
-  //     })
-  //     .catch((err) => {
-  //       console.log(err);
-  //     });
-  // };
+  let sum = 0;
+  const CreditNoteData = async () => {
+    const data = await creditNoteService
+      .creditnoteByOrderId(orderId, authToken)
+      .then((response) => {
+        setCreditNote(response?.data?.CreditNote);
+        setCreditNoteLineItemData(
+          response?.data?.CreditNote?.flatMap((item: any) => item.lineItems)
+        );
+        setTotalCreditAmt(
+          response?.data?.CreditNote?.map((Amount: any) =>
+            Number(Amount?.creditAmount)
+          ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
+        );
+      })
+      .catch((err) => {
+        console.log(err);
+      });
+  };
 
-  // const HeaderFun = async (facilityId: any) => {
-  //   const getScopes = await iamService.getPreferenceByPreferenceType(
-  //     PREFERENCE_TYPES.PRINT_LOGOS,
-  //     authToken, facilityId
-  //   );
-  //   console.log(getScopes, facilityId, "getScopes?.preferenceInfo?.headerLogo");
-  //   setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-  // };
+  const HeaderFun = async (facilityId: any) => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken, facilityId
+    );
+    console.log(getScopes, facilityId, "getScopes?.preferenceInfo?.headerLogo");
+    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
 
-  // const FooterFun = async (facilityId: any) => {
-  //   const getScopes = await iamService.getPreferenceByPreferenceType(
-  //     PREFERENCE_TYPES.PRINT_LOGOS,
-  //     authToken, facilityId
-  //   );
-  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-  // };
+  const FooterFun = async (facilityId: any) => {
+    const getScopes = await iamService.getPreferenceByPreferenceType(
+      PREFERENCE_TYPES.PRINT_LOGOS,
+      authToken, facilityId
+    );
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  };
 
   const PrintFun = () => {
     if (router?.query?.authToken) {
@@ -168,19 +159,18 @@ const Invoicepdf = ({ usersignature,
   useEffect(() => {
     const fetchData = async () => {
       await Promise.all([
-        // // HeaderFun(),
-        // // FooterFun(),
-        // OrderDataFun(),
-        // InvoicePdfData(),
-        // CreditNoteData(),
+        // HeaderFun(),
+        // FooterFun(),
+        OrderDataFun(),
+        InvoicePdfData(),
+        CreditNoteData(),
       ]);
       setTimeout(PrintFun, 5000);
     };
-
-    if (typeof window !== "undefined" && orderId !== undefined && facilityId !== undefined && authToken !== undefined) {
+    if (orderId !== undefined && authToken !== undefined && facilityId !== undefined && typeof window !== "undefined") {
       fetchData();
     }
-  }, [orderId, facilityId, authToken]);
+  }, [orderId, authToken, facilityId]);
 
   let date, month, year;
 
@@ -1421,12 +1411,12 @@ const Invoicepdf = ({ usersignature,
                                     Total Discount
                                   </div>
                                 )}
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                     Amount Paid
                                   </div>
                                 ) : null}
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.5rem]  text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
                                     Patient Payment
                                   </div>
@@ -1456,12 +1446,12 @@ const Invoicepdf = ({ usersignature,
                                 <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
                                   :
                                 </div>
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
                                     :
                                   </div>
                                 ) : null}
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
                                     :
                                   </div>
@@ -1489,7 +1479,7 @@ const Invoicepdf = ({ usersignature,
                                 </div>
                                 {ordersData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT &&
-                                  (objOrderData?.payments || invoiceData?.payments) ? (
+                                  (ApiData?.payments || invoiceData?.payments) ? (
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {creditNote?.length
                                       ? isFloat(
@@ -1523,7 +1513,7 @@ const Invoicepdf = ({ usersignature,
                                   </div>
                                 ) : null}
 
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
@@ -1531,7 +1521,7 @@ const Invoicepdf = ({ usersignature,
                                       "0.00"}
                                   </div>
                                 ) : null}
-                                {objOrderData?.payments || invoiceData?.payments ? (
+                                {ApiData?.payments || invoiceData?.payments ? (
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)

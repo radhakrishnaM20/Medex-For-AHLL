@@ -27,7 +27,7 @@ import radiologyService from "../../services/radiology.service";
 
 const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
-    const { reportRefId, authToken, status }: any =
+    const { reportRefId, authToken, status,facilityId }: any =
         useRouter().query;
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -67,7 +67,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
                 CardiologyPdfData()
             ]);
         };
-        if (reportRefId && (authToken ? authToken : loggedInUser?.authToken)) {
+        if (reportRefId!==undefined&&facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
             console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
             fetchData();
             setTimeout(PrintFun, 3000);
@@ -88,7 +88,7 @@ const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =
 
             console.log("getData444455", getData);
 
-            const headerPromise = HeaderFun(getData?.facilityInfo?.facilityId);
+            const headerPromise = HeaderFun(facilityId);
 
             setCardiologyData({ ...getData });
 

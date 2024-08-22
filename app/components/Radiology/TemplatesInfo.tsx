@@ -415,7 +415,7 @@ function TemplatesInfo({
   // };
   console.log(radiologyData?.fulfillmentDisplayId,exchangeToken,"loggedInUser?.authToken");
   const printAll = () => {
-    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}`);
+    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`);
     // router.replace({
     //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
     // });
