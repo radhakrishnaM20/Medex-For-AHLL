@@ -130,6 +130,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
     setStatusesArray(statusesObj);
   };
   const onItemSelected = async (items: any) => {
+   
     let careProviderInfo = {
       careProviderName: items?.doctorName,
       careProviderId: items?.doctorId,
@@ -194,12 +195,15 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
           titleDataValue={titleDataValue}
         />
       </div>
-      <ConsultationForm
-        open={openConsultation}
-        setOpen={setOpenConsultation}
-        consultationData={consultationData}
-        onItemSelected={onItemSelected}
-      />
+      {
+        openConsultation === true ? <ConsultationForm
+          open={openConsultation}
+          setOpen={setOpenConsultation}
+          consultationData={consultationData}
+          onItemSelected={onItemSelected}
+        /> : null
+      }
+
       <div className="flex justify-between pl-2 pb-2 border-t">
         <span className="text-ms text-gray-700 font-semibold m-2 pt-2">
           Fulfillment:
@@ -389,7 +393,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                   </div>
                                 )}
                               {(items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION  &&
+                                Sku_Type.CONSULTATION &&
                                 (items?.orderInfo?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ||
                                   items?.orderInfo?.orderType ===

@@ -3433,14 +3433,16 @@ const RetailBill = () => {
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
 
           />
+          {
+            openConsultation === true ? <ConsultationForm
+              open={openConsultation}
+              setOpen={setOpenConsultation}
+              consultationData={consultationData}
+              onItemSelected={onItemSelected}
+              ApiData={apiSchemaData}
+            /> : null
+          }
 
-          <ConsultationForm
-            open={openConsultation}
-            setOpen={setOpenConsultation}
-            consultationData={consultationData}
-            onItemSelected={onItemSelected}
-            ApiData={apiSchemaData}
-          />
           {apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData?.status === MedexOrderStatus.OPEN ||
             (apiSchemaData?.status === MedexOrderStatus.PENDING &&
