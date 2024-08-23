@@ -167,7 +167,7 @@ function Radiology() {
     }
     else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
-    } else {
+    } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
     setOpenCommentBox(false);
@@ -537,6 +537,7 @@ function Radiology() {
         loading={loading}
         setLoading={setLoading}
         setReportStatus={setReportStatus}
+        setRadiologyData={setRadiologyData}
       />
       <TemplatesInfo
         radiologyData={radiologyData}

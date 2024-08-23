@@ -109,7 +109,7 @@ function Cardiology() {
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     apiBody.isProHealth = getData?.isProHealth;
-    setReportStatus(()=>getData?.status);
+    setReportStatus(() => getData?.status);
     console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
@@ -161,15 +161,16 @@ function Cardiology() {
     })
   }
 
- 
+
   const updateCardiologyData = async (e: any) => {
-    console.log("radiologyDataradiologyData", cardiologyData,reportStatus,apiBody)
+    console.log("radiologyDataradiologyData", cardiologyData, reportStatus, apiBody)
     if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
       apiBody.status = reportStatus;
     }
     else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
-    } else {
+    }
+    else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
     setOpenCommentBox(false);
@@ -501,7 +502,7 @@ function Cardiology() {
 
 
 
-  console.log(openCommentBox, apiBody, `OpenCommentBox`);
+  console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
   return (
     <div>
       <StatusActionCenter
@@ -514,6 +515,7 @@ function Cardiology() {
         loading={loading}
         setLoading={setLoading}
         setReportStatus={setReportStatus}
+        setCardiologyData={setCardiologyData}
       />
       <TemplatesInfo
         cardiologyData={cardiologyData}
