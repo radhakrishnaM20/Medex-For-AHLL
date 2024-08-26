@@ -24,7 +24,7 @@ const Invoicepdf = ({userSignature,objOrderData,
   invoiceData,
   hasConsultation,
   headerPref,
-  footerPref, creditNote,
+  footerContentPref, creditNote,
   creditNoteLineItemData,
   totalCreditAmt, ApiData }: any) => {
   const [loading, setLoading] = useState(false);
@@ -40,7 +40,7 @@ const Invoicepdf = ({userSignature,objOrderData,
   const [headingName, setHeadingName] = useState<any>();
   const [payment, setPayment] = useState<any>();
   // const [headerPref, setHeadePref] = useState<any>();
-  const [footerContentPref, setFooterContentPref] = useState<any>();
+  // const [footerContentPref, setFooterContentPref] = useState<any>();
   // const [ordersData, setOrdersData] = useState<any>();
   // const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   // const [creditNote, setCreditNote] = useState<any>();
