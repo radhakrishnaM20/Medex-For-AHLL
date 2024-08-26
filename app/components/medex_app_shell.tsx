@@ -420,17 +420,12 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
-  // useEffect(() => {
-  //   if (exchangeToken) {
-  //       getAhllAppScopes();
-  //       list();
-  //   }
-
-  // }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      return clearLocalStorage();
+    if ((!isLoading && !isAuthenticated)) {
+      if(!router?.query?.authToken){
+        return clearLocalStorage();
+      }
     }
     // Get exchange token and store user state
     if (isAuthenticated) {
