@@ -17,7 +17,7 @@ const invoicePdf = ( { usersignature,
   creditNoteLineItemData,
   totalCreditAmt }: any) => {
   
-  return <Invoicepdf usersignature={usersignature}
+  return <Invoicepdf userSignature={usersignature}
   objOrderData={objOrderData}
   cancelledItemsFromOrders={cancelledItemsFromOrders}
   invoiceData={invoiceData}
