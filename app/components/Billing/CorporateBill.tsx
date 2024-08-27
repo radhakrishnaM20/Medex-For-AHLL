@@ -114,6 +114,7 @@ const CorporateBill = () => {
     registrationNo: "",
     departmentName: ""
   });
+  const [prescriptionLoading, setPrescriptionLoading] = useState(false);
   const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState(false);
 
   let estimateRoutingStatus = false;
@@ -1416,7 +1417,7 @@ const CorporateBill = () => {
   }
 
   const consultingDoctorHandler = async (e: any) => {
-    setPrescriptionButtonEnable(true)
+    setPrescriptionLoading(()=>true)
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
     let objConsultingDoc = {
@@ -1460,7 +1461,8 @@ const CorporateBill = () => {
         setEmrResourceInfoFromEMR({})
       }
     })
-
+    setPrescriptionLoading(()=>false);
+    setPrescriptionButtonEnable(true);
     setSelectedDoctors({ ...objConsultingDoc });
   }
 
@@ -1701,7 +1703,7 @@ const CorporateBill = () => {
     setRemarks(() => e?.target?.value);
   }
   // Loader component
-  const Loader = () => (
+  const Loader1 = () => (
     <div>
       <p className="text-red-400">Action buttons are loading.Please wait...</p>
     </div>
@@ -1743,7 +1745,7 @@ const CorporateBill = () => {
         <div className="flex border-b">
           {
             shown &&
-            <Suspense fallback={<Loader />}>
+            <Suspense fallback={<Loader1 />}>
               <BillActionCenter
                 ApiData={apiSchemaData}
                 updateHandler={updateHandler}
@@ -1837,6 +1839,7 @@ const CorporateBill = () => {
                   }
                 </select>
                 {
+                   prescriptionLoading ? <Loader loading={prescriptionLoading} /> :
                   PrescriptionButtonEnable ?
                     <button
                       className="w-1/3 ml-4 p-3 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-8 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
