@@ -73,7 +73,7 @@ const ReportDashboards = (tableId: any) => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  console.log("dateFiltersdateFilters1", dateFilters)
 
   const [patientName, setPatientName] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
@@ -822,9 +822,12 @@ const ReportDashboards = (tableId: any) => {
     for (const resourceName in summary['Credit']) {
       let typeTotal = 0; // Total amount for the current type
       let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
-      let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+      let userName = resourceSummary ? resourceSummary[Object.keys(resourceSummary)[0]].userName : null; // Get userName for the current resourceName
       let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
 
+      if (userName === null) {
+        userName = resourceSummary1 ? resourceSummary1[Object.keys(resourceSummary1)[0]].userName : null;
+      }
       if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
         html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
       } else {
@@ -937,12 +940,138 @@ const ReportDashboards = (tableId: any) => {
         html += grandTotalCell;
         html += `</tr>`;
       }
-
-
-
-
     }
     //  }
+
+    for (const resourceName in summary['Debit']) {
+      let typeTotal = 0; // Total amount for the current type
+      let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
+      let userName = resourceSummary ? resourceSummary[Object.keys(resourceSummary)[0]].userName : null; // Get userName for the current resourceName
+      let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
+      if (!resourceSummary) {
+
+        if (userName === null) {
+          userName = resourceSummary1 ? resourceSummary1[Object.keys(resourceSummary1)[0]].userName : null;
+        }
+        if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+          html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+        } else {
+          html += `<tr><td  style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+        }
+
+        let grandTotalValue = 0;
+        let resourceTotal = 0;
+
+        paymentMethodsSet.forEach((paymentMethod: any) => {
+          if(resourceSummary){
+            if (resourceSummary[paymentMethod]) {
+              const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+              resourceTotal += totalAmount;
+              typeTotal += totalAmount;
+  
+              const isDebit = false; //'Credit' === 'Debit';
+              const amountText = isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : `${Number(totalAmount)}.00`;
+  
+              const cellValue = amountText;
+  
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`}</td>`;
+            } else {
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            }
+          }
+          else {
+            html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+          }
+        });
+
+        grandTotalMap[`${'Credit'}-${resourceName}`] = resourceTotal;
+
+        let totalTypeValue = isFloat(Number(resourceTotal))
+          ? Number(resourceTotal).toFixed(2)
+          : `${Number(resourceTotal)}.00`;
+        grandTotalValue = Number(totalTypeValue);
+        let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalTypeValue))
+          ? Number(totalTypeValue).toFixed(2)
+          : `${Number(totalTypeValue)}.00`}</td>`;
+        html += totalCell;
+
+
+        if (resourceSummary1) {
+          let html1 = `<tr>`;
+          userName = resourceSummary1[Object.keys(resourceSummary ? resourceSummary : resourceSummary1)[0]]?.userName;
+          resourceTotal = 0;
+
+          paymentMethodsSet.forEach((paymentMethod: any) => {
+            if (resourceSummary1[paymentMethod]) {
+              const totalAmount = resourceSummary1[paymentMethod].totalAmount / 100;
+              resourceTotal += totalAmount;
+              typeTotal += totalAmount;
+
+              const isDebit = false; //'Credit' === 'Debit';
+              const amountText = isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : `${Number(totalAmount)}.00`;
+
+              const cellValue = `-${amountText}`;
+
+              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`}</td>`;
+            } else {
+              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            }
+          });
+
+          grandTotalMap[`${'Debit'}-${resourceName}`] = isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : `${Number(resourceTotal)}.00`;
+          totalTypeValue = isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : `${Number(resourceTotal)}.00`;
+
+          grandTotalValue = grandTotalValue - Number(totalTypeValue);
+          totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalTypeValue))
+            ? Number(totalTypeValue).toFixed(2)
+            : `${Number(totalTypeValue)}.00`}</td>`;
+          html1 += totalCell;
+
+
+          html1 += `</tr>`;
+          let grandTotalCell: any;
+          if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+            grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          } else {
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          }
+          sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
+          html += grandTotalCell;
+          html += `</tr>` + html1;
+        } else {
+          let grandTotalCell: any;
+          if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+            grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          } else {
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          }
+
+          sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
+          html += grandTotalCell;
+          html += `</tr>`;
+        }
+      }
+    }
 
     // Calculate and add the Difference row
     html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
@@ -1220,7 +1349,7 @@ const ReportDashboards = (tableId: any) => {
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
-        console.log(selectedReportColumns?.data?.data,objSelfWithdraw,"combineResultcombineResultcombineResult");
+        console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let transformedDataBeforeDateFilter: any = [];
