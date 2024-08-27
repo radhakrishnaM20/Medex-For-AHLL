@@ -123,6 +123,7 @@ export enum PAYMENT_MODES_RESPONSE {
   PATIENTFINANCE = "Patient Finance",
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
+  PAYMENT_GATEWAY = "Payment GateWay",
 }
 
 export enum RECEIPT_TYPE {
