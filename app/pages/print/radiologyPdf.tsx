@@ -62,11 +62,11 @@ export const getServerSideProps = async (context: any) => {
     }
     if (getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById) {
       await emrService.getEmrResourceInfo(getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById).then((res) => {
-        console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+        // console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
         if (res?.data?.data?.length > 0) {
           let ResourceInfoFromEMRSchema: any = {};
           res?.data?.data?.map((item: any) => {
-            console.log("rajaraaaaaa", item, getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById)
+            // console.log("rajaraaaaaa", item, getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById)
             if (getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
               ResourceInfoFromEMRSchema = {
                 qualification: item?.attributes?.qualification,
@@ -74,7 +74,7 @@ export const getServerSideProps = async (context: any) => {
                 fullName: item?.attributes?.fullName
               }
               emrDoctorInfoFromEMR = ResourceInfoFromEMRSchema;
-              console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
+              // console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
             }
           }
           );

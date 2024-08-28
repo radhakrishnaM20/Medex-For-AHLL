@@ -216,7 +216,7 @@ const OrderStatus = () => {
     let totalCash = 0;
     if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
       delete paramsForToday.resourceId;
-
+      
       // Get order status for facility manager
       orderStatus = await ordersService.getOrderChartsList(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -520,7 +520,7 @@ const OrderStatus = () => {
           fromDate: dateFilters?.from,
           toDate: dateFilters?.to
         });
-       
+
         let from = dateFilters.from;
         let to = dateFilters.to;
 
