@@ -360,7 +360,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   useEffect(() => {
-   
+
     if (router.query?.registrationType === "newBookAppointment") {
       bookAppointmentDetails();
     }
@@ -811,6 +811,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
+  // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
+
   const onSubmit = async (e: any) => {
 
     let toDayEpoch = moment().endOf('day').unix();
@@ -1245,6 +1247,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
+      facilities: loggedInUser?.decodedTokenInfo?.facility
     };
     if (schemaData?.appId) {
       schemaPassing["appId"] = schemaData?.appId;
@@ -1683,7 +1686,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
-      
+
     } else {
       let tempCapAppointmentData = await ordersService.getCapAppointmentByAppointmentId(router?.query?.capID, authToken);
       const epochTimeInMilliseconds = tempCapAppointmentData?.data?.capOrder?.customerInfo?.dobInEpoch;
@@ -2015,7 +2018,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await ordersService
       .getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "UHID", "",
+        "UHID","",
         schemaData?.customerInfo?.fullName,
         authToken
       )

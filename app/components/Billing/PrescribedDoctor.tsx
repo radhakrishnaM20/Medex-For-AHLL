@@ -137,7 +137,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
     let objDocData: any
     ApiData?.lineItems?.map((objItems: any) => {
-      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+      if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
         objConsultingDoc.departmentName = objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
         objConsultingDoc.careProviderId = objDocData?.[0]?.careProviderInfo?.careProviderId;
@@ -609,7 +609,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                     <option value="none" hidden>-- Select --</option>
                     {
                       ApiData?.lineItems?.map((objItems: any) => {
-                        if (objItems?.itemType === Sku_Type?.PACKAGE) {
+                        if (objItems?.itemType === Sku_Type?.PACKAGE ||objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
                           return objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
                             <option
                               className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"

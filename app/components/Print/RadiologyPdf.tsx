@@ -23,7 +23,7 @@ import jwtDecode from "jwt-decode";
 import radiologyService from "../../services/radiology.service";
 
 
-const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
+const RadiologyPdf = ({radiologyData,headerPref,footerContentPref,getEmrResourceInfoFromEMR,getEmrDoctorInfoFromEMR, download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
     const { reportRefId, authToken, status,facilityId }: any =
         useRouter().query;
@@ -31,121 +31,121 @@ const RadiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) =>
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
-    const [headerPref, setHeadePref] = useState<any>();
-    const [footerContentPref, setFooterContentPref] = useState<any>();
+    // const [headerPref, setHeadePref] = useState<any>();
+    // const [footerContentPref, setFooterContentPref] = useState<any>();
     const exchangeToken = localStorage.getItem("exchangeToken");
-    const [radiologyData, setRadiologyData] = useState<any>();
-    const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-    const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
+    // const [radiologyData, setRadiologyData] = useState<any>();
+    // const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+    // const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
 
     console.log(reportRefId, authToken, status, "reportRefId, authToken, status")
 
 
-    const HeaderFun = async (facilityId: any) => {
-        try {
-            const getScopes = await iamService.getPreferenceByPreferenceType(
-                PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
-                authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
-                facilityId
-            );
-            setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-            setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-        } catch (error) {
-            console.error("Error fetching header preferences:", error); // Log any errors that occur during the process
-        }
-    };
+    // const HeaderFun = async (facilityId: any) => {
+    //     try {
+    //         const getScopes = await iamService.getPreferenceByPreferenceType(
+    //             PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
+    //             authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
+    //             facilityId
+    //         );
+    //         setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    //         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    //     } catch (error) {
+    //         console.error("Error fetching header preferences:", error); // Log any errors that occur during the process
+    //     }
+    // };
 
-    const FooterFun = async (facilityId: any) => {
-        try {
-            const getScopes = await iamService.getPreferenceByPreferenceType(
-                PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
-                authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
-                facilityId
-            );
-            console.log(getScopes?.preferenceInfo, authToken?.decodedTokenInfo, "getScopes?.preferenceInfo");
-            setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-        } catch (error) {
-            console.error("Error fetching footer preferences:", error); // Log any errors that occur during the process
-        }
-    };
-
-
-    const PrintFun = () => {
-        if (router?.query?.authToken) {
-            window.print();
-        }
-    };
-    useEffect(() => {
-        const fetchData = async () => {
-            await Promise.all([
-                radiologyDataApi()
-            ]);
-        };
-        if (reportRefId!==undefined && facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
-            console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, status, "reportRefId,authToken");
-            fetchData();
-            // getDoctorInfo();
-            setTimeout(PrintFun, 3000);
-        }
-
-    }, [reportRefId,authToken,facilityId]);
+    // const FooterFun = async (facilityId: any) => {
+    //     try {
+    //         const getScopes = await iamService.getPreferenceByPreferenceType(
+    //             PREFERENCE_TYPES.RADIOLOGY_PRINT_LOGOS,
+    //             authToken || (loggedInUser && loggedInUser.authToken), // Using logical OR operator for token selection
+    //             facilityId
+    //         );
+    //         console.log(getScopes?.preferenceInfo, authToken?.decodedTokenInfo, "getScopes?.preferenceInfo");
+    //         setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    //     } catch (error) {
+    //         console.error("Error fetching footer preferences:", error); // Log any errors that occur during the process
+    //     }
+    // };
 
 
-    const radiologyDataApi = async () => {
-        try {
+    // const PrintFun = () => {
+    //     if (router?.query?.authToken) {
+    //         window.print();
+    //     }
+    // };
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //         await Promise.all([
+    //             radiologyDataApi()
+    //         ]);
+    //     };
+    //     if (reportRefId!==undefined && facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
+    //         console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, status, "reportRefId,authToken");
+    //         fetchData();
+    //         // getDoctorInfo();
+    //         setTimeout(PrintFun, 3000);
+    //     }
 
-            const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
-            console.log("getData444455", getData?.data?.data);
-            const headerPromise =  await HeaderFun(getData?.data?.data?.facilityInfo?.facilityId);
-            // await FooterFun(getData?.data?.data?.facilityInfo?.facilityId);
-            setRadiologyData({ ...getData?.data?.data });
-            const emrResourceInfoPromise = await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
-                console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)
-                if (res?.data?.data?.length > 0) {
-                    let ResourceInfoFromEMRSchema: any = {};
-                    res?.data?.data?.map((item: any) => {
-                        // console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
-                        if (getData?.data?.data?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
-                            ResourceInfoFromEMRSchema = {
-                                qualification: item?.attributes?.qualification,
-                                registrationId: item?.attributes?.registrationId,
-                                fullName: item?.attributes?.fullName
-                            }
-                            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
-                        }
-                    }
-                    );
-                }
-            })
-            const doctorInfoPromise =await getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById);
-            await Promise.all([headerPromise, emrResourceInfoPromise, doctorInfoPromise]);
-        } catch (error: any) {
-            console.log("radiologyDataApi", error?.message)
-        }
-    };
-    const getDoctorInfo = async (consuctingDoctorId: any) => {
-        await emrService.getEmrResourceInfo(consuctingDoctorId).then((res) => {
-            console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
-            if (res?.data?.data?.length > 0) {
-                let ResourceInfoFromEMRSchema: any = {};
-                res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa", item, consuctingDoctorId)
-                    if (consuctingDoctorId === item?.attributes?.providerId) {
-                        ResourceInfoFromEMRSchema = {
-                            qualification: item?.attributes?.qualification,
-                            registrationId: item?.attributes?.registrationId,
-                            fullName: item?.attributes?.fullName
-                        }
-                        setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                        console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
-                    }
-                }
-                );
-            }
-        })
-    }
+    // }, [reportRefId,authToken,facilityId]);
+
+
+    // const radiologyDataApi = async () => {
+    //     try {
+
+    //         const getData = await radiologyService.getRadiologyReportByReportIdwithToken(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+    //         console.log("getData444455", getData?.data?.data);
+    //         const headerPromise =  await HeaderFun(getData?.data?.data?.facilityInfo?.facilityId);
+    //         // await FooterFun(getData?.data?.data?.facilityInfo?.facilityId);
+    //         setRadiologyData({ ...getData?.data?.data });
+    //         const emrResourceInfoPromise = await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
+    //             console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)
+    //             if (res?.data?.data?.length > 0) {
+    //                 let ResourceInfoFromEMRSchema: any = {};
+    //                 res?.data?.data?.map((item: any) => {
+    //                     // console.log("resoueceNAmemememememmemememememememe", item, radiologyData?.conductingDoctorInfo?.conductedById)
+    //                     if (getData?.data?.data?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
+    //                         ResourceInfoFromEMRSchema = {
+    //                             qualification: item?.attributes?.qualification,
+    //                             registrationId: item?.attributes?.registrationId,
+    //                             fullName: item?.attributes?.fullName
+    //                         }
+    //                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                         // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+    //                     }
+    //                 }
+    //                 );
+    //             }
+    //         })
+    //         const doctorInfoPromise =await getDoctorInfo(getData?.data?.data?.conductingDoctorInfo?.conductedById);
+    //         await Promise.all([headerPromise, emrResourceInfoPromise, doctorInfoPromise]);
+    //     } catch (error: any) {
+    //         console.log("radiologyDataApi", error?.message)
+    //     }
+    // };
+    // const getDoctorInfo = async (consuctingDoctorId: any) => {
+    //     await emrService.getEmrResourceInfo(consuctingDoctorId).then((res) => {
+    //         console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+    //         if (res?.data?.data?.length > 0) {
+    //             let ResourceInfoFromEMRSchema: any = {};
+    //             res?.data?.data?.map((item: any) => {
+    //                 console.log("rajaraaaaaa", item, consuctingDoctorId)
+    //                 if (consuctingDoctorId === item?.attributes?.providerId) {
+    //                     ResourceInfoFromEMRSchema = {
+    //                         qualification: item?.attributes?.qualification,
+    //                         registrationId: item?.attributes?.registrationId,
+    //                         fullName: item?.attributes?.fullName
+    //                     }
+    //                     setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                     console.log("ResourceInfoFromEMRSchema-111111132232424", item, ResourceInfoFromEMRSchema)
+    //                 }
+    //             }
+    //             );
+    //         }
+    //     })
+    // }
 
     useEffect(() => {
         const dataElements = document.querySelectorAll('.scroll-to-top');
