@@ -672,6 +672,8 @@ const ReportDashboards = (tableId: any) => {
           return PAYMENT_MODES.EARLYFINANCE;
         case PAYMENT_MODES_RESPONSE.UPIPAYMENT:
           return PAYMENT_MODES.UPIPAYMENT;
+        case PAYMENT_MODES_RESPONSE.PAYMENT_GATEWAY:
+          return PAYMENT_MODES.PAYMENT_GATEWAY;
         default:
           return paymentMethod;
       }
@@ -783,6 +785,7 @@ const ReportDashboards = (tableId: any) => {
       [PAYMENT_MODES_RESPONSE.BAJAJFINANCE]: PAYMENT_MODES?.BAJAJFINANCE,
       [PAYMENT_MODES_RESPONSE.EARLYFINANCE]: PAYMENT_MODES?.EARLYFINANCE,
       [PAYMENT_MODES_RESPONSE.UPIPAYMENT]: PAYMENT_MODES?.UPIPAYMENT,
+      [PAYMENT_MODES_RESPONSE.PAYMENT_GATEWAY]: PAYMENT_MODES?.PAYMENT_GATEWAY,
     };
 
     for (const type in summary) {
@@ -802,7 +805,7 @@ const ReportDashboards = (tableId: any) => {
         });
       }
     }
-
+    console.log(paymentMethodDifferences, paymentMethodsSet,summary, "paymentMethodsSetpaymentMethodsSet");
     paymentMethodsSet.forEach((paymentMethod: any) => {
       const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
       html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
@@ -963,19 +966,19 @@ const ReportDashboards = (tableId: any) => {
         let resourceTotal = 0;
 
         paymentMethodsSet.forEach((paymentMethod: any) => {
-          if(resourceSummary){
+          if (resourceSummary) {
             if (resourceSummary[paymentMethod]) {
               const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
               resourceTotal += totalAmount;
               typeTotal += totalAmount;
-  
+
               const isDebit = false; //'Credit' === 'Debit';
               const amountText = isFloat(Number(totalAmount))
                 ? Number(totalAmount).toFixed(2)
                 : `${Number(totalAmount)}.00`;
-  
+
               const cellValue = amountText;
-  
+
               html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
                 ? Number(cellValue).toFixed(2)
                 : `${Number(cellValue)}.00`}</td>`;
