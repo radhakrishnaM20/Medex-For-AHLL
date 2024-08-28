@@ -25,119 +25,116 @@ import jwtDecode from "jwt-decode";
 import radiologyService from "../../services/radiology.service";
 
 
-const CardiologyPdf = ({ download, setDownload, open, setOpen, ApiData }: any) => {
+const CardiologyPdf = ({cardiologyData,
+    headerPref,
+    footerContentPref,
+    getEmrResourceInfoFromEMR,
+    getEmrDoctorInfoFromEMR, download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
     const { reportRefId, authToken, status,facilityId }: any =
         useRouter().query;
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
-    const [headerPref, setHeadePref] = useState<any>();
-    const [footerContentPref, setFooterContentPref] = useState<any>();
+    // const [headerPref, setHeadePref] = useState<any>();
+    // const [footerContentPref, setFooterContentPref] = useState<any>();
     // const exchangeToken = localStorage.getItem("exchangeToken");
-    const [cardiologyData, setCardiologyData] = useState<any>();
-    const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-    const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
+    // const [cardiologyData, setCardiologyData] = useState<any>();
+    // const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
+    // const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
-    const HeaderFun = async (facilityId: any) => {
-        const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken, facilityId
-        );
-        setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-        setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-    };
+    // const HeaderFun = async (facilityId: any) => {
+    //     const getScopes = await iamService.getPreferenceByPreferenceType(
+    //         PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
+    //         authToken ? authToken : loggedInUser?.authToken, facilityId
+    //     );
+    //     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    //     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    // };
 
-    const FooterFun = async (facilityId: any) => {
-        const getScopes = await iamService.getPreferenceByPreferenceType(
-            PREFERENCE_TYPES.CARDIOLOGY_PRINT_LOGOS,
-            authToken ? authToken : loggedInUser?.authToken, facilityId
-        );
+    // const FooterFun = async (facilityId: any) => {
+    //     const getScopes = await iamService.getPreferenceByPreferenceType(
+    //         PREFERENCE_TYPES.CARDIOLOGY_PRINT_LOGOS,
+    //         authToken ? authToken : loggedInUser?.authToken, facilityId
+    //     );
+    // };
 
-    };
-
-    const PrintFun = () => {
-        if (authToken ? authToken : loggedInUser?.authToken) {
-            window.print();
-        }
-    };
-    useEffect(() => {
-        const fetchData = async () => {
-            await Promise.all([
-                CardiologyPdfData()
-            ]);
-        };
-        if (reportRefId!==undefined&&facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
-            console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
-            fetchData();
-            setTimeout(PrintFun, 3000);
-        }
-
-    }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
-
-    // useEffect(() => {
-    //     if (cardiologyData?.conductingDoctorInfo?.conductedById) {
-    //         getDoctorInfo();
+    // const PrintFun = () => {
+    //     if (authToken ? authToken : loggedInUser?.authToken) {
+    //         window.print();
     //     }
-    // }, [cardiologyData?.conductingDoctorInfo?.conductedById])
+    // };
+    // useEffect(() => {
+    //     const fetchData = async () => {
+    //         await Promise.all([
+    //             CardiologyPdfData()
+    //         ]);
+    //     };
+    //     if (reportRefId!==undefined&&facilityId!==undefined && (authToken ? authToken : loggedInUser?.authToken) && typeof window !== "undefined") {
+    //         console.log(reportRefId, authToken ? authToken : loggedInUser?.authToken, "reportRefId,authToken");
+    //         fetchData();
+    //         setTimeout(PrintFun, 3000);
+    //     }
 
-    const CardiologyPdfData = async () => {
-        try {
-            const getDataPromise =await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
-            const getData =  getDataPromise;
+    // }, [reportRefId, authToken ? authToken : loggedInUser?.authToken]);
 
-            console.log("getData444455", getData);
+    // const CardiologyPdfData = async () => {
+    //     try {
+    //         const getDataPromise =await cardiologyService.cardiologyTestByFulfillmentId(reportRefId, authToken ? authToken : loggedInUser?.authToken);
+    //         const getData =  getDataPromise;
 
-            const headerPromise = HeaderFun(facilityId);
+    //         console.log("getData444455", getData);
 
-            setCardiologyData({ ...getData });
+    //         const headerPromise = HeaderFun(facilityId);
 
-            const emrResourceInfoPromise =await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
-                if (res?.data?.data?.length > 0) {
-                    let ResourceInfoFromEMRSchema = {};
-                    res?.data?.data?.forEach((item:any) => {
-                        if (getData?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
-                            ResourceInfoFromEMRSchema = {
-                                qualification: item?.attributes?.qualification,
-                                registrationId: item?.attributes?.registrationId,
-                                fullName: item?.attributes?.fullName
-                            };
-                            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                        }
-                    });
-                }
-            });
+    //         setCardiologyData({ ...getData });
 
-            const doctorInfoPromise =await getData?.conductingDoctorInfo?.conductedById ? getDoctorInfo(getData?.conductingDoctorInfo?.conductedById) : Promise.resolve();
+    //         const emrResourceInfoPromise =await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
+    //             if (res?.data?.data?.length > 0) {
+    //                 let ResourceInfoFromEMRSchema = {};
+    //                 res?.data?.data?.forEach((item:any) => {
+    //                     if (getData?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
+    //                         ResourceInfoFromEMRSchema = {
+    //                             qualification: item?.attributes?.qualification,
+    //                             registrationId: item?.attributes?.registrationId,
+    //                             fullName: item?.attributes?.fullName
+    //                         };
+    //                         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                     }
+    //                 });
+    //             }
+    //         });
 
-            await Promise.all([headerPromise, emrResourceInfoPromise, doctorInfoPromise]);
-        } catch (error: any) {
-            console.log("CardiologyPdfData", error?.message)
-        }
+    //         const doctorInfoPromise =await getData?.conductingDoctorInfo?.conductedById ? getDoctorInfo(getData?.conductingDoctorInfo?.conductedById) : Promise.resolve();
 
-    };
+    //         await Promise.all([headerPromise, emrResourceInfoPromise, doctorInfoPromise]);
+    //     } catch (error: any) {
+    //         console.log("CardiologyPdfData", error?.message)
+    //     }
 
-    const getDoctorInfo = async (conductedDoctorId: any) => {
-        await emrService.getEmrResourceInfo(conductedDoctorId).then((res) => {
-            console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
-            if (res?.data?.data?.length > 0) {
-                let ResourceInfoFromEMRSchema: any = {};
-                res?.data?.data?.map((item: any) => {
-                    console.log("rajaraaaaaa", item, conductedDoctorId)
-                    if (conductedDoctorId === item?.attributes?.providerId) {
-                        console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
-                        ResourceInfoFromEMRSchema = {
-                            qualification: item?.attributes?.qualification,
-                            registrationId: item?.attributes?.registrationId,
-                            fullName: item?.attributes?.fullName
-                        }
-                        setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-                    }
-                }
-                );
-            }
-        })
-    }
+    // };
+
+    // const getDoctorInfo = async (conductedDoctorId: any) => {
+    //     await emrService.getEmrResourceInfo(conductedDoctorId).then((res) => {
+    //         console.log(res?.data?.data, `ResourceInfoFromEMRSchema ress===>1111111`)
+    //         if (res?.data?.data?.length > 0) {
+    //             let ResourceInfoFromEMRSchema: any = {};
+    //             res?.data?.data?.map((item: any) => {
+    //                 console.log("rajaraaaaaa", item, conductedDoctorId)
+    //                 if (conductedDoctorId === item?.attributes?.providerId) {
+    //                     console.log("ResourceInfoFromEMRSchema-111111132232424", ResourceInfoFromEMRSchema)
+    //                     ResourceInfoFromEMRSchema = {
+    //                         qualification: item?.attributes?.qualification,
+    //                         registrationId: item?.attributes?.registrationId,
+    //                         fullName: item?.attributes?.fullName
+    //                     }
+    //                     setEmrDoctorInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //                 }
+    //             }
+    //             );
+    //         }
+    //     })
+    // }
     // useEffect(() => {
     //     document.addEventListener('DOMContentLoaded', () => {
     //         const imgElement = document.getElementById('dynamicImage');

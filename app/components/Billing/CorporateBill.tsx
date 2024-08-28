@@ -1401,7 +1401,7 @@ const CorporateBill = () => {
     setConsultingDoctors(() => []);
     let objConsultDoctors: any = [];
     apiSchemaData?.lineItems?.map((objItems: any) => {
-      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+      if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
         console.log(objConsultDoctorsFilter, apiSchemaData, "ApiData for Prescription");
         objConsultDoctors.push(objConsultDoctorsFilter);
@@ -1417,7 +1417,7 @@ const CorporateBill = () => {
   }
 
   const consultingDoctorHandler = async (e: any) => {
-    setPrescriptionLoading(()=>true)
+    setPrescriptionLoading(() => true)
     const optionsData = optionHandler(e);
     console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
     let objConsultingDoc = {
@@ -1461,7 +1461,7 @@ const CorporateBill = () => {
         setEmrResourceInfoFromEMR({})
       }
     })
-    setPrescriptionLoading(()=>false);
+    setPrescriptionLoading(() => false);
     setPrescriptionButtonEnable(true);
     setSelectedDoctors({ ...objConsultingDoc });
   }
@@ -1813,7 +1813,7 @@ const CorporateBill = () => {
                   <option value="none" hidden>-- Select --</option>
                   {
                     apiSchemaData?.lineItems?.map((objItems: any) => {
-                      if (objItems?.itemType === Sku_Type?.PACKAGE) {
+                      if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
                         return objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
                           <option
                             className="mt-1 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
@@ -1839,15 +1839,15 @@ const CorporateBill = () => {
                   }
                 </select>
                 {
-                   prescriptionLoading ? <Loader loading={prescriptionLoading} /> :
-                  PrescriptionButtonEnable ?
-                    <button
-                      className="w-1/3 ml-4 p-3 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-8 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                      onClick={() => printAll()}
+                  prescriptionLoading ? <Loader loading={prescriptionLoading} /> :
+                    PrescriptionButtonEnable ?
+                      <button
+                        className="w-1/3 ml-4 p-3 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-8 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        onClick={() => printAll()}
 
-                    >
-                      Prescription
-                    </button> : null
+                      >
+                        Prescription
+                      </button> : null
                 }
               </div>
               <GenericDocUpload
