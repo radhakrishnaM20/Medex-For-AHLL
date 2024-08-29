@@ -54,8 +54,6 @@ function PaginationAndFilter({
     "customerInfo.email",
     "orderInfo.orderBillId",
     "orderInfo.visitDisplayId",
-
-
   ];
 
   const [storeAllData, setAllStoreData] = useState<any>();
@@ -299,14 +297,14 @@ function PaginationAndFilter({
             />
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4 w-full">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By
             </label>
             <input
-              placeholder="Name/PhoneNo/SampleID/OrderID"
+              placeholder="Name/PhoneNo/SampleID/OrderID/Test Name/Department"
               value={patientName}
-              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              className="w-full max-w-lg focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500 shadow-sm sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => filterOrderByName(e)}
               type="text"
             />

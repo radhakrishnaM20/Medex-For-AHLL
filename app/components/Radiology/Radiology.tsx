@@ -200,7 +200,40 @@ function Radiology() {
 
     console.log(radiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
 
-    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
+    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF || reportStatus===RadiologyStatus.REPORT_SIGNED_OFF) {
+
+      const createReportObj = {
+        medexUid: radiologyData?.customerInfo?.medexUID,
+        prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
+        reportDescription: "",
+        reportType: REPORT_TYPE?.RADIOLOGY_REPORT,
+        additionalParams: {
+          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: radiologyData?.orderInfo?.orderBillId
+
+        },
+        customerInfo: {
+          email: radiologyData?.customerInfo?.email,
+          fullName: radiologyData?.customerInfo?.fullName,
+          mobileNumber: radiologyData?.customerInfo?.phone,
+        },
+        providerInfo: {
+          doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
+        },
+        // reportUrl: result.data.data.blobUrl,
+        reportData: {
+          test: radiologyData?.testName,
+          testId: radiologyData?.testId,
+        },
+        sourceInfo: {
+          sourceName: "",
+        },
+        reportRefId: radiologyData?.fulfillmentDisplayId,
+        isProHealth: radiologyData?.isProHealth
+      };
+      await ahllCustomerReports.createReports(createReportObj);
+      console.log(createReportObj, "createreportcreatereport");
+      
       //       let html = `<!DOCTYPE html>
       //     <html>
       //        <head>
@@ -485,40 +518,6 @@ function Radiology() {
       //   "createrecreatereportport"
       // );
 
-      const createReportObj = {
-        medexUid: radiologyData?.customerInfo?.medexUID,
-        prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
-        reportDescription: "",
-        reportType: REPORT_TYPE?.RADIOLOGY_REPORT,
-        // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-        //   ? "CARDIOLOGY_REPORT"
-        //   : "RADIOLOGY_REPORT",
-        additionalParams: {
-          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
-          orderBillId: radiologyData?.orderInfo?.orderBillId
-
-        },
-        customerInfo: {
-          email: radiologyData?.customerInfo?.email,
-          fullName: radiologyData?.customerInfo?.fullName,
-          mobileNumber: radiologyData?.customerInfo?.phone,
-        },
-        providerInfo: {
-          doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
-        },
-        // reportUrl: result.data.data.blobUrl,
-        reportData: {
-          test: radiologyData?.testName,
-          testId: radiologyData?.testId,
-        },
-        sourceInfo: {
-          sourceName: "",
-        },
-        reportRefId: radiologyData?.fulfillmentDisplayId,
-        isProHealth: radiologyData?.isProHealth
-      };
-      await ahllCustomerReports.createReports(createReportObj);
-      console.log(createReportObj, "createreportcreatereport");
     }
 
     // console.log(radiologyData,"radiologyDataradiologyData")
