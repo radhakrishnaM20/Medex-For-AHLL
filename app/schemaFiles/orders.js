@@ -78,7 +78,7 @@ export const ordersSchema = {
   },
   changelog: [],
   lineItems: [],
-
+  deletedLineItems: [],
   totalAmount: 0.00,
   dueAmount: 0.00,
 
@@ -158,7 +158,8 @@ export const ordersSchema = {
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
   valueTransferredOrderId:null,
-  remarks:""
+  remarks:"",
+  taxAfterDiscount:0.00
 };
 
 

@@ -197,7 +197,40 @@ function Cardiology() {
     let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
 
     console.log(cardiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
-    if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
+    if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF ||reportStatus===CardiologyStatus?.REPORT_SIGNED_OFF) {
+
+      const createReportObj = {
+        medexUid: cardiologyData?.customerInfo?.medexUID,
+        prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
+        reportDescription: "",
+        reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
+
+        additionalParams: {
+          visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: cardiologyData?.orderInfo?.orderBillId
+
+        },
+        customerInfo: {
+          email: cardiologyData?.customerInfo?.email,
+          fullName: cardiologyData?.customerInfo?.fullName,
+          mobileNumber: cardiologyData?.customerInfo?.phone,
+        },
+        providerInfo: {
+          doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
+        },
+
+        reportData: {
+          test: cardiologyData?.testName,
+          testId: cardiologyData?.testId,
+        },
+        sourceInfo: {
+          sourceName: "",
+        },
+        reportRefId: cardiologyData?.fulfillmentDisplayId,
+        isProHealth: cardiologyData?.isProHealth
+      };
+      await ahllCustomerReports.createReports(createReportObj);
+      console.log(createReportObj, "createreportcreatereport");
 
       //     let html = `<!DOCTYPE html>
       //     <html>
@@ -460,40 +493,6 @@ function Cardiology() {
       //     );
       //     const result = JSON.parse(JSON.stringify(uploadReport));
       //     setReportBlobUrl(result.data.data.blobUrl);
-
-
-      const createReportObj = {
-        medexUid: cardiologyData?.customerInfo?.medexUID,
-        prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
-        reportDescription: "",
-        reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
-
-        additionalParams: {
-          visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
-          orderBillId: cardiologyData?.orderInfo?.orderBillId
-
-        },
-        customerInfo: {
-          email: cardiologyData?.customerInfo?.email,
-          fullName: cardiologyData?.customerInfo?.fullName,
-          mobileNumber: cardiologyData?.customerInfo?.phone,
-        },
-        providerInfo: {
-          doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
-        },
-
-        reportData: {
-          test: cardiologyData?.testName,
-          testId: cardiologyData?.testId,
-        },
-        sourceInfo: {
-          sourceName: "",
-        },
-        reportRefId: cardiologyData?.fulfillmentDisplayId,
-        isProHealth: cardiologyData?.isProHealth
-      };
-      await ahllCustomerReports.createReports(createReportObj);
-      console.log(createReportObj, "createreportcreatereport");
     }
 
     // console.log(cardiologyData,"cardiologyDatacardiologyData")

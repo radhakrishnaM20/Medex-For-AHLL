@@ -179,7 +179,20 @@ const CorporateItemsList = ({
       let newTableItemData = tableItemData?.filter(
         (value: any) => value.itemId !== itemId
       );
-      setTableItemData(newTableItemData);
+      setTableItemData([...newTableItemData]);
+
+      //here capturing deleted lineitems from open bills
+      //#region 
+      if (ApiData?.status === MedexOrderStatus?.OPEN) {
+        tableItemData?.filter((value: any) => {
+          if (value.itemId === itemId) {
+            if (!ApiData.deletedLineItems?.some((objitem: any) => value.itemId === objitem?.itemId)) {
+              ApiData.deletedLineItems.push(value);
+            }
+          }
+        });
+      }
+      //#endregion
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
@@ -482,7 +495,7 @@ const CorporateItemsList = ({
         capAppointmentPackageId: text?.target?.value
       };
       setMappedItems(() => newMappedItems);
-      
+
       const newTableItemData = [...tableItemData];
       newTableItemData[index] = {
         ...newTableItemData[index],
@@ -492,7 +505,7 @@ const CorporateItemsList = ({
     }
 
   }
-  const handleKeyDown = (event:any) => {
+  const handleKeyDown = (event: any) => {
     const key = event.key;
 
     // Allow only number keys (0-9) and control keys
@@ -500,7 +513,7 @@ const CorporateItemsList = ({
       event.preventDefault();
     }
   };
-  
+
 
   const getValueTransferredPackage = (e: any, contest: any) => {
     let tempTableItemData = [...mappedItems];
@@ -678,12 +691,8 @@ const CorporateItemsList = ({
                     >
                       NET VALUE
                     </th>
-                    {(ApiData?.orderType ===
-                      MedexOrderType.CORPORATE_AGREEMENT &&
-                      ApiData?.status === MedexOrderStatus.OPEN) ||
-                      (ApiData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT &&
-                        ApiData?.status === MedexOrderStatus.NEW) ? (
+                    {ApiData?.orderType ===
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <th
                         scope="col"
                         className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -812,8 +821,8 @@ const CorporateItemsList = ({
                           ) : null}
                           <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
                             <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
-                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)}  onKeyDown={handleKeyDown}
-                              />
+                              ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
+                            />
                           </td>
                           {ApiData?.orderType === MedexOrderType.RETAIL ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
@@ -1030,12 +1039,8 @@ const CorporateItemsList = ({
                             </td>
                           )}
 
-                          {(ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT &&
-                            ApiData?.status === MedexOrderStatus.OPEN) ||
-                            (ApiData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT &&
-                              ApiData?.status === MedexOrderStatus.NEW) ? (
+                          {ApiData?.orderType ===
+                            MedexOrderType.CORPORATE_AGREEMENT  ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {
                                 isFloat(Number(contest?.totalAfterDiscount) - Number(contest?.sponsorshipAmount)) ? (Number(contest?.totalAfterDiscount) - Number(contest?.sponsorshipAmount)).toFixed(2) : (Number(contest?.totalAfterDiscount) - Number(contest?.sponsorshipAmount)) + '.00'
