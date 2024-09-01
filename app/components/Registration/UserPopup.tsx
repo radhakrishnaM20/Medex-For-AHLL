@@ -17,7 +17,11 @@ export default function UserPopup({ loading, setLoading, userPopup, postApiCallF
     postApiCallForRegistration(registrationData);
   };
 
-
+  useEffect(() => {
+    if (loading) {
+      setSubmitButtonDissable(() => false);
+    }
+  }, [loading])
   const cancelFun = () => {
     setUserPopup(false);
     setLoading(false);

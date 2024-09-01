@@ -375,167 +375,199 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return classes.filter(Boolean).join(" ");
   }
   const postApiCallForRegistration = async (schemaPassing: any) => {
-    setOpenModal(() => true);
-    if (router?.query?.userPhoneNumber) {
-      let uhidForUser = await generateUhidOnSubmit();
+    try {
+      setOpenModal(() => true);
 
-      if (
-        uhidForUser === "Please Configure Prism Prefix AT Facility Creation" || !uhidForUser || uhidForUser === null || uhidForUser === undefined || uhidForUser === "" || uhidForUser === " "
-      ) {
-        setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
-        setAlertMessageStatus(true);
-        setLoading(false);
-        setOpenModal(() => false);
-        return;
-      }
-      schemaPassing.uhid = uhidForUser;
-      schemaPassing.appUserDisplayId = uhidForUser
-    }
+      //#region 
+      // if (router?.query?.userPhoneNumber) {
+      // let uhidForUser = await generateUhidOnSubmit();
 
-    const addUser = await usersService.addUser(schemaPassing);
-    const medexUID = addUser?.medexUID;
+      //   if (
+      //     uhidForUser === "Please Configure Prism Prefix AT Facility Creation" || !uhidForUser || uhidForUser === null || uhidForUser === undefined || uhidForUser === "" || uhidForUser === " "
+      //   ) {
+      //     setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
+      //     setAlertMessageStatus(true);
+      //     setLoading(false);
+      //     setOpenModal(() => false);
+      //     return;
+      //   }
+      //   schemaPassing.uhid = uhidForUser;
+      //   schemaPassing.appUserDisplayId = uhidForUser
+      // }
+      //#endregion
 
-    if (router?.query?.medexUID) {
-      const patient = await usersService.getMedexUser(router?.query?.medexUID);
-      let parentMedexID = patient?.medexUID;
-      const memberExist = iamService.getFamilyTags(medexUID);
-
-      if (patient?.medexUID != medexUID) {
-        const memberExist = await iamService.getFamilyTags(patient?.medexUID);
-        if (memberExist?.data?.familyTag === null) {
-          const familyTag = [];
-          const addFamilyMember = {
-            medexUID: medexUID,
-            appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: utilService.getDisplayName(
-              schemaPassing?.appUserInfo?.title,
-              "",
-              schemaPassing?.appUserInfo?.firstName,
-              schemaPassing?.appUserInfo?.middleName,
-              schemaPassing?.appUserInfo?.lastName,
-              schemaPassing?.appUserInfo.babyOf
-            ),
-            relation: router?.query?.relation,
-          };
-          familyTag.push(addFamilyMember);
-          let familySchema = {
-            medexUID: patient?.medexUID,
-            appUserDisplayId: patient?.appUserDisplayId,
-            fullName: utilService.getDisplayName(
-              patient?.appUserInfo?.title,
-              "",
-              patient?.appUserInfo?.firstName,
-              patient?.appUserInfo?.middleName,
-              patient?.appUserInfo?.lastName,
-              patient?.appUserInfo.babyOf
-            ),
-            family: familyTag,
-          };
-          const objfamily = await iamService.postFamilyTags({
-            ...familySchema,
-          });
-        } else {
-          const familyTag = [...memberExist?.data?.familyTag?.family];
-          const addFamilyMember = {
-            medexUID: medexUID,
-            appUserDisplayId: schemaPassing?.appUserDisplayId,
-            fullName: utilService.getDisplayName(
-              schemaPassing?.appUserInfo?.title,
-              "",
-              schemaPassing?.appUserInfo?.firstName,
-              schemaPassing?.appUserInfo?.middleName,
-              schemaPassing?.appUserInfo?.lastName,
-              schemaPassing?.appUserInfo.babyOf
-            ),
-            relation: router?.query?.relation,
-          };
-          familyTag.push(addFamilyMember);
-          let familySchema = {
-            medexUID: patient?.medexUID,
-            appUserDisplayId: patient?.appUserDisplayId,
-            fullName: utilService.getDisplayName(
-              patient?.appUserInfo?.title,
-              "",
-              patient?.appUserInfo?.firstName,
-              patient?.appUserInfo?.middleName,
-              patient?.appUserInfo?.lastName,
-              patient?.appUserInfo.babyOf
-            ),
-            family: familyTag,
-          };
-          const objfamily = await iamService.postFamilyTags({
-            ...familySchema,
-          });
+      if (router?.query?.userPhoneNumber) {
+        if (getScopes?.length > 0) {
+          const scopesFromPreference = getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.PREFIXES
+          );
+          const objUHIDPrefix =
+            scopesFromPreference?.[0]?.preferenceInfo?.uhidConfig
+              ?.sequenceType === "UHID";
+          if (objUHIDPrefix === false) {
+            setAlertMessageStatus(true);
+            setAlertMessage(
+              " Please Configure Prism Prefix AT Facility Creation "
+            );
+            setLoading(false);
+            return;
+          }
         }
-        if (router?.query.registrationType === "newBookAppointment")
-          Router.push(`/customer/${patient?.medexUID}`);
-      } else {
-        setAlertMessage("You cannot tag yourself");
-        setAlertMessageStatus(true);
+      }
+
+      const addUser = await usersService.addUser(schemaPassing);
+      console.log(addUser, "addUseraddUseraddUser");
+      const medexUID = addUser?.medexUID;
+
+      if (router?.query?.medexUID) {
+        const patient = await usersService.getMedexUser(router?.query?.medexUID);
+        let parentMedexID = patient?.medexUID;
+        const memberExist = iamService.getFamilyTags(medexUID);
+
+        if (patient?.medexUID != medexUID) {
+          const memberExist = await iamService.getFamilyTags(patient?.medexUID);
+          if (memberExist?.data?.familyTag === null) {
+            const familyTag = [];
+            const addFamilyMember = {
+              medexUID: medexUID,
+              appUserDisplayId: schemaPassing?.appUserDisplayId,
+              fullName: utilService.getDisplayName(
+                schemaPassing?.appUserInfo?.title,
+                "",
+                schemaPassing?.appUserInfo?.firstName,
+                schemaPassing?.appUserInfo?.middleName,
+                schemaPassing?.appUserInfo?.lastName,
+                schemaPassing?.appUserInfo.babyOf
+              ),
+              relation: router?.query?.relation,
+            };
+            familyTag.push(addFamilyMember);
+            let familySchema = {
+              medexUID: patient?.medexUID,
+              appUserDisplayId: patient?.appUserDisplayId,
+              fullName: utilService.getDisplayName(
+                patient?.appUserInfo?.title,
+                "",
+                patient?.appUserInfo?.firstName,
+                patient?.appUserInfo?.middleName,
+                patient?.appUserInfo?.lastName,
+                patient?.appUserInfo.babyOf
+              ),
+              family: familyTag,
+            };
+            const objfamily = await iamService.postFamilyTags({
+              ...familySchema,
+            });
+          } else {
+            const familyTag = [...memberExist?.data?.familyTag?.family];
+            const addFamilyMember = {
+              medexUID: medexUID,
+              appUserDisplayId: schemaPassing?.appUserDisplayId,
+              fullName: utilService.getDisplayName(
+                schemaPassing?.appUserInfo?.title,
+                "",
+                schemaPassing?.appUserInfo?.firstName,
+                schemaPassing?.appUserInfo?.middleName,
+                schemaPassing?.appUserInfo?.lastName,
+                schemaPassing?.appUserInfo.babyOf
+              ),
+              relation: router?.query?.relation,
+            };
+            familyTag.push(addFamilyMember);
+            let familySchema = {
+              medexUID: patient?.medexUID,
+              appUserDisplayId: patient?.appUserDisplayId,
+              fullName: utilService.getDisplayName(
+                patient?.appUserInfo?.title,
+                "",
+                patient?.appUserInfo?.firstName,
+                patient?.appUserInfo?.middleName,
+                patient?.appUserInfo?.lastName,
+                patient?.appUserInfo.babyOf
+              ),
+              family: familyTag,
+            };
+            const objfamily = await iamService.postFamilyTags({
+              ...familySchema,
+            });
+          }
+          if (router?.query.registrationType === "newBookAppointment")
+            Router.push(`/customer/${patient?.medexUID}`);
+        } else {
+          setAlertMessage("You cannot tag yourself");
+          setAlertMessageStatus(true);
+        }
+      }
+      if (router?.query?.userPhoneNumber) {
+        sendEmail(schemaPassing?.appUserInfo?.communication?.emailId, medexUID);
+      }
+      // communicationService.sendSMS(smsSchema);
+      setMedexUID(medexUID);
+      settingRoutesAfterRegistration(medexUID);
+      if (router?.query.registrationType === "newBookAppointment") {
+        let customerInfo = {
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          title: schemaPassing?.appUserInfo?.title,
+          babyOf: schemaPassing?.appUserInfo.babyOf,
+          firstName: schemaPassing?.appUserInfo?.firstName,
+          middleName: schemaPassing?.appUserInfo?.middleName,
+          lastName: schemaPassing?.appUserInfo?.lastName,
+          age: schemaPassing?.appUserInfo?.age,
+          gender: schemaPassing?.appUserInfo?.gender,
+          dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+          phone: schemaPassing?.appUserInfo?.mobileNumber,
+          email: schemaPassing?.appUserInfo?.communication.emailId,
+          uhid: schemaPassing?.appUserDisplayId,
+          temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+          permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+          fullName: utilService.getDisplayName(
+            schemaPassing?.appUserInfo?.title,
+            "",
+            schemaPassing?.appUserInfo?.firstName,
+            schemaPassing?.appUserInfo?.middleName,
+            schemaPassing?.appUserInfo?.lastName,
+            schemaPassing?.appUserInfo.babyOf
+          ),
+        }
+        let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
+      }
+      if (router?.query.registrationType?.toLowerCase() === "cap" || router?.query?.registrationType?.toLowerCase() === "capappointment") {
+        let customerInfo = {
+          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          title: schemaPassing?.appUserInfo?.title,
+          babyOf: schemaPassing?.appUserInfo.babyOf,
+          firstName: schemaPassing?.appUserInfo?.firstName,
+          middleName: schemaPassing?.appUserInfo?.middleName,
+          lastName: schemaPassing?.appUserInfo?.lastName,
+          age: schemaPassing?.appUserInfo?.age,
+          gender: schemaPassing?.appUserInfo?.gender,
+          dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
+          phone: schemaPassing?.appUserInfo?.mobileNumber,
+          email: schemaPassing?.appUserInfo?.communication.emailId,
+          uhid: schemaPassing?.appUserDisplayId,
+          temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
+          permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+          fullName: utilService.getDisplayName(
+            schemaPassing?.appUserInfo?.title,
+            "",
+            schemaPassing?.appUserInfo?.firstName,
+            schemaPassing?.appUserInfo?.middleName,
+            schemaPassing?.appUserInfo?.lastName,
+            schemaPassing?.appUserInfo.babyOf
+          ),
+        }
+        let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
       }
     }
-    if (router?.query?.userPhoneNumber) {
-      sendEmail(schemaPassing?.appUserInfo?.communication?.emailId, medexUID);
-    }
-    // communicationService.sendSMS(smsSchema);
-    setMedexUID(medexUID);
-    settingRoutesAfterRegistration(medexUID);
-    if (router?.query.registrationType === "newBookAppointment") {
-      let customerInfo = {
-        appUserDisplayId: schemaPassing?.appUserDisplayId,
-        title: schemaPassing?.appUserInfo?.title,
-        babyOf: schemaPassing?.appUserInfo.babyOf,
-        firstName: schemaPassing?.appUserInfo?.firstName,
-        middleName: schemaPassing?.appUserInfo?.middleName,
-        lastName: schemaPassing?.appUserInfo?.lastName,
-        age: schemaPassing?.appUserInfo?.age,
-        gender: schemaPassing?.appUserInfo?.gender,
-        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-        phone: schemaPassing?.appUserInfo?.mobileNumber,
-        email: schemaPassing?.appUserInfo?.communication.emailId,
-        uhid: schemaPassing?.appUserDisplayId,
-        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
-        fullName: utilService.getDisplayName(
-          schemaPassing?.appUserInfo?.title,
-          "",
-          schemaPassing?.appUserInfo?.firstName,
-          schemaPassing?.appUserInfo?.middleName,
-          schemaPassing?.appUserInfo?.lastName,
-          schemaPassing?.appUserInfo.babyOf
-        ),
-      }
-      let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(router?.query?.capID, customerInfo);
-    }
-    if (router?.query.registrationType?.toLowerCase() === "cap" || router?.query?.registrationType?.toLowerCase() === "capappointment") {
-      let customerInfo = {
-        appUserDisplayId: schemaPassing?.appUserDisplayId,
-        title: schemaPassing?.appUserInfo?.title,
-        babyOf: schemaPassing?.appUserInfo.babyOf,
-        firstName: schemaPassing?.appUserInfo?.firstName,
-        middleName: schemaPassing?.appUserInfo?.middleName,
-        lastName: schemaPassing?.appUserInfo?.lastName,
-        age: schemaPassing?.appUserInfo?.age,
-        gender: schemaPassing?.appUserInfo?.gender,
-        dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-        phone: schemaPassing?.appUserInfo?.mobileNumber,
-        email: schemaPassing?.appUserInfo?.communication.emailId,
-        uhid: schemaPassing?.appUserDisplayId,
-        temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-        permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
-        fullName: utilService.getDisplayName(
-          schemaPassing?.appUserInfo?.title,
-          "",
-          schemaPassing?.appUserInfo?.firstName,
-          schemaPassing?.appUserInfo?.middleName,
-          schemaPassing?.appUserInfo?.lastName,
-          schemaPassing?.appUserInfo.babyOf
-        ),
-      }
-      let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
+    catch (error) {
+      console.log(error);
+      setAlertMessage(error?.message);
+      setAlertMessageStatus(true);
     }
     setOpenModal(() => false);
   };
+
   const sendEmail = async (emailId: any, medexUID: any) => {
     var emailTemplate = `<!DOCTYPE html>
     <html>
@@ -866,7 +898,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     console.log(e, "thisEmail")
-    const emailValidationText = e.emailId?.toLowerCase();
+    const emailValidationText = e?.emailId?.toLowerCase();
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
     // console.log(emailRegex.test(emailValidationText), "emailRegex.test(emailValidationText)")
@@ -2018,7 +2050,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     await ordersService
       .getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "UHID","",
+        "UHID", "",
         schemaData?.customerInfo?.fullName,
         authToken
       )

@@ -30,6 +30,7 @@ import { returnNumberInDecimal } from "../ReUsableFunctions";
 import moment from "moment";
 import loggedInUser from "../../../redux/slices/loggedInUser";
 import ChangeFacilitySlider from "../ChangeFacilitySlider";
+import OrderStatus from "../OrdersStatus";
 
 
 let corpTaxAmountSum = 0;
@@ -128,11 +129,32 @@ const RetailItemsList = ({
         if (
           value.itemId !== itemId ||
           (value.rateCardInfo.rateCardId !== rateCardId &&
-            value.itemId == itemId)
+            value.itemId === itemId)
         ) {
           return value;
         }
       });
+
+      //here capturing deleted lineitems from open bills
+       //#region 
+      if(ApiData?.status===MedexOrderStatus?.OPEN){
+        tableItemData?.filter((value: any) => {
+          if (
+            value.itemId === itemId ||
+            (value.rateCardInfo.rateCardId == rateCardId &&
+              value.itemId === itemId)
+          ) {
+            if (!ApiData.deletedLineItems?.some((objitem: any) => value.itemId === objitem?.itemId ||
+              (value.rateCardInfo.rateCardId == objitem?.rateCardInfo?.rateCardId &&
+                value.itemId === objitem?.itemId))) {
+              ApiData.deletedLineItems.push(value);
+            }
+            // return value;
+          }
+        });
+      }
+      //#endregion
+
       setTableItemData([...newTableItemData]);
       if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
         console.log("applying disc disc")
@@ -390,7 +412,7 @@ const RetailItemsList = ({
 
     setCancelledItems([...cancelledItems]);
   };
-  
+
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
     if (e.target.value > 1000000) {
       setAlertMessage("max value exceeded")
@@ -398,7 +420,7 @@ const RetailItemsList = ({
       return
     }
     setPriceOfItemForCustom(e.target.value);
-    
+
     if (e.target.value < 0) {
       e.target.value = 0;
     } else {
@@ -460,7 +482,7 @@ const RetailItemsList = ({
         return item;
       }
       else if (
-        item?.itemType===Sku_Type?.CONSULTATION &&
+        item?.itemType === Sku_Type?.CONSULTATION &&
         item?.baseUnitPrice > item?.unitPrice
       ) {
         return item;

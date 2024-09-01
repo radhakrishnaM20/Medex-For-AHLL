@@ -255,6 +255,7 @@ const CorporateBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
+        apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order');
@@ -384,6 +385,7 @@ const CorporateBill = () => {
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.prescribedInfo = {};
+        apiSchemaFormat.deletedLineItems = [];
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
@@ -587,6 +589,7 @@ const CorporateBill = () => {
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.billType = '';
+        apiSchemaFormat.deletedLineItems = [];
         setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
         setTableItemData(() => []);
@@ -708,7 +711,7 @@ const CorporateBill = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
     for (const itemData of tableItemData) {
-      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
@@ -855,7 +858,7 @@ const CorporateBill = () => {
     apiSchemaData.lineItems = tableItemData;
     apiSchemaData.agreementInfo = selectedAgreement;
     for (const itemData of tableItemData) {
-      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+      apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status === "Success") {
@@ -940,7 +943,7 @@ const CorporateBill = () => {
       setApiSchemaData(apiSchemaData => apiSchemaData);
       Number(apiSchemaData?.employerToPay?.toFixed(2));
       for (const itemData of tableItemData) {
-        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
@@ -1025,7 +1028,7 @@ const CorporateBill = () => {
           Number(apiSchemaData?.employerToPay);
         apiSchemaData.customerToPay = apiSchemaData?.customerToPay ? Number(apiSchemaData?.customerToPay?.toFixed(2)) : apiSchemaData?.customerToPay
         for (const itemData of tableItemData) {
-          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
         }
         paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
         let checkout = paymentOrderCreate;
@@ -1056,7 +1059,7 @@ const CorporateBill = () => {
       } else {
         apiSchemaData.lineItems = tableItemData;
         for (const itemData of tableItemData) {
-          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount)
+          apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
         }
         let checkoutAmount = apiSchemaData?.customerToPay * 100;
 
