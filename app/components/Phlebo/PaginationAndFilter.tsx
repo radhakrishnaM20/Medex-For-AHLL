@@ -165,8 +165,8 @@ function PaginationAndFilter({
       result = tempOrdersArray;
       console.log("tempOrdersArraytempOrdersArray", tempOrdersArray)
     }
-    if ((testName !== "none" && testName !== '') && departmentFilterBy) {
-      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.department === departmentFilterBy);
+    if ((testName !== "none" && testName !== '')) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName );
       result = tempOrdersArray;
       console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
     }
@@ -316,15 +316,24 @@ function PaginationAndFilter({
 
   const FilterByDepartment = (e: any) => {
     setDepartmentFilterBy(() => e.target.value);
+    setTestName(() => 'none');
     const uniqueTestNames: any = [];
     // alert(e.target.value);
-    storeAllData?.forEach((item: any) => {
-      if (item?.department === e.target.value && !uniqueTestNames.includes(item?.testName)) {
-        uniqueTestNames.push(item?.testName);
-      }
-    });
+    if (e.target.value === 'none') {
+      storeAllData?.forEach((item: any) => {
+        if (!uniqueTestNames.includes(item?.testName)) {
+          uniqueTestNames.push(item?.testName);
+        }
+      });
+    } else {
+      storeAllData?.forEach((item: any) => {
+        if (item?.department === e.target.value && !uniqueTestNames.includes(item?.testName)) {
+          uniqueTestNames.push(item?.testName);
+        }
+      });
+    }
     setUniqueTestName(() => uniqueTestNames);
-    AllFilters(e.target.value, testName, patientName);
+    AllFilters(e.target.value, 'none', patientName);
   }
   console.log(uniqueTestName, "uniqueTestNameuniqueTestName")
   const FilterByTestName = (e: any) => {
