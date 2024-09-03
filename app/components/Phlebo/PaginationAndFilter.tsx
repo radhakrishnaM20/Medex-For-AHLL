@@ -317,7 +317,7 @@ function PaginationAndFilter({
   const FilterByDepartment = (e: any) => {
     setDepartmentFilterBy(() => e.target.value);
     const uniqueTestNames: any = [];
-    alert(e.target.value);
+    // alert(e.target.value);
     storeAllData?.forEach((item: any) => {
       if (item?.department === e.target.value && !uniqueTestNames.includes(item?.testName)) {
         uniqueTestNames.push(item?.testName);
