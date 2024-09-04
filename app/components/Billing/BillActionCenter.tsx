@@ -351,10 +351,11 @@ const BillActionCenter = ({
     });
     console.log("tableItemData", tableItemData);
     if (ApiData?.refundableAmount > 0) {
+      let approvaltype = ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
       await iamService
         .getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
-          ApprovalType?.ORDERS_APPROVAL
+          approvaltype
         )
         .then((res) => {
           if (res?.data?.list?.hierarchyList?.length > 0) {
@@ -675,7 +676,7 @@ const BillActionCenter = ({
 
     let approvalLog = {
       sourceId: ApiData?.orderId,
-      approvalType: ApprovalType?.ORDERS_APPROVAL,
+      approvalType:ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       sourceInfo: ApiData,
     };
