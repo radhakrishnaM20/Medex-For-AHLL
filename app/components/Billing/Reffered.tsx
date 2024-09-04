@@ -155,7 +155,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const searchItems = async (e: any) => {
     setSubFilterData(() => []);
     setCursor(0);
-    let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
+    let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
     // setFilterData(() => result);
     setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
     // console.log(result, data, "resultresultresult");
@@ -328,7 +328,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         {loading ? <Loader loading={loading} /> : null}
         {(ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-            {/* <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}> */}
             <input
               type="text" id="txtreferralName" placeholder="Search by doctor/facility..."
               className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
