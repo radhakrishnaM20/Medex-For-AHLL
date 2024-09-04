@@ -88,8 +88,6 @@ const RefundModel = ({
   console.log("loggedInUser",loggedInUser);
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
 
-
-
   let deduction = 0;
   let updatedRefundedAmount = 0;
 
@@ -406,8 +404,8 @@ const RefundModel = ({
     setAlertMessage("Updated Successfully");
     setOpen(true);
 
-    window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
-    router.push(`/refundDashboard/refundDashboard`);
+    // window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
+    // router.push(`/refundDashboard/refundDashboard`);
   };
 
   const openModel = () => {
@@ -645,7 +643,7 @@ const RefundModel = ({
       },
       "refundedInfo": tempRefundAmountArray
     }
-    let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, CreditNotesData)
+    let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId( CreditNotesData?.facilityInfo?.facilityId, CreditNotesData); //loggedInUser?.decodedTokenInfo?.facility?.facilityId
 
     updateRefundInfo();
 
