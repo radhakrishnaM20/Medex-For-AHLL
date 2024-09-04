@@ -63,13 +63,24 @@ function CancellationOrdersDashboard() {
     //     MedexOrderStatus.CANCELLATION_IN_PROGRESS,
     //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
     //   );
-    await ordersService
-      .pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL)
-      .then((list) => {
-        console.log("list?.data?.approvalList", list?.data?.approvalList)
-        setCancellationInProgress(list?.data?.approvalList?.filter((objOrder:any)=>objOrder?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS));
-        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any)=>objOrder?.status===MedexOrderStatus?.CANCELLATION_IN_PROGRESS));
-      });
+    let approvals = [];
+
+    try {
+      const ordersApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL);
+      const corporateApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.CORPORATE_APPROVAL);
+    
+      const ordersApprovalList = ordersApprovalResponse?.data?.approvalList || [];
+      const corporateApprovalList = corporateApprovalResponse?.data?.approvalList || [];
+    
+      approvals = [...ordersApprovalList, ...corporateApprovalList];
+    
+      const cancellationInProgress:any = approvals.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+    
+      setCancellationInProgress(cancellationInProgress);
+      setOrderDataByFilter(cancellationInProgress);
+    } catch (error) {
+      console.error("Error fetching approvals:", error);
+    }
 
     // setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
     // setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);

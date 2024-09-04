@@ -109,6 +109,7 @@ export class MedexDiagnosisStatus {
 
 export class ApprovalType {
   static ORDERS_APPROVAL = 'orders_approval';
+  static CORPORATE_APPROVAL = 'corporate_approval';
   static EMI_APPROVAL = 'emi_approval';
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
