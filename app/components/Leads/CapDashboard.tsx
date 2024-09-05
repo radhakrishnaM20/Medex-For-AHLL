@@ -219,11 +219,11 @@ const CapDashboard = () => {
     // Determine filtering logic based on status and patient name
     if (statusFilter !== null && statusFilter !== "default" && searchValue?.length === 0) {
       // Filter by status only
-      filteredAppointments = storeAllData.filter((appointment: any) => appointment.status === statusFilter);
+      filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
       console.log("Filtered by status only:", filteredAppointments);
     } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
       // Filter by patient name only
-      filteredAppointments = storeAllData.filter((appointment: any) =>
+      filteredAppointments = storeAllData?.filter((appointment: any) =>
         appointment?.customerInfo?.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
@@ -234,65 +234,28 @@ const CapDashboard = () => {
       console.log("Filtered by patient name only:", filteredAppointments);
     } else if (statusFilter && statusFilter !== "default" && searchValue?.length > 0) {
       // Filter by both status and patient name
-      filteredAppointments = storeAllData.filter((appointment: any) =>
-        appointment.status === statusFilter &&
+      filteredAppointments = storeAllData?.filter((appointment: any) =>
+        appointment?.status === statusFilter &&
         (
-          appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment.customerInfo.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment.capAppointmentDisplayId.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment.customerInfo.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment.customerInfo.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
           appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
           appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
         )
       );
-      console.log("Filtered by both status and patient name:", filteredAppointments);
+      console.log("Filtered by both status and patient name:",statusFilter,searchValue, filteredAppointments);
     } else {
       // No filters applied, show all data
       filteredAppointments = [...storeAllData];
       console.log("No filters applied, showing all data:", filteredAppointments);
     }
 
-    // // Check if there is a search value and if the status filter is not set or default
-    // if (searchValue?.length > 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter==="default" || !statusFilter)) {
-    //   alert(`${statusFilter}-${CapStatus?.DEFAULT}`);
-    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
-    //     appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue) ||
-    //     appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue?.toLowerCase()) ||
-    //     appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //     appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //     appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase()))
-    // }
-
-    // // If there is no search value but there is a status filter, filter by status only
-    // if (searchValue.length === 0 && statusFilter !== CapStatus?.DEFAULT && statusFilter!==null) {
-    //   filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
-    //   console.log("Filtered by status only", filteredAppointments);
-    // }
-
-    // if (searchValue.length === 0 && (statusFilter === CapStatus?.DEFAULT || statusFilter===null)) {
-    //   filteredAppointments = [...storeAllData];
-    //   console.log("Filtered by status only", filteredAppointments);
-    // }
-
-    // // If there is both a search value and a status filter, filter by both criteria
-    // if (searchValue.length > 0 && statusFilter) {
-    //   filteredAppointments = storeAllData?.filter((appointment: any) =>
-    //     appointment.status === statusFilter &&
-    //     (
-    //       appointment?.customerInfo?.fullName?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //       appointment?.billedInfo?.customerInfo?.appUserDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //       appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //       appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //       appointment?.billedInfo?.orderBillId?.toLowerCase().includes(searchValue.toLowerCase()) ||
-    //       appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
-    //     )
-    //   );
-    // }
-
     console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
     // Update the state with the filtered appointments and reset pagination to page 1
     setPatientName(searchValue);
-    setCapAppointmentList(filteredAppointments);
+    setCapAppointmentList(() => filteredAppointments);
     paginate(1);
   };
 
@@ -347,7 +310,6 @@ const CapDashboard = () => {
       console.log("No filters applied, showing all data:", tempFilteredData);
     }
 
-    // console.log(tempFilteredData, "UpdateDataFromStatus")
     paginate(1);
     // Update the state with the filtered appointments and reset pagination to page 1
     setCapAppointmentList([...tempFilteredData]);
@@ -600,12 +562,12 @@ const CapDashboard = () => {
             objCapPackages.push(e?.packageId);
           }
         });
-        let objAgreementPackages: any ;
+        let objAgreementPackages: any;
         if (objCapPackages?.length > 0) {
-           objAgreementPackages = await sponsorsService.getPackagesByAgreementIdAndPackageIds(
+          objAgreementPackages = await sponsorsService.getPackagesByAgreementIdAndPackageIds(
             allAgreements?.data?.agreements?.[0]?.agreementId, objCapPackages
           );
-          
+
         } else {
           setAlertMessage('Packages are not available in agreement.Please try again once...!');
           setAlertMessageStatus(true);
@@ -696,7 +658,7 @@ const CapDashboard = () => {
               inclusions.push({ ...objInclusionsSchema });
             }
             totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
-            console.log(skuInclusion,"agreementData-123456")
+            console.log(skuInclusion, "agreementData-123456")
             let lineItemsSchema = {
               agreementInfo: agreementInfo,
               itemId: skuInclusion?.package?.skuId,
@@ -1130,8 +1092,8 @@ const CapDashboard = () => {
           open={viewPopupState}
           setOpen={setViewPopupState}
           capAppointmentData={capAppointmentData}
-          // setCapAppointmentData={setCapAppointmentData}
-          // convertToOrder={convertToOrder}
+        // setCapAppointmentData={setCapAppointmentData}
+        // convertToOrder={convertToOrder}
         />
       </div>
       {/* {phoneNumber || userUhid ? (
