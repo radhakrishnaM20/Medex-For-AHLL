@@ -157,9 +157,10 @@ export const ordersSchema = {
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
-  valueTransferredOrderId:null,
-  remarks:"",
-  taxAfterDiscount:0.00
+  valueTransferredOrderId: null,
+  remarks: "",
+  taxAfterDiscount: 0.00,
+  orderCancellationDays: 0
 };
 
 
@@ -316,7 +317,7 @@ export const capOrdersSchema = {
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
-  taxAfterDiscount:0,
+  taxAfterDiscount: 0,
 };
 
 
@@ -472,5 +473,5 @@ export const bookOrdersSchema = {
   valueTransferRefundedAmount: 0.00,
   valueTransferedOrderCount: 0,
   invoiceBlobUrl: "",
-  taxAfterDiscount:0,
+  taxAfterDiscount: 0,
 };

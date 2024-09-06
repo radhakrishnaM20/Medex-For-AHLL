@@ -154,6 +154,7 @@ const RetailBill = () => {
   const [remarks, setRemarks] = useState("");
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+  const [orderCancellationDays, setOrderCancellationDays] = useState(0);
   let estimateRoutingStatus = false;
   let creditNoteID;
   // let getDiscountStatus;
@@ -171,6 +172,8 @@ const RetailBill = () => {
     setShowButtons(!isApprovalRequested);
   }, [isApprovalRequested]);
 
+  // console.log(getScopes, "oneHubUserPreferences");
+
 
   const getData = async () => {
     setLoading(true);
@@ -185,6 +188,7 @@ const RetailBill = () => {
     apiSchemaFormat.status = "";
     let amountPaid = 0;
     try {
+      
       if (router?.query?.orderId) {
         setShown(() => true);
         const medexOrder = await ordersService
@@ -906,6 +910,9 @@ const RetailBill = () => {
         apiSchemaFormat.sponsorInfo = {};
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
+        const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
+      console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
+      apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
 
         setApiSchemaData({ ...apiSchemaFormat });
         setGetDiscountStatus(() =>
@@ -3099,7 +3106,7 @@ const RetailBill = () => {
         apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
       }
       for (const itemData of tempTableItemData) {
-        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount?itemData?.taxAfterDiscount:0)
+        apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
       console.log(apiSchemaData, "saveOrderAsDraft");
 
