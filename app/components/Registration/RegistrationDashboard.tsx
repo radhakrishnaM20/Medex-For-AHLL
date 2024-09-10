@@ -534,27 +534,27 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
       if (router?.query.registrationType?.toLowerCase() === "cap" || router?.query?.registrationType?.toLowerCase() === "capappointment") {
         let customerInfo = {
-          appUserDisplayId: schemaPassing?.appUserDisplayId,
-          title: schemaPassing?.appUserInfo?.title,
-          babyOf: schemaPassing?.appUserInfo.babyOf,
-          firstName: schemaPassing?.appUserInfo?.firstName,
-          middleName: schemaPassing?.appUserInfo?.middleName,
-          lastName: schemaPassing?.appUserInfo?.lastName,
-          age: schemaPassing?.appUserInfo?.age,
-          gender: schemaPassing?.appUserInfo?.gender,
-          dobInEpoch: schemaPassing?.appUserInfo?.dobInEpoch,
-          phone: schemaPassing?.appUserInfo?.mobileNumber,
-          email: schemaPassing?.appUserInfo?.communication.emailId,
-          uhid: schemaPassing?.appUserDisplayId,
-          temporaryAddress: tempSchemaData?.appUserInfo?.temporaryAddress,
-          permanentAddress: tempSchemaData?.appUserInfo?.permanentAddress,
+          appUserDisplayId: addUser?.appUserDisplayId,
+          title: addUser?.appUserInfo?.title,
+          babyOf: addUser?.appUserInfo.babyOf,
+          firstName: addUser?.appUserInfo?.firstName,
+          middleName: addUser?.appUserInfo?.middleName,
+          lastName: addUser?.appUserInfo?.lastName,
+          age: addUser?.appUserInfo?.age,
+          gender: addUser?.appUserInfo?.gender,
+          dobInEpoch: addUser?.appUserInfo?.dobInEpoch,
+          phone: addUser?.appUserInfo?.mobileNumber,
+          email: addUser?.appUserInfo?.communication.emailId,
+          uhid: addUser?.appUserDisplayId,
+          temporaryAddress: addUser?.appUserInfo?.temporaryAddress,
+          permanentAddress: addUser?.appUserInfo?.permanentAddress,
           fullName: utilService.getDisplayName(
-            schemaPassing?.appUserInfo?.title,
+            addUser?.appUserInfo?.title,
             "",
-            schemaPassing?.appUserInfo?.firstName,
-            schemaPassing?.appUserInfo?.middleName,
-            schemaPassing?.appUserInfo?.lastName,
-            schemaPassing?.appUserInfo.babyOf
+            addUser?.appUserInfo?.firstName,
+            addUser?.appUserInfo?.middleName,
+            addUser?.appUserInfo?.lastName,
+            addUser?.appUserInfo.babyOf
           ),
         }
         let capAppointment = await OrdersService.updateCustomerDataByCAPAppointmentId(router?.query?.capID, customerInfo);
