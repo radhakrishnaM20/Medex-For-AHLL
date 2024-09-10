@@ -72,6 +72,12 @@ const CapAppointments = ({ appUserDisplayId }: any) => {
                                         scope="col"
                                         className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                                     >
+                                       H.B Order ID
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
                                         UHID
                                     </th>
                                     <th
@@ -131,6 +137,9 @@ const CapAppointments = ({ appUserDisplayId }: any) => {
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
                                                 {moment(appopintmentData?.preferedTime * 1000).format('DD-MM-YYYY')}
+                                            </td>
+                                            <td className="text-left px-6 py-4 text-sm font-medium text-gray-500 whitespace-nowrap">
+                                                {appopintmentData?.hbOrderId}
                                             </td>
                                             <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                                                 {appopintmentData?.customerInfo?.uhid}
