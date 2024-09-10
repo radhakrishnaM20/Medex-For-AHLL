@@ -313,7 +313,8 @@ hasura(){
           getSequenceNumberForSampleType: 'sequence-numbers/generateSampleType',
           updateCustomerInfoByCAPAppointmentId:"orders/updateCustomerInfoByCAPAppointmentId",
           getCAPAppointmentsAppUserDisplayId:"orders/capAppointmentsByAppUserId",
-          orderCharts:'orders/orderCharts'
+          orderCharts:'orders/orderCharts',
+          updateCancellationDaysByOrderId :"orders/updateOrderCancellationDays",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -323,7 +324,8 @@ hasura(){
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
           reset: "approval-hierarchy/resetOrderApprovalStatus",
           resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
-          getCommanApprovalList: "approval-hierarchy/pendingApprovalList"
+          getCommanApprovalList: "approval-hierarchy/pendingApprovalList",
+          approvalTrack:"approval-hierarchy/trackingApprovalListBySourceId"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

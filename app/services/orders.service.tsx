@@ -612,6 +612,12 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.orderCharts}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
     });
   }
+  trackApprovalLog(sourceId: any) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.approvalTrack}?sourceId=${sourceId}`,
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
