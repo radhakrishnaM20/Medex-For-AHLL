@@ -224,7 +224,7 @@ const CapDashboard = () => {
     } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
       // Filter by patient name only
       filteredAppointments = storeAllData?.filter((appointment: any) =>
-        appointment?.customerInfo?.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -237,10 +237,10 @@ const CapDashboard = () => {
       filteredAppointments = storeAllData?.filter((appointment: any) =>
         appointment?.status === statusFilter &&
         (
-          appointment.customerInfo.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.capAppointmentDisplayId.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.customerInfo.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.customerInfo?.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.customerInfo?.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
           appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
           appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
         )
@@ -254,7 +254,7 @@ const CapDashboard = () => {
 
     console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
     // Update the state with the filtered appointments and reset pagination to page 1
-    setPatientName(searchValue);
+    setPatientName(()=>searchValue);
     setCapAppointmentList(() => filteredAppointments);
     paginate(1);
   };
