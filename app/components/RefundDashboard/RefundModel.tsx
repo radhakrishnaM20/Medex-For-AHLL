@@ -17,6 +17,7 @@ import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
+import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 
 
 const RefundModel = ({
@@ -47,8 +48,8 @@ const RefundModel = ({
   const [show, setShow] = useState(false);
 
   const defaultValueForDate: any = new Date(new Date().setDate(14));
-
-
+  const [approvalListOrders, setApprovalListOrders] = useState<any>();
+  const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
   const [transactionIdForCombinePaymentMode, setTransactionIdForCombinePaymentMode] = useState<any>("")
   const [transactionIdForloyaltyPoint, setTransactionIdForloyaltyPoint] = useState<any>("")
   const [transactionIdForDeposit, setTransactionIdForDeposit] = useState<any>("")
@@ -85,7 +86,7 @@ const RefundModel = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUser",loggedInUser);
+  console.log("loggedInUser", loggedInUser);
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
 
   let deduction = 0;
@@ -416,7 +417,21 @@ const RefundModel = ({
     setShow(true);
 
   };
-
+  const showTrackApprovalsSlider = async (e: any) => {
+    let objapprovalListOrders:any=[]
+    const getApprovalsList = await ordersService
+      .trackApprovalLog(creditNoteAPIData?.orderId)
+      .then((res) => {
+        for (let i = 0; i < res?.data?.approvalList?.length; i++) {
+          console.log(res?.data?.approvalList?.[i]?.changeLog, "res?.data?.approvalList");
+          for (let j = 0; j < res?.data?.approvalList?.[i]?.changeLog?.length; j++) {
+            objapprovalListOrders.push(res?.data?.approvalList?.[i]?.changeLog?.[j]);
+          }
+        }
+        setApprovalListOrders(() => objapprovalListOrders);
+      });
+    setShowApprovalsSlider(true);
+  };
 
   const fileHandlerForCombinePayment = async (event: any) => {
     const file = event.target.files;
@@ -523,8 +538,8 @@ const RefundModel = ({
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode,
-          "paymentGateway":PAYMENT_MODES_RESPONSE?.NEFT,
-          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
+          "paymentGateway": PAYMENT_MODES_RESPONSE?.NEFT,
+          "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -560,11 +575,11 @@ const RefundModel = ({
             "refundedMode": creditNoteAPIData?.patientDepositId ? PAYMENT_MODES?.SELF_REFUND : creditNoteAPIData?.orderId ? PAYMENT_MODES?.Bill_Credit : creditNoteAPIData?.depositId ? PAYMENT_MODES?.DEPOSIT_Credit : PAYMENT_MODES?.REFUND,
             "refundedAmount": Number(defaultValueForDeposit),
             "transactionReferenceNo": transactionIdForDeposit,
-            "transactionDate":  Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
+            "transactionDate": Math.floor(new Date(refundDateForDeposit).getTime() / 1000),
             "refundedRemarks": remarkForDeposit,
             "uploadDoc": uploadDocForDeposit,
-            "paymentGateway":PAYMENT_MODES_RESPONSE?.DEPOSIT,
-            "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
+            "paymentGateway": PAYMENT_MODES_RESPONSE?.DEPOSIT,
+            "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
           }
           tempRefundAmountArray.push({ ...refundAmontArray })
         }
@@ -596,11 +611,11 @@ const RefundModel = ({
           "refundedMode": PAYMENT_MODES?.LOYALTYPOINT,
           "refundedAmount": Number(defaultValueForLoyaltyPoint),
           "transactionReferenceNo": transactionIdForloyaltyPoint,
-          "transactionDate":  Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
+          "transactionDate": Math.floor(new Date(refundDateForLoyaltyPoint).getTime() / 1000),
           "refundedRemarks": remarkForLoyaltyPoint,
           "uploadDoc": uploadDocForLoyaltyPoint,
-          "paymentGateway":PAYMENT_MODES_RESPONSE?.LOYALTYPOINT,
-          "paymentReceivedBy":loggedInUser?.metaInfo?.updatedBy
+          "paymentGateway": PAYMENT_MODES_RESPONSE?.LOYALTYPOINT,
+          "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
         },
           tempRefundAmountArray.push({ ...refundAmontArray })
       }
@@ -643,7 +658,7 @@ const RefundModel = ({
       },
       "refundedInfo": tempRefundAmountArray
     }
-    let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId( CreditNotesData?.facilityInfo?.facilityId, CreditNotesData); //loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    let updateAhllCreditNote = await creditNoteService.updateAhllCreditNoteByCreditNoteId(CreditNotesData?.facilityInfo?.facilityId, CreditNotesData); //loggedInUser?.decodedTokenInfo?.facility?.facilityId
 
     updateRefundInfo();
 
@@ -684,8 +699,11 @@ const RefundModel = ({
   return (
 
     <div className="w-full  px-5 py-3 space-y-3">
-
-
+      <TrackApprovalsSlider
+        show={showApprovalsSlider}
+        setShow={setShowApprovalsSlider}
+        approvalListOrders={approvalListOrders}
+      />
       <div>
         <div className="border-b">
           {/* <div className="p-4 bg-surface mb-2  font-semibold text-center">Customer Details</div> */}
@@ -1094,6 +1112,17 @@ const RefundModel = ({
                             </button>
                           </div>
                         ) : null}
+
+                        {(
+                          <div className="px-1 pb-2 flex justify-end">
+                            <button
+                              onClick={(e) => showTrackApprovalsSlider(e)}
+                              className="underline text-blue-800 mr-2 cursor-pointer"
+                            >
+                              Track Approval
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1207,7 +1236,7 @@ const RefundModel = ({
 
         </div>
         {
-          creditNoteAPIData?.creditTo?.clientType === "employer" || creditNoteAPIData?.status === "cancel_without_refund"  ? null :
+          creditNoteAPIData?.creditTo?.clientType === "employer" || creditNoteAPIData?.status === "cancel_without_refund" ? null :
             <>
               {
                 creditNoteAPIData?.status !== "refunded" ?

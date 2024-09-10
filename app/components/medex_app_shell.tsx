@@ -173,6 +173,13 @@ const navigation = [
     current: false,
     value: "regenerateInvoice",
   },
+  {
+    name: "Order Cancel days",
+    href: "/regenerateBill/updateCancelDay",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "updateCancelDays",
+  },
 
   {
     name: "Leads",
@@ -805,13 +812,13 @@ function MedeXAppShell({
                       <div className="px-2 space-y-1">
                         {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
                           secondaryNavigation?.map((item) => (
-                            <Link href={item.href} key={item.name}>
+                            <Link href={item?.href} key={item?.name}>
                               <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
                                 <item.icon
                                   className="mr-4 h-6 w-6"
                                   aria-hidden="true"
                                 />
-                                {item.name}
+                                {item?.name}
                               </a>
                             </Link>
                           ))
