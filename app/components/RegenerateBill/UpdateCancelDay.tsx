@@ -140,6 +140,7 @@ function UpdateCancelDay() {
                                 <input
                                     placeholder="Enter No.of days"
                                     value={noOfCancelDays}
+                                    maxLength={3}
                                     className="max-w-sm w-80 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                                     onChange={(e) => noOfCancelDaysHandler(e)}
                                     type="text"
@@ -162,7 +163,7 @@ function UpdateCancelDay() {
                         {tableEnabled && selectedFilterElement ?
                             <div className="flex justify-end m-3">
                                 <button
-                                    onClick={onGenerateNewInvoiceButton}
+                                    // onClick={onGenerateNewInvoiceButton}
                                     className="flex-end px-2 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                                 >
                                     Update
