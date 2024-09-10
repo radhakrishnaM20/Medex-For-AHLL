@@ -188,7 +188,6 @@ const CapDashboard = () => {
   }, [dateFilters]);
 
   const list = async (action: any) => {
-    console.log(action, "TheActionsData");
     getRequiredPageNumber(action);
     let filters: any = {
       from: dateFilters?.from * 1,
@@ -200,6 +199,8 @@ const CapDashboard = () => {
     setStoreAllData(() => appointmentsData?.data?.capOrders);
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
   };
+
+  console.log(storeAllData, "TheActionsData");
 
   const BillingKeys = [
     "customerInfo.fullName",
@@ -224,7 +225,7 @@ const CapDashboard = () => {
     } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
       // Filter by patient name only
       filteredAppointments = storeAllData?.filter((appointment: any) =>
-        appointment?.customerInfo?.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
@@ -237,10 +238,10 @@ const CapDashboard = () => {
       filteredAppointments = storeAllData?.filter((appointment: any) =>
         appointment?.status === statusFilter &&
         (
-          appointment.customerInfo.uhid.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.capAppointmentDisplayId.toLowerCase().includes(searchValue.toLowerCase()) ||
-          appointment.customerInfo.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.customerInfo?.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.customerInfo?.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
           appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
           appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())
         )
@@ -254,7 +255,7 @@ const CapDashboard = () => {
 
     console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
     // Update the state with the filtered appointments and reset pagination to page 1
-    setPatientName(searchValue);
+    setPatientName(()=>searchValue);
     setCapAppointmentList(() => filteredAppointments);
     paginate(1);
   };
@@ -986,6 +987,12 @@ const CapDashboard = () => {
                       </th>
                       <th
                         scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        H.B Order Id
+                      </th>
+                      <th
+                        scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
@@ -1027,7 +1034,20 @@ const CapDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.capAppointmentDisplayId}
+                          <div>
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Bill Details"
+                              >
+                                <button
+                                  onClick={() => openViewPopup(res)}
+                                  className="cursor:alias bg-transparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-full"
+                                >
+                                   {res?.capAppointmentDisplayId}
+                                </button>
+                              </div>
+                            </div>
+                           
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.fullName}
@@ -1040,6 +1060,9 @@ const CapDashboard = () => {
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.billedInfo?.visitDisplayId || '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.hbOrderId || '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
