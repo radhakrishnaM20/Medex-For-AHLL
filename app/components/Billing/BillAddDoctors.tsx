@@ -267,7 +267,7 @@ const BillAddDoctors = ({
                     ? getDocsFromSearch && (
                       <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                         {getDocsFromSearch?.map((items: any, idx) =>
-                          items?.doctorTariffs?.filter((obj:any)=>obj?.newVisitTariff>0)?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => {
+                          items?.doctorTariffs?.filter((obj: any) => obj?.newVisitTariff > 0)?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
                             <Combobox.Option
                               key={idx}
                               value={{ item, doctorRateCardId: items?.doctorRateCardId }}
@@ -321,7 +321,7 @@ const BillAddDoctors = ({
                               )}
                             </Combobox.Option>
 
-                          })
+                          ))
                         )}
                       </Combobox.Options>
                     )
