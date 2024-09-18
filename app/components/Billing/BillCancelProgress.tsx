@@ -9,7 +9,7 @@ import {
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import BillCancelAction from "./BillCancelAction";
-import Message from "./Message";
+// import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";
@@ -21,7 +21,6 @@ import TableList from "../fullfillments/tableItems";
 import fulfillmentService from "../../services/fulfillment.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillTotalForApproval from "./BillTotalForApproval";
-
 
 
 const initialValues = {
@@ -65,6 +64,7 @@ const BillCancelProgress = () => {
   const [hidecancel, setHideCancel] = useState(false);
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [fulfillmentData, setFulfillmentData] = useState([]);
+  
 
 
   const queryParams = new URLSearchParams(window.location.search);
@@ -75,7 +75,7 @@ const BillCancelProgress = () => {
     setShowButtons(!isApprovalRequested);
   }, [isApprovalRequested]);
 
-console.log("showButtons11111",showButtons)
+  console.log("showButtons11111", showButtons)
 
   const getData = async () => {
     let amountPaid = 0;
@@ -92,7 +92,7 @@ console.log("showButtons11111",showButtons)
         localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = medexOrder?.orderId;
         apiSchemaFormat.status = medexOrder?.status;
-        apiSchemaData.changelog = medexOrder?.changelog;
+        apiSchemaFormat.changelog = medexOrder?.changelog;
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.customerInfo.medexUID;
         apiSchemaFormat.customerInfo.appUserId =
@@ -131,7 +131,8 @@ console.log("showButtons11111",showButtons)
           medexOrder?.referralInfo?.contactInfo.email;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo?.phoneNumber;
-        apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount
+          apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
+          apiSchemaFormat.cancelRefBillNo = medexOrder?.cancelRefBillNo
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -198,7 +199,7 @@ console.log("showButtons11111",showButtons)
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
 
-        setApiSchemaData({...apiSchemaFormat});
+        setApiSchemaData({ ...apiSchemaFormat });
       }
     } catch (error: any) {
       console.log(error.message);
@@ -223,10 +224,10 @@ console.log("showButtons11111",showButtons)
   }, [
     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
     router?.query?.orderId,
-    
+
   ]);
 
-
+  console.log(apiSchemaData?.refundInfo, "refundInforefundInforefundInforefundInfo-123");
 
   const getCancelledItemsData = useCallback((itemsData) => {
     if (cancelledItems.length === 0) {
@@ -267,7 +268,7 @@ console.log("showButtons11111",showButtons)
             approvalAmount={approvalAmount}
             setApprovalAmount={setApprovalAmount}
             approvalLogId={approvalLogId}
-            commanApproval = {showButtons}
+            commanApproval={showButtons}
           />
         </div>
         <div>
@@ -289,13 +290,11 @@ console.log("showButtons11111",showButtons)
         ) : null} */}
 
         <div className="mb-20">
-          {/* {apiSchemaData?.status ===
-            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? ( */}
-            <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
-          {/* ) : null }*/}
           
+          <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
+
           {apiSchemaData?.status ===
-            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ? (
+            MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS && apiSchemaData?.refundInfo ? (
             <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
           ) : null}
         </div>

@@ -260,7 +260,8 @@ const BillCancelAction = ({
         .updateApproval(
           approvalLogId,
           loggedInUser.email,
-          ApprovalStatus.APPROVED
+          ApprovalStatus.APPROVED,
+          rejectRemarks
         )
         .then((res) => {
           console.log("resresresresresresresresres", res)
@@ -801,7 +802,8 @@ const BillCancelAction = ({
                   </div>
                 </div>
               )} */}
-            {selectedApproval.title === ApprovalType.REJECTED &&
+            {
+            // selectedApproval.title === ApprovalType.REJECTED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
                   <div>

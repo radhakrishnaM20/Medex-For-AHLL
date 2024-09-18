@@ -618,6 +618,13 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.approvalTrack}?sourceId=${sourceId}`,
     });
   }
+
+  updateNoOfCancelDaysToOrder(orderId:any, NoOfCancelDays:number) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancellationDaysByOrderId}/${orderId}/days/${NoOfCancelDays}`
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
