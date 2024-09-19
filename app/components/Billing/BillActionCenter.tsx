@@ -280,7 +280,7 @@ const BillActionCenter = ({
       setOpen(true)
     }
     else {
-      if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) > 0) {
+      if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) >= 0) {
         if ((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)) <= moment().tz('Asia/Kolkata').unix()) {
           setAlertMessage("Cancellation duration is exceeded.Please check with IT Team...!!");
           setAlertMessageStatus(true);
