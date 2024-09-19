@@ -298,8 +298,8 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
         apiSchemaFormat.postBillDiscount = {};
-        apiSchemaData.orderId = null,
-          apiSchemaData.genericDocumentsUpload = [],
+        apiSchemaFormat.orderId = null,
+        apiSchemaFormat.genericDocumentsUpload = [],
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -677,30 +677,6 @@ const CorporateBill = () => {
   };
 
   console.log(apiSchemaData, "api schema data first");
-
-  //#region 
-  // const getCreditNoteByPatientId = async () => {
-  //   console.log(loggedInUser, "loggedinUser");
-  //   const creditnote = await creditNoteService.getCreditnoteByPatientId(
-  //     loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //     apiSchemaData?.customerInfo?.appUserId
-  //   );
-
-  //   creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
-  //     if (router?.query?.orderId === creditNoteData?.orderId) {
-  //       console.log(creditNoteData, "creditNoteDataaaa");
-  //       setCreditNoteId(creditNoteData?.creditNoteId);
-
-  //     }
-  //     creditNoteID = creditNoteData?.creditNoteId;
-
-  //   });
-
-  // };
-  // console.log(creditNoteID, "CreditNoteId")
-  // console.log(creditNoteId, "NoteIdcredit");
-
-  //#endregion
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
