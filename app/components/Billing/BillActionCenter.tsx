@@ -672,7 +672,7 @@ const BillActionCenter = ({
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_REFUNDABLE;
       }
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.NON_REFUNDABLE) {
-        orderApprovalType = ApprovalFlowTypes?.CORPORATE_NON_REFUNDABLE_NON_REFUNDABLE;
+        orderApprovalType = ApprovalFlowTypes?.CORPORATE_NON_REFUNDABLE;
       }
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
