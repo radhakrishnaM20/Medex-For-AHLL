@@ -15,6 +15,8 @@ import {
   ValueTransferItemStatus,
   CreditFor,
   DISCOUNT_TYPES,
+  RefundTypes,
+  ApprovalFlowTypes,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -278,6 +280,15 @@ const BillActionCenter = ({
       setOpen(true)
     }
     else {
+      if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) > 0) {
+        if ((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)) <= moment().tz('Asia/Kolkata').unix()) {
+          setAlertMessage("Cancellation duration is exceeded.Please check with IT Team...!!");
+          setAlertMessageStatus(true);
+          return;
+        }
+      }
+
+
       let tempTableItemData = tableItemData?.map((item: any) => {
         if (
           item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
@@ -338,7 +349,7 @@ const BillActionCenter = ({
       // Iterate through the JSON data and count line items with the status "cancel_requested"
       let selectedCancelRequestedCount: any = 0;
       tableItemData?.forEach((lineItem) => {
-        if (lineItem.status === "cancel_requested") {
+        if (lineItem.status === LineItemStatus?.CANCEL_REQUESTED) {
           selectedCancelRequestedCount++;
         }
       });
@@ -350,52 +361,20 @@ const BillActionCenter = ({
       // );
     });
     console.log("tableItemData", tableItemData);
-    if (ApiData?.refundableAmount > 0) {
-      let approvaltype = ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
-      await iamService
-        .getApprovalAuthorityList(
-          ApiData?.facilityInfo?.facilityId,
-          approvaltype
-        )
-        .then((res) => {
-          if (res?.data?.list?.hierarchyList?.length > 0) {
-            res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
-              authorityInfo.status = "Pending";
-              if (authorityInfo?.level == 1) {
-                setCurrentApprover(authorityInfo);
-              }
-            });
-            setApprovalsList(res?.data?.list);
-            console.log("cancelledItems", cancelledItems)
-            if (
-              cancelledItems.filter(
-                (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
-              ).length > 0
-            ) {
-              MedexOrderStatus.HIDDEN = true;
-              setOpenCancelRemarks(true);
-              setPrintInvoice(false);
-            } else {
-              setAlertMessage("Please Select Items For Cancelling...");
-              setAlertMessageStatus(true);
-              setOpenModal(() => false);
-              return;
-            }
-          }
-          else {
-            setAlertMessage(
-              "Please add approval heirarchy before performing order cancellation"
-            );
-            setAlertMessageStatus(true);
-            // setOpenModal(()=>false);
-          }
-          setOpenModal(() => false);
-        });
-    }
-    else {
+
+    if (
+      cancelledItems.filter(
+        (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
+      ).length > 0
+    ) {
       MedexOrderStatus.HIDDEN = true;
       setOpenCancelRemarks(true);
       setPrintInvoice(false);
+    } else {
+      setAlertMessage("Please Select Items For Cancelling...");
+      setAlertMessageStatus(true);
+      setOpenModal(() => false);
+      return;
     }
   };
 
@@ -565,9 +544,9 @@ const BillActionCenter = ({
 
     let cancelInfo = {
       cancelledAt: moment(new Date()).unix(),
-      cancelledBy: "",
+      cancelledBy: loggedInUser?.resourceId,
       cancelReason: reason ? reason : "",
-      description: "",
+      description: "cancelled with out approval",
     };
 
     tempApiData.cancelInfo = cancelInfo;
@@ -673,16 +652,65 @@ const BillActionCenter = ({
     ApiData.cancelInfo = cancelInfo;
 
     let approvalLogList: any;
+    let orderApprovalType: any;
+    if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+      if (ApiData?.refundInfo?.refundMode === RefundTypes?.REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.RETAIL_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode === RefundTypes?.NON_REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.RETAIL_NON_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.RETAIL_CANCEL_WITH_OUT_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode ==="" ||ApiData?.refundInfo?.refundMode ===" ") {
+        orderApprovalType = ApprovalFlowTypes?.RETAIL_ZERO_REFUND
+      }
+    }
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      if (ApiData?.refundInfo?.refundMode === RefundTypes?.REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.CORPORATE_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode === RefundTypes?.NON_REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.CORPORATE_NON_REFUNDABLE_NON_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
+        orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
+      }
+      else if (ApiData?.refundInfo?.refundMode ==="" ||ApiData?.refundInfo?.refundMode ===" ") {
+        orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
+      }
+    }
 
     let approvalLog = {
       sourceId: ApiData?.orderId,
-      approvalType:ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL,
+      approvalType: orderApprovalType,//ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       sourceInfo: ApiData,
     };
     approvalLogList = approvalsList?.hierarchyList;
 
-    // let approvalHierarchyId: any = "";
+    let approvaltype = orderApprovalType; //ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
+    await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId,approvaltype)
+      .then((res) => {
+        if (res?.data?.list?.hierarchyList?.length > 0) {
+          res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
+            authorityInfo.status = "Pending";
+            if (authorityInfo?.level == 1) {
+              setCurrentApprover(authorityInfo);
+            }
+          });
+          setApprovalsList(res?.data?.list);
+          console.log("cancelledItems", cancelledItems)
+        }
+        else {
+          setAlertMessage(
+            "Please add approval heirarchy before performing order cancellation"
+          );
+          setAlertMessageStatus(true);
+        }
+        setOpenModal(() => false);
+      });
 
     await ordersService.createApprovallog({ approvalLog }).then((res) => {
       console.log(res, `createApprovallog`);
@@ -3353,6 +3381,7 @@ const BillActionCenter = ({
           reason={reason}
           setReason={setReason}
           cancelRequestedCount={cancelRequestedCount}
+          disabled={false}
         />
       </div>
       <div>

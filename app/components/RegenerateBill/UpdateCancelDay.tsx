@@ -48,7 +48,11 @@ function UpdateCancelDay() {
         setSelectedFilterElement(e.target.value)
     };
     const noOfCancelDaysHandler = async (e: any) => {
-        setNoOfcancelDays(e.target.value)
+        var regex = /^[0-9]*$/;
+        let isValid = regex.test(e.target.value);
+        if (isValid === true) {
+            setNoOfcancelDays(e.target.value);
+        }
     };
 
     const onSubmitButtonClick = async () => {
@@ -56,7 +60,8 @@ function UpdateCancelDay() {
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
         console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId([orderBillId?.data?.order])
-        setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId)
+        setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId);
+        setNoOfcancelDays(() => orderBillId?.data?.order?.orderCancellationDays);
         if (orderBillId?.data?.order?.status === MedexOrderStatus?.CANCELLED) {
             setLoading(false)
             setAlertMessage("Order already Cancelled")
@@ -65,7 +70,6 @@ function UpdateCancelDay() {
         } else if (orderBillId?.data?.order?.status === MedexOrderStatus?.CLOSED) {
             setLoading(false)
             setTableEnabled(true)
-            setNoOfcancelDays(() => orderBillId?.data?.order?.orderCancellationDays);
         }
         else {
             setLoading(false)
@@ -76,10 +80,9 @@ function UpdateCancelDay() {
 
     }
 
-    const onGenerateNewInvoiceButton = async () => {
+    const updateCancellationDaysHandler = async () => {
         setLoading(true)
-        let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
-        // console.log(updatedInvoiceData?.data?.data?.orderData, [updatedInvoiceData?.data?.data], "updatedInvoiceData1111")
+        let updatedInvoiceData: any = await ordersService.updateNoOfCancelDaysToOrder(getOrderIdFromFilteredOrder, Number(noOfCancelDays));
         setTableEnabled(true)
         if (updatedInvoiceData?.data?.data?.message === "ok") {
             setFilterOrderBillId([updatedInvoiceData?.data?.data?.orderData]);
@@ -87,7 +90,7 @@ function UpdateCancelDay() {
 
             setPrintNewInvoiceButton(true);
             setLoading(false)
-            setAlertMessage("New Invoice Details Updated")
+            setAlertMessage("Cancellation day(s) updated...!");
             setOpen(true)
         } else {
             setLoading(false)
@@ -136,6 +139,22 @@ function UpdateCancelDay() {
                             type="text"
                         />
                         {
+                            selectedFilterElement ?
+                                <button
+                                    onClick={onSubmitButtonClick}
+                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                    Get Record
+                                </button> : null
+                        }
+                    </div>
+                    <div className="md:flex md:items-center mb-6 mt-5">
+                        <div className="md:w-1/3">
+                            <label className="block text-gray-500 font-bold md:text-right mb-1 md:mb-0 pr-4">
+                                No.Of Cancel Days.
+                            </label>
+                        </div>
+                        {
                             filterOrderBillId?.length > 0 ?
                                 <input
                                     placeholder="Enter No.of days"
@@ -146,41 +165,18 @@ function UpdateCancelDay() {
                                     type="text"
                                 /> : null
                         }
-                        {
-                            selectedFilterElement ?
-                                <button
-                                    onClick={onSubmitButtonClick}
-                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                                >
-                                    Get Record
-                                </button> : null
-                        }
-
-                    </div>
-
-                    <>
-
                         {tableEnabled && selectedFilterElement ?
                             <div className="flex justify-end m-3">
                                 <button
-                                    // onClick={onGenerateNewInvoiceButton}
+                                    onClick={updateCancellationDaysHandler}
                                     className="flex-end px-2 py-2 border border-transparent text-sm font-medium rounded-md text-green-700 bg-green-100 hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                                 >
                                     Update
                                 </button>
-                                {
-                                    printNewInvoiceButton ?
-                                        <button
-                                            onClick={handleNewInvoicePrintDownload}
-                                            className="flex-end mx-2 px-2 py-2 border border-transparent text-sm font-medium rounded-md text-orange-800 bg-orange-200 hover:bg-orange-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-700"
-                                        >
-                                            Print Invoice
-                                        </button> : null
-                                }
-
                             </div> : null
                         }
-
+                    </div>
+                    <>
                         <hr></hr>
                         {loading ? <Loader /> :
                             <>
@@ -241,6 +237,12 @@ function UpdateCancelDay() {
                                                                         scope="col"
                                                                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                                                                     >
+                                                                        NO.Of Cancel Day(s)
+                                                                    </th>
+                                                                    <th
+                                                                        scope="col"
+                                                                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
+                                                                    >
                                                                         Amount
                                                                     </th>
                                                                     <th
@@ -290,6 +292,9 @@ function UpdateCancelDay() {
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                                 {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
+                                                                            </td>
+                                                                            <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                                                                {contest?.orderCancellationDays}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                                 {isFloat(contest?.totalAfterDiscount)

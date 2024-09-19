@@ -487,3 +487,20 @@ export function medexDepositStatusDisplayName(status: DepositStatus) {
       return "New";
   }
 }
+
+export enum RefundTypes {
+  REFUNDABLE = 'refundable',
+  NON_REFUNDABLE = 'nonRefundable',
+  CANCEL_WITH_OUT_REFUNDABLE = 'cancelWithoutRefundable',
+}
+
+export enum ApprovalFlowTypes {
+  RETAIL_REFUNDABLE = 'retail_refund_approval',
+  RETAIL_NON_REFUNDABLE = 'retail_non_refund_approval',
+  RETAIL_CANCEL_WITH_OUT_REFUNDABLE = 'retail_cancellation_approval',
+  RETAIL_ZERO_REFUND = 'retail_zero_refund_approval',
+  CORPORATE_REFUNDABLE = 'corporate_refund_approval',
+  CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
+  CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
+  CORPORATE_ZERO_REFUND= 'corporate_zero_refund_approval',
+}

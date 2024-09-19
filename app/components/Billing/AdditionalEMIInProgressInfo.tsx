@@ -2,6 +2,7 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
+
     return (
         <div>
             <div className="w-full bg-secondary-50 h-10">
@@ -45,9 +46,6 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                             </dd>
                         </div>
                         <div className="sm:col-span-1">
-
-
-
                             {apiSchemaData?.sponsorInfo?.emiDocuments?.length > 0 ?
                                 <div className="sm:col-span-1 -ml-9 w-48">
                                     <div className="sm:col-span-3">
@@ -57,11 +55,8 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                                         <div className="p ">
                                             <table className="">
                                                 <tbody className="divide-y divide-gray-200 bg-onPrimary">
-                                                    {apiSchemaData?.sponsorInfo?.emiDocuments?.map((uploadedFile: any) => (
-                                                        <tr key={uploadedFile?.documentName}>
-                                                            {/* <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
-                        {uploadedFile?.documentFor}
-                      </td> */}
+                                                    {apiSchemaData?.sponsorInfo?.emiDocuments?.map((uploadedFile: any,idx:any) => (
+                                                        <tr key={idx}>
                                                             <td className="w-8 px-3 py-4 text-sm text-gray-500">
                                                                 <div className="flex">
                                                                     <PaperClipIcon
@@ -89,7 +84,6 @@ export const AdditionalEMIInProgressInfo = ({ apiSchemaData }: any) => {
                                 </div>
                                 : null}
                         </div>
-
 
                     </dl>
                 </div>
