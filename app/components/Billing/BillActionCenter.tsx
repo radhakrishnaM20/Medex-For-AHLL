@@ -280,7 +280,10 @@ const BillActionCenter = ({
       setOpen(true)
     }
     else {
+      // alert('hi');
+      console.log((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)), moment().tz('Asia/Kolkata').unix(), "moment().tz('Asia/Kolkata').unix()");
       if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) >= 0) {
+
         if ((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)) <= moment().tz('Asia/Kolkata').unix()) {
           setAlertMessage("Cancellation duration is exceeded.Please check with IT Team...!!");
           setAlertMessageStatus(true);
@@ -663,7 +666,7 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.RETAIL_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else if (ApiData?.refundInfo?.refundMode ==="" ||ApiData?.refundInfo?.refundMode ===" ") {
+      else if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") {
         orderApprovalType = ApprovalFlowTypes?.RETAIL_ZERO_REFUND
       }
     }
@@ -677,7 +680,7 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else if (ApiData?.refundInfo?.refundMode ==="" ||ApiData?.refundInfo?.refundMode ===" ") {
+      else if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
       }
     }
@@ -691,7 +694,7 @@ const BillActionCenter = ({
     approvalLogList = approvalsList?.hierarchyList;
 
     let approvaltype = orderApprovalType; //ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
-    await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId,approvaltype)
+    await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, approvaltype)
       .then((res) => {
         if (res?.data?.list?.hierarchyList?.length > 0) {
           res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
