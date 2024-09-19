@@ -1,6 +1,7 @@
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
 import {
+  ApprovalFlowTypes,
   ApprovalType,
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -43,7 +44,7 @@ function CancellationOrdersDashboard() {
   const currentPost = paginateIndex(
     currentPage,
     postPerPage,
-    cancellationInProgress
+    orderDataByFilter
   );
 
   let indexOfLastPost = currentPage * postPerPage;
@@ -66,15 +67,15 @@ function CancellationOrdersDashboard() {
     let approvals = [];
 
     try {
-      const ordersApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.ORDERS_APPROVAL);
-      const corporateApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType.CORPORATE_APPROVAL);
+      const ordersApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.ORDERS_APPROVAL);
+      const corporateApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.CORPORATE_APPROVAL);
     
       const ordersApprovalList = ordersApprovalResponse?.data?.approvalList || [];
       const corporateApprovalList = corporateApprovalResponse?.data?.approvalList || [];
     
       approvals = [...ordersApprovalList, ...corporateApprovalList];
     
-      const cancellationInProgress:any = approvals.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+      const cancellationInProgress:any = approvals?.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
     
       setCancellationInProgress(cancellationInProgress);
       setOrderDataByFilter(cancellationInProgress);
@@ -182,7 +183,7 @@ function CancellationOrdersDashboard() {
                   </tr>
                 )}
                 {currentPostInPage.length > 0
-                  ? currentPostInPage.map((order: any, idx: any) => (
+                  ? currentPostInPage?.map((order: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
@@ -255,13 +256,16 @@ function CancellationOrdersDashboard() {
                       </td>
                     </tr>
                   ))
-                  : currentPost.map((order: any, idx: any) => (
+                  : currentPost?.map((order: any, idx: any) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {order?.orderDisplayId}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {order?.orderBillId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {order?.openInfo?.openedAt
