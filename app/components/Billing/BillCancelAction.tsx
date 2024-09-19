@@ -95,168 +95,22 @@ const BillCancelAction = ({
     setRejectRemarks(e.target.value);
   };
 
-  const cancelPackage =async (e: any) => {
-    // setDisableApproval(true)
-    setDisableApproval(true)
+  const cancelPackage = async (e: any) => {
     if (selectedApproval.title === ApprovalType.REJECTED) {
       if (
-        rejectRemarks === undefined ||
+        rejectRemarks === undefined || rejectRemarks ==="" || rejectRemarks ===" "||
         rejectRemarks === null ||
-        rejectRemarks.length <= 0
+        rejectRemarks.length === 0
       ) {
-        setAlertMessage("Please Enter Remarks While Rejecting");
         setAlertMessageStatus(true);
+        setAlertMessage("Please Enter Remarks While Rejecting");
         return;
       }
     }
-
-    //#region
-    // const creditNoteShema = {
-    //   invoiceId: "",
-    //   orderId: ApiData?.orderId,
-    //   clientId: ApiData?.clientId,
-    //   status: selectedApproval.title,
-    //   customerInfo: {
-    //     medexUID: ApiData?.customerInfo?.medexUID,
-    //     appUserId: ApiData?.customerInfo?.appUserId,
-    //     appUserDisplayId: ApiData?.customerInfo?.appUserDisplayId,
-    //     fullName: ApiData?.customerInfo?.fullName,
-    //     dobInEpoch: ApiData?.customerInfo?.dobInEpoch ? ApiData?.customerInfo?.dobInEpoch : "",
-    //     gender: ApiData?.customerInfo?.gender
-    //       ? ApiData?.customerInfo?.gender
-    //       : "",
-    //     email: ApiData?.customerInfo?.email,
-    //     phone: ApiData?.customerInfo?.phone,
-    //     address: ApiData?.customerInfo?.address,
-    //     uhid: "",
-    //   },
-    //   employerInfo: {
-    //     employerId: ApiData?.employerInfo?.employerId
-    //       ? ApiData?.employerInfo?.employerId
-    //       : "",
-    //     employerName: ApiData?.employerInfo?.employerName
-    //       ? ApiData?.employerInfo?.employerName
-    //       : "",
-    //     employeeIdentityDocuments: ["", ""],
-    //   },
-    //   facilityInfo: {
-    //     facilityId: ApiData?.facilityInfo?.facilityId,
-    //     facilityName: ApiData?.facilityInfo?.facilityName,
-    //     facilityType: "",
-    //   },
-    //   lineItems: ApiData?.lineItems.filter(
-    //     (items: any) =>
-    //       items?.status === LineItemStatus.CANCELLED
-    //     // ||
-    //     // items?.status === LineItemStatus.CANCEL_REQUESTED
-    //   ),
-    //   rateCardInfo: ApiData?.rateCardInfo,
-    //   // creditAmount: approvalAmount,
-    //   creditAmount: ApiData?.refundableAmount,
-
-    //   totalAmount: ApiData?.totalAfterDiscount,
-
-    //   creditTo: {
-    //     name: ApiData?.customerInfo?.fullName,
-    //     address: ApiData?.customerInfo?.address,
-    //     clientType: "", // creditAt?.clientType,
-    //     refundMode: ApiData?.refundInfo?.refundMode, // creditAt?.refundMode,
-    //     // ApiData?.refundInfo?.refundMode === RefundMode?.
-    //     upiDetails: {
-    //       upiId: ApiData?.refundInfo?.upiDetails?.upiId,
-    //     },
-    //     bankDetails: {
-    //       accountName: ApiData?.refundInfo?.bankDetails?.accountName, //creditAt?.accountName,
-    //       accountNo: ApiData?.refundInfo?.bankDetails?.accountNo, //creditAt?.accountNo,
-    //       ifsc: ApiData?.refundInfo?.bankDetails?.ifsc //creditAt?.ifsc
-    //     },
-    //   },
-    //   templateInfo: { templateId: "", templateName: "" },
-    //   notes: ApiData?.cancelInfo?.cancelReason,
-    //   metaInfo: ApiData?.metaInfo,
-
-    // };
-    // const lineItemsSum = ApiData?.lineItems?.reduce(function (
-    //   accumulator: any,
-    //   item: any
-    // ) {
-    //   return Number(accumulator) + Number(item?.totalAfterDiscount);
-    // },
-    //   0);
-
-    // const totalPaymentSum = ApiData?.payments?.reduce(function (
-    //   accumulator: any,
-    //   item: any
-    // ) {
-    //   return Number(accumulator) + Number(item?.paymentAmount / 100);
-    // },
-    //   0);
-
-    // if (lineItemsSum === totalPaymentSum) {
-    //   ApiData.closedInfo.closedAt = moment(new Date()).unix();
-    //   ApiData.closedInfo.description = "";
-    //   ApiData.status = MedexOrderStatus.CLOSED;
-    // }
-    // if (lineItemsSum > totalPaymentSum) {
-    //   ApiData.openInfo.description = rejectRemarks;
-    //   ApiData.status = MedexOrderStatus.PENDING;
-    // }
-
-    // ApiData.closedInfo.closedAt = moment(new Date()).unix();
-    // ApiData.cancelInfo.cancelledAt = moment(new Date()).unix(),
-    //   ApiData.cancelInfo.cancelledBy = loggedInUser?.resourceId;
-    // ApiData.cancelInfo.description = "";
-    // const orderSchema = {
-    //   order: ApiData,
-    //   creditNote: creditNoteShema,
-    // };
-    //#endregion
+    setDisableApproval(true);
 
     if (selectedApproval?.title === ApprovalType?.APPROVED) {
-      //#region
-      // cancelledItems?.map((item: any) => {
-      //   if (item.status === LineItemStatus.CANCEL_REQUESTED) {
-      //     item.status = LineItemStatus.CANCELLED;
-      //     setCancelledItems(cancelledItems, { item });
-      //   }
-      // });
-
-      // orderTableItems.map((order: any) => {
-      //   cancelledItems.map((contest: any) => {
-      //     if (order?.itemId === contest?.itemId && order?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
-      //       // if(contest?.status === LineItemStatus.CANCEL_REQUESTED){
-      //       //   contest?.status === LineItemStatus.CANCELLED
-      //       //   setCancelledItems(cancelledItems, { contest });
-      //       // }
-      //       order.status = contest?.status;
-      //     }
-
-      //   });
-      // });
-
-      // creditNoteShema.lineItems = cancelledItems?.filter(
-      //   (cancelled: any) => cancelled?.status === LineItemStatus.CANCELLED
-      // );
-
-      // let orderLineItem = {
-      //   orderLineItem: cancelledItems.filter(
-      //     (item: any) => item.status === LineItemStatus.CANCELLED
-      //   ),
-      // };
-
-      // // orderSchema.order.refundInfo.refundAmount = approvalAmount;
-      // orderSchema.order.refundInfo.refundAmount = totalRefundableAmount;
-      // orderSchema.order.lineItems = orderTableItems;
-
-      // let deletedItemsSchema = {
-      //   orderLineItem: cancelledItems.filter(
-      //     (item: any) => item.status === LineItemStatus.CREATED
-      //   ),
-      // };
-
-      //#endregion
-      
-     await ordersService
+      await ordersService
         .updateApproval(
           approvalLogId,
           loggedInUser.email,
@@ -339,7 +193,7 @@ const BillCancelAction = ({
       // let deletedItemsSchema = {
       //   orderLineItem: cancelledItems,
       // };
-      //#endregion
+      //#endregion  
       await ordersService
         .updateApproval(
           approvalLogId,
@@ -366,7 +220,7 @@ const BillCancelAction = ({
 
 
           } else {
-            setDisableApproval(()=>false)
+            setDisableApproval(() => false)
             setTitleDatavalue("Something went wrong....!");
             setOpen(true);
           }
@@ -803,7 +657,7 @@ const BillCancelAction = ({
                 </div>
               )} */}
             {
-            // selectedApproval.title === ApprovalType.REJECTED &&
+              // selectedApproval.title === ApprovalType.REJECTED &&
               ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
                 <div>
                   <div>
@@ -858,66 +712,66 @@ const BillCancelAction = ({
                                 leaveFrom="opacity-100"
                                 leaveTo="opacity-0"
                               >
-                                
-                                   <button >
-                                    <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                      {ApprovalOptions.map((option) => (
-                                        <Listbox.Option
-                                          key={option.title}
-                                          className={({ active }) =>
-                                            classNames(
-                                              active
-                                                ? "text-onPrimary bg-indigo-500"
-                                                : "text-secondary-900",
-                                              "cursor-default select-none relative p-4 text-sm"
-                                            )
-                                          }
-                                          value={option}
-                                        >
-                                          {({ selected, active }) => (
-                                            <div className="flex flex-col">
-                                              <div className="flex justify-between">
-                                                <p
+
+                                <button >
+                                  <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                    {ApprovalOptions.map((option) => (
+                                      <Listbox.Option
+                                        key={option.title}
+                                        className={({ active }) =>
+                                          classNames(
+                                            active
+                                              ? "text-onPrimary bg-indigo-500"
+                                              : "text-secondary-900",
+                                            "cursor-default select-none relative p-4 text-sm"
+                                          )
+                                        }
+                                        value={option}
+                                      >
+                                        {({ selected, active }) => (
+                                          <div className="flex flex-col">
+                                            <div className="flex justify-between">
+                                              <p
+                                                className={
+                                                  selected
+                                                    ? "font-semibold"
+                                                    : "font-normal"
+                                                }
+                                              >
+                                                {option.title}
+                                              </p>
+                                              {selected ? (
+                                                <span
                                                   className={
-                                                    selected
-                                                      ? "font-semibold"
-                                                      : "font-normal"
+                                                    active
+                                                      ? "text-onPrimary"
+                                                      : "text-indigo-500"
                                                   }
                                                 >
-                                                  {option.title}
-                                                </p>
-                                                {selected ? (
-                                                  <span
-                                                    className={
-                                                      active
-                                                        ? "text-onPrimary"
-                                                        : "text-indigo-500"
-                                                    }
-                                                  >
-                                                    <CheckIcon
-                                                      className="h-5 w-5"
-                                                      aria-hidden="true"
-                                                    />
-                                                  </span>
-                                                ) : null}
-                                              </div>
-                                              <p
-                                                className={classNames(
-                                                  active
-                                                    ? "text-indigo-200"
-                                                    : "text-secondary-500",
-                                                  "mt-2"
-                                                )}
-                                              >
-                                                {option.description}
-                                              </p>
+                                                  <CheckIcon
+                                                    className="h-5 w-5"
+                                                    aria-hidden="true"
+                                                  />
+                                                </span>
+                                              ) : null}
                                             </div>
-                                          )}
-                                        </Listbox.Option>
-                                      ))}
-                                    </Listbox.Options>
-                                  </button> 
-                                
+                                            <p
+                                              className={classNames(
+                                                active
+                                                  ? "text-indigo-200"
+                                                  : "text-secondary-500",
+                                                "mt-2"
+                                              )}
+                                            >
+                                              {option.description}
+                                            </p>
+                                          </div>
+                                        )}
+                                      </Listbox.Option>
+                                    ))}
+                                  </Listbox.Options>
+                                </button>
+
 
                               </Transition>
                             </div>
@@ -939,9 +793,9 @@ const BillCancelAction = ({
       </div>
       <div>
         <AlertMesseages
-          alertMessageStatus={alertMessageStatus}
-          setAlertMessageStatus={setAlertMessageStatus}
-          alertMessage={alertMessage}
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
         />
       </div>
     </>
