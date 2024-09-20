@@ -423,10 +423,11 @@ const RefundModel = ({
       .trackApprovalLog(creditNoteAPIData?.orderId)
       .then((res) => {
         for (let i = 0; i < res?.data?.approvalList?.length; i++) {
-          console.log(res?.data?.approvalList?.[i]?.changeLog, "res?.data?.approvalList");
-          for (let j = 0; j < res?.data?.approvalList?.[i]?.changeLog?.length; j++) {
-            objapprovalListOrders.push(res?.data?.approvalList?.[i]?.changeLog?.[j]);
-          }
+          objapprovalListOrders.push(res?.data?.approvalList?.[i]);
+          console.log(res?.data?.approvalList?.[i], "res?.data?.approvalList");
+          // for (let j = 0; j < res?.data?.approvalList?.[i]?.changeLog?.length; j++) {
+          //   objapprovalListOrders.push(res?.data?.approvalList?.[i]?.changeLog?.[j]);
+          // }
         }
         setApprovalListOrders(() => objapprovalListOrders);
       });

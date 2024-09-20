@@ -456,7 +456,7 @@ const ItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.depositId)
       .then((res) => {
-        setApprovalListOrders(res?.data.approvalList?.changeLog);
+        setApprovalListOrders(res?.data.approvalList);//changeLog
       });
     setShowApprovalsSlider(true);
   };
