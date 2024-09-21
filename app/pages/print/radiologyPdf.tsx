@@ -10,10 +10,10 @@ const radiologyPdfData = ({ getData,
   emrResourceInfoFromEMR,
   emrDoctorInfoFromEMR }: any) => {
   return <RadiologyPdfData radiologyData={getData}
-  headerPref={headePref}
-  footerContentPref={footerContentPref}
-  getEmrResourceInfoFromEMR={emrResourceInfoFromEMR}
-  getEmrDoctorInfoFromEMR={emrDoctorInfoFromEMR} />;
+    headerPref={headePref}
+    footerContentPref={footerContentPref}
+    getEmrResourceInfoFromEMR={emrResourceInfoFromEMR}
+    getEmrDoctorInfoFromEMR={emrDoctorInfoFromEMR} />;
 };
 
 export default radiologyPdfData;
@@ -24,8 +24,8 @@ export const getServerSideProps = async (context: any) => {
   console.log(queryParams, "queryParams");
 
   let getData: any = {};
-  let headePref =null;
-  let footerContentPref =null;
+  let headePref = null;
+  let footerContentPref = null;
   let emrResourceInfoFromEMR: any = null;
   let emrDoctorInfoFromEMR: any = null;
   try {
@@ -38,8 +38,8 @@ export const getServerSideProps = async (context: any) => {
       PREFERENCE_TYPES?.RADIOLOGY_PRINT_LOGOS,
       context?.query?.authToken, context?.query?.facilityId,
     );
-    headePref = getScopes?.preferenceInfo?.headerLogo?getScopes?.preferenceInfo?.headerLogo:null;
-    footerContentPref = getScopes?.preferenceInfo?.footerLogo?getScopes?.preferenceInfo?.footerLogo:null;
+    headePref = getScopes?.preferenceInfo?.headerLogo ? getScopes?.preferenceInfo?.headerLogo : null;
+    footerContentPref = getScopes?.preferenceInfo?.footerLogo ? getScopes?.preferenceInfo?.footerLogo : null;
 
     if (getDataPromise?.data?.data?.prescribedInfo?.doctorId) {
       await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
