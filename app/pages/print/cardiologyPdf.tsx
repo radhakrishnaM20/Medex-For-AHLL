@@ -25,7 +25,7 @@ export const getServerSideProps = async (context: any) => {
 
   let getData: any = {};
   let headePref = null;
-  let footerContentPref = null;;
+  let footerContentPref = null;
   let emrResourceInfoFromEMR: any = null;
   let emrDoctorInfoFromEMR: any = null;
   try {
@@ -33,8 +33,6 @@ export const getServerSideProps = async (context: any) => {
 
     const getDataPromise = await cardiologyService.cardiologyTestByFulfillmentId(context?.query?.reportRefId, context?.query?.authToken);
     getData = getDataPromise;
-
-    // console.log("getData444455", getData);
 
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
