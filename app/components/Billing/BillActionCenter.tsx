@@ -284,7 +284,12 @@ const BillActionCenter = ({
       console.log((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)), moment().tz('Asia/Kolkata').unix(), "moment().tz('Asia/Kolkata').unix()");
       if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) >= 0) {
 
-        if ((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)) <= moment().tz('Asia/Kolkata').unix()) {
+        let newDateTimestamp = medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400);
+        let newDate = new Date(newDateTimestamp * 1000);
+        newDate.setHours(23, 59, 59, 999);
+        let endOfDayTimestamp = Math.floor(newDate.getTime() / 1000);
+        console.log("End of day timestamp:", endOfDayTimestamp);
+        if (endOfDayTimestamp < moment().endOf('day').tz('Asia/Kolkata').unix()) {
           setAlertMessage("Cancellation duration is exceeded.Please check with IT Team...!!");
           setAlertMessageStatus(true);
           return;
