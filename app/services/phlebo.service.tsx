@@ -21,10 +21,10 @@ class PhleboService {
     });
   }
 
-  collectSample(data: any) {
+  collectSample(data: any,status:string) {
     return axios({
       method: HTTP_METHODS.PUT,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.collectSample}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.collectSample}/${status}`,
       data
     });
   }

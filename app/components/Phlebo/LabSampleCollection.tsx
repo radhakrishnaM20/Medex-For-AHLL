@@ -22,6 +22,7 @@ import masterApprovalService from '../../services/master-approvals.service';
 import AlertMesseages from "../Billing/AlertMesseages";
 import { dobInEpochToAge } from "../../utilities/commons";
 import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
+import Checkbox from "antd/lib/checkbox/Checkbox";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -58,6 +59,7 @@ function LabSampleCollection() {
   const [submitButtonHide, setSubmitButtonHide] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [selectedRowIndex, setSelectedRowIndex] = useState(-1);
+  const [samplecollectTag, setSamplecollectTag] = useState(false);
 
   useEffect(() => {
     if (userPreferences) {
@@ -319,7 +321,7 @@ function LabSampleCollection() {
     try {
       const response = await ordersService.getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId, 
+        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId,
         databyOrderId?.orderData?.customerInfo?.fullName
       );
       sequenceNo = response?.data?.sequenceNo;
@@ -426,15 +428,15 @@ function LabSampleCollection() {
     if (samplestatus === false) {
       setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
       setGetOrders([...selectedTests]);
-      collectSamples();
+
+      collectSamples(samplecollectTag === true ? 'sample collected' : 'sample generated');
       setHidePrintAll(true);
     }
-
   };
 
 
 
-  const collectSamples = async () => {
+  const collectSamples = async (sampleStatus) => {
     let body: any[] = [];
     for (const contest of selectedTests) {
       body.push({
@@ -444,7 +446,7 @@ function LabSampleCollection() {
     }
 
     try {
-      await phleboservice.collectSample(body);
+      await phleboservice.collectSample(body, sampleStatus);
       // Handle success if needed
     } catch (err) {
       const message = `Error Updating fulfillment status`;
@@ -1235,12 +1237,7 @@ position:absolute;
         </tr>
     </tfoot>
 </table>
-
-          
-  
-         
-  
-          <script>
+<script>
               var today = new Date().toLocaleString("en-US");
               document.getElementById("todaysDate").textContent = today;
   
@@ -1773,82 +1770,73 @@ position:absolute;
                 </h1>
               </div>
 
-              <div class="flex items-center justify-right">
-                <div
-                  className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
-                  role="toolbar"
-                >
-                  {
-                    selectedTests.length > 0 ? (
-                      <div className="position:fixed; sm:col-span-1">
-                        {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage
-                          ?.config?.isGenerateBarcodesEnable ? (
-                          <button
-                            onClick={() => { if (!disableBarCode) { setDisableBarCode(() => true); settingBarcodeId() } }}
-                            type="button"
-                            className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            Generate Barcode
-                          </button>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  {selectedTests?.sampleId !== "null" ? (
-                    <div className=" sm:col-span-1">
-                      {/* <ReactToPrint
-                  trigger = {()=> */}
-                      {hidePrintAll ? (
-                        oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage
-                          ?.config?.isPrintBarcodesEnable ? (
-                          <button
-                            type="button"
-                            // onClick={createOrder}
-                            onClick={printAll}
-                            className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            Print Barcodes
-                          </button>
-                        ) : null
-                      ) : null}
+              <div className="flex items-center justify-between space-x-4">
+                {selectedTests.length > 0 && (
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      value="Do you want to mark as collected"
+                      className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                      onChange={(e: any) => setSamplecollectTag(e.target.checked)}
+                    />
+                    <label className="text-sm text-gray-700">
+                      Do you want to mark as collected
+                    </label>
+                  </div>
+                )}
 
-                      {/* }
-                  content = {()=>componentRef}
-                  documentTitle='new doc'
-                  pageStyle = "print"
-                  /> */}
-                    </div>
-                  ) : null}
-                  {selectedTests.length > 0 ? (
-                    <div className="sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage
-                        ?.config?.isCancelTestsEnable ? (
+                {selectedTests.length > 0 && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isGenerateBarcodesEnable && (
                         <button
-                          onClick={() => cancelSamples()}
+                          onClick={() => {
+                            if (!disableBarCode) {
+                              setDisableBarCode(() => true);
+                              settingBarcodeId();
+                            }
+                          }}
                           type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Generate Barcode
+                        </button>
+                      )}
+                  </div>
+                )}
+
+                {selectedTests?.sampleId !== "null" && hidePrintAll && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isPrintBarcodesEnable && (
+                        <button
+                          type="button"
+                          onClick={printAll}
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Print Barcodes
+                        </button>
+                      )}
+                  </div>
+                )}
+
+                {selectedTests.length > 0 && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isCancelTestsEnable && (
+                        <button
+                          onClick={cancelSamples}
+                          type="button"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                         >
                           Cancel Tests
                         </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {/* {selectedTests.length > 0 ? (
-                    <div className="sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
-                        <button
-                          onClick={() => changeToPending()}
-                          type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-yellow-700 bg-yellow-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
-                        >
-                          Change to Pending
-                        </button>
-                        : null}
-                    </div>
-                  ) : null} */}
-                </div>
+                      )}
+                  </div>
+                )}
               </div>
+
+
 
               {subStatusArray?.length > 0 ? (
                 <div className="sm:col-span-1">
