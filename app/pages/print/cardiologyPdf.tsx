@@ -24,8 +24,8 @@ export const getServerSideProps = async (context: any) => {
   console.log(queryParams, "queryParams");
 
   let getData: any = {};
-  let headePref;
-  let footerContentPref;
+  let headePref = null;
+  let footerContentPref = null;;
   let emrResourceInfoFromEMR: any = null;
   let emrDoctorInfoFromEMR: any = null;
   try {
@@ -40,8 +40,8 @@ export const getServerSideProps = async (context: any) => {
       PREFERENCE_TYPES?.CARDIOLOGY_PRINT_LOGOS,
       context?.query?.authToken, context?.query?.facilityId,
     );
-    headePref = getScopes?.preferenceInfo?.headerLogo;
-    footerContentPref = getScopes?.preferenceInfo?.footerLogo;
+    headePref = getScopes?.preferenceInfo?.headerLogo ? getScopes?.preferenceInfo?.headerLogo : null;
+    footerContentPref = getScopes?.preferenceInfo?.footerLogo ? getScopes?.preferenceInfo?.footerLogo : null;
 
     if (getData?.prescribedInfo?.doctorId) {
       await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {

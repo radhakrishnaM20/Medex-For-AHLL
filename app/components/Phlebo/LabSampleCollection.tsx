@@ -337,7 +337,7 @@ function LabSampleCollection() {
 
   const [disableBarCode, setDisableBarCode] = useState(false);
   console.log(selectedTests, "selectedTests");
-  const settingBarcodeId = async () => {
+  const settingBarcodeId = async (sampleStatusType:string) => {
     let samplestatus = false;
     const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
@@ -429,7 +429,7 @@ function LabSampleCollection() {
       setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
       setGetOrders([...selectedTests]);
 
-      collectSamples(samplecollectTag === true ? 'sample collected' : 'sample generated');
+      collectSamples(sampleStatusType);
       setHidePrintAll(true);
     }
   };
@@ -1771,19 +1771,7 @@ position:absolute;
               </div>
 
               <div className="flex items-center justify-between space-x-4">
-                {selectedTests.length > 0 && (
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="checkbox"
-                      value="Do you want to mark as collected"
-                      className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-                      onChange={(e: any) => setSamplecollectTag(e.target.checked)}
-                    />
-                    <label className="text-sm text-gray-700">
-                      Do you want to mark as collected
-                    </label>
-                  </div>
-                )}
+
 
                 {selectedTests.length > 0 && (
                   <div>
@@ -1793,13 +1781,32 @@ position:absolute;
                           onClick={() => {
                             if (!disableBarCode) {
                               setDisableBarCode(() => true);
-                              settingBarcodeId();
+                              settingBarcodeId("sample generated");
                             }
                           }}
                           type="button"
                           className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate Barcode
+                        </button>
+                      )}
+                  </div>
+                )}
+                {selectedTests.length > 0 && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isGenerateBarcodesEnable && (
+                        <button
+                          onClick={() => {
+                            if (!disableBarCode) {
+                              setDisableBarCode(() => true);
+                              settingBarcodeId("sample collected");
+                            }
+                          }}
+                          type="button"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Generate And Collect Barcode
                         </button>
                       )}
                   </div>
