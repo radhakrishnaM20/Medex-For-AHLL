@@ -304,16 +304,16 @@ const BillActionCenter = ({
 
       MedexOrderStatus.HIDDEN = true;
 
-      const unixTimestamp = invoiceApiData?.createdAt;
-      const date = new Date(unixTimestamp * 1000);
-      const dt = date.getDate();
+      // const unixTimestamp = invoiceApiData?.createdAt;
+      // const date = new Date(unixTimestamp * 1000);
+      // const dt = date.getDate();
 
-      let todayDate = new Date().getDate();
-      if (todayDate - dt > cancellationDays) {
-        setAlertMessage("Can not cancel this bill");
-        setAlertMessageStatus(true);
-        return;
-      }
+      // let todayDate = new Date().getDate();
+      // if (todayDate - dt > cancellationDays) {
+      //   setAlertMessage("Can not cancel this bill");
+      //   setAlertMessageStatus(true);
+      //   return;
+      // }
       setHideCancel(true);
       // setPrintInvoice(false);
     }
