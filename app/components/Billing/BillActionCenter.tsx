@@ -240,7 +240,7 @@ const BillActionCenter = ({
       data();
       creditNoteData();
     }
-    getCancellationDateFun();
+    // getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
 
 
@@ -253,19 +253,19 @@ const BillActionCenter = ({
 
   }, checkOutButtonDisbale)
 
-  const getCancellationDateFun = async () => {
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType ===
-          PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
-      );
+  // const getCancellationDateFun = async () => {
+  //   if (getScopes?.length > 0) {
+  //     const scopesFromPreference = getScopes?.filter(
+  //       (AllScopes: any) =>
+  //         AllScopes?.preferenceType ===
+  //         PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
+  //     );
 
-      setCancellationDays(
-        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
-      );
-    }
-  };
+  //     setCancellationDays(
+  //       scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
+  //     );
+  //   }
+  // };
 
   const cancelbillHandler = async () => {
     const medexOrder = await ordersService
