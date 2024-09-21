@@ -259,7 +259,7 @@ const CorporateBill = () => {
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order');
-
+        apiSchemaFormat.orderCancellationDays = medexOrder?.orderCancellationDays;
         if (apiSchemaData?.status !== MedexOrderStatus.NEW ||
           apiSchemaData.status !== MedexOrderStatus.OPEN ||
           apiSchemaData?.status !== MedexOrderStatus.PENDING) {
@@ -299,7 +299,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referralTypeId = "";
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.orderId = null,
-        apiSchemaFormat.genericDocumentsUpload = [],
+          apiSchemaFormat.genericDocumentsUpload = [],
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -386,6 +386,8 @@ const CorporateBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = [];
+        const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
+        apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         console.log(
