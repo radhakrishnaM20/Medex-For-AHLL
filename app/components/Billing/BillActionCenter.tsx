@@ -240,7 +240,7 @@ const BillActionCenter = ({
       data();
       creditNoteData();
     }
-    getCancellationDateFun();
+    // getCancellationDateFun();
   }, [router?.query?.orderId, ApiData?.orderId, getScopes?.length]);
 
 
@@ -253,19 +253,19 @@ const BillActionCenter = ({
 
   }, checkOutButtonDisbale)
 
-  const getCancellationDateFun = async () => {
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType ===
-          PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
-      );
+  // const getCancellationDateFun = async () => {
+  //   if (getScopes?.length > 0) {
+  //     const scopesFromPreference = getScopes?.filter(
+  //       (AllScopes: any) =>
+  //         AllScopes?.preferenceType ===
+  //         PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS
+  //     );
 
-      setCancellationDays(
-        scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
-      );
-    }
-  };
+  //     setCancellationDays(
+  //       scopesFromPreference?.[0]?.preferenceInfo?.numberOfDays
+  //     );
+  //   }
+  // };
 
   const cancelbillHandler = async () => {
     const medexOrder = await ordersService
@@ -304,16 +304,16 @@ const BillActionCenter = ({
 
       MedexOrderStatus.HIDDEN = true;
 
-      const unixTimestamp = invoiceApiData?.createdAt;
-      const date = new Date(unixTimestamp * 1000);
-      const dt = date.getDate();
+      // const unixTimestamp = invoiceApiData?.createdAt;
+      // const date = new Date(unixTimestamp * 1000);
+      // const dt = date.getDate();
 
-      let todayDate = new Date().getDate();
-      if (todayDate - dt > cancellationDays) {
-        setAlertMessage("Can not cancel this bill");
-        setAlertMessageStatus(true);
-        return;
-      }
+      // let todayDate = new Date().getDate();
+      // if (todayDate - dt > cancellationDays) {
+      //   setAlertMessage("Can not cancel this bill");
+      //   setAlertMessageStatus(true);
+      //   return;
+      // }
       setHideCancel(true);
       // setPrintInvoice(false);
     }
