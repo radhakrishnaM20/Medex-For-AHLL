@@ -19,6 +19,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
 import axios from "axios";
 import AlertMesseages from "../Billing/AlertMesseages";
+import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 
 function CollectSamplesPage() {
   const [consentForms, setConsentForms] = useState(false);
@@ -40,7 +41,8 @@ function CollectSamplesPage() {
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
-
+  const [disableBarCode, setDisableBarCode] = useState(false);
+  // const [isGenerated, setIsGenerated] = useState(false);
   // const [allNotChecked,setAllNotChecked] = useState(false)
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -78,7 +80,7 @@ function CollectSamplesPage() {
     let data = []
 
     printAllBarcodesArray?.map((print) => {
-      if(print?.sampleId){
+      if (print?.sampleId) {
         data.push({
           "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
           "SampleNo": print?.sampleId,
@@ -90,12 +92,12 @@ function CollectSamplesPage() {
           "UHID": print?.customerInfo?.appUserDisplayId,
           "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
           "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
-  
-  
+
+
           // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
         })
       }
-      
+
     })
     console.log(`data====>`, data)
     const res = await axios.post(url, data);
@@ -141,6 +143,12 @@ function CollectSamplesPage() {
     // document.body.innerHTML = originalContents;
     // location.reload();
   };
+  const statusOrder = {
+    "sample collected": 1,
+    "sample generated": 2,
+    "pending": 3,
+    "sample transferred": 4,
+  };
   const AllTestSamples = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
@@ -151,7 +159,9 @@ function CollectSamplesPage() {
     );
 
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
+      return statusOrder[a.status] - statusOrder[b.status];
+    }));
     ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -186,6 +196,7 @@ function CollectSamplesPage() {
 
   const checkAll = (e: any, allSamples: any) => {
     // allSamples.map((items: any) => {
+    setDisableBarCode(() => false);
     if (e.target.checked == true) {
       checked = true;
 
@@ -196,7 +207,7 @@ function CollectSamplesPage() {
         (items: any) =>
           items?.sampleId !== null &&
           !items?.isCombinedTest &&
-          items?.status == "sample collected"
+          (items?.status ===SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED)
       );
       testSamples.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
@@ -216,6 +227,7 @@ function CollectSamplesPage() {
     // });
   };
   const checkOne = (e: any, sample: any) => {
+    setDisableBarCode(() => false);
     if (e.target.checked == true) {
       // setAllNotChecked(false);
       checked = true;
@@ -230,6 +242,17 @@ function CollectSamplesPage() {
         }
       });
       tempSelectedTests.push(sample);
+
+      // if (tempSelectedTests.some(
+      //   (items: any) =>
+      //     items?.sampleId !== null &&
+      //     !items?.isCombinedTest &&
+      //     (items?.status == "sample collected"))) {
+      //   setIsGenerated(() => true);
+      // }else{
+      //   setIsGenerated(()=>false);
+      // }
+
       setSelectedTests(tempSelectedTests);
     } else {
       // setAllNotChecked(false);
@@ -259,7 +282,7 @@ function CollectSamplesPage() {
 
     if (currentPostInPage) {
       tests = currentPostInPage.filter(
-        (items: any) => items?.status === "sample collected"
+        (items: any) => items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED
         // ||
         // items?.status === "sample transferred"
       );
@@ -280,7 +303,7 @@ function CollectSamplesPage() {
         (items: any) =>
           // items?.status === "sample collected"
           // ||
-          items?.status === "sample transferred"
+          items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED
       );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
@@ -293,7 +316,13 @@ function CollectSamplesPage() {
   };
   const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
 
-  const settingBarcodeId = () => {
+  const settingBarcodeId = (sampleStatusType: string) => {
+    if (selectedTests?.filter((objSamp: any) => objSamp?.sampleId && objSamp?.status === 'sample collected')?.length > 0) {
+      setAlertMessage('Please remove sample collected items and try again...!');
+      setAlertMessageStatus(true);
+      setDisableBarCode(() => false);
+      return;
+    }
     selectedTests?.map((selItems: any, idx: any) => {
       const barcodeExist = selectedTests?.filter(
         (orderSample: any) =>
@@ -353,11 +382,11 @@ function CollectSamplesPage() {
 
     setGetOrders([...selectedTests]);
 
-    collectSamples();
+    collectSamples(sampleStatusType);
     setHidePrintAll(true);
   };
 
-  const collectSamples = async () => {
+  const collectSamples = async (sampleStatusType) => {
     let body: any = [];
     selectedTests.map((contest: any) => {
       body.push({
@@ -367,7 +396,7 @@ function CollectSamplesPage() {
     });
 
     await phleboservice
-      .collectSample(body)
+      .collectSample(body, sampleStatusType)
       .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
@@ -404,7 +433,7 @@ function CollectSamplesPage() {
     let body = {};
     for (const contest of selectedTests) {
       body = {
-        status: "cancelled",
+        status: SAMPLE_COLLECTION_STATUS?.CANCELLED,
       };
 
       try {
@@ -1115,11 +1144,11 @@ function CollectSamplesPage() {
   console.log("extractedDataextractedDataextractedData", extractedData)
   return (
     <>
-    <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       <style>
         {`
                 .hidden {
@@ -1243,7 +1272,7 @@ function CollectSamplesPage() {
 
               </div>
 
-              <div class="flex items-center justify-right">
+              <div class="sm:col-span-2 flex items-center justify-right space-x-4">
                 <div
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
@@ -1262,6 +1291,26 @@ function CollectSamplesPage() {
                         : null}
                     </div>
                   ) : null} */}
+
+                  {/* {selectedTests?.length > 0 && isGenerated === false && (
+                    <div className=" sm:col-span-1">
+                      {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                        ?.isGenerateBarcodesEnable && (
+                          <button
+                            onClick={() => {
+                              if (!disableBarCode) {
+                                setDisableBarCode(() => true);
+                                settingBarcodeId("sample collected");
+                              }
+                            }}
+                            type="button"
+                            className="inline-flex items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Collect Sample
+                          </button>
+                        )}
+                    </div>
+                  )} */}
                   {selectedTests.sampleId !== "null" ? (
                     <div className=" sm:col-span-1">
                       {/* <ReactToPrint
@@ -1439,9 +1488,9 @@ function CollectSamplesPage() {
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" ||
-                                contest?.status == "cancelled" ||
-                                contest?.status == "pending" ||
+                              {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED ||
+                                contest?.status == SAMPLE_COLLECTION_STATUS?.CANCELLED||
+                                contest?.status == SAMPLE_COLLECTION_STATUS?.PENDING ||
                                 !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
@@ -1485,13 +1534,13 @@ function CollectSamplesPage() {
                             <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                               <span
                                 className={
-                                  contest?.status === "sample collected"
+                                  contest?.status ===SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED
                                     ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                    : contest?.status === "pending"
+                                    : contest?.status === SAMPLE_COLLECTION_STATUS?.PENDING
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                      : contest?.status === "sample transferred"
+                                      : contest?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED
                                         ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                        : contest?.status === "cancelled"
+                                        : contest?.status ===SAMPLE_COLLECTION_STATUS?.CANCELLED
                                           ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                                           : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                 }
@@ -1537,8 +1586,8 @@ function CollectSamplesPage() {
                                     </div>
                                   </td>
                                 ) : null}
-                                {contest?.status == "cancelled" ? (
-                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.CANCELLED ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                     <div className="ml-1 mt-1">
                                       <select
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -1562,12 +1611,17 @@ function CollectSamplesPage() {
                                     </div>
                                   </td>
                                 ) : null}
-                                {contest?.status == "sample collected" ? (
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Generated
+                                  </td>
+                                ) : null}
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED ? (
                                   <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                     Completed
                                   </td>
                                 ) : null}
-                                {contest?.status == "sample transferred" ? (
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED ? (
                                   <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                     Transferred
                                   </td>
@@ -1606,7 +1660,7 @@ function CollectSamplesPage() {
                                     onClick={() =>
                                       printOne(contest)
                                     }
-                                    disabled={contest?.status === "cancelled"}
+                                    disabled={contest?.status === SAMPLE_COLLECTION_STATUS?.CANCELLED}
                                   >
                                     {" "}
                                     Print
