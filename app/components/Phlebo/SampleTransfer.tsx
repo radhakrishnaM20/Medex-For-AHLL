@@ -14,6 +14,7 @@ import NotAuthorized from "../NotAuthorized/notAuthorized";
 import { toast } from "react-toastify";
 import 'moment-timezone';
 import AlertMesseages from "../Billing/AlertMesseages";
+import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -88,7 +89,7 @@ export const SampleTransfer = () => {
             sampleIdData
           );
           labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
-            if (samples?.status === "sample collected")
+            if (samples?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED)
               singleSample.push(samples);
           });
           setSingleSample([...singleSample]);
@@ -106,20 +107,36 @@ export const SampleTransfer = () => {
       setOpen(true);
       return;
     }
-    singleSample?.map((contest: any) => {
-      sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
-    });
+    if (singleSample?.length > 1000) {
+      singleSample?.forEach((contest: any) => {
+        if (sampleCollectionItemIds.length < 1000) {
+          sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
+        }
+      });
+    }
+    else {
+      singleSample?.map((contest: any) => {
+        sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
+      });
+    }
 
     if (singleSample.length > 0) {
       await phleboservice
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
           toast.success("Samples transferred successfully");
+          if (singleSample?.length > 1000) {
+            setAlertMessage('system is allowing to trasnfer 1000 only at a time .Please tranfer one more time for remaining ');
+            setOpen(true);
+            return;
+          }
         })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
           toast.error(message);
         });
+
+
       setSingleSample([]);
     }
   };
@@ -150,7 +167,7 @@ export const SampleTransfer = () => {
     console.log(dateFilters?.from, "dateFilters.from");
     filter["from"] = dateFilters?.from;
     filter["to"] = dateFilters?.to;
-    filter["status"] = "sample collected";
+    filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;
     console.log(dateFilters, "dateFiltersdateFilters");
 
     const labSampleCollectionDate: any =
@@ -179,7 +196,7 @@ export const SampleTransfer = () => {
     console.log(dateFilters.from, "dateFilters.from");
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
-    filter["status"] = "sample collected";
+    filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);

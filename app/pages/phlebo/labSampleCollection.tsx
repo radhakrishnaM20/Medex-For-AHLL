@@ -27,9 +27,6 @@ export default function labSampleCollection() {
 
   return (
     <div className="-ml-10 -mr-10">
-
-
-
       <main>
         {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.isPhleboPageEnable ?
           <LabSampleCollection />
