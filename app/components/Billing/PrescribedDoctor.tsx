@@ -78,7 +78,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     sourceOfAwarenessFun()
     // ()
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
-  
+
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
     if (e.target.value.length == 0) {
@@ -131,6 +131,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       doctorName: optionsData[0]
     }
     let objDocData: any
+    let ResourceInfoFromEMRSchema: any = {};
     ApiData?.lineItems?.map((objItems: any) => {
       if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
@@ -143,8 +144,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       }
     });
     console.log(objDocData, "objDocData")
-    let ResourceInfoFromEMRSchema: any = {};
-    await iamService.getSignature(objConsultingDoc?.doctorId,loggedInUser?.decodedTokenInfo?.token).then((objDoc: any) => {
+
+    await iamService.getSignature(objConsultingDoc?.doctorId, loggedInUser?.decodedTokenInfo?.token).then((objDoc: any) => {
       // console.log(objDoc?.data?.resource, "iamService.getSignature");
       if (objDoc?.data?.resource) {
         objConsultingDoc.qualification = objDoc?.data?.resource?.qualification;
@@ -154,32 +155,35 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           registrationId: objDoc?.data?.resource?.registrationId,
           fullName: objDoc?.data?.resource?.user_metadata?.fullName
         };
-        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+        // setEmrResourceInfoFromEMR(()=>ResourceInfoFromEMRSchema)
       }
       // return ResourceInfoFromEMRSchema;
     });
-    await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.data?.length > 0) {
+    if (!ResourceInfoFromEMRSchema?.qualification || !ResourceInfoFromEMRSchema?.registrationId) {
+      await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
+        console.log(res?.data?.data, `ress===>1`)
+        if (res?.data?.data?.length > 0) {
 
-        res?.data?.data?.map(item => {
-          if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-            // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
-            ResourceInfoFromEMRSchema = {
-              qualification: item?.attributes?.qualification,
-              registrationId: item?.attributes?.registrationId,
-              fullName: item?.attributes?.fullName
+          res?.data?.data?.map(item => {
+            if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+              // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
+              ResourceInfoFromEMRSchema = {
+                qualification: item?.attributes?.qualification,
+                registrationId: item?.attributes?.registrationId,
+                fullName: item?.attributes?.fullName
+              }
             }
           }
+          );
+          objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
+          objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
+          // setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+        } else {
+          setEmrResourceInfoFromEMR({})
         }
-        );
-        objConsultingDoc.qualification = ResourceInfoFromEMRSchema?.qualification;
-        objConsultingDoc.registrationNo = ResourceInfoFromEMRSchema?.registrationId;
-        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
-      } else {
-        setEmrResourceInfoFromEMR({})
-      }
-    })
+      })
+    }
+    setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema);
     setPrescriptionButtonEnable(true)
     setSelectedDoctors({ ...objConsultingDoc });
     setLoading(() => false);
