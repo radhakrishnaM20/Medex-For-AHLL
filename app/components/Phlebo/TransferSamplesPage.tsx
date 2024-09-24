@@ -333,7 +333,7 @@ function TransferSamplesPage() {
     return null;
   };
 
-  const settingBarcodeId = async () => {
+  const settingBarcodeId = async (sampleStatusType: string) => {
     const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
@@ -426,7 +426,7 @@ function TransferSamplesPage() {
 
     setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
     setGetOrders([...selectedTests]);
-    collectSamples();
+    collectSamples(sampleStatusType);
     setHidePrintAll(true);
   };
 
@@ -494,7 +494,7 @@ function TransferSamplesPage() {
   //   setHidePrintAll(true);
   // };
 
-  const collectSamples = async () => {
+  const collectSamples = async (sampleStatus) => {
     let body: any = [];
     selectedTests.map((contest: any) => {
       body.push({
@@ -504,7 +504,7 @@ function TransferSamplesPage() {
     });
 
     await phleboservice
-      .collectSample(body)
+      .collectSample(body,sampleStatus)
       .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
@@ -1350,12 +1350,12 @@ function TransferSamplesPage() {
                   className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
                   role="toolbar"
                 >
-                  {selectedTests.length > 0 ? (
+                  {selectedTests?.length > 0 ? (
                     <div className="position:fixed; sm:col-span-1">
                       {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
                         .config.isGenerateBarcodesEnable ? (
                         <button
-                          onClick={() => settingBarcodeId()}
+                          onClick={() => settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED)}
                           type="button"
                           // onClick={createOrder}
                           className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"

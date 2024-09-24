@@ -1816,7 +1816,7 @@ position:absolute;
                 {selectedTests.length > 0 && (
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
-                      ?.isGenerateBarcodesEnable && (
+                      ?.isCollectBarcodesEnable && (
                         <button
                           onClick={() => {
                             if (!disableBarCode) {
