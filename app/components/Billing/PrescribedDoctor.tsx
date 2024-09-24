@@ -53,7 +53,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setData(getDoctorlist?.data?.resources);
     setFilteredData(getDoctorlist?.data?.resources)
   }
-  console.log(filteredData, "resourcesresourcesresourcesresources");
+  // console.log(filteredData, "resourcesresourcesresourcesresources");
   function extractCareProviderId(schema) {
     if (ApiData?.lineItems?.inclusions?.careProviderInfo.length > 0) {
       let careProviderId = ApiData?.lineItems?.inclusions?.map((careProvider) => {
@@ -78,10 +78,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     sourceOfAwarenessFun()
     // ()
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
-  // console.log("consultingDoctorsconsultingDoctors", consultingDoctors)
-
-
-
+  
   const doctroSearchHandler = (e: any) => {
     setSearchedValue(e.target.value);
     if (e.target.value.length == 0) {
@@ -106,7 +103,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setFilteredData([]);
   };
 
-  console.log("APidarararar", ApiData)
+  // console.log("APidarararar", ApiData)
   const sourceOfAwareness = (e: any) => {
     const optionsData = optionHandler(e);
 
@@ -125,12 +122,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setAwarenessDataValue(awarenessDataValue);
   };
 
-
-
   const consultingDoctorHandler = async (e: any) => {
-    setLoading(()=>true);
+    setLoading(() => true);
     const optionsData = optionHandler(e);
-    console.log("optionsDataoptionsData", optionsData, e)
+    // console.log("optionsDataoptionsData", optionsData, e)
     let objConsultingDoc = {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
@@ -148,10 +143,25 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       }
     });
     console.log(objDocData, "objDocData")
+    let ResourceInfoFromEMRSchema: any = {};
+    await iamService.getSignature(objConsultingDoc?.doctorId,loggedInUser?.decodedTokenInfo?.token).then((objDoc: any) => {
+      // console.log(objDoc?.data?.resource, "iamService.getSignature");
+      if (objDoc?.data?.resource) {
+        objConsultingDoc.qualification = objDoc?.data?.resource?.qualification;
+        objConsultingDoc.registrationNo = objDoc?.data?.resource?.registrationId;
+        ResourceInfoFromEMRSchema = {
+          qualification: objDoc?.data?.resource?.qualification,
+          registrationId: objDoc?.data?.resource?.registrationId,
+          fullName: objDoc?.data?.resource?.user_metadata?.fullName
+        };
+        setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
+      }
+      // return ResourceInfoFromEMRSchema;
+    });
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any = {};
+
         res?.data?.data?.map(item => {
           if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
             // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
@@ -160,7 +170,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-
           }
         }
         );
@@ -173,10 +182,10 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     })
     setPrescriptionButtonEnable(true)
     setSelectedDoctors({ ...objConsultingDoc });
-    setLoading(()=>false);
+    setLoading(() => false);
   }
 
-  console.log(getEmrResourceInfoFromEMR, "getEmrResourceInfoFromEMR")
+  // console.log(getEmrResourceInfoFromEMR, "getEmrResourceInfoFromEMR")
   const fetchPreferences = async (preferenceType) => {
     try {
       const response = await iamService.getPreferenceByPreferenceType(preferenceType);
@@ -187,7 +196,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
   };
 
-  console.log("selectedDoctorsselectedDoctors", selectedDoctors)
+  // console.log("selectedDoctorsselectedDoctors", selectedDoctors)
   const dobInEpochToAge = (dob: any) => {
     let monthAge: any
 
@@ -237,7 +246,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   }
 
   const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
-  console.log(appointmentSlotTime, "appointmentSlotTime")
+  // console.log(appointmentSlotTime, "appointmentSlotTime")
   const printAll = async () => {
     if (selectedDoctors?.doctorId === "" || selectedDoctors?.doctorId === undefined || selectedDoctors?.doctorId === null) {
       setAlertMessageForDisocunt("Please Select Doctor");
@@ -245,11 +254,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       return;
     }
     const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
-    console.log(appointmentSlotTime, "appointmentSlotTime")
+    // console.log(appointmentSlotTime, "appointmentSlotTime")
 
     const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
-    console.log(footerContentPref, headerPref, "headerPrefheaderPref")
+    // console.log(footerContentPref, headerPref, "headerPrefheaderPref")
 
     var today = new Date();
 
@@ -609,7 +618,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                     <option value="none" hidden>-- Select --</option>
                     {
                       ApiData?.lineItems?.map((objItems: any) => {
-                        if (objItems?.itemType === Sku_Type?.PACKAGE ||objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
+                        if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
                           return objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
                             <option
                               className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
@@ -646,18 +655,18 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               </div>
               {
                 loading ? <Loader loading={loading} /> :
-                PrescriptionButtonEnable ? <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                  <div >
+                  PrescriptionButtonEnable ? <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
                     <div >
-                      <button
-                        className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={() => printAll()}
-                      >
-                        Prescription
-                      </button>
+                      <div >
+                        <button
+                          className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          onClick={() => printAll()}
+                        >
+                          Prescription
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </div> : null
+                  </div> : null
               }
             </>
           ) : null

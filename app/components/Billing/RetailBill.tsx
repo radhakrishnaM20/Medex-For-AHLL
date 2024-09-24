@@ -2959,7 +2959,9 @@ const RetailBill = () => {
   useEffect(() => {
     console.log(`apiSchemaData?.status`, apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-      if (objOrderId) orderData(orderId);
+      if (objOrderId) {
+        orderData(orderId)
+      };
     }
   }, [objOrderId]);
 

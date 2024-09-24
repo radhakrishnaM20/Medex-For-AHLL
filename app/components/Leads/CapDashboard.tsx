@@ -285,11 +285,11 @@ const CapDashboard = () => {
     } else if ((!statusValue || statusValue === "default") && patientName) {
       // Filter by patient name only
       tempFilteredData = storeAllData.filter((appointment: any) =>
-        appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.customerInfo?.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment?.hbOrderId?.toLowerCase().includes(patientName.toLowerCase()) ||
-        appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-        appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.customerInfo?.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone.toLowerCase().includes(patientName.toLowerCase()) ||
         appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
         appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
       );
@@ -299,11 +299,11 @@ const CapDashboard = () => {
       tempFilteredData = storeAllData.filter((appointment: any) =>
         appointment.status === statusValue &&
         (
-          appointment.customerInfo.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.customerInfo?.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
           appointment?.hbOrderId?.toLowerCase().includes(patientName.toLowerCase()) ||
-          appointment.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
-          appointment.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
           appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
           appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
         )
