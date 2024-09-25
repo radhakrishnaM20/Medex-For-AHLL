@@ -30,6 +30,12 @@ class REPORTS {
             data
           });
     }
+    regenerateCustomerReportByfulfillmentId(fulfillmentId:any,reportType:string){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.regenerateCustomerReportByFulfillmentDisplayId}/${fulfillmentId}/reportType/${reportType}`
+          });
+    }
 }
 const ahllCustomerReports = new REPORTS();
 export default ahllCustomerReports;
