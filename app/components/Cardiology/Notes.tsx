@@ -48,6 +48,7 @@ const TechnicianNotes = ({
     apiBody.technicianNotes = e.target.value;
   };
   console.log(apiBody, "e.target.value1");
+
   const doctorHandler = (items: any) => {
     let conductingDoctorInfo = {
       conductedByName: items?.doctorName,
@@ -56,7 +57,7 @@ const TechnicianNotes = ({
     };
     setConductingDoctor(conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-    setReportStatus(()=>CardiologyStatus?.ASSIGNED_TO_DOCTOR);
+    setReportStatus(() => CardiologyStatus?.ASSIGNED_TO_DOCTOR);
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 

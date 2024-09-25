@@ -28,6 +28,7 @@ import ahllCustomerReports from "../../services/reports.service";
 import { REPORT_TYPE } from "../../constants/index";
 import emrService from "../../services/emr.service";
 import Model from "../Billing/model";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -48,6 +49,8 @@ function Cardiology() {
   const [disableSaveButton, setDisableSaveButton] = useState(false);
   const [reportStatus, setReportStatus] = useState(null);
   const [openModal, setOpenModal] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -170,6 +173,11 @@ function Cardiology() {
     }
     else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '') {
+        setOpen(true);
+        setAlertMessage('Please select doctor properly and try again once');
+        return;
+      }
     }
     else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
@@ -204,6 +212,11 @@ function Cardiology() {
   console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
   return (
     <div>
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
+      />
       <div>
         <Model onClose={() => setOpenModal(false)} show={openModal} />
       </div>
