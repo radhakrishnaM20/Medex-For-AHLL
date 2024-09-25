@@ -19,7 +19,7 @@ const Reports = ({ medexUser }: any) => {
     (state) => state.loggedInUserInfo
   );
   const getReportsHandler = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     const medexUid = {
       medexUid: medexUser?.medexUID,
       mobileNo: medexUser?.appUserInfo?.mobileNumber,
@@ -27,10 +27,24 @@ const Reports = ({ medexUser }: any) => {
     };
     const reports: any = await ahllCustomerReports.getReportsFilter(medexUid);
     setReportsData((reports?.data?.reports).reverse());
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   };
+
+  const generateReportHandler = async (reportData: any) => {
+    setOpenModal(() => true);
+    if (!reportData?.reportUrl) {
+      const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(reportData?.reportRefId, reportData?.reportType);
+      // console.log(objCustReport,"generateReportHandler")
+      window.open(objCustReport?.data?.reportData?.reportUrl);
+    }
+    else {
+      window.open(reportData?.reportUrl);
+    }
+    setOpenModal(() => false);
+  }
+
   const getReport = async (contest: any, header: boolean) => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     setLoading(true)
 
     let body = {
@@ -44,14 +58,14 @@ const Reports = ({ medexUser }: any) => {
     if (res?.data?.response.retry) {
       setAlertMessageStatus(true)
       setAlertMessage("Please try after 5 minutes...")
-      setOpenModal(()=>false);
+      setOpenModal(() => false);
     } else {
       setLoading(false)
       window.open(res?.data?.response, '_blank');
 
     }
     setLoading(false)
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   }
 
   useEffect(() => {
@@ -59,7 +73,7 @@ const Reports = ({ medexUser }: any) => {
   }, [loggedInUser]);
   return (
     <>
-    <Model onClose={() => setOpenModal(false)} show={openModal} />
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       {alertMessageStatus ? (
         <AlertMesseages
           open={alertMessageStatus}
@@ -171,7 +185,8 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ?
                                     <a
                                       rel="noreferrer"
-                                      href={contest?.reportUrl}
+                                      // href={(contest?.reportUrl !== null && contest?.reportUrl !== undefined && !contest?.reportUrl) ? contest?.reportUrl : null}
+                                      onClick={() => generateReportHandler(contest)}
                                       target="_blank"
                                       className="cursor-pointer"
                                     >
