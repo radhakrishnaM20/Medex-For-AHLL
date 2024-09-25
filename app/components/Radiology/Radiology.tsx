@@ -168,10 +168,15 @@ function Radiology() {
     }
     else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '') {
+        setOpen(true);
+        setAlertMessage('Please select doctor properly and try again once');
+        return;
+      }
     } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
@@ -180,7 +185,7 @@ function Radiology() {
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
         console.log("next response", response);
-        
+
         // let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
 
         // console.log(radiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
@@ -218,7 +223,7 @@ function Radiology() {
         //   };
         //   await ahllCustomerReports.createReports(createReportObj);
         //   console.log(createReportObj, "createreportcreatereport");
-         
+
         // }
         const message = "Updated Successfully";
         toast.success(message);
@@ -230,7 +235,7 @@ function Radiology() {
       });
     getDiagnosisItems(router?.query?.reportId);
 
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
 
     // console.log(radiologyData,"radiologyDataradiologyData")
   };
@@ -238,7 +243,7 @@ function Radiology() {
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>
-       <div>
+      <div>
         <Model onClose={() => setOpenModal(false)} show={openModal} />
       </div>
       <StatusActionCenter
