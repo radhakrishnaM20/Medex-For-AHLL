@@ -21,9 +21,8 @@ import Loader from "../Billing/Loader";
 import FacilitySelectionPopup from "../Utility/FacilitySelectionPopup";
 
 const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
-  // const [showTrackingModal, setShowTrackingModal] = useState(false);
-  const [fulfillmentData, setFulfillmentData] = useState([]);
 
+  const [fulfillmentData, setFulfillmentData] = useState([]);
   const [selectedTrackingItem, setSelectedTrackingItem] = useState<any>();
   const [statusesArray, setStatusesArray] = useState<any>();
   const [viewPackage, setViewPackage] = useState<any>(false);
@@ -57,6 +56,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
   useEffect(() => {
     orderData(orderId)
   }, [orderId])
+
   const ViewOrder = () => {
     fulfillmentService
       .getFulfillmentDetails(fulfillment?.fulfillmentId)
@@ -91,17 +91,12 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
     setOpen(false);
     // location.reload()
   };
-  // const openItemDetails = () => {
-  //     if (viewPackage == false) {
-  //         setViewPackage(true)
-  //         // scrollToBottom();
-  //     }
-  //     else setViewPackage(false)
-  // }
+
   const openDailog = (items: any) => {
     setOpen(true);
     setFulfillment(items);
   };
+
   const openItemTrackDailog = (item: any) => {
     let statusesObj: any = {
       created: [],
@@ -130,7 +125,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
     setStatusesArray(statusesObj);
   };
   const onItemSelected = async (items: any) => {
-   
+
     let careProviderInfo = {
       careProviderName: items?.doctorName,
       careProviderId: items?.doctorId,
@@ -171,7 +166,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       await ordersService.updateCareProvider(
         consultationData?.orderInfo?.orderId,
         consultationData?.lineItemInfo?.lineItemId,
-        consultationData?.itemInfo?.itemId,
+        consultationData?.lineItemInfo?.lineItemType !== Sku_Type?.CONSULTATION ? consultationData?.itemInfo?.itemId : null,
         consultationData?.fulfillmentId,
         careProviderInfo,
         configuration,

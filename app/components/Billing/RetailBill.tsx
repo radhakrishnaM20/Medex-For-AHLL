@@ -188,7 +188,7 @@ const RetailBill = () => {
     apiSchemaFormat.status = "";
     let amountPaid = 0;
     try {
-      
+
       if (router?.query?.orderId) {
         setShown(() => true);
         const medexOrder = await ordersService
@@ -911,8 +911,8 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
         const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
-      console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
-      apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
+        console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
+        apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
 
         setApiSchemaData({ ...apiSchemaFormat });
         setGetDiscountStatus(() =>
