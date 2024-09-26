@@ -30,10 +30,17 @@ class REPORTS {
             data
           });
     }
-    regenerateCustomerReportByfulfillmentId(fulfillmentId:any,reportType:string){
+    regenerateCustomerReportByfulfillmentId(data:any){
         return axios({
             method: HTTP_METHODS.POST,
-            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.regenerateCustomerReportByFulfillmentDisplayId}/${fulfillmentId}/reportType/${reportType}`
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.regenerateCustomerReportByFulfillmentDisplayId}`, ///${fulfillmentId}/reportType/${reportType}
+            data
+          });
+    }
+    getMissedSignOffReportsByOrderBillId(orderBillId:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.getMissedSignOffReports}/${orderBillId}`
           });
     }
 }

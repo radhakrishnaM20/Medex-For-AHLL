@@ -34,7 +34,7 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
-  ClipboardListIcon,
+  ClipboardListIcon,DocumentDuplicateIcon
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -179,6 +179,13 @@ const navigation = [
     icon: DocumentReportIcon,
     current: false,
     value: "updateCancelDays",
+  },
+  {
+    name: "Regenerate Report(s) Dashboard",
+    href: "/patientReports/signOffReports",
+    icon: DocumentDuplicateIcon,
+    current: false,
+    value: "regenerateReports",
   },
 
   {
@@ -349,7 +356,7 @@ function MedeXAppShell({
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  console.log("dateFiltersdateFilters1", dateFilters)
 
   const [open, setOpen] = useState(true);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -395,10 +402,7 @@ function MedeXAppShell({
     }
   };
   console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
-  // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
-  //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
-  // })
-
+  
 
   const list = async () => {
     let filters: any = {};
@@ -430,7 +434,7 @@ function MedeXAppShell({
 
   useEffect(() => {
     if ((!isLoading && !isAuthenticated)) {
-      if(!router?.query?.authToken){
+      if (!router?.query?.authToken) {
         return clearLocalStorage();
       }
     }

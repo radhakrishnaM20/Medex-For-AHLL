@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
-import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
+import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus, MedexOrderStatus, RefundTypes } from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
@@ -201,27 +201,27 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     };
 
 
-    
-    const res =await ordersService
+
+    const res = await ordersService
       .createApprovallog({ approvalLog })
-      
-      setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
-      setOpenDailog(true);
-      setDisableSubmitButton(false)
-      setDiscountValue(0);
-      setApplyingDiscountInfo({ discountType: '', discountValue: 0 })
-      setRefundDetailsBank({
-        accountName: "",
-        accountNo: "",
-        ifsc: "",
-        bankName: "",
-        refundRemarks: "",
-        accountType: "",
-        refundMode: "",
-        documents: []
-      })
-    
-      // setOpen(false)
+
+    setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
+    setOpenDailog(true);
+    setDisableSubmitButton(false)
+    setDiscountValue(0);
+    setApplyingDiscountInfo({ discountType: '', discountValue: 0 })
+    setRefundDetailsBank({
+      accountName: "",
+      accountNo: "",
+      ifsc: "",
+      bankName: "",
+      refundRemarks: "",
+      accountType: "",
+      refundMode: "",
+      documents: []
+    })
+
+    // setOpen(false)
     // setApiSchemaData({...tempApiSchemaData})
   }
 
@@ -245,7 +245,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       return
     }
     else {
-      if (refundDetailsBank?.refundMode === "nonRefundable") {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
           .then((res) => {
@@ -253,14 +253,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           });
       }
 
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
       }
       else
-        if (refundDetailsBank?.refundMode === "refundable" && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
+        if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
           || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "")
           || refundDetailsBank?.refundMode === "") {
           setAlertMessage("Please enter all details accordingly...");
@@ -274,7 +274,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           applyForClosedBillDiscount()
           setDisableSubmitButton(true);
         }
-      
+
     }
     // applyForClosedBillDiscount()
     // setDisableSubmitButton(true);
@@ -313,10 +313,11 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
-                <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
+                {/* Changed max-w-xl to max-w-2xl for larger modal */}
+                <Dialog.Panel className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-3xl sm:w-11/12">
                   <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4 flex justify-center bg-surface">
                     <div className="sm:flex sm:items-start">
-                      <div className="mt-3 text-center  sm:mt-0 sm:ml-4 sm:text-left">
+                      <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                         <Dialog.Title
                           as="h3"
                           className="text-lg leading-6 font-bold text-gray-900"
@@ -325,9 +326,9 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         </Dialog.Title>
                       </div>
                       <br />
-
                     </div>
                   </div>
+
                   <div className="grid gap-6 md:grid-cols-2 m-2 px-3 py-1">
                     <div>
                       <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
@@ -346,6 +347,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                         <option value={DiscountType.RUPEE}>AMOUNT (₹)</option>
                       </select>
                     </div>
+
                     <div>
                       <label className="block mb-2 text-sm font-medium text-gray-900 dark:text-white text-start pt-4">
                         Add Discount
@@ -359,6 +361,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       />
                     </div>
                   </div>
+
                   <div className="text-left px-5">
                     <label className="text-sm">
                       Refund Mode <span className="text-red-600 pr-2">*</span>
@@ -374,30 +377,32 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       <option value="nonRefundable">Non-Refundable</option>
                     </select>
                   </div>
+
                   <Message
                     ApiData={ApischemaData}
                     refundDetailsBank={refundDetailsBank}
                     setRefundDetailsBank={setRefundDetailsBank}
                     getBankDetails={getBankDetails}
                   />
-                  <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                    {
-                      disableSubmitButton === false ?
-                        <button
-                          type="button"
-                          className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700  text-base font-medium text-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
-                          onClick={() => handleValidation()}
-                        >
-                          Go To Approve
-                        </button> : null}
-                  </div>
 
+                  <div className="px-2 justify-center py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                    {disableSubmitButton === false ? (
+                      <button
+                        type="button"
+                        className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 hover:bg-primary-700 text-base font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400 sm:ml-3 sm:w-auto sm:text-sm"
+                        onClick={() => handleValidation()}
+                      >
+                        Go To Approve
+                      </button>
+                    ) : null}
+                  </div>
                 </Dialog.Panel>
               </Transition.Child>
             </div>
           </div>
         </Dialog>
       </Transition.Root>
+
 
       <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
       {openDailog ?
