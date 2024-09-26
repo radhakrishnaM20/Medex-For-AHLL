@@ -203,13 +203,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   // console.log("selectedDoctorsselectedDoctors", selectedDoctors)
   const dobInEpochToAge = (dob: any) => {
     let monthAge: any
-
+    let daysAge: any
     var currentDate = new Date(dob);
     if (dob == null || dob == '') {
       return false;
     }
     else {
-
       var diffYears = currentDate.getFullYear();
       var diffMonths = currentDate.getMonth();
       var diffDays = currentDate.getDate();
@@ -233,19 +232,19 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
 
       if (currentDay >= diffDays)
-        var dateAge = currentDay - diffDays;
+        daysAge = currentDay - diffDays;
       else {
         monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
+        daysAge = 31 + currentDay - diffDays;
 
         if (monthAge < 0) {
           yearAge--;
         }
-
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}`;
-      return age;
+      let age = `${yearAge > 0 ? yearAge + "Y" : monthAge > 0 ? monthAge + "M" : daysAge > 0 ? daysAge + "D" : ""}`;
 
+      // console.log(age, diffDays, diffMonths, diffYears, currentDay, "dobInEpochToAgedobInEpochToAge");
+      return age;
     }
   }
 
