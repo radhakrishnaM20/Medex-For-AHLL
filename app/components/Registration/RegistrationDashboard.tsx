@@ -3171,13 +3171,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const data: any = {
     customerFirstName:
-      schemaData?.appUserInfo?.title +
-        " " +
-        schemaData?.appUserInfo?.firstName +
-        " " +
-        (schemaData?.appUserInfo?.middleName === null || schemaData?.appUserInfo?.middleName === undefined) ? " " : schemaData?.appUserInfo?.middleName +
-        " " +
-      schemaData?.appUserInfo?.lastName,
+      utilService.getDisplayName(
+        schemaData?.appUserInfo?.title, "",
+        schemaData?.appUserInfo?.firstName, schemaData?.appUserInfo?.middleName,
+        schemaData?.appUserInfo?.lastName, schemaData?.appUserInfo?.babyOf),
     customerLastName: schemaData?.appUserInfo?.lastName,
     customerMobile: schemaData?.appUserInfo?.mobileNumber,
     // customerEmail: schemaData?.appUserInfo?.communication?.emailId
