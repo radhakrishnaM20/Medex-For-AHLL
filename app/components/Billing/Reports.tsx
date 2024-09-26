@@ -33,7 +33,10 @@ const Reports = ({ medexUser }: any) => {
   const generateReportHandler = async (reportData: any) => {
     setOpenModal(() => true);
     if (!reportData?.reportUrl) {
-      const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(reportData?.reportRefId, reportData?.reportType);
+      let objData = [{
+        fulfillmentDisplayId: reportData?.reportRefId, reportType: reportData?.reportType
+      }]
+      const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
       window.open(objCustReport?.data?.reportData?.reportUrl);
     }

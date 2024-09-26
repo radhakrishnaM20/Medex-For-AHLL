@@ -403,7 +403,8 @@ class CONFIG {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports',
           createReports: 'reports/create',
-          regenerateCustomerReportByFulfillmentDisplayId: 'reports/regenerateCustomerReportByFulfillmentDisplayId'
+          regenerateCustomerReportByFulfillmentDisplayId: 'reports/regenerateCustomerReportByFulfillmentDisplayId',
+          getMissedSignOffReports: 'reports/getReportGenerationFailedDataByOrderBillNo'
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
