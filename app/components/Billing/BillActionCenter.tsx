@@ -671,10 +671,12 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.RETAIL_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") {
+      else  //if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") 
+      {
         orderApprovalType = ApprovalFlowTypes?.RETAIL_ZERO_REFUND
       }
     }
+
     if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       if (ApiData?.refundInfo?.refundMode === RefundTypes?.REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_REFUNDABLE;
@@ -685,7 +687,8 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") {
+      else  //if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") 
+      {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
       }
     }
@@ -698,13 +701,15 @@ const BillActionCenter = ({
     };
     approvalLogList = approvalsList?.hierarchyList;
 
+    console.log(ApiData?.refundInfo, orderApprovalType, "ApiData?.refundInfo?.refundMode");
+
     let approvaltype = orderApprovalType; //ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
     await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, approvaltype)
       .then((res) => {
         if (res?.data?.list?.hierarchyList?.length > 0) {
           res?.data?.list?.hierarchyList?.map((authorityInfo: any) => {
             authorityInfo.status = "Pending";
-            if (authorityInfo?.level == 1) {
+            if (authorityInfo?.level === 1) {
               setCurrentApprover(authorityInfo);
             }
           });
