@@ -692,7 +692,7 @@ const BillActionCenter = ({
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
       }
     }
-
+    console.log(ApiData?.refundInfo?.refundMode, orderApprovalType, "orderApprovalTypeorderApprovalType");
     let approvalLog = {
       sourceId: ApiData?.orderId,
       approvalType: orderApprovalType,//ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL,
