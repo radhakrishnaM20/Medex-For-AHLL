@@ -6,6 +6,7 @@ import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
+import { RefundTypes } from "../../models/MedexOrder";
 
 const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDetails, disabled }: any) => {
   const [showDocuments, setShowDocuments] = useState(false);
@@ -77,7 +78,7 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
         </div>
 
         <div className="grid grid-cols-2 gap-4 items-center">
-          {refundDetailsBank?.refundMode === "refundable" ? (
+          {refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE ? (
             <>
               {/* Account Holder Name */}
               <div className="col-span-1">
