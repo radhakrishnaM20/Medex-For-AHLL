@@ -26,7 +26,8 @@ function StatusActionCenter({
   loading,
   setLoading,
   setReportStatus,
-  setCardiologyData
+  setCardiologyData,
+  isPacs
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -43,6 +44,8 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  console.log(getScopes?.length, isPacs, "getScopesgetScopes");
 
   const getNextPossibleEvents = async () => {
     let events = [];
@@ -67,10 +70,19 @@ function StatusActionCenter({
         , events,
         `userPreferencesradiology`
       );
-      if (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable === true) {
-      }
-      else {
-        events = events?.filter((status: any) => status !== 'cancel');
+      if (isPacs === "true") {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+          events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED || status === CardiologyStatus?.CANCELLED);
+        }
+        else {
+          events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED);
+        }
+      } else {
+        if (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable === true) {
+        }
+        else {
+          events = events?.filter((status: any) => status !== CardiologyStatus?.CANCELLED);
+        }
       }
 
       setUpdateStatusVisible(
@@ -95,7 +107,7 @@ function StatusActionCenter({
 
     getNextPossibleEvents();
     getReportAccess();
-  }, [cardiologyData]);
+  }, [cardiologyData,isPacs]);
 
 
   useEffect(() => {
@@ -166,7 +178,7 @@ function StatusActionCenter({
       setOpenCommentBox(true);
     }
 
-    
+
 
     if (e.target.value !== CardiologyStatus?.CANCELLED) {
       if (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR) {

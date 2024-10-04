@@ -23,7 +23,7 @@ import Model from "../Billing/model";
 
 const { RangePicker } = DatePicker;
 
-function RadilogyDashboard() {
+function RadilogyDashboard({ isPacs }) {
   const DEFAULT_DATE_RANGE: any = [
     moment.tz("Asia/Kolkata").startOf('day'),
     moment.tz("Asia/Kolkata").endOf('day')
@@ -85,8 +85,6 @@ function RadilogyDashboard() {
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
-
-
   const [testName, setTestName] = useState("");
   const [departmentFilterBy, setDepartmentFilterBy] = useState("");
   const [uniqueDepartments, setUniqueDepartments] = useState([]);
@@ -132,11 +130,11 @@ function RadilogyDashboard() {
   };
 
   const clearFilter = () => {
-    setPatientName(()=>"");
-    setLabNumber(()=>"");
-    setDepartmentFilterBy(()=>"");
-    setTestName(()=>"")
-    setRadiologyDataByFilter(()=>[]);
+    setPatientName(() => "");
+    setLabNumber(() => "");
+    setDepartmentFilterBy(() => "");
+    setTestName(() => "")
+    setRadiologyDataByFilter(() => []);
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -153,7 +151,7 @@ function RadilogyDashboard() {
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -169,7 +167,7 @@ function RadilogyDashboard() {
     setRadiologyData(getCollection?.data?.data);
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
     // let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
     // setUniqueTestName(() => uniqueTestNameList)
   };
@@ -178,7 +176,7 @@ function RadilogyDashboard() {
 
   const routeToRadiology = (reportId: any) => {
     // router.query.reportId = reportId;
-    router.push(`./radiology?reportId=${reportId}`);
+    router.push(`./radiology?reportId=${reportId}&isRequired=${isPacs}`);
   };
 
 
@@ -514,23 +512,41 @@ function RadilogyDashboard() {
                         {/* {item?.status} */}
                       </td>
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
-                          <button
-                            onClick={() => routeToRadiology(item?.reportId)}
-                            // disabled={item?.status === "cancelled"}
-                            className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6 hover:fill-slate-300 "
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
+                        {
+                          isPacs === false ? <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
+                            <button
+                              onClick={() => routeToRadiology(item?.reportId)}
+                              className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
                             >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </button>
-                        </div>
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6 hover:fill-slate-300 "
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                            </button>
+                          </div> :
+                            <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible ">
+                              <button
+                                onClick={() => routeToRadiology(item?.reportId)}
+                                className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6 hover:fill-slate-300 "
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                              </button>
+                            </div>
+                        }
+
                       </td>
                     </tr>
                   ))

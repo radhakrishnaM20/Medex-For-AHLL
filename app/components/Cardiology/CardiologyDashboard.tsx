@@ -22,7 +22,7 @@ import 'moment-timezone';
 import Model from "../Billing/model";
 const { RangePicker } = DatePicker;
 
-function CardiologyDashboard() {
+function CardiologyDashboard({isPacs}) {
   const DEFAULT_DATE_RANGE: any = [
     moment.tz("Asia/Kolkata").startOf('day'),
     moment.tz("Asia/Kolkata").endOf('day')
@@ -192,7 +192,7 @@ function CardiologyDashboard() {
 
   const routeToCardiology = (reportId: any) => {
     // router.query.reportId = reportId;
-    router.push(`./cardiology?reportId=${reportId}`);
+    router.push(`./cardiology?reportId=${reportId}&isRequired=${isPacs}`);
   };
 
 

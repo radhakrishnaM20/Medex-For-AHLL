@@ -39,7 +39,7 @@ const RadiologyPdf = ({radiologyData,headerPref,footerContentPref,getEmrResource
     // const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
 
-    console.log(reportRefId, authToken, status, "reportRefId, authToken, status")
+    console.log(reportRefId, authToken, status,radiologyData, "reportRefId, authToken, status")
 
 
     // const HeaderFun = async (facilityId: any) => {
@@ -301,7 +301,7 @@ const RadiologyPdf = ({radiologyData,headerPref,footerContentPref,getEmrResource
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                                                {dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}
+                                                                {radiologyData?.customerInfo?.dobInEpoch?dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)):'--'}
                                                             </td>
                                                         </tr>
                                                         <tr>

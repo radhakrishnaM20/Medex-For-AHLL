@@ -55,9 +55,8 @@ const TechnicianNotes = ({
       conductedById: items?.doctorId,
       conductedAt: moment().unix(),
     };
-    setConductingDoctor(conductingDoctorInfo);
+    setConductingDoctor(()=>conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-    //apiBody.status = RadiologyStatus?.ASSIGNED_TO_DOCTOR;
     setReportStatus(()=>RadiologyStatus?.ASSIGNED_TO_DOCTOR);
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };

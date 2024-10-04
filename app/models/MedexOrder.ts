@@ -5,10 +5,10 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead"; // Items and Price Based on Agreement with Coorporate
   static ADD_DEPOSIT = "add_deposit"
-  static DEPOSITS_SERVICE = "deposits service"; 
+  static DEPOSITS_SERVICE = "deposits service";
   static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
-  static CANCELLED_REFUNDED = "Cancelled/Refunded"; 
-  static DEPOSIT_ADJUSTED = "Deposit Adjusted"; 
+  static CANCELLED_REFUNDED = "Cancelled/Refunded";
+  static DEPOSIT_ADJUSTED = "Deposit Adjusted";
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
@@ -132,7 +132,7 @@ export class CreditNoteStatus {
   static CORPORATE_WITH_ZERO_REFUND = "corporate_with_zero_refund";
   static PARTIALLY_REFUND = "partially refunded";
   static REFUNDED = "refunded";
-  static INITIATED = "initiated"; 
+  static INITIATED = "initiated";
   static CANCEL_WITHOUT_REFUND = "cancel_without_refund"
 
 }
@@ -201,7 +201,7 @@ export class DepositStatus {
   static NEW = "New";
   static DEPOSITED = "Deposited";
   static CONVERTED = "Converted";
-  static CANCELLED ="Cancelled";
+  static CANCELLED = "Cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "Closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
@@ -470,7 +470,7 @@ export class CardiologyStatus {
 
 export function medexDepositStatusDisplayName(status: DepositStatus) {
   switch (status) {
-    
+
     case DepositStatus.CLOSED:
       return "Closed";
     case DepositStatus.CANCELLED:
@@ -502,5 +502,16 @@ export enum ApprovalFlowTypes {
   CORPORATE_REFUNDABLE = 'corporate_refund_approval',
   CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
   CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
-  CORPORATE_ZERO_REFUND= 'corporate_zero_refund_approval',
+  CORPORATE_ZERO_REFUND = 'corporate_zero_refund_approval',
+}
+
+
+export class Pacs_Proc_Priority {
+  Proc_Priority = [
+    'STAT',
+    'HIGH',
+    'ROUTINE',
+    'MEDIUM',
+    'LOW'
+  ]
 }

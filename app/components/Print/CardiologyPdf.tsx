@@ -280,7 +280,7 @@ const CardiologyPdf = ({cardiologyData,
                   }
             `}
             </style>
-            <div className="scroll-to-top;">
+            <div className="scroll-to-top;" style={{ height: '100vh', overflowY: 'auto'}}>
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">
