@@ -174,7 +174,7 @@ export default function MedexUid() {
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences]);
+  }, [userPreferences,medexUser]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -188,7 +188,7 @@ export default function MedexUid() {
   };
   console.log('oneHubUserPreferences', oneHubUserPreferences);
   const displayuserDetails = async () => {
-    setOpenModal(()=>true);
+    setOpenModal(() => true);
     const medexUID = router?.query?.medexUid;
 
     // alert(medexUID);
@@ -272,7 +272,7 @@ export default function MedexUid() {
         objCurrent.current = false;
       }
     });
-    setOpenModal(()=>false);
+    setOpenModal(() => false);
   };
 
   function SearchModalViewHandler() {
@@ -330,13 +330,18 @@ export default function MedexUid() {
 
   // const MedexUId = localStorage.getItem("MedexUId");
 
-  const getLoyaltyPointsByMobileNo = async (schema: any) => {
+  const getLoyaltyPointsByMobileNo = async (schema: any,isActive:boolean) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      setLoyaltyPoints((objloyalty) => ({ ...objloyalty, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier }));
+      console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
+      // setLoyaltyPoints((objloyalty) => ({
+      //   ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
+      //   storeCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
+      // }));
+      setLoyaltyPoints({ ...loyaltyPoints,isActive:isActive,storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit,loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
     }
     catch (err) {
-
+      console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
     }
   }
 
@@ -536,19 +541,17 @@ export default function MedexUid() {
       setPreferenceButtons(() => scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
-      setLoyaltyPoints((objloyalty) => ({
-        ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
-        storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
-      }));
+      console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
+     
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
+        // alert('Hello...!!!');
         if (medexUser?.appUserInfo?.mobileNumber !== undefined && medexUser?.appUserInfo?.mobileNumber !== null && medexUser?.appUserInfo?.mobileNumber !== "") {
-
           let schema = {
             MobileNumber: medexUser?.appUserInfo?.mobileNumber,
-            BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
-            StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
+            BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
+            StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode
           }
-          getLoyaltyPointsByMobileNo(schema);
+          await getLoyaltyPointsByMobileNo(schema,oneApolloConfig?.[0]?.preferenceInfo?.isActive);
         }
       }
     }
