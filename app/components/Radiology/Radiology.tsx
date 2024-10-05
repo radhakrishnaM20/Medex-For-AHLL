@@ -99,6 +99,7 @@ function Radiology() {
       : [];
     apiBody.isPacsRequired = getData?.isPacsRequired;
     apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
     apiBody.subGroup = getData?.subGroup;

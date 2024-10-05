@@ -99,6 +99,7 @@ function Cardiology() {
     apiBody.reportImages = getData?.reportImages;
     apiBody.isPacsRequired = getData?.isPacsRequired;
     apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
