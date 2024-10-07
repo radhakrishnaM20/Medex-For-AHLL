@@ -221,9 +221,9 @@ function LabSampleCollection() {
       checked = true;
       setSelectAll(true);
 
-      testSamples = allSamples.filter(
+      testSamples = allSamples?.filter(
         (items: any) =>
-          items?.sampleId === null &&
+          items?.sampleId === null && (items?.sampleType !== null && items?.sampleType !== undefined && items?.sampleType !== "") &&
           !items?.isCombinedTest &&
           items?.status === SAMPLE_COLLECTION_STATUS?.PENDING || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED
       );
@@ -233,7 +233,7 @@ function LabSampleCollection() {
       setUpdateButtonDisabled(false)
       checked = false;
 
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
+      testSamples = allSamples?.filter((items: any) => items?.sampleId === null || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
       testSamples?.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
@@ -361,7 +361,7 @@ function LabSampleCollection() {
   const settingBarcodeId = async (sampleStatusType: string) => {
     let samplestatus = false;
     const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
-    const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
+    const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
 
     for (const selItems of selectedTests) {
@@ -1509,7 +1509,7 @@ position:absolute;
       )?.length === 0
     ) {
       const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm A');
       const sampleObj = orderDataByFilter?.filter(
         (print) => print.sampleId === items?.sampleId
       );
@@ -2012,6 +2012,7 @@ position:absolute;
                                   id="default-checkbox"
                                   type="checkbox"
                                   value=""
+                                  disabled={contest?.sampleType === null || contest?.sampleType === undefined || contest?.sampleType === "" ? true : false}
                                   className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                   onChange={(e: any) => checkOne(e, contest)}
                                   // disabled={selectedTests?.sampleId}
@@ -2087,7 +2088,7 @@ position:absolute;
                             </td>
                             {contest?.statusLog[contest?.statusLog.length - 1]
                               .subStatus ? (
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                 {
                                   contest?.statusLog[
                                     contest?.statusLog?.length - 1
@@ -2097,7 +2098,7 @@ position:absolute;
                             ) : (
                               <div>
                                 {contest?.status == SAMPLE_COLLECTION_STATUS?.PENDING ? (
-                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                  <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                     <div className="ml-1 mt-1">
                                       <select
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"

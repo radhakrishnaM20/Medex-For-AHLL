@@ -68,7 +68,6 @@ class RadiologyService {
       headers,
     });
   }
-
 }
 
 const radiologyService = new RadiologyService();

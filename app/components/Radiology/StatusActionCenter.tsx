@@ -22,7 +22,8 @@ function StatusActionCenter({
   apiBody,
   loading,
   setLoading,
-  setReportStatus,setRadiologyData
+  setReportStatus, setRadiologyData,
+  isPacs,
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -37,7 +38,7 @@ function StatusActionCenter({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
- 
+
   const [openAlert, setOpenAlert] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<any>();
 
@@ -45,7 +46,7 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(getScopes, "getScopesgetScopes");
+  console.log(getScopes?.length, isPacs, "getScopesgetScopes");
 
   const handleSubmit = () => {
     setReportStatus(() => RadiologyStatus?.REPORT_CANCELLED);
@@ -77,10 +78,20 @@ function StatusActionCenter({
           ?.isRadiologyCancelTestEnable, events,
         `userPreferencesradiology`
       );
-      if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
-      }
-      else {
-        events = events?.filter((status: any) => status !== 'cancel');
+
+      if (isPacs === "true") {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED || status === RadiologyStatus?.CANCEL);
+        }
+        else {
+          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED);
+        }
+      } else {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+        }
+        else {
+          events = events?.filter((status: any) => status !== RadiologyStatus?.CANCEL);
+        }
       }
       setUpdateStatusVisible(
         userPreferences?.preferenceInfo?.radiologyActions?.config
@@ -91,13 +102,15 @@ function StatusActionCenter({
   };
 
   useEffect(() => {
-    getNextPossibleEvents();
-    getReportAccess();
-  }, [radiologyData]);
+    getNextPossibleEvents()
+    if (radiologyData?.status !== null && radiologyData?.status !== undefined) {
+      getReportAccess();
+    }
+  }, [radiologyData, isPacs]);
 
   useEffect(() => {
     setNextPossibleEvents([])
-    getNextPossibleEvents();
+    getNextPossibleEvents()
   }, [openCommentBox])
 
 
@@ -152,7 +165,7 @@ function StatusActionCenter({
     // if (e.target.value !== RadiologyStatus?.ASSIGNED_TO_DOCTOR) {
     //   apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
     // }
-    setReportStatus(()=>e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value);
+    setReportStatus(() => e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value);
 
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -222,27 +235,32 @@ function StatusActionCenter({
     setLoading(false);
   };
   const getReportAccess = async () => {
-    await radiologyService
-      .machineMetaInfo(radiologyData?.status)
-      .then((response: any) => {
-        console.log("meta data response", response?.data?.metaData);
-        setMachineAccess(response?.data?.metaData?.reportAccess);
-        if (
-          response?.data?.metaData?.reportAccess === "provider" &&
-          apiBody?.conductingDoctorInfo?.conductedById ===
-          loggedInUser?.resourceId
-        ) {
-          setAccess(true);
-        } else {
-          setAccess(false);
-        }
-        toast.success(response?.data?.message);
-      })
-      .catch((err) => {
-        const message = `Error getting Meta Data `;
-        console.log(message, err);
-        toast.error(message);
-      });
+    if (radiologyData?.status !== null && radiologyData?.status !== "undefined") {
+      console.log(radiologyData?.status, "getReportAccessgetReportAccess")
+      await radiologyService
+        .machineMetaInfo(radiologyData?.status)
+        .then((response: any) => {
+          console.log("meta data response", response?.data?.metaData);
+          setMachineAccess(response?.data?.metaData?.reportAccess);
+          if (
+            response?.data?.metaData?.reportAccess === "provider" &&
+            apiBody?.conductingDoctorInfo?.conductedById ===
+            loggedInUser?.resourceId
+          ) {
+            setAccess(true);
+          } else {
+            setAccess(false);
+          }
+          toast.success(response?.data?.message);
+        })
+        .catch((err) => {
+          const message = `Error getting Meta Data `;
+          console.log(message, err);
+          toast.error(message);
+        });
+    } else {
+      alert('hellooo');
+    }
   };
 
   const updatingSubStatus = (e: any, item: any) => {

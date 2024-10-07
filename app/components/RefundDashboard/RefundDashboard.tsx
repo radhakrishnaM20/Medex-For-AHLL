@@ -12,7 +12,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import creditNoteService from "../../services/creditNote.service";
 import "antd/dist/antd.css";
-import { DatePicker, Button } from "antd";
+import { DatePicker, Button, Checkbox } from "antd";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { Printer } from "heroicons-react";
 import { MedexOrderType, OrderType, RefundMode, CreditNoteStatus } from "../../models/MedexOrder";
@@ -63,6 +63,7 @@ const RefundDashboard = () => {
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
     const [allFacilities, setAllFacilities] = useState([]);
+    const [selectAllFacilities, setSelectAllFacilities] = useState(false);
     console.log("dateFiltersdateFilters1", dateFilters)
 
     const [selectedDateRanges, setSelectedDateRanges] =
@@ -118,8 +119,9 @@ const RefundDashboard = () => {
             passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
             toUnix = passingToDate + 86399;
         }
-
-        filters['facilityId'] = facilityId?.length && facilityId !== "" && facilityId !== undefined ? facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        if (facilityId !== "All") {
+            filters['facilityId'] = facilityId?.length && facilityId !== "" && facilityId !== undefined ? facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        }
         filters['from'] = dateFilters?.from;
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
@@ -352,9 +354,9 @@ const RefundDashboard = () => {
                 tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderType);
             }
             result = tempOrdersArray;
-            console.log("tempOrdersArraytempOrdersArray22222---",filterStatus, tempOrdersArray)
+            console.log("tempOrdersArraytempOrdersArray22222---", filterStatus, tempOrdersArray)
         }
-        if ((filterStatus !== "default" && filterStatus!=='none' && filterStatus !== '')) {
+        if ((filterStatus !== "default" && filterStatus !== 'none' && filterStatus !== '')) {
             tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.status === filterStatus);
             result = tempOrdersArray;
             console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
@@ -412,14 +414,25 @@ const RefundDashboard = () => {
                 query: { creditNoteId: contest?.creditNoteId },
             });
         }
-
     }
 
+    const SelectAllHandler = (e: any) => {
+        setSearchKey(() => "");
+        setSearchedValue(()=>"");
+        setSelectAllFacilities(() => e.target.checked);
+
+        if (e.target.checked) {
+            getData(dateFilters?.from, dateFilters?.to, "All")
+        } else {
+            getData(dateFilters?.from, dateFilters?.to);
+        }
+    }
     const facilityResulthandler = (context: any) => {
         setSubFilterData(() => []);
         setSearchedValue(context?.facilityId);
         setSearchKey(() => context?.facilityName);
         setCursor(0);
+        setSelectAllFacilities(() => false);
         getData(dateFilters?.from, dateFilters?.to, context?.facilityId);
     };
 
@@ -611,8 +624,15 @@ const RefundDashboard = () => {
                                         </InfiniteScroll>
                                     </div>
                                     : null}
+                                <input type="checkbox" onClick={(e: any) => SelectAllHandler(e)}
+                                />
+                                <span className="ml-1 block text-secondary-700 text-sm font-bold mb-1">
+                                    Select All
+                                </span>
                             </div>
+
                         </div>
+
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
                             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
                                 Filter By Order Type

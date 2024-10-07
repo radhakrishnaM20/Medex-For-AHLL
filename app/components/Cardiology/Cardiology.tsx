@@ -51,6 +51,7 @@ function Cardiology() {
   const [openModal, setOpenModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState<any>("")
+  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -96,6 +97,9 @@ function Cardiology() {
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
+    apiBody.isPacsRequired = getData?.isPacsRequired;
+    apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
@@ -119,7 +123,9 @@ function Cardiology() {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
     }
-
+    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true) {
+      setIsPacsRequired(() => getData?.isPacsRequired);
+    }
     if (getData?.conductingDoctorInfo?.conductedById) {
       if (
         getData?.conductingDoctorInfo?.conductedById ===
@@ -173,7 +179,7 @@ function Cardiology() {
     }
     else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
-      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '') {
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
         setOpen(true);
         setAlertMessage('Please select doctor properly and try again once');
         return;
@@ -182,10 +188,16 @@ function Cardiology() {
     else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
+    if (isPacsRequired === 'true' && reportStatus === CardiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+      setOpen(true);
+      setAlertMessage('Please select Priority');
+      return;
+    }
     setOpenModal(() => true);
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let cardiologyData = apiBody;
+    cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
     console.log(cardiologyData?.status, `changedStatus`);
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
@@ -231,6 +243,7 @@ function Cardiology() {
         setLoading={setLoading}
         setReportStatus={setReportStatus}
         setCardiologyData={setCardiologyData}
+        isPacs={isPacsRequired}
       />
       <TemplatesInfo
         cardiologyData={cardiologyData}
@@ -251,6 +264,7 @@ function Cardiology() {
         setLoading={setLoading}
         disableSaveButton={disableSaveButton}
         setDisableSaveButton={setDisableSaveButton}
+        isPacs={isPacsRequired}
       />
 
       <div className="overflow-y-scroll lg:h-full">

@@ -25,6 +25,7 @@ import ahllCustomerReports from "../../services/reports.service";
 import { REPORT_TYPE } from "../../constants/index";
 import emrService from "../../services/emr.service";
 import Model from "../Billing/model";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -45,9 +46,13 @@ function Radiology() {
   const [disableSaveButton, setDisableSaveButton] = useState(false)
   const [reportStatus, setReportStatus] = useState(null);
   const [openModal, setOpenModal] = useState(false);
+  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
+
   const getAhllAppScopes = () => {
     let radiologyPreferences = userPreferences?.find(
       (AllScopes: any) =>
@@ -92,6 +97,9 @@ function Radiology() {
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
+    apiBody.isPacsRequired = getData?.isPacsRequired;
+    apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
     apiBody.subGroup = getData?.subGroup;
@@ -113,6 +121,10 @@ function Radiology() {
       setReversedReportNotes([...reportNotes]?.reverse());
     }
 
+    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true ) {
+      setIsPacsRequired(() => getData?.isPacsRequired);
+    }
+
     if (getData?.conductingDoctorInfo?.conductedById) {
       if (
         getData?.conductingDoctorInfo?.conductedById ===
@@ -125,15 +137,14 @@ function Radiology() {
     } else {
       setHideScmTestInfo(false);
     }
+    if (apiBody?.conductingDoctorInfo) {
+      getDoctorResourceList();
+    }
   };
 
   useEffect(async () => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
-
-    if (apiBody?.conductingDoctorInfo) {
-      getDoctorResourceList();
-    }
 
   }, [router?.query?.reportId, loggedInUser]);
 
@@ -160,7 +171,8 @@ function Radiology() {
   }
 
   console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
-  console.log("radiologyDataradiologyData", radiologyData)
+  console.log("radiologyDataradiologyData", radiologyData);
+
   const updateRadiologyData = async (e: any) => {
 
     if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
@@ -168,7 +180,7 @@ function Radiology() {
     }
     else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
-      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '') {
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
         setOpen(true);
         setAlertMessage('Please select doctor properly and try again once');
         return;
@@ -176,68 +188,36 @@ function Radiology() {
     } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
       apiBody.status = reportStatus;
     }
+    if (isPacsRequired === 'true' && reportStatus === RadiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+      setOpen(true);
+      setAlertMessage('Please select Priority');
+      return;
+    }
     setOpenModal(() => true);
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
+    radiologyData.isPacsRequired = radiologyData?.isPacsRequired ? radiologyData?.isPacsRequired : isPacsRequired;
     console.log(e, `changedStatus`);
-    await radiologyService
-      .addRadiologyReport({ radiologyData })
-      .then((response: any) => {
+    try {
+      const response: any = await radiologyService.addRadiologyReport({ radiologyData });
+      if (response?.data?.Report === 'Please configure the modality and try again once') {
+        // const message = `Error Updating report status`;
+        console.log(response?.data?.Report);
+        toast.error(response?.data?.Report);
+      } else {
         console.log("next response", response);
-
-        // let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
-
-        // console.log(radiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
-
-        // if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF || reportStatus === RadiologyStatus.REPORT_SIGNED_OFF) {
-
-        //   const createReportObj = {
-        //     medexUid: radiologyData?.customerInfo?.medexUID,
-        //     prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
-        //     reportDescription: "",
-        //     reportType: REPORT_TYPE?.RADIOLOGY_REPORT,
-        //     additionalParams: {
-        //       visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
-        //       orderBillId: radiologyData?.orderInfo?.orderBillId
-
-        //     },
-        //     customerInfo: {
-        //       email: radiologyData?.customerInfo?.email,
-        //       fullName: radiologyData?.customerInfo?.fullName,
-        //       mobileNumber: radiologyData?.customerInfo?.phone,
-        //     },
-        //     providerInfo: {
-        //       doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
-        //     },
-        //     // reportUrl: result.data.data.blobUrl,
-        //     reportData: {
-        //       test: radiologyData?.testName,
-        //       testId: radiologyData?.testId,
-        //     },
-        //     sourceInfo: {
-        //       sourceName: "",
-        //     },
-        //     reportRefId: radiologyData?.fulfillmentDisplayId,
-        //     isProHealth: radiologyData?.isProHealth
-        //   };
-        //   await ahllCustomerReports.createReports(createReportObj);
-        //   console.log(createReportObj, "createreportcreatereport");
-
-        // }
         const message = "Updated Successfully";
         toast.success(message);
-      })
-      .catch((err) => {
-        const message = `Error Updating report status`;
-        console.log(message, err);
-        toast.error(message);
-      });
+      }
+    } catch (error: any) {
+      alert(error);
+      const message = `Error Updating report status`;
+      console.log(message, error);
+      toast.error(error);
+    }
     getDiagnosisItems(router?.query?.reportId);
-
     setOpenModal(() => false);
-
-    // console.log(radiologyData,"radiologyDataradiologyData")
   };
   console.log(radiologyData, "radiologyDataradiologyData")
   console.log(openCommentBox, apiBody, `OpenCommentBox`);
@@ -246,6 +226,11 @@ function Radiology() {
       <div>
         <Model onClose={() => setOpenModal(false)} show={openModal} />
       </div>
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
+      />
       <StatusActionCenter
         radiologyData={radiologyData}
         openCommentBox={openCommentBox}
@@ -257,7 +242,9 @@ function Radiology() {
         setLoading={setLoading}
         setReportStatus={setReportStatus}
         setRadiologyData={setRadiologyData}
+        isPacs={isPacsRequired}
       />
+
       <TemplatesInfo
         radiologyData={radiologyData}
         apiBody={apiBody}
@@ -277,6 +264,7 @@ function Radiology() {
         setLoading={setLoading}
         disableSaveButton={disableSaveButton}
         setDisableSaveButton={setDisableSaveButton}
+        isPacs={isPacsRequired}
       />
 
       <div className="overflow-y-scroll lg:h-full">

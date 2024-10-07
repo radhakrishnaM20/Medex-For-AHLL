@@ -4,7 +4,7 @@ import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
-import { RadiologyStatus } from "../../models/MedexOrder";
+import { RadiologyStatus, Pacs_Proc_Priority } from "../../models/MedexOrder";
 import { dobInEpochToAge } from "../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
@@ -37,7 +37,8 @@ function TemplatesInfo({
   openDocModal,
   setOpenDocModal,
   setDisableSaveButton,
-  disableSaveButton
+  disableSaveButton,
+  isPacs
 }: any) {
   const router = useRouter();
 
@@ -58,7 +59,7 @@ function TemplatesInfo({
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
-
+  // const [proc_Priority, setProc_Priority] = useState();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -66,6 +67,9 @@ function TemplatesInfo({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const pacsPriority = new Pacs_Proc_Priority();
+  const priorities = pacsPriority.Proc_Priority;
 
   const editTemplatePreview = () => {
     setLoading(true);
@@ -98,16 +102,16 @@ function TemplatesInfo({
     await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
       console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any={};
-        res?.data?.data?.map((item:any) => {
+        let ResourceInfoFromEMRSchema: any = {};
+        res?.data?.data?.map((item: any) => {
           if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
-            console.log("ResourceInfoFromEMRSchema-temp",ResourceInfoFromEMRSchema)
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+            console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -413,13 +417,13 @@ function TemplatesInfo({
 
   //   // setFinalReport(finalTemplate);
   // };
-  console.log(radiologyData?.fulfillmentDisplayId,exchangeToken,"loggedInUser?.authToken");
+  console.log(radiologyData?.fulfillmentDisplayId, exchangeToken, "loggedInUser?.authToken");
   const printAll = () => {
     window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`);
     // router.replace({
     //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
     // });
-    }
+  }
 
   const editDoctor = () => {
     setOpenDocModal(true);
@@ -804,12 +808,7 @@ position:absolute;
         </tr>
     </tfoot>
 </table>
-
-          
-  
-         
-  
-          <script>
+ <script>
               var today = new Date().toLocaleString("en-US");
               document.getElementById("todaysDate").textContent = today;
   
@@ -1004,6 +1003,12 @@ position:absolute;
 
   let finalConsentTemplate: any = template();
 
+  const updatingPriority = (e: any) => {
+    // setProc_Priority(e.target.value);
+    apiBody.Req_Proc_Priority = e.target.value !== 'Select Priority' ? e.target.value : null;
+    setRadiologyData({ ...radiologyData, Req_Proc_Priority: e.target.value !== 'Select Priority' ? e.target.value : null });
+  };
+
   return (
     <>
       <PatientConsentFormModal
@@ -1095,75 +1100,106 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              <div>
-                {/* {radiologyData} */}
+              {
+                isPacs === "true" ? <>
+                  <div className="">
+                    <select
+                      className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      name="Proc_Priority"
+                      value={radiologyData?.Req_Proc_Priority}
+                      id="Proc_Priority"
+                      onChange={(e) =>
+                        updatingPriority(e)
+                      }
+                    >
+                      <option value="Select Priority" selected>
+                        Select Priority
+                      </option>
+                      {
+                        priorities?.map((objPriority: any) => {
+                          return (
+                            <option value={objPriority}>
+                              {objPriority}
+                            </option>
+                          )
+                        })
+                      }
+                    </select>
+                  </div>
+                </> :
+                  <>
+                    <div>
+                      {/* {radiologyData} */}
 
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                  .isRadiologyChooseTemplateEnable ? (
-                  radiologyData?.status ===
-                    RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                    (apiBody?.reportNotes?.length === 0 &&
-                      radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
-                    <div className="">
-                      {loading ? (
-                        <Loader />
-                      ) : (
+                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                        .isRadiologyChooseTemplateEnable ? (
+                        radiologyData?.status ===
+                          RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                          (apiBody?.reportNotes?.length === 0 &&
+                            radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
+                          <div className="">
+                            {loading ? (
+                              <Loader />
+                            ) : (
+                              <button
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                onClick={editTemplatePreview}
+                              >
+                                Choose Template
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={editTemplatePreview}
+                              disabled={true}
+                            >
+                              Choose Template
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+                    <div>
+                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
+                        printButton ? (
+                          <div className="">
+                            <button
+                              className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              onClick={() => printAll()}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={() => printAll()}
+                              disabled={true}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+
+                    {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
+                      <div className="">
                         <button
                           className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={editTemplatePreview}
+                          onClick={viewRemarksHandler}
                         >
-                          Choose Template
+                          View Remarks
                         </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={editTemplatePreview}
-                        disabled={true}
-                      >
-                        Choose Template
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
-              <div>
-                {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
-                  printButton ? (
-                    <div className="">
-                      <button
-                        className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={() => printAll()}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={() => printAll()}
-                        disabled={true}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
+                      </div>
+                    ) : null}
+                  </>
+              }
 
-              {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
-                <div className="">
-                  <button
-                    className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    onClick={viewRemarksHandler}
-                  >
-                    View Remarks
-                  </button>
-                </div>
-              ) : null}
               {
                 radiologyData?.status === RadiologyStatus?.REPORT_CANCELLED ?
                   <>{
