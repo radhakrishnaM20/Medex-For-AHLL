@@ -20,15 +20,15 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
         }
         setPatientName(e.target.value);
 
-        const tempOrdersArray: any = getOrders?.filter((objItem: any) => objItem?.orderBillId === e.target.value || objItem?.visitDisplayId === e.target.value || objItem?.orderDisplayId === e.target.value || objItem?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase()));
+        const tempOrdersArray: any = getOrders?.filter((objItem: any) => objItem?.orderBillId === e.target.value || objItem?.visitDisplayId === e.target.value || objItem?.orderDisplayId === Number(e.target.value) || objItem?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase()));
         console.log(tempOrdersArray, "tempOrdersArraytempOrdersArraytempOrdersArray");
         setOrderDataByFilter([...tempOrdersArray]);
-        setCurrentPage(()=>1);
+        setCurrentPage(() => 1);
     };
 
     const clearFilter = () => {
         setOrderDataByFilter(getOrders);
-        setCurrentPage(()=>1);
+        setCurrentPage(() => 1);
         setPatientName("");
         // setCurrentPage(1);
     };

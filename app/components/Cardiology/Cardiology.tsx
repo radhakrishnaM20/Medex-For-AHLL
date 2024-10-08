@@ -199,20 +199,25 @@ function Cardiology() {
     let cardiologyData = apiBody;
     cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
     console.log(cardiologyData?.status, `changedStatus`);
-    await cardiologyService
-      .addCardiologyReport({ cardiologyData })
-      .then((response: any) => {
+    try {
+      const response: any = await cardiologyService.addCardiologyReport({ cardiologyData });
+      if (response?.data?.Report === 'Please configure the modality and try again once') {
+        // const message = `Error Updating report status`;
+        console.log(response?.data?.Report);
+        toast.error(response?.data?.Report);
+      } else {
         console.log("next response", response);
-        // let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
-        console.log(cardiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
         const message = "Updated Successfully";
         toast.success(message);
-      })
-      .catch((err) => {
-        const message = `Error Updating report status`;
-        console.log(message, err);
-        toast.error(message);
-      });
+      }
+    }
+    catch (error) {
+      const message = `Error Updating report status`;
+      console.log(message, err);
+      toast.error(message);
+    }
+
+
     console.log(
       `cardiologyDatareport`,
       cardiologyData
