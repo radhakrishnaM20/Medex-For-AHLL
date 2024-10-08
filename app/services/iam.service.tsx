@@ -211,6 +211,16 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.announcements.getAnnouncements}`,
     });
   }
+
+  async getDiscountApprovalAutohrityList(
+    facilityId: string,
+    DiscountPlanId: string,
+  ) {
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamMasterConfig.url}/${this.iamMasterConfig.path.DiscountApprovalAuthorities.approvingAuthorityList}?facilityId=${facilityId}&planId=${DiscountPlanId}`
+    });
+  }
 }
 const iamService = new IAM();
 export default iamService;

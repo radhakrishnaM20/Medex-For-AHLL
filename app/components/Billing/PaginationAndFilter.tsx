@@ -2,6 +2,7 @@ import React from 'react'
 import { useState } from 'react';
 import Fuse from 'fuse.js';
 import Pagination from './Pagination';
+
 function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilter, currentPage, setCurrentPage, postPerPage, searchKeys }: any) {
     const [patientName, setPatientName] = useState("");
     const [disablePrevious, setDisablePrevious] = useState(false);
@@ -11,8 +12,6 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
         "customerInfo.phone",
         "customerInfo.email",
     ]
-
-
 
     const filterOrderByName = (e: any) => {
         let filterSearchKeys = keys
@@ -24,21 +23,12 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
         const tempOrdersArray: any = getOrders?.filter((objItem: any) => objItem?.orderBillId === e.target.value || objItem?.visitDisplayId === e.target.value || objItem?.orderDisplayId === e.target.value || objItem?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase()));
         console.log(tempOrdersArray, "tempOrdersArraytempOrdersArraytempOrdersArray");
         setOrderDataByFilter([...tempOrdersArray]);
-
-        // const usingFuse = new Fuse(getOrders, {
-        //     keys: filterSearchKeys,
-        //     includeScore: false,
-        // });
-        // let result: any = usingFuse
-        //     .search(`^${e.target.value}`)
-        //     .map((search) => search.item);
-        // setOrderDataByFilter(
-        //     result.length ? result : getOrders.length ? getOrders : null
-        // );
+        setCurrentPage(()=>1);
     };
 
     const clearFilter = () => {
         setOrderDataByFilter(getOrders);
+        setCurrentPage(()=>1);
         setPatientName("");
         // setCurrentPage(1);
     };

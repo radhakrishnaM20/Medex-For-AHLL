@@ -435,7 +435,7 @@ function ApplyDiscount({
     }
   };
 
-  const getDiscountPlan = async (item: any) => {
+  const getDiscountPlan = async(item: any) => {
     setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {

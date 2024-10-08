@@ -1002,7 +1002,7 @@ const RetailBill = () => {
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
 
     await ordersService.createOrdersData(apiSchemaData).then((res) => {
-      if (res?.data?.status == "Success") {
+      if (res?.data?.status === "Success") {
         setOrderId(res?.data?.orderId);
         // let tempApiData = { ...apiSchemaData };
         apiSchemaData.orderId = res?.data?.orderId;

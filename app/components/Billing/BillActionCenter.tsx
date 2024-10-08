@@ -960,18 +960,27 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
       setLoading(false);
     } else {
-
-      const objApproval = await iamService.getApprovalAuthorityList(
-        ApiData?.facilityInfo?.facilityId,
-        ApprovalType?.DISCOUNT_APPROVAL
-      );
-      if (objApproval?.data?.list === null) {
-        setTitleDatavalue(
-          "Please add approval heirarchy before applying discount"
+      let objApproval:any =null
+      if (
+        ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount
+      ){
+         objApproval = await iamService.getApprovalAuthorityList(
+          ApiData?.facilityInfo?.facilityId,
+          ApprovalType?.DISCRETIONARY_DISCOUNT
+          // ApprovalType?.DISCOUNT_APPROVAL
         );
-        setOpen(true);
-        setLoading(false);
-        return;
+      }
+      else{
+        objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
+        if (objApproval?.data?.list === null) {
+          setTitleDatavalue(
+            "Please add approval heirarchy before applying discount"
+          );
+          setOpen(true);
+          setLoading(false);
+          return;
+        }
       }
       ApiData.remarks = remarks;
       console.log(ApiData, "discount approval ahndler Button handler");
@@ -997,7 +1006,6 @@ const BillActionCenter = ({
         };
         console.log("discretionary disc approval log", approvalLog);
       } else {
-
         approvalLog = {
           sourceId: ApiData?.orderId,
           approvalType: ApprovalType?.DISCOUNT_APPROVAL,
