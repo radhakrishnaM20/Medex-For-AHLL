@@ -174,7 +174,7 @@ export default function MedexUid() {
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences,medexUser]);
+  }, [userPreferences, medexUser]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
@@ -330,7 +330,7 @@ export default function MedexUid() {
 
   // const MedexUId = localStorage.getItem("MedexUId");
 
-  const getLoyaltyPointsByMobileNo = async (schema: any,isActive:boolean) => {
+  const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
       console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
@@ -338,7 +338,7 @@ export default function MedexUid() {
       //   ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
       //   storeCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
       // }));
-      setLoyaltyPoints({ ...loyaltyPoints,isActive:isActive,storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit,loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
+      setLoyaltyPoints({ ...loyaltyPoints, isActive: isActive, storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
     }
     catch (err) {
       console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
@@ -417,21 +417,21 @@ export default function MedexUid() {
     // const selectedItemData = 
     // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
     //  await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-    console.log("selectedItemData44", selectedItemData?.data?.sku)
+    console.log("selectedItemData44", selectedItemData?.data?.sku);
+
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: "",
-          mobileNo: Mnumber,
-          emailId: Emailid,
-          dobInEpoch: Dob,
-          gender: Gender,
-          address: Address,
-          medexUID: medexUID,
-          appUserId: AppUserId,
-          appUserDisplayId: AppUserDisplayId,
-          //prisamuhid: Prisamuhid,
+          patientName: medexUser?.appUserInfo?.fullName,
+          mobileNo: medexUser?.appUserInfo?.mobileNumber,//Mnumber,
+          emailId: medexUser?.appUserInfo?.email,//Emailid,
+          dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,//Dob,
+          gender: medexUser?.appUserInfo?.gender,//Gender,
+          address: medexUser?.appUserInfo?.temporaryAddress?.address,//Address,
+          medexUID: medexUser?.medexUID,//medexUID,
+          appUserId: medexUser?.appUserId,//AppUserId,
+          appUserDisplayId: medexUser?.appUserDisplayId,//AppUserDisplayId,
           appUserInfo: medexUser?.appUserInfo,
         },
       ],
@@ -449,17 +449,17 @@ export default function MedexUid() {
       skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,
     };
     billingObject.patientDetails.map((details: any) => {
-      if (PTitle === "Baby" && (FName === "" || FName === undefined)) {
+      if (medexUser?.appUserInfo?.title === "Baby" && (medexUser?.appUserInfo?.firstName === "" || medexUser?.appUserInfo?.firstName === undefined)) {
         details.patientName = `Baby of ${name}`
       }
       else {
         details.patientName = utilService.getDisplayName(
-          PTitle,
+          medexUser?.appUserInfo?.title,
           "",
-          FName,
-          MName,
-          LName,
-          name
+          medexUser?.appUserInfo?.firstName,
+          medexUser?.appUserInfo?.middleName,
+          medexUser?.appUserInfo?.lastName,
+          medexUser?.appUserInfo?.babyOf
         )
       }
     })
@@ -542,7 +542,7 @@ export default function MedexUid() {
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
       console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
-     
+
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
         // alert('Hello...!!!');
         if (medexUser?.appUserInfo?.mobileNumber !== undefined && medexUser?.appUserInfo?.mobileNumber !== null && medexUser?.appUserInfo?.mobileNumber !== "") {
@@ -551,7 +551,7 @@ export default function MedexUid() {
             BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
             StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode
           }
-          await getLoyaltyPointsByMobileNo(schema,oneApolloConfig?.[0]?.preferenceInfo?.isActive);
+          await getLoyaltyPointsByMobileNo(schema, oneApolloConfig?.[0]?.preferenceInfo?.isActive);
         }
       }
     }
