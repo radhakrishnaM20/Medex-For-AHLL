@@ -102,7 +102,9 @@ class CONFIG {
         approvingAuthorities: {
           approvingAuthorityList: "approval/hierarchy/list"
         },
-
+        DiscountApprovalAuthorities: {
+          approvingAuthorityList: "admin/approval/hierarchy/facilities"
+        },
         specialities: {
           specialities: "specialities"
         },
