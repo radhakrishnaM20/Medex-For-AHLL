@@ -173,6 +173,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
   const [openModal, setOpenModal] = useState(false);
+  const [isCommunicationMobile, setIsCommunicationMobile] = useState(false);
+  const [isCommunicationAlterMobile, setIsCommunicationAlterMobile] = useState(false);
 
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
@@ -377,24 +379,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const postApiCallForRegistration = async (schemaPassing: any) => {
     try {
       setOpenModal(() => true);
-
-      //#region 
-      // if (router?.query?.userPhoneNumber) {
-      // let uhidForUser = await generateUhidOnSubmit();
-
-      //   if (
-      //     uhidForUser === "Please Configure Prism Prefix AT Facility Creation" || !uhidForUser || uhidForUser === null || uhidForUser === undefined || uhidForUser === "" || uhidForUser === " "
-      //   ) {
-      //     setAlertMessage("Please Configure Prism Prefix AT Facility Creation");
-      //     setAlertMessageStatus(true);
-      //     setLoading(false);
-      //     setOpenModal(() => false);
-      //     return;
-      //   }
-      //   schemaPassing.uhid = uhidForUser;
-      //   schemaPassing.appUserDisplayId = uhidForUser
-      // }
-      //#endregion
 
       if (router?.query?.userPhoneNumber) {
         if (getScopes?.length > 0) {
@@ -3468,6 +3452,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (isValid === true) {
       setPhoneNumber(() => e.target.value);
     }
+    if (e.target.value?.length < 10) {
+      setIsCommunicationMobile(() => false);
+    }
     // setDisabled(false);
   }
 
@@ -3727,6 +3714,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setAlternateNumberValidationMessage("");
     } else {
       setAlternateNumberValidationMessage("Please Enter only Numbers");
+    }
+    if (e.target.value?.length < 10) {
+      setIsCommunicationAlterMobile(() => false);
     }
   };
 
@@ -4063,6 +4053,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const GenderFunction = (e) => {
     if (e?.target?.value?.length > 0) {
       setGenderField("");
+    }
+  }
+
+  const alterMobileCommunicationHandler = (e) => {
+    setIsCommunicationAlterMobile(() => e.target.checked)
+    if (e.target.checked) {
+      setIsCommunicationMobile(() => false);
+    }
+  }
+
+
+  const isMobileCommunicationHandler = (e) => {
+    setIsCommunicationMobile(() => e.target.checked)
+    if (e.target.checked) {
+      setIsCommunicationAlterMobile(() => false);
     }
   }
 
@@ -4963,97 +4968,124 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     </div>
 
-                    <div className="relative col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Mobile Number<span className="text-red-700">*</span>
-                      </label>
-                      {
-                        isPhoneNumberAvailable ? (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                Length={10}
-                                required
-                                pattern="[1-9]{1}[0-9]{9}"
+                    <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="flex justify-between w-full">
+                        <div className="flex-col">
+                          <label
+                            htmlFor="mobileNumber"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Mobile Number<span className="text-red-700">*</span>
+                          </label>
+                          {
+                            isPhoneNumberAvailable ? (
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    Length={10}
+                                    required
+                                    pattern="[1-9]{1}[0-9]{9}"
+                                    name="mobileNumber"
+                                    disabled={disabled}
+                                    id="mobileNumber"
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    placeholder="Mobile Number"
+                                    value={getValidMobileNumber()}
+                                  />
+                                )}
                                 name="mobileNumber"
-                                disabled={disabled}
-                                id="mobileNumber"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Mobile Number"
-                                value={getValidMobileNumber()}
+                                control={control}
+                                rules={{ required: false }}
                               />
-                            )}
-                            name="mobileNumber"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        ) : (
-                          <Controller
-                            render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                Length={10}
-                                required
-                                pattern="[1-9]{1}[0-9]{9}"
+                            ) : (
+                              <Controller
+                                render={({ field }) => (
+                                  <input
+                                    {...field}
+                                    type="text"
+                                    Length={10}
+                                    required
+                                    pattern="[1-9]{1}[0-9]{9}"
+                                    name="mobileNumber"
+                                    maxLength={10}
+                                    id="mobileNumber"
+                                    className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                    placeholder="Mobile Number"
+                                    onChange={(e) => phoneNumberHandler(e)}
+                                    value={phoneNumber}
+                                  />
+                                )}
                                 name="mobileNumber"
-                                maxLength={10}
-                                id="mobileNumber"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                placeholder="Mobile Number"
-                                onChange={(e) => phoneNumberHandler(e)}
-                                value={phoneNumber}
+                                control={control}
+                                rules={{ required: false }}
                               />
-                            )}
-                            name="mobileNumber"
-                            control={control}
-                            rules={{ required: false }}
-                          />
-                        )
-                      }
-
+                            )
+                          }
+                        </div>
+                      </div>
+                      {/* <div className="flex-col">
+                        <input
+                          className="-mt-2"
+                          title="Is it communication?"
+                          onClick={(e) => isMobileCommunicationHandler(e)}
+                          checked={isCommunicationMobile}
+                          disabled={phoneNumber?.length < 10 ? true : false}
+                          type="checkbox"
+                        />
+                      </div> */}
                     </div>
 
-                    <div className="relative h-8 rounded-md border col-span-6 sm:col-span-3 border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <label
-                        htmlFor="mobileNumber"
-                        className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
-                      >
-                        Alternate Mobile Number
-                      </label>
-                      <Controller
-                        render={({ field }) => (
-                          <input
-                            {...field}
-                            type="text"
-                            name="mobileNumber"
-                            //pattern="^[0-9]+$"
-                            pattern="^\d{10}$"
-                            id="mobileNumber"
-                            disabled={userDemographicState?.[0]?.preferenceInfo?.userAlternateMobileNumber?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
-                            maxLength={10}
-                            autoComplete="mobileNumber"
-                            placeholder="Mobile Number"
-                            className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                            onChange={(e) => {
-                              MobileNumberValidation(e),
-                                setGeneralDetails({
-                                  ...generalDetails,
-                                  altMobileNumber: e.target.value,
-                                });
-                              field.onChange(e.target.value);
-                            }}
+                    <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="flex justify-between w-full">
+                        <div className="flex-col">
+                          <label
+                            htmlFor="mobileNumber"
+                            className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
+                          >
+                            Alternate Mobile Number
+                          </label>
+                          <Controller
+                            render={({ field }) => (
+                              <input
+                                {...field}
+                                type="text"
+                                name="mobileNumber"
+                                //pattern="^[0-9]+$"
+                                pattern="^\d{10}$"
+                                id="mobileNumber"
+                                disabled={userDemographicState?.[0]?.preferenceInfo?.userAlternateMobileNumber?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                                maxLength={10}
+                                autoComplete="mobileNumber"
+                                placeholder="Mobile Number"
+                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                onChange={(e) => {
+                                  MobileNumberValidation(e),
+                                    setGeneralDetails({
+                                      ...generalDetails,
+                                      altMobileNumber: e.target.value,
+                                    });
+                                  field.onChange(e.target.value);
+                                }}
+                              />
+                            )}
+                            name="altMobileNumber"
+                            control={control}
+                            rules={{ required: false }}
                           />
-                        )}
-                        name="altMobileNumber"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                        </div>
+                        {/* <div className="flex-col">
+                          <input
+                            className="-mt-2"
+                            disabled={generalDetails?.altMobileNumber?.length < 10 ? true : false}
+                            title="Is it communication?"
+                            onClick={(e) => alterMobileCommunicationHandler(e)}
+                            checked={isCommunicationAlterMobile}
+                            type="checkbox"
+                          />
+                        </div> */}
+                      </div>
                       {
                         <div className="text-red-500 pt-3 text-sm">
                           {alternateNumberValidationMessage}
