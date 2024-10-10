@@ -162,7 +162,7 @@ const RefundDashboard = () => {
                 ? loggedInUser?.facilites?.facilityId
                 : loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ) {
-            getData(dateFilters?.from, dateFilters?.to, searchedValue);
+            getData(dateFilters?.from, dateFilters?.to, selectAllFacilities === true ? 'All' : searchedValue);
             getFacilities();
         }
     }, [
@@ -381,7 +381,7 @@ const RefundDashboard = () => {
                     }
                 }
                 else {
-                    tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase()|| objItem?.creditNoteDisplayId?.toLowerCase()===filterByCommon?.toLowerCase());
+                    tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.creditNoteDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
                     result = tempOrdersArray;
                 }
             }
@@ -418,7 +418,7 @@ const RefundDashboard = () => {
 
     const SelectAllHandler = (e: any) => {
         setSearchKey(() => "");
-        setSearchedValue(()=>"");
+        setSearchedValue(() => "");
         setSelectAllFacilities(() => e.target.checked);
 
         if (e.target.checked) {

@@ -136,8 +136,8 @@ const RetailItemsList = ({
       });
 
       //here capturing deleted lineitems from open bills
-       //#region 
-      if(ApiData?.status===MedexOrderStatus?.OPEN){
+      //#region 
+      if (ApiData?.status === MedexOrderStatus?.OPEN) {
         tableItemData?.filter((value: any) => {
           if (
             value.itemId === itemId ||
@@ -863,8 +863,7 @@ const RetailItemsList = ({
                                     type="number"
                                     defaultValue={0}
                                     value={contest?.unitPrice}
-                                    // disabled={ !isEditable
-                                    // }
+                                    disabled={(ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && ApiData.status === MedexOrderStatus.OPEN) ? true : false}
                                     className="w-24 py-1 px-2 rounded-lg"
                                     onChange={(e) => {
                                       settingTotalAmount(e, contest, idx);
@@ -892,9 +891,11 @@ const RetailItemsList = ({
                                       defaultValue={0}
                                       value={contest?.unitPrice}
                                       disabled={
-                                        ApiData?.orderType ===
+                                        ((ApiData?.orderType ===
                                           MedexOrderType?.CUSTOM &&
-                                          ApiData?.status == MedexOrderStatus.OPEN
+                                          ApiData?.status == MedexOrderStatus.OPEN) || (
+                                            (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && ApiData.status === MedexOrderStatus.OPEN) ? true : false
+                                          ))
                                           ? true
                                           : !isEditable
                                       }
