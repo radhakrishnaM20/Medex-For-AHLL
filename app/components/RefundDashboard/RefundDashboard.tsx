@@ -624,7 +624,7 @@ const RefundDashboard = () => {
                                         </InfiniteScroll>
                                     </div>
                                     : null}
-                                <input type="checkbox" onClick={(e: any) => SelectAllHandler(e)}
+                                <input type="checkbox" checked={selectAllFacilities} onClick={(e: any) => SelectAllHandler(e)}
                                 />
                                 <span className="ml-1 block text-secondary-700 text-sm font-bold mb-1">
                                     Select All

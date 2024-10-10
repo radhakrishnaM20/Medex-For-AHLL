@@ -254,7 +254,8 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
+        apiSchemaFormat.prescribedInfo = {};
+        // apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
@@ -394,6 +395,7 @@ const CorporateBill = () => {
           "apiSchemaFormat-apiSchemaData"
         );
       }
+
       if (router?.query?.leadId) {
         const getLead = await leadsService.getlead(router?.query?.leadId);
         const medexOrder = await usersService.getMedexUser(
