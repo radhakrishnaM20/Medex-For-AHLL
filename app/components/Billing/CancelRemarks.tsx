@@ -59,7 +59,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length)
+  console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length, refundDetailsBank?.refundMode, ApiData?.refundInfo?.refundMode)
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -272,15 +272,17 @@ const CancelRemarksDialogBox = ({
                                 id="refundMode"
                                 name="refundMode"
                                 disabled={disabled}
-                                value={refundDetailsBank?.refundMode}
+                                value={refundDetailsBank?.refundMode ? refundDetailsBank?.refundMode : ApiData?.refundInfo?.refundMode}
                                 onChange={(e) => getBankDetails(e)}
                                 className="w-full mt-1 p-2 border rounded-md"
                               >
                                 <option value=""> Select </option>
                                 <option value="refundable">Refundable</option>
                                 <option value="nonRefundable">Non-Refundable</option>
-                                {(cancelRequestedCount === ApiData?.lineItems?.length ||
-                                  (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)) ? (
+                                {(cancelRequestedCount === ApiData?.lineItems?.length
+                                  ||
+                                  (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)
+                                ) ? (
                                   <option value="cancelWithoutRefundable">Cancel-Without-Refund</option>
                                 ) : null}
                               </select>
