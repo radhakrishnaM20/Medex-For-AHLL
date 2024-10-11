@@ -5,6 +5,7 @@ import Message from "../Billing/Message";
 import Model from "./model";
 import { useState } from "react";
 import CancelRemarksDialogBox from "./CancelRemarks";
+import { LineItemStatus } from "../../models/MedexOrder";
 
 export const AdditionalCancellationInfo = ({ apiSchemaData }: any) => {
   const [enable, setEnable] = useState(false);
@@ -77,7 +78,7 @@ export const AdditionalCancellationInfo = ({ apiSchemaData }: any) => {
                   ApiData={apiSchemaData}
                   reason={apiSchemaData?.cancelInfo?.cancelReason}
                   disabled={true}
-                // cancelRequestedCount={cancelRequestedCount}
+                cancelRequestedCount={apiSchemaData?.lineItems?.filter((objItem:any)=>objItem?.status===LineItemStatus?.CANCEL_REQUESTED)?.length}
                 />
                 : null
             }
