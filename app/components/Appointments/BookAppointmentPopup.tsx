@@ -429,7 +429,7 @@ export default function BookAppointmentPopup({
         return;
       } else {
         const userUhidDetails = await usersService?.searchUserByUhid(
-          customerDetails?.uhid
+          customerDetails?.uhid,loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         console.log(`userUhidDetails`, userUhidDetails);
 

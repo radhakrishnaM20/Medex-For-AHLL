@@ -94,6 +94,7 @@ function Cardiology() {
     apiBody.fulfillmentDisplayId = getData?.fulfillmentDisplayId;
     apiBody.fulfillmentId = getData?.fulfillmentId;
     apiBody.group = getData?.group;
+    apiBody.subStatus = getData?.subStatus;
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
@@ -173,7 +174,7 @@ function Cardiology() {
 
 
   const updateCardiologyData = async (e: any) => {
-    console.log("radiologyDataradiologyData", cardiologyData, reportStatus, apiBody)
+    console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
     if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
       apiBody.status = reportStatus;
     }

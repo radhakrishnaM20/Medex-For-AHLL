@@ -1806,7 +1806,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setGender(patient?.appUserInfo?.gender)
 
     if (!patient) {
-      let tempPatient = await usersService.searchUserByUhid(uhid);
+      let tempPatient = await usersService.searchUserByUhid(uhid,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       let tempDate = moment(tempPatient?.[0]?.dob, "ddd MMM DD HH:mm:ss z YYYY");
       const formattedDate = tempDate?.format("DD/MM/YYYY");
       const myDate = moment2.tz(
@@ -1967,7 +1967,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setGender(patient?.appUserInfo?.gender)
 
     if (!patient) {
-      let tempPatient = await usersService.searchUserByUhid(uhid);
+      let tempPatient = await usersService.searchUserByUhid(uhid,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       let tempDate = moment(tempPatient[0].dob, "ddd MMM DD HH:mm:ss z YYYY");
       const formattedDate = tempDate.format("DD/MM/YYYY");
       const myDate = moment2.tz(
