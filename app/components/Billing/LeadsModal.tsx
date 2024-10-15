@@ -9,19 +9,23 @@ import axios from 'axios';
 import iam from '../../services/users.service';
 import leadsService from '../../services/lead.service';
 import usersService from '../../services/users.service';
+import { useAppSelector } from "../../redux/hooks";
+
 const LeadsModal = ({ show, onClose, children, title, data }: any) => {
     const [isBrowser, setIsBrowser] = useState(false);
     const [isRegistered, setIsRegistered] = useState(false);
     const [isConverted, setIsConverted] = useState(false);
     console.log("LeadsModalCalled")
 
-
+    const loggedInUser: any = useAppSelector(
+        (state: any) => state.loggedInUserInfo
+      );
 
     console.log(data, "ModelData")
 
     const router = useRouter();
     const getUser = async () => {
-        const userData = await usersService.searchUserByPhoneNumber(`${Number(data?.customerInfo?.phone)}`);
+        const userData = await usersService.searchUserByPhoneNumber(`${Number(data?.customerInfo?.phone)}`,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
         console.log(userData, "UserData")
         if (userData?.length > 0) {
             setIsRegistered(true);
