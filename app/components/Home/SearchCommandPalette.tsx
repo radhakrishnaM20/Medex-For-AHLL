@@ -124,7 +124,7 @@ export const SearchCommandPalette = ({
     setSearchMno(searchedValue);
     setPhnNumber(searchedValue);
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -153,7 +153,7 @@ export const SearchCommandPalette = ({
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-      const users = await usersService.searchUserByUhid(searchedValue);
+      const users = await usersService.searchUserByUhid(searchedValue,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -195,7 +195,7 @@ export const SearchCommandPalette = ({
 
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -226,7 +226,7 @@ export const SearchCommandPalette = ({
       regex1.test(phoneNumber)
     ) {
       setUsersData(() => []);
-      const users = await usersService.searchUserByUhid(phoneNumber);
+      const users = await usersService.searchUserByUhid(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(() => users);
