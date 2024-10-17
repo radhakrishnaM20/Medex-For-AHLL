@@ -107,7 +107,7 @@ function StatusActionCenter({
 
     getNextPossibleEvents();
     getReportAccess();
-  }, [cardiologyData,isPacs]);
+  }, [cardiologyData, isPacs]);
 
 
   useEffect(() => {
@@ -275,6 +275,7 @@ function StatusActionCenter({
         console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
+        window.location.reload();
       })
       .catch((err) => {
         const message = `Error Updating report status`;
