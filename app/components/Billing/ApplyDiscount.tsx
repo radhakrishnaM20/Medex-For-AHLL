@@ -9,7 +9,8 @@ import {
   DiscountType,
   MedexOrderStatus,
   DISCOUNT_TYPES,
-  ahllServiceTypes
+  ahllServiceTypes,
+  MedexOrderType
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import Fuse from "fuse.js";
@@ -313,9 +314,9 @@ function ApplyDiscount({
           discountValue = discObject?.[j]?.discountValue;
           discountType = discObject?.[j]?.discountType;
           discountRule = discObject?.[j];
-  
+
           console.log("item-SkuSubGroup", discObject?.[j]);
-        }else if (
+        } else if (
           discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
           itemData?.itemId === discObject?.[j]?.applicableToId
         ) {
@@ -367,21 +368,29 @@ function ApplyDiscount({
               ? rateCardItem?.sku?.discountPercent
               : 0;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
-          tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.skuPrice * tableItems?.quantity -
-            (rateCardItem?.sku?.skuPrice *
-              tableItems?.quantity *
-              rateCardItem?.sku?.discountPercent) /
-            100
-            : rateCardItem?.sku?.skuPrice ? (rateCardItem?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
+          if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+            tableItems.priceAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems?.unitPrice) * Number(tableItems?.quantity)) / 100 : Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
+            tableItems.taxAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems.taxAmount)) / 100 : Number(tableItems.taxAmount)
+            tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)
+          }
+          else {
+            tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
+              ? rateCardItem?.sku?.skuPrice * tableItems?.quantity -
+              (rateCardItem?.sku?.skuPrice *
+                tableItems?.quantity *
+                rateCardItem?.sku?.discountPercent) /
+              100
+              : rateCardItem?.sku?.skuPrice ? (rateCardItem?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
+
+          }
         }
         if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION
           // && clearType
         ) {
           tableItems.discountInfo.discount = 0;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
-          tableItems.priceAfterDiscount = Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
-          tableItems.taxAfterDiscount = Number(tableItems.taxAmount)
+          tableItems.priceAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems?.unitPrice) * Number(tableItems?.quantity)) / 100 : Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
+          tableItems.taxAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems.taxAmount)) / 100 : Number(tableItems.taxAmount)
           tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)
         }
         if (tableItems?.itemType == Sku_Type.REGISTRATION && tableItems?.isWaivedOff === true) {
@@ -435,7 +444,7 @@ function ApplyDiscount({
     }
   };
 
-  const getDiscountPlan = async(item: any) => {
+  const getDiscountPlan = async (item: any) => {
     setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {
@@ -519,24 +528,32 @@ function ApplyDiscount({
           console.log("reshggfhdsg", res);
           if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
             res.priceAfterDiscount =
-              res?.unitPrice * res?.quantity -
-              (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
+              res?.totalAfterDiscount -
+              (res?.totalAfterDiscount * res?.discountInfo?.discount) /
               100;
             res.priceAfterDiscount = returnNumberInDecimal(
               res?.priceAfterDiscount
             );
+            res.totalAfterDiscount =
+              res?.totalAfterDiscount -
+              (res?.totalAfterDiscount * res?.discountInfo?.discount) /
+              100;
+            res.totalAfterDiscount = returnNumberInDecimal(
+              res?.totalAfterDiscount
+            );
             setTableItemData([...tempTableItemData]);
+            console.log("tempTableItemData", tempTableItemData);
           }
           else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
             console.log(res, "discount in rupees")
             let tempPriceAfterDiscount =
-              res.unitPrice * res.quantity - res?.discountInfo?.discount;
+              res.totalAfterDiscount - res?.discountInfo?.discount;
             console.log("amount discount", tempPriceAfterDiscount)
             if (tempPriceAfterDiscount < 0) {
               itemsFromRateCard?.map((rateCardItem: any) => {
                 if (
-                  rateCardItem?.sku?.skuId == res.itemId &&
-                  rateCardItem?.rateCardId == res?.rateCardInfo?.rateCardId
+                  rateCardItem?.sku?.skuId === res.itemId &&
+                  rateCardItem?.rateCardId === res?.rateCardInfo?.rateCardId
                 ) {
                   res.discountInfo.discount = rateCardItem?.sku?.discountPercent;
                   res.discountInfo.discountType = DiscountType.PERCENTAGE;
@@ -547,8 +564,8 @@ function ApplyDiscount({
                       rateCardItem?.sku?.skuQuantity *
                       rateCardItem?.sku?.discountPercent) /
                     100
-                    : rateCardItem?.sku?.skuPrice;
-                  res.priceAfterDiscount = returnNumberInDecimal(res?.priceAfterDiscount)
+                    : apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT ? res.totalAfterDiscount : rateCardItem?.sku?.skuPrice;
+                  res.priceAfterDiscount = returnNumberInDecimal(res?.priceAfterDiscount);
                 }
               });
               priceOfItemLessThanDiscount = true;
@@ -590,7 +607,6 @@ function ApplyDiscount({
       setApiSchemaData({ ...tempApiData });
     }
     else {
-      // alert("Discount plan not applicable for any of the line items.")
       setSelectedItem("")
       setDiscountInfo({ ...{} });
       apiSchemaData.discountInfo = {};

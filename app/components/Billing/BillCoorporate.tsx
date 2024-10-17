@@ -85,7 +85,7 @@ const BillInfo = ({
   let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
-    setShown(()=>false);
+    setShown(() => false);
     console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
@@ -103,7 +103,11 @@ const BillInfo = ({
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
       instructionsForBilling: agreement?.instructionsForBilling,
-      isActive: agreement?.isActive
+      isActive: agreement?.isActive,
+      isRetailBillApplied: agreement?.isRetailBillApplied,
+      cntRateCards: agreement?.cntRateCards,
+      discountPlans: agreement?.discountPlans,
+      rateCards: agreement?.rateCards
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -190,7 +194,7 @@ const BillInfo = ({
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
     console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
-    setShown(()=>false);
+    setShown(() => false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
@@ -272,7 +276,6 @@ const BillInfo = ({
       }
     }
 
-    // console.log(agreementData,"agreementData-123456")
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -316,7 +319,7 @@ const BillInfo = ({
       taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
     tableItemData.push({ ...lineItemsSchema });
-    
+
     setTableItemData([...tableItemData]);
     // setShown(()=>true);
   };

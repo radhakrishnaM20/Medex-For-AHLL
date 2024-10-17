@@ -74,9 +74,11 @@ const ItemsList = ({
               await getTaxAmount(data, taxGroups, taxTypes);
             
             const netValue = Number(
-              (taxAfterDiscount
-                ? taxAfterDiscount
-                : taxAmount
+              (
+                // taxAfterDiscount
+                // ? taxAfterDiscount
+                // :
+                 taxAmount
                   ? taxAmount
                   : 0) + (data?.price ? data.price : 0)
             );
