@@ -440,7 +440,7 @@ function OrdersReports() {
         }
     };
     function epochToScmDate(epochTimestamp) {
-        return moment.unix(epochTimestamp).utc().format('YYYY-MM-DD HH:mm:ss');
+        return moment.unix(epochTimestamp).utc().format('DD-MM-YYYY');
 
     }
     function epochToDate(epochTimestamp) {
