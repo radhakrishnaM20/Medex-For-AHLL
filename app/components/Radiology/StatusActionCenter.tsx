@@ -285,6 +285,7 @@ function StatusActionCenter({
       .then((response: any) => {
         const message = "Updated Successfully";
         toast.success(message);
+        window.location.reload();
       })
       .catch((err) => {
         const message = `Error Updating report status`;
