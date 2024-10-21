@@ -421,6 +421,7 @@ const CorporateItemsList = ({
                         </th>
                       </>
                     ) : null}
+
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -436,15 +437,13 @@ const CorporateItemsList = ({
                         ITEM DETAILS
                       </th>
                     )}
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
+                    >
+                      RATE CARD
+                    </th>
 
-                    {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                      <th
-                        scope="col"
-                        className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
-                      >
-                        RATE CARD
-                      </th>
-                    ) : null}
                     <th
                       scope="col"
                       className="px-2 py-3 text-left text-xs font-medium  tracking-wider"
@@ -600,7 +599,7 @@ const CorporateItemsList = ({
                             ApiData?.orderType ? (
                             <td className="px-2 py-4 w-96 break-words mt-2 text-sm text-secondary-500">
                               <div>
-                                {contest.inclusions?.length > 0 ? (
+                                {contest?.inclusions?.length > 0 ? (
                                   <a
                                     onClick={(e) => {
                                       showSlider(contest),
@@ -632,7 +631,7 @@ const CorporateItemsList = ({
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                               <div>
-                                {contest.inclusions &&
+                                {contest?.inclusions &&
                                   contest?.customAttributes ? (
                                   <a
                                     onClick={(e) => showCustomSlider(contest)}
@@ -646,6 +645,7 @@ const CorporateItemsList = ({
                               </div>
                             </td>
                           ) : null}
+
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
                               (contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ? <>
@@ -660,11 +660,10 @@ const CorporateItemsList = ({
                             </td>
                           ) : null}
 
-                          {ApiData?.orderType === MedexOrderType.RETAIL ? (
-                            <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
-                              {contest?.rateCardInfo?.rateCardName}
-                            </td>
-                          ) : null}
+                          <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
+                            {contest?.rateCardInfo?.rateCardName}
+                          </td>
+
 
                           {ApiData?.status != MedexOrderStatus.NEW &&
                             ApiData?.status != MedexOrderStatus.OPEN ? (
@@ -709,13 +708,10 @@ const CorporateItemsList = ({
                               <button
                                 type="button"
                                 disabled={
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT
-                                    ? true
+                                  contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? true
                                     : false
                                 }
                                 onClick={() => quantityDecrementhanler(idx)}
-                                // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -731,15 +727,12 @@ const CorporateItemsList = ({
                               <button
                                 type="button"
                                 disabled={
-                                  ApiData?.orderType ===
-                                    MedexOrderType?.CORPORATE_AGREEMENT
-                                    ? true
+                                  contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? true
                                     : false
                                 }
                                 onClick={() =>
                                   quantityIncrementhanler(idx, contest?.itemId)
                                 }
-                                // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 className={`${contest?.itemName !== "USER_REGISTRATION_FEE"
                                   ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   : " pointer-events-none  inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-gray-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -798,11 +791,11 @@ const CorporateItemsList = ({
                           )}
 
                           <td className="px-2 py-3 whitespace-nowrap mt-2 text-sm text-gray-500 flex">
-                            {contest.taxAfterDiscount
+                            {contest?.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
                                 ? Number(contest?.taxAfterDiscount)?.toFixed(2)
                                 : parseFloat(contest?.taxAfterDiscount) + '.00')
-                              : contest.taxAmount
+                              : contest?.taxAmount
                                 ? isFloat(contest?.taxAmount)
                                   ? Number(contest?.taxAmount)?.toFixed(2)
                                   : parseFloat(contest?.taxAmount) + '.00'
@@ -870,7 +863,7 @@ const CorporateItemsList = ({
                               ) : (
                                 "N/A"
                               )}
-                                )
+                              )
 
 
                             </td>

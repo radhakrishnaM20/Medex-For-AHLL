@@ -658,7 +658,7 @@ const RetailBill = () => {
               items?.sku?.skuId === res?.skuId ||
               items?.sku?.skuId === res?.itemId
             ) {
-              onItemSelected(items);
+              // onItemSelected(items);
 
             }
           })
@@ -2472,6 +2472,7 @@ const RetailBill = () => {
                 <BillAddItem
                   searchItemFrom={SearchItemFrom.RATE_CARD}
                   apiSchemaData={apiSchemaData?.customerInfo}
+                  setApiSchemaData={setApiSchemaData}
                   rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                   // onItemSelected={onItemSelected}
                   orderType={apiSchemaData?.orderType}
@@ -2529,9 +2530,9 @@ const RetailBill = () => {
             setActionDisabled={setActionDisabled}
             actionDisabled={actionDisabled}
             setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
-            applyDiscountPlan={applyDiscountPlan}
+            // applyDiscountPlan={applyDiscountPlan}
             discountInfo={discountInfo}
-            applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+            // applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
             setShown={setShown}

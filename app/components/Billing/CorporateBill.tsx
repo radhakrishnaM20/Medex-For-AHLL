@@ -48,6 +48,7 @@ import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
 
+
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => { return (<p className="text-red-400">Action buttons are loading.Please wait...</p>) }
 });
@@ -135,6 +136,8 @@ const CorporateBill = () => {
   const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
     useState(false);
   const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+
+
   let estimateRoutingStatus = false;
 
   var creditNoteID;
@@ -168,6 +171,18 @@ const CorporateBill = () => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
           .then((res) => res.data?.order);
+
+       console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder-11111");
+        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !== undefined && medexOrder?.discountInfo?.planId !== null
+        ) {
+          await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
+            setDiscountInfo(planInfo?.data?.discountPlan)
+          })
+        }
+        else {
+          setDiscountInfo({})
+        }
+
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -216,7 +231,8 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
-        apiSchemaFormat.postBillDiscount = {};
+        apiSchemaFormat.discountInfo = medexOrder?.discountInfo;
+        apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
         apiSchemaFormat.capAppointmentId = medexOrder?.capAppointmentId
@@ -273,8 +289,8 @@ const CorporateBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = {};
-        // apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
+
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         console.log(medexOrder, 'order from order');
@@ -288,11 +304,30 @@ const CorporateBill = () => {
         }
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaFormat.billType = medexOrder?.billType;
-        setTableItemData(tableItemData => medexOrder?.lineItems);
+        setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
+
+        if (medexOrder?.discountInfo?.approverInfo) {
+          setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
+        }
+        setDiscountInfo(()=>medexOrder?.discountInfo);
+        setGetDiscountStatus(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
+        );
+        setEmailConfiguration(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType ===
+              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+          )?.[0]
+        );
       }
 
       if (queryId) {
+        alert('visit-Id');
         apiSchemaFormat.employerInfo = {};
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -709,7 +744,7 @@ const CorporateBill = () => {
     getCreditNoteByPatientId();
     setLoading(false);
   };
-
+  console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
   console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
@@ -1801,6 +1836,11 @@ const CorporateBill = () => {
                 remarks={remarks}
                 setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 checkOutButtonDisbale={checkOutButtonDisbale}
+                setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                authorityApproverForDiscretionary={
+                  authorityApproverForDiscretionary
+                }
+                discountApprover={discountApprover}
               />
             </Suspense>
           }
@@ -1908,6 +1948,8 @@ const CorporateBill = () => {
                       setApiSchemaData={setApiSchemaData}
                       apiSchemaData={apiSchemaData}
                       rateCardId={selectedAgreement?.rateCards}
+                      setDiscountInfo={setDiscountInfo}
+                      discountInfo={discountInfo}
                       // onItemSelected={onItemSelected}
                       orderType={apiSchemaData?.orderType}
                       itemsFromRateCard={itemsFromRateCard}
@@ -1926,6 +1968,8 @@ const CorporateBill = () => {
                   <BillAddDoctors
                     searchItemFrom={SearchItemFrom.RATE_CARD}
                     rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                    setDiscountInfo={setDiscountInfo}
+                    discountInfo={discountInfo}
                     // onItemSelected={onItemSelected}
                     consultationData={consultationData}
                     orderType={apiSchemaData?.orderType}
@@ -1943,18 +1987,6 @@ const CorporateBill = () => {
 
               : null
           }
-
-          {/* <ValueTransferBillInfo
-                  apiData={apiSchemaData}
-                  setTableItemData={setTableItemData}
-                  tableItemData={tableItemData}
-                  setSelectedAgreement={setSelectedAgreement}
-                  selectedAgreement={selectedAgreement}
-                  setApiSchemaData={setApiSchemaData}
-                  documentsRequired={documentsRequired}
-                  setDocumentsRequired={setDocumentsRequired}
-                  setBillInstructions={setBillInstructions}
-                  billInstructions={billInstructions}/> */}
 
           {tableItemData?.length > 0 ? (
             <div>
@@ -1976,9 +2008,11 @@ const CorporateBill = () => {
               </div>
               <>
                 {
-                  selectedAgreement?.isRetailBillApplied === true && getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
+                  (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
+                    getDiscountStatus &&
+                    tableItemData?.length > 0 &&
+                    apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
-                      // applyDiscount={applyDiscount}
                       discountInfo={discountInfo}
                       setDiscountInfo={setDiscountInfo}
                       apiSchemaData={apiSchemaData}
@@ -1998,7 +2032,8 @@ const CorporateBill = () => {
                       setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                       cleardiscountButtonDisbale={cleardiscountButtonDisbale}
                     />
-                  ) : null}
+                  ) : null
+                }
               </>
               <div>
                 <BillTotal
@@ -2022,6 +2057,7 @@ const CorporateBill = () => {
                   setHideCancel={setHideCancel}
                   setRefundAfterValueTransfer={setRefundAfterValueTransfer}
                   VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
+                  isDiscountEnabled={getDiscountStatus}
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus?.NEW ||

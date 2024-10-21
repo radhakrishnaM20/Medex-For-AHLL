@@ -1020,26 +1020,27 @@ const BillActionCenter = ({
           console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
-          // if (ApiData?.orderId) {
-          router.push({
-            pathname: "/billing/retailBill",
-            query: {
-              orderId: ApiData?.orderId
-                ? ApiData?.orderId
-                : res?.data?.approvalHierarchyLog?.referenceId,
-            },
-          });
-          // }
-          // if (router?.query?.visitId) {
-          //   router.push({
-          //     pathname: "/billing/retailBill",
-          //     query: {
-          //       visitId: router?.query?.visitId
-          //         ? router?.query?.visitId
-          //         : res?.data?.approvalHierarchyLog?.referenceId,
-          //     },
-          //   });
-          // }
+          if(ApiData?.orderType===MedexOrderType?.RETAIL){
+            router.push({
+              pathname: "/billing/retailBill",
+              query: {
+                orderId: ApiData?.orderId
+                  ? ApiData?.orderId
+                  : res?.data?.approvalHierarchyLog?.referenceId,
+              },
+            });
+          }
+          if(ApiData?.orderType===MedexOrderType?.CORPORATE_AGREEMENT){
+            router.push({
+              pathname: "/billing/corporatebill",
+              query: {
+                orderId: ApiData?.orderId
+                  ? ApiData?.orderId
+                  : res?.data?.approvalHierarchyLog?.referenceId,
+              },
+            });
+          }
+          
         });
     }
     setLoading(false);

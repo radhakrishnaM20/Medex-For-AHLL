@@ -89,6 +89,7 @@ const RetailBill = () => {
   const [buttonDisable, setButtonDisable] = useState(false);
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+  const [shown, setShown] = useState(false);
   let estimateRoutingStatus = false;
 
   let getScopes: any = [];
