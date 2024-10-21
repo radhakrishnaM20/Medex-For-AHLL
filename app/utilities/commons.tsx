@@ -10,50 +10,59 @@ export const safeArrayValue = (value: any) => value?.length && !!value;
 
 
 export const dobInEpochToAge = (dob: any) => {
-  let monthAge:any
-
+  if (dob == null || dob === "") {
+    return false;
+  } else {
     var currentDate = new Date(dob);
-    if (dob == null || dob == '') {
-      return false;
+    var diffYears = currentDate.getFullYear();
+    var diffMonths = currentDate.getMonth();
+    var diffDays = currentDate.getDate();
+
+    var now = new Date();
+    var currentYear = now.getFullYear();
+    var currentMonth = now.getMonth();
+    var currentDay = now.getDate();
+
+    let yearAge = currentYear - diffYears;
+
+    let monthAge;
+    if (currentMonth >= diffMonths) {
+      monthAge = currentMonth - diffMonths;
+    } else {
+      yearAge--;
+      monthAge = 12 + currentMonth - diffMonths;
     }
-    else {
 
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
+    let dateAge;
+    if (currentDay >= diffDays) {
+      dateAge = currentDay - diffDays;
+    } else {
+      monthAge--;
+      dateAge = 31 + currentDay - diffDays;
 
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-
-      let yearAge = currentYear - diffYears;
-
-      
-      if (currentMonth >= diffMonths)
-
-         monthAge = currentMonth - diffMonths;
-      else {
+      if (monthAge < 0) {
         yearAge--;
-         monthAge = 12 + currentMonth - diffMonths;
+        monthAge = 11; // Set to 11 if borrowing a month
       }
-
-
-      if (currentDay >= diffDays)
-        var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      console.log(monthAge,dob, "monthAge");
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 + "Mths" : (monthAge > 0 ? monthAge + "Mths" : "")
-      }  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-    return age;
     }
+
+    // Constructing the age string
+    let ageParts = [];
+    if (yearAge > 0) {
+      ageParts.push(`${yearAge}Yrs`);
+    }
+    if (monthAge >= 0) {
+      ageParts.push(`${monthAge}Mths`);
+    }
+    if (dateAge >= 0) {
+      ageParts.push(`${dateAge}Days`);
+    }
+
+    // If ageParts is empty, it means the age is 0 days
+    if (ageParts.length === 0) {
+      return "0 Days";
+    }
+
+    return ageParts.join(" ");
   }
+};
