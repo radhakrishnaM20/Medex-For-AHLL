@@ -173,16 +173,7 @@ const CorporateBill = () => {
           .then((res) => res.data?.order);
 
        console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder-11111");
-        if (medexOrder?.discountInfo?.planId !== "" && medexOrder?.discountInfo?.planId !== undefined && medexOrder?.discountInfo?.planId !== null
-        ) {
-          await iamService.getDiscountPlanInfo(medexOrder?.discountInfo?.planId).then((planInfo: any) => {
-            setDiscountInfo(planInfo?.data?.discountPlan)
-          })
-        }
-        else {
-          setDiscountInfo({})
-        }
-
+       
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -283,7 +274,6 @@ const CorporateBill = () => {
         apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
-        apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
@@ -2008,7 +1998,7 @@ const CorporateBill = () => {
               </div>
               <>
                 {
-                  (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
+                  // (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
                     getDiscountStatus &&
                     tableItemData?.length > 0 &&
                     apiSchemaData?.totalAmount > 0 ? (

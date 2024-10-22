@@ -1074,14 +1074,14 @@ const BillTotal = ({
     setShowPostBillingDiscountModel(true);
   };
 
-  useEffect(()=>{
+  useEffect(() => {
     setTotalBillAmount(() => localTotalBillAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
     setTotalAfterDiscount(() => localTotalAfterDiscount);
     setTotalPaidAmount(() => localTotalPaidAmount / 100);
     setTotalRefundForSponsor(() => localRefundToSponsor);
-    setRefundedToSponsor(() => localRefundedToSponsor);setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAmount: localTotalBillAmount,customerToPay: Number(Number(Number(localTotalBillAmount) - Number(localSponshipAmount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)),totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)) }));
-  },[totalBillAmount,cancelledItems,
+    setRefundedToSponsor(() => localRefundedToSponsor); setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalBillAmount) - Number(localSponshipAmount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)) }));
+  }, [totalBillAmount, cancelledItems,
     mappedItems,
     tableItemData])
 
@@ -1094,7 +1094,7 @@ const BillTotal = ({
     // getTotalDueAmount();
     // calculatAmountDue();
     calculatRefundedSponsorAmount();
-   
+
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -1105,7 +1105,7 @@ const BillTotal = ({
     cancelledItems,
     mappedItems,
     tableItemData,
-    router,
+    router
   ])
 
   const getTotalAmount = () => {
@@ -1136,10 +1136,10 @@ const BillTotal = ({
       const total = Number(item?.totalAfterDiscount) || 0;
       return accumulator + total;
     }, 0);
-    if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY) {
+
+    if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY &&apiSchemaData?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
       if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
         localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
-        alert(`Discount-111`)
       }
       else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.RUPEE) {
         localTotalAfterDiscount = Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue) < 0 ? 0 : Number((Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue))?.toFixed(2))
@@ -1377,7 +1377,6 @@ const BillTotal = ({
   };
 
   const calculatAmountDue = () => {
-    let tempDueAmount = 0;
     let totalPaidAmount = apiSchemaData?.payments?.length
       ? Number(
         apiSchemaData?.payments
@@ -1389,55 +1388,26 @@ const BillTotal = ({
       )
       : 0;
 
-
+    let tempDueAmount = 0;
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;
+    let activeLineItemsRegSum = 0;
     let cancelledSponserShipLineItemsSum = 0;
-    let refundedToSponsor = 0;
     let DiscretionaryPercentage = 0;
     let DiscretionaryDiscountAmount = 0;
-    if (
-      apiSchemaData?.postBillDiscount?.discountStatus ===
-      DiscountStatus?.approved
-    ) {
-      if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType?.PERCENTAGE
-      ) {
-        postBillPercentage =
-          apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
-      } else if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType?.RUPEE
-      ) {
-        if (
-          apiSchemaData?.amountPaid -
-          (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-          (apiSchemaData?.valueTransferRefundedAmount
-            ? apiSchemaData?.valueTransferRefundedAmount
-            : 0) >
-          0
-        ) {
-          postBillPercentage = Number(
-            (apiSchemaData?.postBillDiscount?.refundOnPostBill /
-              (apiSchemaData?.amountPaid -
-                (apiSchemaData?.refundAmount
-                  ? apiSchemaData?.refundAmount
-                  : 0) -
-                (apiSchemaData?.valueTransferRefundedAmount
-                  ? apiSchemaData?.valueTransferRefundedAmount
-                  : 0))) *
-            100
-          );
-        }
+    let sponsorShipAmount = 0;
+
+    if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.approved) {
+      if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
+      } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
+        postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100;
       }
     }
     if (
       apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      (apiSchemaData?.discountInfo?.discountStatus ===
-        DiscountStatus?.approved ||
-        apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending)
+      DiscountApplyingAs?.DiscretionaryDiscount &&
+      apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected
     ) {
       if (
         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
@@ -1449,76 +1419,68 @@ const BillTotal = ({
         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
         DiscountType?.RUPEE
       ) {
-        DiscretionaryPercentage = Number(
+        DiscretionaryPercentage =
           (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
             apiSchemaData?.totalAfterDiscount) *
-          100
-        );
+          100;
       }
     }
+    activeLineItemsSum = apiSchemaData?.lineItems?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount) + Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
+    activeLineItemsRegSum = apiSchemaData?.lineItems?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount) + Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
 
-    activeLineItemsSum =
-      tableItemData?.reduce((accumulator: any, item: any) => {
-        const total = Number(item?.totalAfterDiscount) || 0;
-        if (item?.status === LineItemStatus?.CREATED) {
-          return accumulator + total;
-        }
-        return accumulator;
-      }, 0);
-    cancelledSponserShipLineItemsSum =
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus?.CANCEL_REQUESTED
-          ? Number(accumulator) +
-          Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
-          : Number(accumulator) + 0;
-      }, 0);
-    refundedToSponsor =
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus?.CANCELLED
-          ? Number(accumulator) +
-          Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
-          : Number(accumulator) + 0;
-      }, 0);
+    sponsorShipAmount = apiSchemaData?.lineItems?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
 
+    cancelledSponserShipLineItemsSum = apiSchemaData?.lineItems?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCELLED
+        ? Number(accumulator) +
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        : Number(accumulator) + 0;
+    },
+      0);
 
-    let afterDiscre = Number(
-      ((activeLineItemsSum - Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
-        (100 -
-          (DiscretionaryPercentage ? Number(DiscretionaryPercentage ? DiscretionaryPercentage : 0) : 0))) /
-      100
-    );
-    let afterpostBill = Number(
-      (Number(afterDiscre + Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
-        (100 - (postBillPercentage ? Number(postBillPercentage ? postBillPercentage : 0) : 0))) /
-      100
-    );
+    let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
+    let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
+    
+    let objSumActive = Number(activeLineItemsSum) - Number(apiSchemaData?.employerToPay);
+    
+    let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
+    afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
+    let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-    console.log(totalPaidAmount, localTotalBillAmount, afterpostBill, afterDiscre, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum, refundedToSponsor, apiSchemaData?.postBillDiscount?.refundOnPostBill, "afterpostBillafterpostBill");
-    tempDueAmount = Number(
-      Number(totalPaidAmount)
-      // + Number(apiSchemaData?.employerToPay)
-      -
-      Number(
-        apiSchemaData?.valueTransferRefundedAmount
-          ? apiSchemaData?.valueTransferRefundedAmount
-          : 0
-      ) -
-      // Number(
-      //   cancelledSponserShipLineItemsSum
-      //     ? cancelledSponserShipLineItemsSum?.toFixed(2)
-      //     : 0
-      // ) -
-      Number(refundedToSponsor ? refundedToSponsor?.toFixed(2) : 0) -
-      Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-      Number(
-        postBillPercentage > 0
-          ? apiSchemaData?.postBillDiscount?.refundOnPostBill
-            ? apiSchemaData?.postBillDiscount?.refundOnPostBill
-            : 0
-          : 0
-      ) -
-      Number(afterpostBill?.toFixed(2))
-    );
+    console.log("tempDueAmount - 111",objSumActive,activeLineItemsSum, afterDiscretionary, afterpostBill, DescritionaryLevelPercentage, Number(afterpostBill), Number(sponsorShipAmount))
+
+    tempDueAmount = (Number(apiSchemaData?.previousOrderPaidAmount ? Number(apiSchemaData?.previousOrderPaidAmount?.toFixed(2)) : 0) + Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0) + Number(apiSchemaData?.employerToPay)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(cancelledSponserShipLineItemsSum ? Number(cancelledSponserShipLineItemsSum?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill) - Number(sponsorShipAmount);
+
     console.log(mappedItems, tempDueAmount, "tempDueAmounttempDueAmount")
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
@@ -1561,7 +1523,7 @@ const BillTotal = ({
 
   // console.log(apiSchemaData, "localTotalDueAmount-55555");
   const calculatRefundedSponsorAmount = () => {
-    let localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
+    localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
       (acc: any, item: any) => {
         if (item?.status === LineItemStatus.CANCELLED) {
           acc += Number(item?.sponsorshipAmount);
@@ -1598,22 +1560,15 @@ const BillTotal = ({
       <div className="border mb-4 border-b ">
         <dl
           className={
-            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
+            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x"
           }
         >
           <div className="px-4 py-5 sm:p-6 flex justify-between">
             <div>
-              <dt className="text-base font-normal text-gray-900">
-                Total Amount
-              </dt>
+              <dt className="text-base font-normal text-gray-900">Total Amount</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
-                  {/* {totalBillAmount
-                    ? Math.round(totalBillAmount)
-                    : Math.round(apiSchemaData?.totalAmount)} */}
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {isFloat(totalBillAmount)
                     ? Number(totalBillAmount).toFixed(2)
                     : totalBillAmount + ".00"}
@@ -1624,14 +1579,10 @@ const BillTotal = ({
 
           {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">
-                Amount Sponsored
-              </dt>
+              <dt className="text-base font-normal text-gray-900">Amount Sponsored</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {isFloat(sponsorshipTotalAmount)
                     ? Number(sponsorshipTotalAmount).toFixed(2)
                     : sponsorshipTotalAmount + ".00"}
@@ -1639,16 +1590,13 @@ const BillTotal = ({
               </dd>
             </div>
           ) : null}
+
           {isDiscountEnabled ? (
             <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">
-                After Discount Amount
-              </dt>
+              <dt className="text-base font-normal text-gray-900">After Discount Amount</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
                     ? isFloat(totalAfterDiscount)
                       ? Number(totalAfterDiscount).toFixed(2)
@@ -1669,87 +1617,25 @@ const BillTotal = ({
             <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
             <dd>
               <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                { }
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                 {isFloat(totalPaidAmount)
                   ? Number(totalPaidAmount).toFixed(2)
                   : totalPaidAmount + ".00"}
               </div>
-              <div className="ml-6">
-                {totalPaidAmount > 0 ? (
-                  oneHubUserPreferences?.preferenceInfo.billing.billingPage
-                    .config.isViewTransactionEnable ? (
-                    <div
-                      onClick={openModel}
-                      className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
-                    >
-                      View Transactions
-                    </div>
-                  ) : null
-                ) : null}
-                {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-                  apiSchemaData?.status === MedexOrderStatus?.CLOSED ||
-                  apiSchemaData?.status === MedexOrderStatus?.OPEN) &&
-                  apiSchemaData?.checkoutId ? (
-                  oneHubUserPreferences?.preferenceInfo.billing.billingPage
-                    .config.isGetMissedTransactionsEnable ? (
-                    <div
-                      onClick={() => getCheckoutTransactionsByCheckoutId()}
-                      className="underline cursor-pointer inline-flex items-baseline sm:mr-4 rounded-full text-sm font-medium md:mt-2 lg:mt-0"
-                    >
-                      {/* {console.log(loading, "loadingloading")} */}
-                      {loading === true ? <Loader /> : <p className="text-red-800">Get Missed Transactions</p>}
-
-                    </div>
-                  ) : null
-                ) : null}
-
-                {apiSchemaData.status === MedexOrderStatus.CLOSED &&
-                  apiSchemaData?.orderType === MedexOrderType.RETAIL &&
-                  apiSchemaData?.postBillDiscount?.discountStatus !==
-                  DiscountStatus.approved &&
-                  apiSchemaData?.postBillDiscount?.discountStatus !==
-                  DiscountStatus.pending &&
-                  apiSchemaData?.totalPaidAmount > 0 ? (
-                  <div className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0">
-                    <SpecialDiscount
-                      apiSchemaData={apiSchemaData}
-                      setApiSchemaData={setApiSchemaData}
-                      updateHandler={updateHandler}
-                      getApprovalAuthorityForDiscount={
-                        getApprovalAuthorityForDiscount
-                      }
-                      tableItemData={tableItemData}
-                      setHideCancel={setHideCancel}
-                    />
-                  </div>
-                ) : null}
-                {refundOnPostBill > 0 ? (
-                  <div
-                    onClick={() => PostBillingRefundNoteFun()}
-                    className="underline cursor-pointer inline-flex items-baseline  rounded-full text-sm font-medium md:mt-2 lg:mt-0"
-                  >
-                    Post Billing Refund Note
-                  </div>
-                ) : null}
-              </div>
+              {/* Additional logic for showing transaction buttons */}
             </dd>
           </div>
-          {/* {console.log("apiSchemaData", apiSchemaData)} */}
+
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Due Amount</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {apiSchemaData?.valueTransferInfo?.dueAmount > 0 ?
-                  isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {apiSchemaData?.valueTransferInfo?.dueAmount > 0
+                  ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
                     ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
-                    : "0.00" :
-                  (apiSchemaData.status === MedexOrderStatus.NEW ||
+                    : "0.00"
+                  : (apiSchemaData.status === MedexOrderStatus.NEW ||
                     apiSchemaData.status === MedexOrderStatus.OPEN) &&
                     isSelectedDiscretionaryDiscount
                     ? isFloat(apiSchemaData?.totalAfterDiscount)
@@ -1757,40 +1643,12 @@ const BillTotal = ({
                       : apiSchemaData?.totalAfterDiscount + ".00"
                     : isFloat(totalDueAmount)
                       ? Number(totalDueAmount).toFixed(2)
-                      : totalDueAmount + ".00"
-                }
-
+                      : totalDueAmount + ".00"}
               </div>
             </dd>
           </div>
-          {/* {hidecancel ||
-          apiSchemaData?.status === MedexOrderStatus.CANCELLED ||
-          (apiSchemaData?.status === MedexOrderStatus.CLOSED &&
-            totalRefundableAmount > 0) ||
-          apiSchemaData?.status ===
-            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
-
-          {/* <div className="flex justify-between">
-            {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
-            
-          <div className="-mt-2 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
-            <div className="text-sm text-gray-400">
-            Post billing discount
-            </div>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-              <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? Math.round(totalPaidAmount) : Math.round(totalPaidAfterPostBillDiscount)}
-              </div>
-            </dd>
-          </div>:null
-          }
-         
-          </div> */}
         </dl>
+
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"

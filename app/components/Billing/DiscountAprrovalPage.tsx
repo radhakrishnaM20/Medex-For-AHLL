@@ -1172,6 +1172,7 @@ const RetailBill = () => {
             disable={discountAdmin}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
+            setShown={setShown}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}
