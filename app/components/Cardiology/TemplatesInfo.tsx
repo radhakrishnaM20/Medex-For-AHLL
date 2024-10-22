@@ -89,7 +89,7 @@ function TemplatesInfo({
     //   setPrintButton(true)
     // }
   }, [userPreferences]);
-  console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData", cardiologyData)
+  // console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData", cardiologyData)
   useEffect(() => {
     if (cardiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
@@ -104,7 +104,7 @@ function TemplatesInfo({
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(userPreferences, `cardiologyPreferencess`);
+    // console.log(userPreferences, `cardiologyPreferencess`);
     setOneHubUserPreferences(cardiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -114,15 +114,15 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
-  console.log(
-    cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
-    "hello"
-  );
+  // console.log(
+  //   cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
+  //   "hello"
+  // );
 
 
   const getDoctorInfo = async () => {
     await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      //console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map((item: any) => {
@@ -133,7 +133,7 @@ function TemplatesInfo({
               fullName: item?.attributes?.fullName
             }
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
+           // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -437,16 +437,16 @@ function TemplatesInfo({
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
       });
     window.location.reload();
   };
-  console.log(cardiologyData, "cardiologyData111111")
+  // console.log(cardiologyData, "cardiologyData111111")
   const acceptConsent = async () => {
 
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -487,7 +487,7 @@ function TemplatesInfo({
 
 
 
-  console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
+  // console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
 
   const submitHide = (e: any) => {
 
@@ -1320,6 +1320,7 @@ position:absolute;
         <ConductingDoctorModal
           open={openDocModal}
           setOpen={setOpenDocModal}
+          setCardiologyData={setCardiologyData}
           // setRejectReason={setRejectReason}
           apiBody={apiBody}
           cardiologyData={cardiologyData}

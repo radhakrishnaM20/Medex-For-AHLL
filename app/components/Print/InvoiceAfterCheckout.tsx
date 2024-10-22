@@ -44,7 +44,7 @@ const InvoiceAfterCheckout = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -60,7 +60,7 @@ const InvoiceAfterCheckout = ({
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 

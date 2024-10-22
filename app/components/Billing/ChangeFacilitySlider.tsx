@@ -43,7 +43,7 @@ export default function ChangeFacilitySlider({
     const [alertMessage, setAlertMessage] = useState("");
     const [logDetails, setLogDetails] = useState(() => []);
 
-    console.log(filteredFacilities, "apiData......!!!!");
+    // console.log(filteredFacilities, "apiData......!!!!");
 
     let getScopes: any = [];
 
@@ -60,7 +60,7 @@ export default function ChangeFacilitySlider({
         if (getScopes?.length) {
             const scopesFromPreference = await getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.TRANSFER_AVAILABLE_FACILITIES);
             // const getAllFacilities = await skuservice.getAllFacilities(apiData?.clientId);
-            console.log(scopesFromPreference?.[0]?.preferenceInfo?.facilities, PREFERENCE_TYPES?.TRANSFER_AVAILABLE_FACILITIES, getScopes, "getAllFacilities");
+            // console.log(scopesFromPreference?.[0]?.preferenceInfo?.facilities, PREFERENCE_TYPES?.TRANSFER_AVAILABLE_FACILITIES, getScopes, "getAllFacilities");
             if (scopesFromPreference?.[0]?.preferenceInfo?.facilities)
                 setFilteredFacilities([...scopesFromPreference?.[0]?.preferenceInfo?.facilities]);
             setLoading(false);
@@ -78,7 +78,7 @@ export default function ChangeFacilitySlider({
     }, [selectedFacility]);
 
     const onFacilitychangeHandler = (e, content, idx) => {
-        console.log(content, facilityChange, "contentcontentcontent")
+        // console.log(content, facilityChange, "contentcontentcontent")
 
         if (selectedFacility?.some((objfaclty: any) => objfaclty?.rateCardId === facilityChange?.rateCardInfo?.rateCardId && objfaclty?.itemId === facilityChange?.itemId && objfaclty?.InclsnItemId === facilityChange?.inclusions?.[idx].itemId)) {
             selectedFacility?.map((objSel: any) => {
@@ -99,9 +99,9 @@ export default function ChangeFacilitySlider({
         }
         setSelectedFacility([...selectedFacility]);
 
-        console.log(selectedFacility, "tableItemData-123456");
+        // console.log(selectedFacility, "tableItemData-123456");
     }
-    console.log(tableItemData, selectedFacility, "tableItemData-123456");
+    // console.log(tableItemData, selectedFacility, "tableItemData-123456");
 
     const onSubmitHandler = () => {
         if (selectedFacility?.length) {

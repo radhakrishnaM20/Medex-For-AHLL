@@ -52,7 +52,7 @@ export const MapTemplates = () => {
   testsSchema.departmentInfo = departmentInfo;
   testsSchema.testId = testId?.testId;
   testsSchema.testName = testId?.testName;
-  console.log(testsSchema, `testsSchema`);
+  // console.log(testsSchema, `testsSchema`);
 
   let dataBindingSchema = {
     testId: "",
@@ -136,7 +136,7 @@ export const MapTemplates = () => {
             filteredSkus.push({ ...objSkus });
           });
         });
-        console.log(filteredSkus, "Filtered Skus")
+        // console.log(filteredSkus, "Filtered Skus")
         setSkuList([...filteredSkus]);
       });
 
@@ -154,7 +154,7 @@ export const MapTemplates = () => {
 
     setLoading(false);
   };
-  console.log(skuList, "skuListskuListskuListskuList");
+  // console.log(skuList, "skuListskuListskuListskuList");
   const selectedTestHandler = async (tests: any) => {
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
     // let filter: any = {};
@@ -176,7 +176,7 @@ export const MapTemplates = () => {
       const assignedTemplates = await ordersService.getTemplateFromTemplateId(
         assignedTests?.data?.temlateForTest?.templateIds
       );
-      console.log(assignedTemplates?.data?.templates, "assignedTemplates");
+      // console.log(assignedTemplates?.data?.templates, "assignedTemplates");
       assignedTemplates?.data?.templates?.map((objtemp) => {
         dataBindingSchema.templates.push({
           templateId: objtemp?.templateId,
@@ -193,7 +193,7 @@ export const MapTemplates = () => {
     }
 
     setDataBinding([...dataBinding]);
-    console.log(assignedTests?.data, "assignedTests");
+    // console.log(assignedTests?.data, "assignedTests");
 
     // if (assignedTemplates?.data?.templateAssign?.length > 0) {
     //   if (selectedTemplates.length > 0) {
@@ -222,7 +222,7 @@ export const MapTemplates = () => {
     // }
   };
 
-  console.log(dataBinding, "dataBinding");
+  // console.log(dataBinding, "dataBinding");
   const selectedTemplateHandler = async (item: any) => {
     if (
       dataBinding?.some(
@@ -330,7 +330,7 @@ export const MapTemplates = () => {
     setLoading(false);
   };
 
-  console.log(templateItem, "templateItem");
+  // console.log(templateItem, "templateItem");
 
   const deleteTemplateHandler = (
     template: any,
@@ -357,15 +357,15 @@ export const MapTemplates = () => {
   let TestTemplateSchema;
 
   const mapTemplateHandler = async () => {
-    console.log(dataBinding, "thisDataBinding");
+    // console.log(dataBinding, "thisDataBinding");
     for (let testTemplate of dataBinding) {
       let templateIds: any = [];
       for (let i = 0; i < testTemplate?.templates?.length; i++) {
         templateIds.push(testTemplate?.templates?.[i]?.templateId);
-        console.log(
-          testTemplate?.templates?.[i]?.templateId,
-          "testTemplate?.templates?.[i]?.templateId"
-        );
+        // console.log(
+        //   testTemplate?.templates?.[i]?.templateId,
+        //   "testTemplate?.templates?.[i]?.templateId"
+        // );
       }
       TestTemplateSchema = {
         testId: testTemplate?.testId,
@@ -377,10 +377,10 @@ export const MapTemplates = () => {
         templateIds: templateIds,
       };
 
-      console.log(
-        TestTemplateSchema,
-        "testTemplate?.templates?.[i]?.templateId"
-      );
+      // console.log(
+      //   TestTemplateSchema,
+      //   "testTemplate?.templates?.[i]?.templateId"
+      // );
 
       if (dataBinding?.length > 0) {
         setLoading(true);

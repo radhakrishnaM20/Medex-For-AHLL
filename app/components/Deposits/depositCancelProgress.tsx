@@ -39,7 +39,7 @@ const DepositCancelProgress = () => {
     setShowButtons(!isApprovalRequested);
   }, [isApprovalRequested]);
 
-console.log("showButtonsshowButtonsshowButtons",showButtons)
+// console.log("showButtonsshowButtonsshowButtons",showButtons)
 
   const apiSchemaFormat = depositsSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -138,7 +138,7 @@ console.log("showButtonsshowButtonsshowButtons",showButtons)
         setApiSchemaData(apiSchemaFormat);
       }
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
 

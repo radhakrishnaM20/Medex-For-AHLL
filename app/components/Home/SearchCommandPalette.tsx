@@ -104,7 +104,7 @@ export const SearchCommandPalette = ({
 
   const userUhid = localStorage.getItem("userUhid");
 
-  console.log(capPhoneNumber, userDataOnClick, userUhid, "capPhoneNumber");
+  // console.log(capPhoneNumber, userDataOnClick, userUhid, "capPhoneNumber");
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
@@ -265,7 +265,7 @@ export const SearchCommandPalette = ({
   const setValueForRelation = (e: any) => {
     setRelation(e.target.value);
   };
-console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
+// console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
   const createCapAppointment = async (activeOption: any) => {
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
@@ -299,7 +299,7 @@ console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointme
 
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
-      console.log(activeOption, medexUser, "createBookAnAppointment");
+      // console.log(activeOption, medexUser, "createBookAnAppointment");
       let customerInfo = {
         appUserDisplayId: medexUser?.appUserDisplayId,
         title: medexUser?.appUserInfo?.title,
@@ -318,7 +318,7 @@ console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointme
         permanentAddress: medexUser?.appUserInfo?.permanentAddress,
         fullName: medexUser?.appUserInfo?.fullName
       }
-      console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
+      // console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);
       setTitleDatavalue('your registered user data is updated to booked appointment');
       setConfirmationForOverrides(() => true);
@@ -334,7 +334,7 @@ console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointme
     // setOpen(true);
     // setAlertForSelectRelation();
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log(medexUser, "medexUsermedexUser")
+    // console.log(medexUser, "medexUsermedexUser")
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
@@ -516,7 +516,7 @@ console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointme
 
   const bookAppointmentsForExistingUser = async (uhid: any) => {
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("medexUsermedexUsermedexUser", medexUser)
+    // console.log("medexUsermedexUsermedexUser", medexUser)
 
     if (medexUser) {
       router.push({

@@ -48,7 +48,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
+  // console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
@@ -86,7 +86,7 @@ const BillInfo = ({
 
   const agreementSelectionhandler = async (agreement: any) => {
     setShown(()=>false);
-    console.log(agreement, "agreementInfoagreementInfo");
+    // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
@@ -157,7 +157,7 @@ const BillInfo = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
-    console.log("blobUrl11111111", blobUrl)
+    // console.log("blobUrl11111111", blobUrl)
     if (check > -1) {
       blobUrl.splice(check, 1)
     }
@@ -184,12 +184,12 @@ const BillInfo = ({
     setLoading(false);
     fileInput.value = null
   };
-  console.log(apiData, blobUrl, selectedAgreement, "supportedDocuments-123")
+  // console.log(apiData, blobUrl, selectedAgreement, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+    // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
     setShown(()=>false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
@@ -340,13 +340,13 @@ const BillInfo = ({
       setBlobUrl(() => newBlobUrl);
     }
   };
-  console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
+  // console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
     getAgreementName()
     if (apiData?.supportedDocuments?.length > 0) {
       setBlobUrl(() => apiData?.supportedDocuments);
-      console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
+      // console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
     }
   }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 

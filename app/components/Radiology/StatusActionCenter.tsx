@@ -46,7 +46,7 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(getScopes?.length, isPacs, "getScopesgetScopes");
+  // console.log(getScopes?.length, isPacs, "getScopesgetScopes");
 
   const handleSubmit = () => {
     setReportStatus(() => RadiologyStatus?.REPORT_CANCELLED);
@@ -64,7 +64,7 @@ function StatusActionCenter({
       );
       events = getNextEvents?.data?.nextEvents;
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
 
     if (getScopes?.length > 0) {
@@ -73,11 +73,11 @@ function StatusActionCenter({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
 
-      console.log(
-        userPreferences?.preferenceInfo?.radiologyActions?.config
-          ?.isRadiologyCancelTestEnable, events,
-        `userPreferencesradiology`
-      );
+      // console.log(
+      //   userPreferences?.preferenceInfo?.radiologyActions?.config
+      //     ?.isRadiologyCancelTestEnable, events,
+      //   `userPreferencesradiology`
+      // );
 
       if (isPacs === "true") {
         if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
@@ -114,7 +114,7 @@ function StatusActionCenter({
   }, [openCommentBox])
 
 
-  console.log("OpenCommentBox-123", apiBody);
+  // console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -151,7 +151,7 @@ function StatusActionCenter({
       return age;
     }
   };
-  console.log(loggedInUser?.signUrl, "signUrl")
+  // console.log(loggedInUser?.signUrl, "signUrl")
   const closebox = () => {
     setOpenCommentBox(false);
   }
@@ -177,7 +177,7 @@ function StatusActionCenter({
     e.preventDefault();
     setLoading(true);
     setOpenCommentBox(true);
-    console.log(e.target.value, `123212`);
+    // console.log(e.target.value, `123212`);
     const body = {
       status: apiBody?.status?.toLowerCase(),
       event: e.target.value,
@@ -190,7 +190,7 @@ function StatusActionCenter({
       }
     }
 
-    console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl");
+    // console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl");
 
     const statusLogSchema = {
       status: apiBody.status,
@@ -236,11 +236,11 @@ function StatusActionCenter({
   };
   const getReportAccess = async () => {
     if (radiologyData?.status !== null && radiologyData?.status !== "undefined") {
-      console.log(radiologyData?.status, "getReportAccessgetReportAccess")
+      // console.log(radiologyData?.status, "getReportAccessgetReportAccess")
       await radiologyService
         .machineMetaInfo(radiologyData?.status)
         .then((response: any) => {
-          console.log("meta data response", response?.data?.metaData);
+          // console.log("meta data response", response?.data?.metaData);
           setMachineAccess(response?.data?.metaData?.reportAccess);
           if (
             response?.data?.metaData?.reportAccess === "provider" &&
@@ -255,7 +255,7 @@ function StatusActionCenter({
         })
         .catch((err) => {
           const message = `Error getting Meta Data `;
-          console.log(message, err);
+          // console.log(message, err);
           toast.error(message);
         });
     } else {
@@ -289,7 +289,7 @@ function StatusActionCenter({
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   }
@@ -424,7 +424,7 @@ function StatusActionCenter({
                         radiologyData?.status) ? (
 
                       <div className="sm:col-span-1">
-                        {console.log(access, "access")}
+                        {/* {console.log(access, "access")} */}
                         {loading ? (
                           <Loader />
                         ) : (
@@ -478,10 +478,10 @@ function StatusActionCenter({
 
                 </div>
                 <div className=" grid grid-cols-6">
-                  {console.log(
+                  {/* {console.log(
                     "customer type handling",
                     radiologyData?.customerInfo?.appUserInfo?.fdeFeedback
-                  )}
+                  )} */}
                   {radiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
                     (feedbackType: any, idx: any) =>
                       feedbackType?.isChecked === true ? (

@@ -53,7 +53,7 @@ const SingleRefundedReceiptPDF = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -78,7 +78,7 @@ const SingleRefundedReceiptPDF = ({
         setRefundedAmountData(refundedInfo);
         // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
       }).catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -106,7 +106,7 @@ const SingleRefundedReceiptPDF = ({
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }
     else {

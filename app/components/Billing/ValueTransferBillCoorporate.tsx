@@ -279,7 +279,7 @@ const ValueTransferBillInfo = ({
 
     let inclusions: any = [];
     let objInclusionsSchema = {};
-    console.log(skuInclusion,"skuInclusion?.package");
+    // console.log(skuInclusion,"skuInclusion?.package");
 
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       objInclusionsSchema.itemId =
@@ -443,7 +443,7 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
     );
-    console.log(lineItemsSchema,"skuInclusion?.package-123");
+    // console.log(lineItemsSchema,"skuInclusion?.package-123");
     setModifiedTableItemData([]);
 
     // let valueTransferLineItem = [];
@@ -485,7 +485,7 @@ const ValueTransferBillInfo = ({
     //   (value: any) => value.url !== uploadedFile.url
     // );
     setBlobUrl([...blobUrl]);
-    console.log("apiSchemaaa333", blobUrl, apiData, uploadedFile);
+    // console.log("apiSchemaaa333", blobUrl, apiData, uploadedFile);
     apiData.supportedDocuments = blobUrl;
   };
 

@@ -46,7 +46,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -74,7 +74,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               setUserSignature(res?.data?.resource)
             }) 
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
           }
           setCashPdfData(response?.data?.order);
@@ -93,7 +93,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     } else {
       const data = await ordersService
@@ -118,7 +118,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               setUserSignature(res?.data?.resource)
             }) 
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
           }
           setCashPdfData(response?.data?.order);
@@ -133,7 +133,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }
   };
@@ -693,7 +693,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 <span className="font-semibold text-gray-black font-serif lg:text-xs  print:text-[.6rem]">
                   Signature
                 </span>
-                {console.log(payment, "payment")}
+                {/* {console.log(payment, "payment")} */}
                 <span className="pl-3 lg:text-xs  print:text-[.6rem] font-serif">
                   (
                   {payment?.[0]?.fullName

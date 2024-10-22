@@ -469,7 +469,7 @@ const ViewCustomPage = () => {
       }
       getCreditNoteByPatientId();
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
 
@@ -956,7 +956,7 @@ const ViewCustomPage = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -989,7 +989,7 @@ const ViewCustomPage = () => {
                   }
                 })
                 .catch((err) => {
-                  console.log(err);
+                  // console.log(err);
                 });
             }
           });
@@ -1021,7 +1021,7 @@ const ViewCustomPage = () => {
             }
           })
           .catch((err) => {
-            console.log(err);
+            // console.log(err);
           });
       } else {
         let razorpayLink = checkoutService.connectRazorpaygateway(

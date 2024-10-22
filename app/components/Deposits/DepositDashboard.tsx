@@ -166,7 +166,7 @@ function DepositDashboard() {
       // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       filterData
     );
-    console.log(orderStatus, "orderStatus")
+    // console.log(orderStatus, "orderStatus")
     setOrderDataByFilter(orderStatus?.data?.depositData);
     setGetDataFromDates(orderStatus?.data?.depositData);
     setStoreAllData(orderStatus?.data?.depositData);
@@ -175,7 +175,7 @@ function DepositDashboard() {
       setLoading(true);
       setLoading(false);
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
     setLoading(false);
   };
@@ -315,7 +315,7 @@ function DepositDashboard() {
                 onChange={onDateChange}
                 disabledDate={(current) => current.isAfter(moment())}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}

@@ -20,7 +20,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       await patientDepositService.getPatientDepositHistoryByAppUserId(
         customerId ? customerId : router?.query?.appUserId
       );
-    console.log("patientDepositHistoryData?.data?.getHistory", patientDepositHistoryData?.data?.getHistory)
+    // console.log("patientDepositHistoryData?.data?.getHistory", patientDepositHistoryData?.data?.getHistory)
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
     setAllTransactionsData(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
@@ -181,7 +181,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {console.log("patientDepositHistorypatientDepositHistory", patientDepositHistory)}
+                    {/* {console.log("patientDepositHistorypatientDepositHistory", patientDepositHistory)} */}
                     {
                       patientDepositHistory?.length ? (
                         patientDepositHistory?.sort((a: any, b: any) => b?.metaInfo?.createdAt - a?.metaInfo?.createdAt)?.map((history: any, idx: any) => (
@@ -253,7 +253,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {history?.transactionType === "credit" ||
                                   history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                     onClick={() => {
-                                      console.log(objPaymodes, "objPaymodes")
+                                      // console.log(objPaymodes, "objPaymodes")
                                       window.open(
                                         `/print/depositPrintPdf?patientDepsoitHistoryId=${objPaymodes?.paymentDisplayId}`),
                                         localStorage.setItem(

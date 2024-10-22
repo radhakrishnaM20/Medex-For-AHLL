@@ -13,7 +13,7 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
   const [isEmailSent, setIsEmailSent] = useState(false);
 
   const onClose = () => {
-    console.log("dialog modal closed");
+    // console.log("dialog modal closed");
   };
 
   const sendPasswordResetLink = async (event: any) => {

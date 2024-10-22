@@ -58,7 +58,7 @@ function Radiology() {
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(radiologyPreferences, `radiologyPreferencess`);
+    // console.log(radiologyPreferences, `radiologyPreferencess`);
     setOneHubUserPreferences(radiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -79,7 +79,7 @@ function Radiology() {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
     const getData = await radiologyService.radiologyTestByReportId(reportId);
-    console.log("getData444455", getData);
+    // console.log("getData444455", getData);
     setRadiologyData({ ...getData });
     (apiBody.clientId = getData?.clientId),
       (apiBody.reportId = reportId),
@@ -116,7 +116,7 @@ function Radiology() {
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     apiBody.isProHealth = getData?.isProHealth;
     setReportStatus(() => getData?.status);
-    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+    // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
@@ -152,7 +152,7 @@ function Radiology() {
 
   const getDoctorResourceList = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
@@ -163,7 +163,7 @@ function Radiology() {
               fullName: item?.attributes?.fullName
             }
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -171,13 +171,18 @@ function Radiology() {
     })
   }
 
-  console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
-  console.log("radiologyDataradiologyData", radiologyData);
+  // console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
+  // console.log("radiologyDataradiologyData", radiologyData);
 
   const updateRadiologyData = async (e: any) => {
 
-    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
+    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR ) {
       apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor and try again once.');
+        return;
+      }
     }
     else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
@@ -199,29 +204,29 @@ function Radiology() {
     setOpenDocModal(false);
     let radiologyData = apiBody;
     radiologyData.isPacsRequired = radiologyData?.isPacsRequired ? radiologyData?.isPacsRequired : isPacsRequired;
-    console.log(e, `changedStatus`);
+    // console.log(e, `changedStatus`);
     try {
       const response: any = await radiologyService.addRadiologyReport({ radiologyData });
       if (response?.data?.Report === 'Please configure the modality and try again once') {
         // const message = `Error Updating report status`;
-        console.log(response?.data?.Report);
+        // console.log(response?.data?.Report);
         toast.error(response?.data?.Report);
       } else {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
       }
     } catch (error: any) {
       alert(error);
       const message = `Error Updating report status`;
-      console.log(message, error);
+      // console.log(message, error);
       toast.error(error);
     }
     getDiagnosisItems(router?.query?.reportId);
     setOpenModal(() => false);
   };
-  console.log(radiologyData, "radiologyDataradiologyData")
-  console.log(openCommentBox, apiBody, `OpenCommentBox`);
+  // console.log(radiologyData, "radiologyDataradiologyData")
+  // console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>
       <div>
@@ -281,7 +286,7 @@ function Radiology() {
           setDisableSaveButton={setDisableSaveButton}
         />
       </div>
-      {console.log("hideScmTestInfo", hideScmTestInfo)}
+      {/* {console.log("hideScmTestInfo", hideScmTestInfo)} */}
       {hideScmTestInfo ? null : (
         <TestInfoSCM
           radiologyData={radiologyData}

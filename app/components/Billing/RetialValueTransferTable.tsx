@@ -13,7 +13,7 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
     setopen(true);
   };
 
-  console.log("itemData",itemData)
+  // console.log("itemData",itemData)
   const deleteItem = (contest: any) => {
     let tempItemData = itemData?.filter((item: any) => {
       if (contest?.itemId !== item?.itemId) {

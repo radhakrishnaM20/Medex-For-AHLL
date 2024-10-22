@@ -18,7 +18,7 @@ export default function TrackApprovalsSlider({
   };
   useEffect(() => { }, []);
 
-  console.log(approvalListOrders, "approvalListOrdersapprovalListOrders");
+  // console.log(approvalListOrders, "approvalListOrdersapprovalListOrders");
 
   return (
     <Transition.Root

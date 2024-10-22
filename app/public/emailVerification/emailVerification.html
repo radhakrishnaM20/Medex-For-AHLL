@@ -34,16 +34,16 @@
             success: function (data) {
                 if (data?.code === 1) {
                     document.querySelector(".success").innerHTML = `${data.message}`;
-                    console.log(JSON.stringify(data), "Success");
+                    // console.log(JSON.stringify(data), "Success");
                 }
                 else {
                     document.querySelector(".success").innerHTML = data?.approvalLog;
-                    console.log(JSON.stringify(data), "Success");
+                    // console.log(JSON.stringify(data), "Success");
                 }
             },
             error: function (error) {
                 alert("Email validation time expired");
-                console.log(JSON.stringify(error), token, "Error");
+                // console.log(JSON.stringify(error), token, "Error");
             },
         });
     }

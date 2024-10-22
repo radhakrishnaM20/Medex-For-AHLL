@@ -76,7 +76,7 @@ function OrdersReports() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
-    console.log("dateFiltersdateFilters1", dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
 
     const [query, setQuery] = useState('');
 
@@ -104,7 +104,7 @@ function OrdersReports() {
 
 
     const fetchReportsData = async (queryData: any) => {
-        console.log(`queryData`, queryData)
+        // console.log(`queryData`, queryData)
         let dateArray: any[];
         setReportInfo(queryData)
         // setSelectedFavList('');
@@ -124,7 +124,7 @@ function OrdersReports() {
                 let datefilters = await hasuraService.reports(dateQuery)
 
                 // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-                console.log("datefiltersdatefiltersdatefilters", datefilters)
+                // console.log("datefiltersdatefiltersdatefilters", datefilters)
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.reportname)
 
                 dateArray = dateFields?.datefilter1?.trim().split(',');
@@ -163,9 +163,9 @@ function OrdersReports() {
                 let datefilters = await hasuraService.reports(dateQuery)
 
                 // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-                console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
+                // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
                 const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
-                console.log(`dateFields`, dateFields)
+                // console.log(`dateFields`, dateFields)
                 dateArray = dateFields?.datefilter?.trim().split(',');
                 dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
                 setDateParams(dateArray?.length ? dateArray : [])
@@ -182,10 +182,10 @@ function OrdersReports() {
         }
         setLoading(false);
     };
-    console.log(loading, "loading-123");
+    // console.log(loading, "loading-123");
     const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] = useState(false)
     const handleReportChange = async (event: any) => {
-        console.log("event.target.value", event.target.value)
+        // console.log("event.target.value", event.target.value)
         setSelectedFacilityNameEnabled(true);
         setDateParams([])
         setDateParamField("")
@@ -245,7 +245,7 @@ function OrdersReports() {
         }
 
     };
-    console.log("datefiltereeeeeeee", dateFilters)
+    // console.log("datefiltereeeeeeee", dateFilters)
 
     const handleFaciltySelection = (event: any) => {
         const selectedValue = event.target.value;
@@ -253,7 +253,7 @@ function OrdersReports() {
 
             setSummaryFacilityName(() => assignedFacilityNameToUser)
             setSelectedFacilityName(() => assignedFacilityNameToUser);
-            console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
+            // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
 
@@ -323,7 +323,7 @@ function OrdersReports() {
                 }
                 condition += dateCondition;
             }
-            console.log(reportInfo, "dateParamFielddateParamField");
+            // console.log(reportInfo, "dateParamFielddateParamField");
             let response
             let newData
             if (reportInfo?.reporttype === "Financial") {
@@ -342,7 +342,7 @@ function OrdersReports() {
                 let whereClause = condition ? condition : '';
                 whereClause = `{${whereClause}}`;
 
-                console.log(`whereClause====1`, whereClause)
+                // console.log(`whereClause====1`, whereClause)
                 let body = {
                     view_name: reportInfo?.view_name,
                     columns: JSON.stringify(selectedFields),
@@ -693,7 +693,7 @@ function OrdersReports() {
                                             <option value="all">Select All</option>
 
                                     }
-                                    {console.log(`assignedFacilityNameToUser`, loggedInUser)}
+                                    {/* {console.log(`assignedFacilityNameToUser`, loggedInUser)} */}
                                     {assignedFacilityNameToUser?.map((res, index) => (
                                         <option key={index} value={res}>{res}</option>
                                     ))}
@@ -767,7 +767,7 @@ function OrdersReports() {
                                         onChange={onDateChange}
                                         disabledDate={(current) => current?.isAfter(moment())}
                                         onOpenChange={(value: boolean) => {
-                                            console.log({ value });
+                                            // console.log({ value });
                                             value && setOpenCalendar(true);
                                         }}
                                         value={selectedDateRanges}

@@ -11,11 +11,11 @@ const CustomerInfo = ({ patientDetails }: any) => {
 
   let objOrderId = router.query.orderId;
 
-  console.log(
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    objOrderId,
-    "logged in user id in billInfo"
-  );
+  // console.log(
+  //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //   objOrderId,
+  //   "logged in user id in billInfo"
+  // );
 
   return (
     <div className="bg-surface border-b">

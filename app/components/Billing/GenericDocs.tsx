@@ -36,7 +36,7 @@ const GenericDocs = ({ medexUserId }: any) => {
     //Filtering Empty , Null , undefined and array of array Orders 
     let orderDocuments: any = Orderslist?.filter((docs: any) => docs?.genericDocumentsUpload && docs?.genericDocumentsUpload?.length > 0).flatMap((doc: any) => doc?.genericDocumentsUpload?.map((d: any) => { return { orderDisplayId: doc?.orderDisplayId, orderBillId: doc?.orderBillId, orderType: doc?.orderType, uploadedDate: doc?.metaInfo?.updatedAt, ...d } })).filter((obj: any) => obj?.url)
 
-    console.log(orderDocuments, Orderslist, "orderDocuments")
+    // console.log(orderDocuments, Orderslist, "orderDocuments")
 
     return (
         <>

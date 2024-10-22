@@ -73,7 +73,7 @@ const ReportDashboards = (tableId: any) => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1", dateFilters)
+  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [patientName, setPatientName] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
@@ -95,9 +95,9 @@ const ReportDashboards = (tableId: any) => {
   const getPreferanceListForReport = async () => {
     let preferanceExist: any = await iamService.getPreferences()
     let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    console.log("preferneces", preferneces)
+    // console.log("preferneces", preferneces)
     setPreferanceRole(preferneces)
-    console.log("preferanceExist", preferneces, preferneces?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole)
+    // console.log("preferanceExist", preferneces, preferneces?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole)
 
     const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
       report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
@@ -117,7 +117,7 @@ const ReportDashboards = (tableId: any) => {
       CategoryList.push({ label: element, value: element })
     });
     // setAllListOfReportCategory(CategoryList)
-    console.log("CategoryList", CategoryList)
+    // console.log("CategoryList", CategoryList)
     setAllListOfReportCategory(CategoryList)
     setTempCat(allListOfReportCategory?.data?.reportTemplateList)
 
@@ -149,7 +149,7 @@ const ReportDashboards = (tableId: any) => {
       ]);
     }
   };
-  console.log("dateFilters", dateFilters)
+  // console.log("dateFilters", dateFilters)
 
   const addDateFilter = () => {
     const dates = selectedDateRanges;
@@ -160,7 +160,7 @@ const ReportDashboards = (tableId: any) => {
         to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
-      console.log("dateFilters", dateFilters)
+      // console.log("dateFilters", dateFilters)
     } else {
       setDateFilters({});
     }
@@ -245,7 +245,7 @@ const ReportDashboards = (tableId: any) => {
 
   }
 
-  console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
+  // console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
 
 
 
@@ -342,7 +342,7 @@ const ReportDashboards = (tableId: any) => {
       const resourceName = payment.resourceName;
       const userName = payment?.userName;
       const paymentMethod = payment.paymentMethod;
-      console.log("userNameuserNameuserNameuserNameuserNameuserName", payment, userName, paymentMethod)
+      // console.log("userNameuserNameuserNameuserNameuserNameuserName", payment, userName, paymentMethod)
       const key = `${resourceName}-${paymentMethod}-${userName}`;
 
       if (!groupedPayments.has(key)) {
@@ -351,7 +351,7 @@ const ReportDashboards = (tableId: any) => {
 
       groupedPayments.get(key).push(payment);
     });
-    console.log("groupedPayments", groupedPayments)
+    // console.log("groupedPayments", groupedPayments)
     html += `
   
 <div style="page-break-inside: auto;" >
@@ -367,7 +367,7 @@ const ReportDashboards = (tableId: any) => {
     if (allResourncesArray?.length > 0) {
 
       for (const objResources of allResourncesArray) {
-        console.log(objResources, "allResourncesArray-2111");
+        // console.log(objResources, "allResourncesArray-2111");
         for (const paymentMethod of objResources?.paymentMethod) {
           if (paymentMethod != null) {
             for (const payment of paymentMethod.payments) {
@@ -383,7 +383,7 @@ const ReportDashboards = (tableId: any) => {
     }
 
 
-    console.log("Total Amount:", totalAmount);
+    // console.log("Total Amount:", totalAmount);
 
 
     let grandTotalAmount = 0;
@@ -724,7 +724,7 @@ const ReportDashboards = (tableId: any) => {
     const summary: any = {};
 
     data.forEach((payment: any) => {
-      console.log("payment`111111111", payment)
+      // console.log("payment`111111111", payment)
       const paymentMethod = payment.paymentMethod;
       const resourceName = payment.resourceName;
       const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
@@ -805,7 +805,7 @@ const ReportDashboards = (tableId: any) => {
         });
       }
     }
-    console.log(paymentMethodDifferences, paymentMethodsSet,summary, "paymentMethodsSetpaymentMethodsSet");
+    // console.log(paymentMethodDifferences, paymentMethodsSet,summary, "paymentMethodsSetpaymentMethodsSet");
     paymentMethodsSet.forEach((paymentMethod: any) => {
       const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
       html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
@@ -1352,7 +1352,7 @@ const ReportDashboards = (tableId: any) => {
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
-        console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
+        // console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems)
         let transformedData: any = [];
         let transformedDataBeforeDateFilter: any = [];
@@ -1395,11 +1395,11 @@ const ReportDashboards = (tableId: any) => {
           })))
         );
         transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
-        console.log("transformdata", transformedData, depositData)
+        // console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
           .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
-        console.log("transformedDatatransformedData", transformedData)
+        // console.log("transformedDatatransformedData", transformedData)
 
 
         const nestedPaymentData: any = {};
@@ -1419,7 +1419,7 @@ const ReportDashboards = (tableId: any) => {
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        // console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
@@ -1584,19 +1584,19 @@ const ReportDashboards = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.fullName)
         })
-        console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
+        // console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
         let cancelledBillZRecords: any = []
         const cancelledBill = selectedReportColumns?.data?.data?.filter((record: any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
 
         setCancelledBill(cancelledBillZRecords);
-        console.log("cancelledBillRecords", cancelledBillZRecords)
+        // console.log("cancelledBillRecords", cancelledBillZRecords)
 
 
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
-        console.log("selectedReportColumns?.data?.data?-123", combineResult);
+        // console.log("selectedReportColumns?.data?.data?-123", combineResult);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
@@ -1639,13 +1639,13 @@ const ReportDashboards = (tableId: any) => {
             userName: pays?.userName
           })));
         transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
-        console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
+        // console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
         // transformedData=transformedData?.concat(depositData);
         // transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
 
         const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry?.receiptAmount / 100, 0);
 
-        console.log("")
+        // console.log("")
         const nestedPaymentData: any = {};
 
         transformedData?.sort((a: any, b: any) => b?.paymentDate - a?.paymentDate)?.forEach((payment: any) => {
@@ -1663,7 +1663,7 @@ const ReportDashboards = (tableId: any) => {
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        // console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
@@ -1813,7 +1813,7 @@ const ReportDashboards = (tableId: any) => {
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}

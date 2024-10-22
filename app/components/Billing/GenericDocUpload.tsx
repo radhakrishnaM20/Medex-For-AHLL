@@ -39,10 +39,10 @@ const GenericDocUpload = ({
 
   };
   const updateOrderInfo = async () => {
-    console.log('updateOrderInfo1111', ApiData)
+    // console.log('updateOrderInfo1111', ApiData)
     ordersService.uploadGenericDocument(ApiData?.genericDocumentsUpload,ApiData?.orderId)
     // ordersService.createOrdersData(ApiData)
-    console.log("DataDataDataDataData",ApiData?.genericDocumentsUpload)
+    // console.log("DataDataDataDataData",ApiData?.genericDocumentsUpload)
   }
 
   const uploadHandler = () => {

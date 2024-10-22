@@ -99,7 +99,7 @@ function CollectSamplesPage() {
       }
 
     })
-    console.log(`data====>`, data)
+    // console.log(`data====>`, data)
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setAlertMessageStatus(true);
@@ -129,11 +129,11 @@ function CollectSamplesPage() {
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
-    console.log(`data===>`, data)
+    // console.log(`data===>`, data)
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
-    console.log(`========>`, data);
+    // console.log(`========>`, data);
     setAlertMessage(res?.data);
     setAlertMessageStatus(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
@@ -185,13 +185,13 @@ function CollectSamplesPage() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
-  console.log(databyOrderId, "databyOrderIddatabyOrderId");
+  // console.log(databyOrderId, "databyOrderIddatabyOrderId");
 
-  console.log(databyOrderId, "databyOrderId-123");
+  // console.log(databyOrderId, "databyOrderId-123");
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
-  console.log("orderDataByFilter", orderDataByFilter)
+  // console.log("orderDataByFilter", orderDataByFilter)
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
@@ -1004,7 +1004,7 @@ function CollectSamplesPage() {
   const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
   // Log PCS value requirement for debugging
-  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
 
   const data: any = {
@@ -1127,7 +1127,7 @@ function CollectSamplesPage() {
 
 
   // Count occurrences of each sampleType
-  console.log(orderDataByFilter, "orderDataByFilterorderDataByFilter")
+  // console.log(orderDataByFilter, "orderDataByFilterorderDataByFilter")
   const sampleTypeCounts = {}; // Initialize an empty object to store counts
 
   orderDataByFilter.forEach(item => {
@@ -1141,7 +1141,7 @@ function CollectSamplesPage() {
     count: sampleTypeCounts[sampleType]
   }));
 
-  console.log("extractedDataextractedDataextractedData", extractedData)
+  // console.log("extractedDataextractedDataextractedData", extractedData)
   return (
     <>
       <AlertMesseages

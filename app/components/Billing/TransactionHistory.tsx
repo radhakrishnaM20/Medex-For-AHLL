@@ -57,7 +57,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
     creditNoteData()
   }, [])
 
-  console.log(creditNote, "thisCreditNote")
+  // console.log(creditNote, "thisCreditNote")
 
   return (
     <div>
@@ -220,7 +220,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 {refundedInfoState?.length ?
                     refundedInfoState?.map((contest: any, idx: any) => (
                       <tr key={idx}>
-                        {console.log(contest, "contest")}
+                        {/* {console.log(contest, "contest")} */}
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {idx + 1}
                         </td>

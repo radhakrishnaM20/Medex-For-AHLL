@@ -125,7 +125,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         .getPatientDepositByAppUserDisplayId(medexUser?.appUserDisplayId)
         .then((res: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
-          console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
+          // console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
         });
       setPatientAppUserId(medexUser?.appUserId);
     }
@@ -189,7 +189,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         setSuccessMessage("Deposit Created Succesfully");
         setOpen(true);
       } catch (error) {
-        console.log(`Error${error}`);
+        // console.log(`Error${error}`);
       }
     }
     setOpenModal(()=>false);
@@ -240,7 +240,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const createPaymentOrder = async () => {
     setOpenModal(()=>true);
     setLoading(true);
-    console.log(paymentOrderCreate, medexUser, "paymentOrderCreate");
+    // console.log(paymentOrderCreate, medexUser, "paymentOrderCreate");
 
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
@@ -358,7 +358,7 @@ const PatientDeposit = ({ medexUser }: any) => {
         await creditNoteService
           .createCreditNote(creditNoteShema)
           .then((res) =>
-            console.log("creditNoteid deposit uhid", res, creditNoteShema)
+             console.log("creditNoteid deposit uhid", res, creditNoteShema)
           );
       }
       setOpenDialogBox(false);

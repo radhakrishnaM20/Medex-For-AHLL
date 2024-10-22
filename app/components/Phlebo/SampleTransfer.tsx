@@ -107,9 +107,9 @@ export const SampleTransfer = () => {
       setOpen(true);
       return;
     }
-    if (singleSample?.length > 1000) {
+    if (singleSample?.length > 500) {
       singleSample?.forEach((contest: any) => {
-        if (sampleCollectionItemIds.length < 1000) {
+        if (sampleCollectionItemIds.length < 500) {
           sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
         }
       });
@@ -125,8 +125,8 @@ export const SampleTransfer = () => {
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
           toast.success("Samples transferred successfully");
-          if (singleSample?.length > 1000) {
-            setAlertMessage('system is allowing to trasnfer 1000 only at a time .Please tranfer one more time for remaining ');
+          if (singleSample?.length > 500) {
+            setAlertMessage('system is allowing to trasnfer 500 only at a time .Please tranfer one more time for remaining ');
             setOpen(true);
             return;
           }
@@ -157,18 +157,18 @@ export const SampleTransfer = () => {
         from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
         to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
-      console.log(dateFilters, "dateFiltersdateFilters");
+      // console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
     setOpenCalendar(false);
     let filter: any = {};
-    console.log(dateFilters?.from, "dateFilters.from");
+    // console.log(dateFilters?.from, "dateFilters.from");
     filter["from"] = dateFilters?.from;
     filter["to"] = dateFilters?.to;
     filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;
-    console.log(dateFilters, "dateFiltersdateFilters");
+    // console.log(dateFilters, "dateFiltersdateFilters");
 
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
@@ -176,7 +176,7 @@ export const SampleTransfer = () => {
 
   };
 
-  console.log(dateFilters.from, "date");
+  // console.log(dateFilters.from, "date");
 
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -193,7 +193,7 @@ export const SampleTransfer = () => {
 
   const datePicker = async () => {
     let filter: any = {};
-    console.log(dateFilters.from, "dateFilters.from");
+    // console.log(dateFilters.from, "dateFilters.from");
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
     filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;

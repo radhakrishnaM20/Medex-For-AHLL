@@ -59,7 +59,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       let careProviderId = ApiData?.lineItems?.inclusions?.map((careProvider) => {
         careProvider?.careProviderId
       })
-      console.log("careProviderId", careProviderId)
+      // console.log("careProviderId", careProviderId)
       return careProviderId;
     } else {
       return null; // Handle case where department information or departmentId is missing
@@ -143,7 +143,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         objConsultingDoc.careProviderId = objDocData?.careProviderInfo?.careProviderId;
       }
     });
-    console.log(objDocData, "objDocData")
+    // console.log(objDocData, "objDocData")
 
     await iamService.getSignature(objConsultingDoc?.doctorId, loggedInUser?.decodedTokenInfo?.token).then((objDoc: any) => {
       // console.log(objDoc?.data?.resource, "iamService.getSignature");
@@ -161,7 +161,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     });
     if (!ResourceInfoFromEMRSchema?.qualification || !ResourceInfoFromEMRSchema?.registrationId) {
       await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
-        console.log(res?.data?.data, `ress===>1`)
+        // console.log(res?.data?.data, `ress===>1`)
         if (res?.data?.data?.length > 0) {
 
           res?.data?.data?.map(item => {

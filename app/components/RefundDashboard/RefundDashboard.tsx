@@ -64,7 +64,7 @@ const RefundDashboard = () => {
     });
     const [allFacilities, setAllFacilities] = useState([]);
     const [selectAllFacilities, setSelectAllFacilities] = useState(false);
-    console.log("dateFiltersdateFilters1", dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
 
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);
@@ -85,7 +85,7 @@ const RefundDashboard = () => {
     let filters: any = {};
     const getFacilities = async () => {
         const objFacilities = await iamService.getFacilities();
-        console.log(objFacilities?.data?.facilities, "objFacilities");
+        // console.log(objFacilities?.data?.facilities, "objFacilities");
         setAllFacilities(() => objFacilities?.data?.facilities.sort((a: any, b: any) => {
             const nameA = a?.facilityName?.toUpperCase();
             const nameB = b?.facilityName?.toUpperCase();
@@ -126,18 +126,18 @@ const RefundDashboard = () => {
         filters['to'] = dateFilters?.to;
         const orderStatus = await creditNoteService.creditNoteList(filters);
         setOrderDataByFilter(() => orderStatus?.data?.CreditNote);
-        console.log(orderStatus?.data?.CreditNote, filters, "orderStatus?.data?.CreditNote")
+        // console.log(orderStatus?.data?.CreditNote, filters, "orderStatus?.data?.CreditNote")
         setStoreAllData(() => orderStatus?.data?.CreditNote);
 
         try {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
-    console.log("storeAllData", storeAllData)
+    // console.log("storeAllData", storeAllData)
 
     const mapOrderDate = (orderDate: any) => {
         let ts: any = orderDate;
@@ -354,14 +354,14 @@ const RefundDashboard = () => {
                 tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderType);
             }
             result = tempOrdersArray;
-            console.log("tempOrdersArraytempOrdersArray22222---", filterStatus, tempOrdersArray)
+            // console.log("tempOrdersArraytempOrdersArray22222---", filterStatus, tempOrdersArray)
         }
         if ((filterStatus !== "default" && filterStatus !== 'none' && filterStatus !== '')) {
             tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.status === filterStatus);
             result = tempOrdersArray;
-            console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
+            // console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
         }
-        console.log(tempOrdersArray, "filterByCommon")
+        // console.log(tempOrdersArray, "filterByCommon")
         if (filterByCommon && filterByCommon !== '') {
             var regex = /^[0-9]*$/;
             let isValid = regex.test(filterByCommon);
@@ -386,7 +386,7 @@ const RefundDashboard = () => {
                 }
             }
         }
-        console.log(result, facilityId, orderType, filterByStatus, filterByCommon, tempOrdersArray, "AllFilters123");
+        // console.log(result, facilityId, orderType, filterByStatus, filterByCommon, tempOrdersArray, "AllFilters123");
         setCursor(() => 0);
         setOrderDataByFilter(
             () => result);
@@ -542,7 +542,7 @@ const RefundDashboard = () => {
                                 onChange={onDateChange}
                                 disabledDate={(current) => current?.isAfter(moment())}
                                 onOpenChange={(value: boolean) => {
-                                    console.log({ value });
+                                    // console.log({ value });
                                     value && setOpenCalendar(true);
                                 }}
                                 value={selectedDateRanges}

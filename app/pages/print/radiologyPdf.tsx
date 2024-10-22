@@ -21,7 +21,7 @@ export default radiologyPdfData;
 export const getServerSideProps = async (context: any) => {
 
   const queryParams = context.query
-  console.log(queryParams, "queryParams");
+  // console.log(queryParams, "queryParams");
 
   let getData: any = {};
   let headePref = null;
@@ -31,7 +31,7 @@ export const getServerSideProps = async (context: any) => {
   try {
 
     const getDataPromise = await radiologyService.getRadiologyReportByReportIdwithToken(context?.query?.reportRefId, context?.query?.authToken);
-    console.log("getData444455", getDataPromise?.data?.data);
+    // console.log("getData444455", getDataPromise?.data?.data);
     getData = getDataPromise?.data?.data;
 
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -58,7 +58,7 @@ export const getServerSideProps = async (context: any) => {
       if (!emrResourceInfoFromEMR?.qualification || !emrResourceInfoFromEMR?.registrationId) {
 
         await emrService.getEmrResourceInfo(getData?.data?.data?.prescribedInfo?.doctorId).then((res) => {
-          console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)
+          // console.log(res?.data?.data, getData?.data?.data?.prescribedInfo?.doctorId, `ress===>1`)
           if (res?.data?.data?.length > 0) {
 
             res?.data?.data?.map((item: any) => {
@@ -120,7 +120,7 @@ export const getServerSideProps = async (context: any) => {
       }
     }
   } catch (error: any) {
-    console.log("radiologyDataApi", error?.message)
+    // console.log("radiologyDataApi", error?.message)
     // Ensure a return in case of an error
     return {
       props: {

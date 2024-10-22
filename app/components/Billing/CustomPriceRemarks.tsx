@@ -25,7 +25,7 @@ const CustomPriceRemarks = ({
           //sendWindowUrl();
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }, []);
     

@@ -120,7 +120,7 @@ const RetailItemsList = ({
     !disable;
 
   //
-  console.log(isWaiveOffEnabled, isEditable, "isWaiveOffEnabledisWaiveOffEnabled")
+  // console.log(isWaiveOffEnabled, isEditable, "isWaiveOffEnabledisWaiveOffEnabled")
   const deleteItems = async (itemId: any, e: any, rateCardId: any) => {
     e.preventDefault();
 
@@ -157,11 +157,11 @@ const RetailItemsList = ({
 
       setTableItemData([...newTableItemData]);
       if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-        console.log("applying disc disc")
+        // console.log("applying disc disc")
         applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
       }
       else if (discountInfo?.planId) {
-        console.log("applying line item wise disc")
+        // console.log("applying line item wise disc")
         applyDiscountPlan(discountInfo, newTableItemData)
       }
     } else {
@@ -516,7 +516,7 @@ const RetailItemsList = ({
   const showRetailPackageSlider = (contest: any) => {
     setRetailPackageSlider(true);
     setRetailPackageInclusion(contest);
-    console.log(contest, "showRetailPackageSlider");
+    // console.log(contest, "showRetailPackageSlider");
   };
   const showScmPackageSlider = (contest: any) => {
     setScmPackageSlider(true);
@@ -532,7 +532,7 @@ const RetailItemsList = ({
   };
 
   const facilityChangeHandler = (contest: any) => {
-    console.log(contest, "facilityChangeHandler");
+    // console.log(contest, "facilityChangeHandler");
     setFacilityChangeSlider(() => true);
     setFacilityChange(() => contest);
   };
@@ -567,7 +567,7 @@ const RetailItemsList = ({
 
     tempTableItemData?.forEach((item: any) => {
       if (item?.itemId === contest?.itemId && item?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId) {
-        console.log(item?.itemId, contest?.itemId, "contest?.itemId")
+        // console.log(item?.itemId, contest?.itemId, "contest?.itemId")
         delete item.valueTransfer;
         if (e.target.checked) {
           item.valueTransfer = ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED;
@@ -581,7 +581,7 @@ const RetailItemsList = ({
     setItemSelectedForValueTransfer(() => tempTableItemData?.some((valueTransReq: any) => valueTransReq?.valueTransfer === ValueTransferItemStatus?.VALUE_TRANSFER_REQUESTED));
   };
 
-  console.log(mappedItems, "mappedItems")
+  // console.log(mappedItems, "mappedItems")
 
   // useEffect(() => {
   //   console.log("clling in use Effect");

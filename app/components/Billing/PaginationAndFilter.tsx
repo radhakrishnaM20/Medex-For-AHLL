@@ -21,7 +21,7 @@ function PaginationAndFilter({ getOrders, orderDataByFilter, setOrderDataByFilte
         setPatientName(e.target.value);
 
         const tempOrdersArray: any = getOrders?.filter((objItem: any) => objItem?.orderBillId === e.target.value || objItem?.visitDisplayId === e.target.value || objItem?.orderDisplayId === Number(e.target.value) || objItem?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase()) || objItem?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase()));
-        console.log(tempOrdersArray, "tempOrdersArraytempOrdersArraytempOrdersArray");
+        // console.log(tempOrdersArray, "tempOrdersArraytempOrdersArraytempOrdersArray");
         setOrderDataByFilter([...tempOrdersArray]);
         setCurrentPage(() => 1);
     };

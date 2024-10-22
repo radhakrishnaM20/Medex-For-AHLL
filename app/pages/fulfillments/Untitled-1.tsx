@@ -163,7 +163,7 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
       setLoading(true);
       setLoading(false);
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
     setLoading(false);
    
@@ -625,7 +625,7 @@ const [fulfilmentStatus, setFulfilmentStatus] = useState('')
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}

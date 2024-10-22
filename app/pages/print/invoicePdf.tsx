@@ -33,7 +33,7 @@ export default invoicePdf;
 export const getServerSideProps=async(context: any)=> {
 
   const queryParams = context.query
-  console.log(queryParams, "queryParams");
+  // console.log(queryParams, "queryParams");
 
   let usersignature;
   let objOrderData;
@@ -66,7 +66,7 @@ export const getServerSideProps=async(context: any)=> {
         }
       })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     })
 
@@ -74,7 +74,7 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.PRINT_LOGOS,
     context.query?.authToken, context.query?.facilityId
   );
-  console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
+  // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo;
   footerPref = getScopes?.preferenceInfo?.footerLogo;
 
@@ -100,7 +100,7 @@ export const getServerSideProps=async(context: any)=> {
       }
     })
     .catch((err) => {
-      console.log(err);
+      // console.log(err);
     });
 
   await creditNoteService
@@ -115,7 +115,7 @@ export const getServerSideProps=async(context: any)=> {
         ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
     })
     .catch((err) => {
-      console.log(err);
+      // console.log(err);
     });
 
 

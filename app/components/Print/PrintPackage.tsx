@@ -34,7 +34,7 @@ const PrintPackage = () => {
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -45,7 +45,7 @@ const PrintPackage = () => {
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 

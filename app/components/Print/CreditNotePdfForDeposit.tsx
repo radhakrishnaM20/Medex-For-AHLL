@@ -60,7 +60,7 @@ const CreditNotePdfForDeposit = ({
         )
         .then(async(response) => {
           setCreditNote(response?.data?.CreditNote);
-          console.log("esponse?.data?.CreditNoteesponse?.data?.CreditNote", response?.data?.CreditNote)
+          // console.log("esponse?.data?.CreditNoteesponse?.data?.CreditNote", response?.data?.CreditNote)
           setDepositId(response?.data?.CreditNote?.depositId)
           let date = response?.data?.CreditNote?.createdAt;
 
@@ -82,7 +82,7 @@ const CreditNotePdfForDeposit = ({
         })
 
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     } else {
       const data = creditNoteService
@@ -105,7 +105,7 @@ const CreditNotePdfForDeposit = ({
         })
 
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }
   };
@@ -127,7 +127,7 @@ const CreditNotePdfForDeposit = ({
   //     });
   // };
 
-  console.log("crreasdgfhgbmfrweqgdfnvdsfeqdgbfngb", creditNote)
+  // console.log("crreasdgfhgbmfrweqgdfnvdsfeqdgbfngb", creditNote)
   const DepositData = async () => {
     const data = await depositservice
       .depositHistoryByDepositId(depositId)
@@ -135,13 +135,13 @@ const CreditNotePdfForDeposit = ({
         res.data?.depositData;
         await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
       }).catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     setDepositData(data);
-    console.log("datadatadatadatadata", data)
+    // console.log("datadatadatadatadata", data)
   };
 
-  console.log("depositData", depositData)
+  // console.log("depositData", depositData)
   const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
@@ -410,7 +410,7 @@ const CreditNotePdfForDeposit = ({
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
-                              {console.log("depositData", depositData)}
+                              {/* {console.log("depositData", depositData)} */}
                               {creditNote?.customerInfo?.fullName
                                 ? creditNote?.customerInfo?.fullName
                                 : "--"}

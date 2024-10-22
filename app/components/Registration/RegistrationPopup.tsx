@@ -34,7 +34,7 @@ const RegistrationPopup = (schemaData: any) => {
         return `${day}/${month}/${year}`;
     }
 
-    console.log(schemaData?.schemaData?.appUserInfo, "bg-surface  text-lg")
+    // console.log(schemaData?.schemaData?.appUserInfo, "bg-surface  text-lg")
     return (
         <div className="py-6">
             <div className="p-4 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">

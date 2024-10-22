@@ -58,7 +58,7 @@ const ViewMappedTemplates = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  // console.log("dateFiltersdateFilters1",dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -192,21 +192,21 @@ const ViewMappedTemplates = () => {
         setTemplateListByDeptId(res?.data?.templateAssign);
         setDisplayOrderDetails(res?.data?.templateAssign);
         setAllMappedTemplates(res?.data?.templateAssign);
-        console.log("allMappedTemplates", res?.data?.templateAssign)
+        // console.log("allMappedTemplates", res?.data?.templateAssign)
       })
       .catch((err) => {
         NProgress.done();
         const message = `Error Fetching mapped templates`;
-        console.log(message, err);
+        // console.log(message, err);
         // toast.error(message);
       });
   };
   const deleteTemplatesinTest = async (templateForTestMap: any) => {
-    console.log(
-      templateForTestMap?.departmentInfo?.departmentId,
-      templateForTestMap?.testId,
-      "templateForTestMap"
-    );
+    // console.log(
+    //   templateForTestMap?.departmentInfo?.departmentId,
+    //   templateForTestMap?.testId,
+    //   "templateForTestMap"
+    // );
     ordersService
       .assignTemplatesToTest({
         departmentInfo: templateForTestMap?.departmentInfo,
@@ -256,7 +256,7 @@ const ViewMappedTemplates = () => {
   };
 
   const TemplatePopUpFunction = (e, idx) => {
-    console.log("templateList indexxxx", idx);
+    // console.log("templateList indexxxx", idx);
     setSelectedTest(templateList[idx]);
     setTemplatePopUpState(true);
   };
@@ -290,7 +290,7 @@ const ViewMappedTemplates = () => {
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}

@@ -67,7 +67,7 @@ export default function FacilitySelectionPopup({ selectedFulfillment, setSelecte
         if (scopesFromPreference?.[0]?.preferenceInfo?.facilities) {
           const facilities = scopesFromPreference?.[0]?.preferenceInfo?.facilities;
           const foundFacility = facilities?.find((facility: any) => facility.facilityId === selectedFulfillment?.facilityInfo?.facilityId)
-         console.log(foundFacility,scopesFromPreference,"foundFacility");
+        //  console.log(foundFacility,scopesFromPreference,"foundFacility");
           if (foundFacility) {
             setSelectedFacility(foundFacility);
           }
@@ -76,7 +76,7 @@ export default function FacilitySelectionPopup({ selectedFulfillment, setSelecte
         setIsLoading(false)
       }
     } catch (err) {
-      console.log(err,"error");
+      // console.log(err,"error");
       const message = `Error fetching Facilities`;
       toast.error(message);
     }
