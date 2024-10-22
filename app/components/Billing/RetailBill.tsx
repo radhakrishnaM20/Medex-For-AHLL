@@ -402,7 +402,7 @@ const RetailBill = () => {
           let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
           selectedItemData =
             await skuservice.getRegistrationFeeInfo(skuDisplayId)
-          console.log("selectedItemData2222", selectedItemData)
+          // console.log("selectedItemData2222", selectedItemData)
         }
 
         if (
@@ -774,7 +774,7 @@ const RetailBill = () => {
               chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
             }
           };
-          console.log("lineItemsSchema333", lineItemsSchema)
+          // console.log("lineItemsSchema333", lineItemsSchema)
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         } else {
@@ -911,7 +911,7 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
         const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
-        console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
+        // console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
         apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
 
         setApiSchemaData({ ...apiSchemaFormat });
@@ -939,7 +939,7 @@ const RetailBill = () => {
   };
   //====================================Create order ===============================
 
-  console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
+  // console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
@@ -993,7 +993,7 @@ const RetailBill = () => {
     });
     // }
     apiSchemaData.lineItems = tempTableItemData;
-    console.log("tempTableItemData5555", tempTableItemData, apiSchemaData)
+    // console.log("tempTableItemData5555", tempTableItemData, apiSchemaData)
     for (const itemData of tempTableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount) ? Number(apiSchemaData?.taxAfterDiscount) : 0 + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
@@ -1405,15 +1405,15 @@ const RetailBill = () => {
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(partialAmount,
-    Number((tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-    },
-      0))?.toFixed(2)),
-    apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
+  // console.log(partialAmount,
+  //   Number((tableItemData?.reduce(function (
+  //     accumulator: any,
+  //     item: any
+  //   ) {
+  //     return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+  //   },
+  //     0))?.toFixed(2)),
+  //   apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
@@ -1438,7 +1438,7 @@ const RetailBill = () => {
     });
 
     setApiSchemaData({ ...tempApiSchemaData });
-    console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
+    // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1616,7 +1616,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1643,7 +1643,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1700,7 +1700,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1727,7 +1727,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1752,7 +1752,7 @@ const RetailBill = () => {
           0))?.toFixed(2));
 
       let checkout = paymentOrderCreate;
-      console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
+      // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
       ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
         if (res?.data?.status === "Success") {
@@ -1774,7 +1774,7 @@ const RetailBill = () => {
               }
             })
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
         }
       });
@@ -1797,7 +1797,7 @@ const RetailBill = () => {
         checkoutAmount = apiSchemaData?.customerToPay * 100; //Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
-      console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
+      // console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
@@ -1828,7 +1828,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1913,7 +1913,7 @@ const RetailBill = () => {
   const updateHandler = async () => {
     apiSchemaData.remarks = remarks;
     apiSchemaData.lineItems = tableItemData;
-    console.log(apiSchemaData, "discount Info updated")
+    // console.log(apiSchemaData, "discount Info updated")
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -2112,7 +2112,7 @@ const RetailBill = () => {
   };
 
   useEffect(() => {
-    console.log(`apiSchemaData?.status`, apiSchemaData?.status)
+    // console.log(`apiSchemaData?.status`, apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
       if (objOrderId) {
         orderData(orderId)
@@ -2121,12 +2121,12 @@ const RetailBill = () => {
   }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
-    console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
+    // console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
     if (
       apiSchemaData?.discountInfo?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-      console.log("getApprovalAuthorityForDiscount")
+      // console.log("getApprovalAuthorityForDiscount")
       const tempAuthorityApprover = {
         email: authorityApproverForDiscretionary,
       };
@@ -2155,7 +2155,7 @@ const RetailBill = () => {
       await ordersService
         .createApprovallog({ approvalLog })
         .then((res) => {
-          console.log(res, `createApprovallog`)
+          // console.log(res, `createApprovallog`)
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
         });
@@ -2205,7 +2205,7 @@ const RetailBill = () => {
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    // console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
       setTitleDatavalue("Please Refresh Page");
       setOpen(true);
@@ -2265,7 +2265,7 @@ const RetailBill = () => {
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      console.log(apiSchemaData, "saveOrderAsDraft");
+      // console.log(apiSchemaData, "saveOrderAsDraft");
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {

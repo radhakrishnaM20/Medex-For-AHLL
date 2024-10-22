@@ -50,7 +50,7 @@ const RefundReceipt = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -81,7 +81,7 @@ const RefundReceipt = ({
             refundedInfoList?.transactionDisplayId === router?.query?.creditNoteId
           )
         }))
-        console.log(response?.data?.CreditNote, "creditNoteList")
+        // console.log(response?.data?.CreditNote, "creditNoteList")
         setCreditNoteList(response?.data?.CreditNote[0])
         setLoading(false);
       });
@@ -110,7 +110,7 @@ const RefundReceipt = ({
         //sendWindowUrl()
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -162,7 +162,7 @@ const RefundReceipt = ({
     fetchData();
   }, []);
 
-  console.log(creditNote, "thiscReditNotedata")
+  // console.log(creditNote, "thiscReditNotedata")
 
 
   var a = [

@@ -404,7 +404,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
 
       const addUser = await usersService.addUser(schemaPassing);
-      console.log(addUser, "addUseraddUseraddUser");
+      // console.log(addUser, "addUseraddUseraddUser");
       const medexUID = addUser?.medexUID;
 
       if (router?.query?.medexUID) {
@@ -560,7 +560,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           );
       }
     } catch (error) {
-      console.log(error);
+      // console.log(error);
       setAlertMessage(error?.message);
       setAlertMessageStatus(true);
     }
@@ -857,7 +857,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-    console.log(ageDay);
+    // console.log(ageDay);
     if (
       (router?.query?.registrationType?.toLowerCase() === "capappointment" ||
         router?.query?.registrationType?.toLowerCase() === "cap") &&
@@ -922,7 +922,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
-    console.log(e, "thisEmail");
+    // console.log(e, "thisEmail");
     const emailValidationText = e?.emailId?.toLowerCase();
     const emailRegex =
       /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})?$/;
@@ -1742,7 +1742,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     };
   }, []);
 
-  console.log(schemaData, "schemaDataschemaDataschemaDataschemaData");
+  // console.log(schemaData, "schemaDataschemaDataschemaDataschemaData");
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
 
@@ -1771,12 +1771,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       let FirstName = parts[0];
       let LastName = parts?.slice(1).join(" ");
 
-      console.log(
-        epochTimeInMilliseconds,
-        epochTimeInSeconds,
-        date_ofBirth,
-        "date_ofBirth"
-      );
+      // console.log(
+      //   epochTimeInMilliseconds,
+      //   epochTimeInSeconds,
+      //   date_ofBirth,
+      //   "date_ofBirth"
+      // );
 
       patient = {
         appUserInfo: {
@@ -1805,7 +1805,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             tempCapAppointmentData?.data?.capOrder?.employerInfo?.employerName,
         },
       };
-      console.log(patient, "date_ofBirth-patient");
+      // console.log(patient, "date_ofBirth-patient");
 
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
       dobInEpochToAge(dob);
@@ -1967,7 +1967,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     getRegisteredData(patient);
   };
-  console.log(employerNameId, "employerNameIdemployerNameId");
+  // console.log(employerNameId, "employerNameIdemployerNameId");
   const getDetailsByUhidForBookAppointment = async (uhid: any) => {
     let patient: any;
 
@@ -1986,7 +1986,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           ?.dobInEpoch;
       // const epochTimeInSeconds = epochTimeInMilliseconds / 1000;
       const date_ofBirth = moment.unix(epochTimeInSeconds).format("DD/MM/YYYY");
-      console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth");
+      // console.log(epochTimeInSeconds, date_ofBirth, "date_ofBirth");
 
       if (
         tempBookAppointmentData?.data?.appointmentDetails?.[0]?.customerInfo
@@ -2183,7 +2183,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     return tempUhid;
   };
@@ -2191,7 +2191,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let value: any;
 
   const getRegisteredData = async (patient: any) => {
-    console.log("getRegisteredDatagetRegisteredData", patient);
+    // console.log("getRegisteredDatagetRegisteredData", patient);
     setLoading(false);
     const schemaData = patient;
     if (router?.query?.capID) {
@@ -2283,7 +2283,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         let epochInDob = convertEpochToDob(schemaData?.appUserInfo?.dobInEpoch);
         tempSchemaData.appUserInfo.dob = epochInDob;
       }
-      console.log(schemaData, "schemaData.appUserInfo.title");
+      // console.log(schemaData, "schemaData.appUserInfo.title");
       schemaData.appUserInfo.title = schemaData?.appUserInfo?.title?.endsWith(
         "."
       )
@@ -2715,7 +2715,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   setDobValidation(()=>false);
     // }
   }
-  console.log(dateValue, "editStatus-dateValue");
+  // console.log(dateValue, "editStatus-dateValue");
   useEffect(() => {
     if (ageMonth == -1) {
       setAgeMonth(11);
@@ -2897,7 +2897,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const dobInEpochToAge = (dob: any) => {
-    console.log(dob, "ageYearsFunctions");
+    // console.log(dob, "ageYearsFunctions");
     let monthAge: any;
 
     var currentDate = new Date(dob);
@@ -3464,15 +3464,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
         : null; // moment(new Date())?.format("DD/MM/YYYY");
       dateValue = date !== null ? date : null; //moment(date).format("DD/MM/YYYY")
-      console.log(
-        ageMonth,
-        ageDay,
-        generalDetails?.ahllDobInEpoch,
-        generalDetails?.dobInEpoch,
-        date,
-        dateValue,
-        "date,dateValue"
-      );
+      // console.log(
+      //   ageMonth,
+      //   ageDay,
+      //   generalDetails?.ahllDobInEpoch,
+      //   generalDetails?.dobInEpoch,
+      //   date,
+      //   dateValue,
+      //   "date,dateValue"
+      // );
       setDobValidation(() => (dateValue === null ? true : false));
     }
   };
@@ -4226,15 +4226,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         );
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
-  console.log(
-    capAppointmentData,
-    selectedSponsor,
-    employerNameId,
-    "capAppointmentData"
-  );
+  // console.log(
+  //   capAppointmentData,
+  //   selectedSponsor,
+  //   employerNameId,
+  //   "capAppointmentData"
+  // );
   const bookAppointmentDetails = async () => {
     await bookappointment
       .getBookAppointmentBybookAppointmentId(
@@ -4245,7 +4245,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setBookAppointmentData(response?.data?.appointmentDetails);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -4753,12 +4753,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(
+                                {/* {console.log(
                                   dateValue,
                                   generalDetails?.dob,
                                   "rendering",
                                   "dob to render"
-                                )}
+                                )} */}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (
@@ -4846,11 +4846,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth
                                 <span className="text-red-700 flex">*</span>
                               </label>
-                              {console.log(
+                              {/* {console.log(
                                 dateValue,
                                 generalDetails?.dob,
                                 "rendering"
-                              )}
+                              )} */}
                               <Controller
                                 render={({ field }) =>
                                   dateValue !== "Invalid date" && (
@@ -4936,12 +4936,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
+                              {/* {console.log(
                                 "renderingYearOne",
                                 ageYear,
                                 ageMonth,
                                 ageDay
-                              )}
+                              )} */}
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -4994,12 +4994,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Months<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
+                              {/* {console.log(
                                 "renderingYearTwo",
                                 ageYear,
                                 ageMonth,
                                 ageDay
-                              )}
+                              )} */}
                               <Controller
                                 render={({ field }) => (
                                   <div className="flex">
@@ -5085,12 +5085,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {console.log(
+                              {/* {console.log(
                                 "renderingYearThree",
                                 ageYear,
                                 ageMonth,
                                 ageDay
-                              )}
+                              )} */}
                               <Controller
                                 render={({ field }) => (
                                   <input

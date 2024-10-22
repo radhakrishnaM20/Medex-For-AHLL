@@ -252,7 +252,7 @@ export default function ckEditor() {
         isActive: true,
       };
      await ordersService.createTemplate(templateInfo).then((res: any) => {
-        console.log("creating template", templateInfo);
+        // console.log("creating template", templateInfo);
       });
       // departmentName = "none"
       setClearOnSelection(true);
@@ -288,7 +288,7 @@ export default function ckEditor() {
     }
   };
 
-  console.log(mappedTests, "mappedTests")
+  // console.log(mappedTests, "mappedTests")
 
   return (
     <div className="w-full h-screen">

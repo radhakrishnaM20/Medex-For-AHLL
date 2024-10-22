@@ -685,7 +685,7 @@ const Daybook = (tableId: any) => {
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}

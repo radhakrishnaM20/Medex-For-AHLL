@@ -59,7 +59,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length, refundDetailsBank?.refundMode, ApiData?.refundInfo?.refundMode)
+  // console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length, refundDetailsBank?.refundMode, ApiData?.refundInfo?.refundMode)
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -101,7 +101,7 @@ const CancelRemarksDialogBox = ({
       setRefBillNo(() => ApiData?.cancelRefBillNo);
       getOrderdetailsByBillNo(ApiData?.cancelRefBillNo);
     }
-    console.log("lineItemLength", lineItemLength, cancelRequestedCount)
+    // console.log("lineItemLength", lineItemLength, cancelRequestedCount)
   }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {

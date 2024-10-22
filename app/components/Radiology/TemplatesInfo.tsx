@@ -100,7 +100,7 @@ function TemplatesInfo({
 
   const getProviderDetails = async () => {
     await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map((item: any) => {
@@ -111,7 +111,7 @@ function TemplatesInfo({
               fullName: item?.attributes?.fullName
             }
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
+            // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -124,7 +124,7 @@ function TemplatesInfo({
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(radiologyPreferences, `radiologyPreferencess`);
+    // console.log(radiologyPreferences, `radiologyPreferencess`);
     setOneHubUserPreferences(radiologyPreferences);
 
     if (userPreferences?.length > 0) {
@@ -135,11 +135,11 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
-  console.log(
-    radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
-    "hello"
-  );
-  console.log("radiologyDataradiologyDataradiologyData", radiologyData)
+  // console.log(
+  //   radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
+  //   "hello"
+  // );
+  // console.log("radiologyDataradiologyDataradiologyData", radiologyData)
   // const printAll = () => {
   //   let objReportNotes = apiBody?.reportNotes;
   //   let html = `<!DOCTYPE html>
@@ -417,7 +417,7 @@ function TemplatesInfo({
 
   //   // setFinalReport(finalTemplate);
   // };
-  console.log(radiologyData?.fulfillmentDisplayId, exchangeToken, "loggedInUser?.authToken");
+  // console.log(radiologyData?.fulfillmentDisplayId, exchangeToken, "loggedInUser?.authToken");
   const printAll = () => {
     window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`);
     // router.replace({
@@ -437,7 +437,7 @@ function TemplatesInfo({
     setHeaderAndFooterState(!headerAndFooterState);
   };
 
-  console.log("apiBody?.reportNotes", radiologyData, apiBody);
+  // console.log("apiBody?.reportNotes", radiologyData, apiBody);
 
   const acceptConsent = async () => {
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -460,7 +460,7 @@ function TemplatesInfo({
     updateConsentFormData(result.data.data.blobUrl);
   };
 
-  console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
+  // console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     if (e.target.checked) {
       setSubmitButtonHide(true);
@@ -508,16 +508,16 @@ function TemplatesInfo({
     await radiologyService
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
       });
     window.location.reload();
   };
-  console.log("radiologyDataradiologyDataradiologyData11133133", radiologyData)
+  // console.log("radiologyDataradiologyDataradiologyData11133133", radiologyData)
   const consentForm = () => {
     setPatientConsentModal(true);
   };

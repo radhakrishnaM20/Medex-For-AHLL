@@ -47,7 +47,7 @@ function SignOffReports() {
             objData.push({ fulfillmentDisplayId: objfilterData?.[0]?.fulfillmentDisplayId, reportType: objfilterData?.[0]?.serviceType?.toLowerCase()?.includes('cardiology') ? 'CARDIOLOGY_REPORT' : objfilterData?.[0]?.serviceType?.toLowerCase()?.includes('radiology') ? 'RADIOLOGY_REPORT' : '' })
         });
 
-        console.log(objData, "objDataobjDataobjData");
+        // console.log(objData, "objDataobjDataobjData");
         const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
         setAlertMessage('reports are generated successfully.Please check in customer dashboard');
         setOpen(true);
@@ -60,7 +60,7 @@ function SignOffReports() {
     const onSubmitButtonClick = async () => {
         setLoading(true);
         let objcustomerReportsData: any = await ahllCustomerReports.getMissedSignOffReportsByOrderBillId(selectedFilterElement)
-        console.log(objcustomerReportsData?.data?.ordersData, objcustomerReportsData?.data?.order?.invoiceBlobUrl, "orderBillId")
+        // console.log(objcustomerReportsData?.data?.ordersData, objcustomerReportsData?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId([objcustomerReportsData?.data?.ordersData])
         setOrderIdFromFilteredOrder(() => objcustomerReportsData?.data?.ordersData?.orderId)
         setSignOffReports(() => objcustomerReportsData?.data?.reportsData);
@@ -109,7 +109,7 @@ function SignOffReports() {
 
 
 
-    console.log("filterOrderBillId", filterOrderBillId)
+    // console.log("filterOrderBillId", filterOrderBillId)
     return (
         <div className="-mt-16 h-screen">
             <div className="flex flex-wrap -mx-3 mb-6">
@@ -233,7 +233,7 @@ function SignOffReports() {
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                                 {idx + 1}
                                                                             </td>
-                                                                            {console.log(contest, "contestfromthebilldashboard")}
+                                                                            {/* {console.log(contest, "contestfromthebilldashboard")} */}
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                                 {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
                                                                             </td>

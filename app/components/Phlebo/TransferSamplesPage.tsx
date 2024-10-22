@@ -98,7 +98,7 @@ function TransferSamplesPage() {
 
 
     })
-    console.log(`data====>`, data)
+    // console.log(`data====>`, data)
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
@@ -132,7 +132,7 @@ function TransferSamplesPage() {
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
-    console.log(`========>`, data)
+    // console.log(`========>`, data)
     setAlertMessage(res?.data);
     setOpen(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
@@ -176,9 +176,9 @@ function TransferSamplesPage() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
-  console.log(databyOrderId, "databyOrderIddatabyOrderId");
+  // console.log(databyOrderId, "databyOrderIddatabyOrderId");
 
-  console.log(databyOrderId, "databyOrderId-123");
+  // console.log(databyOrderId, "databyOrderId-123");
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
@@ -313,7 +313,7 @@ function TransferSamplesPage() {
   const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
   // Log PCS value requirement for debugging
-  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
   const barcodeId = customAlphabet("0123456789", 12);
   const generateSampleId = async () => {
     try {
@@ -328,7 +328,7 @@ function TransferSamplesPage() {
         return sequenceNo;
       }
     } catch (err) {
-      console.log(err);
+      // console.log(err);
     }
     return null;
   };
@@ -1226,7 +1226,7 @@ function TransferSamplesPage() {
   const ReSendSamples = async () => {
     setLoading(true)
     let updatedSamples: any = await phleboservice.resendSamplesByBillNo(collectedIds)
-    console.log(updatedSamples, "updatedSamples")
+    // console.log(updatedSamples, "updatedSamples")
     const message = updatedSamples?.data?.message;
     if (message) {
       if (typeof message === 'string') {
@@ -1243,7 +1243,7 @@ function TransferSamplesPage() {
   }
 
   const selectAllLabSample = (e,getOrders) => {
-    console.log(getOrders, "getOrders")
+    // console.log(getOrders, "getOrders")
     if (e?.target?.checked) {
       const allIds = getOrders.map(contest => contest.sampleCollectionItemId);
       setCollectedIds(allIds);
@@ -1253,7 +1253,7 @@ function TransferSamplesPage() {
   }
 
 
-  console.log(collectedIds, "setCollectedIds")
+  // console.log(collectedIds, "setCollectedIds")
 
   return (
     <>
@@ -1800,7 +1800,7 @@ function TransferSamplesPage() {
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div class="mb-32 ">
-                {console.log(contest, "contest")}
+                {/* {console.log(contest, "contest")} */}
                 <div id={contest?.sampleId} className="barcode-container">
 
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>

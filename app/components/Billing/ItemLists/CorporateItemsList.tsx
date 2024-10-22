@@ -290,7 +290,7 @@ const CorporateItemsList = ({
   };
 
   const facilityChangeHandler = (contest: any) => {
-    console.log(contest, "facilityChangeHandler");
+    // console.log(contest, "facilityChangeHandler");
     setFacilityChangeSlider(() => true);
     setFacilityChange(() => contest);
   };

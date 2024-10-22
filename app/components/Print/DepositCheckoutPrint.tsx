@@ -32,7 +32,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then(async (response: any) => {
-        console.log(response?.data, "depositData-123");
+        // console.log(response?.data, "depositData-123");
         // response?.data?.depositData.forEach((res: any) => {
         //   if (res?.transactionType === "credit") {
         //     if (
@@ -55,7 +55,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           if (res?.transactionType === "credit") {
             // Concatenate the current payments array with allPayments
             allPayments.push(...res?.payments);
-            console.log(res?.payments, "res?.payments");
+            // console.log(res?.payments, "res?.payments");
           }
         });
 
@@ -74,10 +74,10 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           //setDepositData({ ...response?.data?.depositData[0]});
         })
       }).catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     }
-    console.log(depositData, "depositData");
+    // console.log(depositData, "depositData");
     const medexDeposit = async () => {
       await depositservice
         .getDepositsByDepositId(depositId ? depositId : depositID)

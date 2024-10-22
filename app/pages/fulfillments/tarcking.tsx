@@ -11,7 +11,7 @@ function classNames(...classes: any) {
 const Track = () => {
     const router = useRouter()
     const { fulfillmentId }: any = router.query
-    console.log("object", { fulfillmentId })
+    // console.log("object", { fulfillmentId })
     const [statusesArray, setStatusesArray] = useState<any>();
     const [fulfillment, setFulfillment] = useState<any>()
     useEffect(() => {

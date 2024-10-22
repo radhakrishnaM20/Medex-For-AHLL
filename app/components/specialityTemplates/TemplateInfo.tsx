@@ -10,8 +10,8 @@ const TemplateInfo = ({
   const [selectedTestMap, setSelectedTestMap] = useState<any>([]);
   const [accordionState, setAccordionState] = useState(false);
 
-  console.log(templateList, "templateList");
-  console.log(selectedTestMap, "templateList selected test");
+  // console.log(templateList, "templateList");
+  // console.log(selectedTestMap, "templateList selected test");
 
   const getSelectedTestMapAndTemplates = async () => {
     try {
@@ -26,7 +26,7 @@ const TemplateInfo = ({
       );
       setTemplates(res?.data?.templates);
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
   };
 
@@ -41,7 +41,7 @@ const TemplateInfo = ({
       ),
       1
     );
-    console.log("templateList before", selectedTestMap);
+    // console.log("templateList before", selectedTestMap);
     ordersService
       .assignTemplatesToTest({
         departmentInfo: selectedTestMap?.departmentInfo,

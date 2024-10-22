@@ -49,7 +49,7 @@ const TestInfoSCM = ({
   };
 
   const selectingFilmType = async (e: any) => {
-    console.log("filmsss", e);
+    // console.log("filmsss", e);
     setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
     let filters = {};
 
@@ -61,12 +61,12 @@ const TestInfoSCM = ({
       filters["item_variant_id"] = scm_item_ids.toString();
     filters["department_id"] = cardiologyData?.departmentInfo?.departmentId;
 
-    console.log("filters scm quantity", filters);
+    // console.log("filters scm quantity", filters);
     let scmData: any;
     await scmService
       .availableQuantity(filters)
       .then((response: any) => {
-        console.log("response", response);
+        // console.log("response", response);
         //response?.data?.available?.[0]?.available_quantity
         // item_variant_id
         scmData = response?.data?.available?.[0];
@@ -75,24 +75,24 @@ const TestInfoSCM = ({
         );
         setVariantId(response?.data?.available?.[0]?.item_variant_id);
 
-        console.log(scmData, response, "api response scm");
+        // console.log(scmData, response, "api response scm");
         const message = "Updated Successfully";
         toast.success(message);
       })
       .catch((err) => {
-        console.log("error", err);
+        // console.log("error", err);
         const message = `Error Fetching Data`;
         toast.error(message);
       });
 
-    console.log("getScmData", scmData);
+    // console.log("getScmData", scmData);
   };
 
-  console.log("cardiology data auto consumption", cardiologyData, apiBody);
+  // console.log("cardiology data auto consumption", cardiologyData, apiBody);
 
   const updateFilmsUsed = async () => {
     if (usedFilms > 0 && usedFilmType?.item_Name !== "") {
-      console.log("consumption update", availableQuantity, cardiologyData);
+      // console.log("consumption update", availableQuantity, cardiologyData);
 
       let tempApiBody: any = {};
 
@@ -111,7 +111,7 @@ const TestInfoSCM = ({
           },
         ],
       };
-      console.log("tempApiBody", tempApiBody);
+      // console.log("tempApiBody", tempApiBody);
 
       await scmService
         .consumeInventory(tempApiBody)
@@ -130,11 +130,11 @@ const TestInfoSCM = ({
         quantity: Number(usedFilms),
       };
 
-      console.log(ScmItem, apiBody, "ScmItemScmItem");
+      // console.log(ScmItem, apiBody, "ScmItemScmItem");
       // apiBody?.scmItemsUsed?.scmItemName !== ""
       apiBody?.scmItemsUsed?.push(ScmItem);
       let cardiologyData = apiBody;
-      console.log("apiBody.ScmItem", apiBody);
+      // console.log("apiBody.ScmItem", apiBody);
       await cardiologyService.addCardiologyReport({ cardiologyData });
       const getData = await cardiologyService.cardiologyTestByReportId(
         apiBody?.reportId
@@ -150,7 +150,7 @@ const TestInfoSCM = ({
   };
 
   const filmsUsed = (e: any) => {
-    console.log("value items consumes input", e.target.value);
+    // console.log("value items consumes input", e.target.value);
 
     if (e.target.value > 0 && e.target.value <= availableQuantity) {
       setUsedFilms(e.target.value);
@@ -194,7 +194,7 @@ const TestInfoSCM = ({
             {/* )} */}
 
             {/* <option>Select Template </option> */}
-            {console.log(cardiologyData?.suggestedScmItems, "suggestedScmItems")}
+            {/* {console.log(cardiologyData?.suggestedScmItems, "suggestedScmItems")} */}
             {cardiologyData?.suggestedScmItems?.map((list: any) => (
               <option value={list?.id}>{list?.item_name}</option>
             ))}
@@ -258,16 +258,16 @@ const TestInfoSCM = ({
         {/* ) : null
         ) : null} */}
       </div>
-      {console.log(
+      {/* {console.log(
         "cardiologyData?.scmItemsUsed?.length",
         cardiologyData?.scmItemsUsed?.length
-      )}
+      )} */}
       {cardiologyData?.scmItemsUsed?.length > 0 ? (
         <div>
-          {console.log(
+          {/* {console.log(
             "cardiologyData?.scmItemsUsed",
             cardiologyData?.scmItemsUsed
-          )}
+          )} */}
           <table className="w-72 p-2 m-1 divide-gray-200">
             <thead className="w-72 bg-gray-100">
               <tr>

@@ -61,7 +61,7 @@ const cancellationDashboard = () => {
         [];
       let objTabs=  tabs?.filter((defaultTabs)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
         setTabs(()=>objTabs);
-        console.log(objTabs,`ArrayArray1111`)
+        // console.log(objTabs,`ArrayArray1111`)
     }
     
 

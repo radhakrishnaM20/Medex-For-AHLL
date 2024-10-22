@@ -137,9 +137,9 @@ function CancelledSamplesPage() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
-  console.log(databyOrderId, "databyOrderIddatabyOrderId");
+  // console.log(databyOrderId, "databyOrderIddatabyOrderId");
 
-  console.log(databyOrderId, "databyOrderId-123");
+  // console.log(databyOrderId, "databyOrderId-123");
   // const filteredArr = currentPostInPage.reduce((acc, current) => {
   //   return acc.find(item => item.sampleId === current.sampleId);
   // })
@@ -1148,7 +1148,7 @@ position:absolute;
   const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
   // Log PCS value requirement for debugging
-  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
   
   const printBlobUrl = (blobUrl: any) => {
     const xhr = new XMLHttpRequest();

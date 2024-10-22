@@ -162,7 +162,7 @@ export const SamplesGenerated = () => {
                   {currentPostInPage?.length ? (
                     currentPostInPage?.map((contest: any, idx: any) => (
                       <tr key={idx}>
-                        {console.log(currentPostInPage,"currentPostInPage")}
+                        {/* {console.log(currentPostInPage,"currentPostInPage")} */}
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>

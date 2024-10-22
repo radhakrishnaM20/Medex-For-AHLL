@@ -25,7 +25,7 @@ class ApprovalRateCard {
         })
     }
     getApprovalHierarchyIdHandler(params = {}) {
-        console.log(params)
+        // console.log(params)
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.rateCardApprovals.approvalListByApprovalId}`, params

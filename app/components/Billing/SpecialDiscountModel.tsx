@@ -43,7 +43,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
 
 
   const getBankDetails = (e: any) => {
-    console.log("refundDetailsBank", refundDetailsBank)
+    // console.log("refundDetailsBank", refundDetailsBank)
     // if(refundDetailsBank?.refundMode?.length===0){
     //   setAlertMessage('Enter valid discount');
     //   setAlertMessageStatus(true)

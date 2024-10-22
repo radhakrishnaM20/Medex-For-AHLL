@@ -101,16 +101,16 @@ const AppointmentDashboard = () => {
     indexOfFirstPost,
     indexOfLastPost
   );
-  console.log(currentPostInPage, "currentPostInPagecurrentPostInPagecurrentPostInPage")
+  // console.log(currentPostInPage, "currentPostInPagecurrentPostInPagecurrentPostInPage")
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUserloggedInUserloggedInUser", loggedInUser)
+  // console.log("loggedInUserloggedInUserloggedInUser", loggedInUser)
   const [dateFilters, setDateFilters] = useState<any>({
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters",dateFilters)
+  // console.log("dateFiltersdateFilters",dateFilters)
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
@@ -144,7 +144,7 @@ const AppointmentDashboard = () => {
     }
   }
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("datesdatesdatesdates", dates)
+    // console.log("datesdatesdatesdates", dates)
     setSelectedDateRanges(dates);
     // remove filter and close calendar if there were no dates selected
     if (!dates) {
@@ -172,7 +172,7 @@ const AppointmentDashboard = () => {
         to: moment?.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
 
-      console.log(dateFilters, "DateFilter Calling");
+      // console.log(dateFilters, "DateFilter Calling");
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
@@ -203,7 +203,7 @@ const AppointmentDashboard = () => {
 
   const list = async (action: any) => {
     setLoading(true);
-    console.log(action, "TheActionsData");
+    // console.log(action, "TheActionsData");
     getRequiredPageNumber(action);
     let filters: any = {
       fromDate: dateFilters?.from * 1,
@@ -211,7 +211,7 @@ const AppointmentDashboard = () => {
     };
 
     const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, filters);
-    console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
+    // console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
     setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
     setStoreAllData(bookAppointments?.data?.appointmentDetails);
     setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
@@ -221,7 +221,7 @@ const AppointmentDashboard = () => {
   const FilterOrderByCustomer = (e: any) => {
     let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
-    console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
+    // console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
 
     if (SerchValue?.length > 0 && statusFilter === 'default' || statusFilter === null || statusFilter === undefined || statusFilter?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) =>
@@ -234,7 +234,7 @@ const AppointmentDashboard = () => {
 
     if (SerchValue?.length === 0 && statusFilter) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === statusFilter);
-      console.log("tempOrdersArray13313", tempOrdersArray);
+      // console.log("tempOrdersArray13313", tempOrdersArray);
     }
 
     if (SerchValue?.length > 0 && statusFilter) {
@@ -257,12 +257,12 @@ const AppointmentDashboard = () => {
   const UpdateDataFromStatus = (e: any) => {
     setStatusFilter(e.target.value);
     let tempOrdersArray = storeAllData;
-    console.log("abababab", bookAppointmentList, patientName, e.target.value);
+    // console.log("abababab", bookAppointmentList, patientName, e.target.value);
 
     if (e.target.value && e.target.value !== "default" && patientName?.length === 0) {
       tempOrdersArray = tempOrdersArray?.filter((mode: any) => mode?.appointmentStatus === e.target.value);
-      console.log("Filtered data:", tempOrdersArray, e.target.value);
-      console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
+      // console.log("Filtered data:", tempOrdersArray, e.target.value);
+      // console.log("tempOrdersArray", storeAllData, tempOrdersArray, e.target.value);
     } else if (patientName?.length > 0 && e.target.value === "default") {
       tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
@@ -270,7 +270,7 @@ const AppointmentDashboard = () => {
         appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
         appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
+      // console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray);
     } else if (e.target.value && e.target.value !== "default" && patientName?.length > 0) {
       tempOrdersArray = tempOrdersArray?.filter((appointment: any) => (
         (appointment?.customerInfo?.uhid?.toLowerCase().includes(patientName.toLowerCase()) ||
@@ -278,7 +278,7 @@ const AppointmentDashboard = () => {
           appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
           appointment?.customerInfo?.phone?.toLowerCase().includes(patientName.toLowerCase())) && appointment?.appointmentStatus === e.target.value
       ));
-      console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value, tempOrdersArray);
+      // console.log("tempOrdersArraytempOrdersArraytempOrdersArray", e.target.value, tempOrdersArray);
     } else {
       tempOrdersArray = storeAllData;
     }
@@ -335,7 +335,7 @@ const AppointmentDashboard = () => {
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -504,7 +504,7 @@ const AppointmentDashboard = () => {
                     ) : (
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
-                          {console.log(res, "capResponse")}
+                          {/* {console.log(res, "capResponse")} */}
                           <td className="text-center px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {/* {index +
                             (count.current - 1) * Constants.ITEMS_PER_PAGE +

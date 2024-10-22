@@ -36,7 +36,7 @@ const TechnicianNotes = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-  console.log(loggedInUser, open, apiBody, "loggedInUser");
+  // console.log(loggedInUser, open, apiBody, "loggedInUser");
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
@@ -44,10 +44,10 @@ const TechnicianNotes = ({
   const getTechnicianNotes = (e: any) => {
     // setTechnicianNotes(e.target.value);
     setReason(e.target.value);
-    console.log(e.target.value, "e.target.value");
+    // console.log(e.target.value, "e.target.value");
     apiBody.technicianNotes = e.target.value;
   };
-  console.log(apiBody, "e.target.value1");
+  // console.log(apiBody, "e.target.value1");
 
   const doctorHandler = (items: any) => {
     let conductingDoctorInfo = {
@@ -56,7 +56,7 @@ const TechnicianNotes = ({
       conductedAt: moment().unix(),
     };
     setConductingDoctor(()=>conductingDoctorInfo);
-    console.log(conductingDoctorInfo, "conductingDoctorInfo");
+    // console.log(conductingDoctorInfo, "conductingDoctorInfo");
     setReportStatus(()=>RadiologyStatus?.ASSIGNED_TO_DOCTOR);
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
@@ -76,7 +76,7 @@ const TechnicianNotes = ({
           ? passingRateCards + "," + id?.rateCardId
           : id?.rateCardId;
     });
-    console.log(passingRateCards, "scopesFromPreference");
+    // console.log(passingRateCards, "scopesFromPreference");
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
@@ -89,7 +89,7 @@ const TechnicianNotes = ({
     doctorFromIam?.data?.ratecards?.map((doctorCard: any) => {
       doctorCard?.doctorTariffs?.map((doctor: any) => {
         doctorList.push(doctor);
-        console.log(doctorList, "doctorsss");
+        // console.log(doctorList, "doctorsss");
 
         let uniqueDoctors: any = [];
 
@@ -110,13 +110,13 @@ const TechnicianNotes = ({
           })
           .filter((doctor) => doctor !== undefined);
 
-        console.log(uniqueDoctors);
+        // console.log(uniqueDoctors);
 
         setGetDocsFromSearch(uniqueDoctors);
       });
     });
   };
-  console.log(getDocsFromSearch, "getDocsFromSearchgetDocsFromSearch");
+  // console.log(getDocsFromSearch, "getDocsFromSearchgetDocsFromSearch");
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -150,7 +150,7 @@ const TechnicianNotes = ({
   // const updateRadioData = () => {
   //   updateRadiologyData();
   // };
-  console.log(open, "openopen");
+  // console.log(open, "openopen");
   return (
     <Transition.Root show={open} as={Fragment}>
       <Dialog as="div" className="relative z-10" onClose={closebox}>

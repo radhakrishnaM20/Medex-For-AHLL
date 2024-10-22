@@ -87,7 +87,7 @@ const ValueTransferCancelAction = ({
     getApprovalInfo()
   }, [])
 
-console.log("showButtonsshowButtons",showButtons)
+// console.log("showButtonsshowButtons",showButtons)
   const getApprovalInfo = async () => {
     await ordersService.getApprovalLog(ApiData?.orderId).then((res) => {
       setApprovalLogId(res?.data?.approvalList?.approvalHierarchyId)
@@ -106,7 +106,7 @@ console.log("showButtonsshowButtons",showButtons)
       if (res?.data?.status == "Success") {
 
         if(res?.data?.approvalLog === "Action already taken"){
-          console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+          // console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
           setTitleDatavalue(res?.data?.approvalLog);
           setOpen(true);
         }else{
@@ -134,7 +134,7 @@ console.log("showButtonsshowButtons",showButtons)
        
         
         if(res?.data?.approvalLog === "Action already taken"){
-          console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+          // console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
           setTitleDatavalue(res?.data?.approvalLog);
           setOpen(true);
         }else{

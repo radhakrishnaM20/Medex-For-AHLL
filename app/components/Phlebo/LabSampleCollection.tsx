@@ -93,7 +93,7 @@ function LabSampleCollection() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
+    // console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
     const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
@@ -120,7 +120,7 @@ function LabSampleCollection() {
     })
 
 
-    console.log(`data====>`, data)
+    // console.log(`data====>`, data)
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
@@ -150,11 +150,11 @@ function LabSampleCollection() {
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
-    console.log(`data===>`, data)
+    // console.log(`data===>`, data)
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
-    console.log(`========>`, data);
+    // console.log(`========>`, data);
     setAlertMessage(res?.data);
     setOpen(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
@@ -350,13 +350,13 @@ function LabSampleCollection() {
       }
 
     } catch (err) {
-      console.log(err);
+      // console.log(err);
     }
     return sequenceNo;
   };
 
   const [disableBarCode, setDisableBarCode] = useState(false);
-  console.log(selectedTests, "selectedTests");
+  // console.log(selectedTests, "selectedTests");
 
   const settingBarcodeId = async (sampleStatusType: string) => {
     let samplestatus = false;
@@ -366,7 +366,7 @@ function LabSampleCollection() {
 
     for (const selItems of selectedTests) {
       const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
-      console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
+      // console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
       // if (labSampleCollection?.data?.sampleCollectionItems?.length > 0) {
       //   if (labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === null || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === undefined || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === "") {
 
@@ -1544,7 +1544,7 @@ position:absolute;
   const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
   // Log PCS value requirement for debugging
-  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM

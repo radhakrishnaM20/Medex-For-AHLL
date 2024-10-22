@@ -75,7 +75,7 @@ const BillCancelProgress = () => {
     setShowButtons(!isApprovalRequested);
   }, [isApprovalRequested]);
 
-  console.log("showButtons11111", showButtons)
+  // console.log("showButtons11111", showButtons)
 
   const getData = async () => {
     let amountPaid = 0;
@@ -202,7 +202,7 @@ const BillCancelProgress = () => {
         setApiSchemaData({ ...apiSchemaFormat });
       }
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
 
@@ -227,7 +227,7 @@ const BillCancelProgress = () => {
 
   ]);
 
-  console.log(apiSchemaData?.refundInfo, "refundInforefundInforefundInforefundInfo-123");
+  // console.log(apiSchemaData?.refundInfo, "refundInforefundInforefundInforefundInfo-123");
 
   const getCancelledItemsData = useCallback((itemsData) => {
     if (cancelledItems.length === 0) {

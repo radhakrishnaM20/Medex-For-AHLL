@@ -135,11 +135,11 @@ const BillTotal = ({
             apiSchemaData?.facilityInfo?.facilityId
           );
 
-          console.log(obj, "objjjjjjjjjjjjjjj");
+          // console.log(obj, "objjjjjjjjjjjjjjj");
           setShowAlert(true);
           setAlertMessage("Updated Successfully");
         } catch (error: any) {
-          console.log(error, "objjjjjjjjjjjjjjj");
+          // console.log(error, "objjjjjjjjjjjjjjj");
           // setShowAlert(true)
           // setAlertMessage(error?.message);
         }

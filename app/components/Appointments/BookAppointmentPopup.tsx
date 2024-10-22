@@ -47,7 +47,7 @@ export default function BookAppointmentPopup({
   setConsultationDoctorData,
   consultationDoctorData
 }: any) {
-  console.log(viewPopupState, setViewPopupState, "viewPopupStateviewPopupState");
+  // console.log(viewPopupState, setViewPopupState, "viewPopupStateviewPopupState");
   const router = useRouter();
   // let orderId: any = router.query.orderId;
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -138,11 +138,11 @@ export default function BookAppointmentPopup({
   getScopes = useAppSelector((state: any) => state?.preferences);
   const checkVisitType = async () => {
 
-    console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
+    // console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
 
     if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
       const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
-      console.log(getConsultationDetails, "getConsultationDetails");
+      // console.log(getConsultationDetails, "getConsultationDetails");
       if (
         getConsultationDetails?.data?.ratecard?.length
       ) {
@@ -163,7 +163,7 @@ export default function BookAppointmentPopup({
     }
   };
 
-  console.log("visitData: ", consultationDoctorData, visitData);
+  // console.log("visitData: ", consultationDoctorData, visitData);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -172,7 +172,7 @@ export default function BookAppointmentPopup({
           bookAppointmentData?.rateCardInfo?.rateCardId,
           bookAppointmentData?.doctorInfo?.resourceId
         );
-        console.log("getSkuData", getSkuData);
+        // console.log("getSkuData", getSkuData);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -187,7 +187,7 @@ export default function BookAppointmentPopup({
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser", loggedInUser)
+  // console.log("loggedInUserloggedInUser", loggedInUser)
 
   const visitPopupHandler = () => {
     checkVisitType();
@@ -218,7 +218,7 @@ export default function BookAppointmentPopup({
       deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
     }
     let getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-    console.log(getTokenForAppointment, "getAvailableDoctorSlotsForDoctor");
+    // console.log(getTokenForAppointment, "getAvailableDoctorSlotsForDoctor");
 
     let objSchema = {
       hospitalId: bookAppointmentData?.hospitalId,
@@ -231,7 +231,7 @@ export default function BookAppointmentPopup({
 
     let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
     setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
-    console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
+    // console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
     setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
     setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
     setLoading(() => false);
@@ -241,7 +241,7 @@ export default function BookAppointmentPopup({
   const handleAvailableSlotChange = async (bookingSlot: any) => {
     setAvailableSlot(() => bookingSlot);
     setSelectedSlots(() => bookingSlot);
-    console.log(bookingSlot, "bookingSlotbookingSlot")
+    // console.log(bookingSlot, "bookingSlotbookingSlot")
   };
 
   const appointmentCancel = async () => {
@@ -318,7 +318,7 @@ export default function BookAppointmentPopup({
   }
 
   const confirmAlertHandler = () => {
-    console.log(selectedSlots, availableSlot, "selectedSlots");
+    // console.log(selectedSlots, availableSlot, "selectedSlots");
     if (!availableSlot?.slotId || availableSlot === undefined) {
       setAlertMessageStatus(() => true);
       setAlertMessage('Please select slot before proceeding....!');
@@ -358,7 +358,7 @@ export default function BookAppointmentPopup({
     }
 
     let getTokenForAppointment = await appointmentScheduler.ResheculeAnAppointment(bookAppointmentData?.bookAppointmentId, { "appointmentId": bookAppointmentData?.refBookAppointmentId, appointmentDate: moment(appointmentDateSelected)?.format('DD-MM-YYYY'), slotId: availableSlot?.slotId, slotTime: availableSlot?.time, authToken: appointmentAccessToken ? appointmentAccessToken : appointment_AccessToken });
-    console.log(getTokenForAppointment?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
+    // console.log(getTokenForAppointment?.data?.token?.access_token, appointmentAccessToken, "getAvailableDoctorSlotsForDoctor");
     setLoading(() => false);
     if (getTokenForAppointment?.data?.status === "Success") {
       setAlertMessageStatus(() => true);
@@ -397,7 +397,7 @@ export default function BookAppointmentPopup({
   const displayuserDetails = async () => {
   }
   const cancelButtonRef = useRef(null);
-  console.log(`bookAppointmentData`, bookAppointmentData)
+  // console.log(`bookAppointmentData`, bookAppointmentData)
 
 
   const convertToOrder = async (bookAppointmentData: any, customerDetails: any, bookAppointmentId: any) => {
@@ -414,7 +414,7 @@ export default function BookAppointmentPopup({
     let OrderSchema: any = JSON.parse(JSON.stringify(bookOrdersSchema));
 
     //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`, bookAppointmentData, OrderSchema)
+    // console.log(`OrderSchema-1111`, bookAppointmentData, OrderSchema)
     // setBookAppointmentData(() => bookAppointmentData);
     try {
       setLoading(true);
@@ -431,14 +431,14 @@ export default function BookAppointmentPopup({
         const userUhidDetails = await usersService?.searchUserByUhid(
           customerDetails?.uhid,loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(`userUhidDetails`, userUhidDetails);
+        // console.log(`userUhidDetails`, userUhidDetails);
 
         if (userUhidDetails?.length > 0) {
           setShow(false);
           const userDetails = await usersService?.getUserByUHID(
             customerDetails?.uhid
           );
-          console.log(`userDetails`, userDetails);
+          // console.log(`userDetails`, userDetails);
           if (userDetails) {
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
@@ -495,9 +495,9 @@ export default function BookAppointmentPopup({
       let selectedItemData: any
       if (getScopes?.length > 0) {
         let preferneces = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
-        console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+        // console.log("prefernecespreferneces", preferneces?.preferenceInfo)
         selectedItemData = await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-        console.log(selectedItemData, "selectedItemDataselectedItemDataselectedItemData")
+        // console.log(selectedItemData, "selectedItemDataselectedItemDataselectedItemData")
       }
 
       OrderSchema.orderId = null;
@@ -584,7 +584,7 @@ export default function BookAppointmentPopup({
         visitType: consultationDoctorData?.[0]?.typeOfVisit,
       };
 
-      console.log(bookAppointmentData, "bookAppointmentData-1111")
+      // console.log(bookAppointmentData, "bookAppointmentData-1111")
       totalAmount = Number(totalAmount);
 
       let lineItemsSchema = {
@@ -650,7 +650,7 @@ export default function BookAppointmentPopup({
         lineItemsSchema.discountInfo = objDiscountInfo;
       }
 
-      console.log("taxTypes", taxTypes)
+      // console.log("taxTypes", taxTypes)
       const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
         await getTaxAmount(lineItemsSchema, taxGroups, taxTypes);
       lineItemsSchema.taxAmounts = taxAmounts;
@@ -749,7 +749,7 @@ export default function BookAppointmentPopup({
         lineItemsSchema.discountInfo = {},
           lineItemsSchema.taxGroupInfo = []
 
-        console.log("lineItemsSchema333", lineItemsSchema)
+        // console.log("lineItemsSchema333", lineItemsSchema)
 
         const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
           await getTaxAmount(lineItemsSchema, taxGroups, taxTypes);
@@ -795,14 +795,14 @@ export default function BookAppointmentPopup({
       OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema?.employerToPay) + Number(OrderSchema?.customerToPay);
       OrderSchema.taxAfterDiscount = 0;
       OrderSchema.dueAmount = customerToPay;
-      console.log(`appointmentPackagesOrderSchema`, booklineItems, OrderSchema);
+      // console.log(`appointmentPackagesOrderSchema`, booklineItems, OrderSchema);
       OrderSchema.status = MedexOrderStatus.OPEN;
 
       try {
         await ordersService
           .createOrdersData({ ...OrderSchema })
           .then(async (res: any) => {
-            console.log(`capordersService`, res);
+            // console.log(`capordersService`, res);
             await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentId);
             router.push(
               `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
@@ -824,13 +824,13 @@ export default function BookAppointmentPopup({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    console.log("taxGroup", taxGroup, taxTypes)
+    // console.log("taxGroup", taxGroup, taxTypes)
     for (const taxType of taxTypes) {
       let taxAmountSchema = {
         taxType: "",
         amount: 0
       }
-      console.log("taxType00000", taxType)
+      // console.log("taxType00000", taxType)
       taxGroup?.taxes?.forEach(
         (tax: any) => {
           if (taxType === tax?.taxType) {

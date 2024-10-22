@@ -15,7 +15,7 @@ function ViewDepositTransactions({ depositId }: any) {
       .depositHistoryByDepositId(depositId)
       .then((res) => {
         setTransactions(res?.data?.depositData);
-        console.log(res?.data?.depositData, "res?.data?.depositData")
+        // console.log(res?.data?.depositData, "res?.data?.depositData")
         setPreviousDepositAmount(
           res?.data?.depositData?.[1]?.depositBalanceAfter
             ? res?.data?.depositData?.[1]?.depositBalanceAfter
@@ -33,7 +33,7 @@ function ViewDepositTransactions({ depositId }: any) {
         depositId
       )
       .then((response) => {
-        console.log("response", response)
+        // console.log("response", response)
         setCreditNote(response?.data?.CreditNote[0]);
       });
   };
@@ -52,7 +52,7 @@ function ViewDepositTransactions({ depositId }: any) {
       : transactionAmount + ".00";
   };
 
-  console.log(transactions, "transactions");
+  // console.log(transactions, "transactions");
   return (
     <div>
       <div className="-m-6 max-w-full">

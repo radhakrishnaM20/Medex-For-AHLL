@@ -9,7 +9,7 @@ const PreRegistrationDashBoard = () => {
     formState: { errors },
   } = useForm();
   const onSubmit = (e: any) => {
-    console.log(e, "FormData");
+    // console.log(e, "FormData");
   };
   return (
     <>

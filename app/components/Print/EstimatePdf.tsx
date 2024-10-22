@@ -65,11 +65,11 @@ const EstimatePdf = ({
         await HeaderFun(res?.data?.order?.facilityInfo?.facilityId);
         if (resourceId) {
           const sig = iamService.getSignature(resourceId).then((res) => {
-            console.log(res?.data?.resource, "thisResponseFronSig")
+            // console.log(res?.data?.resource, "thisResponseFronSig")
             setUserSignature(res?.data?.resource)
           })
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
         }
         setEstimateData(res?.data?.order);
@@ -85,11 +85,11 @@ const EstimatePdf = ({
         let resourceId = res?.data?.order?.metaInfo?.updatedBy
         if (resourceId) {
           const sig = iamService.getSignature(resourceId).then((res) => {
-            console.log(res?.data?.resource, "thisResponseFronSig")
+            // console.log(res?.data?.resource, "thisResponseFronSig")
             setUserSignature(res?.data?.resource)
           })
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
         }
         setEstimateData(res?.data?.order);
@@ -113,7 +113,7 @@ const EstimatePdf = ({
         );
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -122,7 +122,7 @@ const EstimatePdf = ({
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken, facilityId
     );
-    console.log(getScopes?.preferenceInfo?.headerLogo, "getScopes?.preferenceInfo?.footerLogo")
+    // console.log(getScopes?.preferenceInfo?.headerLogo, "getScopes?.preferenceInfo?.footerLogo")
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
@@ -200,10 +200,10 @@ const EstimatePdf = ({
   if (estimateData?.payments) {
     localTotalPaidAmount = estimateData?.payments?.reduce(
       (accumulator: any, item: any) => {
-        console.log(
-          Number(accumulator) + Number(item?.paymentAmount / 100),
-          "accumulator"
-        );
+        // console.log(
+        //   Number(accumulator) + Number(item?.paymentAmount / 100),
+        //   "accumulator"
+        // );
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
       0
@@ -330,7 +330,7 @@ const EstimatePdf = ({
     return res;
   }
 
-  console.log(totalCreditAmt, "totalCreditAmt");
+  // console.log(totalCreditAmt, "totalCreditAmt");
 
   return (
     <>
@@ -642,7 +642,7 @@ const EstimatePdf = ({
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
 
-                                  {console.log(item?.totalAfterDiscount, "registrationfeewaveoff")}
+                                  {/* {console.log(item?.totalAfterDiscount, "registrationfeewaveoff")} */}
 
                                   {estimateData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
@@ -1011,7 +1011,7 @@ const EstimatePdf = ({
                           <span className="font-bold text-gray-800 font-serif lg:text-xs print:text-[.6rem]">
                             Authorized Signature
                           </span>
-                          {console.log(estimateData, "thisEstimateData")}
+                          {/* {console.log(estimateData, "thisEstimateData")} */}
                           <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                             (
                             {estimateData?.status === MedexOrderStatus.PENDING ?

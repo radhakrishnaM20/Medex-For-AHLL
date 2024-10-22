@@ -46,7 +46,7 @@ const DepositStatementPrint = ({
         setDepositStatementPrintData(response?.data?.getHistory);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     //setDepositStatementPrintData(patientDepositHistoryData?.data?.getHistory);
   };

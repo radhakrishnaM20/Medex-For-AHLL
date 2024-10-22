@@ -64,7 +64,7 @@ function radilogyDashboard() {
 
     if (userPreferences?.length > 0) {
       let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
-      console.log(objIsPacs, "objIsPacsobjIsPacs");
+      // console.log(objIsPacs, "objIsPacsobjIsPacs");
       if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false) {
         let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
         setOneHubUserPreferences(preferneces)
@@ -81,7 +81,7 @@ function radilogyDashboard() {
       else {
         setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true) ? true : false);
         let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isRadiologyAllTestsEnable' || defaultTabs?.value === 'isRadiologyInProgressEnable' || defaultTabs?.value === 'isRadiologyRejectedReportEnable');
-        console.log(objTabs, "objTabs")
+        // console.log(objTabs, "objTabs")
         setTabs(() => objTabs);
       }
     }
@@ -123,7 +123,7 @@ function radilogyDashboard() {
         return <TabCancelledReports />;
     }
   };
-  console.log(tabs, `tabstabstabs12322`)
+  // console.log(tabs, `tabstabstabs12322`)
   return (
     <div className="bg-background overflow-hidden grid grid-cols-8 gap-6 mb-4">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">

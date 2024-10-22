@@ -32,16 +32,16 @@
       success: function (data) {
         if (data?.message === "ok") {
           document.querySelector(".success").innerHTML = ` ${data.message}`;
-          console.log(JSON.stringify(data), "Success");
+          // console.log(JSON.stringify(data), "Success");
         }
         else {
           document.querySelector(".success").innerHTML = data?.message;
-          console.log(JSON.stringify(data), "Success");
+          // console.log(JSON.stringify(data), "Success");
         }
       },
       error: function (error) {
         alert(JSON.stringify(error));
-        console.log(JSON.stringify(error), "Error");
+        // console.log(JSON.stringify(error), "Error");
       },
     });
     document.querySelector(

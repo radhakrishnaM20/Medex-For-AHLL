@@ -76,7 +76,7 @@ function CommanOrderApprovalDashboard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix()
     });
-    console.log("dateFiltersdateFilters1", dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
 
     let facilityName = "";
     const [selectedDateRanges, setSelectedDateRanges] =
@@ -148,7 +148,7 @@ function CommanOrderApprovalDashboard() {
         }
 
         const orderStatus = await ordersService.getCommanApprovalsList(dateFilters?.from, dateFilters?.to);
-        console.log("orderStatusorderStatusorderStatusorderStatusorderStatus", orderStatus)
+        // console.log("orderStatusorderStatusorderStatusorderStatusorderStatus", orderStatus)
         setOrderDataByFilter([...orderStatus?.data?.approvalList]);
         setGetDataFromDates([...orderStatus?.data?.approvalList]);
         setStoreAllData([...orderStatus?.data?.approvalList]);
@@ -156,7 +156,7 @@ function CommanOrderApprovalDashboard() {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
@@ -228,7 +228,7 @@ function CommanOrderApprovalDashboard() {
         indexOfLastPost
     );
 
-    console.log(currentPostInPage, indexOfFirstPost, indexOfLastPost, orderDataByFilter, "indexOfLastPostindexOfLastPostindexOfLastPost")
+    // console.log(currentPostInPage, indexOfFirstPost, indexOfLastPost, orderDataByFilter, "indexOfLastPostindexOfLastPostindexOfLastPost")
     /*====================== Pagination Number Logic method Ends   ====================== */
 
     //==============================filtering order by date ==================================
@@ -363,7 +363,7 @@ function CommanOrderApprovalDashboard() {
             tempOrdersArray = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
             setOrderDataByFilter(tempOrdersArray)
             // setFilterDataByUserAndStatus(tempOrdersArray)
-            console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
+            // console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
         } else if (orderStatus?.length > 0 && e.target.value?.length > 0) {
 
             const usingFuse = new Fuse(filertDataByUserAndStatus, {
@@ -470,7 +470,7 @@ function CommanOrderApprovalDashboard() {
             });
 
             tempOrdersArray = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-            console.log("tempOrdersArray", tempOrdersArray)
+            // console.log("tempOrdersArray", tempOrdersArray)
             setOrderDataByFilter(tempOrdersArray);
         } else if (e.target.value.length > 0 && orderStatus?.length > 0) {
             tempOrderData.filter(order => order.status === e.target.value);
@@ -603,7 +603,7 @@ function CommanOrderApprovalDashboard() {
             });
         setShowApprovalsSlider(true);
     };
-    console.log("check date", moment().subtract(1, "day"))
+    // console.log("check date", moment().subtract(1, "day"))
 
     return (
         <div className="overflow-hidden">
@@ -637,7 +637,7 @@ function CommanOrderApprovalDashboard() {
                                         onChange={onDateChange}
                                         disabledDate={(current) => current?.isAfter(moment())}
                                         onOpenChange={(value: boolean) => {
-                                            console.log({ value });
+                                            // console.log({ value });
                                             value && setOpenCalendar(true);
                                         }}
                                         value={selectedDateRanges}

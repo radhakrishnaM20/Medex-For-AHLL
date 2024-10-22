@@ -69,7 +69,7 @@ const ItemsList = ({
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
             )?.preferenceInfo?.taxTypes;
-            console.log("taxTypes", taxTypes)
+            // console.log("taxTypes", taxTypes)
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
             console.log(data, "data-ItemList");
@@ -152,7 +152,7 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const updateMappedItems = useCallback(() => {
-    console.log("tableItemData22222", tableItemData)
+    // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);
   }, [tableItemData]);
 
