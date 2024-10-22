@@ -86,7 +86,7 @@ const RefundModel = ({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUser", loggedInUser);
+  // console.log("loggedInUser", loggedInUser);
   const [isCombinedPaymentDone, setIsCombinedPaymentDone] = useState(false)
 
   let deduction = 0;
@@ -100,7 +100,7 @@ const RefundModel = ({
         authToken
       ).then(async (res: any) => {
         setCreditNodeAPIData(() => res?.data?.CreditNote);
-        console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
+        // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
         setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
         setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
@@ -424,7 +424,7 @@ const RefundModel = ({
       .then((res) => {
         for (let i = 0; i < res?.data?.approvalList?.length; i++) {
           objapprovalListOrders.push(res?.data?.approvalList?.[i]);
-          console.log(res?.data?.approvalList?.[i], "res?.data?.approvalList");
+          // console.log(res?.data?.approvalList?.[i], "res?.data?.approvalList");
           // for (let j = 0; j < res?.data?.approvalList?.[i]?.changeLog?.length; j++) {
           //   objapprovalListOrders.push(res?.data?.approvalList?.[i]?.changeLog?.[j]);
           // }

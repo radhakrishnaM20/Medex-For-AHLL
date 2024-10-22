@@ -31,14 +31,14 @@ function SignOffReports() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  // console.log("dateFiltersdateFilters1",dateFilters)
 
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log('onDateChange', dates)
+    // console.log('onDateChange', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -203,20 +203,20 @@ function SignOffReports() {
     }
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData")
+    // console.log(getCollection?.data?.data, "cardiologyData")
     setCardiologyDataByFilter(getCollection?.data?.data,);
     setCardiologyData(getCollection?.data?.data,);
   };
 
   {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
+    // console.log(
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //   "facilityId1111"
+    // );
   }
 
   {
-    console.log(currentPostInPage, "currentPostInPage11");
+    // console.log(currentPostInPage, "currentPostInPage11");
   }
 
   const routeToCardiology = (reportId: any) => {
@@ -254,7 +254,7 @@ function SignOffReports() {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

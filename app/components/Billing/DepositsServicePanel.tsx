@@ -121,7 +121,7 @@ function DepositsServicePanel({ medexUser }: any) {
                 </th>
               </tr>
             </thead>
-            {console.log("depositPanel",depositPanel)}
+            {/* {console.log("depositPanel",depositPanel)} */}
             <tbody className="divide-y divide-gray-200 bg-white">
               {depositPanel
                 ? depositPanel.map((contest: any, idx: any) => (

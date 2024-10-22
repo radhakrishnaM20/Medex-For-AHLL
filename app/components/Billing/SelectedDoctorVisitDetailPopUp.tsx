@@ -28,7 +28,7 @@ const SelectedDoctotVisitDetailPopUp = ({
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
-  console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
+  // console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
     setOpen(()=>false);
   };

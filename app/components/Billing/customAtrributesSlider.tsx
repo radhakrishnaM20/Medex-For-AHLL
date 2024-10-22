@@ -9,11 +9,9 @@ export default function Slider({ show, setShow, customAttributes, inclusions }: 
 
   const { orderId, authToken }: any = useRouter().query;
 
-  
-
-  for (let key of Object?.keys(customAttributes?.customAttributes)) {
-    console.log(`${key}: ${customAttributes?.customAttributes[key]}`, "jjjj");
-  }
+  // for (let key of Object?.keys(customAttributes?.customAttributes)) {
+  //   console.log(`${key}: ${customAttributes?.customAttributes[key]}`, "jjjj");
+  // }
 
   const close = () => {
     setShow(false);

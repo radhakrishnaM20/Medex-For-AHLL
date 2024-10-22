@@ -69,7 +69,7 @@ const Mainbody = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1", dateFilters)
+  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -184,7 +184,7 @@ const Mainbody = () => {
     setStatusCounts(fulfilments?.data?.fulfillments?.statusCounts);
     setOrderDataByFilter(fulfilments?.data?.fulfillments?.fulfillments)
     setSearchResultArray(fulfilments?.data?.fulfillments?.fulfillments)
-    console.log(fulfilments?.data?.fulfillments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
+    // console.log(fulfilments?.data?.fulfillments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
     if (fulfilments?.data?.fulfillments?.length > 0 && ((statusFilter !== ""&&statusFilter !== null&&statusFilter !== undefined) || selectDepartment !== "" || patientName !== "")) {
       getFilteredDataForAll(statusFilter, selectDepartment, patientName);
     }
@@ -308,7 +308,7 @@ const Mainbody = () => {
       if (objDepartment !== "" && objDepartment !== " " && objDepartment !== undefined && objDepartment !== null) {
         objDepartmentCheck = departmentInfo?.includes(objDepartment?.toLowerCase());
       }
-      console.log(matchesSearch, isCancelled, objDepartmentCheck, objCustomer, objDepartment, objStatus, "FilterOrderByAppointmentId")
+      // console.log(matchesSearch, isCancelled, objDepartmentCheck, objCustomer, objDepartment, objStatus, "FilterOrderByAppointmentId")
       return matchesSearch && isCancelled && objDepartmentCheck;
     });
 
@@ -326,7 +326,7 @@ const Mainbody = () => {
   };
 
   const UpdateDataFromStatus = (e: any) => {
-    console.log('e.target.value', e.target.value);
+    // console.log('e.target.value', e.target.value);
     let objStatus = e.target.value;
     setStatusFilter(() => e.target.value);
     // getFilteredDataForAll(objStatus, selectDepartment, patientName);
@@ -391,7 +391,7 @@ const Mainbody = () => {
               disabledDate={(current) => current.isAfter(moment())}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

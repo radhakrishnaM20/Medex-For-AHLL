@@ -57,7 +57,7 @@ const Reports = ({ medexUser }: any) => {
     }
     if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) delete body?.fulfillmentDisplayId
     const res = await fulfillmentService.itDoseReportsPrint(body)
-    console.log(`resresres==>`, res?.data)
+    // console.log(`resresres==>`, res?.data)
     if (res?.data?.response.retry) {
       setAlertMessageStatus(true)
       setAlertMessage("Please try after 5 minutes...")

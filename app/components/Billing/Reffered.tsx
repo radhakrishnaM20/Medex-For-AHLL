@@ -238,7 +238,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   };
 
 
-  console.log(data, subFilterData, ApiData, "getRefferdBy");
+  // console.log(data, subFilterData, ApiData, "getRefferdBy");
 
   const fetchMore = () => {
     setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });

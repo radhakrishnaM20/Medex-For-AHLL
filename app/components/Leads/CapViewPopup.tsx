@@ -47,7 +47,7 @@ export default function CapViewPopup({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const cancelButtonRef = useRef(null);
-  console.log(`capAppointmentData`, capAppointmentData)
+  // console.log(`capAppointmentData`, capAppointmentData)
   const [openModal, setOpenModal] = useState(false);
   const [createOrderButton, setCreateOrderButton] = useState(false);
   const confirmAlertHandler = () => {
@@ -59,7 +59,7 @@ export default function CapViewPopup({
 
   const handleSearchButtonClick = async () => {
     let updateCapApppoiuntmentData = await ordersService.updateOrderDetailsToCap(searchOrderId, capAppointmentData?.capAppointmentId)
-    console.log(updateCapApppoiuntmentData?.data, "updateCapApppoiuntmentData")
+    // console.log(updateCapApppoiuntmentData?.data, "updateCapApppoiuntmentData")
     setAlertMessage(updateCapApppoiuntmentData?.data?.data)
     setAlertMessageStatus(true)
 
@@ -82,7 +82,7 @@ export default function CapViewPopup({
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
-    console.log(`OrderSchema-1111`, capAppointment, customerDetails);
+    // console.log(`OrderSchema-1111`, capAppointment, customerDetails);
 
     try {
       setLoading(true);
@@ -115,7 +115,7 @@ export default function CapViewPopup({
       const userDetails = await usersService?.getUserByUHID(
         customerDetails !== null ? customerDetails?.uhid : capAppointment?.customerInfo?.uhid
       );
-      console.log(`userDetails`, userDetails);
+      // console.log(`userDetails`, userDetails);
 
       if (userDetails) {
         let years = 0; let months = 0; let days = 0
@@ -245,7 +245,7 @@ export default function CapViewPopup({
         capAppointment?.agreementInfo?.agreementId,
         capAppointment?.agreementInfo?.agreementName
       );
-      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
+      // console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
 
       if (allAgreements?.data?.agreements?.length > 0) {
         OrderSchema.agreementInfo.agreementId = allAgreements?.data?.agreements?.[0]?.agreementId;
@@ -282,10 +282,10 @@ export default function CapViewPopup({
           setOpenModal(() => false);
           return;
         }
-        console.log(objAgreementPackages?.data?.agreementPackages, "objAgreementPackages?.agreement")
+        // console.log(objAgreementPackages?.data?.agreementPackages, "objAgreementPackages?.agreement")
         if (objAgreementPackages?.data?.agreementPackages?.length) {
           let caplineItems: any = [];
-          console.log(`appointmentPackages`, objAgreementPackages?.data?.agreementPackages);
+          // console.log(`appointmentPackages`, objAgreementPackages?.data?.agreementPackages);
           let targetFacilityInfo = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -366,7 +366,7 @@ export default function CapViewPopup({
               inclusions.push({ ...objInclusionsSchema });
             }
             totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
-            console.log(skuInclusion, "agreementData-123456")
+            // console.log(skuInclusion, "agreementData-123456")
             const objPackage = capAppointment?.packages?.filter((objPack: any) => objPack?.packageId === skuInclusion?.package?.skuId);
             let lineItemsSchema = {
               agreementInfo: agreementInfo,
@@ -432,7 +432,7 @@ export default function CapViewPopup({
           OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
           OrderSchema.taxAfterDiscount = 0;
           OrderSchema.dueAmount = customerToPay;
-          console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
+          // console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
           OrderSchema.status = MedexOrderStatus.OPEN;
 
           try {
@@ -449,9 +449,9 @@ export default function CapViewPopup({
             await ordersService
               .createOrdersData({ ...OrderSchema })
               .then((res: any) => {
-                console.log(res?.data, "cap Appointment conversion");
+                // console.log(res?.data, "cap Appointment conversion");
                 if (res?.data?.orderId) {
-                  console.log(`capordersService`, res);
+                  // console.log(`capordersService`, res);
                   router.push(
                     `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
                   );
@@ -481,7 +481,7 @@ export default function CapViewPopup({
           setOpenModal(() => false);
           return;
         }
-        console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
+        // console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
 
       } else {
         setAlertMessage('Agreement is not available.Please try again once...!');
@@ -691,7 +691,7 @@ export default function CapViewPopup({
                       </div>
                     ) : null}
 
-                    {console.log(capAppointmentData?.capAppointmentId, "capAppointmentData")}
+                    {/* {console.log(capAppointmentData?.capAppointmentId, "capAppointmentData")} */}
 
                   </div>
                 </div>

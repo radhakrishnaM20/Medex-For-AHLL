@@ -105,7 +105,7 @@ const OrderStatus = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters", dateFilters)
+  // console.log("dateFiltersdateFilters", dateFilters)
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
@@ -185,7 +185,7 @@ const OrderStatus = () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      console.log(preferneces, "preferneces")
+      // console.log(preferneces, "preferneces")
       setOneHubUserPreferences(preferneces)
       let navPreferences: any = preferneces && preferneces.preferenceInfo ?
         Object.keys(preferneces.preferenceInfo?.ordersChart?.config).map((key: any) => ({
@@ -240,9 +240,9 @@ const OrderStatus = () => {
 
       // Get cash acknowledgement filters for facility manager
       const res = await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(paramsForToday);
-      console.log(res, "resresresresresresresresresresresresresres");
+      // console.log(res, "resresresresresresresresresresresresresres");
       if (res.status === 200) {
-        console.log("rwwrwrwwrwrwrwr", res);
+        // console.log("rwwrwrwwrwrwrwr", res);
         orderCashPerDayForCash = res?.data?.cashReport
           ?.reduce((accumulator: any, items: any) => {
             return (
@@ -302,9 +302,9 @@ const OrderStatus = () => {
 
       // Get cash acknowledgement filters for FDE
       const res = await ahllCashAcknowledgmentService.getCashAcknowledgeFilters(paramsForToday);
-      console.log(res, "resresresresresresresresresresresresresres");
+      // console.log(res, "resresresresresresresresresresresresresres");
       if (res.status === 200) {
-        console.log("rwwrwrwwrwrwrwr", res);
+        // console.log("rwwrwrwwrwrwrwr", res);
         orderCashPerDayForCash = res?.data?.cashReport
           ?.reduce((accumulator: any, items: any) => {
             return (
@@ -322,7 +322,7 @@ const OrderStatus = () => {
           }
         }, 0);
         totalCash = objCashPerDay;
-        console.log("fdeTableDataForTodayfdeTableDataForToday", fdeTableDataForToday, objCashPerDay)
+        // console.log("fdeTableDataForTodayfdeTableDataForToday", fdeTableDataForToday, objCashPerDay)
 
       }
     }
@@ -331,7 +331,7 @@ const OrderStatus = () => {
 
     // Combine payment lists
     const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments) || [];
-    console.log(orderStatus?.data?.orders, paymentOrderList, "orderStatus?.data?.orders");
+    // console.log(orderStatus?.data?.orders, paymentOrderList, "orderStatus?.data?.orders");
     const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => deposit?.paymentInfo) || [];
     const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments) || [];
     allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
@@ -360,7 +360,7 @@ const OrderStatus = () => {
       setRoleCountForToday(() => totalCashPaymentAmount - totalCash)
 
     }
-    console.log("Total Cash Payment Amount:", totalCash, totalCashPaymentAmount);
+    // console.log("Total Cash Payment Amount:", totalCash, totalCashPaymentAmount);
   };
 
 
@@ -419,7 +419,7 @@ const OrderStatus = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log("loggedInUserloggedInUser", oneHubUserPreferences, loggedInUser)
+  // console.log("loggedInUserloggedInUser", oneHubUserPreferences, loggedInUser)
   const getData = async (
 
     fromDateFilter: any,
@@ -440,17 +440,17 @@ const OrderStatus = () => {
           );
 
         setFmFlag(true);
-        console.log("orderStatusorderStatusorderStatus", orderStatus?.data?.orders)
+        // console.log("orderStatusorderStatusorderStatus", orderStatus?.data?.orders)
         setTotalOrderList(() => orderStatus);
 
         let from = dateFilters.from;
         let to = dateFilters.to;
 
         depositPatientHistory = await patientDepositService.getPatientDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to);
-        console.log(depositPatientHistory, "deposittatus")
+        // console.log(depositPatientHistory, "deposittatus")
 
         depositService = await depositservice.getDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to);
-        console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
+        // console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
         setDepositServiceList(depositService?.data?.depositData)
 
         setDepositHistoryList(depositPatientHistory?.data?.depositHistoryData)
@@ -464,16 +464,16 @@ const OrderStatus = () => {
           toDate: dateFilters?.to
         });
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
-        console.log(paymentOrderList, "paymentOrderList11111")
+        // console.log(paymentOrderList, "paymentOrderList11111")
         const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => {
           if (deposit?.paymentInfo && deposit?.transactionType === 'credit') {
             return deposit?.paymentInfo;
           }
           return [];
         });
-        console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
+        // console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
-        console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
+        // console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
 
         allPayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
@@ -484,14 +484,14 @@ const OrderStatus = () => {
         // Convert the Set back to an array
         const uniquePayments = Array.from(uniquePaymentsSet);
 
-        console.log(uniquePayments, creditNoteStatus, "uniquePayments");
+        // console.log(uniquePayments, creditNoteStatus, "uniquePayments");
 
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment?.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
         setOrderCashPerDay(() => totalCashPaymentAmount)
-        console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
+        // console.log(totalCashPaymentAmount, "totalCashPaymentAmount")
       }
       else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
 
@@ -504,7 +504,7 @@ const OrderStatus = () => {
           });
 
         setTotalOrderList(() => orderStatus);
-        console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
+        // console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
         let params = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           resourceId: loggedInUser?.resourceId,
@@ -525,26 +525,26 @@ const OrderStatus = () => {
         let to = dateFilters.to;
 
         depositPatientHistory = await patientDepositService.getPatientDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to, loggedInUser?.resourceId);
-        console.log(depositPatientHistory, "deposittatus")
+        // console.log(depositPatientHistory, "deposittatus")
 
         depositService = await depositservice.getDepositHistories(loggedInUser?.decodedTokenInfo?.facility?.facilityId, from, to, loggedInUser?.resourceId);
-        console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
+        // console.log(depositPatientHistory?.data?.depositHistoryData, depositService?.data?.depositData, orderStatus?.data?.orders, "depositServiceListdepositServiceList")
         setDepositServiceList(depositService?.data?.depositData)
 
         setDepositHistoryList(depositPatientHistory?.data?.depositHistoryData)
 
 
         const paymentOrderList = orderStatus?.data?.orders?.flatMap((order: any) => order?.payments);
-        console.log(paymentOrderList, "paymentOrderList11111")
+        // console.log(paymentOrderList, "paymentOrderList11111")
         const paymentDepositList = depositPatientHistory?.data?.depositHistoryData?.flatMap((deposit: any) => {
           if (deposit?.paymentInfo && deposit?.transactionType === 'credit') {
             return deposit?.paymentInfo;
           }
           return [];
         });
-        console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
+        // console.log(paymentDepositList, depositPatientHistory?.data?.depositHistoryData, "paymentDepositList11111");
         const paymentDepositHistoryList = depositService?.data?.depositData?.flatMap((deposit: any) => deposit?.payments);
-        console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
+        // console.log(paymentDepositHistoryList, paymentOrderList, paymentDepositList, "paymentDepositHistorylist1111");
 
         let allPaymentsForCombinePayments = paymentOrderList.concat(paymentDepositList, paymentDepositHistoryList);
 
@@ -560,18 +560,18 @@ const OrderStatus = () => {
         });
         const uniquePaymentObjects = Object.values(uniquePaymentDisplayIds);
         allPayments = uniquePaymentObjects;
-        console.log(uniquePaymentObjects, "uniquePaymentObjects");
+        // console.log(uniquePaymentObjects, "uniquePaymentObjects");
 
         const totalCashPaymentAmount = allPayments
           .filter((payment: any) => payment?.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to)
           .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
         setOrderCashPerDay(() => totalCashPaymentAmount)
-        console.log("Total Cash Payment Amount:", totalCashPaymentAmount);
+        // console.log("Total Cash Payment Amount:", totalCashPaymentAmount);
       }
 
       paidOrdersAmount = 0;
-      console.log(depositPatientHistory, allPayments?.filter((objfil: any) => objfil?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE), "thisDepositeArr")
+      // console.log(depositPatientHistory, allPayments?.filter((objfil: any) => objfil?.paymentGateway === PAYMENT_MODES?.DEPOSITSERVICE), "thisDepositeArr")
 
       allPayments?.map((payMode: any) => {
         if (payMode?.paymentDate >= dateFilters?.from && payMode?.paymentDate <= dateFilters?.to) {
@@ -619,7 +619,7 @@ const OrderStatus = () => {
             depositServiceAmount =
               Number(depositServiceAmount) + Number(payMode.paymentAmount / 100);
           }
-          console.log(depositServiceAmount, "depositServiceAmount11111")
+          // console.log(depositServiceAmount, "depositServiceAmount11111")
 
           if (payMode?.paymentGateway === PAYMENT_MODES?.CREDIT_CARD) {
             creditCardAmount =
@@ -679,7 +679,7 @@ const OrderStatus = () => {
       });
 
       if (allPayments?.length > 0) {
-        console.log(allPayments, "allPaymentsallPayments")
+        // console.log(allPayments, "allPaymentsallPayments")
         let objCash = allPayments?.reduce(
           (accumulator: any, items: any) => {
             if (items?.paymentGateway !== PAYMENT_MODES?.DEPOSITSERVICE && items?.paymentDate >= dateFilters?.from && items?.paymentDate <= dateFilters?.to) {
@@ -691,7 +691,7 @@ const OrderStatus = () => {
           0
         );
         paidOrdersAmount = Number(paidOrdersAmount) + Number(objCash);
-        console.log(objCash, paidOrdersAmount, "paidOrdersAmountpaidOrdersAmountpaidOrdersAmount")
+        // console.log(objCash, paidOrdersAmount, "paidOrdersAmountpaidOrdersAmountpaidOrdersAmount")
       } else {
         paidOrdersAmount = 0;
         // setTotalOrdersAmount(0);
@@ -702,7 +702,7 @@ const OrderStatus = () => {
       RefundedAmount = creditNoteStatus?.data?.creditNotes?.length > 0 ?
         objCredits?.reduce((accumulator: any, items: any) => {
           if (items?.transactionDate >= dateFilters?.from && items?.transactionDate <= dateFilters?.to) {
-            console.log(items, accumulator, "objCreditNotesobjCreditNotes");
+            // console.log(items, accumulator, "objCreditNotesobjCreditNotes");
             return Number(accumulator) + Number(items?.refundedAmount);
           } else {
             return Number(accumulator) + 0;
@@ -714,7 +714,7 @@ const OrderStatus = () => {
       cancelledRefundedAmountTotal = Number(RefundedAmount);
       setTotalOrdersAmount(() => paidOrdersAmount);
       setCreditNotesCount(() => creditNoteStatus?.data?.creditNotes?.length);
-      console.log("totalAMountPaid", objCredits, paidOrdersAmount, RefundedAmount);
+      // console.log("totalAMountPaid", objCredits, paidOrdersAmount, RefundedAmount);
       // setOrderTypeCount({
       //   ...orderTypeCount, cancelledAdjust: RefundedAmount
       // });
@@ -741,7 +741,7 @@ const OrderStatus = () => {
       ordersTransationMode.earlyfinance = earlyFinAmount;
       ordersTransationMode.paymentgateway = paymentGateWay;
       setOrdersTransationMode({ ...ordersTransationMode });
-      console.log("ordersTransationMode", ordersTransationMode)
+      // console.log("ordersTransationMode", ordersTransationMode)
       //=============Orders Payment Modes  StarEndsts=============//
 
       //==============This variables  Returns every Orders Data ===============//
@@ -758,7 +758,7 @@ const OrderStatus = () => {
           corporateOrders.orderType === MedexOrderType.CORPORATE_AGREEMENT
       );
       const depositPatientHistoryCount = depositPatientHistory?.data?.depositHistoryData?.filter((depositService: any) => depositService?.patientDepsoitHistoryId);
-      console.log("depositPatientHistoryCount", depositPatientHistory?.data?.depositHistoryData)
+      // console.log("depositPatientHistoryCount", depositPatientHistory?.data?.depositHistoryData)
       if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
         setTotalDepositServiceCount(0)
         let params = {
@@ -768,7 +768,7 @@ const OrderStatus = () => {
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
         setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
-        console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW).length, "depositServiceCountdepositServiceCount11111")
+        // console.log(depositServiceCount?.data?.depositData, depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW).length, "depositServiceCountdepositServiceCount11111")
       } else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FDE_STATISTICS) {
         setTotalDepositServiceCount(0)
         let params = {
@@ -778,14 +778,14 @@ const OrderStatus = () => {
           to: dateFilters.to,
         }
         depositServiceCount = await depositservice.getDepositListForFDE(params)
-        console.log("paramsparamsparams", params)
+        // console.log("paramsparamsparams", params)
         setTotalDepositServiceCount(() => depositServiceCount?.data?.depositData.filter((deposit: any) => deposit.depositStatus !== DepositStatus?.NEW)?.length)
-        console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
+        // console.log(depositServiceCount, "depositServiceCountdepositServiceCount")
       }
 
       // depositService?.data?.depositData?.filter((depositService: any) => depositService.depositId);
 
-      console.log(depositPatientHistoryCount, "depositPatientHistoryCount");
+      // console.log(depositPatientHistoryCount, "depositPatientHistoryCount");
       const newOrdersCount = orderStatus?.data?.orders?.filter(
         (newOrders: any) => newOrders?.status === MedexOrderStatus?.NEW
       );
@@ -1001,7 +1001,7 @@ const OrderStatus = () => {
           totalPaidAmount += deposit.paidAmount;
         });
         depositServiceAllAmountTotal = totalPaidAmount;
-        console.log("Total paid amount:", totalPaidAmount);
+        // console.log("Total paid amount:", totalPaidAmount);
       }
 
       //=============Toatl Corporate  Orders Paid Amount Ends=============//
@@ -1017,10 +1017,10 @@ const OrderStatus = () => {
       });
 
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
-  console.log("orderTypeCountTotalAmountorderTypeCountTotalAmount", orderTypeCountTotalAmount)
+  // console.log("orderTypeCountTotalAmountorderTypeCountTotalAmount", orderTypeCountTotalAmount)
   const ordersStatusChart = {
     tooltip: {
       trigger: "axis",
@@ -2004,9 +2004,9 @@ const OrderStatus = () => {
       await ahllCashAcknowledgmentService
         .getCashAcknowledgeFilters(params)
         .then((res: any) => {
-          console.log(res, "resresresresresresresresresresresresresres");
+          // console.log(res, "resresresresresresresresresresresresresres");
           if (res.status === 200) {
-            console.log("rwwrwrwwrwrwrwr", res);
+            // console.log("rwwrwrwwrwrwrwr", res);
             orderCashPerDay = res?.data?.cashReport
               ?.reduce((accumulator: any, items: any) => {
                 return (
@@ -2017,7 +2017,7 @@ const OrderStatus = () => {
             let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
               ?.filter((report: any) => report.metaInfo.role !== "fm");
 
-            console.log("fdeTableData", fdeTableData);
+            // console.log("fdeTableData", fdeTableData);
             fdeTableData?.forEach((report: any) => {
               dinm.push(report?.denominations);
               report?.denominations?.map((denominationC: any, idx: any) => {
@@ -2031,7 +2031,7 @@ const OrderStatus = () => {
 
             setgetAcknowledgementsState([...fdeTableData]);
 
-            console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
+            // console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
             setTableFlag(() => true);
             setOrderCashPerDay(() => orderCashPerDay);
             setFmDenominationCount(() => currentfmDenominationCount);
@@ -2040,13 +2040,13 @@ const OrderStatus = () => {
         });
       setFmFlag(true);
     } else if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics.FDE_STATISTICS) {
-      console.log("params-else", params, dateFilters)
+      // console.log("params-else", params, dateFilters)
       await ahllCashAcknowledgmentService
         .getCashAcknowledgeFilters(params)
         .then((res: any) => {
-          console.log(res, "resresresresresresresresresresresresresres");
+          // console.log(res, "resresresresresresresresresresresresresres");
           if (res.status === 200) {
-            console.log("rwwrwrwwrwrwrwr", res);
+            // console.log("rwwrwrwwrwrwrwr", res);
             orderCashPerDay = res?.data?.cashReport
               ?.reduce((accumulator: any, items: any) => {
                 return (
@@ -2057,7 +2057,7 @@ const OrderStatus = () => {
             let fdeTableData: any = res?.data?.cashReport?.sort((a: any, b: any) => b.cashAcknowledgeTimeStamp - a.cashAcknowledgeTimeStamp)
               ?.filter((report: any) => report.metaInfo.role !== "fm");
 
-            console.log("fdeTableData", fdeTableData);
+            // console.log("fdeTableData", fdeTableData);
             fdeTableData?.forEach((report: any) => {
               dinm.push(report?.denominations);
               report?.denominations?.map((denominationC: any, idx: any) => {
@@ -2070,7 +2070,7 @@ const OrderStatus = () => {
             });
 
             setgetAcknowledgementsState([...fdeTableData]);
-            console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
+            // console.log("setgetAcknowledgementsStatesetgetAcknowledgementsState", orderCashPerDay, fdeTableData);
             setTableFlag(() => true);
             setOrderCashPerDay(() => orderCashPerDay);
             setFmDenominationCount(() => currentfmDenominationCount);
@@ -2198,11 +2198,11 @@ const OrderStatus = () => {
       currentDenominations[index].count = Number(0);
       setDenominations(currentDenominations);
     }
-    console.log(totalCount, "totalCounttotalCounttotalCount")
+    // console.log(totalCount, "totalCounttotalCounttotalCount")
   };
 
   const fdeAcknowledgeHandler = async (content: any, idx: any) => {
-    console.log("content1111", content)
+    // console.log("content1111", content)
     fmAcknowledgedCash.push(content?.availableCash);
     setFmAcknowledgedCash(fmAcknowledgedCash);
     let acknowledgeDateAndTime = moment().unix();
@@ -2241,7 +2241,7 @@ const OrderStatus = () => {
           const filterData = fmAcknowledgedCash.reduce(
             (accumulator: any, item: any) => Number(accumulator) + Number(item)
           );
-          console.log("filterData", filterData)
+          // console.log("filterData", filterData)
           orderCashPerDay = filterData;
           setCashIsLoding(false)
           setOrderCashPerDay(() => orderCashPerDay);
@@ -2338,7 +2338,7 @@ const OrderStatus = () => {
 
   };
 
-  console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
+  // console.log(orderCashPerDay, roleCount, "orderCashPerDay - roleCount")
 
 
 
@@ -2382,7 +2382,7 @@ const OrderStatus = () => {
           Number(accumulator) + Number(item),
         0
       );
-    console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
+    // console.log("roleWisetotalCashroleWisetotalCash", roleWisetotalCash)
     setRoleCount(() => roleWisetotalCash);
     // }
   }, [getAcknowledgementsState, totalOrdersAmount, orderCashPerDay, tableFalg, flag, totalDepositServiceCount, depositHistoryList, todayOrderCashPerDay, roleCountForToday])
@@ -2451,7 +2451,7 @@ const OrderStatus = () => {
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}
@@ -2489,7 +2489,7 @@ const OrderStatus = () => {
                   Orders
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {console.log("totalOrderListtotalOrderList", totalOrderList)}
+                  {/* {console.log("totalOrderListtotalOrderList", totalOrderList)} */}
                   {totalOrderList?.data?.orders?.length > 0 ? totalOrderList?.data?.orders?.length : "0"}
                 </p>
               </div>
@@ -2512,7 +2512,7 @@ const OrderStatus = () => {
                   Deposit Patient History
                 </h5>
                 <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {console.log("depositHistoryLie2e2e2ee22est", depositHistoryList)}
+                  {/* {console.log("depositHistoryLie2e2e2ee22est", depositHistoryList)} */}
                   {depositHistoryList?.length > 0 ? depositHistoryList?.length : "0"}
                 </p>
               </div>
@@ -2782,7 +2782,7 @@ const OrderStatus = () => {
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}
@@ -2920,7 +2920,7 @@ const OrderStatus = () => {
                     </button>
                   </div>
                   <div className="my-2">
-                    {console.log(roleCount, "orderCashPerDay - roleCount")}
+                    {/* {console.log(roleCount, "orderCashPerDay - roleCount")} */}
                     <p className="text-gray-600 text-base leading-tight font-medium mb-2">
 
                       {/* Acknowledgeble Amount :{" "} */}
@@ -3228,7 +3228,7 @@ const OrderStatus = () => {
                                 (content: any, idx: any) => (
 
                                   <tr key={content.acknowledgedBy?.name}>
-                                    {console.log("content", content)}
+                                    {/* {console.log("content", content)} */}
                                     <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
                                       {content.acknowledgedBy?.name}
                                     </td>

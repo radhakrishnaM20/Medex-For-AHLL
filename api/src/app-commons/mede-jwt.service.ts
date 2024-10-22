@@ -78,7 +78,7 @@ export class MedeAuthJwtService {
           },
           function (err, decoded) {
             if (err) {
-              console.log('Error err ', err);
+              // console.log('Error err ', err);
               reject(err);
               return;
             }
@@ -86,7 +86,7 @@ export class MedeAuthJwtService {
           },
         );
       } catch (e) {
-        console.log('Error ', e);
+        // console.log('Error ', e);
         reject(e);
       }
     });

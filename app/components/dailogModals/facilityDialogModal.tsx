@@ -27,7 +27,7 @@ function FacilityDialogModalComponent({
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
   const onClose = () => {
-    console.log("dialog modal closed");
+    // console.log("dialog modal closed");
   };
 
 

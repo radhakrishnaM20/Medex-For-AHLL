@@ -32,14 +32,14 @@ function CardiologyDashboard({isPacs}) {
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [openModal, setOpenModal] = useState(false);
-  console.log("dateFiltersdateFilters", dateFilters)
+  // console.log("dateFiltersdateFilters", dateFilters)
 
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log('datadtatatatatatat', dates)
+    // console.log('datadtatatatatatat', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -173,7 +173,7 @@ function CardiologyDashboard({isPacs}) {
     }
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData");
+    // console.log(getCollection?.data?.data, "cardiologyData");
     setCardiologyDataByFilter(()=>getCollection?.data?.data);
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
@@ -186,9 +186,9 @@ function CardiologyDashboard({isPacs}) {
 
 
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
+  // {
+  //   console.log(currentPostInPage, "currentPostInPage11");
+  // }
 
   const routeToCardiology = (reportId: any) => {
     // router.query.reportId = reportId;
@@ -235,14 +235,14 @@ function CardiologyDashboard({isPacs}) {
     if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
     }
     if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
     }
-    console.log(tempOrdersArray, "filterByCommon")
+    // console.log(tempOrdersArray, "filterByCommon")
     if (filterByCommon && filterByCommon !== '') {
       var regex = /^[0-9]*$/;
       let isValid = regex.test(filterByCommon);
@@ -267,7 +267,7 @@ function CardiologyDashboard({isPacs}) {
         }
       }
     }
-    console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     setCardiologyDataByFilter(
       () => result);
@@ -305,7 +305,7 @@ function CardiologyDashboard({isPacs}) {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

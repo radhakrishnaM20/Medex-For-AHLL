@@ -20,7 +20,7 @@ export default cardiologyPdfData;
 
 export const getServerSideProps = async (context: any) => {
   const queryParams = context.query;
-  console.log(queryParams, "queryParams");
+  // console.log(queryParams, "queryParams");
 
   let getData: any = {};
   let headePref = null;
@@ -113,7 +113,7 @@ export const getServerSideProps = async (context: any) => {
       }
     };
   } catch (error: any) {
-    console.log("cardiologyDataApi", error?.message);
+    // console.log("cardiologyDataApi", error?.message);
     
     // Ensure a return in case of an error
     return {

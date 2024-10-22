@@ -47,7 +47,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       setLoadingFulfilments(true)
       setFulfillmentData(() => []);
       const data = await fulfillmentService.getFulfillmentByOrderId(objOrderId);
-      console.log(`objOrderId`, objOrderId, data?.data?.fullfillmentData?.length)
+      // console.log(`objOrderId`, objOrderId, data?.data?.fullfillmentData?.length)
       setFulfillmentData([...data?.data?.fullfillmentData]);
       setLoadingFulfilments(false)
     }
@@ -65,7 +65,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       })
       .catch((err) => {
         const message = `Error Fetching com fulfillment`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   };
@@ -85,7 +85,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
     setOpen(false);
@@ -177,7 +177,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       orderData(orderId);
     } catch (err) {
       const message = `Error Updating Care Provider`;
-      console.log(message, err);
+      // console.log(message, err);
       toast.error(message);
     }
   };

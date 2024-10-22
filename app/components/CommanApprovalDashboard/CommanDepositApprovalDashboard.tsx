@@ -76,7 +76,7 @@ function CommanDepositApprovalDashboard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix()
     });
-    console.log("dateFiltersdateFilters1", dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
 
     let facilityName = "";
     const [selectedDateRanges, setSelectedDateRanges] =
@@ -151,7 +151,7 @@ function CommanDepositApprovalDashboard() {
         // let schemaData = `from=${dateFilters?.from}&&to=${dateFilters?.to}&&approvalType=${ApprovalType.DEPOSIT_APPROVAL}`
         //    console.log("schemaDataschemaDataschemaDataschemaData",schemaData)
         const orderStatus = await ordersService.getCommanApprovalsList(dateFilters?.from, dateFilters?.to, ApprovalType?.DEPOSIT_APPROVAL);
-        console.log("orderStatusorderStatusorderStatusorderStatusorderStatus11111", orderStatus)
+        // console.log("orderStatusorderStatusorderStatusorderStatusorderStatus11111", orderStatus)
         setOrderDataByFilter(orderStatus?.data?.approvalList);
         setGetDataFromDates(orderStatus?.data?.approvalList);
         setStoreAllData(orderStatus?.data?.approvalList);
@@ -159,7 +159,7 @@ function CommanDepositApprovalDashboard() {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
@@ -257,7 +257,7 @@ function CommanDepositApprovalDashboard() {
         setPatientName(() => SerchValue);
         let tempOrderData = [...storeAllData];
         debugger;
-        console.log(storeAllData, "storeAllData");
+        // console.log(storeAllData, "storeAllData");
         if (SerchValue?.length > 0) {
             tempOrderData = tempOrderData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(SerchValue?.toLowerCase())
                 || order?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase())
@@ -459,7 +459,7 @@ function CommanDepositApprovalDashboard() {
             });
         setShowApprovalsSlider(true);
     };
-    console.log("check date", moment().subtract(1, "day"))
+    // console.log("check date", moment().subtract(1, "day"))
 
     return (
         <div className="overflow-hidden">
@@ -493,7 +493,7 @@ function CommanDepositApprovalDashboard() {
                                         onChange={onDateChange}
                                         disabledDate={(current) => current?.isAfter(moment())}
                                         onOpenChange={(value: boolean) => {
-                                            console.log({ value });
+                                            // console.log({ value });
                                             value && setOpenCalendar(true);
                                         }}
                                         value={selectedDateRanges}

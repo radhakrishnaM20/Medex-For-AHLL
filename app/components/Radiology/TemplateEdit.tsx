@@ -36,7 +36,7 @@ export default function TemplateEdit({
     };
   }, []);
 
-  console.log("selected template content", templateContent);
+  // console.log("selected template content", templateContent);
   //   const editorConfiguration = {
   //     plugins: [ Essentials ],
   //     toolbar: [ 'bold', 'italic', 'bulletedList', 'numberedList', 'blockQuote' , 'link' ,'Essentials','Paragraph' ]
@@ -58,7 +58,7 @@ export default function TemplateEdit({
                 onChange={(event: any, editor: any) => {
                   const data1 = editor.getData();
                   setTemplateContent(data1);
-                  console.log(data1, "temp datanew");
+                  // console.log(data1, "temp datanew");
                 }}
               />
             </div>

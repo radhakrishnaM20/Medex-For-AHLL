@@ -36,7 +36,7 @@ class CampService{
         })
     }
     deleteCamp(campId:any){
-        console.log(campId,'camp id in delete camp service')
+        // console.log(campId,'camp id in delete camp service')
         return axios({
             method:HTTP_METHODS.DELETE,
             url:`${this.ordersConfig.url}/${this.ordersConfig.path.camp.deleteCamp}/${campId}`,

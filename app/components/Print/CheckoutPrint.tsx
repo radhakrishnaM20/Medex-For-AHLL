@@ -54,11 +54,11 @@ const CheckoutPrint = ({}: any) => {
     await HeaderFun(res?.data?.order?.facilityInfo?.facilityId);
         if(resourceId){
           const sig = iamService.getSignature(resourceId).then((res) => {
-            console.log(res?.data?.resource,  "thisResponseFronSig")
+            // console.log(res?.data?.resource,  "thisResponseFronSig")
             setUserSignature(res?.data?.resource)
           }) 
           .catch((err) => {
-            console.log(err);
+            // console.log(err);
           });
         }
     setPaymentsData(() => res?.data?.order);

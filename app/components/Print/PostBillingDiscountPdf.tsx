@@ -58,12 +58,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           }
         });
         await iamService.getSignature(resourceId, authToken).then((res) => {
-          console.log(res?.data?.resource, response?.data?.CreditNote, "res?.data?.resource")
+          // console.log(res?.data?.resource, response?.data?.CreditNote, "res?.data?.resource")
           setUserSignature({ ...res?.data?.resource });
         });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
 
     const getScopesHeader = await iamService.getPreferenceByPreferenceType(

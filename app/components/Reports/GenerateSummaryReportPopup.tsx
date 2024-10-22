@@ -34,7 +34,7 @@ export default function GenerateSummaryReportPopup({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
+  // console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
 
   const selectedFields = ["employerName", "count", "gross_Amt", "discount_Amt", "net_Amt","Customer Amount","Employer Amount"];
 

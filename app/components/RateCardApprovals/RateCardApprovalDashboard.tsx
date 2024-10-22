@@ -78,7 +78,7 @@ function RateCardApprovalDashboard() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  // console.log("dateFiltersdateFilters1",dateFilters)
 
   const [alertMessage, setAlertMessage] = useState("");
   let testCSV: any = [];
@@ -752,7 +752,7 @@ function RateCardApprovalDashboard() {
                 disabledDate={(current) => current.isAfter(moment())}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}

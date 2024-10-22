@@ -102,7 +102,7 @@ const CapDashboard = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1", dateFilters)
+  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -160,7 +160,7 @@ const CapDashboard = () => {
         from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
         to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
-      console.log(dateFilters, "DateFilter Calling");
+      // console.log(dateFilters, "DateFilter Calling");
 
       setDateFilters(dateFilters);
     } else {
@@ -200,7 +200,7 @@ const CapDashboard = () => {
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
   };
 
-  console.log(storeAllData, "TheActionsData");
+  // console.log(storeAllData, "TheActionsData");
 
   const BillingKeys = [
     "customerInfo.fullName",
@@ -212,7 +212,7 @@ const CapDashboard = () => {
   const FilterOrderByCustomer = (e: any) => {
     // Normalize the search value by trimming whitespace and joining words
     const searchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
-    console.log("FilterOrderByCustomer", statusFilter, searchValue, capAppointmentList);
+    // console.log("FilterOrderByCustomer", statusFilter, searchValue, capAppointmentList);
 
     // Create a copy of the original data to filter
     let filteredAppointments: any = [];
@@ -221,7 +221,7 @@ const CapDashboard = () => {
     if (statusFilter !== null && statusFilter !== "default" && searchValue?.length === 0) {
       // Filter by status only
       filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
-      console.log("Filtered by status only:", filteredAppointments);
+      // console.log("Filtered by status only:", filteredAppointments);
     } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
       // Filter by patient name only
       filteredAppointments = storeAllData?.filter((appointment: any) =>
@@ -233,7 +233,7 @@ const CapDashboard = () => {
         appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())||
         appointment?.hbOrderId?.toLowerCase().includes(searchValue.toLowerCase())
       );
-      console.log("Filtered by patient name only:", filteredAppointments);
+      // console.log("Filtered by patient name only:", filteredAppointments);
     } else if (statusFilter && statusFilter !== "default" && searchValue?.length > 0) {
       // Filter by both status and patient name
       filteredAppointments = storeAllData?.filter((appointment: any) =>
@@ -248,14 +248,14 @@ const CapDashboard = () => {
           appointment?.hbOrderId?.toLowerCase().includes(searchValue.toLowerCase())
         )
       );
-      console.log("Filtered by both status and patient name:",statusFilter,searchValue, filteredAppointments);
+      // console.log("Filtered by both status and patient name:",statusFilter,searchValue, filteredAppointments);
     } else {
       // No filters applied, show all data
       filteredAppointments = [...storeAllData];
-      console.log("No filters applied, showing all data:", filteredAppointments);
+      // console.log("No filters applied, showing all data:", filteredAppointments);
     }
 
-    console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
+    // console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
     // Update the state with the filtered appointments and reset pagination to page 1
     setPatientName(()=>searchValue);
     setCapAppointmentList(() => filteredAppointments);
@@ -266,10 +266,10 @@ const CapDashboard = () => {
 
   const UpdateDataFromStatus = (e: any) => {
     const statusValue = e.target.value;
-    console.log("Status filter value:", statusValue);
-    console.log("Initial capAppointmentList:", capAppointmentList);
-    console.log("Stored patient name:", patientName);
-    console.log("Original storeAllData:", storeAllData);
+    // console.log("Status filter value:", statusValue);
+    // console.log("Initial capAppointmentList:", capAppointmentList);
+    // console.log("Stored patient name:", patientName);
+    // console.log("Original storeAllData:", storeAllData);
 
     // Update the status filter state
     setStatusFilter(statusValue);
@@ -281,7 +281,7 @@ const CapDashboard = () => {
     if (statusValue && statusValue !== "default" && !patientName) {
       // Filter by status only
       tempFilteredData = storeAllData.filter((appointment: any) => appointment.status === statusValue);
-      console.log("Filtered by status only:", tempFilteredData);
+      // console.log("Filtered by status only:", tempFilteredData);
     } else if ((!statusValue || statusValue === "default") && patientName) {
       // Filter by patient name only
       tempFilteredData = storeAllData.filter((appointment: any) =>
@@ -293,7 +293,7 @@ const CapDashboard = () => {
         appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
         appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
       );
-      console.log("Filtered by patient name only:", tempFilteredData);
+      // console.log("Filtered by patient name only:", tempFilteredData);
     } else if (statusValue && statusValue !== "default" && patientName) {
       // Filter by both status and patient name
       tempFilteredData = storeAllData.filter((appointment: any) =>
@@ -308,11 +308,11 @@ const CapDashboard = () => {
           appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
         )
       );
-      console.log("Filtered by both status and patient name:", tempFilteredData);
+      // console.log("Filtered by both status and patient name:", tempFilteredData);
     } else {
       // No filters applied, show all data
       tempFilteredData = [...storeAllData];
-      console.log("No filters applied, showing all data:", tempFilteredData);
+      // console.log("No filters applied, showing all data:", tempFilteredData);
     }
 
     paginate(1);
@@ -325,7 +325,7 @@ const CapDashboard = () => {
     setDisableNext(tempFilteredData.length <= postPerPage);
   };
 
-  console.log(capAppointmentList, "UpdateDataFromStatus")
+  // console.log(capAppointmentList, "UpdateDataFromStatus")
 
   useEffect(() => {
     // list();
@@ -339,13 +339,13 @@ const CapDashboard = () => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    console.log("taxGroup", taxGroup, taxTypes)
+    // console.log("taxGroup", taxGroup, taxTypes)
     for (const taxType of taxTypes) {
       let taxAmountSchema = {
         taxType: "",
         amount: 0
       }
-      console.log("taxType00000", taxType)
+      // console.log("taxType00000", taxType)
       taxGroup?.taxes?.forEach(
         (tax: any) => {
           if (taxType === tax?.taxType) {
@@ -380,7 +380,7 @@ const CapDashboard = () => {
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
-    console.log(`OrderSchema-1111`, customerDetails?.uhid)
+    // console.log(`OrderSchema-1111`, customerDetails?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
@@ -404,7 +404,7 @@ const CapDashboard = () => {
         const userDetails = await usersService?.getUserByUHID(
           customerDetails?.uhid
         );
-        console.log(`userDetails`, userDetails);
+        // console.log(`userDetails`, userDetails);
 
         if (userDetails) {
           let years = 0; let months = 0; let days = 0
@@ -544,7 +544,7 @@ const CapDashboard = () => {
         capAppointment?.agreementInfo?.agreementId,
         capAppointment?.agreementInfo?.agreementName
       );
-      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
+      // console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
 
       if (allAgreements?.data?.agreements?.length > 0) {
         OrderSchema.agreementInfo.agreementId = allAgreements?.data?.agreements?.[0]?.agreementId;
@@ -579,10 +579,10 @@ const CapDashboard = () => {
           setLoading(false);
           return;
         }
-        console.log(objAgreementPackages?.data?.agreementPackages, "objAgreementPackages?.agreement")
+        // console.log(objAgreementPackages?.data?.agreementPackages, "objAgreementPackages?.agreement")
         if (objAgreementPackages?.data?.agreementPackages?.length) {
           let caplineItems: any = [];
-          console.log(`appointmentPackages`, objAgreementPackages?.data?.agreementPackages);
+          // console.log(`appointmentPackages`, objAgreementPackages?.data?.agreementPackages);
           let targetFacilityInfo = {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -663,7 +663,7 @@ const CapDashboard = () => {
               inclusions.push({ ...objInclusionsSchema });
             }
             totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
-            console.log(skuInclusion, "agreementData-123456")
+            // console.log(skuInclusion, "agreementData-123456")
             let lineItemsSchema = {
               agreementInfo: agreementInfo,
               itemId: skuInclusion?.package?.skuId,
@@ -726,7 +726,7 @@ const CapDashboard = () => {
           OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
           OrderSchema.taxAfterDiscount = 0;
           OrderSchema.dueAmount = customerToPay;
-          console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
+          // console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
           OrderSchema.status = MedexOrderStatus.OPEN;
 
           try {
@@ -741,9 +741,9 @@ const CapDashboard = () => {
             await ordersService
               .createOrdersData({ ...OrderSchema })
               .then((res: any) => {
-                console.log(res?.data, "cap Appointment conversion");
+                // console.log(res?.data, "cap Appointment conversion");
                 if (res?.data?.orderId) {
-                  console.log(`capordersService`, res);
+                  // console.log(`capordersService`, res);
                   router.push(
                     `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
                   );
@@ -767,7 +767,7 @@ const CapDashboard = () => {
           setLoading(false);
           return;
         }
-        console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
+        // console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
 
       } else {
         setAlertMessage('Agreement is not available.Please try again once...!');
@@ -799,7 +799,7 @@ const CapDashboard = () => {
 
   };
 
-  console.log(capID, "thisCapId")
+  // console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
@@ -840,7 +840,7 @@ const CapDashboard = () => {
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -1033,7 +1033,7 @@ const CapDashboard = () => {
                     ) : (
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
-                          {console.log(res, "capResponse")}
+                          {/* {console.log(res, "capResponse")} */}
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>

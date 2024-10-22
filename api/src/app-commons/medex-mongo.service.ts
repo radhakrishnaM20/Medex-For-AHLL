@@ -17,9 +17,9 @@ export class MedexMongoService {
       );
       this.medexAhllDb = this.medexMongoClient.db(this.AHLL_MONGODB_NAME);
       // this.cronjob();
-      console.log(`connected to IAM DB successfully ${this.AHLL_MONGODB_NAME}`);
+      // console.log(`connected to IAM DB successfully ${this.AHLL_MONGODB_NAME}`);
     } catch (e) {
-      console.log('Error ', e);
+      // console.log('Error ', e);
     }
   }
 

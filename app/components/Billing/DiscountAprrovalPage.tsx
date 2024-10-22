@@ -231,7 +231,7 @@ const RetailBill = () => {
         setGetDiscountStatus((getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0])?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
       }
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
 
@@ -330,7 +330,7 @@ const RetailBill = () => {
       //       tempAllRateCards.push(preferenceScopes);
       //   });
       // });
-      console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
+      // console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
       callRateCardItems(tempAllRateCards);
     }
 
@@ -531,7 +531,7 @@ const RetailBill = () => {
                   }
                 })
                 .catch((err) => {
-                  console.log(err);
+                  // console.log(err);
                 });
             }
           });
@@ -562,7 +562,7 @@ const RetailBill = () => {
                 }
               })
               .catch((err) => {
-                console.log(err);
+                // console.log(err);
               });
           }
         });
@@ -1052,7 +1052,7 @@ const RetailBill = () => {
         presentItem.discountInfo = presentItem?.isDiscountApplicable === false ? {} : presentItem?.discountInfo;
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
       }
-      console.log("lineItems?.length === 1", lineItems?.length === 1)
+      // console.log("lineItems?.length === 1", lineItems?.length === 1)
       if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
         setOnlyRegFeeIsPresent(true)
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed

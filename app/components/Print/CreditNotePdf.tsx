@@ -79,7 +79,7 @@ const CreditNotePdf = ({
           ...creditNote,
           createdAt: new Date(dateString),
         }));
-        console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
+        // console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
         //setRefundedInfoState(response?.data?.CreditNote?.map((element: any) => element?.refundedInfo?.map((item: any) => (item))));
         setRefundedInfoState(response?.data?.CreditNote?.refundedInfo)
 
@@ -89,7 +89,7 @@ const CreditNotePdf = ({
         })
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -105,7 +105,7 @@ const CreditNotePdf = ({
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -671,13 +671,13 @@ const CreditNotePdf = ({
                                           : "0.00"}
                                     </td>
                                   )}
-                                  {console.log(
+                                  {/* {console.log(
                                     isFloat(Number(item?.taxAmount))
                                       ? Number(item?.taxAmount).toFixed(2)
                                       : Number(item?.taxAmount) + ".00" ||
                                       "0.00",
                                     "taxAmount"
-                                  )}
+                                  )} */}
                                   {ordersData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="text-right pl-2  lg:text-xs print:text-[.6rem] font-serif">
@@ -929,7 +929,7 @@ const CreditNotePdf = ({
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
                             Refund
                           </div>
-                          {console.log(refundedInfoState, "refundedInfoState")}
+                          {/* {console.log(refundedInfoState, "refundedInfoState")} */}
                           {refundedInfoState?.length ?
                             refundedInfoState?.map((context: any) => (
                               <div className="flex lg:pt-2 print:pt-1">

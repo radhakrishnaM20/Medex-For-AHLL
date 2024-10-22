@@ -65,7 +65,7 @@ const CancelRemarksDialogBox = ({
     }
   }, [getScopes?.length, reasonList]);
 
-  console.log("ApiDataApiData",ApiData)
+  // console.log("ApiDataApiData",ApiData)
 
   const reasonHandler = (e: any) => {
     setReason(e.target.value);

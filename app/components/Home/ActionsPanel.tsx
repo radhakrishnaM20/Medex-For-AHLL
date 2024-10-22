@@ -345,7 +345,7 @@ const ActionsPanel = () => {
           }
         });
       });
-      console.log(`firstScopesToDisplay`, config.getTemporalInfo())
+      // console.log(`firstScopesToDisplay`, config.getTemporalInfo())
       secondaryActions?.map((secAction) => {
         let objexist = scopesFromPreference?.[0]?.preferenceInfo?.appScopes?.filter((preferenceScopes: any) => preferenceScopes === secAction?.value);
         // console.log(objexist, objexist.length, "loggedInUserPreferences----");

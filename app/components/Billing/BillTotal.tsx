@@ -133,11 +133,11 @@ const BillTotal = ({
             apiSchemaData?.facilityInfo?.facilityId
           );
 
-          console.log(obj, "objjjjjjjjjjjjjjj");
+          // console.log(obj, "objjjjjjjjjjjjjjj");
           setShowAlert(true);
           setAlertMessage("Updated Successfully");
         } catch (error: any) {
-          console.log(error, "objjjjjjjjjjjjjjj");
+          // console.log(error, "objjjjjjjjjjjjjjj");
           // setShowAlert(true)
           // setAlertMessage(error?.message);
         }
@@ -1434,7 +1434,7 @@ const BillTotal = ({
       100
     );
 
-    console.log(tableItemData,activeLineItemsSum, afterDiscre, afterpostBill, tempDueAmount, "afterpostBillafterpostBill")
+    // console.log(tableItemData,activeLineItemsSum, afterDiscre, afterpostBill, tempDueAmount, "afterpostBillafterpostBill")
     tempDueAmount = Number(
       Number(totalPaidAmount) +
       Number(apiSchemaData?.employerToPay) -

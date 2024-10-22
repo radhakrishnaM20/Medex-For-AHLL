@@ -80,7 +80,7 @@ function OpenBill() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters", dateFilters)
+  // console.log("dateFiltersdateFilters", dateFilters)
   let facilityName = "";
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -160,8 +160,8 @@ function OpenBill() {
       );
       setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       setOrderDataByFilter([...orderStatus1?.data?.orders]);
-      console.log("orderStatus?.data?.orders", orderStatus1?.data?.orders);
-      console.log(orderStatus1?.data?.orders?.length, orderFilterBy, orderStatus, user, patientName, "GetDataaaaaaaaa - 1234");
+      // console.log("orderStatus?.data?.orders", orderStatus1?.data?.orders);
+      // console.log(orderStatus1?.data?.orders?.length, orderFilterBy, orderStatus, user, patientName, "GetDataaaaaaaaa - 1234");
       if (orderStatus1?.data?.orders?.length > 0 && (orderFilterBy !== "" || orderStatus !== "" || user !== "" || patientName !== "")) {
         setUserCreatedBy(orderStatus1?.data?.orders[0]?.metaInfo?.updatedBy)
         setGetDataFromDates([...orderStatus1?.data?.orders]);
@@ -170,7 +170,7 @@ function OpenBill() {
       }
 
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
 
     setLoading(false);
@@ -270,7 +270,7 @@ function OpenBill() {
     // AllFilters(orderFilterBy, orderStatus, user, SerchValue);
   }
   const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon, ordersData) => {
-    console.log(filterByCommon, "filterByCommon")
+    // console.log(filterByCommon, "filterByCommon")
     let tempOrdersArray = [...ordersData]
     let result: any = tempOrdersArray;
     if (orderFilterBy !== "none" && orderFilterBy !== '') {
@@ -310,7 +310,7 @@ function OpenBill() {
         }
       }
     }
-    console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
+    // console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     setOrderDataByFilter(() => result);
   }
@@ -349,7 +349,7 @@ function OpenBill() {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
       if (contest?.status === MedexOrderStatus?.OPEN || contest?.status === MedexOrderStatus?.NEW || contest?.status === MedexOrderStatus?.PENDING) {
         const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
-        console.log(contest, medexUserData, "routeHandlerrouteHandler");
+        // console.log(contest, medexUserData, "routeHandlerrouteHandler");
         if (
           medexUserData?.employerInfo?.employerId === null ||
           medexUserData?.employerInfo?.employerId === undefined ||
@@ -388,7 +388,7 @@ function OpenBill() {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("datedatatttaatattata", dates)
+    // console.log("datedatatttaatattata", dates)
       ; setOrderStatus("")
     setPatientName("")
     setOrderFilterBy("");
@@ -435,7 +435,7 @@ function OpenBill() {
       });
     setShowApprovalsSlider(true);
   };
-  console.log("check date", moment().subtract(1, "day"))
+  // console.log("check date", moment().subtract(1, "day"))
 
   const customerDashboard = (context) => {
     Router.push(
@@ -473,7 +473,7 @@ function OpenBill() {
                 onChange={onDateChange}
                 disabledDate={(current) => current?.isAfter(moment())}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -714,7 +714,7 @@ function OpenBill() {
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
-                          {console.log(contest, "contestfromthebilldashboard")}
+                          {/* {console.log(contest, "contestfromthebilldashboard")} */}
                           <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.visitDisplayId}
                           </td>

@@ -16,7 +16,7 @@ class REPORTS {
         });
     }
     getReportsFilter(params = {}) {
-        console.log('paramsss', params)
+        // console.log('paramsss', params)
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.filterReports}`,

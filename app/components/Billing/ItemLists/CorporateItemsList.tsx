@@ -463,7 +463,7 @@ const CorporateItemsList = ({
   // console.log(ApiData, "api data in setting total amount");
 
   const facilityChangeHandler = (contest: any) => {
-    console.log(contest, "facilityChangeHandler");
+    // console.log(contest, "facilityChangeHandler");
     setFacilityChangeSlider(() => true);
     setFacilityChange(() => contest);
   };

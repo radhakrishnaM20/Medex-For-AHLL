@@ -197,7 +197,7 @@ function TabToSignOffReports() {
       Object.assign(filters, dateFilters);
     }
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData");
+    // console.log(getCollection?.data?.data, "cardiologyData");
     setCardiologyDataByFilter(getCollection?.data?.data);
     let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
     setUniqueDepartments(() => uniqueDepartmentsName)
@@ -244,14 +244,14 @@ function TabToSignOffReports() {
     if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
     }
     if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
     }
-    console.log(tempOrdersArray, "filterByCommon")
+    // console.log(tempOrdersArray, "filterByCommon")
     if (filterByCommon && filterByCommon !== '') {
       var regex = /^[0-9]*$/;
       let isValid = regex.test(filterByCommon);
@@ -276,7 +276,7 @@ function TabToSignOffReports() {
         }
       }
     }
-    console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     setCardiologyDataByFilter(
       () => result);
@@ -314,7 +314,7 @@ function TabToSignOffReports() {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

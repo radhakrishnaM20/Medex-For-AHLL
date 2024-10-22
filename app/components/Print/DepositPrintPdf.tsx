@@ -59,10 +59,10 @@ const DepositPrintPdf = ({
         setPatientDepositData({ ...response?.data?.depositData });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
-  console.log(payment, "setPayment")
+  // console.log(payment, "setPayment")
 
   const HeaderFun = async (facilityId: any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -611,7 +611,7 @@ const DepositPrintPdf = ({
                 <span className="font-semibold text-gray-black font-serif lg:text-xs print:text-[.6rem]">
                   Signature
                 </span>
-                {console.log(payment, "payment")}
+                {/* {console.log(payment, "payment")} */}
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   (
                   {payment?.[0]?.fullName

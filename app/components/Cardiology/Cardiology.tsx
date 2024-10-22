@@ -60,7 +60,7 @@ function Cardiology() {
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(cardiologyPreferences, `cardiologyPreferencess`);
+    // console.log(cardiologyPreferences, `cardiologyPreferencess`);
     setOneHubUserPreferences(cardiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -82,7 +82,7 @@ function Cardiology() {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
     const getData = await cardiologyService.cardiologyTestByReportId(reportId);
-    console.log("getData444455", getData);
+    // console.log("getData444455", getData);
     setCardiologyData({ ...getData });
     (apiBody.clientId = getData?.clientId),
       (apiBody.reportId = reportId),
@@ -119,7 +119,7 @@ function Cardiology() {
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
     apiBody.isProHealth = getData?.isProHealth;
     setReportStatus(() => getData?.status);
-    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+    // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
@@ -153,7 +153,7 @@ function Cardiology() {
 
   const getDoctorInfo = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
@@ -164,7 +164,7 @@ function Cardiology() {
               fullName: item?.attributes?.fullName
             }
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -174,7 +174,7 @@ function Cardiology() {
 
 
   const updateCardiologyData = async (e: any) => {
-    console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
+    // console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
     if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR) {
       apiBody.status = reportStatus;
       if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
@@ -204,35 +204,35 @@ function Cardiology() {
     setOpenDocModal(false);
     let cardiologyData = apiBody;
     cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
-    console.log(cardiologyData?.status, `changedStatus`);
+    // console.log(cardiologyData?.status, `changedStatus`);
     try {
       const response: any = await cardiologyService.addCardiologyReport({ cardiologyData });
       if (response?.data?.Report === 'Please configure the modality and try again once') {
         // const message = `Error Updating report status`;
-        console.log(response?.data?.Report);
+        // console.log(response?.data?.Report);
         toast.error(response?.data?.Report);
       } else {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
       }
     }
     catch (error) {
       const message = `Error Updating report status`;
-      console.log(message, err);
+      // console.log(message, err);
       toast.error(message);
     }
 
 
-    console.log(
-      `cardiologyDatareport`,
-      cardiologyData
-    );
+    // console.log(
+    //   `cardiologyDatareport`,
+    //   cardiologyData
+    // );
     await getDiagnosisItems(router?.query?.reportId);
     setOpenModal(() => false);
   };
 
-  console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
+  // console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
   return (
     <div>
       <AlertMesseages
