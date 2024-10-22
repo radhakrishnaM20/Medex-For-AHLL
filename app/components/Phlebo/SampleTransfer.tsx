@@ -107,9 +107,9 @@ export const SampleTransfer = () => {
       setOpen(true);
       return;
     }
-    if (singleSample?.length > 100) {
+    if (singleSample?.length > 500) {
       singleSample?.forEach((contest: any) => {
-        if (sampleCollectionItemIds.length < 100) {
+        if (sampleCollectionItemIds.length < 500) {
           sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
         }
       });
@@ -125,8 +125,8 @@ export const SampleTransfer = () => {
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
           toast.success("Samples transferred successfully");
-          if (singleSample?.length > 1000) {
-            setAlertMessage('system is allowing to trasnfer 1000 only at a time .Please tranfer one more time for remaining ');
+          if (singleSample?.length > 500) {
+            setAlertMessage('system is allowing to trasnfer 500 only at a time .Please tranfer one more time for remaining ');
             setOpen(true);
             return;
           }
