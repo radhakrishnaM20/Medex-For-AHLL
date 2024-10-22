@@ -107,9 +107,9 @@ export const SampleTransfer = () => {
       setOpen(true);
       return;
     }
-    if (singleSample?.length > 1000) {
+    if (singleSample?.length > 100) {
       singleSample?.forEach((contest: any) => {
-        if (sampleCollectionItemIds.length < 1000) {
+        if (sampleCollectionItemIds.length < 100) {
           sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
         }
       });

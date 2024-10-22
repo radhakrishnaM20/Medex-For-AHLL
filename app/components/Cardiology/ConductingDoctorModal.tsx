@@ -20,6 +20,7 @@ const ConductingDoctorModal = ({
   apiBody,
   setApiBody,
   cardiologyData,
+  setCardiologyData,
   updateCardiologyData,
   setTechnicianNotes,
   technicianNotes,
@@ -52,7 +53,7 @@ const ConductingDoctorModal = ({
     };
     setConductingDoctor(conductingDoctorInfo);
     console.log(conductingDoctorInfo, "conductingDoctorInfo");
-
+    setCardiologyData((objConduct:any)=>({...objConduct,conductingDoctorInfo:conductingDoctorInfo}));
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 

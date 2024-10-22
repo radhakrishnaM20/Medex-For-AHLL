@@ -176,8 +176,13 @@ function Radiology() {
 
   const updateRadiologyData = async (e: any) => {
 
-    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
+    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR ) {
       apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor and try again once.');
+        return;
+      }
     }
     else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;

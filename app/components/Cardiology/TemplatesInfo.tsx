@@ -1320,6 +1320,7 @@ position:absolute;
         <ConductingDoctorModal
           open={openDocModal}
           setOpen={setOpenDocModal}
+          setCardiologyData={setCardiologyData}
           // setRejectReason={setRejectReason}
           apiBody={apiBody}
           cardiologyData={cardiologyData}

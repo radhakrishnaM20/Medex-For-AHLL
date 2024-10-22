@@ -175,14 +175,19 @@ function Cardiology() {
 
   const updateCardiologyData = async (e: any) => {
     console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
-    if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR && apiBody?.conductingDoctorInfo) {
+    if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR) {
       apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor and try again once.');
+        return;
+      }
     }
     else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
       apiBody.status = reportStatus;
       if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
         setOpen(true);
-        setAlertMessage('Please select doctor properly and try again once');
+        setAlertMessage('Please select doctor properly and try again once.');
         return;
       }
     }

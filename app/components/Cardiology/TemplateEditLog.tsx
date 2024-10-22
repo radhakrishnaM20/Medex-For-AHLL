@@ -87,13 +87,6 @@ function TemplateEditLog({
     }
   }, [userPreferences]);
 
-  // useEffect(() => {
-
-  // },[cardiologyData?.reportNotes])
-
-  // if(cardiologyData){
-  //   setReversedReportNotes(cardiologyData?.reportNotes?.reverse())
-  // }
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
