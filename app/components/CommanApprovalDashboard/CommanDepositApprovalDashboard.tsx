@@ -76,7 +76,7 @@ function CommanDepositApprovalDashboard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix()
     });
-    console.log("dateFiltersdateFilters1",dateFilters)
+    console.log("dateFiltersdateFilters1", dateFilters)
 
     let facilityName = "";
     const [selectedDateRanges, setSelectedDateRanges] =
@@ -253,29 +253,43 @@ function CommanDepositApprovalDashboard() {
     ];
 
     const filterOrderByName = (e: any) => {
-        let SerchValue = e.target.value.trim()
+        let SerchValue = e.target.value
         setPatientName(() => SerchValue);
-        let filterSearchKeys = BillingKeys;
-        let tempOrdersArray = storeAllData;
-
-        if (e.target.value.length > 0) {
-            const usingFuse = new Fuse(tempOrdersArray, {
-                keys: filterSearchKeys,
-                includeMatches: true,
-                shouldSort: true,
-                includeScore: true,
-                threshold: 0.4,
-                location: 0,
-                distance: 100,
-                minMatchCharLength: 1,
-            });
-
-            const filteredData = usingFuse.search(`^${SerchValue}`).map((search) => search?.item);
-            setOrderDataByFilter(filteredData)
+        let tempOrderData = [...storeAllData];
+        debugger;
+        console.log(storeAllData, "storeAllData");
+        if (SerchValue?.length > 0) {
+            tempOrderData = tempOrderData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(SerchValue?.toLowerCase())
+                || order?.customerInfo?.phone?.toLowerCase().includes(SerchValue?.toLowerCase())
+                || order?.customerInfo?.email?.toLowerCase().includes(SerchValue?.toLowerCase())
+                || order?.customerInfo?.appUserDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase())
+                || order?.depositDisplayId?.toLowerCase().includes(SerchValue?.toLowerCase()))
+            );
+            setOrderDataByFilter(tempOrderData);
         }
         else {
             setOrderDataByFilter(storeAllData);
         }
+        // let filterSearchKeys = BillingKeys;
+        // let tempOrdersArray = storeAllData;
+
+
+        // if (e.target.value.length > 0) {
+        //     const usingFuse = new Fuse(tempOrdersArray, {
+        //         keys: filterSearchKeys,
+        //         includeMatches: true,
+        //         shouldSort: true,
+        //         includeScore: true,
+        //         threshold: 0.4,
+        //         location: 0,
+        //         distance: 100,
+        //         minMatchCharLength: 1,
+        //     });
+
+        //     const filteredData = usingFuse.search(`^${SerchValue}`).map((search) => search?.item);
+        //     setOrderDataByFilter(filteredData)
+        // }
+
     };
 
 
@@ -622,8 +636,8 @@ function CommanDepositApprovalDashboard() {
                                                     </tr>
                                                 )}
                                                 {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
-                                                {currentPostInPage.length ? (
-                                                    currentPostInPage.map((deposit: any, idx: any) => (
+                                                {currentPostInPage?.length ? (
+                                                    currentPostInPage?.map((deposit: any, idx: any) => (
                                                         <tr key={idx}>
                                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                 {(currentPage - 1) * postPerPage + (idx + 1)}
