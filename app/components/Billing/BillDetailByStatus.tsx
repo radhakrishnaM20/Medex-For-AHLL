@@ -389,7 +389,7 @@ function OpenBill() {
 
   const onDateChange = (dates: any, dateStrings: any) => {
     // console.log("datedatatttaatattata", dates)
-      ; setOrderStatus("")
+    ; setOrderStatus("")
     setPatientName("")
     setOrderFilterBy("");
     setSelectedDateRanges(dates);
@@ -576,12 +576,15 @@ function OpenBill() {
               />
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-              <button
-                onClick={() => getData(dateFilters)}
-                className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
-              >
-                Get Data
-              </button>
+              {
+                loading === false ? <button
+                  onClick={() => getData(dateFilters)}
+                  className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+                >
+                  Get Data
+                </button> : null
+              }
+
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
