@@ -185,7 +185,7 @@ const Mainbody = () => {
     setOrderDataByFilter(fulfilments?.data?.fulfillments?.fulfillments)
     setSearchResultArray(fulfilments?.data?.fulfillments?.fulfillments)
     // console.log(fulfilments?.data?.fulfillments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
-    if (fulfilments?.data?.fulfillments?.length > 0 && ((statusFilter !== ""&&statusFilter !== null&&statusFilter !== undefined) || selectDepartment !== "" || patientName !== "")) {
+    if (fulfilments?.data?.fulfillments?.length > 0 && ((statusFilter !== "" && statusFilter !== null && statusFilter !== undefined) || selectDepartment !== "" || patientName !== "")) {
       getFilteredDataForAll(statusFilter, selectDepartment, patientName);
     }
     setLoading(false);
@@ -536,12 +536,15 @@ const Mainbody = () => {
             />
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
-            <button
-              onClick={() => listOrders(Constants.FIRSTPAGE)}
-              className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
-            >
-              Get Data
-            </button>
+            {
+              loading === false ? <button
+                onClick={() => listOrders(Constants.FIRSTPAGE)}
+                className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+              >
+                Get Data
+              </button> : null
+            }
+
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
             <button
