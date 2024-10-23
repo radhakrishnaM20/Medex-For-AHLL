@@ -235,6 +235,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2));
         apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
         apiSchemaFormat.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
+        apiSchemaFormat.totalAfterDiscount = Number(medexOrder?.totalAfterDiscount.toFixed(2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;

@@ -352,8 +352,6 @@ const BillActionCenter = ({
         validation.push(items);
       }
 
-      // console.log("tableItemData", cancelledItems, tableItemData);
-
       // Iterate through the JSON data and count line items with the status "cancel_requested"
       let selectedCancelRequestedCount: any = 0;
       tableItemData?.forEach((lineItem) => {
@@ -362,13 +360,8 @@ const BillActionCenter = ({
         }
       });
       setCancelRequestedCount(() => Number(selectedCancelRequestedCount));
-      // console.log(
-      //   "cancelRequestedCount",
-      //   Number(selectedCancelRequestedCount),
-      //   ApiData?.lineItems?.length
-      // );
+
     });
-    // console.log("tableItemData", tableItemData);
 
     if (
       cancelledItems.filter(
@@ -532,9 +525,8 @@ const BillActionCenter = ({
   };
 
   const netAmountToPay = totalAmount - cancelledAmount - paidAmount;
-
+  // console.log(apiSchemaData, "cancelOrderWithoutApproval-123456");
   const cancelOrderWithoutApproval = async () => {
-    // console.log(dueAmountForEmail, "dueAmountForEmail");
 
     let tempApiData = apiSchemaData;
     let changeLog: any = apiSchemaData?.changelog;
@@ -596,6 +588,9 @@ const BillActionCenter = ({
     tempApiData.lineItems = tempTableItemData;
     setTableItemData(() => tempTableItemData);
     setApiSchemaData({ ...tempApiData });
+
+    // console.log(tempApiData, "cancelOrderWithoutApproval");
+    
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -606,15 +601,13 @@ const BillActionCenter = ({
         setReason("");
       }
     });
+
   };
 
   const cancelPackage = async (e: any) => {
-    // console.log("refundableAmountForEmailrefundableAmountForEmail", refundableAmountForEmail)
 
     if (
-      refundableAmountForEmail <= 0 &&
-      (apiSchemaData?.orderType === MedexOrderType?.RETAIL || apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) &&
-      apiSchemaData?.status === MedexOrderStatus?.PENDING
+      refundableAmountForEmail <= 0 && apiSchemaData?.status === MedexOrderStatus?.PENDING
     ) {
       cancelOrderWithoutApproval();
       return;
@@ -960,18 +953,18 @@ const BillActionCenter = ({
       setAlertMessage("Please Upload The Documents");
       setLoading(false);
     } else {
-      let objApproval:any =null
+      let objApproval: any = null
       if (
         ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount
-      ){
-         objApproval = await iamService.getApprovalAuthorityList(
+      ) {
+        objApproval = await iamService.getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
           ApprovalType?.DISCRETIONARY_DISCOUNT
           // ApprovalType?.DISCOUNT_APPROVAL
         );
       }
-      else{
+      else {
         objApproval = await iamService.getDiscountApprovalAutohrityList(ApiData?.facilityInfo?.facilityId, ApiData?.discountInfo?.planId);
         if (objApproval?.data?.list === null) {
           setTitleDatavalue(
@@ -1020,7 +1013,7 @@ const BillActionCenter = ({
           // console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
-          if(ApiData?.orderType===MedexOrderType?.RETAIL){
+          if (ApiData?.orderType === MedexOrderType?.RETAIL) {
             router.push({
               pathname: "/billing/retailBill",
               query: {
@@ -1030,7 +1023,7 @@ const BillActionCenter = ({
               },
             });
           }
-          if(ApiData?.orderType===MedexOrderType?.CORPORATE_AGREEMENT){
+          if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
             router.push({
               pathname: "/billing/corporatebill",
               query: {
@@ -1040,7 +1033,7 @@ const BillActionCenter = ({
               },
             });
           }
-          
+
         });
     }
     setLoading(false);

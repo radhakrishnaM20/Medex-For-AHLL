@@ -59,8 +59,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  // console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length, refundDetailsBank?.refundMode, ApiData?.refundInfo?.refundMode)
-
+  
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
 
@@ -85,6 +84,7 @@ const CancelRemarksDialogBox = ({
       [name]: newValue,
     });
   };
+
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -101,7 +101,7 @@ const CancelRemarksDialogBox = ({
       setRefBillNo(() => ApiData?.cancelRefBillNo);
       getOrderdetailsByBillNo(ApiData?.cancelRefBillNo);
     }
-    // console.log("lineItemLength", lineItemLength, cancelRequestedCount)
+   
   }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {
@@ -328,7 +328,7 @@ const CancelRemarksDialogBox = ({
                             </div>
                             <div className="col-span-1">
                               <label className="text-sm ml-1">
-                                Ref.Bill No
+                                New Bill No
                               </label>
                               <input
                                 type="text"
@@ -339,7 +339,7 @@ const CancelRemarksDialogBox = ({
                                 className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                 value={refBillNo}
                                 onChange={(e: any) => setRefBillNo(e.target.value)}
-                                placeholder="Ref.Bill No"
+                                placeholder="New Bill No"
                               />
                             </div>
                             <div className="col-span-1">
@@ -427,9 +427,7 @@ const CancelRemarksDialogBox = ({
 
                         </>
                     }
-                    {/* <>
-                      {
-                        ApiData?.cancelRefBillNo ? */}
+                   
                     <>
                       <div className="grid grid-cols-2 gap-4">
 
