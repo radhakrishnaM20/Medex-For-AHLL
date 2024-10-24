@@ -1,6 +1,7 @@
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useRef, useState } from "react";
+import { SearchIcon } from "@heroicons/react/solid";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import Router from "next/router";
 import moment from "moment";
@@ -167,6 +168,11 @@ const Mainbody = () => {
   //   listOrders(Constants.FIRSTPAGE);
   // }, [dateFilters]);
 
+  const handleKeyDown = (event:any) => {
+    if (event.key === 'Enter') {
+      listOrders(Constants.FIRSTPAGE)
+    }
+  };
   const listOrders = async (action: any) => {
     setLoading(true);
 
@@ -461,6 +467,7 @@ const Mainbody = () => {
                   }}
                   autoComplete="off"
                   defaultValue={selectDepartment}
+                  onKeyDown={handleKeyDown}
                 />
                 <ul>
                   {subDepartmentList?.length > 0 && selectDepartment?.length > 0
@@ -532,17 +539,30 @@ const Mainbody = () => {
               value={patientName}
               className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => FilterOrderByAppointmentId(e)}
+              onKeyDown={handleKeyDown}
               type="text"
             />
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
             {
-              loading === false ? <button
-                onClick={() => listOrders(Constants.FIRSTPAGE)}
-                className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
-              >
-                Get Data
-              </button> : null
+              loading === false ? 
+              <button
+              className="bg-transparent hover:bg-indigo-500 text-indigo-700 font-semibold hover:text-white py-2 px-4 border border-indigo-500 hover:border-transparent rounded mt-3"
+              onClick={() => listOrders(Constants.FIRSTPAGE)}
+              aria-label="Search"
+            >
+              <SearchIcon
+                className="h-5 w-5"
+                aria-hidden="true"
+              />
+            </button>
+              // <button
+              //   onClick={() => listOrders(Constants.FIRSTPAGE)}
+              //   className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+              // >
+              //   Get Data
+              // </button> 
+              : null
             }
 
           </div>
