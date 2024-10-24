@@ -111,7 +111,7 @@ function ApplyDiscount({
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
       setIsSelectedDiscretionaryDisocunt(() => true);
     }
-    alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
+    // alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
     console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType,discountInfo,discountApprover]);
 

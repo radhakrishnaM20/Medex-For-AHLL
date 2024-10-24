@@ -16,7 +16,7 @@ import TrackApprovalsSlider from "../TrackApprovalsSlider";
 import ordersService from "../../../services/orders.service";
 import Router from "next/router";
 import router, { useRouter } from "next/router";
-import { Sku_Type } from "../../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../../models/MedexSku";
 import moment from "moment";
 import ChangeFacilitySlider from "../ChangeFacilitySlider";
 import { map } from "rxjs";
@@ -648,7 +648,7 @@ const CorporateItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
-                              (contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ? <>
+                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
                                 <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
                                 /></> : null

@@ -55,7 +55,8 @@ const BillAddItem = ({
   setApiSchemaData,
   selectedAgreement,
   setDiscountInfo,
-  discountInfo
+  discountInfo,
+  itemTypes
   // apiData
 }: any) => {
   const [filterData, setFilterData] = useState([]);
@@ -567,6 +568,7 @@ const BillAddItem = ({
     if (text.length > 0) {
       if (searchItemFrom === SearchItemFrom?.SKU) {
         skuList(text);
+        alert('list');
       } else {
         searchItems(text);
       }
@@ -903,6 +905,7 @@ const BillAddItem = ({
         sponsorshipInfo: {
           sponsorship: selectedAgreement?.sponsershipPercentage ? selectedAgreement?.sponsershipPercentage : selectedAgreement?.sponsorshipPercent,
         },
+        packageCategory: items?.sku?.packageCategory
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;

@@ -147,7 +147,10 @@ const BillActionCenter = ({
   checkOutButtonDisbale,
   setCheckOutButtonDisbale,
   cleardiscountButtonDisbale,
-  setCleardiscountButtonDisbale
+  setCleardiscountButtonDisbale,
+  setDiscountInfo,
+  itemsFromRateCard,
+  setItemsFromRateCard
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -590,7 +593,7 @@ const BillActionCenter = ({
     setApiSchemaData({ ...tempApiData });
 
     // console.log(tempApiData, "cancelOrderWithoutApproval");
-    
+
     await ordersService.createOrdersData(tempApiData).then((res) => {
       if (res?.data?.status == "Success") {
         setTitleDatavalue("Updated Successfully");
@@ -1702,8 +1705,6 @@ const BillActionCenter = ({
     }
 
     let tempApiData = { ...apiSchemaData };
-    // console.log("apidata val tr temp", ApiData, tempApiData)
-
 
     const getCreditNotes = await creditNoteService
       .creditnoteByOrderId(apiSchemaData?.orderId)
@@ -1719,10 +1720,6 @@ const BillActionCenter = ({
         }
       })
     }
-    // console.log("docsss1111111", reqDocCount, apiSchemaData?.supportedDocuments?.length, billInstructions, tempApiData?.supportedDocuments?.length, ApiData?.supportedDocuments?.length)
-    // console.log("docsss111111122", reqDocCount ===
-    //   ApiData?.supportedDocuments?.length, reqDocCount !==
-    // ApiData?.supportedDocuments?.length)
 
     if (
       reqDocCount ===
@@ -2723,6 +2720,10 @@ const BillActionCenter = ({
             setRefundDetailsBank={setRefundDetailsBank}
             collectRefundDetails={collectRefundDetails}
             setCollectRefundDetails={setCollectRefundDetails}
+            setDiscountInfo={setDiscountInfo}
+            discountInfo={discountInfo}
+            itemsFromRateCard={itemsFromRateCard}
+            setItemsFromRateCard={setItemsFromRateCard}
           />
         </div>
       </ValueTransferModal>
@@ -3179,16 +3180,7 @@ const BillActionCenter = ({
                             Proceed For Approval
                           </button>
                         )}
-                        {
-                          // (console.log(
-                          //   "discountApprovalHandler",
-                          //   ApiData?.discountInfo?.discountStatus ===
-                          //   DiscountStatus?.pending &&
-                          //   (ApiData?.status === MedexOrderStatus?.OPEN ||
-                          //     ApiData?.status === MedexOrderStatus?.NEW)
-                          // ) && !onlyRegFeeIsPresent,
-                          //   onlyRegFeeIsPresent)
-                        }
+
                       </div>
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage

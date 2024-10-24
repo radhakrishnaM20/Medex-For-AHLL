@@ -1073,6 +1073,7 @@ const BillTotal = ({
   const PostBillingRefundNoteFun = () => {
     setShowPostBillingDiscountModel(true);
   };
+  console.log(tableItemData, "tableItem-data");
 
   useEffect(() => {
     setTotalBillAmount(() => localTotalBillAmount);
@@ -1082,25 +1083,32 @@ const BillTotal = ({
     setTotalRefundForSponsor(() => localRefundToSponsor);
     setRefundedToSponsor(() => localRefundedToSponsor);
     setApiSchemaData((apiSchemaData: any) => ({
-      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount,totalPaidAmount:localTotalPaidAmount / 100,
+      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
       refundableAmount: localTotalRefundableAmount,
     }));
     setRefundableAmountForEmail(() => localTotalRefundableAmount);
     setTotalRefundableAmount(() => localTotalRefundableAmount);
     setTotalDueAmount(() => localTotalDueAmount);
     setDueAmountForEmail(() => localTotalDueAmount);
+    setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
+    // alert(`total-${localTotalBillAmount}`);
   }, [totalBillAmount, cancelledItems,
     mappedItems,
     tableItemData])
 
   useEffect(() => {
-    getTotalAmount();
-    getTotalSponsorShipAmount();
-    getTotalAfterDiscountAmount();
-    getTotalPaidAmount();
-    getSponsorRefundableAmount();
-    calculatRefundedSponsorAmount();
-    calculatAmountDue();
+    // (async () => {
+       getTotalAmount();
+       getTotalSponsorShipAmount();
+       getTotalAfterDiscountAmount();
+       getTotalPaidAmount();
+       getSponsorRefundableAmount();
+       calculatRefundedSponsorAmount();
+       calculatAmountDue();
+       postBillDiscountAmount();
+      alert('total');
+    // })
+
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -1119,8 +1127,7 @@ const BillTotal = ({
       const total = Number(item?.netValue) || 0;
       return accumulator + total;
     }, 0);
-    // setTotalBillAmount(() => localTotalBillAmount);
-    // setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAmount: localTotalBillAmount }));
+
   }
   const getTotalSponsorShipAmount = () => {
     localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
@@ -1441,7 +1448,7 @@ const BillTotal = ({
       ) : (Number(accumulator) + 0)
     },
       0);
-     
+
     activeLineItemsRegSum = tableItemData?.reduce(function (
       accumulator: any,
       item: any,
@@ -1525,6 +1532,12 @@ const BillTotal = ({
     }
 
   };
+
+  const postBillDiscountAmount = () => {
+    if (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus?.rejected) {
+      localTotalRefundForPostBillDiscount = apiSchemaData?.postBillDiscount?.refundOnPostBill;
+    }
+  }
 
   // console.log(apiSchemaData, "localTotalDueAmount-55555");
   const calculatRefundedSponsorAmount = () => {
@@ -1658,22 +1671,22 @@ const BillTotal = ({
                 ) : null}
 
                 {apiSchemaData.status === MedexOrderStatus.CLOSED &&
-                  !apiSchemaData?.postBillDiscount 
-                  && apiSchemaData?.totalPaidAmount > 0 
+                  (!apiSchemaData?.postBillDiscount || apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.rejected)
+                  && apiSchemaData?.totalPaidAmount > 0
                   ? (
-                  <div className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0">
-                    <SpecialDiscount
-                      apiSchemaData={apiSchemaData}
-                      setApiSchemaData={setApiSchemaData}
-                      updateHandler={updateHandler}
-                      getApprovalAuthorityForDiscount={
-                        getApprovalAuthorityForDiscount
-                      }
-                      tableItemData={tableItemData}
-                      setHideCancel={setHideCancel}
-                    />
-                  </div>
-                ) : null}
+                    <div className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0">
+                      <SpecialDiscount
+                        apiSchemaData={apiSchemaData}
+                        setApiSchemaData={setApiSchemaData}
+                        updateHandler={updateHandler}
+                        getApprovalAuthorityForDiscount={
+                          getApprovalAuthorityForDiscount
+                        }
+                        tableItemData={tableItemData}
+                        setHideCancel={setHideCancel}
+                      />
+                    </div>
+                  ) : null}
                 {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}

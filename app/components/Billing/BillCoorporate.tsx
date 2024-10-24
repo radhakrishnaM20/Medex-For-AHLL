@@ -285,6 +285,7 @@ const BillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
+      packageCategory: skuInclusion?.package?.packageCategory,
       capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,

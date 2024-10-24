@@ -15,6 +15,7 @@ import ValueTransferItemList from "./ValueTransferItemList";
 import Message from "./Message";
 import { ValueTransferItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
+import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -32,6 +33,10 @@ const ValueTransferBillInfo = ({
   setRefundDetailsBank,
   collectRefundDetails,
   setCollectRefundDetails,
+  setDiscountInfo,
+  discountInfo,
+  itemsFromRateCard,
+  setItemsFromRateCard
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -57,7 +62,7 @@ const ValueTransferBillInfo = ({
       let allAgreements = getItems?.data?.agreements;
       let agreement: any = {};
       allAgreements?.filter((agg: any) => {
-        if (agg.agreementId === apiData?.agreementInfo?.agreementId &&agg.agreementName===apiData?.agreementInfo?.agreementName ) {
+        if (agg.agreementId === apiData?.agreementInfo?.agreementId && agg.agreementName === apiData?.agreementInfo?.agreementName) {
           agreement = agg;
           return;
         }
@@ -206,7 +211,7 @@ const ValueTransferBillInfo = ({
   };
 
   const isCorporateNamesHandler = async (skuInclusion: any) => {
-    
+
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
@@ -334,7 +339,7 @@ const ValueTransferBillInfo = ({
           : "");
       inclusions.push({ ...objInclusionsSchema });
     }
-    
+
     let lineItemsSchema = {
       agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -343,7 +348,7 @@ const ValueTransferBillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
-      capAppointmentPackageId:skuInclusion?.package?.capAppointmentPackageId,
+      capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage,
       },
@@ -432,7 +437,7 @@ const ValueTransferBillInfo = ({
       //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
       lineItemsSchema.taxGroup = taxGroup;
     }
-    
+
     lineItemsSchema.sponsorshipAmount = Number(
       (lineItemsSchema?.sponsorshipAmount).toFixed(2)
     );
@@ -662,6 +667,13 @@ const ValueTransferBillInfo = ({
                   onSelect={packageSelectionhandler}
                 />
               </div>
+              <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
+                {loaderForPackage ? <Loader /> : null}
+              </div>
+            </div>
+            <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-left ">
+             
+              
               <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
                 {loaderForPackage ? <Loader /> : null}
               </div>

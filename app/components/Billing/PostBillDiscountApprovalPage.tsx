@@ -43,7 +43,7 @@ const PostBillDiscountApprovalPage = () => {
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
   const isResetBtnDisable = queryParams.get('resetButtonDisable') === 'true';
-
+const[shown,setShown]=useState(false);
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
   const [showResetButtons, setShowResetButtons] = useState(!isResetBtnDisable);
 
@@ -93,6 +93,7 @@ const PostBillDiscountApprovalPage = () => {
   const [actionDisabled, setActionDisabled] = useState(false)
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  const [dueAmountForEmail, setDueAmountForEmail] = useState(0);
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] =
     useState(0);
   const [
@@ -1092,6 +1093,7 @@ const PostBillDiscountApprovalPage = () => {
             setActionDisabled={setActionDisabled}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
+            setShown={setShown}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}
@@ -1109,6 +1111,7 @@ const PostBillDiscountApprovalPage = () => {
             setTotalRefundedAmount={setTotalRefundedAmount}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+            setDueAmountForEmail={setDueAmountForEmail}
           />
         </div>
       </div>

@@ -172,8 +172,8 @@ const CorporateBill = () => {
           )
           .then((res) => res.data?.order);
 
-       console.log(medexOrder,"medexOrdermedexOrdermedexOrdermedexOrder-11111");
-       
+        console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
+
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -301,7 +301,7 @@ const CorporateBill = () => {
         if (medexOrder?.discountInfo?.approverInfo) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
-        setDiscountInfo(()=>medexOrder?.discountInfo);
+        setDiscountInfo(() => medexOrder?.discountInfo);
         setGetDiscountStatus(
           getScopes?.filter(
             (AllScopes: any) =>
@@ -1832,6 +1832,10 @@ const CorporateBill = () => {
                   authorityApproverForDiscretionary
                 }
                 discountApprover={discountApprover}
+                setDiscountInfo={setDiscountInfo}
+                discountInfo={discountInfo}
+                itemsFromRateCard={itemsFromRateCard}
+                setItemsFromRateCard={setItemsFromRateCard}
               />
             </Suspense>
           }
@@ -1965,11 +1969,13 @@ const CorporateBill = () => {
                     consultationData={consultationData}
                     orderType={apiSchemaData?.orderType}
                     ApiData={apiSchemaData}
+                    setApiData={setApiSchemaData}
                     itemsFromRateCard={itemsFromRateCard}
                     setItemsFromRateCard={setItemsFromRateCard}
                     open={openConsultation}
                     setOpen={setOpenConsultation}
                     tableItemData={tableItemData}
+                    setTableItemData={setTableItemData}
                     selectedAgreement={selectedAgreement}
                   />
                 ) : null}
@@ -2000,7 +2006,7 @@ const CorporateBill = () => {
               <>
                 {
                   // (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
-                    getDiscountStatus &&
+                  getDiscountStatus &&
                     tableItemData?.length > 0 &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount

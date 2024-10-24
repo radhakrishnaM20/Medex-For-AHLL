@@ -52,7 +52,11 @@ const BillAddDoctors = ({
   ApiData,
   tableItemData,
   itemsFromRateCard,
-  setItemsFromRateCard
+  setItemsFromRateCard,
+  setTableItemData,
+  setApiData,
+  setDiscountInfo,
+  discountInfo
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -348,6 +352,12 @@ const BillAddDoctors = ({
             setSelectedDoctorDetails={setSelectedDoctorDetails}
             consultationData={consultationData}
             onItemSelected={onItemSelected}
+            setTableItemData={setTableItemData}
+            setApiData={setApiData}
+            apiData={ApiData}
+            tableItemData={tableItemData}
+            setDiscountInfo={setDiscountInfo}
+            discountInfo={discountInfo}
           />
         ) : null}
       </div>

@@ -77,6 +77,7 @@ const RetailBill = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  
   const [
     authorityApproverForDiscretionary,
     setAuthorityApproverForDiscretionary,
@@ -89,6 +90,7 @@ const RetailBill = () => {
   const [buttonDisable, setButtonDisable] = useState(false);
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+  const [dueAmountForEmail, setDueAmountForEmail] = useState(0);
   const [shown, setShown] = useState(false);
   let estimateRoutingStatus = false;
 
@@ -1191,6 +1193,7 @@ const RetailBill = () => {
             discountInfo={discountInfo}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
+            setDueAmountForEmail={setDueAmountForEmail}
           />
         </div>
       </div>
