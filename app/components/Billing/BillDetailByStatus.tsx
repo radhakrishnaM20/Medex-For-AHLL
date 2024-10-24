@@ -14,6 +14,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
+import { SearchIcon } from "@heroicons/react/solid";
 import {
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -442,6 +443,11 @@ function OpenBill() {
       `/customer/${context?.customerInfo?.medexUID}`
     )
   }
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      getData(dateFilters);
+    }
+  };
 
   return (
     <>
@@ -561,6 +567,7 @@ function OpenBill() {
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => FilterByCommon(e)}
+                onKeyDown={handleKeyDown}
                 type="text"
               />
             </div>
@@ -577,12 +584,25 @@ function OpenBill() {
             </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {
-                loading === false ? <button
-                  onClick={() => getData(dateFilters)}
-                  className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
-                >
-                  Get Data
-                </button> : null
+                loading === false ? 
+                <button
+                className="bg-transparent hover:bg-indigo-500 text-indigo-700 font-semibold hover:text-white py-2 px-4 border border-indigo-500 hover:border-transparent rounded mt-3"
+                onClick={() => getData(dateFilters)}
+                aria-label="Search"
+              >
+                <SearchIcon
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                />
+              </button>
+                
+                // <button
+                //   onClick={() => getData(dateFilters)}
+                //   className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+                // >
+                //   Get Data
+                // </button>
+                 : null
               }
 
             </div>
