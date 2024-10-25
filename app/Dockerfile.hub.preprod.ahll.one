@@ -51,11 +51,12 @@ RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.preprod.ahll.one/api >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
+RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://35.154.164.144:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
-RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=8ffcb340b63edcf5491c5f2330c375e2e2682062da1e3ea03a7aa7990d893774252e3069d8a06756d576d9a40658262a4ad7df736ce13b5ff761f02fecc83d7a278be8aeb61752abf9fda6d6a56c453dfbec538d03c49a7eec0aadefc7e0211d13970f5735c403ade537a04274b479e4ab7e0bcf926eb2486e2c6519a905fda1>> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=aa02564742acb7e1dbdc4434632b8598bbddd51834d0b3f361e575e84247116473e023785f9ba2d7b86607e61a62c1b90eddcefed60c784bd04cd8f94c3925633877e9fe4b103b07ef27d76e884d5b3a138c88558ec7e8718a7818430a29132f40ea530eabe9d3412a23e07cd2abd67fbed876d4885a067750d005418b98c396>> .env.local
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

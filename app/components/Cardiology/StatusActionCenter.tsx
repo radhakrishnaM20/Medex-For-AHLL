@@ -24,7 +24,10 @@ function StatusActionCenter({
   updateCardiologyData,
   apiBody,
   loading,
-  setLoading
+  setLoading,
+  setReportStatus,
+  setCardiologyData,
+  isPacs
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -42,6 +45,8 @@ function StatusActionCenter({
     (state: any) => state.loggedInUserInfo
   );
 
+  // console.log(getScopes?.length, isPacs, "getScopesgetScopes");
+
   const getNextPossibleEvents = async () => {
     let events = [];
     try {
@@ -50,37 +55,59 @@ function StatusActionCenter({
       );
       events = getNextEvents?.data?.nextEvents;
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
-    setNextPossibleEvents(events);
+
+
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
 
-      console.log(
-        userPreferences?.preferenceInfo?.cardiologyActions?.config
-          ?.isCardiologyUpdateStatusEnable,
-        `userPreferencesradiology`
-      );
+      // console.log(
+      //   userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable
+      //   , events,
+      //   `userPreferencesradiology`
+      // );
+      if (isPacs === "true") {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+          events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED || status === CardiologyStatus?.CANCELLED);
+        }
+        else {
+          events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED);
+        }
+      } else {
+        if (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable === true) {
+        }
+        else {
+          events = events?.filter((status: any) => status !== CardiologyStatus?.CANCELLED);
+        }
+      }
+
       setUpdateStatusVisible(
         userPreferences?.preferenceInfo?.cardiologyActions?.config
           ?.isCardiologyUpdateStatusEnable
       );
     }
+    setNextPossibleEvents(events);
   };
 
   const handleSubmit = () => {
-    apiBody.status = selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    // let objStatus = selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    setReportStatus(() => CardiologyStatus?.REPORT_CANCELLED);
+    apiBody.status = CardiologyStatus?.REPORT_CANCELLED;  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    cardiologyData.status = CardiologyStatus?.REPORT_CANCELLED;
+    setCardiologyData((objCardio: any) => ({ ...objCardio, status: CardiologyStatus?.REPORT_CANCELLED }));  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
     updateCardiologyData();
   }
-  console.log(cardiologyData, "cardiologyDatacardiologyData-----!!!!")
+  // console.log(cardiologyData, selectedStatus, apiBody, "cardiologyDatacardiologyData-----!!!!");
+
   useEffect(() => {
 
     getNextPossibleEvents();
     getReportAccess();
-  }, [cardiologyData]);
+  }, [cardiologyData, isPacs]);
 
 
   useEffect(() => {
@@ -91,7 +118,7 @@ function StatusActionCenter({
   const closebox = () => {
     setOpenCommentBox(false);
   }
-  console.log("OpenCommentBox-123", apiBody);
+  // console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -128,7 +155,7 @@ function StatusActionCenter({
       return age;
     }
   };
-
+  // console.log(apiBody, `123212`);
   const updateStatus = async (e: any) => {
 
     if (e.target.value === CardiologyStatus?.CANCELLED || e.target.value === CardiologyStatus?.REPORT_CANCELLED) {
@@ -136,7 +163,7 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-    apiBody.status = e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value;
+    setReportStatus(() => e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value);
 
     if (e.target.value === CardiologyStatus?.REPORT_DRAFTED && cardiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -147,10 +174,10 @@ function StatusActionCenter({
     }
 
     setLoading(true);
-    setOpenCommentBox(true);
+    if (e.target.value !== CardiologyStatus?.CANCELLED) {
+      setOpenCommentBox(true);
+    }
 
-
-    console.log(e.target.value, `123212`);
 
 
     if (e.target.value !== CardiologyStatus?.CANCELLED) {
@@ -159,7 +186,7 @@ function StatusActionCenter({
       }
     }
     setLoading(false);
-
+    // alert(e.target.value);
     const statusLogSchema = {
       status: e.target.value === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : e.target.value,
       // subStatus: subStatusState,
@@ -206,7 +233,7 @@ function StatusActionCenter({
     await cardiologyService
       .machineMetaInfo(cardiologyData?.status)
       .then((response: any) => {
-        console.log("meta data response", response?.data?.metaData);
+        // console.log("meta data response", response?.data?.metaData);
         setMachineAccess(response?.data?.metaData?.reportAccess);
         if (
           response?.data?.metaData?.reportAccess === "provider" &&
@@ -221,7 +248,7 @@ function StatusActionCenter({
       })
       .catch((err) => {
         const message = `Error getting Meta Data `;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   };
@@ -245,13 +272,14 @@ function StatusActionCenter({
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
+        window.location.reload();
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   }
@@ -312,7 +340,7 @@ function StatusActionCenter({
               </dd>
             </div>
             <div className="sm:col-span-1"></div>
-            {console.log("updateStatusVisible", cardiologyData)}
+            {/* {console.log("updateStatusVisible", cardiologyData)} */}
             <div className="flex">
               <div className="-ml-[16rem] -mt-[1rem]">
                 {
@@ -434,10 +462,10 @@ function StatusActionCenter({
                 </dd>
               </div>
               <div className=" grid grid-cols-6">
-                {console.log(
+                {/* {console.log(
                   "customer type handling",
                   cardiologyData?.customerInfo?.appUserInfo?.fdeFeedback
-                )}
+                )} */}
                 {cardiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
                   (feedbackType: any, idx: any) =>
                     feedbackType?.isChecked === true ? (
@@ -598,6 +626,7 @@ function StatusActionCenter({
         cardiologyData={cardiologyData}
         // setApiBody={setApiBody}
         updateCardiologyData={updateCardiologyData}
+        setReportStatus={setReportStatus}
       // rejectDiscount={rejectDiscount}
       />
       <AlertMesseages

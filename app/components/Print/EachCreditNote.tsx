@@ -66,7 +66,7 @@ function EachCreditNote({ creditNote }: any) {
                   creditNoteData?.map((creditNote: any, idx: any) => (
                   
                     <tr key={idx}>
-                        {console.log("dwefsgdfhdfsweewdfsgdhfgdd",creditNote)}
+                        {/* {console.log("dwefsgdfhdfsweewdfsgdhfgdd",creditNote)} */}
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>

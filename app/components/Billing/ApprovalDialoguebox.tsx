@@ -19,7 +19,10 @@ export default function ApprovalDialogueBox({ open, setOpen, message, approvalPa
                 if (res?.status === 200) {
                     setOpen(false);
                     // setFlag(false)
-                } else return
+                } else {
+                    alert('Action is timeout.Please try again');
+                    return;
+                }
             });
             setOpen(false);
             location.reload();

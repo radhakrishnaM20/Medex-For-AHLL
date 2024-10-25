@@ -20,7 +20,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
       await patientDepositService.getPatientDepositHistoryByAppUserId(
         customerId ? customerId : router?.query?.appUserId
       );
-    console.log("patientDepositHistoryData?.data?.getHistory", patientDepositHistoryData?.data?.getHistory)
+    // console.log("patientDepositHistoryData?.data?.getHistory", patientDepositHistoryData?.data?.getHistory)
     setPatientDepositHistory(patientDepositHistoryData?.data?.getHistory);
     setAllTransactionsData(patientDepositHistoryData?.data?.getHistory);
     setTransationTypeFilter(patientDepositHistoryData?.data?.getHistory);
@@ -181,10 +181,10 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200 bg-white">
-                    {console.log("patientDepositHistorypatientDepositHistory",patientDepositHistory)}
+                    {/* {console.log("patientDepositHistorypatientDepositHistory", patientDepositHistory)} */}
                     {
                       patientDepositHistory?.length ? (
-                        patientDepositHistory.map((history: any, idx: any) => (
+                        patientDepositHistory?.sort((a: any, b: any) => b?.metaInfo?.createdAt - a?.metaInfo?.createdAt)?.map((history: any, idx: any) => (
                           paymentSummary = 0,
                           history?.paymentInfo ? history?.paymentInfo?.map((objPaymodes: any, objIdx: any) => (
                             paymentSummary = Number(paymentSummary) + Number(objPaymodes?.paymentAmount / 100),
@@ -213,7 +213,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 >
                                   {history?.transactionType === "credit" ||
                                     history?.transactionType === "patientDeposit"
-                                    ? objPaymodes?.paymentMethod === "medex_patientDeposit" &&  history?.transactionType === "debit" ? 'refund' : objPaymodes?.paymentMethod
+                                    ? objPaymodes?.paymentMethod === "medex_patientDeposit" && history?.transactionType === "debit" ? 'refund' : objPaymodes?.paymentMethod
                                     : objPaymodes?.paymentMethod === "Self_Refund" ? "Self_Refund" : "Adjusted"}
                                 </p>
                               </td>
@@ -253,7 +253,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 {history?.transactionType === "credit" ||
                                   history?.transactionType === "patientDeposit" || history?.refundReason?.length ? <Printer type="submit"
                                     onClick={() => {
-                                      console.log(objPaymodes, "objPaymodes")
+                                      // console.log(objPaymodes, "objPaymodes")
                                       window.open(
                                         `/print/depositPrintPdf?patientDepsoitHistoryId=${objPaymodes?.paymentDisplayId}`),
                                         localStorage.setItem(

@@ -45,6 +45,13 @@ class AHLLCASHACKNOWLEDGEMENT {
             url: `${this.ordersConfig.url}/${this.ordersConfig.path.cashAcknowledgements.updateCashAcknowledgement}/${acknowledgmentId}`, data
         })
     }
+    getCreditNotesByResourceId(params = {}) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.creditNote.getCreditNotesByResourceId}`,
+            data: params
+        })
+    }
 }
 
 const ahllCashAcknowledgmentService = new AHLLCASHACKNOWLEDGEMENT();

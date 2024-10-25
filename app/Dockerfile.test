@@ -56,7 +56,7 @@ RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://104.211.220.9:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=2b0ed55381c4eda4f8d5b3f243df8d739876cbddb79a6e8ed8d837e27ab1e8bcc437ab4bfa02a3951115cdabb84c6e4b734caac1457bad6096bf44dacc133b5c37eaa90ff515054f037c9effa4a81933ef9c21a4c83bc0d63909c5b917ef8cd9adc3adf3686756c1c635eab269b2c0b673c8958cb3342eacf70e6d8b207206f8 >> .env.local
-
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=0 >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

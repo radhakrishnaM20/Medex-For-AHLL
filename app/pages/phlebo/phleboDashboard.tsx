@@ -11,9 +11,11 @@ import React, { useEffect, useState } from "react";
 import { SamplesCollected } from "../../components/Phlebo/SamplesCollected";
 import { SamplesTransferred } from "../../components/Phlebo/SamplesTransferred";
 import { SamplesCancelled } from "../../components/Phlebo/SamplesCancelled";
+import { SamplesGenerated } from "../../components/Phlebo/SamplesGenerated";
 
 class TabNames {
   static PENDING = "Pending";
+  // static GENERATED = "Generated";
   static COLLECTED = "Collected";
   static TRANSFERRED = "Transferred";
   static CANCELLED = "Cancelled";
@@ -22,6 +24,7 @@ class TabNames {
 const phleboDashboard = () => {
   const [tabs, setTabs] = useState<any>([
     { name: TabNames.PENDING, href: "#", current: true },
+    // { name: TabNames.GENERATED, href: "#", current: true },
     { name: TabNames.COLLECTED, href: "#", current: true },
     { name: TabNames.TRANSFERRED, href: "#", current: true },
     { name: TabNames.CANCELLED, href: "#", current: true }
@@ -43,6 +46,8 @@ const phleboDashboard = () => {
     switch (selectedTab?.name) {
       case TabNames.PENDING:
         return <LabSamplesDashboard />;
+        // case TabNames.GENERATED:
+        //   return <SamplesGenerated />;
       case TabNames.COLLECTED:
         return <SamplesCollected />;
       case TabNames.TRANSFERRED:

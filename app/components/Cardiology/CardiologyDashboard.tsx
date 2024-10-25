@@ -18,23 +18,28 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
-
+import 'moment-timezone';
+import Model from "../Billing/model";
 const { RangePicker } = DatePicker;
 
-function CardiologyDashboard() {
+function CardiologyDashboard({isPacs}) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  const [openModal, setOpenModal] = useState(false);
+  // console.log("dateFiltersdateFilters", dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    // console.log('datadtatatatatatat', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -54,17 +59,19 @@ function CardiologyDashboard() {
     }
   };
   const addDateFilter = () => {
+   
     const dates = selectedDateRanges;
-    if (dates && dates.length === 2) {
+    if (dates && dates?.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment?.unix(dates?.[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment?.unix(dates?.[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
     setOpenCalendar(false);
+    
   };
 
   const [loading, setLoading] = useState(false);
@@ -78,10 +85,22 @@ function CardiologyDashboard() {
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
+  const [departmentFilter, setDepartmentFilter] = useState<any>(null);
+  const [testNameFilter, setTestNameFilter] = useState<any>(null);
+
+  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+  const [orderDate, setOrderDate] = useState("");
+  
+  const [testName, setTestName] = useState("");
+  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
+  const [uniqueDepartments, setUniqueDepartments] = useState([]);
+  const [uniqueTestName, setUniqueTestName] = useState([]);
+
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
 
   const currentPost = paginateIndex(currentPage, postPerPage, cardiologyData);
   const paginate = (pageNumber: number) => {
@@ -118,89 +137,150 @@ function CardiologyDashboard() {
     return dateg;
   };
 
-  const filterOrderByName = (e: any, searchKey: string) => {
-    if (searchKey == "mrNumber") {
-      setLabNumber(e.target.value);
-    } else {
-      setPatientName(e.target.value);
-    }
 
-    if (e.target.value.length > 0) {
-      const usingFuse = new Fuse(cardiologyData, {
-        useExtendedSearch: true,
-        keys: [
-          "customerInfo.fullName",
-          "customerInfo.appUserDisplayId",
-          "customerInfo.phone",
-          "orderInfo.orderDisplayId",
-          "orderInfo.orderId",
-          "status",
-          "testName",
-          "customerInfo.appUserInfo.firstName",
-          "customerInfo.appUserInfo.lastName",
-          "customerInfo.appUserInfo.middleName",
-          "orderInfo.visitDisplayId",
-          "orderInfo.orderBillId"
-        ],
-      });
-
-      let result = usingFuse
-        .search(`^${e.target.value}`)
-        .map((search) => search.item);
-
-      setCardiologyDataByFilter([...result]);
-    } else {
-      setCardiologyDataByFilter(cardiologyData);
-    }
-    paginate(1);
-  };
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setCardiologyDataByFilter(cardiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
+
 
   useEffect(() => {
     getDiagnosisItems();
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
+    setOpenModal(()=>true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     // filters["serviceType"] = ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION;
     // filters[]
-    if (dateFilters.from) {
+    if (dateFilters?.from) {
       Object.assign(filters, dateFilters);
     }
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData");
-    setCardiologyDataByFilter(getCollection?.data?.data);
+    // console.log(getCollection?.data?.data, "cardiologyData");
+    setCardiologyDataByFilter(()=>getCollection?.data?.data);
+    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
+    setUniqueDepartments(() => uniqueDepartmentsName)
+
+    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    setUniqueTestName(() => uniqueTestNameList)
     setCardiologyData(getCollection?.data?.data);
+    setOpenModal(()=>false);
   };
 
-  {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
-  }
 
-  {
-    console.log(currentPostInPage, "currentPostInPage11");
-  }
+
+  // {
+  //   console.log(currentPostInPage, "currentPostInPage11");
+  // }
 
   const routeToCardiology = (reportId: any) => {
     // router.query.reportId = reportId;
-    router.push(`./cardiology?reportId=${reportId}`);
+    router.push(`./cardiology?reportId=${reportId}&isRequired=${isPacs}`);
   };
 
+
+
+  const FilterByTestName = (e) => {
+    setOpenModal(()=>true);
+    setTestName(() => e.target.value);
+    AllFilters(departmentFilterBy, e.target.value, patientName);
+    setOpenModal(()=>false);
+  }
+  const FilterByDepartment = (e) => {
+    setOpenModal(()=>true);
+    setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    cardiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
+    AllFilters(e.target.value, testName, patientName);
+    setOpenModal(()=>false);
+  }
+  
+
+
+  const FilterByCommon = (e) => {
+    setOpenModal(()=>true);
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
+    setPatientName(() => SerchValue);
+    AllFilters(departmentFilterBy, testName, SerchValue);
+    setOpenModal(()=>false);
+  }
+  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
+    setOpenModal(()=>true);
+    let tempOrdersArray = [...cardiologyData]
+    let result: any = tempOrdersArray;
+    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+    }
+    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+    }
+    // console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          result = tempOrdersArray;
+        }
+      }
+    }
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setCardiologyDataByFilter(
+      () => result);
+      setOpenModal(()=>false);
+  }
+
   return (
-    <div className="p-2 bg-background">
-      <div className=" p-4 bg-[#fbbf24] ">
+    <div className="p-2 pt-8 bg-background">
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      <div className=" p-4 pt-8 bg-surface ">
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+          Cardiology Dashboard
+        </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -225,7 +305,7 @@ function CardiologyDashboard() {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}
@@ -254,29 +334,55 @@ function CardiologyDashboard() {
             />
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+         
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Search by UHID/Patient Name/Order Id
+              Filter By Department
+            </label>
+            <select
+              onChange={(e) => FilterByDepartment(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={departmentFilterBy}
+            > 
+              <option value={"none"}>Select All</option>
+               {uniqueDepartments?.map(department => (
+                <option key={department} value={department}>
+                  {department}
+                </option>
+              ))}
+             
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By TestName
+            </label>
+            <select
+
+              onChange={(e) => FilterByTestName(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={testName}
+            >
+              <option value="none">Select All</option>
+              {uniqueTestName?.map(testName => (
+                <option key={testName} value={testName}>
+                  {testName}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By Customer
             </label>
             <input
+              placeholder="Name/PhoneNo/VisitId/BillNo"
               value={patientName}
-              className="max-w-sm w-80 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e, "customerInfo.fullName")}
+              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e) => FilterByCommon(e)}
               type="text"
             />
           </div>
-
-          {/* <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Lab No
-            </label>
-            <input
-              value={labNumber}
-              className="max-w-sm w-80 focus:ring-primary-500 r h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e, "mrNumber")}
-              type="text"
-            />
-          </div> */}
 
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
             <button
@@ -326,7 +432,7 @@ function CardiologyDashboard() {
                     S.No
                   </th>
 
-                 
+
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -407,24 +513,24 @@ function CardiologyDashboard() {
                           className={
                             item?.status === CardiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              :  item?.status === CardiologyStatus.REPORT_CANCELLED || item?.status === CardiologyStatus.CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              :item?.status === CardiologyStatus.PATIENT_ARRIVED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status === CardiologyStatus.REPORT_DRAFTED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status ===
-                                CardiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                              : item?.status === CardiologyStatus.REPORT_CANCELLED || item?.status === CardiologyStatus.CANCELLED
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : item?.status === CardiologyStatus.PATIENT_ARRIVED
+                                  ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  : item?.status === CardiologyStatus.REPORT_DRAFTED
+                                    ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                    : item?.status ===
+                                      CardiologyStatus.REPORT_SIGNED_OFF
+                                      ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                      : item?.status ===
+                                        CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                        item?.status ===
+                                        CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                                        ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                        : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
-                          {item?.status === 'cancel' ? "cancelled":item?.status}
+                          {item?.status === 'cancel' ? "cancelled" : item?.status}
                         </span>
                         {/* {item?.status} */}
                       </td>
@@ -448,12 +554,12 @@ function CardiologyDashboard() {
                         </div>
                       </td>
                     </tr>
-                  ))  :
-                   <div className="items-center justify-between">
-                  <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                    No Data Found
-                  </h2>
-                </div>}
+                  )) :
+                  <div className="items-center justify-between">
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
+                  </div>}
               </tbody>
             </table>
           </div>

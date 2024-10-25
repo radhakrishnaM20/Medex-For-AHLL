@@ -115,7 +115,7 @@ const BillingDetails = ({
     ).then((res) => {
       if (res.status === 200 && res.statusText === "OK") {
       } else {
-        console.log("Fail to uploaded document");
+        // console.log("Fail to uploaded document");
       }
     });
   };

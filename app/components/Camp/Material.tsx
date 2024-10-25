@@ -67,11 +67,11 @@ function Material({ getMaterialData, setGetMaterialData }: any) {
                   }
                 >
                   <option value="Select" hidden >Select</option>
-                  {console.log(materialArr, "materialArr")}
+                  {/* {console.log(materialArr, "materialArr")} */}
                   {materialArr?.map((list: any, idx:any)=>(
                     <option key={idx} value={list.value}>
                       {list.value}
-                      {console.log(list,"you left me like a wrecking ball")}
+                      {/* {console.log(list,"you left me like a wrecking ball")} */}
                     </option>
                   ))}
 
@@ -171,7 +171,7 @@ function Material({ getMaterialData, setGetMaterialData }: any) {
                       </tr>
                     </thead>
                     <tbody>
-                      {console.log(getMaterialData, "table data in map")}
+                      {/* {console.log(getMaterialData, "table data in map")} */}
                       {getMaterialData?.map((item: any, idx: any) => (
                         <tr className="bg-white border-b">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">

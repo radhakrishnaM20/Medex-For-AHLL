@@ -16,11 +16,13 @@ const TemplatesModal = ({
   setApiBody,
   apiBody,
   loading,
-  cardiologyData,
+  cardiologyUpdateData,
   lastObjAddendum,
   setLastObjAddendum,
   setCardiologyData,
   setReversedReportNotes,
+  disableSaveButton,
+  setDisableSaveButton
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -30,10 +32,11 @@ const TemplatesModal = ({
   );
   const [newDataTemplate, setNewDataTemplate] =
     useState();
-    // templateInfo?.templateContent
-    //   ? templateInfo?.templateContent
-    //   : apiBody?.templateInfo?.templateContent
+  // templateInfo?.templateContent
+  //   ? templateInfo?.templateContent
+  //   : apiBody?.templateInfo?.templateContent
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -52,7 +55,7 @@ const TemplatesModal = ({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
-      console.log("preferneces", preferneces);
+      // console.log("preferneces", preferneces);
     }
   };
 
@@ -62,8 +65,8 @@ const TemplatesModal = ({
         ? dataTemplate
         : JSON.stringify(dataTemplate)
       : templateInfo?.templateContent
-      ? templateInfo?.templateContent
-      : apiBody?.templateInfo?.templateContent;
+        ? templateInfo?.templateContent
+        : apiBody?.templateInfo?.templateContent;
 
     const combinedContent = `
     <br>
@@ -85,21 +88,25 @@ const TemplatesModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
-  console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
+  // console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
+  
   const updateNotesHandler = async () => {
-    console.log("apiBody?.reportNotes", apiBody?.reportNotes);
+    if(apiBody?.conductingDoctorInfo?.conductedById==="" ||apiBody?.conductingDoctorInfo?.conductedById===null ||apiBody?.conductingDoctorInfo?.conductedById===undefined){
+      apiBody.status= cardiologyUpdateData?.status;
+    }
+    // console.log("apiBody?.reportNotes", apiBody?.reportNotes);
 
     const selectedTemplate = apiBody?.reportNotes
       ? apiBody?.reportNotes?.[0]
       : {};
-    console.log(
-      "selectedTemplate",
-      selectedTemplate,
-      Object.keys(selectedTemplate).length
-    );
+    // console.log(
+    //   "selectedTemplate",
+    //   selectedTemplate,
+    //   Object.keys(selectedTemplate).length
+    // );
     if (Object.keys(selectedTemplate).length > 0) {
     }
-    console.log("templateInfo", templateInfo);
+    // console.log("templateInfo", templateInfo);
     const reportNotesSchema: any = {
       noteId: selectedTemplate?.noteId,
       notes: templateInfo,
@@ -109,22 +116,22 @@ const TemplatesModal = ({
       updatedAt: moment(new Date()).unix(),
     };
 
-    console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);
+    // console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);
 
     apiBody?.reportNotes?.push(reportNotesSchema);
-    console.log("apiBody before update", apiBody?.reportNotes);
+    // console.log("apiBody before update", apiBody?.reportNotes);
     let cardiologyData = apiBody;
-    console.log(cardiologyData?.reportNotes, "updated template info");
+    // console.log(cardiologyData?.reportNotes, "updated template info");
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
     await cardiologyService
@@ -182,7 +189,7 @@ const TemplatesModal = ({
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                      {cardiologyData?.status == "Completed" ? (
+                      {cardiologyUpdateData?.status == "Completed" ? (
                         <div className="flex justify-between">
                           <div>
                             <Dialog.Title
@@ -212,11 +219,17 @@ const TemplatesModal = ({
                                   {oneHubUserPreferences?.preferenceInfo
                                     .cardiologyActions.config
                                     .isCardiologySaveTemplateEnable ||
-                                  oneHubUserPreferences?.preferenceInfo
-                                    .cardiologyActions.config
-                                    .isCardiologySaveTemplateEnable ? (
+                                    oneHubUserPreferences?.preferenceInfo
+                                      .cardiologyActions.config
+                                      .isCardiologySaveTemplateEnable ? (
                                     <button
-                                      onClick={updateNotesHandler}
+                                      onClick={(event) => {
+                                        if (!disableSaveButton) {
+                                          setDisableSaveButton(true);
+                                          updateNotesHandler()
+                                        }
+                                      }
+                                      }
                                       className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     >
                                       SAVE

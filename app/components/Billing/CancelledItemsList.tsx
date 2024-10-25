@@ -395,7 +395,7 @@ const CancelledItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
       .then((res) => {
-        setApprovalListOrders(res.data.approvalList.changeLog);
+        setApprovalListOrders(res.data.approvalList);
       });
     setShowApprovalsSlider(true);
   };

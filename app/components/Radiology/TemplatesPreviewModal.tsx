@@ -24,6 +24,8 @@ const TemplatesPreviewModal = ({
   setRadiologyData,
   reversedReportNotes,
   setReversedReportNotes,
+  setDisableSaveButton,
+  disableSaveButton
 }: any) => {
   const cancelButtonRef = useRef(null);
   const [dataTemplate, setDataTemplate] = useState(
@@ -36,6 +38,7 @@ const TemplatesPreviewModal = ({
   const [templateContent, setTemplateContent] = useState();
   const [templatesListbyDep, setTemplatesListbyDep] = useState([]);
   const [selectedTemplate, setSelectedTemplate] = useState({});
+  // const [disableSaveButton, setDisableSaveButton] = useState(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -62,15 +65,15 @@ const TemplatesPreviewModal = ({
     }
   };
 
-  console.log(oneHubUserPreferences, `123456321234`);
+  // console.log(oneHubUserPreferences, `123456321234`);
   const AddTemplateInfo = () => {
     const templateContent = dataTemplate
       ? typeof dataTemplate === "string"
         ? dataTemplate
         : JSON.stringify(dataTemplate)
       : templateInfo?.templateContent
-      ? templateInfo?.templateContent
-      : apiBody?.templateInfo?.templateContent;
+        ? templateInfo?.templateContent
+        : apiBody?.templateInfo?.templateContent;
 
     const combinedContent = `
     <br>
@@ -110,10 +113,9 @@ const TemplatesPreviewModal = ({
   }
 
   const saveTemplateHandler = async () => {
-    // if (Object.keys(selectedTemplate).length === 0 ) {
-    //   toast.error("Select Template");
-    //   // setOpen(true)
-    // } else {
+    // console.log(apiBody, "saveTemplateHandler");
+    // alert(apiBody?.status);
+    setOpen(false);
     let tempReportNotes = [];
 
     if (apiBody?.reportNotes?.length > 0) {
@@ -146,7 +148,7 @@ const TemplatesPreviewModal = ({
     } else if (
       radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
     ) {
-      console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
+      // console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
       const addendumDoneAt = moment(new Date()).format(
         "DD MMMM YYYY, HH:mm:ss"
       );
@@ -161,7 +163,7 @@ const TemplatesPreviewModal = ({
       reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy;
       reportNotesSchema.notes = ` ${reversedReportNotes?.[0]?.notes} ${addendumHTML} ${templateContent} `;
 
-      console.log("reportNotesSchema addendum", reportNotesSchema);
+      // console.log("reportNotesSchema addendum", reportNotesSchema);
 
       tempReportNotes.push(reportNotesSchema);
       apiBody.status = RadiologyStatus.REPORT_DRAFTED;
@@ -178,7 +180,7 @@ const TemplatesPreviewModal = ({
           toast.error(message);
         });
     }
-    setOpen(false);
+
     // }
     const getData = await radiologyService.radiologyTestByReportId(
       apiBody?.reportId
@@ -213,7 +215,7 @@ const TemplatesPreviewModal = ({
           templateIds = res?.data?.temlateForTest?.templateIds;
           // setTemplatesListbyDep(res?.data?.temlateForTest)
         });
-      console.log("templateIds", templateIds);
+      // console.log("templateIds", templateIds);
       if (templateIds != undefined) {
         await ordersService
           .getTemplateFromTemplateId(templateIds)
@@ -301,13 +303,18 @@ const TemplatesPreviewModal = ({
                           </select>
                         </div>
 
-                        <div>
-                          <button
-                            onClick={saveTemplateHandler}
-                            className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            SAVE
-                          </button>
+                        <div> <button
+                          onClick={(event) => {
+                            if (!disableSaveButton) {
+                              setDisableSaveButton(true);
+                              saveTemplateHandler()
+                            }
+                          }
+                          }
+                          className="float inline-flex items-center mx-4 px-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          SAVE
+                        </button>
                         </div>
                       </div>
 
@@ -324,7 +331,7 @@ const TemplatesPreviewModal = ({
                         setTemplateContent={setTemplateContent}
                       />
                       {radiologyData?.status ===
-                      RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
+                        RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ? (
                         <div className="p-2 w-full h-full border border-gray-200 overflow-y-scroll ml-2 text-left">
                           <p className="text-center font-extrabold text-decoration-line: underline mb-2">
                             Old Report
@@ -338,7 +345,7 @@ const TemplatesPreviewModal = ({
                             }
                           />
                           {/* <p>{radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.notes}</p> */}
-                          {console.log("radiology hey", radiologyData)}
+                          {/* {console.log("radiology hey", radiologyData)} */}
                         </div>
                       ) : null}
                     </div>

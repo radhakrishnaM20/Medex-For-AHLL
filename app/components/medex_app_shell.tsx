@@ -34,7 +34,7 @@ import {
   CashIcon,
   ShieldCheckIcon,
   PlusIcon,
-  ClipboardListIcon,
+  ClipboardListIcon,DocumentDuplicateIcon
 } from "@heroicons/react/outline";
 import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
 import { useRouter } from "next/router";
@@ -49,6 +49,9 @@ import jwt_decode from "jwt-decode";
 import { SearchCommandPalette } from "./Home/SearchCommandPalette";
 import leadsService from "../services/lead.service";
 import moment from "moment";
+import 'moment-timezone';
+
+
 import {
   CollectionOutline,
   Exclamation,
@@ -162,6 +165,20 @@ const navigation = [
     icon: DocumentReportIcon,
     current: false,
     value: "regenerateInvoice",
+  },
+  {
+    name: "Order Cancel days",
+    href: "/regenerateBill/updateCancelDay",
+    icon: DocumentReportIcon,
+    current: false,
+    value: "updateCancelDays",
+  },
+  {
+    name: "Regenerate Report(s) Dashboard",
+    href: "/patientReports/signOffReports",
+    icon: DocumentDuplicateIcon,
+    current: false,
+    value: "regenerateReports",
   },
 
   {
@@ -312,8 +329,10 @@ function MedeXAppShell({
   removeAppshellHtml,
 }: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
+    // moment().startOf("day"),
+    // moment().endOf("day"),
   ];
   const router = useRouter();
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -327,9 +346,11 @@ function MedeXAppShell({
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [leads, setLeads] = useState(0);
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1", dateFilters)
+
   const [open, setOpen] = useState(true);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
@@ -359,12 +380,12 @@ function MedeXAppShell({
 
 
       navigation?.map((allScopes) => {
-        console.log(allScopes, "allScopes")
+        // console.log(allScopes, "allScopes")
         navPreferences?.map((scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
-              console.log(allScopes, loggedInUser, "console.log(allScopes,)")
+              // console.log(allScopes, loggedInUser, "console.log(allScopes,)")
             }
             scopesToDisplay.push(allScopes);
           }
@@ -373,11 +394,8 @@ function MedeXAppShell({
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
-  console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
-  // Object.keys(oneHubUserPreferences?.preferenceInfo).forEach((key)=>{
-  //   navPreferences.push(oneHubUserPreferences?.preferenceInfo[key])
-  // })
-
+  // console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
+  
 
   const list = async () => {
     let filters: any = {};
@@ -406,17 +424,12 @@ function MedeXAppShell({
     // setLeadList(res?.data?.leads)
   };
 
-  // useEffect(() => {
-  //   if (exchangeToken) {
-  //       getAhllAppScopes();
-  //       list();
-  //   }
-
-  // }, [exchangeToken, leads, getScopes?.length]);
 
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
-      return clearLocalStorage();
+    if ((!isLoading && !isAuthenticated)) {
+      if (!router?.query?.authToken) {
+        return clearLocalStorage();
+      }
     }
     // Get exchange token and store user state
     if (isAuthenticated) {
@@ -472,12 +485,12 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.resourceId}`,
   };
-  console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
+  // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
 
     const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
-    console.log(checkResource?.data?.data, "checkResourcecheckResource");
+    // console.log(checkResource?.data?.data, "checkResourcecheckResource");
     if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {
       window.open(`${href}`);
     }
@@ -500,8 +513,8 @@ function MedeXAppShell({
       {
         !removeAppshellHtml ? (
           <div className="min-h-full bg-white overflow-hidden">
-            <div className="hidden lg:flex  lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
-              {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
+            <div className="hidden lg:flex lg:items-center lg:justify-end xl:col-span-4  space-x-6 pt-2 mr-4 -mt-2 -mb-[11px]">
+              {/* {oneHubUserPreferences?.preferenceInfo?.home?.config?.isNotificationsEnable ?
                 <NovuProvider
                   subscriberId={loggedInUser?.resourceId}
                   applicationIdentifier={
@@ -511,7 +524,7 @@ function MedeXAppShell({
                   socketUrl={process.env.NEXT_PUBLIC_NOVU_SOCKET_URI}
                 >
                   <PopoverWrapper />
-                </NovuProvider> : null}
+                </NovuProvider> : null} */}
 
               {oneHubUserPreferences?.preferenceInfo?.home?.config?.isGetSupportEnable
                 ? <button
@@ -768,13 +781,13 @@ function MedeXAppShell({
                       <div className="px-2 space-y-1">
                         {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
                           secondaryNavigation?.map((item) => (
-                            <Link href={item.href} key={item.name}>
+                            <Link href={item?.href} key={item?.name}>
                               <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded text-white hover:text-white-50 hover:bg-[#099ec3]">
                                 <item.icon
                                   className="mr-4 h-6 w-6"
                                   aria-hidden="true"
                                 />
-                                {item.name}
+                                {item?.name}
                               </a>
                             </Link>
                           ))

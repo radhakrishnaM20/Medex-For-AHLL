@@ -34,111 +34,114 @@ function QuickEnquiry() {
     const [facilityId, setFacilityId] = useState(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
     );
+    const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
+    const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+    const [loading, setLoading] = useState(false);
     const apiSchemaFormat: any = ordersSchema;
     apiSchemaFormat.orderType = MedexOrderType?.RETAIL;
     apiSchemaFormat.status = MedexOrderStatus.OPEN;
     apiSchemaFormat.discountInfo = {};
     apiSchemaFormat.amountPaid = 0;
     apiSchemaFormat.orderId = null,
-          apiSchemaFormat.status = MedexOrderStatus?.NEW;
-        apiSchemaFormat.orderDisplayId = null;
-        apiSchemaFormat.changelog = [];
-        apiSchemaFormat.customerInfo.medexUID =null;
-        apiSchemaFormat.customerInfo.appUserId =null;
-        apiSchemaFormat.customerInfo.appUserDisplayId =null;
-        apiSchemaFormat.customerInfo.fullName =null;
-        apiSchemaFormat.customerInfo.phone =null;
-        apiSchemaFormat.customerInfo.email =null;
-        apiSchemaFormat.customerInfo.dobInEpoch =null;
-        apiSchemaFormat.customerInfo.gender =null;
-        apiSchemaFormat.customerInfo.address =null;
-        apiSchemaFormat.customerInfo.appUserInfo =null;
-        apiSchemaFormat.prescribedInfo.doctorId = "";
-        apiSchemaFormat.prescribedInfo.doctorName = "";
-        apiSchemaFormat.discountInfo = {};
-        apiSchemaFormat.rateCardInfo.rateCardId = "";
-        apiSchemaFormat.rateCardInfo.rateCardName = "";
+        apiSchemaFormat.status = MedexOrderStatus?.NEW;
+    apiSchemaFormat.orderDisplayId = null;
+    apiSchemaFormat.changelog = [];
+    apiSchemaFormat.customerInfo.medexUID = null;
+    apiSchemaFormat.customerInfo.appUserId = null;
+    apiSchemaFormat.customerInfo.appUserDisplayId = null;
+    apiSchemaFormat.customerInfo.fullName = null;
+    apiSchemaFormat.customerInfo.phone = null;
+    apiSchemaFormat.customerInfo.email = null;
+    apiSchemaFormat.customerInfo.dobInEpoch = null;
+    apiSchemaFormat.customerInfo.gender = null;
+    apiSchemaFormat.customerInfo.address = null;
+    apiSchemaFormat.customerInfo.appUserInfo = null;
+    apiSchemaFormat.prescribedInfo.doctorId = "";
+    apiSchemaFormat.prescribedInfo.doctorName = "";
+    apiSchemaFormat.discountInfo = {};
+    apiSchemaFormat.rateCardInfo.rateCardId = "";
+    apiSchemaFormat.rateCardInfo.rateCardName = "";
 
-        apiSchemaFormat.referralInfo.referralId = "";
-        apiSchemaFormat.referralInfo.referralType = "";
-        apiSchemaFormat.referralInfo.referralName = "";
-        apiSchemaFormat.referralInfo.clientId = "";
-        apiSchemaFormat.referralInfo.referralTypeId = "";
-        apiSchemaFormat.referralInfo.contactInfo.address = "";
-        apiSchemaFormat.referralInfo.contactInfo.email = "";
-        apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
+    apiSchemaFormat.referralInfo.referralId = "";
+    apiSchemaFormat.referralInfo.referralType = "";
+    apiSchemaFormat.referralInfo.referralName = "";
+    apiSchemaFormat.referralInfo.clientId = "";
+    apiSchemaFormat.referralInfo.referralTypeId = "";
+    apiSchemaFormat.referralInfo.contactInfo.address = "";
+    apiSchemaFormat.referralInfo.contactInfo.email = "";
+    apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
 
-        apiSchemaFormat.genericDocumentsUpload = [];
-        apiSchemaFormat.employerInfo =null;
-        let refundInfoSchema = {
-          accountName: "",
-          accountNo: "",
-          ifsc: "",
-          bankName: "",
-          accountType: "",
-          refundMode: "",
-          documents: [],
-        };
-        apiSchemaFormat.refundInfo = refundInfoSchema;
-        apiSchemaFormat.employerInfo={};
+    apiSchemaFormat.genericDocumentsUpload = [];
+    apiSchemaFormat.employerInfo = null;
+    let refundInfoSchema = {
+        accountName: "",
+        accountNo: "",
+        ifsc: "",
+        bankName: "",
+        accountType: "",
+        refundMode: "",
+        documents: [],
+    };
+    apiSchemaFormat.refundInfo = refundInfoSchema;
+    apiSchemaFormat.employerInfo = {};
 
-        let agreementSchema = {
-          agreementId: "",
-          agreementName: "",
-          sponsorshipPercent: "",
-        };
-        apiSchemaFormat.agreementInfo = agreementSchema;
+    let agreementSchema = {
+        agreementId: "",
+        agreementName: "",
+        sponsorshipPercent: "",
+    };
+    apiSchemaFormat.agreementInfo = agreementSchema;
 
-        apiSchemaFormat.lineItems = [];
-        apiSchemaFormat.postBillDiscount = {};
+    apiSchemaFormat.lineItems = [];
+    apiSchemaFormat.postBillDiscount = {};
 
-        apiSchemaFormat.totalAmount = 0;
-        apiSchemaFormat.employerToPay = 0;
-        apiSchemaFormat.customerToPay = 0;
-        apiSchemaFormat.amountPaid = 0;
-        apiSchemaFormat.totalAfterDiscount = 0;
-        apiSchemaFormat.totalPaidAmount = 0;
-        apiSchemaFormat.dueAmount = 0;
+    apiSchemaFormat.totalAmount = 0;
+    apiSchemaFormat.employerToPay = 0;
+    apiSchemaFormat.customerToPay = 0;
+    apiSchemaFormat.amountPaid = 0;
+    apiSchemaFormat.totalAfterDiscount = 0;
+    apiSchemaFormat.totalPaidAmount = 0;
+    apiSchemaFormat.dueAmount = 0;
 
-        apiSchemaFormat.openInfo.openedAt = "";
-        apiSchemaFormat.openInfo.openedBy = "";
-        apiSchemaFormat.openInfo.description = "";
+    apiSchemaFormat.openInfo.openedAt = "";
+    apiSchemaFormat.openInfo.openedBy = "";
+    apiSchemaFormat.openInfo.description = "";
 
-        apiSchemaFormat.closedInfo.closedAt = "";
-        apiSchemaFormat.closedInfo.closedBy = "";
-        apiSchemaFormat.closedInfo.description = "";
-        apiSchemaFormat.sourceOfAwareness = {
-          awarenessSourceName: "",
-          awarenessSourceId: "",
-        };
-        apiSchemaFormat.cancelInfo.cancelledAt = "";
-        apiSchemaFormat.cancelInfo.cancelledBy = "";
-        apiSchemaFormat.cancelInfo.cancelReason = "";
-        apiSchemaFormat.cancelInfo.description = "";
-        apiSchemaFormat.checkoutId = null;
-        apiSchemaFormat.payments = [];
-        apiSchemaFormat.supportedDocuments = [];
-        apiSchemaFormat.orderBillId = null;
-        apiSchemaFormat.valueTransferInfo = {
-          lineItems: [],
-          rejectInfo: {
+    apiSchemaFormat.closedInfo.closedAt = "";
+    apiSchemaFormat.closedInfo.closedBy = "";
+    apiSchemaFormat.closedInfo.description = "";
+    apiSchemaFormat.sourceOfAwareness = {
+        awarenessSourceName: "",
+        awarenessSourceId: "",
+    };
+    apiSchemaFormat.cancelInfo.cancelledAt = "";
+    apiSchemaFormat.cancelInfo.cancelledBy = "";
+    apiSchemaFormat.cancelInfo.cancelReason = "";
+    apiSchemaFormat.cancelInfo.description = "";
+    apiSchemaFormat.checkoutId = null;
+    apiSchemaFormat.payments = [];
+    apiSchemaFormat.supportedDocuments = [];
+    apiSchemaFormat.orderBillId = null;
+    apiSchemaFormat.valueTransferInfo = {
+        lineItems: [],
+        rejectInfo: {
             rejectedAt: 0,
             rejectedBy: "",
             rejectedReason: "",
             description: "",
-          },
-        };
-        apiSchemaFormat.visitDisplayId =null;
-        apiSchemaFormat.invoiceInfo = null;
-        apiSchemaFormat.refundPatientDepositInfo = [];
-        apiSchemaFormat.valueTransferRefundedAmount = 0;
-        apiSchemaFormat.refundAmount = 0;
-        apiSchemaFormat.valueTransferedOrderCount = 0;
-        apiSchemaFormat.valueTransferOrderId = null;
-        apiSchemaFormat.valueTransferredOrderId=null;
-        apiSchemaFormat.invoiceBlobUrl = "";
-        apiSchemaFormat.billType = '';
-        apiSchemaFormat.visitId = null;
+        },
+    };
+    apiSchemaFormat.visitDisplayId = null;
+    apiSchemaFormat.invoiceInfo = null;
+    apiSchemaFormat.refundPatientDepositInfo = [];
+    apiSchemaFormat.valueTransferRefundedAmount = 0;
+    apiSchemaFormat.refundAmount = 0;
+    apiSchemaFormat.valueTransferedOrderCount = 0;
+    apiSchemaFormat.valueTransferOrderId = null;
+    apiSchemaFormat.valueTransferredOrderId = null;
+    apiSchemaFormat.invoiceBlobUrl = "";
+    apiSchemaFormat.billType = '';
+    apiSchemaFormat.visitId = null;
     const [discountApprover, setDiscountApprover] = useState();
     const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
@@ -224,7 +227,7 @@ function QuickEnquiry() {
                 registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
                 presentItem.priceAfterDiscount = presentItem?.totalAfterDiscount;
             }
-            console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
+            // console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
 
             updatedTableItemData.push({ ...presentItem });
         }
@@ -256,6 +259,7 @@ function QuickEnquiry() {
                 (obj: any) =>
                     obj.applicableToId === itemData?.chargeHeadInfo?.chargeHeadId ||
                     obj.applicableToId === itemData?.group?.groupId ||
+                    obj.applicableToId === itemData?.subGroup?.subGroupId ||
                     obj.applicableToId === itemData?.itemId
             )
             ?.sort((a: any, b: any) => b?.priority - a?.priority);
@@ -277,7 +281,7 @@ function QuickEnquiry() {
                 discountType = discObject?.[j]?.discountType;
                 discountRule = discObject?.[j];
 
-                console.log("item-ChargeHead", discObject?.[j]);
+                // console.log("item-ChargeHead", discObject?.[j]);
             } else if (
                 discObject?.[j]?.applicableType ===
                 DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
@@ -287,8 +291,19 @@ function QuickEnquiry() {
                 discountType = discObject?.[j]?.discountType;
                 discountRule = discObject?.[j];
 
-                console.log("item-SkuGroup", discObject?.[j]);
+                // console.log("item-SkuGroup", discObject?.[j]);
             } else if (
+                discObject?.[j]?.applicableType ===
+                DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+                itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
+            ) {
+                discountValue = discObject?.[j]?.discountValue;
+                discountType = discObject?.[j]?.discountType;
+                discountRule = discObject?.[j];
+
+                // console.log("item-SkuSubGroup", discObject?.[j]);
+            }
+            else if (
                 discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
                 itemData?.itemId === discObject?.[j]?.applicableToId
             ) {
@@ -296,10 +311,10 @@ function QuickEnquiry() {
                 discountType = discObject?.[j]?.discountType;
                 discountRule = discObject?.[j];
 
-                console.log("item-SKU", discObject?.[j]);
+                // console.log("item-SKU", discObject?.[j]);
             }
             if (discObject?.length === j + 1) {
-                console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
+                // console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
                 return {
                     discountType: discountType,
                     discountValue: discountValue,
@@ -311,9 +326,9 @@ function QuickEnquiry() {
 
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
 
-        setGetDiscountStatus(() =>true);
+        setGetDiscountStatus(() => true);
 
-        console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+        // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
         let tempTableItemData: any = [...lineItems];
         setTableItemData(() => lineItems);
         if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
@@ -394,7 +409,7 @@ function QuickEnquiry() {
                         tempDiscInfo.discountStatus = DiscountStatus.canProceed;
                     }
                     apiSchemaData.discountInfo = tempDiscInfo
-                    console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
+                    // console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
                     setTableItemData(() => tempTableItemData);
                     setApiSchemaData({ ...apiSchemaData })
                 }
@@ -422,14 +437,14 @@ function QuickEnquiry() {
     }
 
     const onItemSelected = async (items: any) => {
-        console.log("selected Line Item retail", items)
+        // console.log("selected Line Item retail", items)
         // alert(`${JSON.stringify(discountInfo)}`);
         items.skuPrice = 0;
         const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
             items.rateCardId,
             items?.sku?.skuId
         ); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
-        console.log(getSkuData, "getSkuData-123");
+        // console.log(getSkuData, "getSkuData-123");
         items.sku = getSkuData?.data?.ratecardSku?.sku;
         let itemStatus: boolean = false;
         let compareId: any;
@@ -445,7 +460,7 @@ function QuickEnquiry() {
             if (scm_item_ids?.length > 0)
                 filters["item_variant_id"] = scm_item_ids.toString();
             filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-            console.log(filters, `filtersfiltersfilters`)
+            // console.log(filters, `filtersfiltersfilters`)
 
             try {
                 await scmService.availableQuantity(filters);
@@ -455,7 +470,7 @@ function QuickEnquiry() {
         }
 
         // if (disco) isDiscountApplicable
-        console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
+        // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
         let discountApplicableInfo = {
             isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -757,19 +772,19 @@ function QuickEnquiry() {
         }
         setTableItemData([...tableItemData]);
 
-        console.log(apiSchemaData?.discountInfo, tableItemData, discountInfo, "discountInfodiscountInfo")
+        // console.log(apiSchemaData?.discountInfo, tableItemData, discountInfo, "discountInfodiscountInfo")
         if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-            console.log("applying disc disc")
+            // console.log("applying disc disc")
             applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
         }
         else if ((discountInfo?.planId)) {
-            console.log("applying line item wise disc",discountInfo)
+            // console.log("applying line item wise disc", discountInfo)
             applyDiscountPlan(discountInfo, tableItemData)
         }
 
         return tableItemData;
     };
-    console.log(discountInfo,apiSchemaData, "disocuntInfoooooo");
+    // console.log(discountInfo, apiSchemaData, "disocuntInfoooooo");
     const refreshEnquiry = async () => {
         setTableItemData(() => []);
         setMappedItems(() => []);
@@ -861,30 +876,35 @@ function QuickEnquiry() {
                         applyDiscountPlan={applyDiscountPlan}
                         discountInfo={discountInfo}
                         applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+                        setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                        setLoading={setLoading}
                     />
                     {
-                        tableItemData?.length>0 &&  <ApplyDiscount
-                        // applyDiscount={applyDiscount}
-                        discountInfo={discountInfo}
-                        setDiscountInfo={setDiscountInfo}
-                        apiSchemaData={apiSchemaData}
-                        setApiSchemaData={setApiSchemaData}
-                        tableItemData={tableItemData}
-                        setTableItemData={setTableItemData}
-                        itemsFromRateCard={itemsFromRateCard}
-                        setItemsFromRateCard={setItemsFromRateCard}
-                        setIsDiscountCleared={setIsDiscountCleared}
-                        applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
-                        isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
-                        setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
-                        discountApprover={discountApprover}
-                        setDiscountApprover={setDiscountApprover}
-                        setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
-                    />
+                        tableItemData?.length > 0 && <ApplyDiscount
+                            // applyDiscount={applyDiscount}
+                            discountInfo={discountInfo}
+                            setDiscountInfo={setDiscountInfo}
+                            apiSchemaData={apiSchemaData}
+                            setApiSchemaData={setApiSchemaData}
+                            tableItemData={tableItemData}
+                            setTableItemData={setTableItemData}
+                            itemsFromRateCard={itemsFromRateCard}
+                            setItemsFromRateCard={setItemsFromRateCard}
+                            setIsDiscountCleared={setIsDiscountCleared}
+                            applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+                            isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
+                            setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
+                            discountApprover={discountApprover}
+                            setDiscountApprover={setDiscountApprover}
+                            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+                            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                            setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                            cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                        />
                     }
                     {
                         tableItemData?.length > 0 ? (
-                            
+
                             <BillTotal
                                 apiSchemaData={apiSchemaData}
                                 setApiSchemaData={setApiSchemaData}

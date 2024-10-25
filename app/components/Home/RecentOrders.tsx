@@ -100,14 +100,12 @@ const RecentOrders = () => {
       //      order?.openInfo?.openedAt <= currentTimeStamp &&
       //      order?.openInfo?.openedAt >= startTimeStamp
       //  );
-      console.log(res?.data?.orders, "res?.data?.orders")
-      const top = res?.data?.orders.sort((a, b) => b?.metaInfo?.updatedAt - a?.metaInfo?.updatedAt);// filtered.sort();
-      // console.log('abc',top)
-      let arr = [];
-      for (let i = 0; i < 6; i++) {
-        if (top[i]) arr.push(top[i]);
-      }
-      setOrdersData(arr);
+      // console.log(res?.data?.orders,"res?.data?.orders")
+       const top =res?.data?.orders.sort((a, b) => b?.metaInfo?.updatedAt - a?.metaInfo?.updatedAt);// filtered.sort();
+    // console.log('abc',top)
+    let arr = [];
+    for (let i = 0; i < 6; i++) {
+      if (top[i]) arr.push(top[i]);
     }
 
 

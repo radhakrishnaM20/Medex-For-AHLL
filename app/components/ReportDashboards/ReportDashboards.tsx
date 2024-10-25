@@ -20,6 +20,7 @@ import ordersService from "../../services/orders.service";
 import { MedexOrdertransactionType, OrderStatistics } from "../../models/MedexOrder";
 import { dateNew } from "../Billing/ReUsableFunctions";
 const { RangePicker } = DatePicker;
+import 'moment-timezone';
 
 
 const ReportDashboards = (tableId: any) => {
@@ -60,8 +61,8 @@ const ReportDashboards = (tableId: any) => {
   const [postPerPage, setPostPerPage] = useState(8);
   // const [tableId, setTableId] = useState('billChargeId');
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
@@ -69,9 +70,11 @@ const ReportDashboards = (tableId: any) => {
 
 
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1", dateFilters)
+
   const [patientName, setPatientName] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -92,9 +95,9 @@ const ReportDashboards = (tableId: any) => {
   const getPreferanceListForReport = async () => {
     let preferanceExist: any = await iamService.getPreferences()
     let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-    console.log("preferneces", preferneces)
+    // console.log("preferneces", preferneces)
     setPreferanceRole(preferneces)
-    console.log("preferanceExist", preferneces, preferneces?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole)
+    // console.log("preferanceExist", preferneces, preferneces?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole)
 
     const objData = preferanceExist?.data?.preferences?.filter((report: any) =>
       report?.preferenceType === PREFERENCE_TYPES?.REPORT_TEMPLATES
@@ -114,7 +117,7 @@ const ReportDashboards = (tableId: any) => {
       CategoryList.push({ label: element, value: element })
     });
     // setAllListOfReportCategory(CategoryList)
-console.log("CategoryList",CategoryList)
+    // console.log("CategoryList", CategoryList)
     setAllListOfReportCategory(CategoryList)
     setTempCat(allListOfReportCategory?.data?.reportTemplateList)
 
@@ -146,18 +149,18 @@ console.log("CategoryList",CategoryList)
       ]);
     }
   };
-  console.log("dateFilters", dateFilters)
+  // console.log("dateFilters", dateFilters)
 
   const addDateFilter = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
-      console.log("dateFilters", dateFilters)
+      // console.log("dateFilters", dateFilters)
     } else {
       setDateFilters({});
     }
@@ -242,7 +245,7 @@ console.log("CategoryList",CategoryList)
 
   }
 
-  console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
+  // console.log("datahjbdvdhvhvbdvbvbvdbdvdvbdvhjdvbjdvh", data)
 
 
 
@@ -339,7 +342,7 @@ console.log("CategoryList",CategoryList)
       const resourceName = payment.resourceName;
       const userName = payment?.userName;
       const paymentMethod = payment.paymentMethod;
-      console.log("userNameuserNameuserNameuserNameuserNameuserName", payment, userName, paymentMethod)
+      // console.log("userNameuserNameuserNameuserNameuserNameuserName", payment, userName, paymentMethod)
       const key = `${resourceName}-${paymentMethod}-${userName}`;
 
       if (!groupedPayments.has(key)) {
@@ -348,7 +351,7 @@ console.log("CategoryList",CategoryList)
 
       groupedPayments.get(key).push(payment);
     });
-    console.log("groupedPayments", groupedPayments)
+    // console.log("groupedPayments", groupedPayments)
     html += `
   
 <div style="page-break-inside: auto;" >
@@ -364,7 +367,7 @@ console.log("CategoryList",CategoryList)
     if (allResourncesArray?.length > 0) {
 
       for (const objResources of allResourncesArray) {
-        console.log(objResources, "allResourncesArray-2111");
+        // console.log(objResources, "allResourncesArray-2111");
         for (const paymentMethod of objResources?.paymentMethod) {
           if (paymentMethod != null) {
             for (const payment of paymentMethod.payments) {
@@ -380,7 +383,7 @@ console.log("CategoryList",CategoryList)
     }
 
 
-    console.log("Total Amount:", totalAmount);
+    // console.log("Total Amount:", totalAmount);
 
 
     let grandTotalAmount = 0;
@@ -669,6 +672,8 @@ console.log("CategoryList",CategoryList)
           return PAYMENT_MODES.EARLYFINANCE;
         case PAYMENT_MODES_RESPONSE.UPIPAYMENT:
           return PAYMENT_MODES.UPIPAYMENT;
+        case PAYMENT_MODES_RESPONSE.PAYMENT_GATEWAY:
+          return PAYMENT_MODES.PAYMENT_GATEWAY;
         default:
           return paymentMethod;
       }
@@ -719,7 +724,7 @@ console.log("CategoryList",CategoryList)
     const summary: any = {};
 
     data.forEach((payment: any) => {
-      console.log("payment`111111111", payment)
+      // console.log("payment`111111111", payment)
       const paymentMethod = payment.paymentMethod;
       const resourceName = payment.resourceName;
       const type = payment.type === BILL_TYPE.DEBIT ? 'Debit' : 'Credit';
@@ -780,6 +785,7 @@ console.log("CategoryList",CategoryList)
       [PAYMENT_MODES_RESPONSE.BAJAJFINANCE]: PAYMENT_MODES?.BAJAJFINANCE,
       [PAYMENT_MODES_RESPONSE.EARLYFINANCE]: PAYMENT_MODES?.EARLYFINANCE,
       [PAYMENT_MODES_RESPONSE.UPIPAYMENT]: PAYMENT_MODES?.UPIPAYMENT,
+      [PAYMENT_MODES_RESPONSE.PAYMENT_GATEWAY]: PAYMENT_MODES?.PAYMENT_GATEWAY,
     };
 
     for (const type in summary) {
@@ -799,7 +805,7 @@ console.log("CategoryList",CategoryList)
         });
       }
     }
-
+    // console.log(paymentMethodDifferences, paymentMethodsSet,summary, "paymentMethodsSetpaymentMethodsSet");
     paymentMethodsSet.forEach((paymentMethod: any) => {
       const paymentMode = paymentModesMapping[paymentMethod] || paymentMethod;
       html += `<th style="border: 1px solid black; border-collapse: collapse;">${paymentMode}</th>`;
@@ -819,9 +825,12 @@ console.log("CategoryList",CategoryList)
     for (const resourceName in summary['Credit']) {
       let typeTotal = 0; // Total amount for the current type
       let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
-      let userName = resourceSummary[Object.keys(resourceSummary)[0]].userName; // Get userName for the current resourceName
+      let userName = resourceSummary ? resourceSummary[Object.keys(resourceSummary)[0]].userName : null; // Get userName for the current resourceName
       let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
 
+      if (userName === null) {
+        userName = resourceSummary1 ? resourceSummary1[Object.keys(resourceSummary1)[0]].userName : null;
+      }
       if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
         html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
       } else {
@@ -934,12 +943,138 @@ console.log("CategoryList",CategoryList)
         html += grandTotalCell;
         html += `</tr>`;
       }
-
-
-
-
     }
     //  }
+
+    for (const resourceName in summary['Debit']) {
+      let typeTotal = 0; // Total amount for the current type
+      let resourceSummary = summary['Credit'] ? summary['Credit'][resourceName] : null;
+      let userName = resourceSummary ? resourceSummary[Object.keys(resourceSummary)[0]].userName : null; // Get userName for the current resourceName
+      let resourceSummary1 = summary['Debit'] ? summary['Debit'][resourceName] : null;
+      if (!resourceSummary) {
+
+        if (userName === null) {
+          userName = resourceSummary1 ? resourceSummary1[Object.keys(resourceSummary1)[0]].userName : null;
+        }
+        if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+          html += `<tr><td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+        } else {
+          html += `<tr><td  style=" border: 1px solid black; border-collapse: collapse;">${userName}(${resourceName})</td>`;
+        }
+
+        let grandTotalValue = 0;
+        let resourceTotal = 0;
+
+        paymentMethodsSet.forEach((paymentMethod: any) => {
+          if (resourceSummary) {
+            if (resourceSummary[paymentMethod]) {
+              const totalAmount = resourceSummary[paymentMethod].totalAmount / 100;
+              resourceTotal += totalAmount;
+              typeTotal += totalAmount;
+
+              const isDebit = false; //'Credit' === 'Debit';
+              const amountText = isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : `${Number(totalAmount)}.00`;
+
+              const cellValue = amountText;
+
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`}</td>`;
+            } else {
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            }
+          }
+          else {
+            html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+          }
+        });
+
+        grandTotalMap[`${'Credit'}-${resourceName}`] = resourceTotal;
+
+        let totalTypeValue = isFloat(Number(resourceTotal))
+          ? Number(resourceTotal).toFixed(2)
+          : `${Number(resourceTotal)}.00`;
+        grandTotalValue = Number(totalTypeValue);
+        let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalTypeValue))
+          ? Number(totalTypeValue).toFixed(2)
+          : `${Number(totalTypeValue)}.00`}</td>`;
+        html += totalCell;
+
+
+        if (resourceSummary1) {
+          let html1 = `<tr>`;
+          userName = resourceSummary1[Object.keys(resourceSummary ? resourceSummary : resourceSummary1)[0]]?.userName;
+          resourceTotal = 0;
+
+          paymentMethodsSet.forEach((paymentMethod: any) => {
+            if (resourceSummary1[paymentMethod]) {
+              const totalAmount = resourceSummary1[paymentMethod].totalAmount / 100;
+              resourceTotal += totalAmount;
+              typeTotal += totalAmount;
+
+              const isDebit = false; //'Credit' === 'Debit';
+              const amountText = isFloat(Number(totalAmount))
+                ? Number(totalAmount).toFixed(2)
+                : `${Number(totalAmount)}.00`;
+
+              const cellValue = `-${amountText}`;
+
+              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`}</td>`;
+            } else {
+              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
+            }
+          });
+
+          grandTotalMap[`${'Debit'}-${resourceName}`] = isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : `${Number(resourceTotal)}.00`;
+          totalTypeValue = isFloat(Number(resourceTotal))
+            ? Number(resourceTotal).toFixed(2)
+            : `${Number(resourceTotal)}.00`;
+
+          grandTotalValue = grandTotalValue - Number(totalTypeValue);
+          totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalTypeValue))
+            ? Number(totalTypeValue).toFixed(2)
+            : `${Number(totalTypeValue)}.00`}</td>`;
+          html1 += totalCell;
+
+
+          html1 += `</tr>`;
+          let grandTotalCell: any;
+          if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+            grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          } else {
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          }
+          sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
+          html += grandTotalCell;
+          html += `</tr>` + html1;
+        } else {
+          let grandTotalCell: any;
+          if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
+            grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          } else {
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + '.00'}</td>`;
+          }
+
+          sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
+          html += grandTotalCell;
+          html += `</tr>`;
+        }
+      }
+    }
 
     // Calculate and add the Difference row
     html += '<tr><td style="border: 1px solid black; border-collapse: collapse;"><b>Total Username</b></td>';
@@ -1217,9 +1352,10 @@ console.log("CategoryList",CategoryList)
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
         const uniqueItems = Array.from(new Set(list));
+        // console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems)
         let transformedData: any = [];
-        let transformedDataBeforeDateFilter:any=[];
+        let transformedDataBeforeDateFilter: any = [];
         let depositData: any = [];
         transformedDataBeforeDateFilter = combineResult?.flatMap((item: any) => item?.payments?.map((ele: any) => (
           {
@@ -1259,11 +1395,11 @@ console.log("CategoryList",CategoryList)
           })))
         );
         transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
-        console.log("transformdata", transformedData, depositData)
+        // console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
           .reduce((sum: any, item: any) => sum + (item.receiptAmount || 0), 0);
-        console.log("transformedDatatransformedData", transformedData)
+        // console.log("transformedDatatransformedData", transformedData)
 
 
         const nestedPaymentData: any = {};
@@ -1283,12 +1419,12 @@ console.log("CategoryList",CategoryList)
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        // console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalReceiptAmount / 100)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(()=>true)
+        setExportButtonDisable(() => true)
         setLoading(false);
       }
 
@@ -1448,19 +1584,19 @@ console.log("CategoryList",CategoryList)
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.fullName)
         })
-        console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
+        // console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
 
         let cancelledBillZRecords: any = []
         const cancelledBill = selectedReportColumns?.data?.data?.filter((record: any) => cancelledBillZRecords.push(record.creditFor === "cancel"));
 
         setCancelledBill(cancelledBillZRecords);
-        console.log("cancelledBillRecords", cancelledBillZRecords)
+        // console.log("cancelledBillRecords", cancelledBillZRecords)
 
 
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundedInfo === null || !(objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundedInfo?.some((objRefs: any) => objRefs?.transactionReferenceNo === objPays?.transactionReferenceNo))))
         const objSelfWithdraw = selectedReportColumns?.data?.data?.filter((objItems: any) => objItems?.refundInfo === null || (objItems?.paymentInfo?.filter((objPays: any) => objItems?.refundInfo?.some((objRefs: any) => objRefs?.paymentDisplayId === objPays?.paymentDisplayId))))
         const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
-        console.log("selectedReportColumns?.data?.data?-123", combineResult);
+        // console.log("selectedReportColumns?.data?.data?-123", combineResult);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         let transformedData: any = [];
@@ -1503,13 +1639,13 @@ console.log("CategoryList",CategoryList)
             userName: pays?.userName
           })));
         transformedData = transformedDataBeforeDateFilter?.filter((objPayment: any) => objPayment?.paymentDate >= dateFilters?.from && objPayment?.paymentDate <= dateFilters?.to);
-        console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
+        // console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
         // transformedData=transformedData?.concat(depositData);
         // transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
 
         const totalAmount = transformedData?.reduce((sum: any, entry: any) => sum + entry?.receiptAmount / 100, 0);
 
-        console.log("")
+        // console.log("")
         const nestedPaymentData: any = {};
 
         transformedData?.sort((a: any, b: any) => b?.paymentDate - a?.paymentDate)?.forEach((payment: any) => {
@@ -1527,12 +1663,12 @@ console.log("CategoryList",CategoryList)
           data: nestedPaymentData[paymentMethod],
         }));
 
-        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        // console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalAmount)
         setTableDataForMapping(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setBeforeTableData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
         setData(transformedData?.sort((a: any, b: any) => b.paymentDate - a.paymentDate))
-        setExportButtonDisable(()=>true)
+        setExportButtonDisable(() => true)
         setLoading(false);
       }
 
@@ -1661,20 +1797,23 @@ console.log("CategoryList",CategoryList)
                 <RangePicker
                   className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                   ranges={{
-                    Today: [moment().startOf("day"), moment().endOf("day")],
+                    Today: [
+                      moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                    ],
                     "Last Week": [
-                      moment().subtract(6, "d").startOf("day"),
-                      moment().endOf("day"),
+                      moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                     ],
                     "This Month": [
-                      moment().startOf("month"),
-                      moment().endOf("month"),
-                    ],
+                      moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                      moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                    ]
                   }}
                   open={openCalendar}
                   onChange={onDateChange}
                   onOpenChange={(value: boolean) => {
-                    console.log({ value });
+                    // console.log({ value });
                     value && setOpenCalendar(true);
                   }}
                   value={selectedDateRanges}

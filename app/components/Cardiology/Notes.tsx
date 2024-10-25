@@ -25,6 +25,7 @@ const TechnicianNotes = ({
   setApiBody,
   setTechnicianNotes,
   technicianNotes,
+  setReportStatus
 }: any) => {
   const [reason, setReason] = useState("");
   const [logo, setLogo] = useState("");
@@ -35,7 +36,7 @@ const TechnicianNotes = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-  console.log(loggedInUser, open, apiBody, "loggedInUser");
+  // console.log(loggedInUser, open, apiBody, "loggedInUser");
   function classNames(...classes: (string | boolean)[]) {
     return classes.filter(Boolean).join(" ");
   }
@@ -43,10 +44,11 @@ const TechnicianNotes = ({
   const getTechnicianNotes = (e: any) => {
     // setTechnicianNotes(e.target.value);
     setReason(e.target.value);
-    console.log(e.target.value, "e.target.value");
+    // console.log(e.target.value, "e.target.value");
     apiBody.technicianNotes = e.target.value;
   };
-  console.log(apiBody, "e.target.value1");
+  // console.log(apiBody, "e.target.value1");
+
   const doctorHandler = (items: any) => {
     let conductingDoctorInfo = {
       conductedByName: items?.doctorName,
@@ -54,8 +56,8 @@ const TechnicianNotes = ({
       conductedAt: moment().unix(),
     };
     setConductingDoctor(conductingDoctorInfo);
-    console.log(conductingDoctorInfo, "conductingDoctorInfo");
-
+    // console.log(conductingDoctorInfo, "conductingDoctorInfo");
+    setReportStatus(() => CardiologyStatus?.ASSIGNED_TO_DOCTOR);
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
 
@@ -74,21 +76,21 @@ const TechnicianNotes = ({
           ? passingRateCards + "," + id?.rateCardId
           : id?.rateCardId;
     });
-    console.log(passingRateCards, "scopesFromPreference");
+    // console.log(passingRateCards, "scopesFromPreference");
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
       ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
     );
-    console.log(doctorFromIam?.data?.ratecards, "doctors");
+    // console.log(doctorFromIam?.data, "doctors");
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
     // setGetDocsFromSearch(doctorList);
     let doctorList: any = [];
-    doctorFromIam?.data?.ratecards.map((doctorCard: any) => {
+    doctorFromIam?.data?.ratecards?.map((doctorCard: any) => {
       doctorCard?.doctorTariffs?.map((doctor: any) => {
         doctorList.push(doctor);
-        console.log(doctorList, "doctorsss");
+        // console.log(doctorList, "doctorsss");
 
         let uniqueDoctors: any = [];
 
@@ -109,7 +111,7 @@ const TechnicianNotes = ({
           })
           .filter((doctor) => doctor !== undefined);
 
-        console.log(uniqueDoctors);
+        // console.log(uniqueDoctors);
 
         setGetDocsFromSearch(uniqueDoctors);
       });

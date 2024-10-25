@@ -322,7 +322,7 @@ const ItemsList = ({
         );
         if (objExist?.length === 0) {
           for (const obj of tableItemData?.[j]?.inclusions) {
-            console.log(obj, "objobjobjobjobj-objobjobj")
+            // console.log(obj, "objobjobjobjobj-objobjobj")
             const objConsumedQty = ApiData?.convertedInfo?.reduce(function (
               accumulator: any,
               item: any
@@ -413,7 +413,7 @@ const ItemsList = ({
 
     }
   };
-  console.log(selectedOrderItems, "selectedOrderItems")
+  // console.log(selectedOrderItems, "selectedOrderItems")
   useEffect(() => {
     getTaxData();
     AddIndividualItems();
@@ -456,14 +456,14 @@ const ItemsList = ({
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.depositId)
       .then((res) => {
-        setApprovalListOrders(res?.data.approvalList?.changeLog);
+        setApprovalListOrders(res?.data.approvalList);//changeLog
       });
     setShowApprovalsSlider(true);
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
 
-    console.log(content, "contentcontentcontent");
+    // console.log(content, "contentcontentcontent");
     if (e.target.checked) {
       let parametersInfo: any = [];
       let attachmentInfo: any = [];

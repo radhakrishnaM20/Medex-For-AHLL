@@ -12,6 +12,9 @@ import { filter } from "rxjs";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 import { toast } from "react-toastify";
+import 'moment-timezone';
+import AlertMesseages from "../Billing/AlertMesseages";
+import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 
 const { RangePicker } = DatePicker;
 const moment = require("moment");
@@ -25,8 +28,8 @@ export const SampleTransfer = () => {
   }
 
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(0, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -35,13 +38,14 @@ export const SampleTransfer = () => {
   const [loading, setLoading] = useState(false);
   const [sampleIdData, setSampleIdData] = useState("");
   const [singleSample, setSingleSample] = useState<any>([]);
-
+  const [open, setOpen] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [alertMessage, setAlertMessage] = useState("");
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -85,7 +89,7 @@ export const SampleTransfer = () => {
             sampleIdData
           );
           labSampleId?.data?.sampleCollectionItems.map((samples: any) => {
-            if (samples?.status === "sample collected")
+            if (samples?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED)
               singleSample.push(samples);
           });
           setSingleSample([...singleSample]);
@@ -98,20 +102,41 @@ export const SampleTransfer = () => {
 
   const transferSamples = async () => {
     let sampleCollectionItemIds: any = [];
-    singleSample.map((contest: any) => {
-      sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
-    });
+    if (singleSample?.some((objSampls: any) => objSampls?.sampleId === null || objSampls?.sampleId === undefined || objSampls?.sampleId === "" || objSampls?.sampleId === "--" || objSampls?.sampleId === " ")) {
+      setAlertMessage('Please generate Sample Id');
+      setOpen(true);
+      return;
+    }
+    if (singleSample?.length > 500) {
+      singleSample?.forEach((contest: any) => {
+        if (sampleCollectionItemIds.length < 500) {
+          sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
+        }
+      });
+    }
+    else {
+      singleSample?.map((contest: any) => {
+        sampleCollectionItemIds.push(contest?.sampleCollectionItemId);
+      });
+    }
 
     if (singleSample.length > 0) {
       await phleboservice
         .transferSample({ sampleCollectionItemIds })
         .then((response: any) => {
           toast.success("Samples transferred successfully");
+          if (singleSample?.length > 500) {
+            setAlertMessage('system is allowing to trasnfer 500 only at a time .Please tranfer one more time for remaining ');
+            setOpen(true);
+            return;
+          }
         })
         .catch((err) => {
           const message = `Error Updating fulfillment status`;
           toast.error(message);
         });
+
+
       setSingleSample([]);
     }
   };
@@ -129,28 +154,29 @@ export const SampleTransfer = () => {
     let dateFilters;
     if (dates && dates.length === 2) {
       dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
-      console.log(dateFilters, "dateFiltersdateFilters");
+      // console.log(dateFilters, "dateFiltersdateFilters");
       setDateFilters(dateFilters);
     } else {
       setDateFilters({});
     }
     setOpenCalendar(false);
     let filter: any = {};
-    console.log(dateFilters?.from, "dateFilters.from");
+    // console.log(dateFilters?.from, "dateFilters.from");
     filter["from"] = dateFilters?.from;
     filter["to"] = dateFilters?.to;
-    filter["status"] = "sample collected";
-    console.log(dateFilters, "dateFiltersdateFilters");
+    filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;
+    // console.log(dateFilters, "dateFiltersdateFilters");
 
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
+
   };
 
-  console.log(dateFilters.from, "date");
+  // console.log(dateFilters.from, "date");
 
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -167,10 +193,10 @@ export const SampleTransfer = () => {
 
   const datePicker = async () => {
     let filter: any = {};
-    console.log(dateFilters.from, "dateFilters.from");
+    // console.log(dateFilters.from, "dateFilters.from");
     filter["from"] = dateFilters.from;
     filter["to"] = dateFilters.to;
-    filter["status"] = "sample collected";
+    filter["status"] = SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED;
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
@@ -229,6 +255,7 @@ export const SampleTransfer = () => {
 
   return (
     <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
       {oneHubUserPreferences?.preferenceInfo.phlebo.sampleTransfer.isEnabled ? (
         <div>
           <div>
@@ -284,15 +311,18 @@ export const SampleTransfer = () => {
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
                   "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                   ],
                   "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
                 }}
                 disabledDate={(current) =>
                   current.isAfter(moment())

@@ -29,6 +29,7 @@ function ReportsInfo({
   const [logo, setLogo] = useState("");
   const [lastObjAddendum, setLastObjAddendum] = useState({});
   const [sentTosignOffDetails, setSentTosignOffDetails] = useState({});
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -325,7 +326,8 @@ function ReportsInfo({
             ? "CARDIOLOGY_REPORT"
             : "CARDIOLOGY_REPORT",
         additionalParams: {
-          visitDisplayId: "",
+          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
+          orderBillId: radiologyData?.orderInfo?.orderBillId
         },
         customerInfo: {
           email:cardiologyData?.customerInfo?.email,
@@ -338,6 +340,7 @@ function ReportsInfo({
         reportUrl: result?.data?.data?.blobUrl,
         reportData: {
           test: cardiologyData?.testName,
+          testId: cardiologyData?.testId,
         },
         sourceInfo: {
           sourceName: "",
@@ -565,6 +568,8 @@ function ReportsInfo({
         apiBody={apiBody}
         setApiBody={setApiBody}
         loading={loading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
       ></TemplatesModal>
     </div>
   );

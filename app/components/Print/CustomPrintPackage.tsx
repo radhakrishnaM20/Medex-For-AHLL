@@ -40,7 +40,7 @@ const CustomPrintPackage = () => {
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
       //setOrdersData(orderdata?.data?.order)
     const data = ordersService
@@ -49,7 +49,7 @@ const CustomPrintPackage = () => {
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
 
 
@@ -60,7 +60,7 @@ const CustomPrintPackage = () => {
         setHeadePref(headerLogoPref);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   }, []);
 

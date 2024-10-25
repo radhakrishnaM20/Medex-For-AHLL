@@ -43,7 +43,7 @@ const ConductingDoctorModal = ({
   //     console.log(e.target.value, "e.target.value");
   //     apiBody.technicianNotes = e.target.value;
   //   };
-  console.log(apiBody, "e.target.value1");
+  // console.log(apiBody, "e.target.value1");
   const doctorHandler = (items: any) => {
     let conductingDoctorInfo = {
       conductedByName: items?.doctorName,
@@ -51,7 +51,7 @@ const ConductingDoctorModal = ({
       conductedAt: moment().unix(),
     };
     setConductingDoctor(conductingDoctorInfo);
-    console.log(conductingDoctorInfo, "conductingDoctorInfo");
+    // console.log(conductingDoctorInfo, "conductingDoctorInfo");
 
     apiBody.conductingDoctorInfo = conductingDoctorInfo;
   };
@@ -71,21 +71,21 @@ const ConductingDoctorModal = ({
         ? passingRateCards + "," + id?.rateCardId
         : id?.rateCardId;
     });
-    console.log(passingRateCards, "scopesFromPreference");
+    // console.log(passingRateCards, "scopesFromPreference");
 
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
       ahllServiceTypes.AHLL_RADIOLOGY_CONSULTATION
     );
-    console.log(doctorFromIam?.data?.ratecards, "doctors");
+    // console.log(doctorFromIam?.data?.ratecards, "doctors");
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
     // setGetDocsFromSearch(doctorList);
     let doctorList: any = [];
-    doctorFromIam?.data?.ratecards.map((doctorCard: any) => {
+    doctorFromIam?.data?.ratecards?.map((doctorCard: any) => {
       doctorCard?.doctorTariffs?.map((doctor: any) => {
         doctorList.push(doctor);
-        console.log(doctorList, "doctorsss");
+        // console.log(doctorList, "doctorsss");
 
         let uniqueDoctors: any = [];
 
@@ -106,7 +106,7 @@ const ConductingDoctorModal = ({
           })
           .filter((doctor) => doctor !== undefined);
 
-        console.log(uniqueDoctors);
+        // console.log(uniqueDoctors);
 
         setGetDocsFromSearch(uniqueDoctors);
       });

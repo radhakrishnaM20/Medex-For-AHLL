@@ -18,18 +18,22 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
+import Model from "../Billing/model";
 
 const { RangePicker } = DatePicker;
 
 function TabSignedOffReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix()
   });
+  // console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -57,8 +61,8 @@ function TabSignedOffReports() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -66,7 +70,7 @@ function TabSignedOffReports() {
     }
     setOpenCalendar(false);
   };
-
+  const [openModal, setOpenModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
@@ -78,6 +82,11 @@ function TabSignedOffReports() {
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
+
+  const [testName, setTestName] = useState("");
+  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
+  const [uniqueDepartments, setUniqueDepartments] = useState([]);
+  const [uniqueTestName, setUniqueTestName] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -156,17 +165,29 @@ function TabSignedOffReports() {
   };
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setCardiologyDataByFilter(cardiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
+
 
   useEffect(() => {
     getDiagnosisItems();
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
+    setOpenModal(()=>true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -177,9 +198,15 @@ function TabSignedOffReports() {
       Object.assign(filters, dateFilters);
     }
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData");
+    // console.log(getCollection?.data?.data, "cardiologyData");
     setCardiologyDataByFilter(getCollection?.data?.data);
+    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
+    setUniqueDepartments(() => uniqueDepartmentsName)
+
+    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    setUniqueTestName(() => uniqueTestNameList)
     setCardiologyData(getCollection?.data?.data);
+    setOpenModal(()=>false);
   };
 
   const routeToCardiology = (reportId: any) => {
@@ -187,9 +214,83 @@ function TabSignedOffReports() {
     router.push(`./cardiology?reportId=${reportId}`);
   };
 
+
+  const FilterByTestName = (e) => {
+    setTestName(() => e.target.value);
+    AllFilters(departmentFilterBy, e.target.value, patientName);
+  }
+  const FilterByDepartment = (e) => {
+    setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    cardiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
+    AllFilters(e.target.value, testName, patientName);
+  }
+
+
+  const FilterByCommon = (e) => {
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
+    setPatientName(() => SerchValue);
+    AllFilters(departmentFilterBy, testName, SerchValue);
+  }
+  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
+    let tempOrdersArray = [...cardiologyData]
+    let result: any = tempOrdersArray;
+    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+    }
+    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+    }
+    // console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          result = tempOrdersArray;
+        }
+      }
+    }
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setCardiologyDataByFilter(
+      () => result);
+
+  }
+
   return (
-    <div>
-      <div className="p-4 bg-[#fbbf24]">
+    <div className="p-4 bg-[#fbbf24]">
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
+      <div className="p-4 pt-8 bg-surface ">
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+          Doctor Dashboard (cardiology Reports)
+        </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -207,14 +308,14 @@ function TabSignedOffReports() {
                   moment().startOf("month"),
                   moment().endOf("month"),
                 ],
-              }}
+              }} 
               disabledDate={(current) =>
                 current.isAfter(moment())
               }
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}
@@ -243,14 +344,52 @@ function TabSignedOffReports() {
             />
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+          
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-              Search by UHID/Patient Name/Order Id
+              Filter By Department
+            </label>
+            <select
+              onChange={(e) => FilterByDepartment(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={departmentFilterBy}
+            > 
+              <option value={"none"}>Select All</option>
+               {uniqueDepartments?.map(department => (
+                <option key={department} value={department}>
+                  {department}
+                </option>
+              ))}
+             
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By TestName
+            </label>
+            <select
+
+              onChange={(e) => FilterByTestName(e)}
+              className="max-w-sm h-10 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              value={testName}
+            >
+              <option value="none">Select All</option>
+              {uniqueTestName?.map(testName => (
+                <option key={testName} value={testName}>
+                  {testName}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Filter By Customer
             </label>
             <input
+              placeholder="Name/PhoneNo/VisitId/BillNo"
               value={patientName}
-              className="max-w-sm w-80 focus:ring-primary-500  h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-              onChange={(e) => filterOrderByName(e, "customerInfo.fullName")}
+              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              onChange={(e) => FilterByCommon(e)}
               type="text"
             />
           </div>
@@ -297,7 +436,7 @@ function TabSignedOffReports() {
                     S.No
                   </th>
 
-                 
+
                   <th
                     scope="col"
                     className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -378,22 +517,22 @@ function TabSignedOffReports() {
                             item?.status === CardiologyStatus.PENDING
                               ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
                               : item?.status === CardiologyStatus.CANCELLED
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : item?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR
-                              ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              :  item?.status === CardiologyStatus.PATIENT_ARRIVED
-                              ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : item?.status === CardiologyStatus.REPORT_DRAFTED
-                              ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                              : item?.status ===
-                                CardiologyStatus.REPORT_SIGNED_OFF
-                              ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                              : item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                                item?.status ===
-                                  CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                : item?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR
+                                  ? "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
+                                  : item?.status === CardiologyStatus.PATIENT_ARRIVED
+                                    ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                    : item?.status === CardiologyStatus.REPORT_DRAFTED
+                                      ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
+                                      : item?.status ===
+                                        CardiologyStatus.REPORT_SIGNED_OFF
+                                        ? "bg-green-200 text-green-900 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
+                                        : item?.status ===
+                                          CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                                          item?.status ===
+                                          CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT
+                                          ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
+                                          : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                           }
                         >
                           {item?.status}
@@ -422,10 +561,10 @@ function TabSignedOffReports() {
                   ))
                   :
                   <div className="items-center justify-between">
-                 <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                   No Data Found
-                 </h2>
-               </div>}
+                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
+                      No Data Found
+                    </h2>
+                  </div>}
               </tbody>
             </table>
           </div>

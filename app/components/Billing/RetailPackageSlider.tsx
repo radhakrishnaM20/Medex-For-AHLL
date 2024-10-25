@@ -31,6 +31,8 @@ function RetailPackageSlider({
       }
     });
 
+    // console.log(inclusions, tableItemData, "RetailPackageSlider");
+
     let tempTableItemData = [...tableItemData];
 
     tempTableItemData?.map((tableItem: any) => {

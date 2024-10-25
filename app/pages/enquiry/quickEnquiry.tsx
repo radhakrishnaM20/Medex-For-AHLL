@@ -23,7 +23,7 @@ export default function quickEnquiry() {
   };
   return (
     <div className="">
-      {oneHubUserPreferences?.preferenceInfo.deposits.isEnabled ? 
+      {oneHubUserPreferences?.preferenceInfo.quickEnquiry.isEnabled ? 
       <main>
         <QuickEnquiry />    
       </main>

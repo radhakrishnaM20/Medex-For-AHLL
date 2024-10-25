@@ -21,8 +21,9 @@ function StatusActionCenter({
   updateRadiologyData,
   apiBody,
   loading,
-  setLoading
-
+  setLoading,
+  setReportStatus, setRadiologyData,
+  isPacs,
 }: any) {
   const [nextPossibleEvents, setNextPossibleEvents] = useState([]);
   const [machineAccess, setMachineAccess] = useState<any>();
@@ -45,10 +46,13 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(getScopes, "getScopesgetScopes");
+  // console.log(getScopes?.length, isPacs, "getScopesgetScopes");
 
   const handleSubmit = () => {
-    apiBody.status = selectedStatus === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED :selectedStatus;
+    setReportStatus(() => RadiologyStatus?.REPORT_CANCELLED);
+    apiBody.status = RadiologyStatus?.REPORT_CANCELLED;  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
+    radiologyData.status = RadiologyStatus?.REPORT_CANCELLED;
+    setRadiologyData((objCardio: any) => ({ ...objCardio, status: RadiologyStatus?.REPORT_CANCELLED }));  //selectedStatus === CardiologyStatus?.CANCELLED ? CardiologyStatus?.REPORT_CANCELLED : selectedStatus;
     updateRadiologyData();
   }
 
@@ -60,39 +64,57 @@ function StatusActionCenter({
       );
       events = getNextEvents?.data?.nextEvents;
     } catch (error) {
-      console.log(error);
+      // console.log(error);
     }
-    setNextPossibleEvents(events);
+
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
 
-      console.log(
-        userPreferences?.preferenceInfo?.radiologyActions?.config
-          ?.isRadiologyUpdateStatusEnable,
-        `userPreferencesradiology`
-      );
+      // console.log(
+      //   userPreferences?.preferenceInfo?.radiologyActions?.config
+      //     ?.isRadiologyCancelTestEnable, events,
+      //   `userPreferencesradiology`
+      // );
+
+      if (isPacs === "true") {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED || status === RadiologyStatus?.CANCEL);
+        }
+        else {
+          events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED);
+        }
+      } else {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+        }
+        else {
+          events = events?.filter((status: any) => status !== RadiologyStatus?.CANCEL);
+        }
+      }
       setUpdateStatusVisible(
         userPreferences?.preferenceInfo?.radiologyActions?.config
           ?.isRadiologyUpdateStatusEnable
       );
     }
+    setNextPossibleEvents(events);
   };
 
   useEffect(() => {
-    getNextPossibleEvents();
-    getReportAccess();
-  }, [radiologyData]);
+    getNextPossibleEvents()
+    if (radiologyData?.status !== null && radiologyData?.status !== undefined) {
+      getReportAccess();
+    }
+  }, [radiologyData, isPacs]);
 
   useEffect(() => {
     setNextPossibleEvents([])
-    getNextPossibleEvents();
+    getNextPossibleEvents()
   }, [openCommentBox])
 
 
-  console.log("OpenCommentBox-123", apiBody);
+  // console.log("OpenCommentBox-123", apiBody);
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -129,7 +151,7 @@ function StatusActionCenter({
       return age;
     }
   };
-  console.log(loggedInUser?.signUrl, "signUrl")
+  // console.log(loggedInUser?.signUrl, "signUrl")
   const closebox = () => {
     setOpenCommentBox(false);
   }
@@ -140,9 +162,10 @@ function StatusActionCenter({
       setOpenAlert(true);
       return
     }
-
-    apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
-
+    // if (e.target.value !== RadiologyStatus?.ASSIGNED_TO_DOCTOR) {
+    //   apiBody.status = e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value;
+    // }
+    setReportStatus(() => e.target.value === RadiologyStatus?.CANCEL ? RadiologyStatus?.REPORT_CANCELLED : e.target.value);
 
     if (e.target.value === RadiologyStatus?.REPORT_DRAFTED && radiologyData?.reportNotes?.length === 0) {
       setAlertMessage(() => 'Please choose template before drafting...!');
@@ -154,9 +177,9 @@ function StatusActionCenter({
     e.preventDefault();
     setLoading(true);
     setOpenCommentBox(true);
-    console.log(e.target.value, `123212`);
+    // console.log(e.target.value, `123212`);
     const body = {
-      status: apiBody?.status.toLowerCase(),
+      status: apiBody?.status?.toLowerCase(),
       event: e.target.value,
       subStatus: subStatusState
     };
@@ -167,7 +190,8 @@ function StatusActionCenter({
       }
     }
 
-    console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl")
+    // console.log(apiBody?.conductingDoctorInfo?.signUrl, "apiBody.conductingDoctorInfo.signUrl");
+
     const statusLogSchema = {
       status: apiBody.status,
       // subStatus: subStatusState,
@@ -211,27 +235,32 @@ function StatusActionCenter({
     setLoading(false);
   };
   const getReportAccess = async () => {
-    await radiologyService
-      .machineMetaInfo(radiologyData?.status)
-      .then((response: any) => {
-        console.log("meta data response", response?.data?.metaData);
-        setMachineAccess(response?.data?.metaData?.reportAccess);
-        if (
-          response?.data?.metaData?.reportAccess === "provider" &&
-          apiBody?.conductingDoctorInfo?.conductedById ===
-          loggedInUser?.resourceId
-        ) {
-          setAccess(true);
-        } else {
-          setAccess(false);
-        }
-        toast.success(response?.data?.message);
-      })
-      .catch((err) => {
-        const message = `Error getting Meta Data `;
-        console.log(message, err);
-        toast.error(message);
-      });
+    if (radiologyData?.status !== null && radiologyData?.status !== "undefined") {
+      // console.log(radiologyData?.status, "getReportAccessgetReportAccess")
+      await radiologyService
+        .machineMetaInfo(radiologyData?.status)
+        .then((response: any) => {
+          // console.log("meta data response", response?.data?.metaData);
+          setMachineAccess(response?.data?.metaData?.reportAccess);
+          if (
+            response?.data?.metaData?.reportAccess === "provider" &&
+            apiBody?.conductingDoctorInfo?.conductedById ===
+            loggedInUser?.resourceId
+          ) {
+            setAccess(true);
+          } else {
+            setAccess(false);
+          }
+          toast.success(response?.data?.message);
+        })
+        .catch((err) => {
+          const message = `Error getting Meta Data `;
+          // console.log(message, err);
+          toast.error(message);
+        });
+    } else {
+      alert('hellooo');
+    }
   };
 
   const updatingSubStatus = (e: any, item: any) => {
@@ -256,10 +285,11 @@ function StatusActionCenter({
       .then((response: any) => {
         const message = "Updated Successfully";
         toast.success(message);
+        window.location.reload();
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
   }
@@ -320,7 +350,7 @@ function StatusActionCenter({
                     : "--"}
                 </dd>
               </div>
-      
+
               <div className="flex">
                 <div className="-mt-[1rem]">
                   {
@@ -394,7 +424,7 @@ function StatusActionCenter({
                         radiologyData?.status) ? (
 
                       <div className="sm:col-span-1">
-                        {console.log(access, "access")}
+                        {/* {console.log(access, "access")} */}
                         {loading ? (
                           <Loader />
                         ) : (
@@ -448,10 +478,10 @@ function StatusActionCenter({
 
                 </div>
                 <div className=" grid grid-cols-6">
-                  {console.log(
+                  {/* {console.log(
                     "customer type handling",
                     radiologyData?.customerInfo?.appUserInfo?.fdeFeedback
-                  )}
+                  )} */}
                   {radiologyData?.customerInfo?.appUserInfo?.fdeFeedback?.map(
                     (feedbackType: any, idx: any) =>
                       feedbackType?.isChecked === true ? (
@@ -612,6 +642,7 @@ function StatusActionCenter({
           radiologyData={radiologyData}
           // setApiBody={setApiBody}
           updateRadiologyData={updateRadiologyData}
+          setReportStatus={setReportStatus}
         // rejectDiscount={rejectDiscount}
         />
         <AlertMesseages
@@ -619,7 +650,7 @@ function StatusActionCenter({
           setOpen={setOpen}
           message={alertMessage}
         />
-              <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
+        <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"Are your sure you want to cancel"} />
 
 
       </div>

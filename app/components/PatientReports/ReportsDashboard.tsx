@@ -150,7 +150,7 @@ const ReportsDashboard = () => {
     };
 
     const removeTemplateFromTestMap = async (item: any, idx: number) => {
-        console.log(item, selectedItemList?.id, "selectedItemList")
+        // console.log(item, selectedItemList?.id, "selectedItemList")
         selectedItemList?.splice(
             selectedItemList?.findIndex(
                 (r: any) => r === item

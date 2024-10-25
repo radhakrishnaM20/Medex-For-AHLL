@@ -20,9 +20,12 @@ const VisitDetails = ({
   const [rateCardIds, setRateCardIds] = useState();
   const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
+  const [disableButton, setDisableButton] = useState(false);
   const VisitType = { NEW_VISIT: "newVisit", REVIEW_VISIT: 'reviewVisit' }
 
   const selectReview = () => {
+    setDisableButton(() => true);
+    setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
       tempItem[0].typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
@@ -34,12 +37,12 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-     
+
       setConsultationDoctorData({ ...tempItem });
     }
     else {
       let tempItem: any = { ...selectedDoctorDetails };
-      tempItem.typeOfVisit =  visitTypes?.REVIEW; //"reviewVisit";
+      tempItem.typeOfVisit = visitTypes?.REVIEW; //"reviewVisit";
       tempItem.visitCharge = tempItem?.reviewVisitTariff;
       tempItem.skuType = consultations?.CONSULTATION;//'consultation'
       tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
@@ -51,17 +54,19 @@ const VisitDetails = ({
         departmentId: consultationData?.sku?.departmentInfo?.departmentId,
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
-      
+
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-    if(setVisitAction){
-      setVisitAction(()=>true);
+    if (setVisitAction) {
+      setVisitAction(() => true);
     }
-    setOpen(false);
+    // setDisableButton(() => false);
+
   };
 
   const selectNew = () => {
+    setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
       tempItem[0].typeOfVisit =visitTypes?.NEW; //visitTypes?.NEW_VISIT; //"newVisit";
@@ -73,7 +78,7 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-      console.log(tempItem, "tempItemtempItemtempItem");
+      // console.log(tempItem, "tempItemtempItemtempItem");
       setConsultationDoctorData({ ...tempItem });
       // setSelectedDoctorDetails(tempItem);
       // onItemSelected(tempItem);
@@ -82,7 +87,7 @@ const VisitDetails = ({
       let tempItem: any = { ...selectedDoctorDetails };
       tempItem.typeOfVisit =visitTypes?.NEW; //"newVisit";
       tempItem.visitCharge = tempItem?.newVisitTariff;
-      tempItem.skuType =consultations?.CONSULTATION;// 'consultation'
+      tempItem.skuType = consultations?.CONSULTATION;// 'consultation'
       tempItem.serviceType = tempItem?.serviceType ? tempItem.serviceType : tempItem?.sku?.serviceType;
       tempItem.sampleTypeInfo = {
         sampleTypeId: consultationData?.sku?.sampleTypeInfo?.sampleTypeId,
@@ -95,14 +100,14 @@ const VisitDetails = ({
       setSelectedDoctorDetails(tempItem);
       onItemSelected(tempItem);
     }
-    if(setVisitAction){
-      setVisitAction(()=>true);
+    if (setVisitAction) {
+      setVisitAction(() => true);
     }
-    setOpen(false);
+    // setDisableButton(() => false);
   };
 
-  console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
-  
+  // console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
+
   return (
     <div>
       {visitData?.visitDetails?.length ? (
@@ -197,13 +202,20 @@ const VisitDetails = ({
               </tbody>
             </table>
           </div>
-          {(visitData?.visitType === VisitType.REVIEW_VISIT||visitData?.visitType === visitTypes?.REVIEW) ? <div className="mt-3 flex justify-end">
-            <button
-              onClick={() => selectReview()}
-              className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
-            >
-              Review visit
-            </button>
+          {(visitData?.visitType === VisitType.REVIEW_VISIT || visitData?.visitType === visitTypes?.REVIEW) ? <div className="mt-3 flex justify-end">
+            {disableButton === true ? null :
+              <button
+                onClick={(event) => {
+                  if (!disableButton) {
+                    setDisableButton(true)
+                    selectReview()
+                  }
+                }
+                }
+                className="bg-blue-500 w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+              >
+                Review visit
+              </button>}
           </div> : null}
 
         </div>
@@ -286,12 +298,21 @@ const VisitDetails = ({
         </div>
       </div>
       <div className="mt-3 flex justify-end ">
-        <button
-          onClick={() => selectNew()}
-          className="bg-blue-500    w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
-        >
-          New Visit
-        </button>
+        {
+          disableButton === true ? null : <button
+            onClick={(event) => {
+              if (!disableButton) {
+                setDisableButton(true)
+                selectNew()
+              }
+            }
+            }
+            className="bg-blue-500    w-40 hover:bg-blue-400 text-white font-bold py-2 px-4 border-b-4 border-blue-700 hover:border-blue-500 rounded"
+          >
+            New Visit
+          </button>
+        }
+
       </div>
     </div>
   );

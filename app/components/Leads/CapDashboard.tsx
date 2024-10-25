@@ -15,15 +15,20 @@ import sponsorsService from "../../services/sponsors.service";
 import CapViewPopup from "./CapViewPopup";
 import { SearchCommandPalette } from "../Home/SearchCommandPalette";
 import { lineItemsSchema } from "../../schemaFiles/orderLineItems";
+import AlertMesseages from "../Billing/AlertMesseages";
 import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
+  OrderType,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
 import utilService from "../Utility/util_service";
+import 'moment-timezone';
+import { Sku_Type } from "../../models/MedexSku";
+
 
 const { RangePicker } = DatePicker;
 
@@ -40,8 +45,8 @@ class Constants {
 
 const CapDashboard = () => {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const router = useRouter();
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -66,6 +71,9 @@ const CapDashboard = () => {
   const [capAppointmentData, setCapAppointmentData] = useState("");
   const [capID, setCapID] = useState();
   const [registrationType, setRegistrationType] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [alertMessage, setAlertMessage] = useState("");
+
   const paginate = (pageNumber: number) => {
     setCurrentPage(pageNumber),
       setDisablePrevious(false),
@@ -91,9 +99,11 @@ const CapDashboard = () => {
     (state: any) => state.loggedInUserInfo
   );
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1", dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
@@ -147,10 +157,10 @@ const CapDashboard = () => {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
-      console.log(dateFilters, "DateFilter Calling");
+      // console.log(dateFilters, "DateFilter Calling");
 
       setDateFilters(dateFilters);
     } else {
@@ -158,26 +168,7 @@ const CapDashboard = () => {
     }
     setOpenCalendar(false);
   };
-  const addStatusFilter = async (e: any) => {
-    setOrderStatus(e?.target?.value);
-    //=======Calling API for Status Filter Starts===========//
-    let filters: any = {
-      status: e.target.value,
-      from: dateFilters?.from * 1,
-      to: dateFilters?.to * 1,
-    };
-    if (e.target.value === "default")
-      filters = {
-        from: dateFilters?.from * 1,
-        to: dateFilters?.to * 1,
-      };
-    const capAppointments = await ordersService.appointmentsList(filters);
-    setCapAppointmentList(capAppointments?.data?.capOrders);
-    setStoreAllData(capAppointments?.data?.capOrders);
-    setOrderDataByFilter(capAppointments?.data?.capOrders);
 
-    //=======Calling API for Status Filter Ends===========//
-  };
 
   const clearFilter = () => {
     setStatusFilter(null);
@@ -186,18 +177,17 @@ const CapDashboard = () => {
 
     // setDateFilters({});
     setDateFilters({
-      from: DEFAULT_DATE_RANGE[0].unix(),
-      to: DEFAULT_DATE_RANGE[1].unix(),
+      from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+      to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
   };
 
   useEffect(() => {
     list(Constants.FIRSTPAGE);
-  }, [statusFilter, , dateFilters]);
+  }, [dateFilters]);
 
   const list = async (action: any) => {
-    console.log(action, "TheActionsData");
     getRequiredPageNumber(action);
     let filters: any = {
       from: dateFilters?.from * 1,
@@ -205,65 +195,137 @@ const CapDashboard = () => {
     };
 
     const appointmentsData = await ordersService.appointmentsList(filters);
-    setCapAppointmentList(appointmentsData?.data?.capOrders);
-    setStoreAllData(appointmentsData?.data?.capOrders);
+    setCapAppointmentList(() => appointmentsData?.data?.capOrders);
+    setStoreAllData(() => appointmentsData?.data?.capOrders);
     setTotalAppointmentCount(appointmentsData?.data?.capOrders);
   };
+
+  // console.log(storeAllData, "TheActionsData");
 
   const BillingKeys = [
     "customerInfo.fullName",
     "customerInfo.phone",
     "capOrderDisplayId",
-    "customerInfo?.uhid",
+    "billedInfo?.customerInfo?.uhid",
   ];
 
-  const filterOrderByAppointmentId = (e: any) => {
-    let SerchValue = e.target.value.trim()
-    setPatientName(() => SerchValue);
-    let filterSearchKeys = BillingKeys;
+  const FilterOrderByCustomer = (e: any) => {
+    // Normalize the search value by trimming whitespace and joining words
+    const searchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
+    // console.log("FilterOrderByCustomer", statusFilter, searchValue, capAppointmentList);
 
-    let tempOrdersArray = storeAllData;
-    if (orderStatus.length === 0) {
-      if (orderStatus.length !== 0) {
-        tempOrdersArray = storeAllData?.filter((item: any) => {
-          if (item.status == orderStatus) {
-            return item;
-          }
-        });
-      } else {
-        tempOrdersArray = storeAllData;
-      }
+    // Create a copy of the original data to filter
+    let filteredAppointments: any = [];
+
+    // Determine filtering logic based on status and patient name
+    if (statusFilter !== null && statusFilter !== "default" && searchValue?.length === 0) {
+      // Filter by status only
+      filteredAppointments = storeAllData?.filter((appointment: any) => appointment.status === statusFilter);
+      // console.log("Filtered by status only:", filteredAppointments);
+    } else if ((!statusFilter || statusFilter === "default") && searchValue?.length > 0) {
+      // Filter by patient name only
+      filteredAppointments = storeAllData?.filter((appointment: any) =>
+        appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.customerInfo?.fullName?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone?.toLowerCase().includes(searchValue.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase())||
+        appointment?.hbOrderId?.toLowerCase().includes(searchValue.toLowerCase())
+      );
+      // console.log("Filtered by patient name only:", filteredAppointments);
+    } else if (statusFilter && statusFilter !== "default" && searchValue?.length > 0) {
+      // Filter by both status and patient name
+      filteredAppointments = storeAllData?.filter((appointment: any) =>
+        appointment?.status === statusFilter &&
+        (
+          appointment?.customerInfo?.uhid?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.capAppointmentDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.customerInfo?.fullName.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.customerInfo?.phone.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(searchValue.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(searchValue.toLowerCase()) ||
+          appointment?.hbOrderId?.toLowerCase().includes(searchValue.toLowerCase())
+        )
+      );
+      // console.log("Filtered by both status and patient name:",statusFilter,searchValue, filteredAppointments);
+    } else {
+      // No filters applied, show all data
+      filteredAppointments = [...storeAllData];
+      // console.log("No filters applied, showing all data:", filteredAppointments);
     }
 
-    if (BillingKeys?.length) {
-      filterSearchKeys = BillingKeys;
-    }
-
-
-    const usingFuse = new Fuse(tempOrdersArray, {
-      // useExtendedSearch: true,
-      keys: filterSearchKeys,
-      includeMatches: true,
-      shouldSort: true,
-      includeScore: true,
-      threshold: 0.6,
-      location: 0,
-      distance: 100,
-      //  maxPatternLength: 32,
-      minMatchCharLength: 4,
-    });
-
-    let result: any = usingFuse
-      .search(`^${SerchValue}`)
-      .map((search) => search.item);
+    // console.log(filteredAppointments, searchValue, statusFilter, "FilterOrderByCustomer")
+    // Update the state with the filtered appointments and reset pagination to page 1
+    setPatientName(()=>searchValue);
+    setCapAppointmentList(() => filteredAppointments);
     paginate(1);
-    setCapAppointmentList(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
-    setOrderDataByFilter(
-      result.length ? result : storeAllData.length ? storeAllData : null
-    );
   };
+
+
+
+  const UpdateDataFromStatus = (e: any) => {
+    const statusValue = e.target.value;
+    // console.log("Status filter value:", statusValue);
+    // console.log("Initial capAppointmentList:", capAppointmentList);
+    // console.log("Stored patient name:", patientName);
+    // console.log("Original storeAllData:", storeAllData);
+
+    // Update the status filter state
+    setStatusFilter(statusValue);
+
+    // Initialize the filtered data array
+    let tempFilteredData = [];
+
+    // Determine filtering logic based on status and patient name
+    if (statusValue && statusValue !== "default" && !patientName) {
+      // Filter by status only
+      tempFilteredData = storeAllData.filter((appointment: any) => appointment.status === statusValue);
+      // console.log("Filtered by status only:", tempFilteredData);
+    } else if ((!statusValue || statusValue === "default") && patientName) {
+      // Filter by patient name only
+      tempFilteredData = storeAllData.filter((appointment: any) =>
+        appointment?.customerInfo?.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.hbOrderId?.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.customerInfo?.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment?.customerInfo?.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+        appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+        appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
+      );
+      // console.log("Filtered by patient name only:", tempFilteredData);
+    } else if (statusValue && statusValue !== "default" && patientName) {
+      // Filter by both status and patient name
+      tempFilteredData = storeAllData.filter((appointment: any) =>
+        appointment.status === statusValue &&
+        (
+          appointment?.customerInfo?.uhid.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.capAppointmentDisplayId.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.hbOrderId?.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.customerInfo.fullName.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.customerInfo.phone.toLowerCase().includes(patientName.toLowerCase()) ||
+          appointment?.billedInfo?.orderBillId?.toLowerCase().trim().includes(patientName.toLowerCase().trim()) ||
+          appointment?.billedInfo?.visitDisplayId?.toLowerCase().includes(patientName.toLowerCase())
+        )
+      );
+      // console.log("Filtered by both status and patient name:", tempFilteredData);
+    } else {
+      // No filters applied, show all data
+      tempFilteredData = [...storeAllData];
+      // console.log("No filters applied, showing all data:", tempFilteredData);
+    }
+
+    paginate(1);
+    // Update the state with the filtered appointments and reset pagination to page 1
+    setCapAppointmentList([...tempFilteredData]);
+
+    // Update pagination state
+    setCurrentPage(1);
+    setDisablePrevious(true);
+    setDisableNext(tempFilteredData.length <= postPerPage);
+  };
+
+  // console.log(capAppointmentList, "UpdateDataFromStatus")
 
   useEffect(() => {
     // list();
@@ -277,13 +339,13 @@ const CapDashboard = () => {
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-    console.log("taxGroup", taxGroup, taxTypes)
+    // console.log("taxGroup", taxGroup, taxTypes)
     for (const taxType of taxTypes) {
       let taxAmountSchema = {
         taxType: "",
         amount: 0
       }
-      console.log("taxType00000", taxType)
+      // console.log("taxType00000", taxType)
       taxGroup?.taxes?.forEach(
         (tax: any) => {
           if (taxType === tax?.taxType) {
@@ -318,8 +380,7 @@ const CapDashboard = () => {
     setViewPopupState(false)
     const OrderSchema = JSON.parse(JSON.stringify(capOrdersSchema));
 
-    //  JSON.parse(JSON.stringify(OrderSchema))
-    console.log(`OrderSchema-1111`, customerDetails?.uhid)
+    // console.log(`OrderSchema-1111`, customerDetails?.uhid)
     setCapAppointmentData(() => capAppointment);
     try {
       setLoading(true);
@@ -333,71 +394,108 @@ const CapDashboard = () => {
         setLoading(false);
         return;
       } else {
-        const userUhidDetails = await usersService?.searchUserByUhid(
+        // const userUhidDetails = await usersService?.searchUserByUhid(
+        //   customerDetails?.uhid
+        // );
+        // console.log(`userUhidDetails`, userUhidDetails);
+
+        // if (userUhidDetails?.length > 0) {
+        //   setShow(false);
+        const userDetails = await usersService?.getUserByUHID(
           customerDetails?.uhid
         );
-        console.log(`userUhidDetails`, userUhidDetails);
+        // console.log(`userDetails`, userDetails);
 
-        if (userUhidDetails?.length > 0) {
-          setShow(false);
-          const userDetails = await usersService?.getUserByUHID(
-            customerDetails?.uhid
-          );
-          console.log(`userDetails`, userDetails);
-          if (userDetails) {
-            OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
-            OrderSchema.customerInfo.address =
-              userDetails?.appUserInfo?.temporaryAddress?.address;
-            OrderSchema.customerInfo.appUserDisplayId =
-              userDetails?.appUserDisplayId;
-            OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
-            OrderSchema.customerInfo.dobInEpoch =
-              userDetails?.appUserInfo?.dobInEpoch;
-            OrderSchema.customerInfo.email =
-              userDetails?.appUserInfo?.communication?.emailId;
-            OrderSchema.customerInfo.fullName = utilService.getDisplayName(
-              userDetails?.appUserInfo?.title,
-              userDetails?.appUserInfo?.fullName,
-              userDetails?.appUserInfo?.firstName,
-              userDetails?.appUserInfo?.middleName,
-              userDetails?.appUserInfo?.lastName,
-              userDetails?.appUserInfo.babyOf
-            )
-
-            //#region 
-            // ((userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === null)
-            //   ? " "
-            //   : userDetails?.appUserInfo?.title) +
-            //   " " +
-            //   (userDetails?.appUserInfo?.firstName === undefined || userDetails?.appUserInfo?.firstName === null)
-            //   ? " "
-            //   : userDetails?.appUserInfo?.firstName +
-            //     " " +
-            //     (userDetails?.appUserInfo?.middleName === undefined || userDetails?.appUserInfo?.middleName === null)
-            //     ? " "
-            //     : userDetails?.appUserInfo?.middleName +
-            //       " " +
-            //       (userDetails?.appUserInfo?.lastName === undefined || userDetails?.appUserInfo?.lastName === null)
-            //       ? " "
-            //       : userDetails?.appUserInfo?.lastName,
-            //#endregion
-            
-            OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
-            OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
-            OrderSchema.customerInfo.phone =
-              userDetails?.appUserInfo?.mobileNumber;
-            OrderSchema.facilityInfo.facilityId =
-              userDetails?.facilityInfo?.facilityId;
-            OrderSchema.facilityInfo.facilityName =
-              userDetails?.facilityInfo?.facilityName;
+        if (userDetails) {
+          let years = 0; let months = 0; let days = 0
+          if (userDetails?.appUserInfo?.dobInEpoch < 0) {
+            const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+            const timestamp2 = moment().unix();
+            const date2 = moment.unix(timestamp2);
+            const duration = moment.duration(date2.diff(timestamp1));
+            years = duration.years();
+            months = duration?.months();
+            days = duration?.days();
           } else {
-            localStorage.setItem("userUhid", customerDetails?.uhid);
-            setUserUhid(customerDetails?.uhid);
-            setRegistrationType("capAppointment");
-            setShow(true);
-            setLoading(false);
+            const timestamp1 = userDetails?.appUserInfo?.dobInEpoch;
+            const timestamp2 = moment().unix();
+
+            const date2 = moment.unix(timestamp2);
+
+            // Calculate the difference in milliseconds
+            const duration = moment.duration(date2.diff(timestamp1));
+            years = duration.years();
+            months = duration?.months();
+            days = duration?.days();
+          }
+
+          if (years > 125 || (years === 125 && (months > 0 || days > 0))) {
+            setAlertMessage('Age should not be more then 125 years.Please check it once again ...!');
+            setAlertMessageStatus(() => true);
             return;
           }
+
+          // ||userDetails?.employerInfo?.employeeId===null||userDetails?.employerInfo?.employeeId===undefined ||userDetails?.employerInfo?.employeeId==="undefined"||userDetails?.employerInfo?.employeeId===""
+          // ||userDetails?.employerInfo?.employerName===null||userDetails?.employerInfo?.employerName===undefined ||userDetails?.employerInfo?.employerName==="undefined"||userDetails?.employerInfo?.employerName===""||!userDetails?.employerInfo
+
+          if (userDetails?.appUserInfo?.temporaryAddress?.address === undefined || userDetails?.appUserInfo?.temporaryAddress?.address === null || userDetails?.appUserInfo?.temporaryAddress?.address === "undefined"
+            || userDetails?.appUserInfo?.temporaryAddress?.address === "" || userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === "undefined"
+            || userDetails?.appUserInfo?.gender === undefined || userDetails?.appUserInfo?.gender === null
+            || userDetails?.appUserInfo?.title === null || userDetails?.appUserInfo?.title === undefined || userDetails?.appUserInfo?.title === "undefined"
+            || userDetails?.appUserInfo?.title === "" || userDetails?.appUserInfo?.title === "undefined." || userDetails?.appUserInfo?.title === "null."
+            || capAppointment?.employerInfo?.employerId === null || capAppointment?.employerInfo?.employerId === undefined || capAppointment?.employerInfo?.employerId === "" || capAppointment?.employerInfo?.employerId === "undefined"
+            || capAppointment?.employerInfo?.employerName === null || capAppointment?.employerInfo?.employerName === undefined || capAppointment?.employerInfo?.employerName === "" || capAppointment?.employerInfo?.employerName === "undefined"
+          ) {
+            setAlertMessage('Please update mandatory fields in registration page and try again...!');
+            setAlertMessageStatus(() => true);
+            if (userDetails?.appUserDisplayId) {
+              router.push({
+                pathname: `/Registrations/registrationDashboard`,
+                query: {
+                  prismUHId: userDetails?.appUserDisplayId,
+                  editStatus: true,
+                },
+              })
+              // router.push({
+              //   pathname: `/Registrations/registrationDashboard`,
+              //   query: {
+              //     prismUHId: userDetails?.appUserDisplayId,
+              //     editStatus: true,
+              //     registrationType: 'capAppointment',
+              //     capID: capAppointment?.capAppointmentId
+              //   },
+              // })
+            }
+            return;
+          }
+
+          OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
+          OrderSchema.customerInfo.address =
+            userDetails?.appUserInfo?.temporaryAddress?.address;
+          OrderSchema.customerInfo.appUserDisplayId =
+            userDetails?.appUserDisplayId;
+          OrderSchema.customerInfo.appUserId = userDetails?.appUserId;
+          OrderSchema.customerInfo.dobInEpoch =
+            userDetails?.appUserInfo?.dobInEpoch;
+          OrderSchema.customerInfo.email =
+            userDetails?.appUserInfo?.communication?.emailId;
+          OrderSchema.customerInfo.fullName = utilService.getDisplayName(
+            userDetails?.appUserInfo?.title,
+            userDetails?.appUserInfo?.fullName,
+            userDetails?.appUserInfo?.firstName,
+            userDetails?.appUserInfo?.middleName,
+            userDetails?.appUserInfo?.lastName,
+            userDetails?.appUserInfo.babyOf
+          )
+
+          OrderSchema.customerInfo.gender = userDetails?.appUserInfo?.gender;
+          OrderSchema.customerInfo.medexUID = userDetails?.medexUID;
+          OrderSchema.customerInfo.phone =
+            userDetails?.appUserInfo?.mobileNumber;
+          OrderSchema.facilityInfo.facilityId =
+            userDetails?.facilityInfo?.facilityId;
+          OrderSchema.facilityInfo.facilityName =
+            userDetails?.facilityInfo?.facilityName;
         } else {
           localStorage.setItem("userUhid", customerDetails?.uhid);
           setUserUhid(customerDetails?.uhid);
@@ -406,6 +504,14 @@ const CapDashboard = () => {
           setLoading(false);
           return;
         }
+        // } else {
+        //   localStorage.setItem("userUhid", customerDetails?.uhid);
+        //   setUserUhid(customerDetails?.uhid);
+        //   setRegistrationType("capAppointment");
+        //   setShow(true);
+        //   setLoading(false);
+        //   return;
+        // }
       }
 
       OrderSchema.orderId = null;
@@ -426,243 +532,288 @@ const CapDashboard = () => {
         patientDetails: [
           OrderSchema?.customerInfo
         ],
-        orderType: "corporate_aggrement",
+        orderType: OrderType?.CORPORATE_AGREEMENT,
         employerInfo: OrderSchema.employerInfo,
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        // registrationInfo: {
-        //   registrationFee: registrationInfo?.registrationFee,
-        //   registrationFeeRequired: registrationInfo?.registrationFeeRequired,
-        //   registrationFeeStatus: registrationInfo?.registrationFeeStatus,
-        // },
-        // chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
-        // skuGroup : selectedItemData?.data?.sku?.skuGroup,
-        // skuSubGroup : selectedItemData?.data?.sku?.skuSubGroup,
       };
-      const visitdetails = await ordersService.PatientNewVisit(billingObject);
-      OrderSchema.visitId = visitdetails.data.ahllVisitId
+
       //Aggrement Data
       let allAgreements: any = [];
-      allAgreements = await sponsorsService.getAgreementBySponsorId(
-        capAppointment?.employerInfo?.employerId
+      allAgreements = await sponsorsService.getAgreementBEmployerIdAndAgreementId(
+        capAppointment?.employerInfo?.employerId,
+        capAppointment?.agreementInfo?.agreementId,
+        capAppointment?.agreementInfo?.agreementName
       );
-      console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
+      // console.log(`allAgreements`, allAgreements?.data?.agreements?.length, capAppointment?.agreementInfo?.agreementId);
 
-      let agreementDetails = allAgreements?.data?.agreements?.find((res: any) => res?.agreementId === capAppointment?.agreementInfo?.agreementId)
-      console.log(`agreements`, agreementDetails);
+      if (allAgreements?.data?.agreements?.length > 0) {
+        OrderSchema.agreementInfo.agreementId = allAgreements?.data?.agreements?.[0]?.agreementId;
+        OrderSchema.agreementInfo.agreementName = allAgreements?.data?.agreements?.[0].agreementName;
+        OrderSchema.agreementInfo.effectiveFrom = allAgreements?.data?.agreements?.[0].effectiveFrom;
+        OrderSchema.agreementInfo.effectiveTo = allAgreements?.data?.agreements?.[0].effectiveTo;
+        OrderSchema.agreementInfo.instructionsForBilling =
+          allAgreements?.data?.agreements?.[0].instructionsForBilling;
+        OrderSchema.agreementInfo.isActive = allAgreements?.data?.agreements?.[0].isActive;
+        OrderSchema.agreementInfo.sponsorshipPercent =
+          allAgreements?.data?.agreements?.[0].sponsershipPercentage;
+        OrderSchema.agreementInfo.supportingDocuments =
+          allAgreements?.data?.agreements?.[0].supportingDocuments;
+        OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
 
-      OrderSchema.agreementInfo.agreementId = agreementDetails?.agreementId;
-      OrderSchema.agreementInfo.agreementName = agreementDetails?.agreementName;
-      OrderSchema.agreementInfo.effectiveFrom = agreementDetails?.effectiveFrom;
-      OrderSchema.agreementInfo.effectiveTo = agreementDetails?.effectiveTo;
-      OrderSchema.agreementInfo.instructionsForBilling =
-        agreementDetails?.instructionsForBilling;
-      OrderSchema.agreementInfo.isActive = agreementDetails?.isActive;
-      OrderSchema.agreementInfo.sponsorshipPercent =
-        agreementDetails?.sponsershipPercentage;
-      OrderSchema.agreementInfo.supportingDocuments =
-        agreementDetails?.supportingDocuments;
-      OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-      OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
-
-      let appointmentPackages: any = [];
-      const listPackages = await sponsorsService.getPackagesByAgreementId(
-        agreementDetails?.agreementId
-      );
-      listPackages?.data?.agreement?.map((res: any) => {
+        let objCapPackages: any = [];
         capAppointment?.packages?.map((e: any) => {
-          console.log(`listPackages`, e?.packageId, res?.package?.skuId);
-
-          if (e?.packageId === res?.package?.skuId) {
-            // console.log(`listPackages`, appointmentPackages, e?.packageId == res?.packageId)
-            appointmentPackages.push(res);
+          if (e?.packageId) {
+            objCapPackages.push(e?.packageId);
           }
         });
-      });
-      if (appointmentPackages?.length) {
-        let caplineItems: any = [];
-        console.log(`appointmentPackages`, appointmentPackages);
-        let targetFacilityInfo = {
-          facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-          facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-        };
-        let totalAmount = 0;
-        let customerToPay = 0;
-        let agreementInfo = {
-          aggrementId: OrderSchema?.agreementInfo?.agreementId,
-          aggrementName: OrderSchema?.agreementInfo?.agreementName,
-        };
+        let objAgreementPackages: any;
+        if (objCapPackages?.length > 0) {
+          objAgreementPackages = await sponsorsService.getPackagesByAgreementIdAndPackageIds(
+            allAgreements?.data?.agreements?.[0]?.agreementId, objCapPackages
+          );
 
-        let inclusions: any = [];
-        const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        let localSponshipAmount = 0;
-
-        appointmentPackages?.forEach((skuInclusion: any) => {
-          for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
-            let objInclusionsSchema: any = {};
-            objInclusionsSchema.itemId =
-              skuInclusion?.package?.inclusions?.[j]?.skuId;
-            objInclusionsSchema.itemName =
-              skuInclusion?.package?.inclusions?.[j]?.skuName;
-            objInclusionsSchema.itemCode =
-              skuInclusion?.package?.inclusions?.[j]?.skuCode;
-            (objInclusionsSchema.departmentInfo =
-              skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
-              (objInclusionsSchema.sampleTypeInfo =
-                skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
-            objInclusionsSchema.itemDescription =
-              skuInclusion?.package?.inclusions?.[j]?.skuDescription;
-            objInclusionsSchema.itemType =
-              skuInclusion?.package?.inclusions?.[j]?.skuType;
-            objInclusionsSchema.isCombinedTest =
-              skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
-            objInclusionsSchema.isConsentRequired =
-              skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
-            objInclusionsSchema.serviceType =
-              skuInclusion?.package?.inclusions?.[j]?.serviceType;
-            objInclusionsSchema.status = LineItemStatus.CREATED;
-            (objInclusionsSchema.cancelRequestRaised = false),
-              (objInclusionsSchema.statusLog = []);
-            objInclusionsSchema.unitPrice = Number(
-              skuInclusion?.package?.inclusions?.[j]?.skuPrice
-            );
-            objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[
-              j
-            ]?.quantity
-              ? skuInclusion?.package?.inclusions?.[j]?.quantity
-              : 1;
-            objInclusionsSchema.price =
-              skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
-            objInclusionsSchema.group = {
-              groupId:
-                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
-              groupName:
-                skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
-            };
-            objInclusionsSchema.subGroup = {
-              subGroupId:
-                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                  ?.skuSubGroupId,
-              subGroupName:
-                skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
-                  ?.skuSubGroupName,
-            };
-
-            (objInclusionsSchema.contrast =
-              skuInclusion?.package?.inclusions?.[j]?.contrast),
-              (objInclusionsSchema.filmsRequired =
-                skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
-              (objInclusionsSchema.filmsUsed =
-                skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
-              (objInclusionsSchema.taxGroupInfo = skuInclusion?.package
-                ?.inclusions?.[j].taxGroup
-                ? skuInclusion?.package?.inclusions?.[j].taxGroup
-                : "");
-            inclusions.push(objInclusionsSchema);
-          }
-          totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
-          // console.log(agreementData,"agreementData-123456")
-          let lineItemsSchema = {
-            agreementInfo: agreementInfo,
-            itemId: skuInclusion?.package?.skuId,
-            itemName: skuInclusion?.package?.skuName,
-            itemCode: skuInclusion?.package?.skuCode,
-            itemDescription: skuInclusion?.package?.skuDescription,
-            itemType: skuInclusion?.package?.skuType,
-            serviceType: skuInclusion?.package?.serviceType,
-            sponsorshipInfo: {
-              sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent,
-            },
-            chargeHeadInfo: {
-              chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
-              chargeHeadName:
-                skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
-            },
-            departmentInfo: skuInclusion?.package?.departmentInfo,
-            inclusions: inclusions,
-            status: LineItemStatus.CREATED,
-            cancelRequestRaised: false,
-            statusLog: [],
-            unitPrice: Number(skuInclusion?.package?.skuPrice),
-            quantity: skuInclusion?.package?.quantity
-              ? skuInclusion?.package?.quantity
-              : 1,
-            price: skuInclusion?.package?.skuPrice * 1,
-            group: {
-              groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
-              groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
-              sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
-            },
-            subGroup: {
-              subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
-              subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
-            },
-            netValue:
-              skuInclusion?.package?.skuPrice *
-              (skuInclusion?.package?.quantity
-                ? skuInclusion?.package?.quantity
-                : 1),
-            targetFacilityInfo: targetFacilityInfo,
-            taxGroupInfo: skuInclusion?.package?.taxGroup,
-            totalAfterDiscount: (Number(100 - OrderSchema?.agreementInfo?.sponsorshipPercent) / 100) * (skuInclusion?.package?.skuPrice *
-              (skuInclusion?.package?.quantity
-                ? skuInclusion?.package?.quantity
-                : 1)),
-            taxAmounts: [],
-            taxGroup: taxGroups,
-            taxAfterDiscount: 0,
-            taxAmount: 0,
-            sponsorshipAmount: 0,
-          };
-          customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
-          caplineItems.push({ ...lineItemsSchema });
-
-
-        });
-        OrderSchema.lineItems = caplineItems;
-        OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
-        OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);
-        OrderSchema.customerToPay = customerToPay;
-        OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
-        OrderSchema.taxAfterDiscount = 0;
-        OrderSchema.dueAmount = customerToPay;
-        console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
-        OrderSchema.status = MedexOrderStatus.OPEN;
-
-        try {
-          await ordersService
-            .createOrdersData({ ...OrderSchema })
-            .then((res: any) => {
-              console.log(`capordersService`, res);
-              router.push(
-                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
-              );
-            });
-        } catch (e) {
-          alert(`something went wrong`);
+        } else {
+          setAlertMessage('Packages are not available in agreement.Please try again once...!');
+          setAlertMessageStatus(true);
+          setLoading(false);
+          return;
         }
+        // console.log(objAgreementPackages?.data?.agreementPackages, "objAgreementPackages?.agreement")
+        if (objAgreementPackages?.data?.agreementPackages?.length) {
+          let caplineItems: any = [];
+          // console.log(`appointmentPackages`, objAgreementPackages?.data?.agreementPackages);
+          let targetFacilityInfo = {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+          };
+          let totalAmount = 0;
+          let customerToPay = 0;
+          let agreementInfo = {
+            aggrementId: OrderSchema?.agreementInfo?.agreementId,
+            aggrementName: OrderSchema?.agreementInfo?.agreementName,
+          };
 
+          let inclusions: any = [];
+          const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+          let localSponshipAmount = 0;
+
+          objAgreementPackages?.data?.agreementPackages?.forEach((skuInclusion: any) => {
+            inclusions = [];
+            for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
+              let objInclusionsSchema: any = {};
+              objInclusionsSchema.itemId =
+                skuInclusion?.package?.inclusions?.[j]?.skuId;
+              objInclusionsSchema.itemName =
+                skuInclusion?.package?.inclusions?.[j]?.skuName;
+              objInclusionsSchema.itemCode =
+                skuInclusion?.package?.inclusions?.[j]?.skuCode;
+              (objInclusionsSchema.departmentInfo =
+                skuInclusion?.package?.inclusions?.[j]?.departmentInfo),
+                (objInclusionsSchema.sampleTypeInfo =
+                  skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo);
+              objInclusionsSchema.itemDescription =
+                skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+              objInclusionsSchema.itemType =
+                skuInclusion?.package?.inclusions?.[j]?.skuType;
+              objInclusionsSchema.isCombinedTest =
+                skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+              objInclusionsSchema.isConsentRequired =
+                skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
+              objInclusionsSchema.serviceType =
+                skuInclusion?.package?.inclusions?.[j]?.serviceType;
+              objInclusionsSchema.status = LineItemStatus.CREATED;
+              (objInclusionsSchema.cancelRequestRaised = false),
+                (objInclusionsSchema.statusLog = []);
+              objInclusionsSchema.unitPrice = Number(
+                skuInclusion?.package?.inclusions?.[j]?.skuPrice
+              );
+              objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[
+                j
+              ]?.quantity
+                ? skuInclusion?.package?.inclusions?.[j]?.quantity
+                : 1;
+              objInclusionsSchema.price =
+                skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
+              objInclusionsSchema.group = {
+                groupId:
+                  skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+                groupName:
+                  skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
+              };
+              objInclusionsSchema.subGroup = {
+                subGroupId:
+                  skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
+                    ?.skuSubGroupId,
+                subGroupName:
+                  skuInclusion?.package?.inclusions?.[j]?.skuSubGroup
+                    ?.skuSubGroupName,
+              };
+
+              (objInclusionsSchema.contrast =
+                skuInclusion?.package?.inclusions?.[j]?.contrast),
+                (objInclusionsSchema.filmsRequired =
+                  skuInclusion?.package?.inclusions?.[j]?.filmsRequired),
+                (objInclusionsSchema.filmsUsed =
+                  skuInclusion?.package?.inclusions?.[j]?.filmsUsed),
+                (objInclusionsSchema.taxGroupInfo = skuInclusion?.package
+                  ?.inclusions?.[j].taxGroup
+                  ? skuInclusion?.package?.inclusions?.[j].taxGroup
+                  : "");
+              inclusions.push({ ...objInclusionsSchema });
+            }
+            totalAmount = Number(totalAmount) + Number(skuInclusion?.package?.skuPrice);
+            // console.log(skuInclusion, "agreementData-123456")
+            let lineItemsSchema = {
+              agreementInfo: agreementInfo,
+              itemId: skuInclusion?.package?.skuId,
+              itemName: skuInclusion?.package?.skuName,
+              itemCode: skuInclusion?.package?.skuCode,
+              itemDescription: skuInclusion?.package?.skuDescription,
+              itemType: skuInclusion?.package?.skuType,
+              serviceType: skuInclusion?.package?.serviceType,
+              sponsorshipInfo: {
+                sponsorship: OrderSchema?.agreementInfo?.sponsorshipPercent,
+              },
+              chargeHeadInfo: {
+                chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+                chargeHeadName:
+                  skuInclusion?.package?.chargeHeadInfo?.chargeHeadName,
+              },
+              departmentInfo: skuInclusion?.package?.departmentInfo,
+              inclusions: inclusions,
+              status: LineItemStatus.CREATED,
+              cancelRequestRaised: false,
+              statusLog: [],
+              unitPrice: Number(skuInclusion?.package?.skuPrice),
+              quantity: skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1,
+              price: skuInclusion?.package?.skuPrice * 1,
+              group: {
+                groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+                groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+                sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
+              },
+              subGroup: {
+                subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+                subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+              },
+              netValue:
+                skuInclusion?.package?.skuPrice *
+                (skuInclusion?.package?.quantity
+                  ? skuInclusion?.package?.quantity
+                  : 1),
+              targetFacilityInfo: targetFacilityInfo,
+              taxGroupInfo: skuInclusion?.package?.taxGroup,
+              totalAfterDiscount: (Number(100 - OrderSchema?.agreementInfo?.sponsorshipPercent) / 100) * (skuInclusion?.package?.skuPrice *
+                (skuInclusion?.package?.quantity
+                  ? skuInclusion?.package?.quantity
+                  : 1)),
+              taxAmounts: [],
+              taxGroup: taxGroups,
+              taxAfterDiscount: 0,
+              taxAmount: 0,
+              sponsorshipAmount: 0,
+            };
+            customerToPay = Number(customerToPay) + Number(lineItemsSchema?.totalAfterDiscount);
+            caplineItems.push({ ...lineItemsSchema });
+          });
+          OrderSchema.lineItems = caplineItems;
+          OrderSchema.orderType = MedexOrderType.CORPORATE_AGREEMENT;
+          OrderSchema.employerToPay = Number(totalAmount) - Number(customerToPay);
+          OrderSchema.customerToPay = customerToPay;
+          OrderSchema.totalAmount = OrderSchema.totalAfterDiscount = Number(OrderSchema.employerToPay) + Number(OrderSchema.customerToPay);
+          OrderSchema.taxAfterDiscount = 0;
+          OrderSchema.dueAmount = customerToPay;
+          // console.log(`appointmentPackagesOrderSchema`, caplineItems, OrderSchema);
+          OrderSchema.status = MedexOrderStatus.OPEN;
+
+          try {
+            if (caplineItems?.some((objitems: any) => (objitems?.group?.groupId === null || objitems?.group?.groupId === undefined || objitems?.group?.groupId === "" || objitems?.subGroup?.subGroupId === "" || objitems?.subGroup?.subGroupId === null || objitems?.subGroup?.subGroupId === undefined || objitems?.chargeHeadInfo?.chargeHeadId === "" || objitems?.chargeHeadInfo?.chargeHeadId === null || objitems?.chargeHeadInfo?.chargeHeadId === undefined) || (objitems?.itemType === Sku_Type?.PACKAGE && objitems?.inclusions?.length === 0))) {
+              setAlertMessage('Please update mandatory fields in sku and try again...!');
+              setAlertMessageStatus(() => true);
+              setLoading(false);
+              return;
+            }
+            const visitdetails = await ordersService.PatientNewVisit(billingObject);
+            OrderSchema.visitId = visitdetails.data.ahllVisitId
+            await ordersService
+              .createOrdersData({ ...OrderSchema })
+              .then((res: any) => {
+                // console.log(res?.data, "cap Appointment conversion");
+                if (res?.data?.orderId) {
+                  // console.log(`capordersService`, res);
+                  router.push(
+                    `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${res?.data?.orderId}`
+                  );
+                } else {
+                  setAlertMessage(res?.data?.result);
+                  setAlertMessageStatus(true);
+                  setLoading(false);
+                  return;
+                }
+              });
+          } catch (e: any) {
+            setAlertMessage(`something went wrong-${e?.message}`);
+            setAlertMessageStatus(true);
+            setLoading(false);
+            return;
+          }
+        }
+        else {
+          setAlertMessage('Agreement and Package details are not matched.Please try again once...!');
+          setAlertMessageStatus(true);
+          setLoading(false);
+          return;
+        }
+        // console.log(`appointmentPackagesa`, objAgreementPackages?.data?.agreement);
+
+      } else {
+        setAlertMessage('Agreement is not available.Please try again once...!');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
       }
-      console.log(`appointmentPackagesa`, appointmentPackages);
 
-      // for ()
-    } catch (e) {
-      return e;
+
+      // let appointmentPackages: any = [];
+      // listPackages?.data?.agreement?.map((res: any) => {
+
+      //   capAppointment?.packages?.map((e: any) => {
+      //     if (e?.packageId === res?.package?.skuId) {
+      //       appointmentPackages.push(res);
+      //     }
+      //   });
+      // });
+
+
+    } catch (e: any) {
+      setAlertMessage(`something went wrong-${e?.message}`);
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+
     }
-
     setLoading(false);
-    // Aggreement = agreements?.filter((aggreement)=> )
+
   };
 
-  console.log(capID, "thisCapId")
+  // console.log(capID, "thisCapId")
 
   const openViewPopup = (res: any) => {
     setViewPopupState(true);
-    setCapAppointmentData(res)
+    setCapAppointmentData(() => res)
   };
 
 
   return (
     <>
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
       <div className="flex flex-col h-screen pb-16">
         <div className="p-2 bg-[#fbbf24]">
           <div className="flex ml-2 mb-2">
@@ -673,20 +824,23 @@ const CapDashboard = () => {
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
                   "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                   ],
                   "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -719,14 +873,14 @@ const CapDashboard = () => {
                 Filter By Status
               </label>
               <select
-                onChange={(e: any) => addStatusFilter(e)}
+                onChange={(e: any) => UpdateDataFromStatus(e)}
                 value={statusFilter}
                 className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               >
                 {" "}
-                <option value={CapStatus.DEFAULT}>Filter By Status</option>
-                <option value={CapStatus.CREATED}>Created</option>
-                <option value={CapStatus.CONVERTED}>Converted</option>
+                <option value={CapStatus.DEFAULT}>default</option>
+                <option value={CapStatus.CREATED}>CREATED</option>
+                <option value={CapStatus.CONVERTED}>CONVERTED</option>
               </select>
             </div>
 
@@ -738,7 +892,7 @@ const CapDashboard = () => {
                 placeholder="Appointment Id, Name, UHID, Phone No."
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => filterOrderByAppointmentId(e)}
+                onChange={(e) => FilterOrderByCustomer(e)}
                 type="text"
               />
             </div>
@@ -769,9 +923,9 @@ const CapDashboard = () => {
           </p>
           <div className="flex items-center" aria-label="Pagination">
             <div className="flex-1 flex justify-between sm:justify-end lg:mr-2">
-              <div className="p-4  mt-89 pb-4">
-                {capAppointmentList?.length >= 10 ? (
-                  <div className="items-end ">
+              <div className="p-4 mt-89 pb-4">
+                {capAppointmentList?.length > postPerPage ? (
+                  <div className="items-end">
                     <Pagination
                       postPerPage={postPerPage}
                       totalPosts={capAppointmentList?.length}
@@ -784,9 +938,7 @@ const CapDashboard = () => {
                       setDisableNext={setDisableNext}
                     />
                   </div>
-                ) : (
-                  ""
-                )}
+                ) : null}
               </div>
             </div>
           </div>
@@ -797,7 +949,7 @@ const CapDashboard = () => {
             style={{ maxHeight: "800px" }}
           >
             <div className="inline-block min-w-full py-2 align-middle md:px-1">
-              <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
+              <div className="overflow-x-auto h-[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-background">
                     <tr>
@@ -819,21 +971,36 @@ const CapDashboard = () => {
                       >
                         Customer Name
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
                         Patient UHID
                       </th>
-
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Bill No
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        Visit Id
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
+                        H.B Order Id
+                      </th>
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Mobile Number
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -844,7 +1011,7 @@ const CapDashboard = () => {
                         scope="col"
                         className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
-                        Aggrement Name
+                        Agreement Name
                       </th>
                       <th
                         scope="col"
@@ -852,7 +1019,6 @@ const CapDashboard = () => {
                       >
                         Status
                       </th>
-
                       <th
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -867,29 +1033,48 @@ const CapDashboard = () => {
                     ) : (
                       currentPostInPage?.map((res: any, index: number) => (
                         <tr key={index}>
-                          {console.log(res, "capResponse")}
+                          {/* {console.log(res, "capResponse")} */}
                           <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {/* {index +
-                            (count.current - 1) * Constants.ITEMS_PER_PAGE +
-                            1} */}
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.capAppointmentDisplayId}
+                          <div>
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Bill Details"
+                              >
+                                <button
+                                  onClick={() => openViewPopup(res)}
+                                  className="cursor:alias bg-transparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-full"
+                                >
+                                   {res?.capAppointmentDisplayId}
+                                </button>
+                              </div>
+                            </div>
+                           
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.fullName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.customerInfo?.uhid}
+                            {res?.billedInfo?.customerInfo?.appUserDisplayId ? res?.billedInfo?.customerInfo?.appUserDisplayId : '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.orderBillId || '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.billedInfo?.visitDisplayId || '--'}
+                          </td>
+                          <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.hbOrderId || '--'}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.phone}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 text-sm text-gray-500">
                             {res?.employerInfo?.employerName}
                           </td>
-                          <td className="text-left px-3 py-4  text-sm text-gray-500">
+                          <td className="text-left px-3 py-4 text-sm text-gray-500">
                             {res?.agreementInfo?.agreementName}
                           </td>
                           <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
@@ -902,57 +1087,21 @@ const CapDashboard = () => {
                             >
                               {res?.status}
                             </span>
-                            <td className="flex-nowrap text-center text-sm font-medium">
-                              {/* <button
-                              onClick={() => openViewPopup(res)}
-                              className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
-                            >
-                              View
-                            </button> */}
-                            </td>
                           </td>
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-                          >
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                             <div className="flex">
-
-                              {/* <div
-                                className="space-x-3 space-y-3"
-                                onClick={() => {
-                                  convertToOrder(res,res?.customerInfo);
-                                }}
+                              <div
+                                className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
+                                data-tip="Bill Details"
                               >
-                                <div
-                                  className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                  data-tip="Bill Details"
-                                >
-                                  <a
-                                    href="#"
-                                    className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                    title="Bill Details"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-6 w-6 hover:fill-slate-300 "
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                  </a>
-                                </div>
-                              </div> */}
-                              <div className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                data-tip="Bill Details" >
                                 <button
                                   onClick={() => openViewPopup(res)}
-                                  className=" cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
+                                  className="cursor:alias bg-transparent hover:bg-blue-500 text-blue-500 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-400 rounded w-12"
                                 >
                                   View
                                 </button>
                               </div>
                             </div>
-
                           </td>
                         </tr>
                       ))
@@ -961,6 +1110,7 @@ const CapDashboard = () => {
                 </table>
               </div>
             </div>
+
           </div>
         </div>
       </div>
@@ -969,10 +1119,11 @@ const CapDashboard = () => {
           open={viewPopupState}
           setOpen={setViewPopupState}
           capAppointmentData={capAppointmentData}
-          convertToOrder={convertToOrder}
+        // setCapAppointmentData={setCapAppointmentData}
+        // convertToOrder={convertToOrder}
         />
       </div>
-      {phoneNumber || userUhid ? (
+      {/* {phoneNumber || userUhid ? (
         <div>
           <SearchCommandPalette
             show={show}
@@ -981,14 +1132,14 @@ const CapDashboard = () => {
             userUhid={userUhid}
             registrationType={registrationType}
             capAppointmentData={capAppointmentData}
-            convertToOrder={convertToOrder}
+            // convertToOrder={convertToOrder}
             noUserFound={noUserFound}
             setNoUserFound={setNoUserFound}
             capID={capID}
           />
 
         </div>
-      ) : null}
+      ) : null} */}
     </>
   );
 };

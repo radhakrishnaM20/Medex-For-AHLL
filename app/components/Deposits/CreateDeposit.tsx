@@ -248,7 +248,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
           depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
-          console.log(res?.data?.depositData?.totalAmount, Number((res?.data?.depositData?.paidAmount?.toFixed(2))), "res?.data?.depositData?.paidAmount")
+          // console.log(res?.data?.depositData?.totalAmount, Number((res?.data?.depositData?.paidAmount?.toFixed(2))), "res?.data?.depositData?.paidAmount")
           // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
           setpartialAmount(() => Number((Number(res?.data?.depositData?.totalAmount) - Number(Number((res?.data?.depositData?.paidAmount?.toFixed(2))))?.toFixed(2))));
           setTableItemData(() => res?.data?.depositData?.skus);
@@ -266,7 +266,7 @@ export default function CreateDeposit() {
     }
   };
 
-  console.log(partialAmount, apiSchemaData, "partialAmount-123")
+  // console.log(partialAmount, apiSchemaData, "partialAmount-123")
   const canceRefund = () => {
     Router.push({
       pathname: "creditNote",
@@ -329,9 +329,19 @@ export default function CreateDeposit() {
     totalDisocuntAmount: 0,
     totalGstAmount: 0,
   };
-  console.log(partialAmount, "partialAmount");
+  // console.log(partialAmount, "partialAmount");
 
   const createPaymentOrder = async () => {
+
+    if (apiSchemaData?.referralInfo?.referralTypeId !== "Self" && apiSchemaData?.referralInfo?.referralTypeId !== "") {
+      if (apiSchemaData?.referralInfo?.referralName?.length === 0 || apiSchemaData?.referralInfo?.referralName === null) {
+        setAlertMessage('Please Enter Referral Name');
+        setOpen(true);
+        setLoading(false);
+        return;
+      }
+    }
+
     if (partialAmount > 0) {
       let totalAmount = apiSchemaData?.totalAmount
         ? Number(apiSchemaData?.totalAmount?.toFixed(2))
@@ -536,13 +546,13 @@ export default function CreateDeposit() {
       // Listen for keyboard shortcuts for page refresh (e.g., Ctrl + R or Command + R)
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r') {
         // e.preventDefault();
-        console.log('Page refreshed with keyboard shortcut');
+        // console.log('Page refreshed with keyboard shortcut');
       }
       // }
     };
 
     const handlePopState = () => {
-      console.log('Browser back button clicked');
+      // console.log('Browser back button clicked');
       // Add your logic here for handling browser back button click
     };
     if (isProcessingPayment === false && isRedirecting === false) {
@@ -560,7 +570,7 @@ export default function CreateDeposit() {
 
   }, [isProcessingPayment, isRedirecting]);
 
-  console.log(isProcessingPayment, isRedirecting, "isProcessingPayment");
+  // console.log(isProcessingPayment, isRedirecting, "isProcessingPayment");
 
   const updateDepositToOrder = async (idx: any) => {
     setIsProcessingPayment(() => false);

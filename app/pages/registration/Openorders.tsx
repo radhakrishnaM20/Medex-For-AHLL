@@ -12,6 +12,7 @@ import {
 } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
+import Model from "../../components/Billing/model";
 
 const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const router = useRouter()
@@ -23,10 +24,12 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [openModal, setOpenModal] = useState(false);
   //code for getordersbypatient id
   const Ordersbyid = async () => {
+    setOpenModal(()=>true);
     setLoading(true);
-
+   
     let data = {
       patientId: medexUserId,
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -36,6 +39,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
       ordersResult?.data?.ahllOrder.sort((a: any, b: any) => b.date - a.date)
     );
     setLoading(false);
+    setOpenModal(()=>false);
   };
   useEffect(() => {
     Ordersbyid();
@@ -45,7 +49,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   };
 
   const routeHandler = (contest: any) => {
-    console.log(MedexOrderType?.CORPORATE_AGREEMENT , contest.orderType , orderType , MedexOrderType?.RETAIL,"routeHandler")
+    // console.log(MedexOrderType?.CORPORATE_AGREEMENT , contest.orderType , orderType , MedexOrderType?.RETAIL,"routeHandler")
     if (MedexOrderType?.CORPORATE_AGREEMENT === contest.orderType && orderType === MedexOrderType?.RETAIL && (contest?.status===MedexOrderStatus?.OPEN||contest?.status===MedexOrderStatus?.NEW || contest?.status===MedexOrderStatus?.PENDING)) {
       setTitleDatavalue("This user is not belongs to corporate user.Please try again once.");
       setOpen(true);
@@ -84,6 +88,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
         titleDataValue={titleDataValue}
         routingPath={routingUrl}
       />
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       {loading ? (
         <Loader open={loading} setOpen={setLoading} />
       ) : (
@@ -108,7 +113,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                     scope="col"
                     className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider"
                   >
-                    Order ID
+                    Visit ID
                   </th>
                   <th
                     scope="col"
@@ -172,7 +177,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                         </div>
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {OpenOrdersData?.orderDisplayId}
+                        {OpenOrdersData?.visitDisplayId}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {OpenOrdersData?.orderBillId}

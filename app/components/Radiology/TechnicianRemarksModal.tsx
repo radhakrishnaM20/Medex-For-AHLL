@@ -29,7 +29,7 @@ const TechnicianRemarksModal = ({
     }
   };
 
-  console.log("radiology data notes check", radiologyData);
+  // console.log("radiology data notes check", radiologyData);
 
   return (
     <Transition.Root show={open} as={Fragment}>

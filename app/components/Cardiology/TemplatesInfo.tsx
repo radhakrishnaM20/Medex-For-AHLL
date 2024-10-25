@@ -1,9 +1,10 @@
 import React from "react";
+import { useRouter } from "next/router";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
-import { CardiologyStatus } from "../../models/MedexOrder";
+import { CardiologyStatus,Pacs_Proc_Priority } from "../../models/MedexOrder";
 import { dobInEpochToAge } from "../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
@@ -35,13 +36,19 @@ function TemplatesInfo({
   updateCardiologyData,
   openDocModal,
   setOpenDocModal,
+  disableSaveButton,
+  setDisableSaveButton,
+  isPacs
 }: any) {
+  const router = useRouter();
+
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [printButton, setPrintButton] = useState(false);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  const exchangeToken = localStorage.getItem("exchangeToken");
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
   const [headerAndFooterState, setHeaderAndFooterState] = useState(true);
@@ -68,6 +75,10 @@ function TemplatesInfo({
     setLoading(false);
   };
 
+
+  const pacsPriority = new Pacs_Proc_Priority();
+  const priorities = pacsPriority.Proc_Priority;
+
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -78,7 +89,7 @@ function TemplatesInfo({
     //   setPrintButton(true)
     // }
   }, [userPreferences]);
-  console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData", cardiologyData)
+  // console.log("cardiologyDatacardiologyDatacardiologyDatacardiologyData", cardiologyData)
   useEffect(() => {
     if (cardiologyData?.reportNotes?.length > 0) {
       setPrintButton(true);
@@ -93,7 +104,7 @@ function TemplatesInfo({
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(userPreferences, `cardiologyPreferencess`);
+    // console.log(userPreferences, `cardiologyPreferencess`);
     setOneHubUserPreferences(cardiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -103,299 +114,305 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
-  console.log(
-    cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
-    "hello"
-  );
+  // console.log(
+  //   cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
+  //   "hello"
+  // );
 
 
   const getDoctorInfo = async () => {
     await emrService.getEmrResourceInfo(cardiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      //console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any={};
-        res?.data?.data?.map((item:any) => {
+        let ResourceInfoFromEMRSchema: any = {};
+        res?.data?.data?.map((item: any) => {
           if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
-            console.log("ResourceInfoFromEMRSchema-temp",ResourceInfoFromEMRSchema)
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+           // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
           }
         }
         );
       }
     })
   }
+  //   const printAll = () => {
+  //     let objReportNotes = apiBody?.reportNotes;
+  //     let html = `<!DOCTYPE html>
+  //     <html>
+  //    <head>
+  //       <title>Cardiology Report</title>
+  //       <style>
+  //          @page {
+  //          size: A4;
+  //          margin: 0;
+  //          }
+  //          body {
+  //          margin: 0;
+  //          }
+  //          .page-footer {
+  //          position: fixed;
+  //          height:100px;
+  //          bottom: 0;
+  //          width: 100%;
+  //          }
+  //          .page-header {
+  //          position: fixed;
+  //          height:100px;
+  //          top: 0mm;
+  //          width: 100%;
+  //          }
+  //          .center {
+  //          text-align: center;
+  //          }  
+  //          .page {
+  //          page-break-after: always;
+  //          }
+  //          @media print {
+  //          thead {
+  //          display: table-header-group;
+  //          }
+  //          tfoot {
+  //          display: table-footer-group;
+  //          }
+  //          button {
+  //          display: none;
+  //          }
+  //          }
+  //          .notes{
+  //          padding-top: 20px;
+  //          }
+  //          .header, .footer {
+  //          position: fixed;
+  //          height:100px;
+  //          top: 0;
+  //          }
+  //          .footer {
+  //          bottom:0
+  //          }
+  //          .content{
+  //          padding-left: 2rem;
+  //          padding-right: 2rem;
+  //          }
+  //          .grid-container {
+  //          display: grid;
+  //          row-gap: 5px;
+  //          grid-template-columns: repeat(4, 200px);
+  //          }
+  //          .p1 {
+  //          font-family: "Times New Roman", Times, serif;
+  //          }
+  //          .grid-item {
+  //          padding: 1px;
+  //          text-align: left;
+  //          }
+  //          .left{
+  //          text-align: left
+  //          }
+  //          .urlImg{
+  //          height: 70px;
+  //          width: 90px;
+  //          padding-left: 42rem;
+  //          }
+  //          .right{
+  //          text-align: right;
+  //          font-weight: 900;
+  //          }
+  //          #background{
+  //          position:fixed;
+  //          z-index:0;
+  //          color: #0d745e;
+  //          font-size: 100px;
+  //          font-weight: 400px;
+  //          display: flex;
+  //          justify-content: center;
+  //          align-items: center; 
+  //          top: 0;
+  //          left: 0;
+  //          right: 0;
+  //          bottom: 0;
+  //          opacity: 0.2;
+  //          }
+  //          #bg-text
+  //          {
+  //          color:lightgrey;
+  //          font-size:100px;
+  //          transform:rotate(300deg);
+  //          -webkit-transform:rotate(300deg);
+  //          }
+  //          .empty-footer {
+  //          height:100px
+  //          }
+  //          .empty-header{
+  //          height:140px
+  //          }
+  //       </style>
+  //    </head>
+  //    <body>
+  //       <table style="width: 100%;">
+  //          <thead>
+  //             <th>
+  //             <td>
+  //                <div class="empty-header"></div>
+  //             </td>
+  //             </th>
+  //          </thead>
+  //          <tbody>
+  //             <tr>
+  //                <td>
+  //                   <div class="content">
+  //                      <div style="padding: 10px; font-size: 15px;">
+  //                         <table style="width: 100%; border-collapse: collapse;">
+  //                            <tr>
+  //                               <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+  //                               <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.fullName}</td>
+  //                               <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+  //                               <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
+  //                            </tr>
+  //                            <tr>
+  //                               <td style="padding: 2px ;vertical-align: top">UHID</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</td>
+  //                               <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId}</td>
+  //                            </tr>
+  //                            <tr>
+  //                               <td style="padding: 2px ;vertical-align: top">Printed On</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+  //                               <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+  //                            </tr>
+  //                            <tr>
+  //                               <td style="padding: 2px ;vertical-align: top">Department</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
+  //                               <td style="padding: 2px ;vertical-align: top">Qualification</td>
+  //                               <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
+  //                            </tr>
+  //                            <tr>
+  //                               <td style="padding:2px ;vertical-align: top">Registration No.</td>
+  //                               <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
+  //                            </tr>
+  //                         </table>
+  //                      </div>
+  //                   <hr>
+  //                   <div class="center ; p1">
+  //                      ${cardiologyData?.serviceType =="AHLL_CARDIOLOGY_CONSULTATION"? `
+  //                      <h3>DEPARTMENT OF CARDIOLOGY</h3>
+  //                      `: `
+  //                      <h3>DEPARTMENT OF RADIOLOGY</h3>
+  //                      `}
+  //                      <hr>
+  //                      <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"}
+  //                      </h4>
+  //                      <hr>
+  //                   </div>
+  //                   <div>
+  //                      <div>
+  //                         <div id="background">
+  //                            ${cardiologyData?.status !== "report_signed_off"? `
+  //                            <p id="bg-text"> Provisional Report</p>
+  //                            `: ""}
+  //                         </div>
+  //                         <div class="notes; p1">
+  //                            ${objReportNotes?.[objReportNotes.length - 1]?.notes? objReportNotes?.[objReportNotes.length - 1]?.notes: "No Reports Available"}
+  //                         </div>
+  //                         <p class="center">---End Of The Report---</p>
+  //                         <div class="p1">
+  //                            ${cardiologyData?.conductingDoctorInfo?.signUrl? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`: ""}
+  //                            <p class="right">${cardiologyData?.conductingDoctorInfo?.conductedByName? cardiologyData?.conductingDoctorInfo?.conductedByName: "--"}
+  //                            </p>
+  //                            <div style="text-align: right;">
+  //                               ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
+  //                            </div>
+  //                            <div style="text-align: right;">
+  //                               ${"Cardiology"}
+  //                            </div>
+  //                         </div>
+  //                      </div>
+  //                   </div>
+  //                   </div>
+  //                   </div>
+  //                </td>
+  //             </tr>
+  //          </tbody>
+  //          <tfoot>
+  //             <tr>
+  //                <td>
+  //                   <div class="empty-footer">&nbsp;</div>
+  //                </td>
+  //             </tr>
+  //          </tfoot>
+  //       </table>
+  //       ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
+  //         ? `
+  //       <div class="header">
+  //          <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+  //       </div>
+  //       `
+  //         : ""
+  //       }
+  //       ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
+  //         ? ` 
+  //       <div class="footer">
+  //          <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
+  //       </div>
+  //       `
+  //         : ""
+  //       }
+  //    </body>
+  // </html>
+  //     `;
+  //     let finalTemplate = html;
+
+  //     document.body.innerHTML = finalTemplate;
+
+  //     const iframe: any = document.createElement("iframe");
+  //     iframe.style.display = "none";
+
+  //     document.body.appendChild(iframe);
+
+  //     const iframeDocument =
+  //       iframe.contentDocument || iframe.contentWindow.document;
+  //     iframeDocument.open();
+  //     iframeDocument.write(finalTemplate);
+  //     iframeDocument.close();
+
+  //     function applyStylesToIframeContent() {
+  //       const style = iframeDocument.createElement('style');
+  //       style.type = 'text/css';
+  //       style.innerHTML = `
+  //       body, p {
+  //         margin: 0; /* Remove default margins */
+  //         line-height: 1.5; /* Adjust the line-height as needed */
+  //       }
+  //       `;
+  //       iframeDocument.head.appendChild(style);
+  //     }
+
+  //     // Wait for the iframe's content to load
+  //     iframe.addEventListener("load", () => {
+  //       applyStylesToIframeContent()
+  //       iframe.contentWindow.addEventListener("afterprint", () => {
+  //         location.reload();
+  //       });
+  //       iframe.contentWindow.print();
+  //     });
+
+  //     iframe.addEventListener("error", () => {
+  //       document.body.removeChild(iframe);
+  //       console.error("Failed to load the print template.");
+  //     });
+
+  //     // setFinalReport(finalTemplate);
+  //   };
+
   const printAll = () => {
-    let objReportNotes = apiBody?.reportNotes;
-    let html = `<!DOCTYPE html>
-    <html>
-   <head>
-      <title>Cardiology Report</title>
-      <style>
-         @page {
-         size: A4;
-         margin: 0;
-         }
-         body {
-         margin: 0;
-         }
-         .page-footer {
-         position: fixed;
-         height:100px;
-         bottom: 0;
-         width: 100%;
-         }
-         .page-header {
-         position: fixed;
-         height:100px;
-         top: 0mm;
-         width: 100%;
-         }
-         .center {
-         text-align: center;
-         }  
-         .page {
-         page-break-after: always;
-         }
-         @media print {
-         thead {
-         display: table-header-group;
-         }
-         tfoot {
-         display: table-footer-group;
-         }
-         button {
-         display: none;
-         }
-         }
-         .notes{
-         padding-top: 20px;
-         }
-         .header, .footer {
-         position: fixed;
-         height:100px;
-         top: 0;
-         }
-         .footer {
-         bottom:0
-         }
-         .content{
-         padding-left: 2rem;
-         padding-right: 2rem;
-         }
-         .grid-container {
-         display: grid;
-         row-gap: 5px;
-         grid-template-columns: repeat(4, 200px);
-         }
-         .p1 {
-         font-family: "Times New Roman", Times, serif;
-         }
-         .grid-item {
-         padding: 1px;
-         text-align: left;
-         }
-         .left{
-         text-align: left
-         }
-         .urlImg{
-         height: 70px;
-         width: 90px;
-         padding-left: 42rem;
-         }
-         .right{
-         text-align: right;
-         font-weight: 900;
-         }
-         #background{
-         position:fixed;
-         z-index:0;
-         color: #0d745e;
-         font-size: 100px;
-         font-weight: 400px;
-         display: flex;
-         justify-content: center;
-         align-items: center; 
-         top: 0;
-         left: 0;
-         right: 0;
-         bottom: 0;
-         opacity: 0.2;
-         }
-         #bg-text
-         {
-         color:lightgrey;
-         font-size:100px;
-         transform:rotate(300deg);
-         -webkit-transform:rotate(300deg);
-         }
-         .empty-footer {
-         height:100px
-         }
-         .empty-header{
-         height:140px
-         }
-      </style>
-   </head>
-   <body>
-      <table style="width: 100%;">
-         <thead>
-            <th>
-            <td>
-               <div class="empty-header"></div>
-            </td>
-            </th>
-         </thead>
-         <tbody>
-            <tr>
-               <td>
-                  <div class="content">
-                     <div style="padding: 10px; font-size: 15px;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                           <tr>
-                              <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
-                              <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.fullName}</td>
-                              <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
-                              <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
-                           </tr>
-                           <tr>
-                              <td style="padding: 2px ;vertical-align: top">UHID</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</td>
-                              <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId}</td>
-                           </tr>
-                           <tr>
-                              <td style="padding: 2px ;vertical-align: top">Printed On</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-                              <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-                           </tr>
-                           <tr>
-                              <td style="padding: 2px ;vertical-align: top">Department</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
-                              <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                              <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
-                           </tr>
-                           <tr>
-                              <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                              <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
-                           </tr>
-                        </table>
-                     </div>
-                  <hr>
-                  <div class="center ; p1">
-                     ${cardiologyData?.serviceType =="AHLL_CARDIOLOGY_CONSULTATION"? `
-                     <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                     `: `
-                     <h3>DEPARTMENT OF RADIOLOGY</h3>
-                     `}
-                     <hr>
-                     <h4>${cardiologyData?.testName ? cardiologyData?.testName : "--"}
-                     </h4>
-                     <hr>
-                  </div>
-                  <div>
-                     <div>
-                        <div id="background">
-                           ${cardiologyData?.status !== "report_signed_off"? `
-                           <p id="bg-text"> Provisional Report</p>
-                           `: ""}
-                        </div>
-                        <div class="notes; p1">
-                           ${objReportNotes?.[objReportNotes.length - 1]?.notes? objReportNotes?.[objReportNotes.length - 1]?.notes: "No Reports Available"}
-                        </div>
-                        <p class="center">---End Of The Report---</p>
-                        <div class="p1">
-                           ${cardiologyData?.conductingDoctorInfo?.signUrl? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`: ""}
-                           <p class="right">${cardiologyData?.conductingDoctorInfo?.conductedByName? cardiologyData?.conductingDoctorInfo?.conductedByName: "--"}
-                           </p>
-                           <div style="text-align: right;">
-                              ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
-                           </div>
-                           <div style="text-align: right;">
-                              ${"Cardiology"}
-                           </div>
-                        </div>
-                     </div>
-                  </div>
-                  </div>
-                  </div>
-               </td>
-            </tr>
-         </tbody>
-         <tfoot>
-            <tr>
-               <td>
-                  <div class="empty-footer">&nbsp;</div>
-               </td>
-            </tr>
-         </tfoot>
-      </table>
-      ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
-        ? `
-      <div class="header">
-         <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
-      </div>
-      `
-        : ""
-      }
-      ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
-        ? ` 
-      <div class="footer">
-         <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
-      </div>
-      `
-        : ""
-      }
-   </body>
-</html>
-    `;
-    let finalTemplate = html;
 
-    document.body.innerHTML = finalTemplate;
-
-    const iframe: any = document.createElement("iframe");
-    iframe.style.display = "none";
-
-    document.body.appendChild(iframe);
-
-    const iframeDocument =
-      iframe.contentDocument || iframe.contentWindow.document;
-    iframeDocument.open();
-    iframeDocument.write(finalTemplate);
-    iframeDocument.close();
-
-    function applyStylesToIframeContent() {
-      const style = iframeDocument.createElement('style');
-      style.type = 'text/css';
-      style.innerHTML = `
-      body, p {
-        margin: 0; /* Remove default margins */
-        line-height: 1.5; /* Adjust the line-height as needed */
-      }
-      `;
-      iframeDocument.head.appendChild(style);
-    }
-
-    // Wait for the iframe's content to load
-    iframe.addEventListener("load", () => {
-      applyStylesToIframeContent()
-      iframe.contentWindow.addEventListener("afterprint", () => {
-        location.reload();
-      });
-      iframe.contentWindow.print();
-    });
-
-    iframe.addEventListener("error", () => {
-      document.body.removeChild(iframe);
-      console.error("Failed to load the print template.");
-    });
-
-    // setFinalReport(finalTemplate);
+    // Opening a new window with the appropriate parameters
+    window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${cardiologyData?.facilityInfo?.facilityId}`);
   };
 
   const editDoctor = () => {
@@ -420,16 +437,16 @@ function TemplatesInfo({
     await cardiologyService
       .addCardiologyReport({ cardiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
       });
     window.location.reload();
   };
-  console.log(cardiologyData, "cardiologyData111111")
+  // console.log(cardiologyData, "cardiologyData111111")
   const acceptConsent = async () => {
 
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -470,7 +487,7 @@ function TemplatesInfo({
 
 
 
-  console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
+  // console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
 
   const submitHide = (e: any) => {
 
@@ -575,6 +592,12 @@ function TemplatesInfo({
   const handleConsentFormDownload = () => {
     const pdfUrl = cardiologyData.consentDocumentUrl;
     printBlobUrl(pdfUrl)
+  };
+
+  const updatingPriority = (e: any) => {
+    // setProc_Priority(e.target.value);
+    apiBody.Req_Proc_Priority = e.target.value !== 'Select Priority' ? e.target.value : null;
+    setCardiologyData({ ...cardiologyData, Req_Proc_Priority: e.target.value !== 'Select Priority' ? e.target.value : null });
   };
 
   const ConsentFormContent = `<!DOCTYPE html>
@@ -1123,90 +1146,110 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              <div>
-                {/* {cardiologyData} */}
+              {
+                isPacs === "true" ? <>
+                  <div className="">
+                    <select
+                      className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      name="Proc_Priority"
+                      value={cardiologyData?.Req_Proc_Priority}
+                      id="Proc_Priority"
+                      onChange={(e) =>
+                        updatingPriority(e)
+                      }
+                    >
+                      <option value="Select Priority" selected>
+                        Select Priority
+                      </option>
+                      {
+                        priorities?.map((objPriority: any) => {
+                          return (
+                            <option value={objPriority}>
+                              {objPriority}
+                            </option>
+                          )
+                        })
+                      }
+                    </select>
+                  </div>
+                </> :
+                  <>
+                    <div>
+                      {/* {cardiologyData} */}
 
-                {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                  .isCardiologyChooseTemplateEnable ? (
-                  cardiologyData?.status ===
-                    CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                    (apiBody?.reportNotes?.length === 0 &&
-                      cardiologyData?.status ===
-                      CardiologyStatus.PATIENT_ARRIVED) ? (
-                    <div className="">
-                      {loading ? (
-                        <Loader />
-                      ) : (
+                      {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                        .isCardiologyChooseTemplateEnable ? (
+                        cardiologyData?.status ===
+                          CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                          (apiBody?.reportNotes?.length === 0 &&
+                            cardiologyData?.status ===
+                            CardiologyStatus.PATIENT_ARRIVED) ? (
+                          <div className="">
+                            {loading ? (
+                              <Loader />
+                            ) : (
+                              <button
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                onClick={editTemplatePreview}
+                              >
+                                Choose Template
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={editTemplatePreview}
+                              disabled={true}
+                            >
+                              Choose Template
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+
+                    <div>
+                      {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                        .isCardiologyPrintReportEnable ? (
+                        printButton ? (
+                          <div className="">
+                            <button
+                              className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              onClick={() => printAll()}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={() => printAll()}
+                              disabled={true}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+                    {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
+                      .isCardiologyViewRemarksEnable ? (
+                      <div className="">
                         <button
                           className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={editTemplatePreview}
+                          onClick={viewRemarksHandler}
                         >
-                          Choose Template
+                          View Remarks
                         </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={editTemplatePreview}
-                        disabled={true}
-                      >
-                        Choose Template
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
+                      </div>
 
-              <div>
-                {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                  .isCardiologyPrintReportEnable ? (
-                  printButton ? (
-                    <div className="">
-                      <button
-                        className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={() => printAll()}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={() => printAll()}
-                        disabled={true}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
-              {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                .isCardiologyViewRemarksEnable ? (
-                <div className="">
-                  <button
-                    className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    onClick={viewRemarksHandler}
-                  >
-                    View Remarks
-                  </button>
-                </div>
+                    ) : null}
+                  </>
+              }
 
-              ) : null}
-              {/* <div className="">
-                <button
-                  className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                  onClick={consentForm}
-                  id="consentForm"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                  </svg>
-                </button>
-              </div> */}
               {
                 cardiologyData?.status === CardiologyStatus?.REPORT_CANCELLED ?
                   <>{
@@ -1270,11 +1313,14 @@ position:absolute;
             setCardiologyData={setCardiologyData}
             reversedReportNotes={reversedReportNotes}
             setReversedReportNotes={setReversedReportNotes}
+            disableSaveButton={disableSaveButton}
+            setDisableSaveButton={setDisableSaveButton}
           ></TemplatesPreviewModal>
         ) : null}
         <ConductingDoctorModal
           open={openDocModal}
           setOpen={setOpenDocModal}
+          setCardiologyData={setCardiologyData}
           // setRejectReason={setRejectReason}
           apiBody={apiBody}
           cardiologyData={cardiologyData}

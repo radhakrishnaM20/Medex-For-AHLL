@@ -8,7 +8,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
   // identificationDetails
   let customerType:any = [];
 
-  console.log(customerDetails, "thisCustomerDetails")
+  // console.log(customerDetails, "thisCustomerDetails")
 
   useEffect(() => {
     if (customerDetails?.customerInfo?.dobInEpoch) {

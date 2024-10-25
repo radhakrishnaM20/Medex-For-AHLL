@@ -16,7 +16,7 @@ class REPORTS {
         });
     }
     getReportsFilter(params = {}) {
-        console.log('paramsss', params)
+        // console.log('paramsss', params)
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.filterReports}`,
@@ -28,6 +28,19 @@ class REPORTS {
             method: HTTP_METHODS.POST,
             url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.createReports}`,
             data
+          });
+    }
+    regenerateCustomerReportByfulfillmentId(data:any){
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.regenerateCustomerReportByFulfillmentDisplayId}`, ///${fulfillmentId}/reportType/${reportType}
+            data
+          });
+    }
+    getMissedSignOffReportsByOrderBillId(orderBillId:string){
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.reportsConfig.url}/${this.reportsConfig.path.reports.getMissedSignOffReports}/${orderBillId}`
           });
     }
 }

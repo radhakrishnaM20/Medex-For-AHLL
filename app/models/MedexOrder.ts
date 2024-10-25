@@ -5,8 +5,10 @@ export class MedexOrderType {
   static CORPORATE_AGREEMENT = "corporate_agreement";
   static LEADS = "create_lead"; // Items and Price Based on Agreement with Coorporate
   static ADD_DEPOSIT = "add_deposit"
-  static DEPOSITS_SERVICE = "deposits service"; 
+  static DEPOSITS_SERVICE = "deposits service";
   static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
+  static CANCELLED_REFUNDED = "Cancelled/Refunded";
+  static DEPOSIT_ADJUSTED = "Deposit Adjusted";
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
@@ -107,6 +109,7 @@ export class MedexDiagnosisStatus {
 
 export class ApprovalType {
   static ORDERS_APPROVAL = 'orders_approval';
+  static CORPORATE_APPROVAL = 'corporate_approval';
   static EMI_APPROVAL = 'emi_approval';
   static DISCOUNT_APPROVAL = 'discount_approval';
   static DEPOSIT_APPROVAL = 'deposit_approval';
@@ -129,7 +132,7 @@ export class CreditNoteStatus {
   static CORPORATE_WITH_ZERO_REFUND = "corporate_with_zero_refund";
   static PARTIALLY_REFUND = "partially refunded";
   static REFUNDED = "refunded";
-  static INITIATED = "initiated"; 
+  static INITIATED = "initiated";
   static CANCEL_WITHOUT_REFUND = "cancel_without_refund"
 
 }
@@ -198,7 +201,7 @@ export class DepositStatus {
   static NEW = "New";
   static DEPOSITED = "Deposited";
   static CONVERTED = "Converted";
-  static CANCELLED ="Cancelled";
+  static CANCELLED = "Cancelled";
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CLOSED = "Closed";
   static PARTIALLY_CONVERTED = 'Partially_Converted';
@@ -226,6 +229,7 @@ export class DiscountApplyingAs {
 export class DISCOUNT_APPLICABLE_TYPE {
   static CHARGEHEAD = "CHARGEHEAD";
   static SKU_GROUP = "SKU_GROUP";
+  static SKU_SUB_GROUP = "SKU_SUB_GROUP";
   static SKU = "SKU";
 }
 
@@ -466,7 +470,7 @@ export class CardiologyStatus {
 
 export function medexDepositStatusDisplayName(status: DepositStatus) {
   switch (status) {
-    
+
     case DepositStatus.CLOSED:
       return "Closed";
     case DepositStatus.CANCELLED:
@@ -482,4 +486,32 @@ export function medexDepositStatusDisplayName(status: DepositStatus) {
     case DepositStatus.NEW:
       return "New";
   }
+}
+
+export enum RefundTypes {
+  REFUNDABLE = 'refundable',
+  NON_REFUNDABLE = 'nonRefundable',
+  CANCEL_WITH_OUT_REFUNDABLE = 'cancelWithoutRefundable',
+}
+
+export enum ApprovalFlowTypes {
+  RETAIL_REFUNDABLE = 'retail_refund_approval',
+  RETAIL_NON_REFUNDABLE = 'retail_non_refund_approval',
+  RETAIL_CANCEL_WITH_OUT_REFUNDABLE = 'retail_cancellation_approval',
+  RETAIL_ZERO_REFUND = 'retail_zero_refund_approval',
+  CORPORATE_REFUNDABLE = 'corporate_refund_approval',
+  CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
+  CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
+  CORPORATE_ZERO_REFUND = 'corporate_zero_refund_approval',
+}
+
+
+export class Pacs_Proc_Priority {
+  Proc_Priority = [
+    'STAT',
+    'HIGH',
+    'ROUTINE',
+    'MEDIUM',
+    'LOW'
+  ]
 }

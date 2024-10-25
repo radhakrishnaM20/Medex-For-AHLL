@@ -22,6 +22,8 @@ import masterApprovalService from '../../services/master-approvals.service';
 import AlertMesseages from "../Billing/AlertMesseages";
 import { dobInEpochToAge } from "../../utilities/commons";
 import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
+import Checkbox from "antd/lib/checkbox/Checkbox";
+import { SAMPLE_COLLECTION_STATUS } from "../../models/LabSampleCollectionStatus";
 
 function LabSampleCollection() {
   const [consentForms, setConsentForms] = useState(false);
@@ -58,6 +60,8 @@ function LabSampleCollection() {
   const [submitButtonHide, setSubmitButtonHide] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [selectedRowIndex, setSelectedRowIndex] = useState(-1);
+  const [samplecollectTag, setSamplecollectTag] = useState(false);
+  const [isGenerated, setIsGenerated] = useState(false);
 
   useEffect(() => {
     if (userPreferences) {
@@ -88,28 +92,86 @@ function LabSampleCollection() {
   const router = useRouter();
   let orderDisplayId = router?.query?.orderDisplayId;
 
-  const printAll = () => {
-    // printArray();
+  const printAll = async () => {
+    // console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
-    const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    console.log(printContents, "printContents")
-    // alert(JSON.stringify(printContents));
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+    let data = []
+
+    printAllBarcodesArray?.map((print) => {
+      if (print?.sampleId) {
+        data.push({
+          "PatientName": print?.customerInfo?.fullName?.slice(0, 24),
+          "SampleNo": print?.sampleId,
+          "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+          "BillNo": databyOrderId?.orderData?.orderBillId,
+          "SampleType": print?.sampleType,
+          "SampleDate": print?.dateTimeString ? print?.dateTimeString : "",
+          "MrnNo": print?.customerInfo?.appUserDisplayId,
+          "UHID": print?.customerInfo?.appUserDisplayId,
+          "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
+          "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
+
+
+          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+        })
+      }
+
+    })
+
+
+    // console.log(`data====>`, data)
+    const res = await axios.post(url, data);
+    setAlertMessage(res?.data);
+    setOpen(true);
+    // // printArray();
+
+    // const printContents = document.getElementById("printAllBarcodes").innerHTML;
+    // console.log(printContents, "printContents")
+    // // alert(JSON.stringify(printContents));
+    // // const originalContents = document.body.innerHTML;
+    // document.body.innerHTML = printContents;
+    // window.print();
+    // // document.body.innerHTML = originalContents;
+    // location.reload();
+  };
+
+  const printOne = async (sample) => {
+    let data = [{
+      "PatientName": sample?.customerInfo?.fullName?.slice(0, 24),
+      "SampleNo": sample?.sampleId,
+      "VisitNo": databyOrderId?.orderData?.visitDisplayId,
+      "BillNo": databyOrderId?.orderData?.orderBillId,
+      "SampleType": sample?.sampleType,
+      "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
+      "MrnNo": sample?.customerInfo?.appUserDisplayId,
+      "UHID": sample?.customerInfo?.appUserDisplayId,
+      "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
+      "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
+      // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
+    }]
+    // console.log(`data===>`, data)
+    const url = "http://localhost:5050/api/device/GetPrintXpml"
+
+    const res = await axios.post(url, data)
+    // console.log(`========>`, data);
+    setAlertMessage(res?.data);
+    setOpen(true);
+    // const printContents = document.getElementById(sampleId).innerHTML;
+    // console.log(sampleId, "printContents")
     // const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
+    // document.body.innerHTML = printContents;
+    // window.print();
     // document.body.innerHTML = originalContents;
-    location.reload();
+    // location.reload();
+  };
+  const statusOrder = {
+    "pending": 1,
+    "sample generated": 2,
+    "sample collected": 3,
+    "sample transferred": 4,
   };
 
-  const printOne = (sampleId) => {
-    const printContents = document.getElementById(sampleId).innerHTML;
-    console.log(sampleId, "printContents")
-    const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
-    location.reload();
-  };
   const AllTestSamples = async () => {
     let filter: any = {};
     filter["orderDisplayId"] = orderDisplayId;
@@ -120,7 +182,9 @@ function LabSampleCollection() {
     );
 
     setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
-    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems);
+    setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
+      return statusOrder[a.status] - statusOrder[b.status];
+    }));
     ordersByOrderId(
       labSampleCollection?.data?.sampleCollectionItems?.[0]?.orderInfo?.orderId,
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -150,49 +214,53 @@ function LabSampleCollection() {
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
-    // allSamples.map((items: any) => {
+    let testSamples: any;
+
     if (e.target.checked == true) {
       setUpdateButtonDisabled(true)
       checked = true;
-
       setSelectAll(true);
 
-      let testSamples;
-      testSamples = allSamples.filter(
+      testSamples = allSamples?.filter(
         (items: any) =>
-          items?.sampleId === null &&
+          items?.sampleId === null && (items?.sampleType !== null && items?.sampleType !== undefined && items?.sampleType !== "") &&
           !items?.isCombinedTest &&
-          items?.status == "pending"
+          items?.status === SAMPLE_COLLECTION_STATUS?.PENDING || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED
       );
-      testSamples.map((items: any) => (items.checked = true));
+      testSamples?.map((items: any) => (items.checked = true));
       setSelectedTests(testSamples);
     } else {
       setUpdateButtonDisabled(false)
       checked = false;
-      // const check = allSamples.map((items: any) => items.checked = false)
-      let testSamples;
-      testSamples = allSamples.filter((items: any) => items?.sampleId === null);
-      testSamples.map((items: any) => (items.checked = false));
+
+      testSamples = allSamples?.filter((items: any) => items?.sampleId === null || items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
+      testSamples?.map((items: any) => (items.checked = false));
       setSelectedTests(testSamples);
       setSelectedTests([]);
 
       setSelectAll(false);
-      // setSelectedTests([]);
+    }
+    if (testSamples?.some((objSel: any) => objSel?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED)) {
+      setIsGenerated(() => true);
+    } else {
+      setIsGenerated(() => false);
     }
 
-    // });
+    setDisableBarCode(() => false);
+
   };
   const checkOne = (e: any, sample: any) => {
+    let tempSelectedTests = [...selectedTests];
     if (e.target.checked == true) {
       // setAllNotChecked(false);
       setUpdateButtonDisabled(true)
       checked = true;
       setSelectAll(true);
-      getOrders.map((items: any) => {
-        if (sample.fulfillmentId === items.fulfillmentId) items.checked = true;
+      getOrders?.map((items: any) => {
+        if (sample?.fulfillmentId === items?.fulfillmentId) items.checked = true;
       });
-      let tempSelectedTests = [...selectedTests];
-      selectedTests.map((items: any) => {
+
+      selectedTests?.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
           items.checked = true;
         }
@@ -203,32 +271,38 @@ function LabSampleCollection() {
       setUpdateButtonDisabled(false)
       // setAllNotChecked(false);
       checked = false;
-      selectedTests.map((items: any) => {
+      selectedTests?.map((items: any) => {
         if (items?.fulfillmentId === sample?.sample) {
           items.checked = false;
         }
       });
 
-      let tempSelectedTests = [...selectedTests];
-      getOrders.map((items: any) => {
-        if (sample.fulfillmentId === items.fulfillmentId) items.checked = false;
+      getOrders?.map((items: any) => {
+        if (sample?.fulfillmentId === items?.fulfillmentId) items.checked = false;
       });
 
       tempSelectedTests.map((fulfillment: any) => {
-        if (fulfillment.fulfillmentId == sample.fulfillmentId) {
+        if (fulfillment?.fulfillmentId == sample?.fulfillmentId) {
           let index = tempSelectedTests.indexOf(fulfillment);
           tempSelectedTests.splice(index, 1);
           setSelectedTests(tempSelectedTests);
         }
       });
     }
+
+    if (tempSelectedTests?.some((objSel: any) => objSel?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED)) {
+      setIsGenerated(() => true);
+    } else {
+      setIsGenerated(() => false);
+    }
+    setDisableBarCode(() => false);
   };
   const hidingPrintBarcodeButton = () => {
     let tests;
 
     if (currentPostInPage) {
       tests = currentPostInPage.filter(
-        (items: any) => items?.status === "sample collected"
+        (items: any) => items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED
         // ||
         // items?.status === "sample transferred"
       );
@@ -249,7 +323,7 @@ function LabSampleCollection() {
         (items: any) =>
           // items?.status === "sample collected"
           // ||
-          items?.status === "sample transferred"
+          items?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED
       );
       // tests.push(items);
       // tests.map((items: any) => (items.checked = true));
@@ -260,14 +334,49 @@ function LabSampleCollection() {
 
     // setSelectedTests(testSamples);
   };
-  const barcodeId = customAlphabet("0123456789ABCDEGHIJKLMNOQRSTUVWYZ", 12);
+  const barcodeId = customAlphabet("0123456789", 12);
+  // console.log(databyOrderId?.orderData?.customerInfo?.appUserDisplayId,databyOrderId?.orderData?.customerInfo?.fullName,"databyOrderId?.customerInfo?.fullName")
+  const generateSampleId = async (tetsId: any) => {
+    let sequenceNo
+    try {
+      const response = await ordersService.getUHIDfromSequenceNumber(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId,
+        databyOrderId?.orderData?.customerInfo?.fullName
+      );
+      sequenceNo = response?.data?.sequenceNo;
+      if (sequenceNo !== "null" && sequenceNo?.length > 0) {
+        return sequenceNo;
+      }
 
-  const settingBarcodeId = () => {
-    selectedTests?.map((selItems: any, idx: any) => {
+    } catch (err) {
+      // console.log(err);
+    }
+    return sequenceNo;
+  };
 
-      const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm');
-      let objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+  const [disableBarCode, setDisableBarCode] = useState(false);
+  // console.log(selectedTests, "selectedTests");
+
+  const settingBarcodeId = async (sampleStatusType: string) => {
+    let samplestatus = false;
+    const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
+    const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
+    const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+
+    for (const selItems of selectedTests) {
+      const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
+      // console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
+      // if (labSampleCollection?.data?.sampleCollectionItems?.length > 0) {
+      //   if (labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === null || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === undefined || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === "") {
+
+      //   } else {
+      //     setAlertMessage("Sample Number already generated.Please refresh the page once....!!!");
+      //     setOpen(true);
+      //     samplestatus = true;
+      //     return;
+      //   }
+      // }
       if (objSampleType) {
         const barcodeExist = selectedTests?.filter(
           (orderSample: any) =>
@@ -275,40 +384,24 @@ function LabSampleCollection() {
             orderSample?.sampleId !== null
         );
         if (barcodeExist?.length > 0) {
-          if (
-            barcodeExist[0]?.sampleId === null ||
-            barcodeExist[0]?.sampleId === undefined
-          ) {
+          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
               const nanoId = barcodeId(6);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
+              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
             } else {
               const nanoId = barcodeId(7);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
+              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
             }
           } else {
             selItems.sampleId = barcodeExist[0]?.sampleId;
           }
-
         } else {
           if (selItems?.department === "Clinical Pathology") {
             const nanoId = barcodeId(6);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            selItems.sampleId = await generateSampleId(selItems?.testId);
           } else {
             const nanoId = barcodeId(7);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            selItems.sampleId = await generateSampleId(selItems?.testId);
           }
         }
 
@@ -319,23 +412,15 @@ function LabSampleCollection() {
             orderSample?.sampleType === selItems?.sampleType &&
             orderSample?.sampleId !== null
         );
+
         if (barcodeExist?.length > 0) {
-          if (
-            barcodeExist[0]?.sampleId === null ||
-            barcodeExist[0]?.sampleId === undefined
-          ) {
+          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
               const nanoId = barcodeId(6);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
+              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
             } else {
               const nanoId = barcodeId(7);
-              selItems.sampleId = selItems?.facilityInfo?.facilityName
-                ?.replace(/\s/g, "")
-                ?.slice(0, 3)
-                ?.concat(nanoId);
+              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
             }
           } else {
             selItems.sampleId = barcodeExist[0]?.sampleId;
@@ -343,41 +428,34 @@ function LabSampleCollection() {
         } else {
           if (selItems?.department === "Clinical Pathology") {
             const nanoId = barcodeId(6);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            selItems.sampleId = await generateSampleId(selItems?.testId);
           } else {
             const nanoId = barcodeId(7);
-            selItems.sampleId = selItems?.facilityInfo?.facilityName
-              ?.replace(/\s/g, "")
-              ?.slice(0, 3)
-              ?.concat(nanoId);
+            selItems.sampleId = await generateSampleId(selItems?.testId);
           }
         }
       }
+    }
 
-      setSelectedTests([...selectedTests]);
+    setSelectedTests([...selectedTests]);
 
-      orderDataByFilter?.map((item: any) => {
-        const filter = printAllBarcodesArray?.filter(
-          (e) => e.sampleId === item.sampleId
-        );
-        if (filter.length == 0) {
-          printAllBarcodesArray.push({ ...item, dateTimeString: dateTimeString });
-        }
-        // return printSamplesArray;
-      });
-      setPrintAllBarcodesArray(printAllBarcodesArray);
+    const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
+    orderDataByFilter?.forEach((item: any) => {
+      const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
+      if (filter.length === 0) {
+        updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
+      }
     });
+    if (samplestatus === false) {
+      setPrintAllBarcodesArray(updatedPrintAllBarcodesArray);
+      setGetOrders([...selectedTests]);
 
-    setGetOrders([...selectedTests]);
-
-    collectSamples();
-    setHidePrintAll(true);
+      collectSamples(sampleStatusType);
+      setHidePrintAll(true);
+    }
   };
 
-  const collectSamples = async () => {
+  const collectSamples = async (sampleStatus) => {
     let body: any[] = [];
     for (const contest of selectedTests) {
       body.push({
@@ -387,7 +465,7 @@ function LabSampleCollection() {
     }
 
     try {
-      await phleboservice.collectSample(body);
+      await phleboservice.collectSample(body, sampleStatus);
       // Handle success if needed
     } catch (err) {
       const message = `Error Updating fulfillment status`;
@@ -452,31 +530,33 @@ function LabSampleCollection() {
   };
 
   const updatingSubStatus = (e: any, item: any) => {
-    const selectedOption = {
-      sampleCollectionItemId: item?.sampleCollectionItemId,
-      status: item?.status,
-      subStatus: e.target.value,
-    };
 
-    const existingItemIndex = subStatusArray.findIndex(
+    const existingItemIndex = subStatusArray?.findIndex(
       (option) =>
-        option.sampleCollectionItemId === selectedOption.sampleCollectionItemId
+        option.sampleCollectionItemId === item?.sampleCollectionItemId
     );
-
-    if (existingItemIndex !== -1) {
-      // Update the status of the existing item
-      const updatedOptions = [...subStatusArray];
-      updatedOptions[existingItemIndex].status = selectedOption.status;
-      updatedOptions[existingItemIndex].subStatus = e.target.value;
-      setSubStatusArray(updatedOptions);
-    } else {
-      // Add a new item to the array
-      setSubStatusArray([...subStatusArray, selectedOption]);
+    if (e.target.value === "Select Substatus") {
+      subStatusArray.splice(existingItemIndex, 1);
+    }
+    else {
+      const selectedOption = {
+        sampleCollectionItemId: item?.sampleCollectionItemId,
+        status: item?.status,
+        subStatus: e.target.value,
+      };
+      if (existingItemIndex !== -1) {
+        // Update the status of the existing item
+        const updatedOptions = [...subStatusArray];
+        updatedOptions[existingItemIndex].status = selectedOption.status;
+        updatedOptions[existingItemIndex].subStatus = e.target.value;
+        setSubStatusArray(updatedOptions);
+      } else {
+        // Add a new item to the array
+        setSubStatusArray([...subStatusArray, selectedOption]);
+      }
     }
 
     setSelectedTests([]);
-    // AllTestSamples();
-    // AllTestSamples();
   };
 
   const saveSubstatus = () => {
@@ -1178,12 +1258,7 @@ position:absolute;
         </tr>
     </tfoot>
 </table>
-
-          
-  
-         
-  
-          <script>
+<script>
               var today = new Date().toLocaleString("en-US");
               document.getElementById("todaysDate").textContent = today;
   
@@ -1434,7 +1509,7 @@ position:absolute;
       )?.length === 0
     ) {
       const currentDate = new Date();
-      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm');
+      const dateTimeString = moment(currentDate).format('DD-MM-YYYY h:mm A');
       const sampleObj = orderDataByFilter?.filter(
         (print) => print.sampleId === items?.sampleId
       );
@@ -1449,6 +1524,27 @@ position:absolute;
       });
     }
   });
+  const narrowBarWidth = 0.165; // Adjust to your specific requirement, e.g., 0.165, 0.50, etc.
+
+  // Function to determine PCS value requirements based on the narrow bar width
+  const getPcsValueRequirement = (nbWidth) => {
+    if (nbWidth >= 0.165 && nbWidth <= 0.50) {
+      return 0.60;
+    } else if (nbWidth >= 0.130 && nbWidth <= 0.156) {
+      return 0.85;
+    } else {
+      return 'Out of specified range'; // Indicates that the width is out of the specified range
+    }
+  };
+
+  // Calculate PCS value requirement
+  const pcsValueRequirement = getPcsValueRequirement(narrowBarWidth);
+
+  // Convert narrow bar width to the unit expected by the Barcode component (if needed)
+  const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
+
+  // Log PCS value requirement for debugging
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
@@ -1635,7 +1731,6 @@ position:absolute;
               }
               
               .info-row {
-                  margin-bottom: 5px; /* Adjust as per your requirement */
                   font-size: 13px;
                   font-weight: 600;
               }
@@ -1688,95 +1783,93 @@ position:absolute;
           </div>
         </PatientConsentFormModal>
         <div className="bg-[#fbbf24]">
-          <div className="border-b border-gray-200 px-4 py-4">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-3">
+          <div className="border-b border-gray-200 px-4 py-4  ">
+            <div className="grid grid-cols-1 gap-x-8 gap-y-8 place-items-center sm:grid-cols-4">
               <div className="sm:col-span-1">
                 <h1 className="text-lg font-semibold text-gray-900">
                   Lab Sample Collection
                 </h1>
               </div>
 
-              <div class="flex items-center justify-right">
-                <div
-                  className="inline-flex  transition duration-150 ease-in-out hover:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] focus:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)] active:shadow-[0_8px_9px_-4px_rgba(59,113,202,0.3),0_4px_18px_0_rgba(59,113,202,0.2)]"
-                  role="toolbar"
-                >
-                  {selectedTests.length > 0 ? (
-                    <div className="position:fixed; sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                        .config.isGenerateBarcodesEnable ? (
+              <div className="sm:col-span-2 flex items-center justify-between space-x-4">
+
+
+                {selectedTests.length > 0 && isGenerated === false && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isGenerateBarcodesEnable && (
                         <button
-                          onClick={() => settingBarcodeId()}
+                          onClick={() => {
+                            if (!disableBarCode) {
+                              setDisableBarCode(() => true);
+                              settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
+                            }
+                          }}
                           type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate Barcode
                         </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {selectedTests.sampleId !== "null" ? (
-                    <div className=" sm:col-span-1">
-                      {/* <ReactToPrint
-                  trigger = {()=> */}
-                      {hidePrintAll ? (
-                        oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                          .config.isPrintBarcodesEnable ? (
-                          <button
-                            type="button"
-                            // onClick={createOrder}
-                            onClick={printAll}
-                            className="float inline-flex ml-70 items-center p-2 text-bold border text-primary-800 shadow-sm text-sm font-medium rounded-md bg-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          >
-                            Print Barcodes
-                          </button>
-                        ) : null
-                      ) : null}
-
-                      {/* }
-                  content = {()=>componentRef}
-                  documentTitle='new doc'
-                  pageStyle = "print"
-                  /> */}
-                    </div>
-                  ) : null}
-                  {selectedTests.length > 0 ? (
-                    <div className="sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                        .config.isCancelTestsEnable ? (
+                      )}
+                  </div>
+                )}
+                {selectedTests.length > 0 && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isCollectBarcodesEnable && (
                         <button
-                          onClick={() => cancelSamples()}
+                          onClick={() => {
+                            if (!disableBarCode) {
+                              setDisableBarCode(() => true);
+                              settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED);
+                            }
+                          }}
                           type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Generate And Collect Sample
+                        </button>
+                      )}
+                  </div>
+                )}
+
+                {selectedTests?.sampleId !== "null" && hidePrintAll && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isPrintBarcodesEnable && (
+                        <button
+                          type="button"
+                          onClick={printAll}
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                        >
+                          Print Barcodes
+                        </button>
+                      )}
+                  </div>
+                )}
+
+                {selectedTests.length > 0 && (
+                  <div>
+                    {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
+                      ?.isCancelTestsEnable && (
+                        <button
+                          onClick={cancelSamples}
+                          type="button"
+                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-red-700 bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
                         >
                           Cancel Tests
                         </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                  {/* {selectedTests.length > 0 ? (
-                    <div className="sm:col-span-1">
-                      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage.config.isChangeToPendingEnable ?
-                        <button
-                          onClick={() => changeToPending()}
-                          type="button"
-                          // onClick={createOrder}
-                          className="float inline-flex ml-70 items-center p-2 m-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-yellow-700 bg-yellow-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500"
-                        >
-                          Change to Pending
-                        </button>
-                        : null}
-                    </div>
-                  ) : null} */}
-                </div>
+                      )}
+                  </div>
+                )}
               </div>
+
+
 
               {subStatusArray?.length > 0 ? (
                 <div className="sm:col-span-1">
-                  {oneHubUserPreferences?.preferenceInfo.phlebo.phleboPage
-                    .config.isSaveSubStatusEnable ? (
+                  {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage
+                    ?.config?.isSaveSubStatusEnable ? (
                     <button
                       onClick={() => saveSubstatus()}
                       type="button"
@@ -1899,9 +1992,9 @@ position:absolute;
                         ? currentPostInPage.map((contest: any, idx: any) => (
                           <tr key={idx}>
                             <td className="whitespace-nowrap  text-left px-3 py-4 text-sm text-gray-500">
-                              {contest?.status == "sample transferred" ||
-                                contest?.status == "cancelled" ||
-                                contest?.status == "sample collected" ||
+                              {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED ||
+                                contest?.status == SAMPLE_COLLECTION_STATUS?.CANCELLED ||
+                                contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED ||
                                 !contest?.canRestartLabItem ? (
                                 <input
                                   id="default-checkbox"
@@ -1919,6 +2012,7 @@ position:absolute;
                                   id="default-checkbox"
                                   type="checkbox"
                                   value=""
+                                  disabled={contest?.sampleType === null || contest?.sampleType === undefined || contest?.sampleType === "" ? true : false}
                                   className="w-4 h-4 text-green-600  border-gray-300 rounded focus:ring-green-500 dark:focus:ring-green-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
                                   onChange={(e: any) => checkOne(e, contest)}
                                   // disabled={selectedTests?.sampleId}
@@ -1978,13 +2072,13 @@ position:absolute;
                             <td className="px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
                               <span
                                 className={
-                                  contest?.status === "sample collected"
+                                  contest?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED
                                     ? "bg-green-100 text-green-800 text-sm font-small mr-2 px-2.5 py-1.5 rounded-full   capitalize"
-                                    : contest?.status === "pending"
+                                    : contest?.status === SAMPLE_COLLECTION_STATUS?.PENDING
                                       ? "bg-yellow-100 text-yellow-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                                      : contest?.status === "sample transferred"
+                                      : contest?.status === SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED
                                         ? "bg-blue-100 text-blue-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                        : contest?.status === "cancelled"
+                                        : contest?.status === SAMPLE_COLLECTION_STATUS?.CANCELLED
                                           ? "bg-red-100 text-red-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                                           : "bg-purple-100 text-purple-800 text-sm font-small mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                 }
@@ -1994,7 +2088,7 @@ position:absolute;
                             </td>
                             {contest?.statusLog[contest?.statusLog.length - 1]
                               .subStatus ? (
-                              <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                              <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                 {
                                   contest?.statusLog[
                                     contest?.statusLog?.length - 1
@@ -2003,8 +2097,8 @@ position:absolute;
                               </td>
                             ) : (
                               <div>
-                                {contest?.status == "pending" ? (
-                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.PENDING ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                     <div className="ml-1 mt-1">
                                       <select
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -2030,8 +2124,8 @@ position:absolute;
                                     </div>
                                   </td>
                                 ) : null}
-                                {contest?.status == "cancelled" ? (
-                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.CANCELLED ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
                                     <div className="ml-1 mt-1">
                                       <select
                                         className="w-44 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -2055,12 +2149,17 @@ position:absolute;
                                     </div>
                                   </td>
                                 ) : null}
-                                {contest?.status == "sample collected" ? (
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED ? (
+                                  <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                                    Generated
+                                  </td>
+                                ) : null}
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED ? (
                                   <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                     Completed
                                   </td>
                                 ) : null}
-                                {contest?.status == "sample transferred" ? (
+                                {contest?.status == SAMPLE_COLLECTION_STATUS?.SAMPLE_TRANSFERRED ? (
                                   <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
                                     Transferred
                                   </td>
@@ -2084,9 +2183,9 @@ position:absolute;
                                     type="button"
                                     className="bg-gray-200 text-gray-900 text-sm font-small px-2.5 py-0.5 rounded-full dark:bg-gray-200 dark:text-gray-800 capitalize"
                                     onClick={() =>
-                                      printOne(contest?.sampleId)
+                                      printOne(contest)
                                     }
-                                    disabled={contest?.status === "cancelled"}
+                                    disabled={contest?.status === SAMPLE_COLLECTION_STATUS?.CANCELLED}
                                   >
                                     {" "}
                                     Print
@@ -2103,7 +2202,7 @@ position:absolute;
                             <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
 
                               {
-                                contest?.status === "cancelled" ?
+                                contest?.status === SAMPLE_COLLECTION_STATUS?.CANCELLED ?
                                   <div>
                                     {
                                       contest?.consentDocumentUrl ?
@@ -2151,32 +2250,36 @@ position:absolute;
           printAllBarcodesArray?.map((contest: any) =>
             contest?.sampleId !== null ? (
               <div id={contest?.sampleId} className="barcode-container">
+
+                <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+                  {contest?.customerInfo?.fullName?.slice(0, 24)}
+                  &nbsp;&nbsp;
+                  {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
+                </div>
                 <div className="barcode-wrapper">
                   <Barcode
-                    height="45"
-                    width={1.6}
-                    fontSize="12"
+                    height="60"
+                    width={narrowBarWidthInUnits}
+                    format="CODE128"
+                    fontSize="16"
                     marginLeft="4"
                     marginTop="4"
                     textAlign="center"
                     font="Bahnschrift"
-                    text={databyOrderId?.orderData?.visitDisplayId
-                      ?.concat("|")
-                      ?.concat(contest?.sampleId)
-                      ?.concat("|")
-                      ?.concat(databyOrderId?.orderData?.orderBillId)}
+                    background="#fff"
+                    lineColor="#000"
                     id={contest?.sampleId}
                     value={contest?.sampleId}
+                    text={databyOrderId?.orderData?.visitDisplayId
+                      ?.concat("|")
+                      ?.concat(contest?.sampleId)}
                   />
                 </div>
                 <div className="info-wrapper " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
+
+
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.customerInfo?.fullName}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{getAgeFromEpoch(contest?.customerInfo?.dobInEpoch)}
-                  </div>
-                  <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
-                    {contest?.sampleType} - {contest?.department}
+                    {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
                   </div>
                   <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.appUserDisplayId} &nbsp;&nbsp;{contest?.dateTimeString}

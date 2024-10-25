@@ -18,23 +18,30 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { RadiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
+import Model from "../Billing/model";
 
 const { RangePicker } = DatePicker;
 
 function SignOffReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    setDepartmentFilterBy("")
+    setTestName("");
+    setPatientName("")
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -57,8 +64,8 @@ function SignOffReports() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -66,7 +73,7 @@ function SignOffReports() {
     }
     setOpenCalendar(false);
   };
-
+  const [openModal, setOpenModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [postPerPage, setPostPerPage] = useState<number>(10);
@@ -78,6 +85,11 @@ function SignOffReports() {
   const [patientName, setPatientName] = useState("");
   const [labNumber, setLabNumber] = useState("");
   const [selectedItem, setSelectedItem] = useState<any>([]);
+
+  const [testName, setTestName] = useState("");
+  const [departmentFilterBy, setDepartmentFilterBy] = useState("");
+  const [uniqueDepartments, setUniqueDepartments] = useState([]);
+  const [uniqueTestName, setUniqueTestName] = useState([]);
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -165,10 +177,20 @@ function SignOffReports() {
 
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setRadiologyDataByFilter(radiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setRadiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 
@@ -178,6 +200,7 @@ function SignOffReports() {
   }, [loggedInUser, dateFilters]);
 
   const getDiagnosisItems = async () => {
+    setOpenModal(()=>true);
     let filters: any = {};
     filters["facilityId"] =
       loggedInUser?.decodedTokenInfo?.facility?.facilityId;
@@ -189,20 +212,26 @@ function SignOffReports() {
     }
 
     const getCollection = await radiologyService.radiologyTests(filters);
-    console.log(getCollection?.data?.data, "radiologyData")
-    setRadiologyDataByFilter(getCollection?.data?.data,);
-    setRadiologyData(getCollection?.data?.data,);
+    // console.log(getCollection?.data?.data, "radiologyData")
+   setRadiologyDataByFilter(getCollection?.data?.data);
+    setRadiologyData(getCollection?.data?.data);
+    let uniqueDepartmentsName = [...new Set(getCollection?.data?.data?.map(department => department?.departmentInfo?.departmentName))];
+    setUniqueDepartments(() => uniqueDepartmentsName)
+
+    let uniqueTestNameList = [...new Set(getCollection?.data?.data?.map(department => department?.testName))];
+    setUniqueTestName(() => uniqueTestNameList)
+    setOpenModal(()=>false);
   };
 
   {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
+    // console.log(
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //   "facilityId1111"
+    // );
   }
 
   {
-    console.log(currentPostInPage, "currentPostInPage11");
+    // console.log(currentPostInPage, "currentPostInPage11");
   }
 
   const routeToRadiology = (reportId: any) => {
@@ -210,9 +239,83 @@ function SignOffReports() {
     router.push(`./radiology?reportId=${reportId}`);
   };
 
+  const FilterByTestName = (e) => {
+    setTestName(() => e.target.value);
+    AllFilters(departmentFilterBy, e.target.value, patientName);
+  }
+  const FilterByDepartment = (e) => {
+    setDepartmentFilterBy(() => e.target.value);
+    const uniqueTestNames = [];
+
+    radiologyData?.forEach(item => {
+      if (item.departmentInfo.departmentName === e.target.value && !uniqueTestNames.includes(item.testName)) {
+        uniqueTestNames.push(item.testName);
+      }
+    });
+
+    setUniqueTestName(() => uniqueTestNames);
+    AllFilters(e.target.value, testName, patientName);
+  }
+
+
+  const FilterByCommon = (e) => {
+    let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
+    setPatientName(() => SerchValue);
+    AllFilters(departmentFilterBy, testName, SerchValue);
+  }
+  const AllFilters = (departmentFilterBy, testName, filterByCommon) => {
+    let tempOrdersArray = [...radiologyData]
+    let result: any = tempOrdersArray;
+    if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray",tempOrdersArray)
+    }
+    if ((testName !== "none" && testName !== '' ) && departmentFilterBy) {
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName && objItem?.departmentInfo?.departmentName === departmentFilterBy);
+      result = tempOrdersArray;
+      // console.log("tempOrdersArraytempOrdersArray22222",tempOrdersArray)
+    }
+    // console.log(tempOrdersArray, "filterByCommon")
+    if (filterByCommon && filterByCommon !== '') {
+      var regex = /^[0-9]*$/;
+      let isValid = regex.test(filterByCommon);
+      if (isValid) {
+        tempOrdersArray = tempOrdersArray?.filter((objItem: any) => Number(objItem?.customerInfo?.phone) === Number(filterByCommon));
+        result = tempOrdersArray;
+      }
+      else {
+        regex = /^[a-zA-Z ]*$/;
+        isValid = regex.test(filterByCommon);
+        // alert(filterByCommon)
+        if (isValid) {
+          if (tempOrdersArray?.length > 0) {
+            result = tempOrdersArray?.filter((objItem: any) => {
+              return objItem?.customerInfo?.fullName?.toLowerCase().includes(filterByCommon.toLowerCase())
+            });
+          }
+        }
+        else {
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderInfo?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderInfo?.orderDisplayId === filterByCommon || objItem?.orderInfo?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          result = tempOrdersArray;
+        }
+      }
+    }
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    paginate(1);
+    setRadiologyDataByFilter(
+      () => result);
+
+  }
+
+
   return (
     <div>
-      <div className="p-4 bg-[#fbbf24] ">
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
+      <div className="p-4 pt-8 bg-[#fbbf24] ">
+        <h1 className="py-4 pb-4 pt-0 text-xl bg-surface">
+          Doctor Dashboard (radiology Reports)
+        </h1>
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -234,7 +337,7 @@ function SignOffReports() {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

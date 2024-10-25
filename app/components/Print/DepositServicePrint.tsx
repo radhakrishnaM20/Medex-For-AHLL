@@ -41,7 +41,8 @@ const DepositServicePrint = ({
 
 
   const getDeposit = async () => {
-    await depositservice.getDepositsByDepositId(depositId).then((res) => {
+    await depositservice.getDepositsByDepositId(depositId).then(async (res) => {
+      await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
       setCustomerInfo(res?.data?.depositData);
       setConvertedOrderInfo(res?.data?.depositData?.convertedInfo?.map((item: any) => (item)))
       setTableItemData(() => res?.data?.depositData?.skus);
@@ -50,21 +51,22 @@ const DepositServicePrint = ({
   };
 
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId: any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken, facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   const PrintFun = () => {
     window.print();
@@ -84,13 +86,13 @@ const DepositServicePrint = ({
     const fetchData = async () => {
       await Promise.all([
         getDeposit(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
-      
-      setTimeout(PrintFun, 1500);
+
+      setTimeout(PrintFun, 2000);
     };
-    
+
     fetchData();
   }, []);
 
@@ -291,7 +293,7 @@ const DepositServicePrint = ({
   }
   return (
     <>
-     <style jsx>
+      <style jsx>
         {`@media print{
     @page{ 
         margin: 0;
@@ -322,8 +324,8 @@ const DepositServicePrint = ({
                       <div className="flex-col">
                         <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50  ">
                           <Barcode
-                          height={80}
-                          value={customerInfo?.customerInfo?.appUserDisplayId} 
+                            height={80}
+                            value={customerInfo?.customerInfo?.appUserDisplayId}
                           />
                         </div>
                       </div>
@@ -596,7 +598,7 @@ const DepositServicePrint = ({
                                     </td>
 
                                     <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-right font-serif">
-                                      {isFloat(Number(contest?.price)) ? Number(contest?.price).toFixed(2) : Number(contest?.price)+ ".00" ||"0.00"}
+                                      {isFloat(Number(contest?.price)) ? Number(contest?.price).toFixed(2) : Number(contest?.price) + ".00" || "0.00"}
                                     </td>
 
                                     <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
@@ -608,18 +610,18 @@ const DepositServicePrint = ({
                                     <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
                                       {isFloat(Number(contest?.unitPrice) *
                                         Number(tableItemData[idx]?.quantity)) ? (Number(contest?.unitPrice) *
-                                        Number(tableItemData[idx]?.quantity)).toFixed(2) : (Number(contest?.unitPrice) *
-                                        Number(tableItemData[idx]?.quantity))+ ".00" || "0.00"}
+                                          Number(tableItemData[idx]?.quantity)).toFixed(2) : (Number(contest?.unitPrice) *
+                                            Number(tableItemData[idx]?.quantity)) + ".00" || "0.00"}
                                     </td>
                                     <td className="pl-1  lg:text-xs print:text-[.6rem]  text-right font-serif">
                                       {isFloat(Number(contest?.taxAmount))
-                                          ? (Number(contest.taxAmount)).toFixed(2)
-                                          : (Number(contest.taxAmount)) + ".00" || "0.00"}
+                                        ? (Number(contest.taxAmount)).toFixed(2)
+                                        : (Number(contest.taxAmount)) + ".00" || "0.00"}
                                     </td>
                                     <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-right font-serif">
                                       {isFloat(Number(contest?.netValue))
                                         ? Number(contest?.netValue).toFixed(2)
-                                        : Number(contest?.netValue)+ ".00" || "0.00"}
+                                        : Number(contest?.netValue) + ".00" || "0.00"}
                                     </td>
                                   </tr>
                                 );
@@ -674,20 +676,20 @@ const DepositServicePrint = ({
                                 >
                                   Quantity
                                 </th>
-                                {customerInfo?.convertedInfo ?  <th
+                                {customerInfo?.convertedInfo ? <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Used.Qty
                                 </th> : null}
-                               
+
                                 {customerInfo?.convertedInfo ? <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Balance.Qty
                                 </th> : null}
-                                
+
                               </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
@@ -729,7 +731,7 @@ const DepositServicePrint = ({
                                           calculateConsumedQty(contest?.skuId)
                                         }
                                         </td> : null}
-                                        
+
                                         {customerInfo?.convertedInfo ? <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">{
                                           calculateBalanceQty(contest?.skuId, contest?.skuQuantity)
                                         }

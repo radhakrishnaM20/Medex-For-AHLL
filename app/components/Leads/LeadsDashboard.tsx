@@ -18,6 +18,8 @@ import moment from "moment";
 import NProgress from "nprogress";
 import { DatePicker, Button } from "antd";
 import LeadsModal from "../Billing/LeadsModal";
+import 'moment-timezone';
+
 
 const { RangePicker } = DatePicker;
 
@@ -34,8 +36,8 @@ class Constants {
 
 function LeadsDashboard(medexUid: any) {
   const DEFAULT_DATE_RANGE: any = [
-    moment().startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [leadList, setLeadList] = useState([]);
@@ -61,15 +63,17 @@ function LeadsDashboard(medexUid: any) {
     indexOfFirstPost,
     indexOfLastPost
   );
-  console.log(currentPostInPage, "DataInLeadDashBoard")
+  // console.log(currentPostInPage, "DataInLeadDashBoard")
   const [statusFilter, setStatusFilter] = useState<any>(null);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -157,10 +161,10 @@ function LeadsDashboard(medexUid: any) {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
-      console.log(dateFilters, "DateFilter Calling")
+      // console.log(dateFilters, "DateFilter Calling")
 
       setDateFilters(dateFilters);
     } else {
@@ -256,7 +260,7 @@ function LeadsDashboard(medexUid: any) {
     const leadsCount = await leadsService.leadsList(filters);
     setLeadList(leadsCount?.data?.leads);
     setOrderDataByFilter(leadsCount?.data?.leads);
-    console.log(leadsCount, "LeadsCounte")
+    // console.log(leadsCount, "LeadsCounte")
     const filterSearchKeys = [
       "customerInfo.fullName",
       "customerInfo.phone",
@@ -269,7 +273,7 @@ function LeadsDashboard(medexUid: any) {
       keys: filterSearchKeys,
     });
     setPatientName(e.target.value);
-    console.log(leadsCount?.data?.leads, "usingFuse")
+    // console.log(leadsCount?.data?.leads, "usingFuse")
 
     let result: any = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
 
@@ -318,7 +322,7 @@ function LeadsDashboard(medexUid: any) {
 
 
   const list = async (action: any) => {
-    console.log(action, "TheActionsData")
+    // console.log(action, "TheActionsData")
     getRequiredPageNumber(action);
     let filters: any = {
       "from": dateFilters?.from * 1,
@@ -326,7 +330,7 @@ function LeadsDashboard(medexUid: any) {
     };
 
     const leadsData = await leadsService.leadsList(filters);
-    console.log(leadsData, filters, "ActionsData");
+    // console.log(leadsData, filters, "ActionsData");
     setLeadList(leadsData?.data?.leads)
     setTotalLeadcount(leadsData?.data?.leads)
 
@@ -428,20 +432,23 @@ function LeadsDashboard(medexUid: any) {
               <RangePicker
                 className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
                 ranges={{
-                  Today: [moment().startOf("day"), moment().endOf("day")],
+                  Today: [
+                    moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
+                  ],
                   "Last Week": [
-                    moment().subtract(6, "d").startOf("day"),
-                    moment().endOf("day"),
+                    moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
                   ],
                   "This Month": [
-                    moment().startOf("month"),
-                    moment().endOf("month"),
-                  ],
+                    moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+                    moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
+                  ]
                 }}
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -838,7 +845,7 @@ function LeadsDashboard(medexUid: any) {
                   {
                     currentPostInPage?.map((res: any, index: number) => (
                       <tr key={index}>
-                        {console.log(res, "ResponseInJSX")}
+                        {/* {console.log(res, "ResponseInJSX")} */}
                         <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                           {index + (count.current - 1) * Constants.ITEMS_PER_PAGE + 1}
                         </td>
@@ -1097,7 +1104,7 @@ function LeadsDashboard(medexUid: any) {
               </div> : ""
             }
             <ItemsList tableItemData={viewLead?.lineItems} />
-            {console.log(viewLead, "ViewDataLead")}
+            {/* {console.log(viewLead, "ViewDataLead")} */}
           </div>
         </LeadsModal>
       </div>

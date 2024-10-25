@@ -41,31 +41,33 @@ const DepositStatementPrint = ({
       .getPatientDepositHistoryByAppUserId(
         customerId ? customerId : router?.query?.appUserId
       )
-      .then((response: any) => {
+      .then(async(response: any) => {
+        await HeaderFun(response?.data?.getHistory?.facilityInfo?.facilityId);
         setDepositStatementPrintData(response?.data?.getHistory);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     //setDepositStatementPrintData(patientDepositHistoryData?.data?.getHistory);
   };
 
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   const PrintFun = () => {
     if (router.query.appUserId) {
@@ -85,11 +87,11 @@ const DepositStatementPrint = ({
     const fetchData = async () => {
       await Promise.all([
         DepositHistoryPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
 
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 2000);
     };
 
     fetchData();

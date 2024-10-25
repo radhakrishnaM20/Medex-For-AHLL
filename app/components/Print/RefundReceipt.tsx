@@ -50,7 +50,7 @@ const RefundReceipt = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -81,7 +81,7 @@ const RefundReceipt = ({
             refundedInfoList?.transactionDisplayId === router?.query?.creditNoteId
           )
         }))
-        console.log(response?.data?.CreditNote, "creditNoteList")
+        // console.log(response?.data?.CreditNote, "creditNoteList")
         setCreditNoteList(response?.data?.CreditNote[0])
         setLoading(false);
       });
@@ -94,7 +94,8 @@ const RefundReceipt = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then((response: any) => {
+      .then(async(response: any) => {
+        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             return (
@@ -109,15 +110,16 @@ const RefundReceipt = ({
         //sendWindowUrl()
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
   const FooterFun = async () => {
@@ -150,8 +152,8 @@ const RefundReceipt = ({
         InvoicePdfData(),
         OrdersPdfData(),
         RefundReceiptPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
       
       setTimeout(PrintFun, 1500);
@@ -160,7 +162,7 @@ const RefundReceipt = ({
     fetchData();
   }, []);
 
-  console.log(creditNote, "thiscReditNotedata")
+  // console.log(creditNote, "thiscReditNotedata")
 
 
   var a = [

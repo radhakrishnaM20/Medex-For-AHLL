@@ -99,7 +99,7 @@ function RetailValueTransferBillInfo({
         obj,
         taxGroups
       );
-      console.log(taxAmount,taxAfterDiscount,obj,"Tax calculation")
+      // console.log(taxAmount,taxAfterDiscount,obj,"Tax calculation")
       if (taxAmount || taxAfterDiscount) {
         obj.taxAmount = Number(taxAmount.toFixed(2));
         obj.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
@@ -119,7 +119,7 @@ function RetailValueTransferBillInfo({
       }
     }
 
-    console.log("valueTransferTableData7878",modifiedTableItemData)
+    // console.log("valueTransferTableData7878",modifiedTableItemData)
 
     
     setModifiedTableItemData(()=>[...modifiedTableItemData]);
@@ -194,11 +194,11 @@ function RetailValueTransferBillInfo({
   };
 
   const getDiscounntValue = async (itemData: any, item: any) => {
-    console.log("updating lineitem disc info acc to rules", itemData, item);
+    // console.log("updating lineitem disc info acc to rules", itemData, item);
     const planInfo = await iamService.getDiscountPlanInfo(
       item?.planId ? item?.planId : item?.id
     );
-    console.log("planInfoplanInfo", planInfo, item?.planId);
+    // console.log("planInfoplanInfo", planInfo, item?.planId);
     const sortedDiscountRules =
       planInfo?.data?.discountPlan?.discountRules?.sort(
         (a, b) => b?.priority - a?.priority
@@ -212,6 +212,7 @@ function RetailValueTransferBillInfo({
         (obj: any) =>
           obj.applicableToId === itemData?.chargeHeadInfo?.chargeHeadId ||
           obj.applicableToId === itemData?.group?.groupId ||
+          obj.applicableToId === itemData?.subGroup?.subGroupId ||
           obj.applicableToId === itemData?.itemId
       )
       ?.sort((a, b) => b?.priority - a?.priority);
@@ -233,7 +234,7 @@ function RetailValueTransferBillInfo({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-ChargeHead", discObject?.[j]);
+        // console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
         DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
@@ -243,7 +244,18 @@ function RetailValueTransferBillInfo({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SkuGroup", discObject?.[j]);
+        // console.log("item-SkuGroup", discObject?.[j]);
+      }
+      else if (
+        discObject?.[j]?.applicableType ===
+        DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+        itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
+      ) {
+        discountValue = discObject?.[j]?.discountValue;
+        discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
+
+        // console.log("item-SkuSubGroup", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
         itemData?.itemId === discObject?.[j]?.applicableToId
@@ -252,15 +264,15 @@ function RetailValueTransferBillInfo({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SKU", discObject?.[j]);
+        // console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
-        console.log(
-          discountType,
-          discountValue,
-          discountRule,
-          "adding item to open order with disc."
-        );
+        // console.log(
+        //   discountType,
+        //   discountValue,
+        //   discountRule,
+        //   "adding item to open order with disc."
+        // );
         return {
           discountType: discountType,
           discountValue: discountValue,
@@ -271,11 +283,11 @@ function RetailValueTransferBillInfo({
   };
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
-    console.log(
-      discountPlanInfo,
-      lineItems,
-      "input data while applying disc plan"
-    );
+    // console.log(
+    //   discountPlanInfo,
+    //   lineItems,
+    //   "input data while applying disc plan"
+    // );
     let tempTableItemData = [...lineItems];
     // setTableItemData([...lineItems]);
     if (
@@ -305,7 +317,7 @@ function RetailValueTransferBillInfo({
       if (appliedDiscountRuleCount) {
         let priceOfItemLessThanDiscount = false;
         tempTableItemData?.map((res) => {
-          console.log("res temp", res);
+          // console.log("res temp", res);
           if (res?.discountInfo?.isDiscountApplicable) {
             if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
               res.priceAfterDiscount =
@@ -322,13 +334,13 @@ function RetailValueTransferBillInfo({
               res.totalAfterDiscount = returnNumberInDecimal(
                 res?.totalAfterDiscount
               );
-              console.log(
-                "res?.priceAfterDiscoun",
-                res?.priceAfterDiscount,
-                res?.unitPrice,
-                res?.quantity,
-                res?.discountInfo
-              );
+              // console.log(
+              //   "res?.priceAfterDiscoun",
+              //   res?.priceAfterDiscount,
+              //   res?.unitPrice,
+              //   res?.quantity,
+              //   res?.discountInfo
+              // );
             } else if (
               item?.discountInfo?.discountType === DiscountType.RUPEE
             ) {
@@ -371,7 +383,7 @@ function RetailValueTransferBillInfo({
           }
         });
 
-        console.log("priceOfItemLessThanDiscount", priceOfItemLessThanDiscount);
+        // console.log("priceOfItemLessThanDiscount", priceOfItemLessThanDiscount);
         if (!priceOfItemLessThanDiscount) {
 
           //#region 
@@ -390,7 +402,7 @@ function RetailValueTransferBillInfo({
           // apiData.discountInfo = tempDiscInfo;
           //#endregion
           
-          console.log("tempTableItemData999", tempTableItemData, apiData);
+          // console.log("tempTableItemData999", tempTableItemData, apiData);
           apiData.valueTransferInfo.lineItems = tempTableItemData
           // setTableItemData([...tempTableItemData]);
           setApiData(apiData);
@@ -413,16 +425,16 @@ function RetailValueTransferBillInfo({
       //uncomment later
       // applyDiscountForDiscretionaryDiscount(discountPlanInfo);
     }
-    console.log("tempTableItemData", tempTableItemData);
+    // console.log("tempTableItemData", tempTableItemData);
 
     setModifiedTableItemData(()=>[...tempTableItemData]);
     return (tempTableItemData)
 
   };
 
-  console.log("tempTableItemData123", modifiedTableItemData);
+  // console.log("tempTableItemData123", modifiedTableItemData);
   const addValueTransferPackage = async (item: any) => {
-    console.log("item value t", item);
+    // console.log("item value t", item);
 
     let abortFunction = false;
     let itemsAllowedForValueTransfer = 0;
@@ -478,7 +490,7 @@ function RetailValueTransferBillInfo({
     // }
     const valueTransferTableData: any = [...modifiedTableItemData];
     //check discount type if line item or dicretionary
-    console.log("apiDataapiDatadiscount info", apiData?.discountInfo);
+    // console.log("apiDataapiDatadiscount info", apiData?.discountInfo);
 
     let discountApplicableInfo = {
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable

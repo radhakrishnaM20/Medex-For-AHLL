@@ -11,6 +11,12 @@ class SponsorsService {
             url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployers}`,
         });
     }
+    async getEmployersByName(employerName: any) {
+        return await axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployersByName}/${employerName}`,
+        })
+    }
 
     getAgreementBySponsorId(employerId: string) {
         return axios({
@@ -22,10 +28,24 @@ class SponsorsService {
         });
     }
 
+    getAgreementBEmployerIdAndAgreementId(employerId: string, agreementId: string, agreementName: string) {
+        return axios({
+            method: HTTP_METHODS.GET,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreemntsByEmployerId}/${employerId}?agreementId=${agreementId}&agreementName=${agreementName}`,
+        });
+    }
+
     getPackagesByAgreementId(agreementId: any) {
         return axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages`
+        });
+    }
+    getPackagesByAgreementIdAndPackageIds(agreementId: any, packageIds: any) {
+        return axios({
+            method: HTTP_METHODS.POST,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementIdAndPackages}/${agreementId}/packages`,
+            data: { "packageId": packageIds }
         });
     }
 }

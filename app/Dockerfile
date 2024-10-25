@@ -52,6 +52,7 @@ RUN echo NEXT_PUBLIC_SCM_API_URI = https://onehub-scm-play.azurewebsites.net >> 
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emradmin.ahll.test.hng.one/api >> .env.local
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_HASURA_URI= https://ahllreports.hng.co.in >> .env.local
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next

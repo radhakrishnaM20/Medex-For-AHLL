@@ -53,7 +53,7 @@ const SingleRefundedReceiptPDF = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -78,7 +78,7 @@ const SingleRefundedReceiptPDF = ({
         setRefundedAmountData(refundedInfo);
         // const refundedInfo = response?.data?.CreditNote?.refundedInfo?.flatMap((innerArray:any) => innerArray);
       }).catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -91,7 +91,8 @@ const SingleRefundedReceiptPDF = ({
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
           const paymentlist = response?.data?.order?.payments?.find(
             (paymentlist: any) => {
               return (
@@ -105,7 +106,7 @@ const SingleRefundedReceiptPDF = ({
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }
     else {
@@ -115,17 +116,19 @@ const SingleRefundedReceiptPDF = ({
           depositIdData
         )
         .then((res) => res.data?.depositData);
+       await HeaderFun(data[0]?.facilityInfo?.facilityId);
       setCashPdfData(data)
       setPayment(data[0]?.payments)
     }
   };
 
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
   const FooterFun = async () => {
@@ -157,8 +160,8 @@ const SingleRefundedReceiptPDF = ({
         InvoicePdfData(),
         OrdersPdfData(),
         RefundReceiptPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
 
       setTimeout(PrintFun, 1500);

@@ -38,7 +38,7 @@ class CONFIG {
   getIamUrl() {
     return process.env.NEXT_PUBLIC_IAM_URI;
   }
- 
+
 
 
   iamMaster() {
@@ -48,9 +48,12 @@ class CONFIG {
       path: {
         employers: {
           getEmployers: "employers",
+          getEmployersByName: "employers/name",
           getAgreements: "sponsor/agreements",
           getPackagesByAgreementId: "sponsor/agreements",
           employers: "employers",
+          getAgreemntsByEmployerId: "sponsor/agreements/getAgreemntsByEmployerId",
+          getPackagesByAgreementIdAndPackages: "sponsor/agreements/getPackagesByAgreement",
         },
         discounts: {
           getDiscountPlanInfo: "discount/plans/"
@@ -85,7 +88,7 @@ class CONFIG {
         },
         consultationRatecards: {
           searchDoctorByText: "consultation/ratecards/doctors/search",
-          getConsultationDetails:"consultation/ratecards/getDoctorDetails/doctorRateCardId"
+          getConsultationDetails: "consultation/ratecards/getDoctorDetails/doctorRateCardId"
         },
         taxGroups: {
           listTaxGroups: "taxGroups/list"
@@ -99,7 +102,9 @@ class CONFIG {
         approvingAuthorities: {
           approvingAuthorityList: "approval/hierarchy/list"
         },
-
+        DiscountApprovalAuthorities: {
+          approvingAuthorityList: "admin/approval/hierarchy/facilities"
+        },
         specialities: {
           specialities: "specialities"
         },
@@ -111,8 +116,8 @@ class CONFIG {
           getReportByTemplateId: "reports/templates/getReport",
           getReportByTypeOfReports: "reports/templates/reportTemplatesIds"
         },
-        sampleTypes:{
-          getAllSampleTypes:"sample/types"
+        sampleTypes: {
+          getAllSampleTypes: "sample/types"
         }
       },
     };
@@ -153,14 +158,15 @@ class CONFIG {
           tags: "tags"
         },
         doctors: {
-          getDoctors: "resources/facility"
+          getDoctors: "resources/facility",
+          getAllDoctors: "resources/list"
         },
         resource: {
           updatePassword: "resources/update/password",
           getSignature: "resources/get"
         },
-        announcements:{
-          getAnnouncements:"announcement"
+        announcements: {
+          getAnnouncements: "announcement"
         }
         // #region
         // employers: {
@@ -219,27 +225,27 @@ class CONFIG {
     };
   }
 
-emr(){
-  return{
-    url:process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI,
-    path:{
-      getEmrResourceInfo: "care-providers"
+  emr() {
+    return {
+      url: process.env.NEXT_PUBLIC_EMR_RESOURCE_API_URI,
+      path: {
+        getEmrResourceInfo: "care-providers"
+      }
     }
   }
-}
 
-hasura(){
-  return{
-    url:process.env.NEXT_PUBLIC_HASURA_URI,
-    path:{
-      api: "v1/graphql"
+  hasura() {
+    return {
+      url: process.env.NEXT_PUBLIC_HASURA_URI,
+      path: {
+        api: "v1/graphql"
+      }
     }
   }
-}
   orders() {
     return {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
-      //  url: "http://localhost:3002",
+      //  url: "http://localhost:3001",
       path: {
         fulfillments: {
           listFulfillments: "fulfillments/list",
@@ -249,6 +255,9 @@ hasura(){
           itemUpdate: "fulfillments",
           fulfillmentByOrderId: "fulfillments/order",
           addDoctorToFulfillment: "fulfillments",
+          reportsWithHeader: "webhook/fulfillments/report/itdose/blob/upload",
+          reportsPrint: "webhook/fulfillments/report/print"
+
         },
         leads: {
           createLead: 'leads/create',
@@ -263,8 +272,8 @@ hasura(){
           getOrder: "orders/list",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
-          getOrderByOrderBillId : "orders/getOrderByOrderBillId",
-          regenerateInvoiceByOrderId :"orders/regenrateInvoice",
+          getOrderByOrderBillId: "orders/getOrderByOrderBillId",
+          regenerateInvoiceByOrderId: "orders/regenrateInvoice",
           getOrderByStatus: "orders/getOrdersByStatus",
           getOrderByDiscountStatus: "orders/getPendingDiscountOrders",
           getOrderByPostBillDiscountStatus: "orders/getOrderByPostBillDiscountStatus",
@@ -301,6 +310,13 @@ hasura(){
           bookanappointmentByFacility: "bookanappointment/appointmentDetailsByfacilityId",
           bookanappointment: "bookanappointment/createBookAnAppointment",
           gerenicDocumentUploaded: "orders/updateGenericDocument",
+          getDailySummaryReport: "orders/getDailySummaryReport",
+          updateOrderDetailsToCap: "orders",
+          getSequenceNumberForSampleType: 'sequence-numbers/generateSampleType',
+          updateCustomerInfoByCAPAppointmentId: "orders/updateCustomerInfoByCAPAppointmentId",
+          getCAPAppointmentsAppUserDisplayId: "orders/capAppointmentsByAppUserId",
+          orderCharts: 'orders/orderCharts',
+          updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -310,7 +326,8 @@ hasura(){
           isApproverAllowedToApprove: "approval-hierarchy/approverMailsCountForDiscretionaryDiscount",
           reset: "approval-hierarchy/resetOrderApprovalStatus",
           resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
-          getCommanApprovalList: "approval-hierarchy/pendingApprovalList"
+          getCommanApprovalList: "approval-hierarchy/pendingApprovalList",
+          approvalTrack: "approval-hierarchy/trackingApprovalListBySourceId"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",
@@ -329,7 +346,7 @@ hasura(){
           creditnoteByOrderId: "credit-notes/creditnoteByOrderId",
           updateAhllCreditNoteByCreditNoteId: "credit-notes/update",
           creditnoteByDepositId: "credit-notes/creditnoteByDepositId",
-
+          getCreditNotesByResourceId: "credit-notes/getCreditNotesByResourceId"
         },
         deposits: {
           createDeposit: "deposits/createDeposit",
@@ -376,18 +393,20 @@ hasura(){
 
           createPatientDepositHistory: "patientDeposit-history",
           getAllPatientDepositHistory: "patientDeposit-history/history",
-          getPatientDepositHistories : "patientDepsoit-history/getPatientDepositHistory",
+          getPatientDepositHistories: "patientDepsoit-history/getPatientDepositHistory",
           getPatientDepositHistoryByAppUserId: "patientDeposit/getPatientDepositHistoryByAppUserId",
 
           // refundPatientDeposit: "refundPatientDeposit/refundPatientDepositnew",
           PatientDepositCreditWebhook: "webhook/patientDeposit-credit/create",
           successCallBackWebHook: "webhook/patientDeposit-credit/successCallBackByCheckoutId",
-
+          getPatientDepositByAppUserDisplayId: "patientDeposit/getPatientDepositByAppUserDisplayId",
         },
         reports: {
           getAllReports: 'reports/allReports',
           filterReports: 'reports/filterReports',
-          createReports: 'reports/create'
+          createReports: 'reports/create',
+          regenerateCustomerReportByFulfillmentDisplayId: 'reports/regenerateCustomerReportByFulfillmentDisplayId',
+          getMissedSignOffReports: 'reports/getReportGenerationFailedDataByOrderBillNo'
         },
         corporateReports: {
           getCorporateReportList: "corporate-reports/getCorporateReports"
@@ -403,6 +422,8 @@ hasura(){
           update: "lab-sample-collection",
           cancelSample: "lab-sample-collection",
           updateSampleType: "lab-sample-collection",
+          resendSamplesByBillNo: "lab-sample-collection/resendLanSamplesToITDose",
+          getTestByTestId: "lab-sample-collection/testByTestId",
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
@@ -433,7 +454,8 @@ hasura(){
           radiologyTestByReportId: 'Radiology/radiologyTestByReportId',
           radiologyTests: 'Radiology/radiologyTests',
           nextEvents: 'Radiology/next-events',
-          machineMetaInfo: 'Radiology/getMetaData'
+          machineMetaInfo: 'Radiology/getMetaData',
+          radiologyTestByFulfillmentId: 'Radiology/radiologyTestByfulfillmentDisplayId',
         },
 
         cardiology: {
@@ -442,54 +464,55 @@ hasura(){
           cardiologyTestByReportId: 'Cardiology/cardiologyTestByReportId',
           cardiologyTests: 'Cardiology/cardiologyTests',
           nextEvents: 'Cardiology/next-events',
-          machineMetaInfo: 'Cardiology/getMetaData'
+          machineMetaInfo: 'Cardiology/getMetaData',
+          cardiologyTestByFulfillmentId: 'Cardiology/cardiologyTestByfulfillmentDisplayId',
         },
 
         invoice: {
           getInvoiceList: 'invoices/list'
         },
-        reportCongif:{
+        reportCongif: {
           getReportsList: 'reports-config/list/reportsConfig',
           //addFavoriteList:'reports-config/add/favorite/report',
           addFavoriteList: 'reports/templates/fav/add',
-          getFavoriteList:'reports/templates/favListByReport'
+          getFavoriteList: 'reports/templates/favListByReport'
         },
-        emrResource:{
-          getResourceFromEMR:'emr/list?'
+        emrResource: {
+          getResourceFromEMR: 'emr/list?'
         }
       }
     };
   }
 
   appointmentScheduler() {
-    return{
-      url:process.env.NEXT_PUBLIC_ORDERS_URI,
-      path:{
-            createAppointmentToken: "doctorAppScheduler/getAuthToken",
-            getAvailableDoctorSlots:"doctorAppScheduler/getAvailableDoctorSlots",
-            GetAllDoctorDetails:"doctorAppScheduler/getAllDoctors",
-            GetAllHospitalDetails:"doctorAppScheduler/getAllHospitals",
-            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
-            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
-            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
-            CancelAnAppointment:"bookanappointment/CancelAnAppointment",
-            ResheculeAnAppointment:"bookanappointment/rescheduleAnAppointment",
-            updateCustomerInfoByBookAppointmentId:"bookanappointment/updateCustomerInfoByBookAppointmentId",
-            updateAppointmentStatusAfterOrder:"bookanappointment/updateAppointmentStatusByAppointmentId"
+    return {
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      path: {
+        createAppointmentToken: "doctorAppScheduler/getAuthToken",
+        getAvailableDoctorSlots: "doctorAppScheduler/getAvailableDoctorSlots",
+        GetAllDoctorDetails: "doctorAppScheduler/getAllDoctors",
+        GetAllHospitalDetails: "doctorAppScheduler/getAllHospitals",
+        createBookAnAppointment: "bookanappointment/createBookAnAppointment",
+        getBookAppointmentDetailsBybookAppointmentId: "bookanappointment/appointmentDetailsByfacilityId",
+        getBookAppointmentBybookAppointmentId: "bookanappointment/appointmentDetailsByfacilityId",
+        CancelAnAppointment: "bookanappointment/CancelAnAppointment",
+        ResheculeAnAppointment: "bookanappointment/rescheduleAnAppointment",
+        updateCustomerInfoByBookAppointmentId: "bookanappointment/updateCustomerInfoByBookAppointmentId",
+        updateAppointmentStatusAfterOrder: "bookanappointment/updateAppointmentStatusByAppointmentId"
       }
     }
-  } 
+  }
 
   bookappointment() {
-    return{
-      url:process.env.NEXT_PUBLIC_ORDERS_URI,
-      path:{
-            createBookAnAppointment:"bookanappointment/createBookAnAppointment",
-            getBookAppointmentDetailsBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
-            getBookAppointmentBybookAppointmentId : "bookanappointment/appointmentDetailsByfacilityId",
+    return {
+      url: process.env.NEXT_PUBLIC_ORDERS_URI,
+      path: {
+        createBookAnAppointment: "bookanappointment/createBookAnAppointment",
+        getBookAppointmentDetailsBybookAppointmentId: "bookanappointment/appointmentDetailsByfacilityId",
+        getBookAppointmentBybookAppointmentId: "bookanappointment/appointmentDetailsByfacilityId",
       }
     }
-  } 
+  }
 
   blob() {
     return {
@@ -530,8 +553,9 @@ hasura(){
       path: {
         availableQuantity: "available-quantity/",
         consume_inventory: "individual_inv_consumption/",
-        report_columns:"SupplyChainManagement/report_columns",
-        report_data:"SupplyChainManagement/report_data"
+        report_columns: "SupplyChainManagement/report_columns",
+        report_data: "SupplyChainManagement/report_data",
+        emp_access_stores: "/SupplyChainManagement/emp_access_stores"
       },
     };
   }

@@ -32,7 +32,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
     await depositservice
       .getDepositHistoryByUhid(depositId ? depositId : depositID)
       .then(async (response: any) => {
-        console.log(response?.data, "depositData-123");
+        // console.log(response?.data, "depositData-123");
         // response?.data?.depositData.forEach((res: any) => {
         //   if (res?.transactionType === "credit") {
         //     if (
@@ -55,7 +55,7 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           if (res?.transactionType === "credit") {
             // Concatenate the current payments array with allPayments
             allPayments.push(...res?.payments);
-            console.log(res?.payments, "res?.payments");
+            // console.log(res?.payments, "res?.payments");
           }
         });
 
@@ -74,31 +74,33 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
           //setDepositData({ ...response?.data?.depositData[0]});
         })
       }).catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
     }
-    console.log(depositData, "depositData");
+    // console.log(depositData, "depositData");
     const medexDeposit = async () => {
       await depositservice
         .getDepositsByDepositId(depositId ? depositId : depositID)
-        .then((res: any) => {
+        .then(async(res: any) => {
+          await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
           setMedexDepositData(res?.data?.depositData);
         });
     };
 
-    const HeaderFun = async () => {
+    const HeaderFun = async (facilityId:any) => {
       const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
+        PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
       );
       setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-    };
-
-    const FooterFun = async () => {
-      const getScopes = await iamService.getPreferenceByPreferenceType(
-        PREFERENCE_TYPES.PRINT_LOGOS
-      );
       setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
     };
+
+    // const FooterFun = async () => {
+    //   const getScopes = await iamService.getPreferenceByPreferenceType(
+    //     PREFERENCE_TYPES.PRINT_LOGOS
+    //   );
+    //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+    // };
 
     const PrintFun = () => {
       window.print();
@@ -118,8 +120,8 @@ const DepositCheckoutPrint = ({ apiSchemaData, open }: any) => {
         await Promise.all([
           depositCheckoutPrintFun(),
           medexDeposit(),
-          HeaderFun(),
-          FooterFun(),
+          // HeaderFun(),
+          // FooterFun(),
         ]);
 
         setTimeout(PrintFun, 1500);

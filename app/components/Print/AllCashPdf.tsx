@@ -41,7 +41,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -52,7 +52,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then((response: any) => {
+      .then(async(response: any) => { 
+        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
         const paymentlist = response?.data?.order?.payments?.find(
           (paymentlist: any) => {
             // return (
@@ -67,7 +68,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             setUserSignature(res?.data?.resource)
           }) 
           .catch((err) => {
-            console.log(err);
+            // console.log(err);
           });
         }
         setPayment({ ...response?.data?.order, paymentlist });
@@ -76,22 +77,23 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         //sendWindowUrl()
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS
+      PREFERENCE_TYPES.PRINT_LOGOS,authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
 
   const FooterFun = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS
     );
-    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+   
   };
 
   const PrintFun = () => {
@@ -120,8 +122,8 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
       await Promise.all([
         InvoicePdfData(),
         CashPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
       
       setTimeout(PrintFun, 1500);
@@ -542,7 +544,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <th className="font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
                                 Receipt No.
                               </th>
-                              <th className="font-semibold text-center lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="font-semibold text-left lg:text-xs print:text-[.6rem] font-serif">
                                 Payment Mode
                               </th>
                               <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -558,7 +560,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                     {idx + 1}
                                   </td>
 
-                                  <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
+                                  <td className="text-center pl-10 lg:text-xs print:text-[.6rem] text font-serif">
                                     {dateNew(data?.paymentDate)
                                       ? moment
                                           .unix(data?.paymentDate)
@@ -572,7 +574,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                       : "--"}
                                   </td>
 
-                                  <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
+                                  <td className="text-left lg:text-xs print:text-[.6rem] text font-serif">
                                     {data?.paymentMethod
                                       ? (data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod)
                                       : "--"}

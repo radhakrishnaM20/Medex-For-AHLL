@@ -79,7 +79,7 @@ const CreditNotePdf = ({
           ...creditNote,
           createdAt: new Date(dateString),
         }));
-        console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
+        // console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
         //setRefundedInfoState(response?.data?.CreditNote?.map((element: any) => element?.refundedInfo?.map((item: any) => (item))));
         setRefundedInfoState(response?.data?.CreditNote?.refundedInfo)
 
@@ -89,7 +89,7 @@ const CreditNotePdf = ({
         })
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -100,29 +100,31 @@ const CreditNotePdf = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then((response) => {
+      .then(async(response) => {
+       await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+    
+  // };
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -150,8 +152,8 @@ const CreditNotePdf = ({
       await Promise.all([
         CreditNoteData(),
         OrdersData(),
-        HeaderFun(),
-        FooterFun(),
+        // HeaderFun(),
+        // FooterFun(),
       ]);
 
       setTimeout(PrintFun, 1500);
@@ -669,13 +671,13 @@ const CreditNotePdf = ({
                                           : "0.00"}
                                     </td>
                                   )}
-                                  {console.log(
+                                  {/* {console.log(
                                     isFloat(Number(item?.taxAmount))
                                       ? Number(item?.taxAmount).toFixed(2)
                                       : Number(item?.taxAmount) + ".00" ||
                                       "0.00",
                                     "taxAmount"
-                                  )}
+                                  )} */}
                                   {ordersData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="text-right pl-2  lg:text-xs print:text-[.6rem] font-serif">
@@ -927,7 +929,7 @@ const CreditNotePdf = ({
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
                             Refund
                           </div>
-                          {console.log(refundedInfoState, "refundedInfoState")}
+                          {/* {console.log(refundedInfoState, "refundedInfoState")} */}
                           {refundedInfoState?.length ?
                             refundedInfoState?.map((context: any) => (
                               <div className="flex lg:pt-2 print:pt-1">

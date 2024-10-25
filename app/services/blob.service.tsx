@@ -18,7 +18,7 @@ class BLOB {
     }
 
     sendWindowurl(url: string) {
-        console.log(url, "Sending URL")
+        // console.log(url, "Sending URL")
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.blobConfig.url}/${this.blobConfig.path.linkToPdf}`,
@@ -37,7 +37,7 @@ class BLOB {
         return axios.post(url, formData);
     }
     urlToBlobLink(url: string) {
-        console.log(url, "Sending URL")
+        // console.log(url, "Sending URL")
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.blobConfig.url}/${this.blobConfig.path.urlToBlobLink}`,

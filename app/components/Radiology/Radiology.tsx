@@ -24,7 +24,8 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ahllCustomerReports from "../../services/reports.service";
 import { REPORT_TYPE } from "../../constants/index";
 import emrService from "../../services/emr.service";
-
+import Model from "../Billing/model";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function Radiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -42,16 +43,22 @@ function Radiology() {
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-
+  const [disableSaveButton, setDisableSaveButton] = useState(false)
+  const [reportStatus, setReportStatus] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
+  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
+
   const getAhllAppScopes = () => {
     let radiologyPreferences = userPreferences?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(radiologyPreferences, `radiologyPreferencess`);
+    // console.log(radiologyPreferences, `radiologyPreferencess`);
     setOneHubUserPreferences(radiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -72,7 +79,7 @@ function Radiology() {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
     const getData = await radiologyService.radiologyTestByReportId(reportId);
-    console.log("getData444455", getData);
+    // console.log("getData444455", getData);
     setRadiologyData({ ...getData });
     (apiBody.clientId = getData?.clientId),
       (apiBody.reportId = reportId),
@@ -90,6 +97,10 @@ function Radiology() {
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
+    apiBody.isPacsRequired = getData?.isPacsRequired;
+    apiBody.subStatus = getData?.subStatus;
+    apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.serviceType = getData?.serviceType;
     apiBody.statusLog = getData?.statusLog;
     apiBody.subGroup = getData?.subGroup;
@@ -103,10 +114,16 @@ function Radiology() {
       ? getData?.suggestedScmItems
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
-    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+    apiBody.isProHealth = getData?.isProHealth;
+    setReportStatus(() => getData?.status);
+    // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
+    }
+
+    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true ) {
+      setIsPacsRequired(() => getData?.isPacsRequired);
     }
 
     if (getData?.conductingDoctorInfo?.conductedById) {
@@ -121,23 +138,21 @@ function Radiology() {
     } else {
       setHideScmTestInfo(false);
     }
+    if (apiBody?.conductingDoctorInfo) {
+      getDoctorResourceList();
+    }
   };
 
   useEffect(async () => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
 
-    if (apiBody?.conductingDoctorInfo) {
-      getDoctorResourceList();
-    }
-
-
   }, [router?.query?.reportId, loggedInUser]);
 
 
   const getDoctorResourceList = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
@@ -148,7 +163,7 @@ function Radiology() {
               fullName: item?.attributes?.fullName
             }
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -156,364 +171,72 @@ function Radiology() {
     })
   }
 
-  console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
-  console.log("radiologyDataradiologyData", radiologyData)
+  // console.log("Latest updatedAt value:", moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY HH:mm"), radiologyData);
+  // console.log("radiologyDataradiologyData", radiologyData);
+
   const updateRadiologyData = async (e: any) => {
+
+    if (reportStatus === RadiologyStatus?.ASSIGNED_TO_DOCTOR ) {
+      apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor and try again once.');
+        return;
+      }
+    }
+    else if (reportStatus === RadiologyStatus?.REPORT_SIGNED_OFF) {
+      apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor properly and try again once');
+        return;
+      }
+    } else if (apiBody?.status !== RadiologyStatus?.REPORT_CANCELLED) {
+      apiBody.status = reportStatus;
+    }
+    if (isPacsRequired === 'true' && reportStatus === RadiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+      setOpen(true);
+      setAlertMessage('Please select Priority');
+      return;
+    }
+    setOpenModal(() => true);
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let radiologyData = apiBody;
-    console.log(e, `changedStatus`);
-    await radiologyService
-      .addRadiologyReport({ radiologyData })
-      .then((response: any) => {
-        console.log("next response", response);
+    radiologyData.isPacsRequired = radiologyData?.isPacsRequired ? radiologyData?.isPacsRequired : isPacsRequired;
+    // console.log(e, `changedStatus`);
+    try {
+      const response: any = await radiologyService.addRadiologyReport({ radiologyData });
+      if (response?.data?.Report === 'Please configure the modality and try again once') {
+        // const message = `Error Updating report status`;
+        // console.log(response?.data?.Report);
+        toast.error(response?.data?.Report);
+      } else {
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
-      })
-      .catch((err) => {
-        const message = `Error Updating report status`;
-        console.log(message, err);
-        toast.error(message);
-      });
-    getDiagnosisItems(router?.query?.reportId);
-
-    let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
-    // .then((res) => {
-    //   console.log(res?.data?.data, `ress===>1`)
-
-    //   const ResourceInfoFromEMRSchema = res?.data?.data?.map((item:any) => ({
-    //     qualification: item?.attributes?.qualification,
-    //     registrationId: item?.attributes?.registrationId,
-    //     fullName: item?.attributes?.fullName
-    //   }));
-
-    console.log(radiologyData, getEmrResourceInfoFromEMR, "REPORT_SIGNED_OFF-123");
-
-    if (radiologyData?.status === RadiologyStatus.REPORT_SIGNED_OFF) {
-      let html = `<!DOCTYPE html>
-    <html>
-       <head>
-          <title>Radiology Report</title>
-          <style>
-             @page {
-             size: A4;
-             margin: 0;
-             }
-             body {
-             margin: 0;
-             }
-             .page-header,
-             .page-header-space {
-             height: 200px;
-             }
-             .page-footer,
-             .page-footer-space {
-             height: 100px;
-             }
-             .page-footer {
-             position: fixed;
-             bottom: 0;
-             width: 100%;
-             border-top: 1px solid black;
-             }
-             .page-header {
-             position: fixed;
-             top: 0mm;
-             width: 100%;
-             border-bottom: 1px solid black;
-             }
-             .center {
-             text-align: center;
-             }  
-             .page {
-             page-break-after: always;
-             }
-             @media print {
-             thead {
-             display: table-header-group;
-             }
-             tfoot {
-             display: table-footer-group;
-             }
-             button {
-             display: none;
-             }
-             body {
-             margin: 0;
-             }
-             }
-             .footer, .footer-space {
-             height: 200px;
-             }
-             .header, .header-space{
-             height: 100px;
-             }
-             .header {
-             position: fixed;
-             top: 0;
-             }
-             .footer {
-             position: fixed;
-             bottom: 0;
-             }
-             .content{
-              padding-left: 2rem;
-              padding-right: 2rem;
-            }
-             .grid-container {
-             display: grid;
-             row-gap: 5px;
-             grid-template-columns: repeat(4, 200px);
-             }
-             .p1 {
-             font-family: "Times New Roman", Times, serif;
-             }
-             .grid-item {
-             padding: 1px;
-             text-align: left;
-             }
-             .left{
-             text-align: left
-             }
-             .right{
-             text-align: right;
-             font-weight: 900;
-             }
-             .urlImg{
-              height: 70px;
-              width: 90px;
-              padding-left: 42rem;
-            }
-             #background{
-             position:fixed;
-             z-index:0;
-             color: #0d745e;
-             font-size: 100px;
-             font-weight: 400px;
-             display: flex;
-             justify-content: center;
-             align-items: center; 
-             top: 0;
-             left: 0;
-             right: 0;
-             bottom: 0;
-             opacity: 0.2;
-             }
-             #bg-text
-             {
-             color:lightgrey;
-             font-size:100px;
-             transform:rotate(300deg);
-             -webkit-transform:rotate(300deg);
-             }
-          </style>
-       </head>
-       <body>
-          <table style="width: 100%;">
-             <thead>
-                <tr>
-                   <td>
-                      <div class="header-space">&nbsp;</div>
-          <hr>
-                   </td>
-                </tr>
-             </thead>
-             <tbody>
-   <tr>
-      <td>
-         <div class="content">
-            <div>
-            <div style="padding: 10px; font-size: 15px;">
-            <table style="width: 100%; border-collapse: collapse;">
-               <tr>
-                  <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
-                  <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>
-                  <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
-                  <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
-               </tr>
-               <tr>
-                  <td style="padding: 2px ;vertical-align: top">UHID</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</td>
-                  <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.orderInfo?.visitDisplayId}</td>
-               </tr>
-               <tr>
-                  <td style="padding: 2px ;vertical-align: top">Printed On</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-                  <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-               </tr>
-               <tr>
-                  <td style="padding: 2px ;vertical-align: top">Department</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
-                  <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                  <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification
-          ? getEmrResourceInfoFromEMR?.qualification
-          : "--"}</td>
-               </tr>
-               <tr>
-                  <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                  <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId
-          ? getEmrResourceInfoFromEMR?.registrationId
-          : "--"}</td>
-               </tr>
-            </table>
-         </div>
-               <div class="center ; p1">
-                  ${radiologyData?.status !== "report_signed_off" ? `
-                  <h2>Report</h2>
-                  `: ""}
-                  <hr>
-                  ${radiologyData?.serviceType ==
-          "AHLL_CARDIOLOGY_CONSULTATION"
-          ? `
-                  <h3>DEPARTMENT OF CARDIOLOGY</h3>
-                  `
-          : `
-                  <h3>DEPARTMENT OF RADIOLOGY</h3>
-                  `
-        }
-                  <hr>
-                  <h4>
-                     ${radiologyData?.testName
-          ? radiologyData?.testName
-          : "--"
-        }
-                     <hr>
-                  </h4>
-               </div>
-               <div>
-                  <div>
-                     <div id="background">
-                        ${radiologyData?.status !== "report_signed_off"
-          ? `
-                        <p id="bg-text"> Provisional Report</p>
-                        `
-          : ""
-        }
-                     </div>
-                     <div class="p1">
-                        <br>
-                        ${radiologyData?.reportNotes?.[
-          radiologyData?.reportNotes?.length - 1
-        ]?.notes
-          ? radiologyData?.reportNotes?.[
-            radiologyData?.reportNotes
-              ?.length - 1
-          ]?.notes
-          : "No Reports Available"
-        }
-                     </div>
-                     <div class="grid-container ; p1">
-                        <br/>
-                     </div>
-                     <p class="center">---End Of The Report---</p>
-                     <div class="p1">
-                        ${radiologyData?.conductingDoctorInfo?.signUrl ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>` : ""}
-                        <p class="right"> ${radiologyData?.conductingDoctorInfo
-          ?.conductedByName
-          ? radiologyData?.conductingDoctorInfo
-            ?.conductedByName
-          : "--"
-        } 
-                        </p>
-                        <div style="text-align: right;">
-                           ${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}
-                        </div>
-                        <div style="text-align: right;">
-                           ${"Radiology"}
-                        </div>
-                     </div>
-                  </div>
-               </div>
-            </div>
-         </div>
-      </td>
-   </tr>
-</tbody>
-             <tfoot>
-                <tr>
-                   <td>
-                      <div class="footer-space">&nbsp;</div>
-                   </td>
-                </tr>
-             </tfoot>
-          </table>
-          ${logo?.preferenceInfo?.headerLogo
-          ? `<div class="header">
-          <img class="" src="${logo?.preferenceInfo?.headerLogo}" alt="Header Logo" width="100%"/>
-       </div>`
-          : ""
-        }
-
-            ${logo?.preferenceInfo?.footerLogo
-          ? `<div class="footer">
-            <img class="page-footer" src="
-           ${logo?.preferenceInfo?.footerLogo}
-           " alt="Footer Logo" width="100%"/>
-         </div>`
-          : ""
-        }
-          </div>
-       </body>
-    </html>
-    `;
-
-      let finalTemplate = html;
-      console.log(html, "html-pdf");
-      // saving the template details in blob
-      const uploadReport = await blobService.uploadDocStringToBlob(
-        finalTemplate
-      );
-      const result = JSON.parse(JSON.stringify(uploadReport));
-      setReportBlobUrl(result.data.data.blobUrl);
-
-      console.log(
-        finalTemplate,
-        result.data.data.blobUrl,
-        "createrecreatereportport"
-      );
-
-      const createReportObj = {
-        medexUid: radiologyData?.customerInfo?.medexUID,
-        prismUHID: radiologyData?.customerInfo?.appUserDisplayId,
-        reportDescription: "",
-        reportType: REPORT_TYPE?.RADIOLOGY_REPORT,
-        // radiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-        //   ? "CARDIOLOGY_REPORT"
-        //   : "RADIOLOGY_REPORT",
-        additionalParams: {
-          visitDisplayId: radiologyData?.orderInfo?.visitDisplayId,
-          orderBillId: radiologyData?.orderInfo?.orderBillId
-
-        },
-        customerInfo: {
-          email:radiologyData?.customerInfo?.email,
-          fullName: radiologyData?.customerInfo?.fullName,
-          mobileNumber: radiologyData?.customerInfo?.phone,
-        },
-        providerInfo: {
-          doctorName: radiologyData?.conductingDoctorInfo?.conductedByName,
-        },
-        reportUrl: result.data.data.blobUrl,
-        reportData: {
-          test: radiologyData?.testName,
-        },
-        sourceInfo: {
-          sourceName: "",
-        },
-        reportRefId: radiologyData?.fulfillmentDisplayId
-      };
-      await ahllCustomerReports.createReports(createReportObj);
-      console.log(createReportObj, "createreportcreatereport");
+      }
+    } catch (error: any) {
+      alert(error);
+      const message = `Error Updating report status`;
+      // console.log(message, error);
+      toast.error(error);
     }
-
-    // console.log(radiologyData,"radiologyDataradiologyData")
+    getDiagnosisItems(router?.query?.reportId);
+    setOpenModal(() => false);
   };
-  console.log(radiologyData, "radiologyDataradiologyData")
-  console.log(openCommentBox, apiBody, `OpenCommentBox`);
+  // console.log(radiologyData, "radiologyDataradiologyData")
+  // console.log(openCommentBox, apiBody, `OpenCommentBox`);
   return (
     <div>
+      <div>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
+      />
       <StatusActionCenter
         radiologyData={radiologyData}
         openCommentBox={openCommentBox}
@@ -523,7 +246,11 @@ function Radiology() {
         apiBody={apiBody}
         loading={loading}
         setLoading={setLoading}
+        setReportStatus={setReportStatus}
+        setRadiologyData={setRadiologyData}
+        isPacs={isPacsRequired}
       />
+
       <TemplatesInfo
         radiologyData={radiologyData}
         apiBody={apiBody}
@@ -541,6 +268,9 @@ function Radiology() {
         setOpenDocModal={setOpenDocModal}
         loading={loading}
         setLoading={setLoading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
+        isPacs={isPacsRequired}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -552,9 +282,11 @@ function Radiology() {
           setReversedReportNotes={setReversedReportNotes}
           loading={loading}
           setLoading={setLoading}
+          disableSaveButton={disableSaveButton}
+          setDisableSaveButton={setDisableSaveButton}
         />
       </div>
-      {console.log("hideScmTestInfo", hideScmTestInfo)}
+      {/* {console.log("hideScmTestInfo", hideScmTestInfo)} */}
       {hideScmTestInfo ? null : (
         <TestInfoSCM
           radiologyData={radiologyData}

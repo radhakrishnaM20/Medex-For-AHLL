@@ -16,15 +16,11 @@ import Loader from "./Loader";
 import AskToAddItem from "./AskToAddItem";
 import QantityPopup from "./QuantityPopup";
 import { Sku_Type } from "../../models/MedexSku";
+import AlertMesseages from "./AlertMesseages";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
-// TODO Visibility Based on Order Status
-// TODO RateCard Id from apiData?.rateCardInfo?.rateCardId
-// TODO If Custom Order Search from SKUs
-// TODO If Retail Order Search from Rate Card
-// TODO Other Order Types should not have this section
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -84,6 +80,9 @@ const BillAddItem = ({
   const [cursor, setCursor] = useState<number>(0);
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
+  const [alertMessageForProHealth, setAlertMessageForProHealth] = useState("");
+  const [alertMessageStatusForProHealth, setAlertMessageStatusForProHealth] =
+    useState(false);
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
@@ -207,7 +206,7 @@ const BillAddItem = ({
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
     const newSkuSchema: any = [];
     let transFormedGender = apiSchemaData?.gender?.toLowerCase();
-    console.log(apiSchemaData, apiSchemaData?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
+    // console.log(apiSchemaData, apiSchemaData?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
     if (transFormedGender === 'other') transFormedGender = transFormedGender.concat('s');
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
@@ -319,7 +318,7 @@ const BillAddItem = ({
       collectRateCardId,
       serviceGroup
     );
-    callingSubGroup?.data?.skuSubGroups.map((res: any) => {
+    callingSubGroup?.data?.skuSubGroups?.map((res: any) => {
       setServiceSubGroups1(res?.skuSubGroups);
     });
   };
@@ -463,7 +462,7 @@ const BillAddItem = ({
         // if (objFilter?.length) { result = result.concat(objFilter); }
         //#endregion
         let result = filteredData?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
-        console.log(result, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123111")
+        // console.log(result, getSkuFromGroups, serviceGroup, serviceSubGroup, "objFilterobjFilter-123111")
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
         // setSubFilterData(() => result?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)));
@@ -507,7 +506,7 @@ const BillAddItem = ({
         let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
         setFilterData(() => result);
         setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
-        console.log(result, "resultresultresult");
+        // console.log(result, "resultresultresult");
       }
 
     }
@@ -533,6 +532,18 @@ const BillAddItem = ({
   const addItemToItemList = async (items: any) => {
     if (orderType === MedexOrderType?.RETAIL) {
       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId, items?.sku?.skuId); //await axios.get(`${process.env.NEXT_PUBLIC_MEDEX_IAM}/${items.rateCardId}/sku/${items?.sku?.skuId}`)
+    
+      if (items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE && process.env.NEXT_PUBLIC_IS_PROHEALTH_ENABLED === "0") {
+        setAlertMessageForProHealth('Pro Health Package Service is not configured.Please try it once again...!');
+        setAlertMessageStatusForProHealth(true);
+        return;
+      }
+      if((getSkuData?.data?.ratecardSku?.sku?.skuType===Sku_Type?.PACKAGE ||getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) && getSkuData?.data?.ratecardSku?.sku?.inclusions?.length===0){
+        setAlertMessageForProHealth('inclusions are not added in packages.Please try it once again...!');
+        setAlertMessageStatusForProHealth(true);
+        return;
+      }
+    
       const skuSchema = {
         targetFacilityInfo: getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
         clientId: getSkuData?.data?.ratecardSku?.clientId,
@@ -691,7 +702,17 @@ const BillAddItem = ({
 
   }
   return (
-    <div className="border-t bg-onPrimary">
+    <>
+     <div>
+        {
+          <AlertMesseages
+            open={alertMessageStatusForProHealth}
+            setOpen={setAlertMessageStatusForProHealth}
+            message={alertMessageForProHealth}
+          />
+        }
+      </div>
+      <div className="border-t bg-onPrimary">
       <div className="py-3 px-4 grid grid-cols-4 content-center">
         <h3 className="col-span-1 text-lg leading-6 pt-2 font-medium text-secondary-900 items-center">
           Search and Add an Item
@@ -835,6 +856,8 @@ const BillAddItem = ({
         message={alertMessageForQuantity}
       />
     </div>
+    </>
+   
   );
 };
 export default BillAddItem;

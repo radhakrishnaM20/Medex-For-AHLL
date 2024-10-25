@@ -7,6 +7,7 @@ import { stat } from "fs/promises";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
+import 'moment-timezone';
 
 
 function SearchFilter({
@@ -20,14 +21,16 @@ function SearchFilter({
 }: any) {
   const { RangePicker } = DatePicker;
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(6, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1",dateFilters)
+
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
   const [patientName, setPatientName] = useState("");
@@ -124,7 +127,7 @@ function SearchFilter({
   }
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log({ dates });
+    // console.log({ dates });
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -149,8 +152,8 @@ function SearchFilter({
     if (dates && dates.length === 2) {
       // console.log({from : dates[0].startOf("day"), to: dates[1].endOf("day")})
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -161,8 +164,8 @@ function SearchFilter({
 
   return (
     <div className="h-screen">
-    
-       <div className="p-4 pt-8 bg-surface">
+
+      <div className="p-4 pt-8 bg-surface">
         <div className="flex">
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
             <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -184,7 +187,7 @@ function SearchFilter({
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}
@@ -222,12 +225,12 @@ function SearchFilter({
               onChange={(e) => updateDataFromStatus(e.target.value)}            >
               {" "}
               <option>Select All</option>
-                <option>{DepositStatus?.NEW}</option>
-                <option>{DepositStatus?.DEPOSITED}</option>
-                <option>{DepositStatus?.CONVERTED}</option>
-                <option>{DepositStatus?.CLOSED}</option>
-                <option>{DepositStatus?.CANCELLED}</option>
-                <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
+              <option>{DepositStatus?.NEW}</option>
+              <option>{DepositStatus?.DEPOSITED}</option>
+              <option>{DepositStatus?.CONVERTED}</option>
+              <option>{DepositStatus?.CLOSED}</option>
+              <option>{DepositStatus?.CANCELLED}</option>
+              <option>{DepositStatus?.CANCELLATION_IN_PROGRESS}</option>
             </select>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
@@ -239,7 +242,7 @@ function SearchFilter({
                 className="max-w-sm ml-5 w-56 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 placeholder="Enter UHID..."
                 onChange={(e) => filterOrderByName(e)}
-                />
+              />
             </Combobox>
           </div>
           <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">

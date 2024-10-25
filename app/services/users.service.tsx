@@ -14,7 +14,7 @@ class UsersService {
         });
         return res?.data?.user;;
     }
-    async getUsers(from: any,to:any) {
+    async getUsers(from: any, to: any) {
         const res = await axios({
             method: HTTP_METHODS.GET,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsers}?to=${to}&from=${from}`,
@@ -22,28 +22,28 @@ class UsersService {
 
         return res?.data?.users;
     }
-    async getUsersForReport(appId:any,reportType:any,body:any) {
+    async getUsersForReport(appId: any, reportType: any, body: any) {
         const res = await axios({
             method: HTTP_METHODS.POST,
             url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsers}?appId=${appId}&reportType=${reportType}`,
-            data:body
+            data: body
         });
         return res
     }
 
 
-    async searchUserByPhoneNumber(phoneNumber: string) {
+    async searchUserByPhoneNumber(phoneNumber: string, facilityId: string) {
         const res = await axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?mobileNumber=${phoneNumber}&facilityId=${facilityId}`,
         });
         return res?.data?.uhidList;
     }
 
-    async searchUserByUhid(UHID: string) {
+    async searchUserByUhid(UHID: string, facilityId: string) {
         const res = await axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.users.searchUserByPhoneNumber}?uhid=${UHID}&facilityId=${facilityId}`,
         });
         return res?.data?.uhidList;
     }

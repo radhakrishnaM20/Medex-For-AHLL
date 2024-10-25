@@ -54,7 +54,7 @@ function radilogyDashboard() {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+  const [isPacs, setIspacs] = useState(false);
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -63,22 +63,28 @@ function radilogyDashboard() {
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
+      // console.log(objIsPacs, "objIsPacsobjIsPacs");
+      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false) {
+        let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+        setOneHubUserPreferences(preferneces)
 
-      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.radiologyDashBoard ?
-        Object?.keys(preferneces.preferenceInfo.radiologyDashBoard.config).map((key: any) => ({
-          key: key,
-          value: preferneces.preferenceInfo.radiologyDashBoard.config[key]
-        })) :
-        [];
-      let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-      setTabs(() => objTabs);
-
+        let navPreferences: any = preferneces && preferneces?.preferenceInfo?.radiologyDashBoard ?
+          Object?.keys(preferneces.preferenceInfo.radiologyDashBoard.config).map((key: any) => ({
+            key: key,
+            value: preferneces.preferenceInfo.radiologyDashBoard.config[key]
+          })) :
+          [];
+        let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
+        setTabs(() => objTabs);
+      }
+      else {
+        setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForRadiology === true) ? true : false);
+        let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isRadiologyAllTestsEnable' || defaultTabs?.value === 'isRadiologyInProgressEnable' || defaultTabs?.value === 'isRadiologyRejectedReportEnable');
+        // console.log(objTabs, "objTabs")
+        setTabs(() => objTabs);
+      }
     }
-
-
-
   };
 
   function onTabSelected(tab: any) {
@@ -96,7 +102,7 @@ function radilogyDashboard() {
     const selectedTab = tabs?.find((t: any) => t?.current);
     switch (selectedTab?.name) {
       case TabNames.ALL_RECORDS:
-        return <RadilogyDashboard />;
+        return <RadilogyDashboard isPacs={isPacs} />;
       case TabNames.IN_PROGRESS:
         return <TabInProgress />;
       case TabNames.PATIENT_ARRIVED:
@@ -117,7 +123,7 @@ function radilogyDashboard() {
         return <TabCancelledReports />;
     }
   };
-  console.log(tabs, `tabstabstabs12322`)
+  // console.log(tabs, `tabstabstabs12322`)
   return (
     <div className="bg-slate-100 overflow-hidden grid grid-cols-8 gap-6">
       <div className="col-span-8 sm:col-span-8 lg:col-span-8">

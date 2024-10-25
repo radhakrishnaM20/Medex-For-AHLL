@@ -1,9 +1,10 @@
 import React from "react";
+import router, { useRouter } from "next/router";
 import style from "../Billing/Billing.module.css";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { Fragment, useEffect, useState } from "react";
 import TemplatesPreviewModal from "./TemplatesPreviewModal";
-import { RadiologyStatus } from "../../models/MedexOrder";
+import { RadiologyStatus, Pacs_Proc_Priority } from "../../models/MedexOrder";
 import { dobInEpochToAge } from "../../utilities/commons";
 import moment from "moment";
 import { useAppSelector } from "../../redux/hooks";
@@ -35,12 +36,18 @@ function TemplatesInfo({
   updateRadiologyData,
   openDocModal,
   setOpenDocModal,
+  setDisableSaveButton,
+  disableSaveButton,
+  isPacs
 }: any) {
+  const router = useRouter();
+
   const [logo, setLogo] = useState<any>();
   const [templateModal, setTemplateModal] = useState(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [printButton, setPrintButton] = useState(false);
   const [loading, setLoading] = useState(false);
+  const exchangeToken = localStorage.getItem("exchangeToken");
   const [open, setOpen] = useState(false);
   const [technicianNotes, setTechnicianNotes] = useState("");
   const [openTechnicianModal, setOpenTechnicianModal] = useState(false);
@@ -52,7 +59,7 @@ function TemplatesInfo({
   const [patientConsentModal, setPatientConsentModal] = useState(false);
   const [isConsentGiven, setIsConsentGiven] = useState(false);
   const [consentFormBloburl, setConsentFormBloburl] = useState("");
-
+  // const [proc_Priority, setProc_Priority] = useState();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -60,6 +67,9 @@ function TemplatesInfo({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  const pacsPriority = new Pacs_Proc_Priority();
+  const priorities = pacsPriority.Proc_Priority;
 
   const editTemplatePreview = () => {
     setLoading(true);
@@ -90,18 +100,18 @@ function TemplatesInfo({
 
   const getProviderDetails = async () => {
     await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any={};
-        res?.data?.data?.map((item:any) => {
+        let ResourceInfoFromEMRSchema: any = {};
+        res?.data?.data?.map((item: any) => {
           if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
-            console.log("ResourceInfoFromEMRSchema-temp",ResourceInfoFromEMRSchema)
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+            // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -114,7 +124,7 @@ function TemplatesInfo({
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(radiologyPreferences, `radiologyPreferencess`);
+    // console.log(radiologyPreferences, `radiologyPreferencess`);
     setOneHubUserPreferences(radiologyPreferences);
 
     if (userPreferences?.length > 0) {
@@ -125,288 +135,295 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
-  console.log(
-    radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
-    "hello"
-  );
-  console.log("radiologyDataradiologyDataradiologyData", radiologyData)
+  // console.log(
+  //   radiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
+  //   "hello"
+  // );
+  // console.log("radiologyDataradiologyDataradiologyData", radiologyData)
+  // const printAll = () => {
+  //   let objReportNotes = apiBody?.reportNotes;
+  //   let html = `<!DOCTYPE html>
+  //   <html>
+  //      <head>
+  //         <title>Radiology Report</title>
+  //         <style>
+  //            @page {
+  //            size: A4;
+  //            margin: 0;
+  //            }
+  //            body {
+  //            margin: 0;
+  //            }
+  //            .page-footer {
+  //             position: fixed;
+  //             height:100px;
+  //             bottom: 0;
+  //             width: 100%;
+  //             }
+  //             .page-header {
+  //             position: fixed;
+  //             height:100px;
+  //             top: 0mm;
+  //             width: 100%;
+  //             }
+  //            .center {
+  //            text-align: center;
+  //            }  
+  //            .page {
+  //            page-break-after: always;
+  //            }
+  //            @media print {
+  //            thead {
+  //            display: table-header-group;
+  //            }
+  //            tfoot {
+  //            display: table-footer-group;
+  //            }
+  //            button {
+  //            display: none;
+  //            }
+  //            }
+  //            .notes{
+  //              padding-top: 20px;
+  //            }
+  //            .content{
+  //              padding-left: 2rem;
+  //              padding-right: 2rem;
+  //            }
+  //            .grid-container {
+  //            display: grid;
+  //            row-gap: 5px;
+  //            grid-template-columns: repeat(4, 200px);
+  //            }
+  //            .p1 {
+  //            font-family: "Times New Roman", Times, serif;
+  //            }
+  //            .grid-item {
+  //            padding: 1px;
+  //            text-align: left;
+  //            }
+  //            .left{
+  //            text-align: left
+  //            }
+  //            .urlImg{
+  //              height: 70px;
+  //              width: 90px;
+  //              padding-left: 42rem;
+  //            }
+  //            .right{
+  //            text-align: right;
+  //            font-weight: 900;
+  //            }
+  //            #background{
+  //            position:fixed;
+  //            z-index:0;
+  //            color: #0d745e;
+  //            font-size: 100px;
+  //            font-weight: 400px;
+  //            display: flex;
+  //            justify-content: center;
+  //            align-items: center; 
+  //            top: 0;
+  //            left: 0;
+  //            right: 0;
+  //            bottom: 0;
+  //            opacity: 0.2;
+  //            }
+  //            #bg-text
+  //            {
+  //            color:lightgrey;
+  //            font-size:100px;
+  //            transform:rotate(300deg);
+  //            -webkit-transform:rotate(300deg);
+  //            }
+  //             .empty-footer {
+  //             height:100px
+  //             }
+  //             .empty-header{
+  //               height:140px
+  //             }
+  //         </style>
+  //      </head>
+  //      <body>
+  //            <table style="width: 100%;">
+  //             <thead>
+  //               <th>
+  //                 <td>
+  //                   <div class="empty-header"></div>
+  //                 </td>
+  //               </th>
+  //             </thead>
+  //             <tbody>
+  //               <tr>
+  //                 <td>
+  //                  <div class="content">
+  //                   <div>
+  //                   <div style="padding: 10px; font-size: 15px;">
+  //                   <table style="width: 100%;">
+  //                      <tr>
+  //                         <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
+  //                         <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>
+  //                         <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
+  //                         <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
+  //                      </tr>
+  //                      <tr>
+  //                         <td style="padding: 2px ;vertical-align: top">UHID</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</td>
+  //                         <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.orderInfo?.visitDisplayId}</td>
+  //                      </tr>
+  //                      <tr>
+  //                         <td style="padding: 2px ;vertical-align: top">Printed On</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
+  //                         <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
+  //                      </tr>
+  //                      <tr>
+  //                         <td style="padding: 2px ;vertical-align: top">Department</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
+  //                         <td style="padding: 2px ;vertical-align: top">Qualification</td>
+  //                         <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
+  //                      </tr>
+  //                      <tr>
+  //                         <td style="padding:2px ;vertical-align: top">Registration No.</td>
+  //                         <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
+  //                      </tr>
+  //                   </table>
+  //                </div>
+  //                     <hr>
+  //                     <div class="center ; p1">
+  //                         ${radiologyData?.serviceType ==
+  //       "AHLL_CARDIOLOGY_CONSULTATION"
+  //       ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
+  //       : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
+  //     }
+  //                         <hr>
+  //                         <h4>${radiologyData?.testName
+  //       ? radiologyData?.testName
+  //       : "--"
+  //     }</h4><hr>
+  //                     </div>
+  //                     <div>
+  //                         <div>
+  //                             <div id="background">
+  //                                 ${radiologyData?.status !==
+  //       "report_signed_off"
+  //       ? `<p id="bg-text"> Provisional Report</p>`
+  //       : ""
+  //     }
+  //                             </div>
+  //                             <div class="notes; p1">
+  //                                 ${objReportNotes?.[objReportNotes.length - 1]
+  //       ?.notes
+  //       ? objReportNotes?.[
+  //         objReportNotes.length - 1
+  //       ]?.notes
+  //       : "No Reports Available"
+  //     }
+  //                             </div>
+  //                             <p class="center">---End Of The Report---</p>
+  //                             <div class="p1">
+  //                                 ${radiologyData?.conductingDoctorInfo?.signUrl
+  //       ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`
+  //       : ""
+  //     }
+  //                                 <p class="right">
+  //                                 ${radiologyData?.conductingDoctorInfo
+  //       ?.conductedByName
+  //       ? radiologyData?.conductingDoctorInfo
+  //         ?.conductedByName
+  //       : "--"
+  //     }
+  //                                 <div style="text-align: right;">
+  //                                 ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
+  //                             </div>
+  //                             <div style="text-align: right;">
+  //                             ${"Radiology"}
+  //                             </div>
+  //                                 </p>
+
+  //                             </div>
+  //                         </div>
+  //                     </div>
+  //                   </div>
+  //                  </div>              
+  //                 </td>
+  //               </tr>
+  //             </tbody>
+  //             <tfoot>
+  //             <tr>
+  //             <td>
+  //               <div class="empty-footer">&nbsp;</div>
+  //             </td>
+  //              </tr>
+  //             </tfoot>
+  //            </table>
+  //            ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
+  //       ? `<div class="header">
+  //             <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
+  //          </div> `
+  //       : ""
+  //     }
+  //           ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
+  //       ? ` <div class="footer">
+  //           <img class="page-footer"  src="${logo?.preferenceInfo?.footerLogo}"/>
+  //        </div>`
+  //       : ""
+  //     }
+  //      </body>
+  //   </html>
+  //   `;
+  //   let finalTemplate = html;
+
+  //   document.body.innerHTML = finalTemplate;
+
+  //   const iframe: any = document.createElement("iframe");
+  //   iframe.style.display = "none";
+
+  //   document.body.appendChild(iframe);
+
+  //   const iframeDocument =
+  //     iframe.contentDocument || iframe.contentWindow.document;
+  //   iframeDocument.open();
+  //   iframeDocument.write(finalTemplate);
+  //   iframeDocument.close();
+
+
+  //   function applyStylesToIframeContent() {
+  //     const style = iframeDocument.createElement('style');
+  //     style.type = 'text/css';
+  //     style.innerHTML = `
+  //     body, p {
+  //       margin: 0; /* Remove default margins */
+  //       line-height: 1.5; /* Adjust the line-height as needed */
+  //     }
+  //     `;
+  //     iframeDocument.head.appendChild(style);
+  //   }
+
+  //   // Wait for the iframe's content to load
+  //   iframe.addEventListener("load", () => {
+  //     applyStylesToIframeContent()
+  //     iframe.contentWindow.addEventListener("afterprint", () => {
+  //       location.reload();
+  //     });
+  //     iframe.contentWindow.print();
+  //   });
+
+  //   iframe.addEventListener("error", () => {
+  //     document.body.removeChild(iframe);
+  //     console.error("Failed to load the print template.");
+  //   });
+
+  //   // setFinalReport(finalTemplate);
+  // };
+  // console.log(radiologyData?.fulfillmentDisplayId, exchangeToken, "loggedInUser?.authToken");
   const printAll = () => {
-    let objReportNotes = apiBody?.reportNotes;
-    let html = `<!DOCTYPE html>
-    <html>
-       <head>
-          <title>Radiology Report</title>
-          <style>
-             @page {
-             size: A4;
-             margin: 0;
-             }
-             body {
-             margin: 0;
-             }
-             .page-footer {
-              position: fixed;
-              height:100px;
-              bottom: 0;
-              width: 100%;
-              }
-              .page-header {
-              position: fixed;
-              height:100px;
-              top: 0mm;
-              width: 100%;
-              }
-             .center {
-             text-align: center;
-             }  
-             .page {
-             page-break-after: always;
-             }
-             @media print {
-             thead {
-             display: table-header-group;
-             }
-             tfoot {
-             display: table-footer-group;
-             }
-             button {
-             display: none;
-             }
-             }
-             .notes{
-               padding-top: 20px;
-             }
-             .content{
-               padding-left: 2rem;
-               padding-right: 2rem;
-             }
-             .grid-container {
-             display: grid;
-             row-gap: 5px;
-             grid-template-columns: repeat(4, 200px);
-             }
-             .p1 {
-             font-family: "Times New Roman", Times, serif;
-             }
-             .grid-item {
-             padding: 1px;
-             text-align: left;
-             }
-             .left{
-             text-align: left
-             }
-             .urlImg{
-               height: 70px;
-               width: 90px;
-               padding-left: 42rem;
-             }
-             .right{
-             text-align: right;
-             font-weight: 900;
-             }
-             #background{
-             position:fixed;
-             z-index:0;
-             color: #0d745e;
-             font-size: 100px;
-             font-weight: 400px;
-             display: flex;
-             justify-content: center;
-             align-items: center; 
-             top: 0;
-             left: 0;
-             right: 0;
-             bottom: 0;
-             opacity: 0.2;
-             }
-             #bg-text
-             {
-             color:lightgrey;
-             font-size:100px;
-             transform:rotate(300deg);
-             -webkit-transform:rotate(300deg);
-             }
-              .empty-footer {
-              height:100px
-              }
-              .empty-header{
-                height:140px
-              }
-          </style>
-       </head>
-       <body>
-             <table style="width: 100%;">
-              <thead>
-                <th>
-                  <td>
-                    <div class="empty-header"></div>
-                  </td>
-                </th>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                   <div class="content">
-                    <div>
-                    <div style="padding: 10px; font-size: 15px;">
-                    <table style="width: 100%;">
-                       <tr>
-                          <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
-                          <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.fullName}</td>
-                          <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
-                          <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch))}</td>
-                       </tr>
-                       <tr>
-                          <td style="padding: 2px ;vertical-align: top">UHID</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.customerInfo?.appUserDisplayId}</td>
-                          <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.orderInfo?.visitDisplayId}</td>
-                       </tr>
-                       <tr>
-                          <td style="padding: 2px ;vertical-align: top">Printed On</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-                          <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${radiologyData?.conductingDoctorInfo?.conductedByName ? radiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-                       </tr>
-                       <tr>
-                          <td style="padding: 2px ;vertical-align: top">Department</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${"Radiology"}</td>
-                          <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                          <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--"}</td>
-                       </tr>
-                       <tr>
-                          <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                          <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${getEmrResourceInfoFromEMR?.registrationId ? getEmrResourceInfoFromEMR?.registrationId : "--"}</td>
-                       </tr>
-                    </table>
-                 </div>
-                      <hr>
-                      <div class="center ; p1">
-                          ${radiologyData?.serviceType ==
-        "AHLL_CARDIOLOGY_CONSULTATION"
-        ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-        : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-      }
-                          <hr>
-                          <h4>${radiologyData?.testName
-        ? radiologyData?.testName
-        : "--"
-      }</h4><hr>
-                      </div>
-                      <div>
-                          <div>
-                              <div id="background">
-                                  ${radiologyData?.status !==
-        "report_signed_off"
-        ? `<p id="bg-text"> Provisional Report</p>`
-        : ""
-      }
-                              </div>
-                              <div class="notes; p1">
-                                  ${objReportNotes?.[objReportNotes.length - 1]
-        ?.notes
-        ? objReportNotes?.[
-          objReportNotes.length - 1
-        ]?.notes
-        : "No Reports Available"
-      }
-                              </div>
-                              <p class="center">---End Of The Report---</p>
-                              <div class="p1">
-                                  ${radiologyData?.conductingDoctorInfo?.signUrl
-        ? `<img class="urlImg" src="${radiologyData?.conductingDoctorInfo?.signUrl}"/>`
-        : ""
-      }
-                                  <p class="right">
-                                  ${radiologyData?.conductingDoctorInfo
-        ?.conductedByName
-        ? radiologyData?.conductingDoctorInfo
-          ?.conductedByName
-        : "--"
-      }
-                                  <div style="text-align: right;">
-                                  ${getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification ? getEmrResourceInfoFromEMR?.qualification : "--" : "--"}
-                              </div>
-                              <div style="text-align: right;">
-                              ${"Radiology"}
-                              </div>
-                                  </p>
-
-                              </div>
-                          </div>
-                      </div>
-                    </div>
-                   </div>              
-                  </td>
-                </tr>
-              </tbody>
-              <tfoot>
-              <tr>
-              <td>
-                <div class="empty-footer">&nbsp;</div>
-              </td>
-               </tr>
-              </tfoot>
-             </table>
-             ${logo?.preferenceInfo?.headerLogo && headerAndFooterState
-        ? `<div class="header">
-              <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
-           </div> `
-        : ""
-      }
-            ${logo?.preferenceInfo?.footerLogo && headerAndFooterState
-        ? ` <div class="footer">
-            <img class="page-footer"  src="${logo?.preferenceInfo?.footerLogo}"/>
-         </div>`
-        : ""
-      }
-       </body>
-    </html>
-    `;
-    let finalTemplate = html;
-
-    document.body.innerHTML = finalTemplate;
-
-    const iframe: any = document.createElement("iframe");
-    iframe.style.display = "none";
-
-    document.body.appendChild(iframe);
-
-    const iframeDocument =
-      iframe.contentDocument || iframe.contentWindow.document;
-    iframeDocument.open();
-    iframeDocument.write(finalTemplate);
-    iframeDocument.close();
-
-
-    function applyStylesToIframeContent() {
-      const style = iframeDocument.createElement('style');
-      style.type = 'text/css';
-      style.innerHTML = `
-      body, p {
-        margin: 0; /* Remove default margins */
-        line-height: 1.5; /* Adjust the line-height as needed */
-      }
-      `;
-      iframeDocument.head.appendChild(style);
-    }
-
-    // Wait for the iframe's content to load
-    iframe.addEventListener("load", () => {
-      applyStylesToIframeContent()
-      iframe.contentWindow.addEventListener("afterprint", () => {
-        location.reload();
-      });
-      iframe.contentWindow.print();
-    });
-
-    iframe.addEventListener("error", () => {
-      document.body.removeChild(iframe);
-      console.error("Failed to load the print template.");
-    });
-
-    // setFinalReport(finalTemplate);
-  };
+    window.open(`/print/radiologyPdf?reportRefId=${radiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${radiologyData?.facilityInfo?.facilityId}`);
+    // router.replace({
+    //   query: `reportRefId=${radiologyData?.fulfillmentDisplayId}`,
+    // });
+  }
 
   const editDoctor = () => {
     setOpenDocModal(true);
@@ -416,11 +433,11 @@ function TemplatesInfo({
   };
 
   const headerAndFooterFunction = () => {
-    setHeaderAndFooterState(false);
+    // setHeaderAndFooterState(false);
     setHeaderAndFooterState(!headerAndFooterState);
   };
 
-  console.log("apiBody?.reportNotes", radiologyData, apiBody);
+  // console.log("apiBody?.reportNotes", radiologyData, apiBody);
 
   const acceptConsent = async () => {
     let consentFormFrame: any = document.getElementById("consentFormFrame");
@@ -443,7 +460,7 @@ function TemplatesInfo({
     updateConsentFormData(result.data.data.blobUrl);
   };
 
-  console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
+  // console.log("consentFormBloburlconsentFormBloburl", consentFormBloburl)
   const submitHide = (e: any) => {
     if (e.target.checked) {
       setSubmitButtonHide(true);
@@ -491,16 +508,16 @@ function TemplatesInfo({
     await radiologyService
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
       });
     window.location.reload();
   };
-  console.log("radiologyDataradiologyDataradiologyData11133133", radiologyData)
+  // console.log("radiologyDataradiologyDataradiologyData11133133", radiologyData)
   const consentForm = () => {
     setPatientConsentModal(true);
   };
@@ -791,12 +808,7 @@ position:absolute;
         </tr>
     </tfoot>
 </table>
-
-          
-  
-         
-  
-          <script>
+ <script>
               var today = new Date().toLocaleString("en-US");
               document.getElementById("todaysDate").textContent = today;
   
@@ -991,6 +1003,12 @@ position:absolute;
 
   let finalConsentTemplate: any = template();
 
+  const updatingPriority = (e: any) => {
+    // setProc_Priority(e.target.value);
+    apiBody.Req_Proc_Priority = e.target.value !== 'Select Priority' ? e.target.value : null;
+    setRadiologyData({ ...radiologyData, Req_Proc_Priority: e.target.value !== 'Select Priority' ? e.target.value : null });
+  };
+
   return (
     <>
       <PatientConsentFormModal
@@ -1082,77 +1100,106 @@ position:absolute;
               </div>
             </div>
             <div className="flex justify-between items-end">
-              <div>
-                {/* {radiologyData} */}
+              {
+                isPacs === "true" ? <>
+                  <div className="">
+                    <select
+                      className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                      name="Proc_Priority"
+                      value={radiologyData?.Req_Proc_Priority}
+                      id="Proc_Priority"
+                      onChange={(e) =>
+                        updatingPriority(e)
+                      }
+                    >
+                      <option value="Select Priority" selected>
+                        Select Priority
+                      </option>
+                      {
+                        priorities?.map((objPriority: any) => {
+                          return (
+                            <option value={objPriority}>
+                              {objPriority}
+                            </option>
+                          )
+                        })
+                      }
+                    </select>
+                  </div>
+                </> :
+                  <>
+                    <div>
+                      {/* {radiologyData} */}
 
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                  .isRadiologyChooseTemplateEnable ? (
-                  radiologyData?.status ===
-                    RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
-                    (apiBody?.reportNotes?.length === 0 &&
-                      radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
-                    <div className="">
-                      {loading ? (
-                        <Loader />
-                      ) : (
+                      {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
+                        .isRadiologyChooseTemplateEnable ? (
+                        radiologyData?.status ===
+                          RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
+                          (apiBody?.reportNotes?.length === 0 &&
+                            radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) ? (
+                          <div className="">
+                            {loading ? (
+                              <Loader />
+                            ) : (
+                              <button
+                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                onClick={editTemplatePreview}
+                              >
+                                Choose Template
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={editTemplatePreview}
+                              disabled={true}
+                            >
+                              Choose Template
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+                    <div>
+                      {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
+                        printButton ? (
+                          <div className="">
+                            <button
+                              className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              onClick={() => printAll()}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="">
+                            <button
+                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              onClick={() => printAll()}
+                              disabled={true}
+                            >
+                              Print Report
+                            </button>
+                          </div>
+                        )
+                      ) : null}
+                    </div>
+
+                    {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyViewRemarksEnable ? (
+                      <div className="">
                         <button
                           className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                          onClick={editTemplatePreview}
+                          onClick={viewRemarksHandler}
                         >
-                          Choose Template
+                          View Remarks
                         </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={editTemplatePreview}
-                        disabled={true}
-                      >
-                        Choose Template
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
-              <div>
-                {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                  .isRadiologyPrintReportEnable ? (
-                  printButton ? (
-                    <div className="">
-                      <button
-                        className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={() => printAll()}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="">
-                      <button
-                        className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
-                        onClick={() => printAll()}
-                        disabled={true}
-                      >
-                        Print Report
-                      </button>
-                    </div>
-                  )
-                ) : null}
-              </div>
+                      </div>
+                    ) : null}
+                  </>
+              }
 
-              {oneHubUserPreferences?.preferenceInfo.radiologyActions.config
-                .isRadiologyViewRemarksEnable ? (
-                <div className="">
-                  <button
-                    className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    onClick={viewRemarksHandler}
-                  >
-                    View Remarks
-                  </button>
-                </div>
-              ) : null}
               {
                 radiologyData?.status === RadiologyStatus?.REPORT_CANCELLED ?
                   <>{
@@ -1216,6 +1263,8 @@ position:absolute;
             setRadiologyData={setRadiologyData}
             reversedReportNotes={reversedReportNotes}
             setReversedReportNotes={setReversedReportNotes}
+            setDisableSaveButton={setDisableSaveButton}
+            disableSaveButton={disableSaveButton}
           ></TemplatesPreviewModal>
         ) : null}
         <ConductingDoctorModal

@@ -11,7 +11,7 @@ import { PAYMENT_MODES } from "../../constants";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
-console.log("creditNoteAPIData",creditNoteAPIData)
+// console.log("creditNoteAPIData",creditNoteAPIData)
   const [transactions, setTransactions] = useState([]);
 
   //const { authToken }: any = useRouter().query;
@@ -24,8 +24,8 @@ console.log("creditNoteAPIData",creditNoteAPIData)
     if (creditNoteAPIData?.orderId) {
 
       let medexOrder = await ordersService.getOrderByOrderId(
-        creditNoteAPIData?.orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        creditNoteAPIData?.orderId,creditNoteAPIData?.facilityInfo?.facilityId
+        //loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
       setPaymentDetails(() => medexOrder?.data?.order?.payments)
       const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.data?.order?.payments?.filter((item: any) => {

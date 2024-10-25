@@ -9,7 +9,7 @@ import { useAppSelector } from "../../redux/hooks";
 const PatientDetails = ({ getOrders }: any) => {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
  
-  console.log("getOrdersgetOrdersgetOrders",getOrders,loggedInUser)
+  // console.log("getOrdersgetOrdersgetOrders",getOrders,loggedInUser)
   return (
     <div className="bg-suface border-b border-gray-200 px-4 py-6">
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">

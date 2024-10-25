@@ -53,6 +53,18 @@ class ScmService {
       }
     });
   }
+  scmEmpStoresData(data: any) {
+
+
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.emp_access_stores}`,
+      data,
+      headers: {
+
+      }
+    });
+  }
 
 
 }

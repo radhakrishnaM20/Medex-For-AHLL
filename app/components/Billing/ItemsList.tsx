@@ -33,7 +33,9 @@ const ItemsList = ({
   actionDisabled,
   applyDiscountPlan,
   discountInfo,
-  applyDiscountForDiscretionaryDiscount
+  applyDiscountForDiscretionaryDiscount,
+  setCheckOutButtonDisbale,
+  setLoading,setShown
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -67,7 +69,7 @@ const ItemsList = ({
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
             )?.preferenceInfo?.taxTypes;
-            console.log("taxTypes", taxTypes)
+            // console.log("taxTypes", taxTypes)
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
             
@@ -78,7 +80,7 @@ const ItemsList = ({
                   ? taxAmount
                   : 0) + (data?.price ? data.price : 0)
             );
-            console.log(taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
+            // console.log(taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
             const netValueAfterDiscount =
               Number(taxAfterDiscount ? taxAfterDiscount : 0) + (data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
                 Number(data?.priceAfterDiscount >= 0
@@ -114,12 +116,13 @@ const ItemsList = ({
           }
         }
         updateMappedItems();
+        setShown(()=>true);
       }
     })();
   }, [tableItemData]);
 
   const updateMappedItems = useCallback(() => {
-    console.log("tableItemData22222", tableItemData)
+    // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);
   }, [tableItemData]);
 
@@ -128,13 +131,13 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-      console.log("taxGroup",taxGroup, taxTypes)
+      // console.log("taxGroup",taxGroup, taxTypes)
       for (const taxType of taxTypes){
         let taxAmountSchema = {
           taxType: "",
           amount: 0
         }
-        console.log("taxType00000", taxType)
+        // console.log("taxType00000", taxType)
         taxGroup?.taxes?.forEach(
           (tax: any) => {
             if (taxType === tax?.taxType){
@@ -182,6 +185,7 @@ const ItemsList = ({
           cancelledItems={cancelledItems}
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
+          setCheckOutButtonDisbale={setCheckOutButtonDisbale}
         />
       ) : (
         ""
@@ -210,6 +214,8 @@ const ItemsList = ({
           applyDiscountPlan={applyDiscountPlan}
           discountInfo={discountInfo}
           applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+          setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+          setLoading={setLoading}
         />
       ) : (
         ""

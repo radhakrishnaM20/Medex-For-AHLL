@@ -55,6 +55,9 @@ export const SearchCommandPalette = ({
   bookAppointmentId,
   bookAppointmentData
 }: any) => {
+
+  let capPhoneNumber = localStorage.getItem("userPhoneNumber");
+
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(true);
   const [sortingData, setSortingData] = useState();
@@ -62,7 +65,9 @@ export const SearchCommandPalette = ({
   const [DpPhoto, SetDpPhoto] = useState();
   const [SearchMno, setSearchMno] = useState("");
   const [dataFound, setDataFound] = useState(false);
-  const [searchedValue, setSearchedValue] = useState("");
+  const [userDataOnClick, setUserDataOnClick] = useState<any>({});
+  const [userDataOnClickState, setUserDataOnClickState] = useState(false)
+  const [searchedValue, setSearchedValue] = useState(capPhoneNumber);
   const [noUserDialog, setNoUserDialog] = useState(false);
   const [selectedUhid, setSelectedUhid] = useState("");
   const [phnNumber, setPhnNumber] = useState();
@@ -97,31 +102,29 @@ export const SearchCommandPalette = ({
 
   const router = useRouter();
 
-  const capPhoneNumber = localStorage.getItem("userPhoneNumber");
-
   const userUhid = localStorage.getItem("userUhid");
 
-  console.log(capPhoneNumber, userUhid, "capPhoneNumber");
+  // console.log(capPhoneNumber, userDataOnClick, userUhid, "capPhoneNumber");
 
   let regex1 = /^[a-zA-Z0-9.]*$/;
 
   useEffect(() => {
-    const timeout = setTimeout(() => { searchingHandler() }, 400)
-    return () => clearTimeout(timeout)
+    localStorage.removeItem("userPhoneNumber");
   }, [searchedValue])
 
   const searchingHandler = async () => {
     let phoneNumber = searchedValue;
-     clearLocalStorage();
+    clearLocalStorage();
+    setUserDataOnClick(() => { });
+    setUsersData(() => []);
     //localStorage.setItem("userPhoneNumber", event?.target?.value);
     //localStorage.setItem("userUhid", event?.target?.value);
     // Do we really need following...??? refactor later
     setQuery(searchedValue);
     setSearchMno(searchedValue);
     setPhnNumber(searchedValue);
-
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -132,7 +135,7 @@ export const SearchCommandPalette = ({
         return 0;
       });
 
-      setUsersData(users);
+      setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
       }
@@ -145,16 +148,12 @@ export const SearchCommandPalette = ({
         users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
-
       setSearchByUHID(false);
     } else if (
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-      setUsersData(() => []);
-      const users = await usersService.searchUserByUhid(searchedValue);
-      // const prismUhid = await iamService.GetPrismID(event.target.value);
-      // setPhnNumber(users?.[0]?.mobileNumber);
+      const users = await usersService.searchUserByUhid(searchedValue,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -185,17 +184,18 @@ export const SearchCommandPalette = ({
     }
     setShowLoader(false);
   };
+
   const searchingPhoneNumberByCap = async (capPhoneNumber) => {
     let phoneNumber = capPhoneNumber;
     setQuery(capPhoneNumber);
     setSearchMno(capPhoneNumber);
     setPhnNumber(capPhoneNumber);
     setSearchedValue(capPhoneNumber);
-   //clearLocalStorage();
+    //clearLocalStorage();
 
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -226,7 +226,7 @@ export const SearchCommandPalette = ({
       regex1.test(phoneNumber)
     ) {
       setUsersData(() => []);
-      const users = await usersService.searchUserByUhid(phoneNumber);
+      const users = await usersService.searchUserByUhid(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(() => users);
@@ -265,11 +265,24 @@ export const SearchCommandPalette = ({
   const setValueForRelation = (e: any) => {
     setRelation(e.target.value);
   };
-
+// console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
   const createCapAppointment = async (activeOption: any) => {
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
-      convertToOrder(capAppointmentData, activeOption);
+      // // let objCustomerInfo={
+      // //   title:activeOption?.title,
+      // //   firstName:activeOption?.firstName,
+      // //   middleName:activeOption?.middleName,lastName:activeOption?.lastName,
+      // //   age:activeOption?.age,gender:activeOption?.gender,dobInEpoch:activeOption?.dobInEpoch,
+      // //   phone:activeOption?.mobileNumber,uhid:activeOption?.uhid,address:activeOption?.address,
+      // //   city:activeOption?.city,email:activeOption?.email,state:activeOption?.state,
+      // //   fullName:activeOption?.fullName,dp:activeOption?.dp,babyOf:activeOption?.babyOf
+      // // }
+
+      // setCapAppointmentData({...capAppointmentData,customerInfo:objCustomerInfo })
+      // // capAppointmentData.customerInfo.title=activeOption?.title;
+
+      convertToOrder(capAppointmentData,activeOption);
       setCapRegUhid(activeOption?.uhid);
       setShow(false);
       setUsersData(() => []);
@@ -286,11 +299,11 @@ export const SearchCommandPalette = ({
 
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
-      console.log(activeOption, medexUser, "createBookAnAppointment");
+      // console.log(activeOption, medexUser, "createBookAnAppointment");
       let customerInfo = {
         appUserDisplayId: medexUser?.appUserDisplayId,
         title: medexUser?.appUserInfo?.title,
-        babyOf:medexUser?.appUserInfo?.babyOf,
+        babyOf: medexUser?.appUserInfo?.babyOf,
         firstName: medexUser?.appUserInfo?.firstName,
         firstName: medexUser?.appUserInfo?.firstName,
         middleName: medexUser?.appUserInfo?.middleName,
@@ -305,7 +318,7 @@ export const SearchCommandPalette = ({
         permanentAddress: medexUser?.appUserInfo?.permanentAddress,
         fullName: medexUser?.appUserInfo?.fullName
       }
-      console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
+      // console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);
       setTitleDatavalue('your registered user data is updated to booked appointment');
       setConfirmationForOverrides(() => true);
@@ -315,25 +328,13 @@ export const SearchCommandPalette = ({
       clearLocalStorage();
       setShow(() => false);
     }
-    // if (medexUser) {
-    //   convertToOrder(bookAppointmentData, activeOption);
-    //   setCapRegUhid(activeOption?.uhid);
-    //   setShow(false);
-    //   setUsersData(() => []);
-    //   setSearchedValue("");
-    //   clearLocalStorage();
-    // } else {
-    //   setCapRegUhid(activeOption?.uhid);
-    //   setNoUserFound(true);
-    //   setShow(false);
-    //   setUsersData(() => []);
-    //   clearLocalStorage();
-    // }
+
   };
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
     const medexUser = await usersService.getUserByUHID(uhid);
+    // console.log(medexUser, "medexUsermedexUser")
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
@@ -342,9 +343,9 @@ export const SearchCommandPalette = ({
         setNoUserDialog(true);
       }
     } else {
-      setFamilyMemberdata(medexUser);
+      setFamilyMemberdata(() => medexUser);
 
-      goBackToDashboard(medexUser);
+      goBackToDashboard(() => medexUser);
       if (familyTag) {
         // router.push({
         //   pathname: `/customer/${primaryUser.medexUID}`,
@@ -362,7 +363,7 @@ export const SearchCommandPalette = ({
 
   const close = () => {
     setSearchedValue("")
-    setUsersData([])
+    setUsersData(() => [])
     setShowLoader(false)
     setShow(false);
     clearLocalStorage();
@@ -383,30 +384,68 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
+    relationMapping();
+    setUserDataOnClick(() => { });
+  }, []);
+  useEffect(() => {
     if (exchangeToken) {
       getAhllAppScopes();
-      relationMapping();
     }
     if (userUhid || capPhoneNumber) {
       searchingPhoneNumberByCap(userUhid || capPhoneNumber);
       return;
     }
-
+    setUserDataOnClick(() => { });
   }, [exchangeToken, getScopes?.length, userUhid, capPhoneNumber]);
 
   const onKeyDownHandler = (event) => {
-    if (
-      ["Enter", "Tab"].includes(event.key) ||
-      [13, 9].includes(event.keyCode)
-    ) {
-      event.preventDefault();
-    } else if (
-      event.key === "Escape" ||
-      event.keyCode === 27
-    ) {
-      usersData.length && setUsersData([]);
+    if (showLoader === false) {
+      capPhoneNumber = searchedValue;
+      if (
+        ["Enter", "Tab"].includes(event.key) ||
+        [13, 9].includes(event.keyCode)
+      ) {
+        if (event.keyCode === 13) {
+          setShowLoader(true);
+          const timeout = setTimeout(() => { searchingHandler() }, 400)
+          return () => clearTimeout(timeout)
+        }
+        event.preventDefault();
+      } else if (
+        event.key === "Escape" ||
+        event.keyCode === 27
+      ) {
+        usersData.length && setUsersData([]);
+      }
     }
   };
+
+  const dataSearchHandler = (event) => {
+    if (searchedValue) {
+      capPhoneNumber = searchedValue;
+      setUserDataOnClick(() => { });
+      setShowLoader(true);
+      const timeout = setTimeout(() => { searchingHandler() }, 400);
+      event.preventDefault();
+      return () => clearTimeout(timeout);
+    }
+    // if (showLoader === false) {
+    //   if (
+    //     ["Enter", "Tab"].includes(event.key) ||
+    //     [13, 9].includes(event.keyCode)
+    //   ) {
+    //     if (event.keyCode === 13) {
+
+    //     }
+    //     event.preventDefault();
+    //   } else if (
+    //     event.key === "Escape" ||
+    //     event.keyCode === 27
+    //   ) {
+    //     usersData.length && setUsersData([]);
+    //   }
+    // }
+  }
 
   const relationMapping = async () => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -477,7 +516,7 @@ export const SearchCommandPalette = ({
 
   const bookAppointmentsForExistingUser = async (uhid: any) => {
     const medexUser = await usersService.getUserByUHID(uhid);
-    console.log("medexUsermedexUsermedexUser", medexUser)
+    // console.log("medexUsermedexUsermedexUser", medexUser)
 
     if (medexUser) {
       router.push({
@@ -635,6 +674,11 @@ export const SearchCommandPalette = ({
     }
   }
 
+  const UserClickHandler = (activeOption) => {
+    setUserDataOnClickState(true);
+    setUserDataOnClick(activeOption)
+  }
+  const regex = new RegExp(/^(?=.*[a-zA-Z0-9.])(?=.*[0-9])[A-Za-z0-9]+$/);
   return (
     <div>
       <Transition.Root
@@ -670,22 +714,38 @@ export const SearchCommandPalette = ({
                 <Combobox>
                   {({ activeOption }) => (
                     <>
-                      <div className="relative">
-                        <SearchIcon
-                          className="pointer-events-none absolute top-3.5 left-4 h-5 w-5 text-gray-400"
-                          aria-hidden="true"
-                        />
+                      <div className="relative flex items-center">
                         <Combobox.Input
                           className="h-12 w-full border-0 bg-transparent pl-11 pr-4 text-gray-800 placeholder-gray-400 focus:ring-0 sm:text-sm"
                           placeholder="Enter Mobile Number or UHID of the Customer"
-                          value={capPhoneNumber || userUhid || undefined}
+                          maxLength={30}
+                          value={searchedValue ? searchedValue : userUhid ? userUhid : undefined}
                           onChange={(event) => {
-                            setShowLoader(true);
+                            // setShowLoader(true);
                             setUsersData([]);
-                            setSearchedValue(event?.target?.value);
+                            setSearchedValue(event?.target?.value?.toUpperCase());
+                            setUserDataOnClick(() => { });
+                            setDataFound(() => true);
+                            setUserDataOnClickState(false);
                           }}
                           onKeyDown={(e) => onKeyDownHandler(e)}
                         />
+                        <button
+                          className="absolute right-10 h-8 w-8 flex items-center justify-center text-gray-400"
+                          onClick={(e) => {
+                            setUsersData([]);
+                            setDataFound(() => true);
+                            setUserDataOnClick(() => { });
+                            setUserDataOnClickState(false);
+                            dataSearchHandler(e);
+                          }}
+                          aria-label="Search"
+                        >
+                          <SearchIcon
+                            className="h-5 w-5"
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
                       {showLoader && (
                         <div role="status" style={{ 'marginLeft': '20px', 'marginBottom': '4px' }}>
@@ -707,7 +767,8 @@ export const SearchCommandPalette = ({
                           >
                             <div className="">
                               <div
-                                className={classNames(
+                                className=
+                                {classNames(
                                   "max-h-65 min-w-0 w-80 ml-2 flex-auto scroll-py-4 overflow-y-auto overscroll-none pr-4 py-4 -ml-10",
                                   activeOption && "sm:h-96"
                                 )}
@@ -721,13 +782,14 @@ export const SearchCommandPalette = ({
                                       <Combobox.Option
                                         as="div"
                                         key={person.uhid}
-                                        onClick={(e) => e.preventDefault()}
+                                        onClick={(e) => { e.preventDefault(), UserClickHandler(activeOption) }}
                                         value={person}
                                         className={({ active }) =>
                                           classNames(
                                             "flex cursor-default select-none items-center rounded-md p-2",
-                                            active &&
-                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700"
+                                            (active && userDataOnClick?.uhid !== person?.uhid) &&
+                                            "bg-secondary-200 hover:text-base hover:text-black text-secondary-700",
+                                            userDataOnClick?.uhid === person?.uhid && "bg-primary-100" //"bg-[#bbf7d0]"
                                           )
                                         }
                                       >
@@ -739,12 +801,12 @@ export const SearchCommandPalette = ({
                                                   ? person?.dp
                                                   : "../images/df.png"
                                               }
-                                              width="20px"
-                                              height="20px"
+                                              width="30px"
+                                              height="30px"
                                               alt="22"
                                               className="h-6 w-6 flex-none rounded-full"
                                             />
-                                            <span className="ml-3 flex-auto break-all">
+                                            <span className="ml-3 flex-auto break-all text-blue-800 text-base">
                                               {utilService.getDisplayName(
                                                 person?.title,
                                                 person?.fullName,
@@ -775,12 +837,6 @@ export const SearchCommandPalette = ({
                                     ""
                                   ) : (
                                     <div className="min-w-10 px-14 mb-5">
-                                      {/* <div>
-                              <div
-                                className="flex items-center justify-center "
-                                style={{ minHeight: "55px" }}
-                              ></div>
-                            </div> */}
                                       {oneHubUserPreferences?.preferenceInfo
                                         .customerDashboard.config
                                         .isRegisterNewPatientEnable ? (
@@ -828,8 +884,8 @@ export const SearchCommandPalette = ({
                               )}
 
                               {dataFound === false &&
-                                usersData?.length == 0 &&
-                                searchedValue?.length == 10 &&
+                                usersData?.length === 0 &&
+                                //  searchedValue?.length === 10 &&
                                 !isNaN(searchedValue) ? (
                                 <div>
                                   <div className="bg-white px-2 rounded-lg mb-5 ">
@@ -952,198 +1008,199 @@ export const SearchCommandPalette = ({
                               )}
                             </div>
 
-                            {activeOption && (
-                              <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
-                                <div className="flex-none p-6 text-center">
-                                  <img
-                                    src={
-                                      activeOption?.dp
-                                        ? activeOption?.dp
-                                        : "../images/df.png"
-                                    }
-                                    width="40px"
-                                    height="40px"
-                                    alt=""
-                                    className="mx-auto h-16 w-16 rounded-full"
-                                  />{" "}
-                                  <applet></applet>
-                                  <h2 className="mt-3 font-semibold text-gray-900">
-                                    {utilService.getDisplayName(
-                                      activeOption?.title,
-                                      activeOption?.fullName,
-                                      activeOption?.firstName,
-                                      activeOption?.middleName,
-                                      activeOption?.lastName,
-                                      activeOption?.babyOf
-                                    )}
-                                  </h2>
-                                  <p className="text-sm leading-6 text-gray-500">
-                                    {activeOption.role}
-                                  </p>
-                                </div>
-                                <div className="flex flex-auto flex-col justify-between p-6">
-                                  <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700 lg:mb-20">
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      D.O.B
-                                    </dt>
-                                    <dd className="truncate">
-                                      {console.log(
-                                        convertToDDMMYYYY(activeOption?.dob),
-                                        moment(
-                                          activeOption?.ahllDobInEpoch * 1000
-                                        ).format("DD/MM/YYYY"),
-                                        "activeOption"
-                                      )}
-                                      {activeOption?.ahllDobInEpoch
-                                        ? moment(
-                                          activeOption?.ahllDobInEpoch * 1000
-                                        ).format("DD/MM/YYYY")
-                                        : convertToDDMMYYYY(activeOption?.dob)}
-                                    </dd>
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      Phone
-                                    </dt>
-                                    <dd>{activeOption?.mobileNumber}</dd>
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      Email
-                                    </dt>
-                                    <dd className="truncate">
-                                      <a
-                                        href={`mailto:${activeOption.appUserInfo?.email}`}
-                                        className="text-primary-600 underline"
-                                      >
-                                        {activeOption?.email}
-                                      </a>
-                                    </dd>
-                                    <dt className="col-end-1 font-semibold text-gray-900">
-                                      UHID
-                                    </dt>
-                                    <dd>{activeOption?.uhid}</dd>
-                                    {familyTag ? (
-                                      <>
-                                        <dt className="col-end-1 font-semibold text-gray-900">
-                                          Relation
-                                        </dt>
-                                        <dd>
-                                          <select
-                                            required
-                                            // defaultValue=""
-                                            // id="incomeGroup"
-                                            // name="incomeGroup"
-                                            // autoComplete="incomeGroup"
-
-                                            //  value={relation}
-                                            onChange={setValueForRelation}
-                                            className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          >
-                                            <option>SELECT</option>
-                                            {relationship
-                                              ?.sort()
-                                              ?.map(
-                                                (relation: any, index: any) => (
-                                                  <option
-                                                    key={index}
-                                                    value={relation}
-                                                  >
-                                                    {relation}
-                                                  </option>
-                                                )
-                                              )}
-                                          </select>
-                                        </dd>
-                                      </>
-                                    ) : null}{" "}
-                                  </dl>
-                                  {!familyTag &&
-                                    (
-                                      (!userUhid || !capPhoneNumber) &&
-                                      !registrationType
-                                    ) ? (
-                                    <>
-                                    {
-                                       registrationType === "newBookAppointment" ? null:
-                                      <button
-                                        type="button"
-                                        className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                        onClick={(e) => {
-                                          setPatientJSONData(activeOption?.uhid);
-                                          setShow(false);
-                                          setUsersData(() => []);
-                                          setSearchedValue("")
-                                        }}
-                                      >
-                                        View Profile
-                                      </button>
-                                    }
-                                      {
-                                         registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null:
-                                        oneHubUserPreferences?.preferenceInfo
-                                          .customerDashboard.config
-                                          .isBookNewAppointmentEnable ?
-                                          <button
-                                            type="button"
-                                            onClick={() => bookAppointmentsForExistingUser(activeOption?.uhid)}
-                                            className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                          >
-                                            Book Appointment
-                                          </button> : null
+                            {usersData?.length > 0 && (
+                              <>
+                                <div className="hidden text-secondary-700  hover:text-black h-full w-1/2 flex-none flex-col divide-y divide-gray-100 overflow-y-auto sm:flex">
+                                  <div className="flex-none p-6 text-center bg-primary-100 text-blue-800">
+                                    {userDataOnClick ? "Selected Patient Details" : "Please Select Patient"}
+                                  </div>
+                                  <div className="flex-none p-6 text-center">
+                                    <img
+                                      src={
+                                        userDataOnClick?.dp
+                                          ? userDataOnClick?.dp
+                                          : "../images/df.png"
                                       }
+                                      width="40px"
+                                      height="40px"
+                                      alt=""
+                                      className="mx-auto h-16 w-16 rounded-full"
+                                    />{" "}
+                                    <applet></applet>
+                                    <h2 className="mt-3 font-semibold text-gray-900">
+                                      {utilService.getDisplayName(
+                                        userDataOnClick?.title,
+                                        userDataOnClick?.fullName,
+                                        userDataOnClick?.firstName,
+                                        userDataOnClick?.middleName,
+                                        userDataOnClick?.lastName,
+                                        userDataOnClick?.babyOf
+                                      )}
+                                    </h2>
+                                    <p className="text-sm leading-6 text-gray-500">
+                                      {userDataOnClick?.role}
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-auto flex-col justify-between p-6">
+                                    <dl className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-gray-700 lg:mb-20">
+                                      <dt className="col-end-1 font-semibold text-gray-900">
+                                        D.O.B
+                                      </dt>
+                                      <dd className="truncate">
+                                        {userDataOnClick?.ahllDobInEpoch
+                                          ? moment(
+                                            userDataOnClick?.ahllDobInEpoch * 1000
+                                          ).format("DD/MM/YYYY")
+                                          : convertToDDMMYYYY(userDataOnClick?.dob)}
+                                      </dd>
+                                      <dt className="col-end-1 font-semibold text-gray-900">
+                                        Phone
+                                      </dt>
+                                      <dd>{userDataOnClick?.mobileNumber}</dd>
+                                      <dt className="col-end-1 font-semibold text-gray-900">
+                                        Email
+                                      </dt>
+                                      <dd className="truncate">
+                                        <a
+                                          href={`mailto:${userDataOnClick?.appUserInfo?.email}`}
+                                          className="text-primary-600 underline"
+                                        >
+                                          {userDataOnClick?.email}
+                                        </a>
+                                      </dd>
+                                      <dt className="col-end-1 font-semibold text-gray-900">
+                                        UHID
+                                      </dt>
+                                      <dd>{userDataOnClick?.uhid}</dd>
+                                      {familyTag ? (
+                                        <>
+                                          <dt className="col-end-1 font-semibold text-gray-900">
+                                            Relation
+                                          </dt>
+                                          <dd>
+                                            <select
+                                              required
+                                              onChange={setValueForRelation}
+                                              className="max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                            >
+                                              <option>SELECT</option>
+                                              {relationship
+                                                ?.sort()
+                                                ?.map(
+                                                  (relation: any, index: any) => (
+                                                    <option
+                                                      key={index}
+                                                      value={relation}
+                                                    >
+                                                      {relation}
+                                                    </option>
+                                                  )
+                                                )}
+                                            </select>
+                                          </dd>
+                                        </>
+                                      ) : null}{" "}
+                                    </dl>
+                                    {!familyTag &&
+                                      (
+                                        (!userUhid || !capPhoneNumber) &&
+                                        !registrationType
+                                      ) ? (
+                                      <>
+                                        {
+                                          userDataOnClick ? <>
+                                            {
+                                              registrationType === "newBookAppointment" ? null :
+                                                <button
+                                                  type="button"
+                                                  className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                  disabled={regex.test(userDataOnClick?.uhid)}
+                                                  onClick={(e) => {
+                                                    setPatientJSONData(userDataOnClick?.uhid);
+                                                    setShow(false);
+                                                    setUsersData(() => []);
+                                                    setSearchedValue("");
+                                                  }}
+                                                >
+                                                  View Profile
+                                                </button>
+                                            }
+                                            {
+                                              registrationType === "newBookAppointment" || registrationType === "capAppointment" ? null :
+                                                oneHubUserPreferences?.preferenceInfo
+                                                  .customerDashboard.config
+                                                  .isBookNewAppointmentEnable ?
+                                                  <button
+                                                    type="button"
+                                                    disabled={regex.test(userDataOnClick?.uhid)}
+                                                    onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
+                                                    className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                                  >
+                                                    Book Appointment
+                                                  </button> : null
+                                            }
+                                          </> : null
+                                        }
 
-                                    </>
-                                  ) : null}
-                                  {familyTag ? (
-                                    oneHubUserPreferences?.preferenceInfo
-                                      .customerDashboard.config
-                                      .isTagFamilyMemberEnable ? (
+
+                                      </>
+                                    ) : null}
+                                    {familyTag ? (
+                                      oneHubUserPreferences?.preferenceInfo
+                                        .customerDashboard.config
+                                        .isTagFamilyMemberEnable ? (
+                                        <button
+                                          type="button"
+                                          className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                          onClick={(e) => {
+                                            setPatientJSONData(
+                                              activeOption?.uhid
+                                            );
+                                          }}
+                                        >
+                                          Tag Family
+                                        </button>
+                                      ) : null
+                                    ) : null}
+                                    {!familyTag &&
+                                      // (userUhid || capPhoneNumber) &&
+                                      registrationType === "capAppointment" && userDataOnClick ? (
                                       <button
                                         type="button"
                                         className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                         onClick={(e) => {
-                                          setPatientJSONData(
-                                            activeOption?.uhid
-                                          );
+                                          if (userDataOnClick) {
+                                            createCapAppointment(userDataOnClick);
+                                            setShow(false);
+                                            setUsersData(() => []);
+                                            setSearchedValue("")
+                                            clearLocalStorage()
+                                          } else {
+                                            setAlertMessage('Please Select User');
+                                            setAlertMessageStatus(true);
+                                            e.preventDefault();
+                                          }
+
                                         }}
                                       >
-                                        Tag Family
+                                        Place Order
                                       </button>
-                                    ) : null
-                                  ) : null}
-                                  {!familyTag &&
-                                    // (userUhid || capPhoneNumber) &&
-                                    registrationType === "capAppointment" ? (
-                                    <button
-                                      type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={(e) => {
-                                        createCapAppointment(activeOption);
-                                        setShow(false);
-                                        setUsersData(() => []);
-                                        setSearchedValue("")
-                                        clearLocalStorage()
-                                      }}
-                                    >
-                                      Place Order
-                                    </button>
-                                  ) : null}
-                                  {!familyTag &&
-                                    registrationType === "newBookAppointment" ? (
-                                    <button
-                                      type="button"
-                                      className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                      onClick={() => { setActiveOptionState(activeOption); setOpenAlert(() => true) }}
-                                    // onClick={(e) => {
-                                    //   createBookAnAppointment(activeOption)
-                                    //   setShow(false);
-                                    //   setUsersData(() => []);
-                                    //   setSearchedValue("")
-                                    //   clearLocalStorage()
-                                    // }}
-                                    >
-                                      Choose User
-                                    </button>
-                                  ) : null}
+                                    ) : null}
+                                    {!familyTag &&
+                                      registrationType === "newBookAppointment" ? (
+                                      <button
+                                        type="button"
+                                        className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                                        onClick={() => { setActiveOptionState(userDataOnClick); setOpenAlert(() => true) }}
+
+                                      >
+                                        Choose User
+                                      </button>
+                                    ) : null}
+                                  </div>
                                 </div>
-                              </div>
+                              </>
+
                             )}
                           </Combobox.Options>
                         ) : (
@@ -1217,9 +1274,11 @@ export const SearchCommandPalette = ({
                           className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                           onClick={() => {
                             setNoUserDialog(false);
-                            localStorage.setItem("UserUhid", selectedUhid);
+                            localStorage.setItem("UserUhid", userDataOnClick?.uhid, selectedUhid);
                             let newURL: any;
-                            newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${selectedUhid}&editStatus=true&comingFromPrism=true`;
+                            registrationType === "capAppointment" ?
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
                             //   pathname: "/Registrations/registrationDashboard",
@@ -1302,7 +1361,9 @@ export const SearchCommandPalette = ({
                             onClick={() => {
                               setNoUserFound(false);
                               let newURL: any;
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${capRegUhid}&editStatus=true&comingFromPrism=true`;
+                              registrationType === "capAppointment" ?
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
                           >

@@ -46,7 +46,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -58,8 +58,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -74,7 +74,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               setUserSignature(res?.data?.resource)
             }) 
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
           }
           setCashPdfData(response?.data?.order);
@@ -93,7 +93,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     } else {
       const data = await ordersService
@@ -102,7 +102,8 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then((response: any) => {
+        .then(async(response: any) => {
+          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
           const paymentlist = response?.data?.order?.payments?.filter(
             (paymentlist: any) => {
               return (
@@ -117,7 +118,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               setUserSignature(res?.data?.resource)
             }) 
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
           }
           setCashPdfData(response?.data?.order);
@@ -132,26 +133,28 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     }
   };
 
-  const HeaderFun = async () => {
+  const HeaderFun = async (facilityId:any) => {
+    // alert('Hi');
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
+      authToken,facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-  };
-
-  const FooterFun = async () => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken
-    );
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
   };
+
+  // const FooterFun = async () => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken
+  //   );
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   const PrintFun = () => {
     if (router.query.authToken) {
@@ -165,11 +168,11 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
       await Promise.all([
         InvoiceData(),
         CashPdfData(),
-        HeaderFun(),
-        FooterFun()
+        // HeaderFun(),
+        // FooterFun()
       ]);
       
-      setTimeout(PrintFun, 1500);
+      setTimeout(PrintFun, 3500);
     };
     
     fetchData();
@@ -690,7 +693,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                 <span className="font-semibold text-gray-black font-serif lg:text-xs  print:text-[.6rem]">
                   Signature
                 </span>
-                {console.log(payment, "payment")}
+                {/* {console.log(payment, "payment")} */}
                 <span className="pl-3 lg:text-xs  print:text-[.6rem] font-serif">
                   (
                   {payment?.[0]?.fullName

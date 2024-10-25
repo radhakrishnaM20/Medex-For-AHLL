@@ -35,16 +35,56 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
 
-  useEffect(async () => {
+  useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
+  }, [userPreferences]);
+
+  useEffect(async () => {
     if (ApiData?.referralInfo?.referralTypeId) {
-      const getRefferalsData: any = await referralService.listReferrals();
-      setData(getRefferalsData?.data?.referrals.filter((types: any) => types?.referralType === ApiData?.referralInfo?.referralTypeId));
+
+      let referrals = {
+        referralId: null,
+        referralName: null
+      };
+      let referralData: any = [];
+      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "doctor") {
+        const getRefferalsData: any = await referralService.listReferrals();
+        let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === ApiData?.referralInfo?.referralType);
+        objData?.map((objRef: any) => {
+          referrals.referralId = objRef?.referralId;
+          referrals.referralName = objRef?.referralName;
+          referralData.push({ ...referrals });
+        })
+        setData(referralData);
+        setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+      }
+      else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal") {
+        const getRefferalsData: any = await referralService.listDoctors();
+        getRefferalsData?.data?.data?.map((objRef: any) => {
+          referrals.referralId = objRef?.resourceId;
+          referrals.referralName = objRef?.user_metadata?.fullName;
+          referralData.push({ ...referrals });
+        })
+        setData(referralData);
+        setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+      }
+      else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "facility") {
+        const getRefferalsData: any = await referralService.listFacilities();
+        getRefferalsData?.data?.facilities?.map((objRef: any) => {
+          referrals.referralId = objRef?.facilityId;
+          referrals.referralName = objRef?.facilityName;
+          referralData.push({ ...referrals });
+        })
+        setData(referralData);
+        setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+      }
+      setSubFilterData(() => []);
       setSearchKey(() => ApiData?.referralInfo?.referralName ? ApiData?.referralInfo?.referralName : "");
+      setCursor(0);
     }
-  }, [userPreferences, ApiData?.referralInfo?.referralTypeId]);
+  }, [ApiData?.referralInfo?.referralTypeId])
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
@@ -80,11 +120,32 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
   }
   const searchingDoctorFromSearchBar = (e: any) => {
-    if (e.target.value) {
-      callingRateCardsAndSkuList(e, e.target.value)
+    var regex = /^[a-zA-Z. ]*$/;
+    let isValid = regex.test(e.target.value);
+    if (isValid) {
+      if (e.target.value) {
+        callingRateCardsAndSkuList(e, e.target.value);
+      }
+      setSearchKey(() => e.target.value);
     }
-    setSearchKey(() => e.target.value)
+    if (e.target.value?.length === 0) {
+      const updatedReferralInfo = {
+        ...ApiData.referralInfo,
+        referralTypeId: ApiData?.referralInfo?.referralTypeId,
+        referralType: ApiData?.referralInfo?.referralType,
+        referralDisplayId: null,
+        referralName: null
+      };
+
+      const updatedApiData = {
+        ...ApiData,
+        referralInfo: updatedReferralInfo
+      };
+      setApiSchemaData({ ...updatedApiData });
+    }
+    // console.log(ApiData.referralInfo,e.target.value,ApiData?.referralInfo?.referralName, "ApiData.referralInfo");
   }
+
   const searchTextSubject = new Subject<string>();
   searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
     if (text.length > 0) {
@@ -94,7 +155,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const searchItems = async (e: any) => {
     setSubFilterData(() => []);
     setCursor(0);
-    let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
+    let result = data?.filter((objItems: any) => objItems?.referralName?.toLowerCase()?.includes(e?.toLowerCase()))
     // setFilterData(() => result);
     setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
     // console.log(result, data, "resultresultresult");
@@ -116,11 +177,16 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
 
   const getRefferdBy = async (e: any) => {
     ApiData.referralInfo.referralName = ""
-
+    setLoading(() => true);
     setSearchedValue("");
     if (e.target.value === "Self") {
       ApiData.referralInfo.referralName = "Self"
     }
+    let referrals = {
+      referralId: null,
+      referralName: null
+    };
+    let referralData: any = [];
 
     const updatedReferralInfo = {
       ...ApiData.referralInfo,
@@ -135,13 +201,44 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     };
     setSearchKey(() => "");
     setApiSchemaData(updatedApiData);
-    const getRefferalsData: any = await referralService.listReferrals();
-    setData(getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value));
-    setSubFilterData(() => getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value)?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+    if (e.target.value?.toLowerCase() === "doctor") {
+      const getRefferalsData: any = await referralService.listReferrals();
+      let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value);
+      objData?.map((objRef: any) => {
+        referrals.referralId = objRef?.referralId;
+        referrals.referralName = objRef?.referralName;
+        referralData.push({ ...referrals });
+      })
+      setData(referralData);
+      setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+    }
+    else if (e.target.value?.toLowerCase() === "internal") {
+      const getRefferalsData: any = await referralService.listDoctors();
+      getRefferalsData?.data?.data?.map((objRef: any) => {
+        referrals.referralId = objRef?.resourceId;
+        referrals.referralName = objRef?.user_metadata?.fullName;
+        referralData.push({ ...referrals });
+      })
+      setData(referralData);
+      setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+    }
+    else if (e.target.value?.toLowerCase() === "facility") {
+      const getRefferalsData: any = await referralService.listFacilities();
+      getRefferalsData?.data?.facilities?.map((objRef: any) => {
+        referrals.referralId = objRef?.facilityId;
+        referrals.referralName = objRef?.facilityName;
+        referralData.push({ ...referrals });
+      })
+      setData(referralData);
+      setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
+    }
+
     setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+    setLoading(() => false);
   };
 
-  console.log(data, subFilterData, "getRefferdBy");
+
+  // console.log(data, subFilterData, ApiData, "getRefferdBy");
 
   const fetchMore = () => {
     setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
@@ -157,23 +254,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
-  // const doctroSearchHandler = (e: any) => {
-  //   setSearchedValue(e.target.value);
-  //   if (e.target.value.length < 3) {
-  //     setFilteredData([]);
-  //     return;
-  //   }
-  //   const result: any = data?.filter((res: any) =>
-  //     res?.referralName?.toLowerCase().includes(searchedValue?.toLowerCase())
-  //   );
-  //   setFilteredData(result);
-  // };
-
-  // const othersHandler = (e: any) => {
-  //   setSearchedValue(e.target.value);
-  // };
-
-
   const doctorResulthandler = (context: any) => {
     // console.log(data?.filter((objRef: any) => objRef?.referralId === context?.referralId), "getRefferdBygetRefferdBy");
     setSubFilterData(() => []);
@@ -184,21 +264,25 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.contactInfo.email = context?.contactInfo?.email;
     ApiData.referralInfo.contactInfo.phoneNumber = Number(context?.contactInfo?.phoneNumber);
     ApiData.referralInfo.contactInfo.address = context?.contactInfo?.address;
-    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length>0?data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId:null;
-   
+    ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId : null;
     setSearchKey(() => context?.referralName);
+
     setCursor(0);
   };
 
+
   const othersResulthandler = (context: any) => {
     const inputValue = context?.target?.value;
-    if (!inputValue) {
-      setSearchedValue(ApiData.referralInfo.referralName);
-    } else {
-      setSearchedValue(inputValue);
+    var regex = /^[a-zA-Z. ]*$/;
+    let isValid = regex.test(inputValue);
+    if (isValid) {
+      if (!inputValue) {
+        setSearchedValue(ApiData?.referralInfo?.referralName);
+      } else {
+        setSearchedValue(inputValue);
+      }
+      ApiData.referralInfo.referralName = inputValue;
     }
-
-    ApiData.referralInfo.referralName = inputValue;
   };
 
   return (
@@ -244,9 +328,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         {loading ? <Loader loading={loading} /> : null}
         {(ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-            {/* <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}> */}
             <input
-              type="text" placeholder="Search by doctor/facility..."
+              type="text" id="txtreferralName" placeholder="Search by doctor/facility..."
               className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               onChange={(e: any) => searchingDoctorFromSearchBar(e)}
               onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
@@ -305,82 +388,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               </div>
               : null}
           </div>
-
-
-
-          //  <div className="sm:col-span-2">
-          //     <Combobox
-          //       disabled={
-          //         (ApiData?.status === MedexOrderStatus.OPEN &&
-          //           ApiData?.orderType !== MedexOrderType.CUSTOM) ||
-          //           ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.PENDING
-
-          //           ? false
-          //           : true || disabled
-          //       }
-          //       as="div"
-          //       value={ApiData?.referralInfo?.referralName}
-          //       onChange={(context: any) => doctorResulthandler(context)}
-          //     >
-          //       <div className="relative">
-          //         <Combobox.Input
-          //           className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-          //           onChange={(e: any) => doctroSearchHandler(e)}
-          //           autoComplete="off"
-          //         />
-          //         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none" onClick={(e: any) => { setFilteredData(data) }}>
-          //           <SelectorIcon
-          //             className="h-5 w-5 text-gray-400"
-          //             aria-hidden="true"
-          //           />
-          //         </Combobox.Button>
-          //         {filteredData && (
-          //           <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-          //             {filteredData.map((context: any, idx: any) => (
-          //               <Combobox.Option
-          //                 key={idx}
-          //                 value={context}
-          //                 className={({ active }) =>
-          //                   classNames(
-          //                     "relative cursor-default select-none py-2 pl-3 pr-9",
-          //                     active
-          //                       ? "bg-indigo-600 text-white"
-          //                       : "text-gray-900"
-          //                   )
-          //                 }
-          //               >
-          //                 {({ active, selected }) => (
-          //                   <>
-          //                     <li>
-          //                       <span
-          //                         className={classNames(
-          //                           "block truncate",
-          //                           selected && "font-semibold"
-          //                         )}
-          //                       >
-          //                         {context?.referralName}
-          //                       </span>
-          //                     </li>
-          //                     {selected && (
-          //                       <span
-          //                         className={classNames(
-          //                           "absolute inset-y-0 right-0 flex items-center pr-4",
-          //                           active ? "text-white" : "text-indigo-600"
-          //                         )}
-          //                       >
-          //                         <CheckIcon className="h-5 w-5" aria-hidden="true" />
-          //                       </span>
-          //                     )}
-          //                   </>
-          //                 )}
-          //               </Combobox.Option>
-          //             ))}
-          //           </Combobox.Options>
-          //         )}
-          //       </div>
-          //     </Combobox>
-          //   </div>
-
         ) : null}
         {ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId === "Others" && (
           <div className="sm:col-span-2">
@@ -397,7 +404,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
                 className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => othersResulthandler(e)}
                 autoComplete="off"
-                value={searchedValue ? searchedValue : ApiData.referralInfo.referralName}
+                value={searchedValue ? searchedValue : ApiData?.referralInfo?.referralName}
               />
             </div>
           </div>

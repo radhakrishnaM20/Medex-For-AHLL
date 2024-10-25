@@ -58,12 +58,12 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
           }
         });
         await iamService.getSignature(resourceId, authToken).then((res) => {
-          console.log(res?.data?.resource, response?.data?.CreditNote, "res?.data?.resource")
+          // console.log(res?.data?.resource, response?.data?.CreditNote, "res?.data?.resource")
           setUserSignature({ ...res?.data?.resource });
         });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
 
     const getScopesHeader = await iamService.getPreferenceByPreferenceType(
@@ -480,7 +480,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                               <th className="font-semibold text-center  lg:text-xs print:text-[.6rem] font-serif">
                                 S.NO
                               </th>
-                              <th className="text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              <th className="text-left font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Item Details
                               </th>
                               <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -507,7 +507,7 @@ const PostBillingDiscountPdf = ({ orderID }: any) => {
                                   <td className="text-center lg:text-xs print:text-[.6rem] text font-serif">
                                     {index + 1}
                                   </td>
-                                  <td className="text-center break-words lg:text-xs print:text-[.6rem] text font-serif">
+                                  <td className="text-left break-words lg:text-xs print:text-[.6rem] text font-serif">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}

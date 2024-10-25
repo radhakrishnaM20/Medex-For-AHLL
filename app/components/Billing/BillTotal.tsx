@@ -133,11 +133,11 @@ const BillTotal = ({
             apiSchemaData?.facilityInfo?.facilityId
           );
 
-          console.log(obj, "objjjjjjjjjjjjjjj");
+          // console.log(obj, "objjjjjjjjjjjjjjj");
           setShowAlert(true);
           setAlertMessage("Updated Successfully");
         } catch (error: any) {
-          console.log(error, "objjjjjjjjjjjjjjj");
+          // console.log(error, "objjjjjjjjjjjjjjj");
           // setShowAlert(true)
           // setAlertMessage(error?.message);
         }
@@ -1033,14 +1033,18 @@ const BillTotal = ({
   }, [refundAfterPostBill, ApiData, tableItemData]);
 
   const getRefundedAmountOnOrder = async () => {
+    let creditNoteArray:any;
+   if(apiSchemaData?.orderId!==null && apiSchemaData?.orderId!==undefined){
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
       apiSchemaData?.orderId
     );
-    const creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
+     creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
     let refundedAmountFromCancel = creditNoteArray?.reduce(
       (acc: any, item: any) => acc + item?.creditAmount,
       0
     );
+   }
+    
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
@@ -1387,10 +1391,12 @@ const BillTotal = ({
     }
 
     activeLineItemsSum =
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus?.CREATED
-          ? Number(accumulator) + Number(item?.totalAfterDiscount)
-          : Number(accumulator) + 0;
+      tableItemData?.reduce((accumulator: any, item: any) => {
+        const total = Number(item?.totalAfterDiscount) || 0;
+        if (item?.status === LineItemStatus?.CREATED) {
+          return accumulator + total;
+        }
+        return accumulator;
       }, 0);
     cancelledSponserShipLineItemsSum =
       tableItemData?.reduce(function (accumulator: any, item: any) {
@@ -1417,18 +1423,18 @@ const BillTotal = ({
 
 
     let afterDiscre = Number(
-      ((activeLineItemsSum - Number(localTotalRegistrationFee)) *
+      ((activeLineItemsSum - Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
         (100 -
-          (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0))) /
+          (DiscretionaryPercentage ? Number(DiscretionaryPercentage ? DiscretionaryPercentage : 0) : 0))) /
       100
     );
     let afterpostBill = Number(
-      (Number(afterDiscre + Number(localTotalRegistrationFee)) *
-        (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
+      (Number(afterDiscre + Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
+        (100 - (postBillPercentage ? Number(postBillPercentage ? postBillPercentage : 0) : 0))) /
       100
     );
-    // console.log(afterDiscre, afterpostBill, "afterpostBillafterpostBill")
 
+    // console.log(tableItemData,activeLineItemsSum, afterDiscre, afterpostBill, tempDueAmount, "afterpostBillafterpostBill")
     tempDueAmount = Number(
       Number(totalPaidAmount) +
       Number(apiSchemaData?.employerToPay) -
@@ -1462,7 +1468,7 @@ const BillTotal = ({
           : 0;
     }
     // console.log(tempDueAmount, totalPaidAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum,
-      // refundedToSponsor, apiSchemaData?.refundAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
+    // refundedToSponsor, apiSchemaData?.refundAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
       setTotalDueAmount(() => Number(tempDueAmount));
@@ -1509,6 +1515,7 @@ const BillTotal = ({
     setRefundedToSponsor(() => refundedSponsorAmount);
   };
 
+
   useEffect(() => {
     // alert('Hi');
     calculatAmountDue();
@@ -1518,7 +1525,7 @@ const BillTotal = ({
     apiSchemaData?.totalAfterDiscount,
     apiSchemaData?.payments,
     cancelledItems,
-    totalDueAmount,
+    totalDueAmount,tableItemData?.length, apiSchemaData?.agreementInfo?.agreementId
   ]);
   // console.log();
   return (

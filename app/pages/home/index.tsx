@@ -49,7 +49,7 @@ const HomePage = () => {
 
     const getAnnouncements = async () => {
         const objAnnouncemnets = await iamService.getAnnouncements();
-        console.log(objAnnouncemnets?.data?.announcements, "announcements");
+        // console.log(objAnnouncemnets?.data?.announcements, "announcements");
         setAnnouncements(() => objAnnouncemnets?.data?.announcements);
     }
 
@@ -118,7 +118,7 @@ const HomePage = () => {
                                                                     </a>
                                                                 </h3>
                                                                 <p className="mt-1 text-sm text-gray-500 line-clamp-2">{announcement?.subTitle}</p><br />
-                                                                {console.log(parse(announcement?.content), "announcement?.content")}
+                                                                {/* {console.log(parse(announcement?.content), "announcement?.content")} */}
                                                                 {
                                                                     parse(announcement?.content)?.length ?
                                                                         parse(announcement?.content)?.map((objContent: any, idx: any) => (

@@ -36,7 +36,8 @@ import utilService from "../../components/Utility/util_service";
 import skuservice from "../../services/sku.service";
 import CustomerAppointments from "../../components/Appointments/CustomerAppointments";
 import AlertMesseages from "../../components/Billing/AlertMesseages";
-
+import CapAppointments from "../../components/Leads/CapAppointments";
+import Model from "../../components/Billing/model";
 // import PatientDeposit from "../../components/Billing/PatientDeposit";
 // import PatientDepositHistory from "../../components/Billing/PatientDepositHistory";
 class TabNames {
@@ -47,6 +48,7 @@ class TabNames {
   static Appointments = "Appointments";
   static Reports = "Reports";
   static GenericDocuments = "Generic Documents";
+  static CAPLeads = "CAP Appointments";
   // static PatientDeposit = "Patient Deposit";
 }
 
@@ -65,7 +67,7 @@ export default function MedexUid() {
   const [Age, SetAge] = useState<any>();
   const [Months, SetMonths] = useState<string>();
   const [Gender, SetGender] = useState<string>();
-  const [Mnumber, SetMnumber] = useState<string>();
+  const [Mnumber, SetMnumber] = useState<string>('');
   const [Altnumber, SetAltnumber] = useState<string>();
   const [Kinname, SetKinname] = useState<string>();
   const [Kinrelation, SetKinrelation] = useState<string>();
@@ -100,7 +102,7 @@ export default function MedexUid() {
   //router check
   const routerNew = useRouter();
   routerNew.query?.showPackage;
-
+  const [openModal, setOpenModal] = useState(false);
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -122,6 +124,7 @@ export default function MedexUid() {
     { name: TabNames.Appointments, href: "#", current: false, isActive: false, value: "isCustomerAppointmentsEnable" },
     { name: TabNames.Reports, href: "#", current: false, isActive: false, value: "isCustomerReportsEnable" },
     { name: TabNames.GenericDocuments, href: "#", current: false, isActive: true, value: "isCustomerGenericDocumentsEnable" },
+    { name: TabNames.CAPLeads, href: "#", current: false, isActive: true, value: "isCustomerCAPLeadsEnable" },
   ]);
   const [loyaltyPoints, setLoyaltyPoints] = useState({ loyaltyPoints: 0, tier: "", businessUnit: "", storeCode: "", isActive: false });
   const [medexUser, setMedexUser] = useState<any>();
@@ -171,22 +174,26 @@ export default function MedexUid() {
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences]);
+  }, [userPreferences, medexUser]);
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
+      getPatientActionsFromPreference(preferneces);
+      getScopesFromPreference(preferneces);
+      getTabsFromPreference(preferneces);
     }
 
   };
-  // console.log('orderType', Otype);
+  // console.log('oneHubUserPreferences', oneHubUserPreferences);
   const displayuserDetails = async () => {
+    setOpenModal(() => true);
     const medexUID = router?.query?.medexUid;
-    
+
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    console.log("medexUserDatamedexUserData",medexUserData)
+    // console.log("medexUserDatamedexUserData", medexUserData)
     setMedexUser(() => ({ ...medexUserData }));
     if (
       medexUserData?.employerInfo?.employerId === null ||
@@ -258,6 +265,14 @@ export default function MedexUid() {
     };
     setPrimaryUser(() => primaryFamily);
     familyRelationData(() => primaryFamily);
+    tabs?.map((objCurrent: any) => {
+      if (objCurrent?.name === TabNames.CUSTOMER_DETAILS) {
+        objCurrent.current = true;
+      } else {
+        objCurrent.current = false;
+      }
+    });
+    setOpenModal(() => false);
   };
 
   function SearchModalViewHandler() {
@@ -288,10 +303,12 @@ export default function MedexUid() {
   // };
 
   useEffect(() => {
+
     displayuserDetails();
-    getScopesFromPreference();
-    getPatientActionsFromPreference();
-    getTabsFromPreference();
+
+    // getScopesFromPreference();
+    // getPatientActionsFromPreference();
+    // getTabsFromPreference();
 
     // familyRelationData()
     // getPatientDeathButtonsFromPreference();
@@ -313,13 +330,18 @@ export default function MedexUid() {
 
   // const MedexUId = localStorage.getItem("MedexUId");
 
-  const getLoyaltyPointsByMobileNo = async (schema: any) => {
+  const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      setLoyaltyPoints((objloyalty) => ({ ...objloyalty, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier }));
+      // console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
+      // setLoyaltyPoints((objloyalty) => ({
+      //   ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
+      //   storeCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
+      // }));
+      setLoyaltyPoints({ ...loyaltyPoints, isActive: isActive, storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
     }
     catch (err) {
-
+      // console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
     }
   }
 
@@ -337,10 +359,28 @@ export default function MedexUid() {
   // useEffect(() => {
   //   displayuserDetails()
   // }, [customerType])
-
+  function isInvalid(value: any) {
+    return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
+  }
   const Placeorder = async (e: any) => {
-    if (Address === undefined || Address === null || Address === "undefined" || Address === "") {
+    if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
+      setAlertMessageStatus(() => true);
+      if (AppUserDisplayId) {
+        router.push({
+          pathname: `/Registrations/registrationDashboard`,
+          query: {
+            prismUHId: AppUserDisplayId,
+            editStatus: true,
+          },
+        })
+      }
+      return;
+    }
+    var regex = /^[0-9]*$/;
+    let isValid = regex.test(Mnumber);
+    if (!isValid) {
+      setAlertMessage('Please update Mobile Number in registration page and try again...!');
       setAlertMessageStatus(() => true);
       if (AppUserDisplayId) {
         router.push({
@@ -369,7 +409,7 @@ export default function MedexUid() {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
       // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
-      console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+      // console.log("prefernecespreferneces", preferneces?.preferenceInfo)
       selectedItemData =
         // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
         await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
@@ -377,21 +417,21 @@ export default function MedexUid() {
     // const selectedItemData = 
     // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
     //  await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-    console.log("selectedItemData44", selectedItemData?.data?.sku)
+    // console.log("selectedItemData44", selectedItemData?.data?.sku);
+
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
         {
-          patientName: "",
-          mobileNo: Mnumber,
-          emailId: Emailid,
-          dobInEpoch: Dob,
-          gender: Gender,
-          address: Address,
-          medexUID: medexUID,
-          appUserId: AppUserId,
-          appUserDisplayId: AppUserDisplayId,
-          //prisamuhid: Prisamuhid,
+          patientName: medexUser?.appUserInfo?.fullName,
+          mobileNo: medexUser?.appUserInfo?.mobileNumber,//Mnumber,
+          emailId: medexUser?.appUserInfo?.email,//Emailid,
+          dobInEpoch: medexUser?.appUserInfo?.dobInEpoch,//Dob,
+          gender: medexUser?.appUserInfo?.gender,//Gender,
+          address: medexUser?.appUserInfo?.temporaryAddress?.address,//Address,
+          medexUID: medexUser?.medexUID,//medexUID,
+          appUserId: medexUser?.appUserId,//AppUserId,
+          appUserDisplayId: medexUser?.appUserDisplayId,//AppUserDisplayId,
           appUserInfo: medexUser?.appUserInfo,
         },
       ],
@@ -409,21 +449,21 @@ export default function MedexUid() {
       skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,
     };
     billingObject.patientDetails.map((details: any) => {
-      if (PTitle === "Baby" && (FName === "" || FName === undefined)) {
+      if (medexUser?.appUserInfo?.title === "Baby" && (medexUser?.appUserInfo?.firstName === "" || medexUser?.appUserInfo?.firstName === undefined)) {
         details.patientName = `Baby of ${name}`
       }
       else {
         details.patientName = utilService.getDisplayName(
-          PTitle,
+          medexUser?.appUserInfo?.title,
           "",
-          FName,
-          MName ,
-          LName ,
-          name
+          medexUser?.appUserInfo?.firstName,
+          medexUser?.appUserInfo?.middleName,
+          medexUser?.appUserInfo?.lastName,
+          medexUser?.appUserInfo?.babyOf
         )
       }
     })
-    console.log("billingObject", billingObject)
+    // console.log("billingObject", billingObject)
 
 
     if (flowName === MedexOrderType.LEADS) {
@@ -480,16 +520,15 @@ export default function MedexUid() {
     );
   }
 
-
-  const getScopesFromPreference = async () => {
+  const getScopesFromPreference = async (preferneces: any) => {
     let actionButtons = [{ name: "retail", value: "isRetailBillingEnable" },
     { name: "corporate_agreement", value: "isSponserBillingEnable" },
     { name: "deposits", value: "isDepositsBillingEnable" }]
     if (getScopes?.length > 0) {
-      let navPreferences: any = oneHubUserPreferences && oneHubUserPreferences?.preferenceInfo?.customerDashboard?.billing?.config ?
-        Object?.keys(oneHubUserPreferences.preferenceInfo.customerDashboard?.billing?.config).map((key: any) => ({
+      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.customerDashboard?.billing?.config ?
+        Object?.keys(preferneces.preferenceInfo.customerDashboard?.billing?.config).map((key: any) => ({
           key: key,
-          value: oneHubUserPreferences.preferenceInfo?.customerDashboard?.billing?.config[key]
+          value: preferneces.preferenceInfo?.customerDashboard?.billing?.config[key]
         })) :
         [];
       let objTabs = actionButtons?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
@@ -499,60 +538,45 @@ export default function MedexUid() {
 
       })
       // const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING_BUTTONS);
-      setPreferenceButtons(scopesFromPreference)
+      setPreferenceButtons(() => scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
-      setLoyaltyPoints((objloyalty) => ({
-        ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
-        storeCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
-      }));
-      if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
-        if(medexUser?.appUserInfo?.mobileNumber!==undefined ||medexUser?.appUserInfo?.mobileNumber!==null){
+      // console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
 
+      if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
+        // alert('Hello...!!!');
+        if (medexUser?.appUserInfo?.mobileNumber !== undefined && medexUser?.appUserInfo?.mobileNumber !== null && medexUser?.appUserInfo?.mobileNumber !== "") {
           let schema = {
             MobileNumber: medexUser?.appUserInfo?.mobileNumber,
-            BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.businessUnit,
-            StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.storeCode
+            BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
+            StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode
           }
-          getLoyaltyPointsByMobileNo(schema);
+          await getLoyaltyPointsByMobileNo(schema, oneApolloConfig?.[0]?.preferenceInfo?.isActive);
         }
       }
     }
 
-
-
-    // const getScopes = await iamService.getPreferenceByPreferenceType(
-    //   PREFERENCE_TYPES.BILLING_BUTTONS
-    // );
-    // const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-    // setPreferenceButtons(getScopes?.preferenceInfo.buttons);
-
-
   };
 
-  const getPatientActionsFromPreference = async () => {
-    let navPreferences: any = oneHubUserPreferences && oneHubUserPreferences?.preferenceInfo?.customerDashboard ?
-      Object?.keys(oneHubUserPreferences.preferenceInfo.customerDashboard.config).map((key: any) => ({
+  const getPatientActionsFromPreference = async (preferneces: any) => {
+    let navPreferences: any = preferneces && preferneces?.preferenceInfo?.customerDashboard ?
+      Object?.keys(preferneces.preferenceInfo.customerDashboard.config).map((key: any) => ({
         key: key,
-        value: oneHubUserPreferences.preferenceInfo.customerDashboard.config[key]
+        value: preferneces.preferenceInfo.customerDashboard.config[key]
       })) :
       [];
-    // let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
-    // setTabs(() => objTabs);
-    // if (getScopes?.length > 0) {
-    //   const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.PATIENT_MODIFY_ACTIONS);
 
-    setPatientActionButtons(navPreferences)
+    setPatientActionButtons(() => navPreferences)
     // }
   };
-  const getTabsFromPreference = async () => {
+  const getTabsFromPreference = async (preferneces: any) => {
 
     if (getScopes?.length > 0) {
 
-      let navPreferences: any = oneHubUserPreferences && oneHubUserPreferences?.preferenceInfo?.customerDashboard?.customerDashboard ?
-        Object?.keys(oneHubUserPreferences.preferenceInfo.customerDashboard.customerDashboard).map((key: any) => ({
+      let navPreferences: any = preferneces && preferneces?.preferenceInfo?.customerDashboard?.customerDashboard ?
+        Object?.keys(preferneces.preferenceInfo.customerDashboard.customerDashboard).map((key: any) => ({
           key: key,
-          value: oneHubUserPreferences.preferenceInfo.customerDashboard.customerDashboard[key]
+          value: preferneces.preferenceInfo.customerDashboard.customerDashboard[key]
         })) :
         [];
       let objTabs = tabs?.filter((defaultTabs: any) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
@@ -567,16 +591,8 @@ export default function MedexUid() {
     }
     setTabs([...tabs]);
   };
-console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
-  // const getPatientDeathButtonsFromPreference = async () => {
-  //   const getScopes = await iamService.getPreferenceByPreferenceType(
-  //     PREFERENCE_TYPES.PATIENT_DEATH
-  //   );
-  //   const ButtonsFromPreference = getScopes?.preferenceInfo.buttons;
-  //   setPatientDeathButtons(getScopes?.preferenceInfo.buttons);
-  //   console.log(ButtonsFromPreference, `getPatientDeathButtonsFromPreference`);
+  // console.log("medexUsermedexUsermedexUsermedexUser", medexUser)
 
-  // };
   const feedbackSliderHandler = (e: any) => {
     setShowFeedbackSlider(true);
   };
@@ -586,9 +602,9 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
   };
 
   const renderSelectedTab = () => {
-    const selectedTab = tabs.find((t: any) => t.current && t.isActive === true);
+    const selectedTab = tabs?.find((t: any) => t?.current && t?.isActive === true);
     switch (selectedTab?.name) {
-      case TabNames.CUSTOMER_DETAILS:
+      case TabNames?.CUSTOMER_DETAILS:
         return (
           <div className="grid grid-cols-4 overflow-y-auto scrollbar-hide">
             <div className="bg-white shadow mb-4 col-span-4">
@@ -613,12 +629,12 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0">
                       {utilService.getDisplayName(
-                        medexUser?.appUserInfo.title || '',
-                        medexUser?.appUserInfo.fullName,
-                        medexUser?.appUserInfo.firstName,
-                        medexUser?.appUserInfo.middleName,
-                        medexUser?.appUserInfo.lastName,
-                        medexUser?.appUserInfo.babyOf
+                        medexUser?.appUserInfo?.title || '',
+                        medexUser?.appUserInfo?.fullName,
+                        medexUser?.appUserInfo?.firstName,
+                        medexUser?.appUserInfo?.middleName,
+                        medexUser?.appUserInfo?.lastName,
+                        medexUser?.appUserInfo?.babyOf
                       )}
                     </dd>
                   </div>
@@ -769,17 +785,17 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
 
           </div>
         );
-      case TabNames.ORDERS:
+      case TabNames?.ORDERS:
         return (
           <Openorders
             medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} medexUid={router?.query?.medexUid} orderType={Otype}
           />
         );
-      case TabNames.DEPOSITS:
+      case TabNames?.DEPOSITS:
         return <DepositPanel medexUser={medexUser} />;
-      case TabNames.Appointments:
+      case TabNames?.Appointments:
         return <CustomerAppointments appUserDisplayId={medexUser?.appUserDisplayId} />;
-      case TabNames.Wallet:
+      case TabNames?.Wallet:
         return (
           <CustomerWalletHistory
             medexUser={medexUser}
@@ -787,11 +803,13 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
           />
         );
 
-      case TabNames.Reports:
+      case TabNames?.Reports:
         return <Reports medexUser={medexUser} />;
 
       case TabNames?.GenericDocuments:
         return <GenericDocs medexUserId={medexUser?.appUserId ? medexUser?.appUserId : ""} />
+      case TabNames?.CAPLeads:
+        return <CapAppointments appUserDisplayId={medexUser?.appUserDisplayId} />
     }
   };
 
@@ -832,6 +850,7 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
           message={alertMessage}
         />
       ) : null}
+      <Model onClose={() => setOpenModal(false)} show={openModal} />
       {oneHubUserPreferences?.preferenceInfo.customerDashboard.isEnabled ?
         <div className="bg-background h-full w-full">
           <div
@@ -863,12 +882,12 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                   <dd className="mt-1 text-2xl text-onSurface lg:text-[16px] break-words">
                     {/* {(FName + " " + LName) || name} */}
                     {utilService.getDisplayName(
-                      medexUser?.appUserInfo.title || '',
-                      medexUser?.appUserInfo.fullName,
-                      medexUser?.appUserInfo.firstName,
-                      medexUser?.appUserInfo.middleName,
-                      medexUser?.appUserInfo.lastName,
-                      medexUser?.appUserInfo.babyOf
+                      medexUser?.appUserInfo?.title || '',
+                      medexUser?.appUserInfo?.fullName,
+                      medexUser?.appUserInfo?.firstName,
+                      medexUser?.appUserInfo?.middleName,
+                      medexUser?.appUserInfo?.lastName,
+                      medexUser?.appUserInfo?.babyOf
                     )}
                   </dd>
                   <div className="relative flex items-start grid grid-cols-6">
@@ -1097,74 +1116,6 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                     primaryUser={primaryUser}
                     displayuserDetails={displayuserDetails}
                   />
-                  {/* {
-                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push({
-                        pathname: `/Registrations/registrationDashboard`,
-                        query: {
-                          prismUHId: Prisamuhid,
-                          editStatus: true,
-                        },
-                      })
-                    }
-                    className="ml-4 w-20 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-4 w-4 ml-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                      />
-                    </svg>
-                    <span className="px-3">Edit</span>
-                  </button>
-                )
-              } */}
-
-                  {/* {
-                medexUser?.deactivatedInfo?.deactivatedAt ? null : (
-                  patientDeathButtons?.length > 0 ?
-                    patientDeathButtons?.[0] === MedexUserAccess?.DEATH_UPDATE ?
-                      <button
-                        type="button"
-                        onClick={() =>
-                          router.push({
-                            pathname: `/Registrations/patientDeath`,
-                            query: {
-                              medexUid: medexUID,
-                            },
-                          })
-                        }
-                        className="ml-2 w-28 h-10 -mr-4 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-4 w-4 ml-2"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                          />
-                        </svg>
-                        <span className="ml-1 mr-1">De Activate</span>
-                      </button> : ""
-                    : "")
-              } */}
 
                 </div>
               </div>
@@ -1181,7 +1132,7 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                 {medexUser?.deactivatedInfo?.deactivatedAt
                   ? null
                   : preferenceButtons
-                    ? preferenceButtons.map((butons: any, idx: any) =>
+                    ? preferenceButtons?.map((butons: any, idx: any) =>
                       butons === MedexOrderType?.CORPORATE_AGREEMENT &&
                         Otype === MedexOrderType?.CORPORATE_AGREEMENT ? (
                         <button
@@ -1234,10 +1185,10 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                       id="tabs"
                       name="tabs"
                       className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                      defaultValue={tabs.find((tab: any) => tab.current).name}
+                      defaultValue={tabs?.find((tab: any) => tab?.current).name}
                     >
-                      {tabs.map((tab: any) => (
-                        <option key={tab.name}>{tab.name}</option>
+                      {tabs?.map((tab: any) => (
+                        <option key={tab?.name}>{tab?.name}</option>
                       ))}
                     </select>
                   </div>
@@ -1246,23 +1197,23 @@ console.log("medexUsermedexUsermedexUsermedexUser",medexUser)
                       className="relative z-0 flex divide-x divide-gray-200 shadow"
                       aria-label="Tabs"
                     >
-                      {tabs.map((tab: any, tabIdx: any) => (
+                      {tabs?.map((tab: any, tabIdx: any) => (
                         <a
-                          key={tab.name}
+                          key={tab?.name}
                           onClick={() => onTabSelected(tab)}
                           className={classNames(
-                            tab.current
+                            tab?.current
                               ? "text-gray-900"
                               : "text-gray-500 hover:text-gray-700",
                             "group relative min-w-0 flex-1 bg-white py-4 px-4 text-sm font-medium text-center hover:bg-gray-50 focus:z-10"
                           )}
-                          aria-current={tab.current ? "page" : undefined}
+                          aria-current={tab?.current ? "page" : undefined}
                         >
-                          <span>{tab.name}</span>
+                          <span>{tab?.name}</span>
                           <span
                             aria-hidden="true"
                             className={classNames(
-                              tab.current ? "bg-primary-500" : "bg-transparent",
+                              tab?.current ? "bg-primary-500" : "bg-transparent",
                               "absolute inset-x-0 bottom-0 h-0.5"
                             )}
                           />

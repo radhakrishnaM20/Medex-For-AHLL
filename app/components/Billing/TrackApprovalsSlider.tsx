@@ -11,10 +11,14 @@ export default function TrackApprovalsSlider({
   setShow,
   approvalListOrders,
 }: any) {
+  // const [baseIndex, setBaseIndex] = useState(0);
+  let baseIndex = 1;
   const close = () => {
     setShow(false);
   };
-  useEffect(() => {}, []);
+  useEffect(() => { }, []);
+
+  // console.log(approvalListOrders, "approvalListOrdersapprovalListOrders");
 
   return (
     <Transition.Root
@@ -87,6 +91,12 @@ export default function TrackApprovalsSlider({
                               scope="col"
                               className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                             >
+                              S.No
+                            </th>
+                            <th
+                              scope="col"
+                              className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            >
                               Level
                             </th>
                             <th
@@ -125,23 +135,105 @@ export default function TrackApprovalsSlider({
                         <tbody className="bg-white divide-y  divide-gray-200">
                           {
                             approvalListOrders?.length > 0 ? (
-                              approvalListOrders?.map((log: any, idx:any) => {
+                              approvalListOrders?.map((objApp: any) => {
                                 return (
-                                  <tr
-                                  key={idx}
-                                  >
-                                    <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.level}
-                                    </td>
-                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.name}
-                                    </td>
-                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.role}
-                                    </td>
-                                    <td className="text-left px-2 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
-                                      <span
-                                        className="bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+                                  objApp?.changeLog?.map((log: any, idx: any) => {
+                                    return (
+                                      <tr
+                                        key={baseIndex + idx}
+                                      >
+                                        <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {baseIndex++}
+                                        </td>
+                                        <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {log.level}
+                                        </td>
+                                        <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {log.name}
+                                        </td>
+                                        <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {log.role}
+                                        </td>
+                                        <td className="text-left px-2 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
+                                          <span
+                                            className="bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
+
+                                          >
+                                            {log.status}
+                                          </span>
+                                        </td>
+                                        <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {log.requestedAt ? (
+                                            <div>
+                                              {" "}
+                                              {dateNew(log.requestedAt)}
+                                              <span className="pl-2">
+                                                {moment(
+                                                  new Date(log.requestedAt * 1000)
+                                                )
+                                                  .utc(true)
+                                                  .format("hh:mm:ss A")}
+                                              </span>
+                                            </div>
+                                          ) : objApp?.metaInfo?.createdAt ? (<div>
+                                            {" "}
+                                            {dateNew(objApp?.metaInfo?.createdAt)}
+                                            <span className="pl-2">
+                                              {moment(
+                                                new Date(objApp?.metaInfo?.createdAt * 1000)
+                                              )
+                                                .utc(true)
+                                                .format("hh:mm:ss A")}
+                                            </span>
+                                          </div>) :
+                                            (
+                                              "--"
+                                            )}
+                                        </td>
+                                        <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                          {log.updatedAt ? (
+                                            <div>
+                                              {" "}
+                                              {dateNew(log.updatedAt)}
+                                              <span className="pl-2">
+                                                {moment(
+                                                  new Date(log.updatedAt * 1000)
+                                                )
+                                                  .utc(true)
+                                                  .format("hh:mm:ss A")}
+                                              </span>
+                                            </div>
+                                          ) : (
+                                            "--"
+                                          )}
+                                        </td>
+                                      </tr>
+                                    );
+
+                                  }))
+                              })
+                            ) :
+                              (approvalListOrders?.changeLog?.length > 0 ? (
+                                approvalListOrders?.changeLog?.map((log: any, idx: any) => {
+                                  return (
+                                    <tr
+                                      key={baseIndex + idx}
+                                    >
+                                      <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {baseIndex++}
+                                      </td>
+                                      <td className="pl-4 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {log.level}
+                                      </td>
+                                      <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {log.name}
+                                      </td>
+                                      <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {log.role}
+                                      </td>
+                                      <td className="text-left px-2 py-4 whitespace-nowrap text-start text-sm text-gray-500 capitalize">
+                                        <span
+                                          className="bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
                                         //{
                                         // contest?.status === MedexOrderStatus.OPEN
                                         //   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -157,52 +249,63 @@ export default function TrackApprovalsSlider({
                                         //   ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
                                         //   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                         //}
-                                      >
-                                        {log.status}
-                                      </span>
-                                    </td>
-                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.requestedAt ? (
-                                        <div>
+                                        >
+                                          {log.status}
+                                        </span>
+                                      </td>
+                                      <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {log.requestedAt ? (
+                                          <div>
+                                            {" "}
+                                            {dateNew(log.requestedAt)}
+                                            <span className="pl-2">
+                                              {moment(
+                                                new Date(log.requestedAt * 1000)
+                                              )
+                                                .utc(true)
+                                                .format("hh:mm:ss A")}
+                                            </span>
+                                          </div>
+                                        ) : approvalListOrders?.metaInfo?.createdAt ? (<div>
                                           {" "}
-                                          {dateNew(log.requestedAt)}
+                                          {dateNew(approvalListOrders?.metaInfo?.createdAt)}
                                           <span className="pl-2">
                                             {moment(
-                                              new Date(log.requestedAt * 1000)
+                                              new Date(approvalListOrders?.metaInfo?.createdAt * 1000)
                                             )
                                               .utc(true)
                                               .format("hh:mm:ss A")}
                                           </span>
-                                        </div>
-                                      ) : (
-                                        "--"
-                                      )}
-                                    </td>
-                                    <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                      {log.updatedAt ? (
-                                        <div>
-                                          {" "}
-                                          {dateNew(log.updatedAt)}
-                                          <span className="pl-2">
-                                            {moment(
-                                              new Date(log.updatedAt * 1000)
-                                            )
-                                              .utc(true)
-                                              .format("hh:mm:ss A")}
-                                          </span>
-                                        </div>
-                                      ) : (
-                                        "--"
-                                      )}
-                                    </td>
-                                  </tr>
-                                );
-                              })
-                            ) : (
-                              <div className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-800">
-                                Approval List does not exist
-                              </div>
-                            )
+                                        </div>) :
+                                          (
+                                            "--"
+                                          )}
+                                      </td>
+                                      <td className="px-2 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                        {log.updatedAt ? (
+                                          <div>
+                                            {" "}
+                                            {dateNew(log.updatedAt)}
+                                            <span className="pl-2">
+                                              {moment(
+                                                new Date(log.updatedAt * 1000)
+                                              )
+                                                .utc(true)
+                                                .format("hh:mm:ss A")}
+                                            </span>
+                                          </div>
+                                        ) : (
+                                          "--"
+                                        )}
+                                      </td>
+                                    </tr>
+                                  );
+                                })
+                              ) : (
+                                <div className="px-4 py-4 text-left whitespace-nowrap text-sm text-gray-800">
+                                  Approval List does not exist
+                                </div>
+                              ))
                             // "Approval list does not exist"
                           }
                         </tbody>

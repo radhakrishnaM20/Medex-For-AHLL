@@ -15,6 +15,7 @@ import PatientDepositDialog from "./PatientDepositDialog";
 import { v4 as uuidv4 } from "uuid";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
+import Model from "../Billing/model";
 // import sequence
 
 const PatientDeposit = ({ medexUser }: any) => {
@@ -43,7 +44,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   });
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const router = useRouter();
-
+  const [openModal, setOpenModal] = useState(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -117,13 +118,14 @@ const PatientDeposit = ({ medexUser }: any) => {
     }
   };
   const patientDepositHandler = async () => {
+    setOpenModal(()=>true);
     if (medexUser?.appUserId) {
       // const patientDeposit: any =
       await patientDepositService
-        .getPatientDepositByAppUserId(medexUser?.appUserId)
+        .getPatientDepositByAppUserDisplayId(medexUser?.appUserDisplayId)
         .then((res: any) => {
           setPatientDepositData(res?.data?.singlePatientDepositData);
-          console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
+          // console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
         });
       setPatientAppUserId(medexUser?.appUserId);
     }
@@ -135,8 +137,10 @@ const PatientDeposit = ({ medexUser }: any) => {
       );
       setDepositLimit(() => scopesFromPreference?.[0]?.preferenceInfo?.limit);
     }
+    setOpenModal(()=>false);
   };
   const createPatientDepositHandler = async () => {
+    setOpenModal(()=>true);
     const patientDepositFilter: any = await patientDepositService
       .getPatientDepositByAppUserId(medexUser?.appUserId)
       .then((res: any) => { console.log(res, "medexuser details") });
@@ -185,9 +189,10 @@ const PatientDeposit = ({ medexUser }: any) => {
         setSuccessMessage("Deposit Created Succesfully");
         setOpen(true);
       } catch (error) {
-        console.log(`Error${error}`);
+        // console.log(`Error${error}`);
       }
     }
+    setOpenModal(()=>false);
   };
 
   const PatientDepositDetails = [
@@ -233,8 +238,9 @@ const PatientDeposit = ({ medexUser }: any) => {
   };
 
   const createPaymentOrder = async () => {
+    setOpenModal(()=>true);
     setLoading(true);
-    console.log(paymentOrderCreate, medexUser, "paymentOrderCreate");
+    // console.log(paymentOrderCreate, medexUser, "paymentOrderCreate");
 
     checkoutService.paymentCheckoutCreate(paymentOrderCreate).then((res) => {
       if (res?.data?.checkoutId) {
@@ -251,6 +257,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       }
     });
     setLoading(false);
+    setOpenModal(()=>false);
   };
 
   const patientDepositRechargehandler = async () => {
@@ -293,28 +300,18 @@ const PatientDeposit = ({ medexUser }: any) => {
   }
 
   const refundHandler = async () => {
+    setOpenModal(()=>true);
     if (refundAmount === 0) {
       setShowAlert(true);
       setAlertMessage("Refund Amount should be greater than zero");
+      setOpenModal(()=>false);
       return;
     } else if (
       reason != "" &&
       Number(refundAmount) * 100 <= Number(patientDepositData?.totalBalance) &&
       Number(refundAmount) > 0
     ) {
-      // const Payments: any = [
-      //   {
-      //     gatewayReferenceNo: uuidv4(), //queryParams.checkoutId,
-      //     paymentMethod: "medex_patientDeposit",
-      //     paymentAmount: Math.round(Number(refundAmount) * 100),
-      //     paymentStatus: "captured",
-      //     paymentDate: moment().unix(),
-      //     paymentDisplayId: "",
-      //     paymentGateway: "medex_patientDeposit",
-      //     paymentReceivedBy: loggedInUser?.sub,
-      //   },
-      // ];
-
+      
       patientDepositData.transactionAmount = Number(refundAmount) * 100;
       patientDepositData.transactionType = "debit";
       // patientDepositData.refundInfo = refundDetailsBank
@@ -354,13 +351,14 @@ const PatientDeposit = ({ medexUser }: any) => {
       if (objHoldFunds?.data?.ahllPatientDeposit === "No sufficient funds available....!") {
         setShowAlert(true);
         setAlertMessage(objHoldFunds?.data?.ahllPatientDeposit);
+        setOpenModal(()=>false);
         return;
       }
       else {
         await creditNoteService
           .createCreditNote(creditNoteShema)
           .then((res) =>
-            console.log("creditNoteid deposit uhid", res, creditNoteShema)
+             console.log("creditNoteid deposit uhid", res, creditNoteShema)
           );
       }
       setOpenDialogBox(false);
@@ -372,6 +370,7 @@ const PatientDeposit = ({ medexUser }: any) => {
       setShowAlert(true);
       setAlertMessage("Please enter all details accordingly");
     }
+    setOpenModal(()=>false);
   };
 
   const initiateRefund = () => {
@@ -383,6 +382,7 @@ const PatientDeposit = ({ medexUser }: any) => {
 
   return (
     <>
+    <Model onClose={() => setOpenModal(false)} show={openModal} />
       <div>
         {medexUser?.deactivatedInfo ? null : (
           <div className=" flex">

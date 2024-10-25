@@ -18,23 +18,27 @@ import "antd/dist/antd.css";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { CardiologyStatus } from "../../models/MedexOrder";
+import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
 
 function SignOffReports() {
   const DEFAULT_DATE_RANGE: any = [
-    moment().subtract(1, "d").startOf("day"),
-    moment().endOf("day"),
+    moment.tz("Asia/Kolkata").startOf('day'),
+    moment.tz("Asia/Kolkata").endOf('day')
   ];
   const [dateFilters, setDateFilters] = useState<any>({
-    from: DEFAULT_DATE_RANGE[0].unix(),
-    to: DEFAULT_DATE_RANGE[1].unix(),
+    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
+  // console.log("dateFiltersdateFilters1",dateFilters)
+
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
   const onDateChange = (dates: any, dateStrings: any) => {
+    // console.log('onDateChange', dates)
     setSelectedDateRanges(dates);
     if (!dates) {
       setOpenCalendar(false);
@@ -57,8 +61,8 @@ function SignOffReports() {
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
-        from: dates[0].startOf("day").unix(),
-        to: dates[1].endOf("day").unix(),
+        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
       };
       setDateFilters(dateFilters);
     } else {
@@ -165,10 +169,20 @@ function SignOffReports() {
 
 
   const clearFilter = () => {
-    setPatientName("");
-    setLabNumber("");
-    setCardiologyDataByFilter(cardiologyData);
-    setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setPatientName(()=>"");
+    setLabNumber(()=>"");
+    setDepartmentFilterBy(()=>"");
+    setTestName(()=>"")
+    setCardiologyDataByFilter(()=>[]);
+    setDateFilters(
+      {
+        from: DEFAULT_DATE_RANGE[0].unix(),
+        to: DEFAULT_DATE_RANGE[1].unix(),
+      }
+    )
+    setSelectedDateRanges(
+      DEFAULT_DATE_RANGE
+    );
   };
 
 
@@ -189,20 +203,20 @@ function SignOffReports() {
     }
 
     const getCollection = await cardiologyService.cardiologyTests(filters);
-    console.log(getCollection?.data?.data, "cardiologyData")
+    // console.log(getCollection?.data?.data, "cardiologyData")
     setCardiologyDataByFilter(getCollection?.data?.data,);
     setCardiologyData(getCollection?.data?.data,);
   };
 
   {
-    console.log(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      "facilityId1111"
-    );
+    // console.log(
+    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    //   "facilityId1111"
+    // );
   }
 
   {
-    console.log(currentPostInPage, "currentPostInPage11");
+    // console.log(currentPostInPage, "currentPostInPage11");
   }
 
   const routeToCardiology = (reportId: any) => {
@@ -237,7 +251,7 @@ function SignOffReports() {
               open={openCalendar}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}

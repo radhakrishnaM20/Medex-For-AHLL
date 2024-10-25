@@ -27,7 +27,8 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ahllCustomerReports from "../../services/reports.service";
 import { REPORT_TYPE } from "../../constants/index";
 import emrService from "../../services/emr.service";
-
+import Model from "../Billing/model";
+import AlertMesseages from "../Billing/AlertMesseages";
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -45,8 +46,12 @@ function Cardiology() {
   const [hideScmTestInfo, setHideScmTestInfo] = useState(false);
   const [loading, setLoading] = useState(false);
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
-
-
+  const [disableSaveButton, setDisableSaveButton] = useState(false);
+  const [reportStatus, setReportStatus] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<any>("")
+  const [isPacsRequired, setIsPacsRequired] = useState(router?.query?.isRequired ? router?.query?.isRequired : false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -55,7 +60,7 @@ function Cardiology() {
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
     );
-    console.log(cardiologyPreferences, `cardiologyPreferencess`);
+    // console.log(cardiologyPreferences, `cardiologyPreferencess`);
     setOneHubUserPreferences(cardiologyPreferences);
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
@@ -72,11 +77,12 @@ function Cardiology() {
   }, [userPreferences]);
 
   const apiBody = CardiologyReportSchema;
+
   const getDiagnosisItems = async (reportId: any) => {
     let filters: any = {};
     filters["reportId"] = router?.query?.reportId;
     const getData = await cardiologyService.cardiologyTestByReportId(reportId);
-    console.log("getData444455", getData);
+    // console.log("getData444455", getData);
     setCardiologyData({ ...getData });
     (apiBody.clientId = getData?.clientId),
       (apiBody.reportId = reportId),
@@ -88,9 +94,13 @@ function Cardiology() {
     apiBody.fulfillmentDisplayId = getData?.fulfillmentDisplayId;
     apiBody.fulfillmentId = getData?.fulfillmentId;
     apiBody.group = getData?.group;
+    apiBody.subStatus = getData?.subStatus;
     apiBody.orderInfo = getData?.orderInfo;
     apiBody.reportDocuments = getData?.reportDocuments;
     apiBody.reportImages = getData?.reportImages;
+    apiBody.isPacsRequired = getData?.isPacsRequired;
+    apiBody.Req_Proc_Priority = getData?.Req_Proc_Priority;
+    apiBody.pacsStatus = getData?.pacsStatus;
     apiBody.reportNotes = getData?.reportNotes?.length
       ? getData?.reportNotes
       : [];
@@ -107,12 +117,16 @@ function Cardiology() {
       ? getData?.suggestedScmItems
       : [];
     apiBody.scmItemsUsed = getData?.scmItemsUsed ? getData?.scmItemsUsed : [];
-    console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
+    apiBody.isProHealth = getData?.isProHealth;
+    setReportStatus(() => getData?.status);
+    // console.log("apiBodyapiBody", getData?.reportNotes, apiBody?.reportNotes);
     if (getData?.reportNotes?.length > 0) {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
     }
-
+    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true) {
+      setIsPacsRequired(() => getData?.isPacsRequired);
+    }
     if (getData?.conductingDoctorInfo?.conductedById) {
       if (
         getData?.conductingDoctorInfo?.conductedById ===
@@ -127,21 +141,21 @@ function Cardiology() {
     }
   };
 
- 
+
 
   useEffect(() => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
-    if(apiBody?.conductingDoctorInfo ){
+    if (apiBody?.conductingDoctorInfo) {
       getDoctorInfo();
     }
   }, [router?.query?.reportId, loggedInUser]);
 
-  const getDoctorInfo = async()=>{
+  const getDoctorInfo = async () => {
     await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any={};
+        let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
           if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
             ResourceInfoFromEMRSchema = {
@@ -149,8 +163,8 @@ function Cardiology() {
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            setEmrResourceInfoFromEMR({...ResourceInfoFromEMRSchema});
-            console.log("ResourceInfoFromEMRSchema",ResourceInfoFromEMRSchema)
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
           }
         }
         );
@@ -158,341 +172,77 @@ function Cardiology() {
     })
   }
 
+
   const updateCardiologyData = async (e: any) => {
+    // console.log("cardiologyDatacardiologyData", cardiologyData, reportStatus, apiBody)
+    if (reportStatus === CardiologyStatus?.ASSIGNED_TO_DOCTOR) {
+      apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor and try again once.');
+        return;
+      }
+    }
+    else if (reportStatus === CardiologyStatus?.REPORT_SIGNED_OFF) {
+      apiBody.status = reportStatus;
+      if (!apiBody?.conductingDoctorInfo?.conductedByName || apiBody?.conductingDoctorInfo?.conductedByName === '' || apiBody?.conductingDoctorInfo?.conductedByName === undefined || apiBody?.conductingDoctorInfo?.conductedByName === null || !apiBody?.conductingDoctorInfo) {
+        setOpen(true);
+        setAlertMessage('Please select doctor properly and try again once.');
+        return;
+      }
+    }
+    else if (apiBody?.status !== CardiologyStatus?.REPORT_CANCELLED) {
+      apiBody.status = reportStatus;
+    }
+    if (isPacsRequired === 'true' && reportStatus === CardiologyStatus?.PATIENT_ARRIVED && (apiBody?.Req_Proc_Priority === "" || apiBody?.Req_Proc_Priority === " " || apiBody?.Req_Proc_Priority === undefined || apiBody?.Req_Proc_Priority === null)) {
+      setOpen(true);
+      setAlertMessage('Please select Priority');
+      return;
+    }
+    setOpenModal(() => true);
     setOpenCommentBox(false);
     setOpenDocModal(false);
     let cardiologyData = apiBody;
-    console.log(cardiologyData?.status, `changedStatus`);
-    await cardiologyService
-      .addCardiologyReport({ cardiologyData })
-      .then((response: any) => {
-        console.log("next response", response);
+    cardiologyData.isPacsRequired = cardiologyData?.isPacsRequired ? cardiologyData?.isPacsRequired : isPacsRequired;
+    // console.log(cardiologyData?.status, `changedStatus`);
+    try {
+      const response: any = await cardiologyService.addCardiologyReport({ cardiologyData });
+      if (response?.data?.Report === 'Please configure the modality and try again once') {
+        // const message = `Error Updating report status`;
+        // console.log(response?.data?.Report);
+        toast.error(response?.data?.Report);
+      } else {
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
-      })
-      .catch((err) => {
-        const message = `Error Updating report status`;
-        console.log(message, err);
-        toast.error(message);
-      });
-      console.log(
-        `cardiologyDatareport`,
-        cardiologyData
-      );
-   await getDiagnosisItems(router?.query?.reportId);
-   let res = await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById)
-
-   
-console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
-    if (cardiologyData?.status === CardiologyStatus.REPORT_SIGNED_OFF) {
-
-      let html = `<!DOCTYPE html>
-      <html>
-         <head>
-            <title>Cardiology Report</title>
-            <style>
-            
-               @page {
-               size: A4;
-               margin: 0;
-               }
-               body {
-               margin: 0;
-               }
-               .page-footer {
-               position: fixed;
-               height:100px;
-               bottom: 0;
-               width: 100%;
-               }
-               .page-header {
-               position: fixed;
-               height:100px;
-               top: 0mm;
-               width: 100%;
-               }
-               .center {
-               text-align: center;
-               }  
-               .page {
-               page-break-after: always;
-               }
-               @media print {
-               thead {
-               display: table-header-group;
-               }
-               tfoot {
-               display: table-footer-group;
-               }
-               button {
-               display: none;
-               }
-               }
-               .notes{
-                padding-top: 20px;
-              }
-              .header, .footer {
-               position: fixed;
-               height:100px;
-               top: 0;
-               }
-               .footer {
-                 bottom:0
-               }
-               .content{
-                padding-left: 2rem;
-                padding-right: 2rem;
-              }
-               .grid-container {
-               display: grid;
-               row-gap: 5px;
-               grid-template-columns: repeat(4, 200px);
-               }
-               .p1 {
-               font-family: "Times New Roman", Times, serif;
-               }
-               .grid-item {
-               padding: 1px;
-               text-align: left;
-               }
-               .left{
-               text-align: left
-               }
-               .urlImg{
-                height: 70px;
-                width: 90px;
-                padding-left: 42rem;
-              }
-               .right{
-               text-align: right;
-               font-weight: 900;
-               }
-               #background{
-               position:fixed;
-               z-index:0;
-               color: #0d745e;
-               font-size: 100px;
-               font-weight: 400px;
-               display: flex;
-               justify-content: center;
-               align-items: center; 
-               top: 0;
-               left: 0;
-               right: 0;
-               bottom: 0;
-               opacity: 0.2;
-               }
-               #bg-text
-               {
-               color:lightgrey;
-               font-size:100px;
-               transform:rotate(300deg);
-               -webkit-transform:rotate(300deg);
-               }
-               .empty-footer {
-                height:100px
-                }
-                .empty-header{
-                  height:140px
-                }
-            </style>
-         </head>
-         <body>
-         <table style="width: 100%;">
-          <thead>
-            <th>
-              <td>
-                <div class="empty-header"></div>
-              </td>
-            </th>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-               <div class="content">
-                <div>
-                <div style="padding: 10px; font-size: 15px;">
-                <table style="width: 100%; border-collapse: collapse;">
-                   <tr>
-                      <td style="padding: 2px ; width: 20%; vertical-align: top">Patient Name</td>
-                      <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.fullName}</td>
-                      <td style="padding: 2px ; width: 20%;vertical-align: top">Age</td>
-                      <td style="padding: 2px ; width: 30%;vertical-align: top">:&nbsp${dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}</td>
-                   </tr>
-                   <tr>
-                      <td style="padding: 2px ;vertical-align: top">UHID</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.customerInfo?.appUserDisplayId}</td>
-                      <td style="padding: 2px ;vertical-align: top">OP Visit No.</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.orderInfo?.visitDisplayId}</td>
-                   </tr>
-                   <tr>
-                      <td style="padding: 2px ;vertical-align: top">Printed On</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}</td>
-                      <td style="padding: 2px ;vertical-align: top">Adm/Consult Doctor</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${cardiologyData?.conductingDoctorInfo?.conductedByName ? cardiologyData?.conductingDoctorInfo?.conductedByName : "--"}</td>
-                   </tr>
-                   <tr>
-                      <td style="padding: 2px ;vertical-align: top">Department</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${"Cardiology"}</td>
-                      <td style="padding: 2px ;vertical-align: top">Qualification</td>
-                      <td style="padding: 2px ;vertical-align: top">:&nbsp${getEmrResourceInfoFromEMR?.qualification
-                        ?  getEmrResourceInfoFromEMR?.qualification
-                        : "--" }</td>
-                   </tr>
-                   <tr>
-                      <td style="padding:2px ;vertical-align: top">Registration No.</td>
-                      <td style="padding:2px;vertical-align: top" colspan="3">:&nbsp${ getEmrResourceInfoFromEMR?.registrationId
-                        ?  getEmrResourceInfoFromEMR?.registrationId
-                        : "--"}</td>
-                   </tr>
-                </table>
-             </div>
-            <hr>
-            <div class="center ; p1">
-                ${
-                  cardiologyData?.serviceType ==
-                  "AHLL_CARDIOLOGY_CONSULTATION"
-                    ? `<h3>DEPARTMENT OF CARDIOLOGY</h3>`
-                    : `<h3>DEPARTMENT OF RADIOLOGY</h3>`
-                }
-                <hr>
-                <h4>${
-                  cardiologyData?.testName ? cardiologyData?.testName : "--"
-                }</h4>
-                <hr>
-            </div>
-                  </div>
-                  <div>
-                      <div>
-                          <div id="background">
-                              ${
-                                cardiologyData?.status !== "report_signed_off"
-                                  ? `<p id="bg-text"> Provisional Report</p>`
-                                  : ""
-                              }
-                          </div>
-                          <div class="notes; p1">
-                              ${
-                                cardiologyData?.reportNotes?.[
-                                  cardiologyData?.reportNotes?.length - 1
-                                ]?.notes
-                                  ? cardiologyData?.reportNotes?.[
-                                    cardiologyData?.reportNotes
-                                        ?.length - 1
-                                    ]?.notes
-                                  : "No Reports Available"
-                              }
-                          </div>
-                          <p class="center">---End Of The Report---</p>
-                          <div class="p1">
-                              ${
-                                cardiologyData?.conductingDoctorInfo?.signUrl
-                                  ? `<img class="urlImg" src="${cardiologyData?.conductingDoctorInfo?.signUrl}"/>`
-                                  : ""
-                              }
-                              <p class="right">${
-                                cardiologyData?.conductingDoctorInfo
-                                  ?.conductedByName
-                                  ? cardiologyData?.conductingDoctorInfo
-                                      ?.conductedByName
-                                  : "--"
-                              }</p>
-                              <div style="text-align: right;">
-                              ${getEmrResourceInfoFromEMR?.qualification
-                                ?  getEmrResourceInfoFromEMR?.qualification
-                                : "--" }
-                        </div>
-                        <div style="text-align: right;">
-                         ${"Cardiology"}
-                        </div>
-                          </div>
-                      </div>
-                  </div>
-                </div>
-               </div>              
-              </td>
-            </tr>
-          </tbody>
-          <tfoot>
-          <tr>
-          <td>
-            <div class="empty-footer">&nbsp;</div>
-          </td>
-           </tr>
-          </tfoot>
-         </table>
-         ${
-           logo?.preferenceInfo?.headerLogo 
-             ? `<div class="header">
-          <img class="page-header" src="${logo?.preferenceInfo?.headerLogo}"/>
-       </div> `
-             : ""
-         }
-        ${
-          logo?.preferenceInfo?.footerLogo 
-            ? ` <div class="footer">
-        <img class="page-footer" src="${logo?.preferenceInfo?.footerLogo}"/>
-     </div>`
-            : ""
-        }
-   </body>
-      </html>
-      `;
-
-      console.log(html,"html-pdf");
-      let finalTemplate = html;
-      // saving the template details in blob
-      const uploadReport = await blobService.uploadDocStringToBlob(
-        finalTemplate
-      );
-      const result = JSON.parse(JSON.stringify(uploadReport));
-      setReportBlobUrl(result.data.data.blobUrl);
-
-      
-
-      const createReportObj = {
-        medexUid: cardiologyData?.customerInfo?.medexUID,
-        prismUHID: cardiologyData?.customerInfo?.appUserDisplayId,
-        reportDescription: "",
-        reportType: REPORT_TYPE?.CARDIOLOGY_REPORT,
-        // cardiologyData?.serviceType == "AHLL_CARDIOLOGY_CONSULTATION"
-        //   ? "CARDIOLOGY_REPORT"
-        //   : "CARDIOLOGY_REPORT",
-        additionalParams: {
-          visitDisplayId: cardiologyData?.orderInfo?.visitDisplayId,
-          orderBillId: cardiologyData?.orderInfo?.orderBillId
-
-        },
-        customerInfo: {
-          email:cardiologyData?.customerInfo?.email,
-          fullName: cardiologyData?.customerInfo?.fullName,
-          mobileNumber: cardiologyData?.customerInfo?.phone,
-        },
-        providerInfo: {
-          doctorName: cardiologyData?.conductingDoctorInfo?.conductedByName,
-        },
-        reportUrl: result?.data?.data?.blobUrl,
-        reportData: {
-          test: cardiologyData?.testName,
-        },
-        sourceInfo: {
-          sourceName: "",
-        },
-        reportRefId: cardiologyData?.fulfillmentDisplayId
-      };
-      await ahllCustomerReports.createReports(createReportObj);
-      console.log(createReportObj, "createreportcreatereport");
+      }
+    }
+    catch (error) {
+      const message = `Error Updating report status`;
+      // console.log(message, err);
+      toast.error(message);
     }
 
-    // console.log(cardiologyData,"cardiologyDatacardiologyData")
+
+    // console.log(
+    //   `cardiologyDatareport`,
+    //   cardiologyData
+    // );
+    await getDiagnosisItems(router?.query?.reportId);
+    setOpenModal(() => false);
   };
 
- 
-
-  
-  console.log(openCommentBox, apiBody, `OpenCommentBox`);
+  // console.log(openCommentBox, apiBody, reportStatus, `OpenCommentBox`);
   return (
     <div>
+      <AlertMesseages
+        open={open}
+        setOpen={setOpen}
+        message={alertMessage}
+      />
+      <div>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
       <StatusActionCenter
         cardiologyData={cardiologyData}
         openCommentBox={openCommentBox}
@@ -502,6 +252,9 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
         apiBody={apiBody}
         loading={loading}
         setLoading={setLoading}
+        setReportStatus={setReportStatus}
+        setCardiologyData={setCardiologyData}
+        isPacs={isPacsRequired}
       />
       <TemplatesInfo
         cardiologyData={cardiologyData}
@@ -520,6 +273,9 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
         setOpenDocModal={setOpenDocModal}
         loading={loading}
         setLoading={setLoading}
+        disableSaveButton={disableSaveButton}
+        setDisableSaveButton={setDisableSaveButton}
+        isPacs={isPacsRequired}
       />
 
       <div className="overflow-y-scroll lg:h-full">
@@ -531,6 +287,8 @@ console.log(cardiologyData,getEmrResourceInfoFromEMR,"REPORT_SIGNED_OFF-123");
           setReversedReportNotes={setReversedReportNotes}
           loading={loading}
           setLoading={setLoading}
+          disableSaveButton={disableSaveButton}
+          setDisableSaveButton={setDisableSaveButton}
         />
       </div>
       {/* {console.log("hideScmTestInfo", hideScmTestInfo)}

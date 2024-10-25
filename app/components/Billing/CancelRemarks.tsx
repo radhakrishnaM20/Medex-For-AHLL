@@ -2,7 +2,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Fragment, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Message from "../Billing/Message";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, RefundTypes } from "../../models/MedexOrder";
 import { Select } from "antd";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -10,6 +10,9 @@ import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
 import patientDepositService from "../../services/patientDeposit.service";
 import OrderStatus from "./OrdersStatus";
+import ordersService from "../../services/orders.service";
+import Loader from "./Loader";
+import Model from "./model";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -19,7 +22,8 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason,
   setReason,
-  cancelRequestedCount
+  cancelRequestedCount,
+  disabled
 }: any) => {
   const router = useRouter();
   const {
@@ -33,6 +37,10 @@ const CancelRemarksDialogBox = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [refBillNo, setRefBillNo] = useState();
+  const [refBillDetail, setRefBillDetails] = useState<any>();
+  const [loading, setLoading] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",
@@ -51,7 +59,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData",ApiData, ApiData?.lineItems?.length)
+  // console.log("ApiDataApiDataApiDataApiDataApiDataApiDataApiData", ApiData, ApiData?.lineItems?.length, refundDetailsBank?.refundMode, ApiData?.refundInfo?.refundMode)
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -87,9 +95,13 @@ const CancelRemarksDialogBox = ({
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
       );
     }
-    let lineItemLength :any = 0;
-    lineItemLength = ApiData.lineItems?.lenhth 
-    console.log("lineItemLength",lineItemLength, cancelRequestedCount)
+    let lineItemLength: any = 0;
+    lineItemLength = ApiData?.lineItems?.length
+    if (disabled === true) {
+      setRefBillNo(() => ApiData?.cancelRefBillNo);
+      getOrderdetailsByBillNo(ApiData?.cancelRefBillNo);
+    }
+    // console.log("lineItemLength", lineItemLength, cancelRequestedCount)
   }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {
@@ -99,14 +111,14 @@ const CancelRemarksDialogBox = ({
       ApiData.cancelInfo.cancelReason = reason;
     }
   };
-  
+
   const handleValidation = async () => {
-  
+    setOpenModal(() => true);
     let patientDepositExists = false
     if (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) {
       cancelPackage();
     } else {
-      if (refundDetailsBank?.refundMode === "nonRefundable") {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
           .then((res) => {
@@ -114,14 +126,14 @@ const CancelRemarksDialogBox = ({
           });
       }
 
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists) {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
       }
       else if (
-        (refundDetailsBank?.refundMode === "refundable" &&
+        (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE &&
           (refundDetailsBank?.accountName === "" ||
             refundDetailsBank?.accountNo === "" ||
             refundDetailsBank?.ifsc === "" ||
@@ -143,160 +155,325 @@ const CancelRemarksDialogBox = ({
         return;
       } else {
         ApiData.refundInfo = refundDetailsBank;
+        ApiData.cancelRefBillNo = refBillNo;
         setApiSchemaData(() => ApiData);
         cancelPackage();
         setDisableSubmitButton(true);
       }
-      
     }
-    
+    setOpenModal(() => false);
   };
 
+  const getOrderdetailsByBillNo = async (objRefBillNo: any) => {
+    setLoading(() => true);
+
+    if (objRefBillNo) {
+      let orderBillId: any = await ordersService.getOrderByOrderBillId(objRefBillNo);
+      if (orderBillId?.data?.order) {
+        setRefBillDetails(() => orderBillId?.data?.order);
+      }
+      else {
+        setAlertMessage(`No data found against bill no : ${objRefBillNo}`);
+        setAlertMessageStatus(true);
+      }
+    } else {
+      if (disabled === false) {
+        setAlertMessage("Please enter bill no");
+        setAlertMessageStatus(true);
+      }
+    }
+    setLoading(() => false);
+  }
+
   return (
-    <Transition.Root show={openCancelRemarks} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={setOpenCancelRemarks}>
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
-          <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
-        </Transition.Child>
+    <>
+      <div>
+        <Model onClose={() => setOpenModal(false)} show={openModal} />
+      </div>
+      <Transition.Root show={openCancelRemarks} as={Fragment}>
+        <Dialog as="div" className="relative z-10" onClose={setOpenCancelRemarks}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+          </Transition.Child>
 
-        <div className="fixed z-10 inset-0 overflow-y-auto">
-          <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              enterTo="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-              <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-lg sm:w-full">
-                <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                  {
-                    (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) ?
-                      null :
-                      <>
-                        <div className="text-left px-5">
-                          <label className="text-sm">
-                            Refund Mode <span className="text-red-600 pr-2">*</span>
-                          </label>
-                          <select
-                            id="refundMode"
-                            name="refundMode"
-                            value={refundDetailsBank?.refundMode}
-                            onChange={(e) => getBankDetails(e)}
-                          >
-                            <option value=""> Select </option>
-                            <option value="refundable">Refundable</option>
-                            <option value="nonRefundable">Non-Refundable</option>
-                            {(cancelRequestedCount === ApiData?.lineItems?.length || (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)) ? <option value="cancelWithoutRefundable">Cancel-Without-Refund</option> : null}
-                          </select>
-
-                        </div>
-                        <Message
-                          ApiData={ApiData}
-                          refundDetailsBank={refundDetailsBank}
-                          setRefundDetailsBank={setRefundDetailsBank}
-                          getBankDetails={getBankDetails}
-                        />
-                      </>
-                  }
-
-                  <div className="sm:items-start pt-2">
-                    <Dialog.Title
-                      as="h3"
-                      className="w-500 text-sm leading-6 font-medium text-gray-900 ml-5"
-                    >
-                      Reason for Cancellation{" "}
-                      <span className="text-red-600">*</span>
-                    </Dialog.Title>
-                    <Dialog.Title
-                      as="h3"
-                      className="w-500 text-md leading-6 font-medium text-gray-900"
-                    >
-                      <div>
-                        <div className="">
-                          <div className="pl-4 ml-1">
-                            <Controller
-                              render={({ field }) => (
-                                <select
-                                  {...field}
-                                  id="reason"
-                                  name="reason"
-                                  required
-                                  value={reason}
-                                  // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Please select reason"
-                                  onChange={(e) => reasonHandler(e)}
-                                >
-                                  <option hidden>Select</option>
-                                  {reasonList?.map((reason: any, idx: any) => (
-                                    <option
-                                      key={idx}
+          <div className="fixed z-10 inset-0 overflow-y-auto">
+            <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
+              <Transition.Child
+                as={Fragment}
+                enter="ease-out duration-300"
+                enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                enterTo="opacity-100 translate-y-0 sm:scale-100"
+                leave="ease-in duration-200"
+                leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+                leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              >
+                <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 w-3/4">
+                  <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    {
+                      (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) === 100 || ApiData?.dueAmount > 0) ?
+                        <>
+                          <div className="grid grid-cols-2 gap-4 items-center">
+                            {/* Reason for Cancellation */}
+                            <div className="col-span-1">
+                              <h3 className="text-sm font-medium text-gray-900">
+                                Reason for Cancellation <span className="text-red-600">*</span>
+                              </h3>
+                              <div className="mt-1">
+                                <Controller
+                                  render={({ field }) => (
+                                    <select
+                                      {...field}
+                                      id="reason"
+                                      name="reason"
+                                      required
+                                      disabled={disabled}
                                       value={reason}
-                                      style={{ marginLeft: "20px" }}
+                                      className="w-full mt-1 p-2 border rounded-md"
+                                      placeholder="Please select reason"
+                                      onChange={(e) => reasonHandler(e)}
                                     >
-                                      {reason}
-                                    </option>
-                                  ))}
-                                </select>
-                              )}
-                              name="Please select reason"
-                              control={control}
-                              rules={{ required: true }}
-                            />
-                            {errors.reason &&
-                              errors.reason.type === "required" && (
-                                <p
-                                  role="alert"
-                                  className="text-red-500 text-xs pt-1"
-                                >
-                                  Reason is required
-                                </p>
-                              )}
+                                      <option >Select</option>
+                                      {reasonList?.map((reason: any, idx: any) => (
+                                        <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
+                                          {reason}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                  name="Please select reason"
+                                  control={control}
+                                  rules={{ required: true }}
+                                />
+                                {errors.reason && errors.reason.type === "required" && (
+                                  <p role="alert" className="text-red-500 text-xs pt-1">
+                                    Reason is required
+                                  </p>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    </Dialog.Title>
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  {
-                    disableSubmitButton === false ?
-                    <button
-                    type="button"
-                    onClick={handleValidation}
-                    disabled={ reason === undefined || reason === null || reason ===  "" }
-                    className={
-                      reason === undefined || reason === null || reason === ""
-                        ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-                        : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        </> :
+                        <>
+                          <div className="grid grid-cols-2 gap-4 items-center">
+                            {/* Refund Mode */}
+                            <div className="col-span-1">
+                              <label className="text-sm">
+                                Refund Mode <span className="text-red-600 pr-2">*</span>
+                              </label>
+                              <select
+                                id="refundMode"
+                                name="refundMode"
+                                disabled={disabled}
+                                value={refundDetailsBank?.refundMode ? refundDetailsBank?.refundMode : ApiData?.refundInfo?.refundMode}
+                                onChange={(e) => getBankDetails(e)}
+                                className="w-full mt-1 p-2 border rounded-md"
+                              >
+                                <option value=""> Select </option>
+                                <option value="refundable">Refundable</option>
+                                <option value="nonRefundable">Non-Refundable</option>
+                                {(cancelRequestedCount === ApiData?.lineItems?.length
+                                  ||
+                                  (cancelRequestedCount === ApiData?.lineItems?.length && ApiData?.status !== MedexOrderStatus?.CLOSED)
+                                ) ? (
+                                  <option value="cancelWithoutRefundable">Cancel-Without-Refund</option>
+                                ) : null}
+                              </select>
+                            </div>
+
+                            {/* Reason for Cancellation */}
+                            <div className="col-span-1">
+                              <h3 className="text-sm font-medium text-gray-900">
+                                Reason for Cancellation <span className="text-red-600">*</span>
+                              </h3>
+                              <div className="mt-1">
+                                <Controller
+                                  render={({ field }) => (
+                                    <select
+                                      {...field}
+                                      id="reason"
+                                      name="reason"
+                                      required
+                                      disabled={disabled}
+                                      value={reason}
+                                      className="w-full mt-1 p-2 border rounded-md"
+                                      placeholder="Please select reason"
+                                      onChange={(e) => reasonHandler(e)}
+                                    >
+                                      <option >Select</option>
+                                      {reasonList?.map((reason: any, idx: any) => (
+                                        <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
+                                          {reason}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  )}
+                                  name="Please select reason"
+                                  control={control}
+                                  rules={{ required: true }}
+                                />
+                                {errors.reason && errors.reason.type === "required" && (
+                                  <p role="alert" className="text-red-500 text-xs pt-1">
+                                    Reason is required
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="col-span-1">
+                              <label className="text-sm ml-1">
+                                Ref.Bill No
+                              </label>
+                              <input
+                                type="text"
+                                name="txtRefBillNo"
+                                maxLength={20}
+                                id="txtRefBillNo"
+                                disabled={disabled}
+                                className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                value={refBillNo}
+                                onChange={(e: any) => setRefBillNo(e.target.value)}
+                                placeholder="Ref.Bill No"
+                              />
+                            </div>
+                            <div className="col-span-1">
+                              {
+                                disabled === false && refBillNo ? (<button
+                                  type="button"
+
+                                  onClick={() => getOrderdetailsByBillNo(refBillNo)}
+                                  placeholder="Get bill details"
+                                  className="inline-flex items-center px-4 py-2 mt-6 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-300 hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                >
+                                  Get Details
+                                </button>) : null
+                              }
+
+                            </div>
+                            {
+                              loading ? <Loader loading={loading} /> : null
+                            }
+
+                          </div>
+                          {
+                            refBillDetail ? <div className="grid grid-cols-6 gap-4 mt-4 items-center px-5">
+
+                              <div className="text-left">
+                                <label className="text-sm">Order Status :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.status
+                                }
+                              </div>
+                              <div>
+                                <label className="text-sm">Order Type :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.orderType
+                                }
+                              </div>
+                              <div>
+                                <label className="text-sm">Total Amount :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.totalAmount
+                                }
+                              </div>
+
+                              <div className="text-left">
+                                <label className="text-sm">After Disc.Amt :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.totalAfterDiscount
+                                }
+                              </div>
+                              <div>
+                                <label className="text-sm">Paid Amount :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.amountPaid
+                                }
+                              </div>
+                              <div>
+                                <label className="text-sm">Due Amount :</label>
+                              </div>
+                              <div>
+                                {
+                                  refBillDetail?.dueAmount
+                                }
+                              </div>
+                            </div> : null
+                          }
+
+
+                          <Message
+                            ApiData={ApiData}
+                            refundDetailsBank={refundDetailsBank}
+                            setRefundDetailsBank={setRefundDetailsBank}
+                            getBankDetails={getBankDetails}
+                            disabled={disabled}
+                          />
+
+                        </>
                     }
-                  >
-                    Submit
-                  </button>: null
-                  }
-                
-                </div>
-              </Dialog.Panel>
-            </Transition.Child>
+                    {/* <>
+                      {
+                        ApiData?.cancelRefBillNo ? */}
+                    <>
+                      <div className="grid grid-cols-2 gap-4">
+
+                      </div>
+
+                    </>
+                    {/* : null
+                      }
+                    </> */}
+
+
+                  </div>
+                  <div className="flex justify-center">
+                    {
+                      disabled === false ? (
+                        disableSubmitButton === false ?
+                          <button
+                            type="button"
+
+                            onClick={handleValidation}
+                            disabled={reason === undefined || reason === null || reason === ""}
+                            className={
+                              reason === undefined || reason === null || reason === ""
+                                ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                                : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            }
+                          >
+                            Submit
+                          </button> : null) : null
+                    }
+
+                  </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
           </div>
-        </div>
-        <AlertMesseages
-          open={alertMessageStatus}
-          setOpen={setAlertMessageStatus}
-          message={alertMessage}
-        />
-      </Dialog>
-    </Transition.Root>
+          <AlertMesseages
+            open={alertMessageStatus}
+            setOpen={setAlertMessageStatus}
+            message={alertMessage}
+          />
+        </Dialog>
+      </Transition.Root>
+    </>
   );
 };
 export default CancelRemarksDialogBox;

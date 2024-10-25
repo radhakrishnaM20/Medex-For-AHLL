@@ -62,7 +62,7 @@ const statusLogOriginal = selectedTrackingItem?.statusLog || [];
       isInserted: true,
     });
   }
-  console.log("statusLog", statusLog);
+  // console.log("statusLog", statusLog);
 
   return (
     <Transition.Root show={show} as={Fragment}>

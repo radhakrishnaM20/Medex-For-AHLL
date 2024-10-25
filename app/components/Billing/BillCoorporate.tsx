@@ -24,7 +24,8 @@ const BillInfo = ({
   documentsRequired,
   setDocumentsRequired,
   setBillInstructions,
-  billInstructions
+  billInstructions,
+  setShown
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -42,23 +43,23 @@ const BillInfo = ({
     setCorporateAgreements(agreementPackages => []);
     if (employerId) {
       const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
+      // console.log(getItems?.data?.agreements,"getItems?.data?.agreements");
       setCorporateAgreements(getItems?.data?.agreements);
     }
   };
 
-  console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, "billInstructionsbillInstructions")
+  // console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
 
   useEffect(() => {
     getItemsOfRateCard(apiData?.employerInfo?.employerId);
     setDocumentsRequired(false);
-
   }, [apiData?.employerInfo?.employerId]);
 
   useEffect(() => {
-    getAgreementsAfterSaveAsDraft()
+    if (apiData?.agreementInfo?.agreementId) {
+      getAgreementsAfterSaveAsDraft()
+    }
   }, [apiData?.agreementInfo?.agreementId])
-
-  // console.log(apiData, "apiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiDataapiData");
 
   const getAgreementsAfterSaveAsDraft = async () => {
     setLoader(true)
@@ -84,18 +85,20 @@ const BillInfo = ({
   let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
+    setShown(()=>false);
+    // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
-    setTableItemData(tableItemData => []);
+    setTableItemData(() => []);
     // setAgreementPackages([...[]]);
     setAgreementData({ ...agreement });
     setSelectedAgreement({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent: agreement?.sponsershipPercentage,
+      sponsorshipPercent: agreement?.sponsershipPercentage ? agreement?.sponsershipPercentage : 0,
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
@@ -116,6 +119,7 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive
     };
+
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
@@ -153,7 +157,7 @@ const BillInfo = ({
     const uploadResult = await blobService.uploadBlob(data);
     const result = JSON.parse(JSON.stringify(uploadResult));
     const check = blobUrl.findIndex((e) => e.documentFor === info?.title)
-    console.log("blobUrl11111111", blobUrl)
+    // console.log("blobUrl11111111", blobUrl)
     if (check > -1) {
       blobUrl.splice(check, 1)
     }
@@ -180,13 +184,13 @@ const BillInfo = ({
     setLoading(false);
     fileInput.value = null
   };
-  console.log(apiData, blobUrl, selectedAgreement, "supportedDocuments-123")
+  // console.log(apiData, blobUrl, selectedAgreement, "supportedDocuments-123")
   const [alertMessage, setAlertMessage] = useState("");
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
-
+    // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+    setShown(()=>false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
@@ -200,6 +204,11 @@ const BillInfo = ({
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
 
+    if (skuInclusion?.package?.inclusions?.length === 0) {
+      setAlertMessage("Please Add Inclusions in this Package and try again once...!");
+      setOpen(true);
+      return;
+    }
 
     let agreementInfo = {
       aggrementId: apiData?.agreementInfo.agreementId,
@@ -273,6 +282,7 @@ const BillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
+      capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
       },
@@ -306,8 +316,9 @@ const BillInfo = ({
       taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
     tableItemData.push({ ...lineItemsSchema });
-
+    
     setTableItemData([...tableItemData]);
+    // setShown(()=>true);
   };
 
   const showSlider = (e) => {
@@ -329,13 +340,13 @@ const BillInfo = ({
       setBlobUrl(() => newBlobUrl);
     }
   };
-  console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
+  // console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
     getAgreementName()
     if (apiData?.supportedDocuments?.length > 0) {
       setBlobUrl(() => apiData?.supportedDocuments);
-      console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
+      // console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
     }
   }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 

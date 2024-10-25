@@ -56,6 +56,7 @@ function cardiologyDashboard() {
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
+  const [isPacs, setIspacs] = useState(false);
 
   useEffect(() => {
     if (userPreferences) {
@@ -65,6 +66,9 @@ function cardiologyDashboard() {
   const getAhllAppScopes = async () => {
 
     if (userPreferences?.length > 0) {
+      let objIsPacs = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_PACS_REQUIRED);
+      // console.log(objIsPacs, "objIsPacsobjIsPacs");
+      if (objIsPacs === undefined || objIsPacs === null || objIsPacs?.preferenceInfo?.isPACSRequired === false) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
 
@@ -78,8 +82,13 @@ function cardiologyDashboard() {
       setTabs(() => objTabs);
 
     }
-
-
+    else {
+      setIspacs(() => (objIsPacs?.preferenceInfo?.isPACSRequired === true && objIsPacs?.preferenceInfo?.isPACSRequiredForCardiology === true) ? true : false);
+      let objTabs = tabs?.filter((defaultTabs: any) => defaultTabs?.value === 'isCardiologyAllTestsEnable' || defaultTabs?.value === 'isCardiologyInProgressEnable' || defaultTabs?.value === 'isCardiologyRejectedReportsEnable');
+      // console.log(objTabs, "objTabs")
+      setTabs(() => objTabs);
+    }
+  }
 
   };
 
@@ -98,7 +107,7 @@ function cardiologyDashboard() {
     const selectedTab = tabs?.find((t: any) => t?.current);
     switch (selectedTab?.name) {
       case TabNames.ALL_RECORDS:
-        return <CardiologyDashboard />;
+        return <CardiologyDashboard isPacs={isPacs}/>;
       case TabNames.IN_PROGRESS:
         return <TabInProgress />;
       case TabNames.PATIENT_ARRIVED:
