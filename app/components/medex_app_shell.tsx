@@ -369,6 +369,7 @@ function MedeXAppShell({
 
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+      console.log(`userPreferences`,userPreferences)
       setOneHubUserPreferences(() => userPreferences)
       const scopesToDisplay: any = [];
       const navPreferences = userPreferences && userPreferences?.preferenceInfo ?
