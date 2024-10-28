@@ -2440,9 +2440,6 @@ const RetailBill = () => {
       }
     }
 
-    // if (disco) isDiscountApplicable
-    // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
-
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable
@@ -2531,6 +2528,8 @@ const RetailBill = () => {
         },
         visitType: items?.typeOfVisit,
       };
+
+      console.log(items,"itemsitemsitemsitemsitems-itemsitems");
 
       let lineItemsSchema = {
         rateCardInfo: {
@@ -2658,7 +2657,9 @@ const RetailBill = () => {
               ? items?.sku?.skuPrice
               : items?.visitCharge
             : items?.skuPrice,
-        discountAmount: 0
+        discountAmount: 0,
+        // isProHealth: items?.sku?.isProHealth ? items?.sku?.isProHealth : false,
+        isZenApplicable: items?.sku?.isZenApplicable ? items?.sku?.isZenApplicable : false
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
