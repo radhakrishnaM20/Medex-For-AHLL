@@ -318,7 +318,7 @@ const CorporateBill = () => {
       }
 
       if (queryId) {
-        alert('visit-Id');
+        // alert('visit-Id');
         apiSchemaFormat.employerInfo = {};
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(

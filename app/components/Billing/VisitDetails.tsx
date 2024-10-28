@@ -25,7 +25,7 @@ const VisitDetails = ({
   setApiSchemaData,
   apiSchemaData,
   setDiscountInfo,
-  discountInfo
+  discountInfo,selectedAgreement
 }: any) => {
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
@@ -411,7 +411,7 @@ const VisitDetails = ({
             : items?.skuPrice,
         discountAmount: 0,
         sponsorshipInfo: {
-          sponsorship: apiSchemaData?.agreementInfo?.sponsorshipPercent ? apiSchemaData?.agreementInfo?.sponsorshipPercent : 0,
+          sponsorship: selectedAgreement?.sponsorshipPercent ? selectedAgreement?.sponsorshipPercent : 0,
         },
         packageCategory: items?.sku?.packageCategory
       };

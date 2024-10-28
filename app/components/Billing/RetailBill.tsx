@@ -2077,7 +2077,7 @@ const RetailBill = () => {
 
   }, [orderId]);
 
-  
+
 
   const approveDiscount = () => {
     apiSchemaData.discountInfo.discountStatus = DiscountStatus.approved;
@@ -2501,6 +2501,11 @@ const RetailBill = () => {
                 open={openConsultation}
                 setOpen={setOpenConsultation}
                 tableItemData={tableItemData}
+                setTableItemData={setTableItemData}
+                setApiData={setApiSchemaData}
+                ApiData={apiSchemaData}
+                setDiscountInfo={setDiscountInfo}
+                discountInfo={discountInfo}
               />
             ) : null}
           </div>

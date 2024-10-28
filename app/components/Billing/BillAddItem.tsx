@@ -6,7 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
-import { DISCOUNT_APPLICABLE_TYPE, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexGenderType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexGenderType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
@@ -289,13 +289,13 @@ const BillAddItem = ({
         }
       });
     });
-    // console.log(newSkuSchema, "newSkuSchemanewSkuSchemanewSkuSchema");
-    const sortDataByAscendingOrder = newSkuSchema?.sort(function (
-      a: any,
-      b: any
-    ) {
-      return a?.sku?.skuName?.localeCompare(b?.sku?.skuName); //using String.prototype.localCompare()
-    });
+    
+    // const sortDataByAscendingOrder = newSkuSchema?.sort(function (
+    //   a: any,
+    //   b: any
+    // ) {
+    //   return a?.sku?.skuName?.localeCompare(b?.sku?.skuName); //using String.prototype.localCompare()
+    // });
     setFilterData(() => newSkuSchema);
     setItemsFromRateCard(() => newSkuSchema);
     setViewAllItems(() => newSkuSchema);
@@ -524,6 +524,7 @@ const BillAddItem = ({
     }
     // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
     onItemSelected(skuSchema);
+
     // } 
     // else {
     //   onItemSelected(items)
@@ -568,7 +569,7 @@ const BillAddItem = ({
     if (text.length > 0) {
       if (searchItemFrom === SearchItemFrom?.SKU) {
         skuList(text);
-        alert('list');
+        // alert('list');
       } else {
         searchItems(text);
       }
@@ -1001,7 +1002,7 @@ const BillAddItem = ({
         rateCardId: items?.rateCardId
       };
 
-      setApiSchemaData((apiSchemaData:any)=>({...apiSchemaData,rateCardInfo:rateCardInfo}));
+      setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, rateCardInfo: rateCardInfo }));
       tableItemData.push({ ...lineItemsSchema });
     }
 
@@ -1014,7 +1015,6 @@ const BillAddItem = ({
       });
 
     }
-    setTableItemData([...tableItemData]);
 
     console.log(apiSchemaData?.discountInfo, tableItemData, "discountInfodiscountInfo")
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
@@ -1023,15 +1023,16 @@ const BillAddItem = ({
     }
     else if ((discountInfo?.planId)) {
       console.log("applying line item wise disc")
-      // alert('Discount');
+
       applyDiscountPlan(discountInfo, tableItemData)
     }
 
+
+    setTableItemData([...tableItemData]);
     setLoading(() => false);
     setShown(() => true);
     return tableItemData;
   };
-
 
   const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 

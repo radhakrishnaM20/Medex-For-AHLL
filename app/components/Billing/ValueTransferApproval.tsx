@@ -75,6 +75,8 @@ const BillCancelProgress = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [dueAmountForEmail, setDueAmountForEmail] = useState(0)
+  const[shown,setShown]=useState(false);
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -124,8 +126,6 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.referrerName;
         apiSchemaFormat.referralInfo.referrerNameId =
           medexOrder?.referralInfo?.referrerNameId;
-
-
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -332,6 +332,7 @@ const BillCancelProgress = () => {
                 setCancelledItems={setCancelledItems}
                 setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 setLoading={setLoading}
+                setShown={setShown}
               />
             </div>
             <div>
@@ -350,6 +351,7 @@ const BillCancelProgress = () => {
                 cancelledItems={cancelledItems}
                 setOpenCommentBox={setOpenCommentBox}
                 setRefundableAmountForEmail={setRefundableAmountForEmail}
+                setDueAmountForEmail={setDueAmountForEmail}
                 VALUE_TRANSFER_APPROVAL_PENDING={MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING} // this is for applying condition for approval side,please re check it once before removing
               />
             </div>

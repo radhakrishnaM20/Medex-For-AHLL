@@ -43,7 +43,7 @@ const PostBillDiscountApprovalPage = () => {
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
   const isResetBtnDisable = queryParams.get('resetButtonDisable') === 'true';
-const[shown,setShown]=useState(false);
+  const [shown, setShown] = useState(false);
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
   const [showResetButtons, setShowResetButtons] = useState(!isResetBtnDisable);
 

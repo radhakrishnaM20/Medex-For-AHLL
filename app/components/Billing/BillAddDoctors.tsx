@@ -56,7 +56,7 @@ const BillAddDoctors = ({
   setTableItemData,
   setApiData,
   setDiscountInfo,
-  discountInfo
+  discountInfo,selectedAgreement
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -358,6 +358,7 @@ const BillAddDoctors = ({
             tableItemData={tableItemData}
             setDiscountInfo={setDiscountInfo}
             discountInfo={discountInfo}
+            selectedAgreement={selectedAgreement}
           />
         ) : null}
       </div>

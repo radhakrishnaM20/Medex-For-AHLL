@@ -33,7 +33,9 @@ import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
 import checkoutService from "../../services/checkout.service";
 import { Sku_Type } from "../../models/MedexSku";
-const RetailBill = () => {
+import BillTotalForApproval from "./BillTotalForApproval";
+
+const DiscountApproval = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
@@ -77,7 +79,7 @@ const RetailBill = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
-  
+
   const [
     authorityApproverForDiscretionary,
     setAuthorityApproverForDiscretionary,
@@ -110,7 +112,7 @@ const RetailBill = () => {
   useEffect(() => {
     setShowButtons(!isApprovalRequested);
     setShowResetButtons(!isResetBtnDisable);
-  }, [isApprovalRequested,isResetBtnDisable]);
+  }, [isApprovalRequested, isResetBtnDisable]);
 
 
   useEffect(() => {
@@ -128,9 +130,10 @@ const RetailBill = () => {
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
+
         setDiscountInfo({ ...medexOrder?.discountInfo });
+
         amountPaid = Number(medexOrder?.amountPaid);
-        //localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = objOrderId;
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.orderRefId = objOrderId;
@@ -191,13 +194,15 @@ const RetailBill = () => {
           medexOrder?.agreementInfo?.sponsorshipPercent;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaData.discountInfo = medexOrder?.discountInfo;
-        apiSchemaData.postBillDiscount = medexOrder?.postBillDiscount;
+        apiSchemaFormat.discountInfo = medexOrder?.discountInfo;
+        apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount;
 
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
         apiSchemaFormat.amountPaid = amountPaid;
+        apiSchemaFormat.totalAfterDiscount = medexOrder?.totalAfterDiscount;
+        apiSchemaFormat.dueAmount = medexOrder?.dueAmount;
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -221,15 +226,15 @@ const RetailBill = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
-        apiSchemaData.valueTransferInfo = medexOrder?.valueTransferInfo;
-        apiSchemaData.changelog = medexOrder?.changelog;
+        apiSchemaFormat.valueTransferInfo = medexOrder?.valueTransferInfo;
+        apiSchemaFormat.changelog = medexOrder?.changelog;
         if (medexOrder?.discountInfo?.approverInfo) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
-        setTableItemData(medexOrder?.lineItems);
+        setTableItemData([...medexOrder?.lineItems]);
         updatingTableItemDataForDiscountReject(medexOrder?.lineItems)
-        //apiSchemaData.push(apiSchemaFormat)
-        setApiSchemaData(apiSchemaFormat);
+
+        setApiSchemaData({ ...apiSchemaFormat });
 
         setGetDiscountStatus((getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING)?.[0])?.preferenceInfo?.isDiscountEnabled && medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT)
       }
@@ -727,7 +732,7 @@ const RetailBill = () => {
 
     tempTableItemData?.map(async (items: any) => {
       // alert(`${JSON.stringify(items)}`);
-      if (items?.rateCardInfo?.rateCardId!=='' && items?.rateCardInfo?.rateCardId!==null && items?.rateCardInfo?.rateCardId!==undefined) {
+      if (items?.rateCardInfo?.rateCardId !== '' && items?.rateCardInfo?.rateCardId !== null && items?.rateCardInfo?.rateCardId !== undefined) {
         await iamService.getSkuDetailsFromSkuIdAndRateCardId(items?.rateCardInfo?.rateCardId, items?.itemId).then((res) => allSkuData.push(res?.data?.ratecardSku))
         setAllSkuDataBySkuId(allSkuData)
       } else {
@@ -1176,25 +1181,32 @@ const RetailBill = () => {
             setLoading={setLoading}
             setShown={setShown}
           />
-          <BillTotal
-            apiSchemaData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            hidecancel={hidecancel}
-            setTotalAmount={setTotalAmount}
-            mappedItems={mappedItems}
-            isDiscountEnabled={true}
-            setCheckoutHide={setCheckoutHide}
-            totalRefundableAmount={totalRefundableAmount}
-            setTotalRefundableAmount={setTotalRefundableAmount}
-            cancelledItems={cancelledItems}
-            totalRefundedAmount={totalRefundedAmount}
-            setTotalRefundedAmount={setTotalRefundedAmount}
-            discountInfo={discountInfo}
-            setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
-            setRefundableAmountForEmail={setRefundableAmountForEmail}
-            setDueAmountForEmail={setDueAmountForEmail}
-          />
+          {
+            apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending ? (
+              <BillTotalForApproval apiData={apiSchemaData} isDiscountEnabled={getDiscountStatus} />
+              // <BillTotal
+              //   apiSchemaData={apiSchemaData}
+              //   setApiSchemaData={setApiSchemaData}
+              //   tableItemData={tableItemData}
+              //   hidecancel={hidecancel}
+              //   setTotalAmount={setTotalAmount}
+              //   mappedItems={mappedItems}
+              //   isDiscountEnabled={true}
+              //   setCheckoutHide={setCheckoutHide}
+              //   totalRefundableAmount={totalRefundableAmount}
+              //   setTotalRefundableAmount={setTotalRefundableAmount}
+              //   cancelledItems={cancelledItems}
+              //   totalRefundedAmount={totalRefundedAmount}
+              //   setTotalRefundedAmount={setTotalRefundedAmount}
+              //   discountInfo={discountInfo}
+              //   setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+              //   setRefundableAmountForEmail={setRefundableAmountForEmail}
+              //   setDueAmountForEmail={setDueAmountForEmail}
+              //   isDiscountEnabled={getDiscountStatus}
+              // />
+            ) : null
+          }
+
         </div>
       </div>
 
@@ -1209,5 +1221,5 @@ const RetailBill = () => {
     </>
   );
 };
-export default RetailBill;
+export default DiscountApproval;
 
