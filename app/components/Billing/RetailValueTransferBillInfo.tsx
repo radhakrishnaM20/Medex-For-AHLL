@@ -20,6 +20,7 @@ import CustomPriceRemarks from "./CustomPriceRemarks";
 import Message from "../Billing/Message";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
+import { Sku_Type } from "../../models/MedexSku";
 
 function RetailValueTransferBillInfo({
   tableItemData,
@@ -92,7 +93,7 @@ function RetailValueTransferBillInfo({
     });
   };
 
-  const getModifiedTableItemData=async()=>{
+  const getModifiedTableItemData = async () => {
     for (let obj of modifiedTableItemData) {
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
       const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
@@ -103,10 +104,10 @@ function RetailValueTransferBillInfo({
       if (taxAmount || taxAfterDiscount) {
         obj.taxAmount = Number(taxAmount.toFixed(2));
         obj.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
-      
+
         obj.netValue = Number(obj?.price) +
-         ( Number(taxAfterDiscount) ? Number(taxAfterDiscount) :
-          Number(taxAmount));
+          (Number(taxAfterDiscount) ? Number(taxAfterDiscount) :
+            Number(taxAmount));
         obj.netValue = Number(
           Number(obj?.netValue).toFixed(2)
         );
@@ -121,8 +122,8 @@ function RetailValueTransferBillInfo({
 
     // console.log("valueTransferTableData7878",modifiedTableItemData)
 
-    
-    setModifiedTableItemData(()=>[...modifiedTableItemData]);
+
+    setModifiedTableItemData(() => [...modifiedTableItemData]);
   }
 
   const getItems = async () => {
@@ -145,7 +146,7 @@ function RetailValueTransferBillInfo({
     const newSkuSchema = skuFromRateCards?.data?.rateCards?.flatMap(
       (item: any) =>
         item?.skus
-          ?.filter((sku: any) => sku.skuType === "package")
+          ?.filter((sku: any) => sku.skuType === Sku_Type?.PACKAGE || sku.skuType === Sku_Type?.PROHEALTH_PACKAGE)
           .map((sku: any) => ({
             clientId: item?.clientId,
             clientName: item?.clientName,
@@ -401,7 +402,7 @@ function RetailValueTransferBillInfo({
           // }
           // apiData.discountInfo = tempDiscInfo;
           //#endregion
-          
+
           // console.log("tempTableItemData999", tempTableItemData, apiData);
           apiData.valueTransferInfo.lineItems = tempTableItemData
           // setTableItemData([...tempTableItemData]);
@@ -427,7 +428,7 @@ function RetailValueTransferBillInfo({
     }
     // console.log("tempTableItemData", tempTableItemData);
 
-    setModifiedTableItemData(()=>[...tempTableItemData]);
+    setModifiedTableItemData(() => [...tempTableItemData]);
     return (tempTableItemData)
 
   };
@@ -662,6 +663,8 @@ function RetailValueTransferBillInfo({
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
+      isProHealth:skuItem?.sku?.isProHealth?skuItem?.sku?.isProHealth :false ,
+      isZenApplicable: skuItem?.sku?.isZenApplicable ? skuItem?.sku?.isZenApplicable : false
     };
 
     (lineItemsSchema.priceAfterDiscount = Number(
@@ -744,9 +747,9 @@ function RetailValueTransferBillInfo({
     getItems();
   }, [getScopes?.length]);
 
-  useEffect(()=>{
+  useEffect(() => {
     getModifiedTableItemData();
-  },[modifiedTableItemData?.length]);
+  }, [modifiedTableItemData?.length]);
   return (
     <div>
       <div className="w-full py-4 pb-10 h-full">
