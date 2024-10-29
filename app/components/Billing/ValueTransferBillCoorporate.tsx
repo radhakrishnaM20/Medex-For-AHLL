@@ -425,6 +425,8 @@ const ValueTransferBillInfo = ({
       taxGroup: {},
       taxAmount: 0,
       taxAfterDiscount: 0,
+      isZenApplicable: skuItem?.isZenApplicable ? skuItem?.isZenApplicable : false,
+      packageCategory: skuItem?.packageCategory,
     };
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
@@ -457,12 +459,7 @@ const ValueTransferBillInfo = ({
           : (Number(lineItemsSchema?.netValue) *
             Number(agreementData?.sponsershipPercentage)) /
           100;
-      // lineItemsSchema.totalAfterDiscount =
-      //   Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
-      // lineItemsSchema.totalAfterDiscount = Number(
-      //   ((100 - Number(agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : 0)) *lineItemsSchema?.totalAfterDiscount)?.toFixed(2)
-      // );
-
+     
       lineItemsSchema.taxGroup = taxGroup;
     }
 

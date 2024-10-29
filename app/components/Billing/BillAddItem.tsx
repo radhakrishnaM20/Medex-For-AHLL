@@ -906,7 +906,8 @@ const BillAddItem = ({
         sponsorshipInfo: {
           sponsorship: selectedAgreement?.sponsershipPercentage ? selectedAgreement?.sponsershipPercentage : selectedAgreement?.sponsorshipPercent,
         },
-        packageCategory: items?.sku?.packageCategory
+        packageCategory: items?.sku?.packageCategory,
+        isZenApplicable: items?.sku?.isZenApplicable
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
