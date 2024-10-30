@@ -8579,7 +8579,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   role="alert"
                                   className="text-red-500 text-sm px-2"
                                 >
-                                  Check the box for Consent
+                                  Please fill the consent form
                                 </p>
                               )}
                           </p>
