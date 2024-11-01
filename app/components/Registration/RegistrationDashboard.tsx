@@ -773,10 +773,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationsForDobFeilds = () => {
     const dobInEpoch =
       schemaData?.appUserInfo?.dobInEpoch || generalDetails?.dobInEpoch;
-
+console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
     if (
       !dobInEpoch ||
-      dobInEpoch < 0 ||
       ageYear < 0 ||
       ageMonth < 0 ||
       ageDay < 0
@@ -1008,7 +1007,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
-    if (!dobInEpoch || dobInEpoch < 0 || ageYear < 0 || ageMonth < 0 || ageDay < 0) {
+    if (!dobInEpoch || ageYear < 0 || ageMonth < 0 || ageDay < 0) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
