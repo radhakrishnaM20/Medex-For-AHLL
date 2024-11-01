@@ -6,8 +6,18 @@ module.exports = {
     ignoreDuringBuilds: true,
   },
   reactStrictMode: true,
+  use: ['@svgr/webpack'],
   experimental: {
     outputStandalone: true,
+  },
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.svg$/i,
+      issuer: /\.[jt]sx?$/,
+      use: ['@svgr/webpack'],
+    })
+
+    return config
   },
   images: {
     domains: [

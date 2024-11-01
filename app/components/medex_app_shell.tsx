@@ -2,6 +2,7 @@
 //@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
+import PharmacyIcon from "../public/images/pharmacy.svg";
 import packageInfo from "../package.json"
 import {
   Dialog,
@@ -105,6 +106,13 @@ const navigation = [
     icon: CashIcon,
     current: false,
     value: "fullfillment",
+  },
+  {
+    name: "Pharmacy",
+    href: "/pharmacy/orders",
+    icon: PharmacyIcon,
+    current: false,
+    value: "pharmacy"
   },
   {
     name: "Emr Studio",
@@ -397,6 +405,9 @@ function MedeXAppShell({
             scopesToDisplay.push(allScopes);
           }
         });
+        if (allScopes?.value === "pharmacy") {
+          scopesToDisplay.push(allScopes);
+        }
       });
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
@@ -772,7 +783,7 @@ function MedeXAppShell({
                     <div className="px-2 space-y-1">
                       {sideNavBarFromScopes?.map((item: any, idx: any) => (
                         item?.name === "Emr Studio" ? (
-                          <button key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
+                          <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
                               item?.current && router?.asPath == "/"
                                 ? "bg-primary-800 text-onPrimary shadow"
@@ -786,7 +797,7 @@ function MedeXAppShell({
                               className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
                             />
-                            {item?.name}</button>
+                            {item?.name}</a>
 
                         ) : (<Link key={idx} href={item?.href}>
                           <a

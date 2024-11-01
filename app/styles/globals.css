@@ -183,3 +183,110 @@
             height: 100%;
         }
 }
+
+.border-1 {
+    border-width: 1px;
+}
+
+.border-b-1 {
+    border-bottom-width: 1px;
+}
+
+
+input[type='search']:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.mb-14 {
+    margin-bottom: 14px;
+}
+
+.ant-pagination-options-size-changer .ant-select-selector {
+    height: 32px !important;
+}
+
+a:hover #iconWrapper {
+ fill: #fff;
+}
+
+.border-r-1 {
+    border-right-width: 1px;
+}
+
+.border-t-1 {
+    border-top-width: 1px;
+}
+
+/* #pharmacy_table .ant-table-title{
+    background-color: rgb(239 242 237 / 1) !important;
+} */
+
+.ant-layout-sider-trigger {
+    background: transparent !important;
+    width: max-content !important;
+}
+
+.ant-layout-sider-trigger span svg {
+    width: 20px;
+    height: 20px;
+    fill: #00897b;
+}
+
+.ant-layout-sider-trigger .anticon.anticon-right {
+    float: right;
+    background: white;
+    border: 1px solid #00897b;
+    border-radius: 50%;
+    padding: 4px;
+    position: absolute;
+    left: 64px;
+}
+
+.ant-layout-sider-trigger .anticon.anticon-left {
+    float: right;
+    background: white;
+    border-radius: 50%;
+    border: 1px solid #00897b;
+    padding: 4px;
+    width: max-content;
+    position: absolute;
+    left: 184px;
+}
+
+.ant-menu-item.ant-menu-item-selected {
+    background: #80CBC4;
+    color: #000;
+}
+
+.ant-popover-content {
+    width: max-content;
+}
+
+.ant-select .ant-select-selector {
+    height: 32px !important;
+}
+
+.ant-select-selector {
+    border-radius: 6px !important;
+}
+
+.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector {
+    height: 42px !important;
+    border: 1px solid #e2e8f0;
+}
+
+.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector .ant-select-selection-placeholder {
+    padding: 4px;
+    color: #64748b;
+    font-size: 16px;
+}
+
+.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector .ant-select-selection-search input[type="search"]{
+    padding-top: 8px;
+}
+
+#pharmacy_table {
+    height: calc(100vh - 156px);
+    overflow: scroll;
+}

@@ -440,6 +440,7 @@ export class TransactionSource {
   static DEPOSIT = "Deposit";
   static PATIENT_DEPOSIT = "Patient_Deposit";
   static PATIENT_WALLET = "Patient_Wallet";
+  static PHARMACY = "Pharmacy";
 }
 
 export class RadiologyStatus {

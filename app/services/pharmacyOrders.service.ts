@@ -1,0 +1,63 @@
+import axios from "axios";
+
+import configService from "../config";
+import { HTTP_METHODS } from "../constants";
+
+import { GetPharmacyOrdersPayload, PharmacyOrdersObject } from "../types";
+
+class PharmacyOrdersService {
+  #usersConfig;
+  constructor() {
+    this.#usersConfig = configService.iam();
+  }
+
+  async getOrders(payload: GetPharmacyOrdersPayload): Promise<any> {
+    try {
+      const { limit, search, skip, orderType, dates } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (search) params.append("search", search);
+      if (skip) params.append("skip", skip);
+      if (orderType) params.append("orderType", orderType);
+      if (dates) params.append("dates", dates);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.#usersConfig.url}/${
+          this.#usersConfig.path.pharmacyOrders.getOrders
+        }${queryString}`,
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
+  successCallback() {
+    return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.checkoutWebhook}`
+  }
+
+  async createOrder(payload: PharmacyOrdersObject) {
+    try {
+      let result: any = await axios({
+        method: HTTP_METHODS.POST,
+        url: `${this.#usersConfig.url}/${
+          this.#usersConfig.path.pharmacyOrders.createOrder
+        }`,
+        data: payload
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+}
+
+export default PharmacyOrdersService;

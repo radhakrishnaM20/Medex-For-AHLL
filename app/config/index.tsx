@@ -153,6 +153,15 @@ class CONFIG {
           getFamilyMember: "users/family/tags"
 
         },
+        pharmacyUsers: {
+          addUser: "pharmacyusers/add",
+          getUsers: "pharmacyusers"
+        },
+        pharmacyOrders: {
+          getOrders: "pharmacyorders",
+          createOrder: "pharmacyorders/create",
+          checkoutWebhook: "pharmacyorders/webhook/checkout"
+        },
         familyTags: {
           tagsAdd: "tags/add",
           tags: "tags"

@@ -384,7 +384,9 @@ console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointme
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
-    relationMapping();
+    setTimeout(() => {
+      relationMapping();
+    },1000);
     setUserDataOnClick(() => { });
   }, []);
   useEffect(() => {

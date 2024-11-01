@@ -1,3 +1,5 @@
+import { pharmacyFormProps } from "../types";
+
 export enum HTTP_METHODS {
   GET = "get",
   POST = "post",
@@ -156,3 +158,47 @@ export enum REPORT_TYPE{
   CARDIOLOGY_REPORT="CARDIOLOGY_REPORT",
   RADIOLOGY_REPORT="RADIOLOGY_REPORT"
 }
+
+export const customerDefaultValues: pharmacyFormProps = {
+  salutation: "",
+  firstName: "",
+  lastName: "",
+  dateOfBirth: "",
+  gender: "",
+  phoneNumber: "",
+  location: "",
+  pincode: "",
+  area: "",
+  city: "",
+  state: "",
+  country: "",
+};
+
+export const inputFields: {
+  id: number;
+  label: keyof pharmacyFormProps;
+  field: string;
+  type: string;
+}[] = [
+  { id: 1, label: "salutation", field: "dropdown", type: "text" },
+  { id: 2, label: "gender", field: "radio", type: "text" },
+  { id: 3, label: "firstName", field: "input", type: "text" },
+  { id: 4, label: "lastName", field: "input", type: "text" },
+  { id: 5, label: "dateOfBirth", field: "datePicker", type: "text" },
+  { id: 6, label: "phoneNumber", field: "input", type: "number" },
+];
+export const genderFields = ["Male", "Female", "Others"];
+
+export const addressFields: {
+  id: number;
+  label: keyof pharmacyFormProps;
+  field: string;
+  required: boolean;
+}[] = [
+  { id: 1, label: "location", field: "input", required: false },
+  { id: 2, label: "pincode", field: "input", required: true },
+  { id: 3, label: "area", field: "input", required: true },
+  { id: 4, label: "city", field: "input", required: true },
+  { id: 5, label: "state", field: "input", required: true },
+  { id: 6, label: "country", field: "input", required: true },
+];

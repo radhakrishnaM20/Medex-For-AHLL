@@ -1,0 +1,380 @@
+import { useEffect, useReducer, useState } from "react";
+import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, Pagination, PaginationProps, Select, Table, TableProps,} from "antd";
+import { SearchIcon, XIcon } from "@heroicons/react/outline";
+import moment from "moment";
+
+import Envelope from "../../../../public/images/envelope.svg";
+import Rupee from "../../../../public/images/rupee.svg";
+
+import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../../../utilities/commons";
+import useDebounce from "../../../../hooks/useDebounce";
+import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import { SampleDataType } from "../../../../types";
+
+import "antd/dist/antd.css";
+
+const filters = { dateRange: "", inputSearch: "", selectType: "All" };
+const selectOptions = [
+  { title: "All", value: "All" },
+  { title: "Partial", value: "Partial" },
+  { title: "Success", value: "Success" },
+  { title: "Returned", value: "Returned" },
+];
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+const columns: TableProps<SampleDataType>["columns"] = [
+  {
+    title: "S.NO",
+    dataIndex: "key",
+    key: "key",
+    render: (value: any, record: any, index: any) => (
+      <div className="max-w-4">{index + 1}</div>
+    ),
+    fixed: "left",
+  },
+  {
+    title: "Order ID",
+    dataIndex: "orderId",
+    key: "orderId",
+    render: (text) => <div className="min-w-32">{text}</div>,
+    fixed: "left",
+  },
+  {
+    title: "Mobile Number",
+    dataIndex: "mobileNumber",
+    key: "mobileNumber",
+    render: (text) => <div className="min-w-32">{text}</div>,
+  },
+  {
+    title: "Date",
+    dataIndex: "date",
+    key: "date",
+    render: (text) => (
+      <div className="min-w-16">
+        {formatUnixToDDMMYYYY(text)}
+      </div>
+    ),
+  },
+  {
+    title: "Customer",
+    dataIndex: "customer",
+    key: "customer",
+    render: (text: string) => (
+      <div
+        className="min-w-16 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
+        title={text.charAt(0).toUpperCase() + text.substring(1)}
+      >
+        {text.charAt(0).toUpperCase() + text.substring(1)}
+      </div>
+    ),
+  },
+  {
+    title: "Payment",
+    dataIndex: "payment",
+    key: "payment",
+    render(value) {
+      switch (value) {
+        case "Partial":
+          return (
+            <Badge
+              status="warning"
+              text="Partial"
+              className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+            />
+          );
+        case "Returned":
+          return (
+            <Badge
+              status="error"
+              text="Returned"
+              className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
+            />
+          );
+        case "Success":
+          return (
+            <Badge
+              status="success"
+              text="Success"
+              className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
+            />
+          );
+        default:
+          break;
+      }
+    },
+  },
+  {
+    title: "Total Price",
+    dataIndex: "total",
+    key: "total",
+    render(value) {
+      return (
+        <div className="flex items-center">
+          <Rupee />
+          <span>{value}</span>
+        </div>
+      );
+    },
+  },
+  {
+    title: "Items",
+    dataIndex: "items",
+    key: "items",
+  },
+  {
+    title: "Action",
+    key: "action",
+    render() {
+      return (
+        <div className="w-5 h-5 cursor-pointer" title="View Order Details">
+          <Envelope />
+        </div>
+      );
+    },
+  },
+];
+
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+const paginationData: PaginationData = { currentPage: 1, pageSize: 10, totalItems: 10 };
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      break;
+  }
+}
+
+const DataTableComponent = () => {
+  const { RangePicker } = DatePicker;
+  const pharmacyOrdersService = new PharmacyOrdersService();
+  // component variables
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer,filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+
+  const showTotal: PaginationProps['showTotal'] = (total: number) => `Total ${total} items`;
+
+  // side-effects
+  useEffect(() => {
+    (async () => {
+      debouncedFetchProducts({});
+    })();
+  }, []);
+
+  function convertResponseToTableObj(data: any[]): any {
+    let tableData: any[] = data.map((item: any) => {
+      let obj = {
+        customer: item.customerInfo.name,
+        mobileNumber: item.customerInfo.phoneNumber,
+        date: item.metaInfo.createdAt,
+        items: item.lineItems.length,
+        orderId: item.orderId,
+        payment: item.orderStatus,
+        total: item.totalAmount,
+      };
+      return obj;
+    });
+    return tableData;
+  }
+
+  const renderEmpty = (componentName: any) => {
+    if (componentName === "Table.filter") {
+      return (
+        <Empty
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+          description="No Filter(Custom)"
+        />
+      );
+    }
+  };
+
+  const handleChange = (page: any, pageSize: any): void => {
+    let payload = { skip: page - 1, limit: pageSize };
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
+
+  async function fetchProducts(payload: any): Promise<void> {
+    const result = await pharmacyOrdersService.getOrders(payload);
+    let response = convertResponseToTableObj(result.list);
+    paginationDispatch({ type: "totalItems", value: result.count });
+    setTableData(response);
+  };
+
+  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
+
+  function searchFilter(): void {
+    const { dateRange, inputSearch, selectType } = filterState;
+    let payload: any = {};
+
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: 10,
+        skip: 0,
+        dates: dateRange,
+        search: inputSearch,
+        orderType: selectType,
+      };
+    }
+
+    debouncedFetchProducts(payload);
+  }
+
+  function clearFilters(): void {
+    filterDispatch({});
+    debouncedFetchProducts({});
+  }
+
+  const title = () => (
+    <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+        <RangePicker
+          className="rounded-md border-gray-200"
+          disabledDate={disableFutureDates}
+          ranges={{
+            Today: [
+              moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "Last Week": [
+              moment()
+                .subtract(6, "days")
+                .startOf("day")
+                .set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "This Month": [
+              moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("month").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+          }}
+          format={"DD/MM/YYYY"}
+          placeholder={["Select Start Date", "End Date"]}
+          open={datePanel}
+          value={filterState.dateRange}
+          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
+          onOpenChange={(e: any) => setDatePanel(true)}
+          renderExtraFooter={() => {
+            return (
+              <>
+                <Button
+                  type="primary"
+                  size={"small"}
+                  className="float-right mt-2"
+                  onClick={(e: any) => setDatePanel(false)}
+                >
+                  Ok
+                </Button>
+                <Button
+                  type="default"
+                  size={"small"}
+                  className="float-right mt-2 mr-2"
+                  onClick={(e: any) => {
+                    setDatePanel(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </>
+            );
+          }}
+        />
+        <Select
+          size={"middle"}
+          defaultValue={"All"}
+          value={filterState.selectType}
+          placeholder={"Select Type"}
+          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
+          style={{ width: "120px", height: "32px" }}
+          options={selectOptions}
+        />
+        <Input
+          placeholder="Search by Order ID, Mobile and Customer Name"
+          value={filterState.inputSearch}
+          className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+          onChange={(e) => {
+            filterDispatch({ type: "inputSearch", value: e.target.value });
+            if (e.target.value === "") {
+              setTimeout(() => searchFilter(), 500);
+            }
+          }}
+          onPressEnter={() => searchFilter()}
+          style={{ marginBottom: 16 }}
+        />
+        <Button
+          onClick={() => searchFilter()}
+          className="flex justify-center items-center rounded-md"
+          icon={<SearchIcon width={20} height={20} />}
+        ></Button>
+        {getDirtyValues(filters, filterState) && (
+          <Button
+            onClick={() => clearFilters()}
+            className="flex justify-center items-center rounded-md"
+            icon={<XIcon width={20} height={20} />}
+          ></Button>
+        )}
+      </div>
+      <Pagination
+        current={paginationState.currentPage}
+        pageSize={paginationState.pageSize}
+        total={paginationState.totalItems}
+        className=""
+        showTotal={showTotal}
+        onChange={handleChange}
+        showSizeChanger
+      />
+    </div>
+  );
+
+  return (
+    <ConfigProvider renderEmpty={renderEmpty}>
+      <Table
+        columns={columns}
+        id="pharmacy_table"
+        showHeader={true}
+        title={title}
+        bordered
+        scroll={{ x: "max-content", }}
+        pagination={false}
+        dataSource={tableData}
+        rowClassName={""}
+        style={{ height: "calc(100vh - 156px)" }}
+        className="rounded-md h-inherit"
+        locale={{
+          emptyText: (
+            <Empty
+              className="flex flex-col justify-center items-center"
+              description="No Data Found"
+            ></Empty>
+          ),
+        }}
+      />
+    </ConfigProvider>
+  );
+};
+
+export default DataTableComponent;

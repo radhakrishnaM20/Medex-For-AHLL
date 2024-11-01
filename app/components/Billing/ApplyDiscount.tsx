@@ -70,7 +70,7 @@ function ApplyDiscount({
   //   useState(false);
   const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
     useState([]);
-
+  
   const [
     totalDiscretionaryDiscountGivenThisMonth,
     setTotalDiscretionaryDiscountGivenThisMonth,
@@ -100,6 +100,9 @@ function ApplyDiscount({
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     }
   ]
+
+  console.log(tableItemData);
+
   console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
@@ -728,7 +731,7 @@ function ApplyDiscount({
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
           // !disable &&
           apiSchemaData?.discountInfo?.discountStatus !==
-          DiscountStatus.approved) ? <div >
+          DiscountStatus.approved) ? <div>
           <div className="align-middle">
             <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
               Select Discount Type
