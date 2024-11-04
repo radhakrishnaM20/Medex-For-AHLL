@@ -359,8 +359,9 @@ function LabSampleCollection() {
   // console.log(selectedTests, "selectedTests");
 
   const settingBarcodeId = async (sampleStatusType: string) => {
+    setDisableBarCode(()=>true);
     let samplestatus = false;
-    const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
+    const currentDate = new Date(); 
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
 
@@ -441,7 +442,7 @@ function LabSampleCollection() {
 
     const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
     orderDataByFilter?.forEach((item: any) => {
-      const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
+      const filter = updatedPrintAllBarcodesArray?.filter((e) => e?.sampleId === item?.sampleId);
       if (filter.length === 0) {
         updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
       }
@@ -458,10 +459,14 @@ function LabSampleCollection() {
   const collectSamples = async (sampleStatus) => {
     let body: any[] = [];
     for (const contest of selectedTests) {
-      body.push({
-        sampleCollectionItemId: contest?.sampleCollectionItemId,
-        sampleId: contest?.sampleId,
-      });
+      if(contest?.sampleId===null ||contest?.sampleId===undefined||contest?.sampleId===''||contest?.sampleId===' '){
+
+      }else{
+        body.push({
+          sampleCollectionItemId: contest?.sampleCollectionItemId,
+          sampleId: contest?.sampleId,
+        });
+      }
     }
 
     try {
@@ -1798,18 +1803,16 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isGenerateBarcodesEnable && (
+                        disableBarCode===false?
                         <button
                           onClick={() => {
-                            if (!disableBarCode) {
-                              setDisableBarCode(() => true);
-                              settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
-                            }
+                            settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
                           }}
                           type="button"
                           className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate Barcode
-                        </button>
+                        </button>:null
                       )}
                   </div>
                 )}
@@ -1817,18 +1820,17 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isCollectBarcodesEnable && (
+                        disableBarCode===false?
                         <button
                           onClick={() => {
-                            if (!disableBarCode) {
-                              setDisableBarCode(() => true);
                               settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED);
-                            }
+                            
                           }}
                           type="button"
                           className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate And Collect Sample
-                        </button>
+                        </button> : null
                       )}
                   </div>
                 )}
