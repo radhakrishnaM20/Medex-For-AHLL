@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, ConfigProvider, Empty, Table } from "antd";
+import { Button, ConfigProvider, Empty, Table, Tooltip } from "antd";
 import { PencilOutline } from "heroicons-react";
 import { XIcon } from "@heroicons/react/outline";
 
@@ -34,7 +34,7 @@ const LineItemsComponent = () => {
       },
     },
     {
-      title: "Product Name",
+      title: "Item Name",
       dataIndex: "item_name",
       key: "item_name",
       fixed: "left",
@@ -73,18 +73,20 @@ const LineItemsComponent = () => {
 
         return (
           <div className="flex gap-1 items-center">
+            <Tooltip title="Edit Item" placement="bottom">
             <Button
-              title="Edit"
               onClick={() => {setEditProduct(record.item_name); setOpenProductSearchModal(true)}}
               type="link"
               icon={<PencilOutline color="#000" width={20} height={20} />}
             ></Button>
+            </Tooltip>
+            <Tooltip placement="bottom" title="Remove Item">
             <Button
-              title="Clear"
               onClick={() => clearProduct(record)}
               type="link"
               icon={<XIcon color="#ef4444" width={20} height={20} />}
             ></Button>
+            </Tooltip>
           </div>
         );
       },

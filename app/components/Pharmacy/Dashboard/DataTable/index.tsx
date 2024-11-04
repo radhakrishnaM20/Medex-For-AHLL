@@ -1,12 +1,30 @@
 import { useEffect, useReducer, useState } from "react";
-import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, Pagination, PaginationProps, Select, Table, TableProps,} from "antd";
-import { SearchIcon, XIcon } from "@heroicons/react/outline";
+import { NextRouter, useRouter } from "next/router";
+import {
+  Badge,
+  Button,
+  ConfigProvider,
+  DatePicker,
+  Empty,
+  Input,
+  Pagination,
+  PaginationProps,
+  Select,
+  Table,
+  TableProps,
+  Tooltip,
+} from "antd";
+import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 import Envelope from "../../../../public/images/envelope.svg";
 import Rupee from "../../../../public/images/rupee.svg";
 
-import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../../../utilities/commons";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  getDirtyValues,
+} from "../../../../utilities/commons";
 import useDebounce from "../../../../hooks/useDebounce";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { SampleDataType } from "../../../../types";
@@ -33,125 +51,17 @@ const FilterModeForDataReducer = (state: any, action: any) => {
   }
 };
 
-const columns: TableProps<SampleDataType>["columns"] = [
-  {
-    title: "S.NO",
-    dataIndex: "key",
-    key: "key",
-    render: (value: any, record: any, index: any) => (
-      <div className="max-w-4">{index + 1}</div>
-    ),
-    fixed: "left",
-  },
-  {
-    title: "Order ID",
-    dataIndex: "orderId",
-    key: "orderId",
-    render: (text) => <div className="min-w-32">{text}</div>,
-    fixed: "left",
-  },
-  {
-    title: "Mobile Number",
-    dataIndex: "mobileNumber",
-    key: "mobileNumber",
-    render: (text) => <div className="min-w-32">{text}</div>,
-  },
-  {
-    title: "Date",
-    dataIndex: "date",
-    key: "date",
-    render: (text) => (
-      <div className="min-w-16">
-        {formatUnixToDDMMYYYY(text)}
-      </div>
-    ),
-  },
-  {
-    title: "Customer",
-    dataIndex: "customer",
-    key: "customer",
-    render: (text: string) => (
-      <div
-        className="min-w-16 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
-        title={text.charAt(0).toUpperCase() + text.substring(1)}
-      >
-        {text.charAt(0).toUpperCase() + text.substring(1)}
-      </div>
-    ),
-  },
-  {
-    title: "Payment",
-    dataIndex: "payment",
-    key: "payment",
-    render(value) {
-      switch (value) {
-        case "Partial":
-          return (
-            <Badge
-              status="warning"
-              text="Partial"
-              className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
-            />
-          );
-        case "Returned":
-          return (
-            <Badge
-              status="error"
-              text="Returned"
-              className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
-            />
-          );
-        case "Success":
-          return (
-            <Badge
-              status="success"
-              text="Success"
-              className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
-            />
-          );
-        default:
-          break;
-      }
-    },
-  },
-  {
-    title: "Total Price",
-    dataIndex: "total",
-    key: "total",
-    render(value) {
-      return (
-        <div className="flex items-center">
-          <Rupee />
-          <span>{value}</span>
-        </div>
-      );
-    },
-  },
-  {
-    title: "Items",
-    dataIndex: "items",
-    key: "items",
-  },
-  {
-    title: "Action",
-    key: "action",
-    render() {
-      return (
-        <div className="w-5 h-5 cursor-pointer" title="View Order Details">
-          <Envelope />
-        </div>
-      );
-    },
-  },
-];
-
 type PaginationData = {
   currentPage: number;
   pageSize: number;
   totalItems: number;
 };
 
-const paginationData: PaginationData = { currentPage: 1, pageSize: 10, totalItems: 10 };
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
 
 const paginationReducerFn = (state: any, action: any) => {
   switch (action.type) {
@@ -164,18 +74,160 @@ const paginationReducerFn = (state: any, action: any) => {
     default:
       break;
   }
-}
+};
 
 const DataTableComponent = () => {
+  const router: NextRouter = useRouter();
   const { RangePicker } = DatePicker;
   const pharmacyOrdersService = new PharmacyOrdersService();
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
-  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer,filters);
-  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
 
-  const showTotal: PaginationProps['showTotal'] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
+
+  const columns: TableProps<SampleDataType>["columns"] = [
+    {
+      title: "S.NO",
+      dataIndex: "key",
+      key: "key",
+      render: (value: any, record: any, index: number) => (
+        <div className="max-w-4">{index + 1}</div>
+      ),
+      fixed: "left",
+    },
+    {
+      title: "Order ID",
+      dataIndex: "orderDisplayId",
+      key: "orderDisplayId",
+      render: (value: any, record: any) => (
+        <div className="min-w-32">{record.orderDisplayId}</div>
+      ),
+      fixed: "left",
+    },
+    {
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      key: "mobileNumber",
+      render: (text) => <div className="min-w-32">{text}</div>,
+    },
+    {
+      title: "Date",
+      dataIndex: "date",
+      key: "date",
+      render: (text) => (
+        <div className="min-w-16">{formatUnixToDDMMYYYY(text)}</div>
+      ),
+    },
+    {
+      title: "Customer",
+      dataIndex: "customer",
+      key: "customer",
+      render: (text: string) => (
+        <div
+          className="min-w-16 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
+          title={text.charAt(0).toUpperCase() + text.substring(1)}
+        >
+          {text.charAt(0).toUpperCase() + text.substring(1)}
+        </div>
+      ),
+    },
+    {
+      title: "Payment",
+      dataIndex: "payment",
+      key: "payment",
+      render(value) {
+        switch (value) {
+          case "Partial":
+            return (
+              <Badge
+                status="warning"
+                text="Partial"
+                className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+              />
+            );
+          case "Returned":
+            return (
+              <Badge
+                status="error"
+                text="Returned"
+                className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
+              />
+            );
+          case "Success":
+            return (
+              <Badge
+                status="success"
+                text="Success"
+                className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
+              />
+            );
+          case "Initiated":
+            return (
+              <Badge
+                status="processing"
+                text="Pending"
+                className="border-2 border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
+              />
+            );
+          default:
+            break;
+        }
+      },
+    },
+    {
+      title: "Total Price",
+      dataIndex: "total",
+      key: "total",
+      render(value: any) {
+        return (
+          <div className="flex items-center">
+            <Rupee />
+            <span>{value}</span>
+          </div>
+        );
+      },
+    },
+    {
+      title: "Items",
+      dataIndex: "items",
+      key: "items",
+    },
+    {
+      title: "Action",
+      key: "action",
+      render(value: any, record: any, index: number) {
+        return (
+          <div className="flex justify-start gap-2 items-center">
+            <Tooltip placement="bottom" title="View Order Info">
+              <Button
+                className="flex justify-center items-center"
+                onClick={() => router.push(`orders/view/${record.orderId}`)}
+                type="text"
+                icon={<Envelope width={20} height={20} />}
+              ></Button>
+            </Tooltip>
+            <Tooltip placement="bottom" title="Print Order">
+              <Button
+                className="flex justify-center items-center"
+                type="text"
+                icon={<PrinterIcon width={20} height={20} />}
+              ></Button>
+            </Tooltip>
+          </div>
+        );
+      },
+    },
+  ];
 
   // side-effects
   useEffect(() => {
@@ -192,7 +244,8 @@ const DataTableComponent = () => {
         date: item.metaInfo.createdAt,
         items: item.lineItems.length,
         orderId: item.orderId,
-        payment: item.orderStatus,
+        orderDisplayId: item.orderDisplayId,
+        payment: item.status,
         total: item.totalAmount,
       };
       return obj;
@@ -223,7 +276,7 @@ const DataTableComponent = () => {
     let response = convertResponseToTableObj(result.list);
     paginationDispatch({ type: "totalItems", value: result.count });
     setTableData(response);
-  };
+  }
 
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
@@ -325,11 +378,13 @@ const DataTableComponent = () => {
           onPressEnter={() => searchFilter()}
           style={{ marginBottom: 16 }}
         />
-        <Button
-          onClick={() => searchFilter()}
-          className="flex justify-center items-center rounded-md"
-          icon={<SearchIcon width={20} height={20} />}
-        ></Button>
+        <Tooltip title="Search" placement="bottom">
+          <Button
+            onClick={() => searchFilter()}
+            className="flex justify-center items-center rounded-md"
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
+        </Tooltip>
         {getDirtyValues(filters, filterState) && (
           <Button
             onClick={() => clearFilters()}
@@ -358,7 +413,7 @@ const DataTableComponent = () => {
         showHeader={true}
         title={title}
         bordered
-        scroll={{ x: "max-content", }}
+        scroll={{ x: "max-content" }}
         pagination={false}
         dataSource={tableData}
         rowClassName={""}

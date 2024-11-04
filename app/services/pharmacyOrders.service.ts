@@ -13,7 +13,7 @@ class PharmacyOrdersService {
 
   async getOrders(payload: GetPharmacyOrdersPayload): Promise<any> {
     try {
-      const { limit, search, skip, orderType, dates } = payload;
+      const { limit, search, skip, orderType, dates, orderId } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
 
@@ -23,6 +23,7 @@ class PharmacyOrdersService {
       if (skip) params.append("skip", skip);
       if (orderType) params.append("orderType", orderType);
       if (dates) params.append("dates", dates);
+      if (orderId) params.append("orderId", orderId);
 
       // Build the request URL with query parameters
       const queryString = params.toString() ? `?${params.toString()}` : "";

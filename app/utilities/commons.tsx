@@ -1,7 +1,7 @@
 import moment from "moment";
+import { store } from "../redux/store";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
-
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
@@ -131,10 +131,7 @@ export function formatUnixToDDMMYYYY(unixTimestamp: any) {
     timeZone: "Asia/Kolkata", // Specify the timezone
   };
 
-  return date
-    .toLocaleDateString("en-IN", options)
-    .split("/")
-    .join("/"); // Format as DD/MM/YYYY
+  return date.toLocaleDateString("en-IN", options).split("/").join("/"); // Format as DD/MM/YYYY
 }
 
 export function getDirtyValues(original: any, current: any): boolean {
@@ -149,4 +146,106 @@ export function getDirtyValues(original: any, current: any): boolean {
     }
   }
   return Object.keys(dirtyValues).length > 0;
+}
+
+export function lineItemsFormat(data: any) {
+  let result: any[] = [];
+  data.forEach((item: any) => {
+    let obj = {
+      aggrementInfo: {},
+      batchInfo: item.batch_quantity,
+      cancelRequestRaised: false,
+      chargeHeadInfo: {},
+      group: {},
+      inclusions: [],
+      itemCode: item.item_code,
+      itemDescription: "",
+      itemId: "",
+      itemName: item.item_name,
+      itemType: "",
+      netValue: item.quantity * item.mrp,
+      price: item.mrp,
+      quantity: item.quantity,
+      sponsershipAmount: 0,
+      sponsershipInfo: {},
+      status: "created",
+      statusLog: [],
+      subGroup: {},
+      targetFacilityInfo: {},
+      taxAmount: 0,
+      taxAmounts: [],
+      taxGroupInfo: {},
+      taxAfterDiscount: 0,
+      totalAfterDiscount: item.quantity * item.mrp,
+      unitPrice: item.ucp,
+    };
+    result.push(obj);
+  });
+  return result;
+}
+
+export function convertIntoOrderObj(data: any, referredDoctor: any) {
+  let obj = {
+    agreementInfo: {},
+    amountPaid: 0,
+    billType: "",
+    cancelInfo: {},
+    capAppointmentId: "",
+    changeLog: [],
+    clientId: "",
+    closedInfo: {},
+    customerInfo: { ...data.customerInfo },
+    customerToPay: 0,
+    discountInfo: {},
+    dueAmount: data.dueAmount,
+    employerInfo: {},
+    employerToPay: 0,
+    facilityInfo: { ...data.facilityInfo },
+    genericDocumentsUpload: [],
+    invoiceBlobURL: "",
+    invoiceInfo: {},
+    isClosedOrderSentToAR: false,
+    lineItems: data.lineItems,
+    metaInfo: {},
+    orderBillId: "",
+    orderDisplayId: "",
+    orderId: "",
+    openInfo: {},
+    orderType: "PHARMACY_ORDER",
+    payments: [],
+    postBillDiscount: 0,
+    prescribedInfo: {},
+    referralInfo: {},
+    refundableAmount: 0,
+    refundInfo: {},
+    rejectInfo: {},
+    status: "Initiated",
+    sourceOfAwareness: {},
+    sponserInfo: {},
+    supportedDocuments: [],
+    taxAfterDiscount: 0,
+    totalAfterDiscount: data.totalAfterDiscount,
+    totalAmount: data.checkoutAmount,
+    totalTaxAmounts: 0,
+    valueTransferInfo: {},
+    visitDisplayId: "",
+    visitId: "",
+  };
+  if (referredDoctor) {
+    const docList: any = store.getState().pharmacyOrders.referralDoctors;
+    let docData: any = Object.values(docList).find((item: any) => item.referralName === referredDoctor.label);
+    obj.referralInfo = {
+      contactInfo: {
+        address: docData.contactInfo.address,
+        email: docData.contactInfo.email,
+        phoneNumber: docData.contactInfo.phoneNumber,
+      },
+      clientId: docData.clientId,
+      referralId: docData.referralId,
+      referralName: docData.referralName,
+      referralType: docData.referralType,
+      referralTypeId: "Doctor",
+    };
+  }
+  return obj;
 }

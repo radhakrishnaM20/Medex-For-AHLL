@@ -38,7 +38,7 @@ export type SampleDataType = {
     mobileNumber: string,
     date: string,
     items: number,
-    orderId: string,
+    orderDisplayId: string,
     payment: string,
     total: string,
 }
@@ -49,6 +49,7 @@ export type GetPharmacyOrdersPayload = {
   search?: string;
   orderType?: string;
   dates?: any;
+  orderId?: string;
 }
 
 type FacilityInfo = {

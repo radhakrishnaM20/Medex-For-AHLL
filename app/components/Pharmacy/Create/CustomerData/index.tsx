@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, Input, message } from "antd";
+import { Button, Input, message, Radio, Select } from "antd";
 
-import { addProductsToOrder, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
+import {
+  addProductsToOrder,
+  tagUserToOrder,
+} from "../../../../redux/slices/pharmacyorders";
+import {
+  convertIntoOrderObj,
+  lineItemsFormat,
+} from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import checkoutService from "../../../../services/checkout.service";
 import { TransactionSource } from "../../../../models/MedexOrder";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import { PharmacyOrdersObject } from "../../../../types";
+import DebounceSelect from "./DebounceVirtualSelect";
 import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
@@ -19,7 +27,7 @@ const CustomerDataComponent = () => {
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products } = useAppSelector(
+  const { customerInfo, products, referralDoctors }: any = useAppSelector(
     (state: RootState) => state.pharmacyOrders
   );
   const { decodedTokenInfo } = useAppSelector(
@@ -27,17 +35,32 @@ const CustomerDataComponent = () => {
   );
   // component variables
   const [openCustomerModal, setOpenCustomerModal] = useState<boolean>(false);
+  const [referredDoctor, setReferredDoctor] = useState<any>(null);
+  const [doctorsList, setDoctorsList] = useState<any[]>([]);
+  const [prescription, setPrescription] = useState<number>(2);
   const [template, setTemplate] = useState<string>("");
   const pharmacyOrdersService = new PharmacyOrdersService();
   const InputFields: any[] = [
     { id: 1, label: "customer", title: "Customer", type: "input" },
-    {
-      id: 2,
-      label: "invoiceAddress",
-      title: "Invoice Address",
-      type: "textarea",
-    },
+    { id: 2, label: "invoiceAddress", title: "Invoice Address", type: "textarea" },
+    { id: 3, label: "referralDoctor", title: "Referral Doctor", type: "select" },
+    { id: 4, label: "fromPrescription", title: "From Prescription", type: "radio" }
   ];
+
+  // side-effects
+  useEffect(() => {
+    let docList: any[] = [];
+    if (!Array.isArray(referralDoctors)) {
+      docList = Object.values(referralDoctors)?.map((item: any) => {
+        return { label: item.referralName, value: item.referralDisplayId };
+      })
+    } else {
+      docList = referralDoctors?.map((item: any) => {
+        return { label: item.referralName, value: item.referralDisplayId };
+      });
+    }
+    setDoctorsList(docList);
+  }, [referralDoctors]);
 
   useEffect(() => {
     setTemplate("");
@@ -79,7 +102,7 @@ const CustomerDataComponent = () => {
   function generateTotal(): number {
     let count: number = 0;
     products.forEach((product: any) => {
-      count += (product.quantity * Number(product.mrp))
+      count += product.quantity * Number(product.mrp);
     });
     return count;
   }
@@ -90,7 +113,7 @@ const CustomerDataComponent = () => {
       facilityInfo: decodedTokenInfo.facility,
       transactionSource: TransactionSource.PHARMACY,
       orderRefId: "",
-      lineItems: products,
+      lineItems: lineItemsFormat(products),
       successCallback: "",
       failureCallback: "",
       webhookURL: pharmacyOrdersService.successCallback(),
@@ -106,8 +129,8 @@ const CustomerDataComponent = () => {
       totalDiscountAmount: 0,
       totalGSTAmount: 0,
     };
-    ;
-    let result = await pharmacyOrdersService.createOrder(payload);
+    let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
+    let result = await pharmacyOrdersService.createOrder(resultForOrder);
     payload.orderRefId = result;
     payload.customerInfo = {
       appUserDisplayId: customerInfo.phUserId,
@@ -122,20 +145,11 @@ const CustomerDataComponent = () => {
       address: "",
       phoneNumber: customerInfo?.phoneNumber,
     };
-    payload.lineItems = products.map((item: any) => {
-      let obj = {
-        itemName: item.item_name,
-        status: "created",
-        itemType: "Registration",
-        totalAfterDiscount: (item.quantity * item.mrp),
-        netValue: (item.quantity * item.mrp)
-      };
-      return obj;
-    })
+    payload.checkoutAmount = payload.checkoutAmount * 100;
     payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
     payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
     let response = await checkoutService.paymentCheckoutCreate(payload);
-    
+
     if (response) {
       let link = await checkoutService.connectRazorpaygateway(
         response?.data?.checkoutId,
@@ -146,6 +160,14 @@ const CustomerDataComponent = () => {
       );
       router.push(link);
     }
+  }
+
+  function fetchOptions(val: any): any {
+    if (val && val.length > 2) {
+      let filter = doctorsList.filter((item: any) => item.label.toLowerCase().includes(val.toLowerCase()));
+      return [...filter];
+    }
+    return [...doctorsList];
   }
 
   return (
@@ -180,31 +202,62 @@ const CustomerDataComponent = () => {
               className="flex items-center justify-between w-full"
             >
               <label htmlFor={inputField.label}>{inputField.title}</label>
-              {inputField.type === "input" ? (
-                <Input
-                  id={inputField.label}
-                  placeholder="Select Customer"
-                  value={customerInfo.fullName || ""}
-                  allowClear
-                  onChange={(e: any) => handleClearAndChange(e.target.value)}
-                  className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
-                  onClick={() => {
-                    Object.keys(customerInfo).length > 0
-                      ? " "
-                      : setOpenCustomerModal(true);
-                  }}
-                />
-              ) : (
-                <TextArea
-                  value={template}
-                  onChange={(e: any) => setTemplate(e.target.value)}
-                  className="xl:w-80 lg:w-60 md:w-60 sm:w-52 rounded-md"
-                  placeholder="Enter Invoice Address"
-                  autoSize={{ minRows: 3, maxRows: 5 }}
-                />
-              )}
+              {(() => {
+                switch (inputField.type) {
+                  case "select":
+                    return (
+                      <DebounceSelect
+                        value={referredDoctor}
+                        placeholder={"Search and Select the Doctors"}
+                        debounceTimeout={500}
+                        fetchOptions={fetchOptions}
+                        disabled={Object.keys(customerInfo).length === 0}
+                        onChange={(newValue) => setReferredDoctor(newValue)}
+                        onClear={() => setReferredDoctor(null)}
+                      />
+                    );
+                  case "input":
+                    return (
+                      <Input
+                        id={inputField.label}
+                        placeholder="Select Customer"
+                        value={customerInfo.fullName || ""}
+                        allowClear
+                        onChange={(e: any) =>
+                          handleClearAndChange(e.target.value)
+                        }
+                        className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
+                        onClick={() => {
+                          Object.keys(customerInfo).length > 0
+                            ? " "
+                            : setOpenCustomerModal(true);
+                        }}
+                      />
+                    );
+                  case "textarea":
+                    return (
+                      <TextArea
+                        value={template}
+                        onChange={(e: any) => setTemplate(e.target.value)}
+                        className="xl:w-80 lg:w-60 md:w-60 sm:w-52 rounded-md"
+                        placeholder="Enter Invoice Address"
+                        autoSize={{ minRows: 3, maxRows: 5 }}
+                      />
+                    );
+                  case "radio":
+                    return (
+                      <Radio.Group className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" value={prescription} onChange={(e: any) => setPrescription(e.target.value)}>
+                        <Radio value={1}>Yes</Radio>
+                        <Radio value={2}>No</Radio>
+                      </Radio.Group>
+                    )
+                }
+              })()}
             </div>
           ))}
+          {
+            prescription === 1 && <div>Hello World</div>
+          }
         </div>
       </div>
       <CustomerModal

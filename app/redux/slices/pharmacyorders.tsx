@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 type batch_item = {
     batch_no: string;
@@ -15,27 +15,39 @@ interface InitialStateModel {
     customerInfo : any;
     products: product_item[];
     productsInFacility: any[];
+    selectedLineItems: string[];
+    referralDoctors: any[];
+    activeOrder: any;
 }
 
-const initialState: InitialStateModel = { customerInfo: {} , products:[], productsInFacility: []};
+const initialState: InitialStateModel = { customerInfo: {} , products:[], productsInFacility: [], referralDoctors: [], selectedLineItems: [], activeOrder: {}};
 
 const pharmacyOrdersSlice = createSlice({
     name: 'Pharmacy orders',
     initialState: initialState,
     reducers: {
-        tagUserToOrder(state, action) {
+        tagUserToOrder(state, action: PayloadAction<any>) {
             state.customerInfo = action.payload;
         },
-        addProductsToOrder(state, action) {
+        addProductsToOrder(state, action: PayloadAction<any>) {
             state.products = [ ...action.payload ];
         },
-        addProductsAvailableInFacility(state, action) {
+        addProductsAvailableInFacility(state, action: PayloadAction<any>) {
             state.productsInFacility = [ ...action.payload ];
         },
+        addSelectedLineItems(state, action: PayloadAction<any>) {
+            state.selectedLineItems = [ ...action.payload ];
+        },
+        addActiveOrder(state, action: PayloadAction<any>) {
+            state.activeOrder = { ...action.payload };
+        },
+        addReferralDoctorsList(state, action: PayloadAction<any>){
+            state.referralDoctors = { ...action.payload };
+        },
         clearSlice(state) {
-            return { ...state, customerInfo : {}, products: [], };
+            return { ...state, customerInfo : {}, products: [], selectedLineItems: [], activeOrder: {} };
         }
     },
 });
-export const { tagUserToOrder, addProductsToOrder, addProductsAvailableInFacility, clearSlice } = pharmacyOrdersSlice.actions;
+export const { tagUserToOrder, addProductsToOrder, addProductsAvailableInFacility, addSelectedLineItems, addActiveOrder, addReferralDoctorsList, clearSlice } = pharmacyOrdersSlice.actions;
 export default pharmacyOrdersSlice.reducer;

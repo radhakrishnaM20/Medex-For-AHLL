@@ -201,19 +201,14 @@ const ProductData = (props: ProductDataPropType) => {
     setQuantities({});
   }
 
-  // add/ update the line items based on the user selection
+  // add/update the line items based on the user selection
   function addLineItemsToOrder(): void {
     let productPayload: any[] = [...products];
     Object.keys(quantities).forEach((item) => {
       let [code, batch] = item.split("+");
-      let itemPresent: any = availableproducts.find(
-        (product: any) =>
-          product.item_code === code && product.batch_no === batch
-      );
+      let itemPresent: any = availableproducts.find((product: any) => product.item_code === code && product.batch_no === batch);
       if (itemPresent && quantities[item] > 0) {
-        let findIndex: number = productPayload.findIndex(
-          (product: any) => product.item_name === itemPresent.item_name
-        );
+        let findIndex: number = productPayload.findIndex((product: any) => product.item_name === itemPresent.item_name);
         if (findIndex === -1) {
           let obj: any = {
             item_name: itemPresent.item_name,
@@ -227,6 +222,7 @@ const ProductData = (props: ProductDataPropType) => {
           obj["batch_quantity"].push({
             quantity: quantities[item],
             batch_no: batch,
+            expiry_date: itemPresent.expiry_date
           });
           productPayload.push(obj);
         } else {
@@ -239,7 +235,7 @@ const ProductData = (props: ProductDataPropType) => {
               quantity: productPayload[findIndex].quantity + quantities[item],
               batch_quantity: [
                 ...productPayload[findIndex].batch_quantity,
-                { quantity: quantities[item], batch_no: batch },
+                { quantity: quantities[item], batch_no: batch, expiry_date: itemPresent.expiry_date },
               ],
             };
           } else {
@@ -248,19 +244,13 @@ const ProductData = (props: ProductDataPropType) => {
               batch_quantity: productPayload[findIndex].batch_quantity.map(
                 (batch_one: any) => {
                   if (batch_one.batch_no === batch) {
-                    return { quantity: quantities[item], batch_no: batch };
+                    return { quantity: quantities[item], batch_no: batch, expiry_date: itemPresent.expiry_date };
                   }
                   return batch_one; // Return the unchanged item for other batches
                 }
               ),
             };
-            productPayload[findIndex] = {
-              ...productPayload[findIndex],
-              quantity: productPayload[findIndex].batch_quantity.reduce(
-                (acc: any, item: any) => acc + item.quantity,
-                0
-              ),
-            };
+            productPayload[findIndex] = { ...productPayload[findIndex], quantity: productPayload[findIndex].batch_quantity.reduce((acc: any, item: any) => acc + item.quantity, 0)};
           }
         }
       }
@@ -285,23 +275,21 @@ const ProductData = (props: ProductDataPropType) => {
         >
           Cancel
         </Button>
-        <Button
-          onClick={() => addLineItemsToOrder()}
-          disabled={Object.keys(error).length > 0}
-        >
+        <Button onClick={() => addLineItemsToOrder()} disabled={Object.keys(error).length > 0}>
           Add
         </Button>
       </div>
     );
   }
   
-  function renderQuantity() {
+  function renderQuantity(): number {
     let count: number = 0;
     availableproducts.forEach((product: any) => {
       count += quantities[product.item_code + "+" + product.batch_no] ? quantities[product.item_code + "+" + product.batch_no] : 0;
     });
     return count;
   };
+
   function renderHeader() {
 
     return (

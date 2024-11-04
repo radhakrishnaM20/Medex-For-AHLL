@@ -1,19 +1,18 @@
 import { useState } from "react";
-import ApplyDiscount from "../../../Billing/ApplyDiscount";
+import { NextRouter, useRouter } from "next/router";
+
 import { DiscountStatus, DiscountType } from "../../../../models/MedexOrder";
 import { ordersSchema } from "../../../../schemaFiles/orders";
-import { useAppSelector } from "../../../../redux/hooks";
-import { RootState } from "../../../../redux/store";
-import { NextRouter, useRouter } from "next/router";
-import { Sku_Type } from "../../../../models/MedexSku";
+import ApplyDiscount from "../../../Billing/ApplyDiscount";
 import iamService from "../../../../services/iam.service";
+import { useAppSelector } from "../../../../redux/hooks";
+import { Sku_Type } from "../../../../models/MedexSku";
+import { RootState } from "../../../../redux/store";
 
 const ApplyDiscountOnOrder = (props: any) => {
   const { setCheckOutBtn, lineItems } = props;
   const router: NextRouter = useRouter();
-  const loggedInUser: any = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
+  const loggedInUser: any = useAppSelector((state: RootState) => state.loggedInUserInfo);
   let objOrderId: any = router.query.orderId;
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
@@ -23,20 +22,15 @@ const ApplyDiscountOnOrder = (props: any) => {
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
   const [discountAdmin, setDiscountAdmin] = useState<boolean>(true);
-  const [
-    authorityApproverForDiscretionary,
-    setAuthorityApproverForDiscretionary,
-  ] = useState("");
-  const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] =
-    useState<boolean>(false);
+  const [ authorityApproverForDiscretionary, setAuthorityApproverForDiscretionary ] = useState("");
+  const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState<boolean>(false);
   const [isDiscountCleared, setIsDiscountCleared] = useState<boolean>(false);
-  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
-    useState<boolean>(false);
+  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] = useState<boolean>(false);
   const [discountApprover, setDiscountApprover] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
   const [apiSchemaData, setApiSchemaData] = useState<any>(apiSchemaFormat);
   const [tableItemData, setTableItemData] = useState<any[]>(lineItems);
-  const [discountInfo, setDiscountInfo] = useState({});
+  const [discountInfo, setDiscountInfo] = useState<any>({});
 
   const applyDiscount = (item: any) => {
     setDiscountInfo({ ...item });
