@@ -843,9 +843,9 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td scope="col" className="px-2 py-3 whitespace-nowrap text-sm text-gray-500 flex">
                               {contest?.netValue
-                                ? isFloat(contest?.netValue)
-                                  ? Number(contest?.netValue)?.toFixed(2)
-                                  : parseFloat(contest?.netValue) + '.00'
+                                ? isFloat(contest?.netValue-contest?.sponsorshipAmount)
+                                  ? Number(contest?.netValue-contest?.sponsorshipAmount)?.toFixed(2)
+                                  : parseFloat((Number(contest?.netValue)-Number(contest?.sponsorshipAmount))?.toString()) + '.00'
                                 : "--"}(
                               {contest?.discountInfo?.isDiscountApplicable ||
                                 (contest?.discountInfo?.discount > 0 &&
