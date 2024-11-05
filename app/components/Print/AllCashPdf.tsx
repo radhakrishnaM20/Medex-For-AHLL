@@ -41,7 +41,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -68,7 +68,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
             setUserSignature(res?.data?.resource)
           }) 
           .catch((err) => {
-            console.log(err);
+            // console.log(err);
           });
         }
         setPayment({ ...response?.data?.order, paymentlist });
@@ -77,7 +77,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
         //sendWindowUrl()
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 

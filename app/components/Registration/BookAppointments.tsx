@@ -164,9 +164,9 @@ const BookAppointments = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  console.log("loggedInUserloggedInUser", router?.query?.uhid, UHID, loggedInUser);
+  // console.log("loggedInUserloggedInUser", router?.query?.uhid, UHID, loggedInUser);
 
-  console.log("babyfieldbabyfield",)
+  // console.log("babyfieldbabyfield",)
 
   const ValidationFunForBabyName = () => {
     if (apiSchemaData?.appUserInfo?.title == "Baby.") {
@@ -304,7 +304,7 @@ const BookAppointments = () => {
   const searchByUHIDData = async () => {
     if (router?.query?.uhid) {
       const medexUser = await usersService.getUserByUHID(router?.query?.uhid);
-      console.log("setFNamesetFNamesetFName", medexUser)
+      // console.log("setFNamesetFNamesetFName", medexUser)
       if (medexUser) {
         medexUser.appUserInfo.title = medexUser?.appUserInfo?.title?.endsWith('.') ? medexUser?.appUserInfo?.title : medexUser?.appUserInfo?.title + ".";
         setDOBEpoch(() => medexUser?.appUserInfo?.dobInEpoch)
@@ -343,7 +343,7 @@ const BookAppointments = () => {
         bookAppId: router?.query?.bookAppId
       };
       const medexUser = await appointmentScheduler.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, queryParams);
-      console.log(medexUser?.data, "medexUsermedexUsermedexUser")
+      // console.log(medexUser?.data, "medexUsermedexUsermedexUser")
       if (medexUser) {
         setDOBEpoch(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch);
         if (medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.appUserDisplayId) {
@@ -361,7 +361,7 @@ const BookAppointments = () => {
         const epochMilliseconds = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch * 1000;
         const formattedDate = moment(epochMilliseconds).format('DD/MM/YYYY');
         setDateOfBirth(() => formattedDate);
-        console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
+        // console.log(formattedDate, medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.dobInEpoch, "formattedDate")
         setAge(() => medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.age);
         yearsMonthsdays.years = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageYear;
         yearsMonthsdays.months = medexUser?.data?.appointmentDetails?.[0]?.customerInfo?.ageMonth;
@@ -427,7 +427,7 @@ const BookAppointments = () => {
 
 
   const handleSelectDoctor = ({ item, doctorRateCardId }: any) => {
-    console.log("handleSelectDoctor", item)
+    // console.log("handleSelectDoctor", item)
     setLoading(() => true);
     setAvailableDocSlots(() => []);
     setSelectedSlots(() => null);
@@ -448,7 +448,7 @@ const BookAppointments = () => {
     e.preventDefault();
     setQuery(e.target.value);
     setSelectedDoctor(e.target.value);
-    console.log(e.target.value, "filterDoctor");
+    // console.log(e.target.value, "filterDoctor");
 
     let tempDoctorList = activeDoctorTariffPlan;
 
@@ -460,7 +460,7 @@ const BookAppointments = () => {
     setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
   };
 
-  console.log("Selected-----doctor", yearsMonthsdays, getDocsFromSearch, selectedDoctor);
+  // console.log("Selected-----doctor", yearsMonthsdays, getDocsFromSearch, selectedDoctor);
 
   const handleDateChange = async (date: any) => {
     setLoading(() => true);
@@ -504,7 +504,7 @@ const BookAppointments = () => {
           deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
         }
         getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-        console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
+        // console.log(getTokenForAppointment, apiTokenForConsultation, moment(date)?.format('DD-MM-YYYY'), "getAvailableDoctorSlotsForDoctor");
         setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
       }
 
@@ -519,7 +519,7 @@ const BookAppointments = () => {
 
       let getAvailableDoctorSlotsForDoctor = await appointmentScheduler.getAvailableDoctorSlots(objSchema)
       setAvailableDocSlots(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse)
-      console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
+      // console.log(getAvailableDoctorSlotsForDoctor?.data?.slots?.doctorSlotsResponse, getTokenForAppointment, "getAvailableDoctorSlotsForDoctor")
       setAppointmentToken(() => getAvailableDoctorSlotsForDoctor?.data?.slots?.appointmentToken);
       setLoading(() => false);
     } catch (error: any) {
@@ -535,7 +535,7 @@ const BookAppointments = () => {
   const handleAvailableSlotChange = async (bookingSlot: any) => {
     setAvailableSlot(() => bookingSlot);
     setSelectedSlots(() => bookingSlot);
-    console.log(bookingSlot, "bookingSlotbookingSlot")
+    // console.log(bookingSlot, "bookingSlotbookingSlot")
   };
 
   const closeModal = () => {
@@ -664,11 +664,11 @@ const BookAppointments = () => {
           apiTokenForConsultation: apiTokenForConsultation,
           appointmentToken: appointmentToken
         }
-        console.log("apiSchemaDataapiSchemaDataapiSchemaData", apiSchemaData)
+        // console.log("apiSchemaDataapiSchemaDataapiSchemaData", apiSchemaData)
 
         let BookAppointment = await appointmentScheduler.createBookAnAppointment(apiSchemaData);
         if (BookAppointment?.data?.appointmentDetailsId) {
-          console.log("BookAppointmentBookAppointment", BookAppointment)
+          // console.log("BookAppointmentBookAppointment", BookAppointment)
           clearFields();
           router.push({
             pathname: "/leads/dashboard",
@@ -697,7 +697,7 @@ const BookAppointments = () => {
   const getResourceDetailsByResourceId = async (objResourceId: any) => {
     try {
       const doctorFromIam = await iamService.getSignature(objResourceId);
-      console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
+      // console.log(doctorFromIam?.data?.resource, getScopes, "doctorFromIam");
       setResourceDetails(() => doctorFromIam?.data?.resource);
 
       if (doctorFromIam?.data?.resource?.migratedInfo?.username) {
@@ -724,7 +724,7 @@ const BookAppointments = () => {
             deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
           }
           getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-          console.log(getTokenForAppointment, apiTokenForConsultation, appointmentSchldrPreference, "getAvailableDoctorSlotsForDoctor");
+          // console.log(getTokenForAppointment, apiTokenForConsultation, appointmentSchldrPreference, "getAvailableDoctorSlotsForDoctor");
           setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
         }
         let objSchema = {
@@ -754,7 +754,7 @@ const BookAppointments = () => {
       return;
     }
   }
-  console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
+  // console.log(selectedDoctor, query, selectedDoctorDetails, getSelectedDoctorName, resourcedetails, "selectedDoctorDetails")
 
   const getHospitalIdbyFacilityId = async () => {
     try {
@@ -783,7 +783,7 @@ const BookAppointments = () => {
           deviceInfo: appointmentSchldrPreference?.[0]?.preferenceInfo?.Appointmentconfig?.appointmentDeviceInfo
         }
         getTokenForAppointment = await appointmentScheduler.createAppointmentToken(objSchemaForToken);
-        console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor123456");
+        // console.log(getTokenForAppointment, apiTokenForConsultation, loggedInUser?.decodedTokenInfo?.facility, "getAvailableDoctorSlotsForDoctor123456");
         setApiTokenForConsultation(() => getTokenForAppointment?.data?.token?.access_token);
       }
       let objSchema = {
@@ -1183,7 +1183,7 @@ const BookAppointments = () => {
   }
 
   const salutationHandler = (selectedOption: any) => {
-    console.log("fname9", selectedOption.value);
+    // console.log("fname9", selectedOption.value);
     setSelectedSalutions(selectedOption.value);
     setTitle(selectedOption.value);
     var objGender: any = document.getElementById('drpdwnGender');
@@ -1221,7 +1221,7 @@ const BookAppointments = () => {
       setbabyfield(false);
     }
   }
-  console.log("yearsMonthsdays?.dateOfBirth", yearsMonthsdays?.dateOfBirth)
+  // console.log("yearsMonthsdays?.dateOfBirth", yearsMonthsdays?.dateOfBirth)
   const getSalutationsFromPreference = async () => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -1293,7 +1293,7 @@ const BookAppointments = () => {
 
       let currentDateEpoch = moment(new Date()).endOf("day").unix();
       let dobEpoch = moment(month + "/" + day + "/" + year)?.endOf("day").unix();
-      console.log(dobEpoch, currentDateEpoch, formattedDate, "currentDateEpochcurrentDateEpoch");
+      // console.log(dobEpoch, currentDateEpoch, formattedDate, "currentDateEpochcurrentDateEpoch");
       if (dobEpoch > currentDateEpoch) {
         setAlertMessage("Please Enter DOB Currectly...!");
         setAlertMessageStatus(true);
@@ -1318,7 +1318,7 @@ const BookAppointments = () => {
         // alert('hot happend');
         return;
       }
-      console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
+      // console.log(dateOfBirth, dateOfBirth?.length, "dateOfBirth?.length")
       // Split the date string into day, month, and year components
       const [day, month, year] = dateOfBirth.split('/').map(Number);
 
@@ -1382,7 +1382,7 @@ const BookAppointments = () => {
         return;
       }
 
-      console.log(dateOfBirth, dob, months, days, "dateOfBirthdateOfBirth");
+      // console.log(dateOfBirth, dob, months, days, "dateOfBirthdateOfBirth");
       // If the birth date for the current month has not been reached yet, subtract 1 year
       if (months < 0 || (months === 0 && today.getDate() < dob.getDate())) {
         years--;
@@ -1408,7 +1408,7 @@ const BookAppointments = () => {
       return;
     }
   }
-  console.log(yearsMonthsdays, "yearsMonthsdaysyearsMonthsdaysyearsMonthsdays")
+  // console.log(yearsMonthsdays, "yearsMonthsdaysyearsMonthsdaysyearsMonthsdays")
 
   function calculateDateOfBirth(years: any, months: any, days: any) {
     try {
@@ -1483,7 +1483,7 @@ const BookAppointments = () => {
     const dobYear = today.getFullYear() - years;
     const dobMonth = today.getMonth() - months;
     const dobDay = today.getDate() - (days === null ? -1 : days);
-    console.log(years, months, days, "calculateCommonAge");
+    // console.log(years, months, days, "calculateCommonAge");
     // Create a new Date object with the calculated components
     const dob = new Date(dobYear, dobMonth, dobDay);
     // console.log(dob?.toISOString().split('T')[0], moment(dob?.toISOString().split('T')[0])?.format("DD/MM/YYYY"), "calculateDateOfBirth");
@@ -1496,7 +1496,7 @@ const BookAppointments = () => {
     // setYearsMonthsdays(()=>({...yearsMonthsdays,dateOfBirth:moment(dob.toISOString().split('T')[0])?.format("DD/MM/YYYY")})) 
   }
 
-  console.log("getSelectedDoctorNamegetSelectedDoctorName", yearsMonthsdays, getSelectedDoctorName)
+  // console.log("getSelectedDoctorNamegetSelectedDoctorName", yearsMonthsdays, getSelectedDoctorName)
   return (
     <>
       <AlertMesseages
@@ -2000,7 +2000,7 @@ const BookAppointments = () => {
                                                     )}
                                                   >
                                                     <div className="text-sm">
-                                                      {console.log(items, "item-consultation")}
+                                                      {/* {console.log(items, "item-consultation")} */}
                                                       {item?.doctorName} -
                                                       <span className="text-xs">{" "}
                                                         {item?.speciality

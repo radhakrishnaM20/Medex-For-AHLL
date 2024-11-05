@@ -61,7 +61,7 @@ function sortFacilitiesByName(facilitiesArray:any) {
 
   const sortedRole = sortByRole(loggedInUser?.roles);
 
-  console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
+  // console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
   return (
     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
       <div className="px-4 py-5 sm:px-6">

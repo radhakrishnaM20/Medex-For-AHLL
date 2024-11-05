@@ -34,7 +34,7 @@ const RetailPrintPackage = () => {
       })
 
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -45,7 +45,7 @@ const RetailPrintPackage = () => {
         setInvoiceData(response?.data?.invoice);
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 

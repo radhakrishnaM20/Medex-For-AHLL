@@ -39,7 +39,7 @@ function ValueTransferItemList({
     setSliderInclusions(contest);
   };
 
-  console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
+  // console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(text.target.value);

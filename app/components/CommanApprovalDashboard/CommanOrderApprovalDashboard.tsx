@@ -76,7 +76,7 @@ function CommanOrderApprovalDashboard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix()
     });
-    console.log("dateFiltersdateFilters1",dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
 
     let facilityName = "";
     const [selectedDateRanges, setSelectedDateRanges] =
@@ -114,7 +114,6 @@ function CommanOrderApprovalDashboard() {
             let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
             setOneHubUserPreferences(preferneces)
         }
-
     };
 
     const [userCreatedBy, setUserCreatedBy] = useState("")
@@ -149,7 +148,7 @@ function CommanOrderApprovalDashboard() {
         }
 
         const orderStatus = await ordersService.getCommanApprovalsList(dateFilters?.from, dateFilters?.to);
-        console.log("orderStatusorderStatusorderStatusorderStatusorderStatus", orderStatus)
+        // console.log("orderStatusorderStatusorderStatusorderStatusorderStatus", orderStatus)
         setOrderDataByFilter([...orderStatus?.data?.approvalList]);
         setGetDataFromDates([...orderStatus?.data?.approvalList]);
         setStoreAllData([...orderStatus?.data?.approvalList]);
@@ -157,7 +156,7 @@ function CommanOrderApprovalDashboard() {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
@@ -229,7 +228,7 @@ function CommanOrderApprovalDashboard() {
         indexOfLastPost
     );
 
-    console.log(currentPostInPage, indexOfFirstPost, indexOfLastPost, orderDataByFilter, "indexOfLastPostindexOfLastPostindexOfLastPost")
+    // console.log(currentPostInPage, indexOfFirstPost, indexOfLastPost, orderDataByFilter, "indexOfLastPostindexOfLastPostindexOfLastPost")
     /*====================== Pagination Number Logic method Ends   ====================== */
 
     //==============================filtering order by date ==================================
@@ -239,57 +238,80 @@ function CommanOrderApprovalDashboard() {
         setOrderStatus(e.target.value);
         let tempOrderData = storeAllData;
 
-        const usingFuse = new Fuse(tempOrderData, {
-            // useExtendedSearch: true,
-            keys: BillingKeys,
-        });
-
-        if (e.target.value === "none") {
-            setOrderDataByFilter(storeAllData);
-            return;
-        }
-
-        if (patientName?.length === 0 && e.target.value.length > 0) {
-            tempOrderData = storeAllData.filter(order => order.status === e.target.value);
+        if ((patientName !== "none" && patientName !== "" && patientName !== null && patientName !== undefined) && e.target.value!=="none" ) {
+            let tempOrderData = storeAllData?.filter(order => order?.status === e.target.value && (order?.customerInfo?.fullName?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.phone?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.email?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.orderBillId?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.orderDisplayId === Number(patientName)
+                || order?.visitDisplayId?.toLowerCase().includes(patientName?.toLowerCase()))
+            );
             setOrderDataByFilter(tempOrderData);
             setFilterDataByUserAndStatus(tempOrderData);
         }
-        else if (patientName?.length > 0 && e.target.value?.length > 0) {
-            const filteredData = usingFuse.search(`^${patientName}`).map((search) => search.item);
-            tempOrderData = filteredData.filter(order => order.status === e.target.value);
+        else if ((patientName === "none" || patientName === "" || patientName === null || patientName === undefined) && e.target.value!=="none") {
+            let tempOrderData = storeAllData?.filter(order => order?.status === e.target.value);
             setOrderDataByFilter(tempOrderData);
+            setFilterDataByUserAndStatus(tempOrderData);
         }
-    };
-
-    const filterOrderByName = (e: any) => {
-        let SerchValue = e.target.value.trim()
-        setPatientName(() => SerchValue);
-        let filterSearchKeys = BillingKeys;
-        let tempOrdersArray = storeAllData;
-
-        if (e.target.value.length > 0) {
-            const usingFuse = new Fuse(tempOrdersArray, {
-                keys: filterSearchKeys,
-                includeMatches: true,
-                shouldSort: true,
-                includeScore: true,
-                threshold: 0.4,
-                location: 0,
-                distance: 100,
-                minMatchCharLength: 1,
-            });
-
-            const filteredData = usingFuse.search(`^${SerchValue}`).map((search) => search.item);
-            setOrderDataByFilter(filteredData)
-            if (orderStatus?.length > 0 && SerchValue?.length > 0) {
-                const filteredByStatus = filteredData.filter(order => order.status === orderStatus);
-                setOrderDataByFilter(filteredByStatus);
-            }
+        else if ((patientName !== "none" && patientName !== "" && patientName !== null && patientName !== undefined) && (e.target.value==="none" ||e.target.value===''||e.target.value===null||e.target.value===undefined)) {
+            let tempOrderData = storeAllData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.phone?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.email?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.customerInfo?.appUserDisplayId?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.orderBillId?.toLowerCase().includes(patientName?.toLowerCase())
+                || order?.orderDisplayId === Number(patientName)
+                || order?.visitDisplayId?.toLowerCase().includes(patientName?.toLowerCase())));
+            setOrderDataByFilter(tempOrderData);
+            setFilterDataByUserAndStatus(tempOrderData);
 
         }
         else {
             setOrderDataByFilter(storeAllData);
         }
+
+    };
+
+    const filterOrderByName = (e: any) => {
+        let SerchValue = e.target.value;
+        setPatientName(() => SerchValue);
+        
+        if ((orderStatus !== "none" && orderStatus !== "" && orderStatus !== null && orderStatus !== undefined) && e.target.value.length > 0) {
+            let tempOrderData = storeAllData?.filter(order => order?.status === orderStatus && (order?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.orderDisplayId === Number(e?.target?.value)
+                || order?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()))
+            );
+            setOrderDataByFilter(tempOrderData);
+            setFilterDataByUserAndStatus(tempOrderData);
+          
+        }
+        else if ((orderStatus === "none" || orderStatus !== "" || orderStatus !== null || orderStatus !== undefined) && e.target.value?.length > 0) {
+            let tempOrderData = storeAllData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.phone?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.email?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.customerInfo?.appUserDisplayId?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.orderBillId?.toLowerCase().includes(e.target.value.toLowerCase())
+                || order?.orderDisplayId === Number(e?.target?.value)
+                || order?.visitDisplayId?.toLowerCase().includes(e.target.value.toLowerCase()))
+            );
+            setOrderDataByFilter(tempOrderData);
+            setFilterDataByUserAndStatus(tempOrderData);
+        }
+        else if ((orderStatus !== "none" && orderStatus !== "" && orderStatus !== null && orderStatus !== undefined) && e.target.value?.length === 0) {
+            let tempOrderData = storeAllData?.filter(order => order?.status === orderStatus);
+            setOrderDataByFilter(tempOrderData);
+            setFilterDataByUserAndStatus(tempOrderData);
+           
+        }
+        else {
+            setOrderDataByFilter(storeAllData);
+        }
+
     };
 
 
@@ -341,7 +363,7 @@ function CommanOrderApprovalDashboard() {
             tempOrdersArray = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
             setOrderDataByFilter(tempOrdersArray)
             // setFilterDataByUserAndStatus(tempOrdersArray)
-            console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
+            // console.log("tempOrdersArraytempOrdersArraytempOrdersArray", tempOrdersArray)
         } else if (orderStatus?.length > 0 && e.target.value?.length > 0) {
 
             const usingFuse = new Fuse(filertDataByUserAndStatus, {
@@ -448,7 +470,7 @@ function CommanOrderApprovalDashboard() {
             });
 
             tempOrdersArray = usingFuse.search(`^${e.target.value}`).map((search) => search.item);
-            console.log("tempOrdersArray", tempOrdersArray)
+            // console.log("tempOrdersArray", tempOrdersArray)
             setOrderDataByFilter(tempOrdersArray);
         } else if (e.target.value.length > 0 && orderStatus?.length > 0) {
             tempOrderData.filter(order => order.status === e.target.value);
@@ -581,7 +603,7 @@ function CommanOrderApprovalDashboard() {
             });
         setShowApprovalsSlider(true);
     };
-    console.log("check date", moment().subtract(1, "day"))
+    // console.log("check date", moment().subtract(1, "day"))
 
     return (
         <div className="overflow-hidden">
@@ -615,7 +637,7 @@ function CommanOrderApprovalDashboard() {
                                         onChange={onDateChange}
                                         disabledDate={(current) => current?.isAfter(moment())}
                                         onOpenChange={(value: boolean) => {
-                                            console.log({ value });
+                                            // console.log({ value });
                                             value && setOpenCalendar(true);
                                         }}
                                         value={selectedDateRanges}
@@ -747,6 +769,12 @@ function CommanOrderApprovalDashboard() {
                                                         scope="col"
                                                         className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
                                                     >
+                                                        Visit Id
+                                                    </th>
+                                                    <th
+                                                        scope="col"
+                                                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                                                    >
                                                         OPEN DATE
                                                     </th>
 
@@ -809,6 +837,9 @@ function CommanOrderApprovalDashboard() {
                                                             </td>
                                                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                 {contest?.orderBillId ? contest?.orderBillId : "--"}
+                                                            </td>
+                                                            <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                                                {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
                                                             </td>
                                                             <td className="text-center px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                 {contest?.openInfo?.openedAt

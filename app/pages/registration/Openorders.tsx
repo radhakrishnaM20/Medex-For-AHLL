@@ -49,7 +49,7 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   };
 
   const routeHandler = (contest: any) => {
-    console.log(MedexOrderType?.CORPORATE_AGREEMENT , contest.orderType , orderType , MedexOrderType?.RETAIL,"routeHandler")
+    // console.log(MedexOrderType?.CORPORATE_AGREEMENT , contest.orderType , orderType , MedexOrderType?.RETAIL,"routeHandler")
     if (MedexOrderType?.CORPORATE_AGREEMENT === contest.orderType && orderType === MedexOrderType?.RETAIL && (contest?.status===MedexOrderStatus?.OPEN||contest?.status===MedexOrderStatus?.NEW || contest?.status===MedexOrderStatus?.PENDING)) {
       setTitleDatavalue("This user is not belongs to corporate user.Please try again once.");
       setOpen(true);

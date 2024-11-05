@@ -46,7 +46,7 @@ function InvoiceDashBoard() {
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
     });
-    console.log("dateFiltersdateFilters1", dateFilters)
+    // console.log("dateFiltersdateFilters1", dateFilters)
     const [selectedDateRanges, setSelectedDateRanges] =
         useState<any>(DEFAULT_DATE_RANGE);
     const [openCalendar, setOpenCalendar] = useState<boolean>(false);
@@ -97,7 +97,7 @@ function InvoiceDashBoard() {
             setLoading(true);
             setLoading(false);
         } catch (error: any) {
-            console.log(error.message);
+            // console.log(error.message);
         }
         setLoading(false);
     };
@@ -283,7 +283,7 @@ function InvoiceDashBoard() {
         );
     };
     const InvoicePrintFun = async (orderData: any) => {
-        console.log(orderData, "orderDataorderDataorderData");
+        // console.log(orderData, "orderDataorderDataorderData");
         const medexOrder = await ordersService
             .getOrderByOrderId(orderData?.orderInfo?.orderId,
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId

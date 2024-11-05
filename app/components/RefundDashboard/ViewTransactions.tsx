@@ -11,7 +11,7 @@ import { PAYMENT_MODES } from "../../constants";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
-console.log("creditNoteAPIData",creditNoteAPIData)
+// console.log("creditNoteAPIData",creditNoteAPIData)
   const [transactions, setTransactions] = useState([]);
 
   //const { authToken }: any = useRouter().query;

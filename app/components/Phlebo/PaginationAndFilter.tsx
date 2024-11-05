@@ -51,7 +51,7 @@ function PaginationAndFilter({
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
 
-  console.log(dateFilters, { startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
+  // console.log(dateFilters, { startDate: moment.tz("Asia/Kolkata").startOf('day').unix(), endDate: moment.tz("Asia/Kolkata").endOf('day').unix() }, "PaginationAndFilter")
 
   const keys = [
     "customerInfo.fullName",
@@ -77,7 +77,7 @@ function PaginationAndFilter({
       filter
     );
     labSampleCollection?.data?.sampleCollectionItems?.map((items: any) => {
-      console.log(items, "schema")
+      // console.log(items, "schema")
       if (
         objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
@@ -104,10 +104,10 @@ function PaginationAndFilter({
           sampleId: items?.sampleId
         };
         objSampleObject.push({ ...orderSchema });
-        console.log(objSampleObject, "objSampleObjectobjSampleObject");
+        // console.log(objSampleObject, "objSampleObjectobjSampleObject");
       }
     });
-    console.log(filter, labSampleCollection?.data?.sampleCollectionItems, "labSampleCollectionlabSampleCollection")
+    // console.log(filter, labSampleCollection?.data?.sampleCollectionItems, "labSampleCollectionlabSampleCollection")
     setGetOrders(objSampleObject);
     setAllStoreData(labSampleCollection?.data?.sampleCollectionItems)
     setOrderDataByFilter(objSampleObject);
@@ -118,7 +118,7 @@ function PaginationAndFilter({
     } else {
       setUniqueDepartments([]); // Set to an empty array if sampleCollectionItems is undefined or null
     }
-    console.log(uniqueDepartmentsName, "uniqueDepartmentsName");
+    // console.log(uniqueDepartmentsName, "uniqueDepartmentsName");
     setLoading(false);
   };
 
@@ -163,14 +163,14 @@ function PaginationAndFilter({
     if (departmentFilterBy !== "none" && departmentFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.department === departmentFilterBy);
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray", tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray", tempOrdersArray)
     }
     if ((testName !== "none" && testName !== '')) {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName );
       result = tempOrdersArray;
-      console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
+      // console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
     }
-    console.log(tempOrdersArray, "filterByCommon")
+    // console.log(tempOrdersArray, "filterByCommon")
     if (filterByCommon && filterByCommon !== '') {
       var regex = /^[0-9]*$/;
       let isValid = regex.test(filterByCommon);
@@ -195,11 +195,11 @@ function PaginationAndFilter({
         }
       }
     }
-    console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
+    // console.log(result, departmentFilterBy, testName, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
     const objSampleObject: any = [];
     result?.map((items: any) => {
-      console.log(items, "schema")
+      // console.log(items, "schema")
       if (
         objSampleObject?.filter(
           (objsample: any) => objsample?.orderId === items?.orderInfo?.orderId
@@ -226,7 +226,7 @@ function PaginationAndFilter({
           sampleId: items?.sampleId
         };
         objSampleObject.push({ ...orderSchema });
-        console.log(objSampleObject, "objSampleObjectobjSampleObject");
+        // console.log(objSampleObject, "objSampleObjectobjSampleObject");
       }
     });
     setOrderDataByFilter(
@@ -335,7 +335,7 @@ function PaginationAndFilter({
     setUniqueTestName(() => uniqueTestNames);
     AllFilters(e.target.value, 'none', patientName);
   }
-  console.log(uniqueTestName, "uniqueTestNameuniqueTestName")
+  // console.log(uniqueTestName, "uniqueTestNameuniqueTestName")
   const FilterByTestName = (e: any) => {
     setTestName(() => e.target.value);
     AllFilters(departmentFilterBy, e.target.value, patientName);

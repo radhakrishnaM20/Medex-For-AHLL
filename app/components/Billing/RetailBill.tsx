@@ -402,7 +402,7 @@ const RetailBill = () => {
           let skuDisplayId = getScopes?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)?.preferenceInfo?.skuDisplayId
           selectedItemData =
             await skuservice.getRegistrationFeeInfo(skuDisplayId)
-          console.log("selectedItemData2222", selectedItemData)
+          // console.log("selectedItemData2222", selectedItemData)
         }
 
         if (
@@ -774,7 +774,7 @@ const RetailBill = () => {
               chargeHeadName: medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName ? medexOrder?.data?.ahllVisit?.chargeHeadInfo?.chargeHeadName : selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName ? selectedItemData?.data?.sku?.chargeHeadInfo?.chargeHeadName : "",
             }
           };
-          console.log("lineItemsSchema333", lineItemsSchema)
+          // console.log("lineItemsSchema333", lineItemsSchema)
           tableItemData.push(lineItemsSchema);
           setTableItemData([...tableItemData]);
         } else {
@@ -911,7 +911,7 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
         const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
-        console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
+        // console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
         apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
 
         setApiSchemaData({ ...apiSchemaFormat });
@@ -939,7 +939,7 @@ const RetailBill = () => {
   };
   //====================================Create order ===============================
 
-  console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
+  // console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
@@ -993,7 +993,7 @@ const RetailBill = () => {
     });
     // }
     apiSchemaData.lineItems = tempTableItemData;
-    console.log("tempTableItemData5555", tempTableItemData, apiSchemaData)
+    // console.log("tempTableItemData5555", tempTableItemData, apiSchemaData)
     for (const itemData of tempTableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount) ? Number(apiSchemaData?.taxAfterDiscount) : 0 + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
@@ -1405,15 +1405,15 @@ const RetailBill = () => {
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
-  console.log(partialAmount,
-    Number((tableItemData?.reduce(function (
-      accumulator: any,
-      item: any
-    ) {
-      return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-    },
-      0))?.toFixed(2)),
-    apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
+  // console.log(partialAmount,
+  //   Number((tableItemData?.reduce(function (
+  //     accumulator: any,
+  //     item: any
+  //   ) {
+  //     return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+  //   },
+  //     0))?.toFixed(2)),
+  //   apiSchemaData?.totalAfterDiscount * 100, "apiSchemaData?.customerToPayapiSchemaData?.totalAfterDiscount")
 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
@@ -1438,7 +1438,7 @@ const RetailBill = () => {
     });
 
     setApiSchemaData({ ...tempApiSchemaData });
-    console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
+    // console.log(tempApiSchemaData, "tempApiSchemaDatatempApiSchemaDatatempApiSchemaData");
 
     ordersService.createOrdersData(tempApiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1616,7 +1616,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1643,7 +1643,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1700,7 +1700,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1727,7 +1727,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1752,7 +1752,7 @@ const RetailBill = () => {
           0))?.toFixed(2));
 
       let checkout = paymentOrderCreate;
-      console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
+      // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
       ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
         if (res?.data?.status === "Success") {
@@ -1774,7 +1774,7 @@ const RetailBill = () => {
               }
             })
             .catch((err) => {
-              console.log(err);
+              // console.log(err);
             });
         }
       });
@@ -1797,7 +1797,7 @@ const RetailBill = () => {
         checkoutAmount = apiSchemaData?.customerToPay * 100; //Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount) < 0 ? -(Number(apiSchemaData?.amountPaid) - Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0) - Number(apiSchemaData?.totalAfterDiscount)) * 100 : 0
       }
       paymentOrderCreate.checkoutAmount = checkoutAmount;
-      console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
+      // console.log(apiSchemaData, "apiSchemaDataapiSchemaData")
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let checkout = paymentOrderCreate;
@@ -1828,7 +1828,7 @@ const RetailBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -1913,7 +1913,7 @@ const RetailBill = () => {
   const updateHandler = async () => {
     apiSchemaData.remarks = remarks;
     apiSchemaData.lineItems = tableItemData;
-    console.log(apiSchemaData, "discount Info updated")
+    // console.log(apiSchemaData, "discount Info updated")
     if (
       apiSchemaData?.status == MedexOrderStatus.CANCELLED &&
       cancelReason == ""
@@ -2137,7 +2137,7 @@ const RetailBill = () => {
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
         presentItem.priceAfterDiscount = presentItem?.totalAfterDiscount;
       }
-      console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
+      // console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
       if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
         setOnlyRegFeeIsPresent(true)
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
@@ -2198,7 +2198,7 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-ChargeHead", discObject?.[j]);
+        // console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
         DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
@@ -2208,7 +2208,7 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SkuGroup", discObject?.[j]);
+        // console.log("item-SkuGroup", discObject?.[j]);
       }
       else if (
         discObject?.[j]?.applicableType ===
@@ -2219,7 +2219,7 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SkuSubGroup", discObject?.[j]);
+        // console.log("item-SkuSubGroup", discObject?.[j]);
       }
       else if (
         discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
@@ -2229,10 +2229,10 @@ const RetailBill = () => {
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SKU", discObject?.[j]);
+        // console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
-        console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
+        // console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
         return {
           discountType: discountType,
           discountValue: discountValue,
@@ -2244,7 +2244,7 @@ const RetailBill = () => {
 
   const applyDiscountPlan = async (discountPlanInfo, lineItems) => {
 
-    console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+    // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
@@ -2326,7 +2326,7 @@ const RetailBill = () => {
             tempDiscInfo.discountStatus = DiscountStatus.canProceed;
           }
           apiSchemaData.discountInfo = tempDiscInfo
-          console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
+          // console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
           setTableItemData([...tempTableItemData]);
           setApiSchemaData(apiSchemaData)
         }
@@ -2405,7 +2405,7 @@ const RetailBill = () => {
       return;
     }
 
-    console.log("selected Line Item retail", items)
+    // console.log("selected Line Item retail", items)
     // alert(`${JSON.stringify(discountInfo)}`);
     items.skuPrice = 0;
     let getSkuData: any;
@@ -2414,7 +2414,7 @@ const RetailBill = () => {
         items.rateCardId,
         items?.sku?.skuId
       );
-      console.log(getSkuData, "getSkuData-123");
+      // console.log(getSkuData, "getSkuData-123");
       items.sku = getSkuData?.data?.ratecardSku?.sku;
     }
     let itemStatus: boolean = false;
@@ -2431,17 +2431,14 @@ const RetailBill = () => {
       if (scm_item_ids?.length > 0)
         filters["item_variant_id"] = scm_item_ids.toString();
       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-      console.log(filters, `filtersfiltersfilters`)
+      // console.log(filters, `filtersfiltersfilters`)
 
       try {
         await scmService.availableQuantity(filters);
       } catch (error) {
-        console.log(error)
+        // console.log(error)
       }
     }
-
-    // if (disco) isDiscountApplicable
-    console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -2531,6 +2528,8 @@ const RetailBill = () => {
         },
         visitType: items?.typeOfVisit,
       };
+
+      console.log(items,"itemsitemsitemsitemsitems-itemsitems");
 
       let lineItemsSchema = {
         rateCardInfo: {
@@ -2658,7 +2657,9 @@ const RetailBill = () => {
               ? items?.sku?.skuPrice
               : items?.visitCharge
             : items?.skuPrice,
-        discountAmount: 0
+        discountAmount: 0,
+        // isProHealth: items?.sku?.isProHealth ? items?.sku?.isProHealth : false,
+        isZenApplicable: items?.sku?.isZenApplicable ? items?.sku?.isZenApplicable : false
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
@@ -2939,13 +2940,13 @@ const RetailBill = () => {
     // alert("hi")
 
     // applyDiscountPlan(discountInfo, tableItemData)
-    console.log(apiSchemaData?.discountInfo, discountInfo, "discountInfodiscountInfo")
+    // console.log(apiSchemaData?.discountInfo, discountInfo, "discountInfodiscountInfo")
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
-      console.log("applying disc disc")
+      // console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
     }
     else if ((discountInfo?.planId)) {
-      console.log("applying line item wise disc")
+      // console.log("applying line item wise disc")
       applyDiscountPlan(discountInfo, tableItemData)
     }
     // applyDiscount(discountInfo);
@@ -2957,7 +2958,7 @@ const RetailBill = () => {
 
 
   useEffect(() => {
-    console.log(`apiSchemaData?.status`, apiSchemaData?.status)
+    // console.log(`apiSchemaData?.status`, apiSchemaData?.status)
     if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
       if (objOrderId) {
         orderData(orderId)
@@ -2966,12 +2967,12 @@ const RetailBill = () => {
   }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
-    console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
+    // console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
     if (
       apiSchemaData?.discountInfo?.planCategory ==
       DiscountApplyingAs.DiscretionaryDiscount
     ) {
-      console.log("getApprovalAuthorityForDiscount")
+      // console.log("getApprovalAuthorityForDiscount")
       const tempAuthorityApprover = {
         email: authorityApproverForDiscretionary,
       };
@@ -3000,7 +3001,7 @@ const RetailBill = () => {
       await ordersService
         .createApprovallog({ approvalLog })
         .then((res) => {
-          console.log(res, `createApprovallog`)
+          // console.log(res, `createApprovallog`)
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
         });
@@ -3050,7 +3051,7 @@ const RetailBill = () => {
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    // console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
       setTitleDatavalue("Please Refresh Page");
       setOpen(true);
@@ -3110,7 +3111,7 @@ const RetailBill = () => {
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      console.log(apiSchemaData, "saveOrderAsDraft");
+      // console.log(apiSchemaData, "saveOrderAsDraft");
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {

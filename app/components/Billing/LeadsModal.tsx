@@ -15,18 +15,18 @@ const LeadsModal = ({ show, onClose, children, title, data }: any) => {
     const [isBrowser, setIsBrowser] = useState(false);
     const [isRegistered, setIsRegistered] = useState(false);
     const [isConverted, setIsConverted] = useState(false);
-    console.log("LeadsModalCalled")
+    // console.log("LeadsModalCalled")
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
       );
 
-    console.log(data, "ModelData")
+    // console.log(data, "ModelData")
 
     const router = useRouter();
     const getUser = async () => {
         const userData = await usersService.searchUserByPhoneNumber(`${Number(data?.customerInfo?.phone)}`,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-        console.log(userData, "UserData")
+        // console.log(userData, "UserData")
         if (userData?.length > 0) {
             setIsRegistered(true);
         } else {

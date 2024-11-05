@@ -93,7 +93,7 @@ function LabSampleCollection() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
+    // console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
     const url = "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
@@ -120,7 +120,7 @@ function LabSampleCollection() {
     })
 
 
-    console.log(`data====>`, data)
+    // console.log(`data====>`, data)
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
@@ -150,11 +150,11 @@ function LabSampleCollection() {
       "Gender": sample?.customerInfo?.gender === "Male" ? "M" : (sample?.customerInfo?.gender === "Female" ? "F" : "O")
       // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
     }]
-    console.log(`data===>`, data)
+    // console.log(`data===>`, data)
     const url = "http://localhost:5050/api/device/GetPrintXpml"
 
     const res = await axios.post(url, data)
-    console.log(`========>`, data);
+    // console.log(`========>`, data);
     setAlertMessage(res?.data);
     setOpen(true);
     // const printContents = document.getElementById(sampleId).innerHTML;
@@ -350,23 +350,24 @@ function LabSampleCollection() {
       }
 
     } catch (err) {
-      console.log(err);
+      // console.log(err);
     }
     return sequenceNo;
   };
 
   const [disableBarCode, setDisableBarCode] = useState(false);
-  console.log(selectedTests, "selectedTests");
+  // console.log(selectedTests, "selectedTests");
 
   const settingBarcodeId = async (sampleStatusType: string) => {
+    setDisableBarCode(()=>true);
     let samplestatus = false;
-    const currentDate = new Date(); //moment.unix().add(5, 'hours').add(30, 'minutes').unix()
+    const currentDate = new Date(); 
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
 
     for (const selItems of selectedTests) {
       const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
-      console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
+      // console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
       // if (labSampleCollection?.data?.sampleCollectionItems?.length > 0) {
       //   if (labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === null || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === undefined || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === "") {
 
@@ -441,7 +442,7 @@ function LabSampleCollection() {
 
     const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
     orderDataByFilter?.forEach((item: any) => {
-      const filter = updatedPrintAllBarcodesArray?.filter((e) => e.sampleId === item.sampleId);
+      const filter = updatedPrintAllBarcodesArray?.filter((e) => e?.sampleId === item?.sampleId);
       if (filter.length === 0) {
         updatedPrintAllBarcodesArray.push({ ...item, dateTimeString });
       }
@@ -458,10 +459,14 @@ function LabSampleCollection() {
   const collectSamples = async (sampleStatus) => {
     let body: any[] = [];
     for (const contest of selectedTests) {
-      body.push({
-        sampleCollectionItemId: contest?.sampleCollectionItemId,
-        sampleId: contest?.sampleId,
-      });
+      if(contest?.sampleId===null ||contest?.sampleId===undefined||contest?.sampleId===''||contest?.sampleId===' '){
+
+      }else{
+        body.push({
+          sampleCollectionItemId: contest?.sampleCollectionItemId,
+          sampleId: contest?.sampleId,
+        });
+      }
     }
 
     try {
@@ -1544,7 +1549,7 @@ position:absolute;
   const narrowBarWidthInUnits = narrowBarWidth * 10; // Assuming the Barcode component expects units in a different scale
 
   // Log PCS value requirement for debugging
-  console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
+  // console.log(`PCS Value Requirement: ${pcsValueRequirement}`);
 
   useEffect(() => {
     // templateFunc();    Uncomment when consent form comes from IAM
@@ -1798,18 +1803,16 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isGenerateBarcodesEnable && (
+                        disableBarCode===false?
                         <button
                           onClick={() => {
-                            if (!disableBarCode) {
-                              setDisableBarCode(() => true);
-                              settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
-                            }
+                            settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
                           }}
                           type="button"
                           className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate Barcode
-                        </button>
+                        </button>:null
                       )}
                   </div>
                 )}
@@ -1817,18 +1820,17 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isCollectBarcodesEnable && (
+                        disableBarCode===false?
                         <button
                           onClick={() => {
-                            if (!disableBarCode) {
-                              setDisableBarCode(() => true);
                               settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED);
-                            }
+                            
                           }}
                           type="button"
                           className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Generate And Collect Sample
-                        </button>
+                        </button> : null
                       )}
                   </div>
                 )}

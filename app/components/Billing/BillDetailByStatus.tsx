@@ -14,6 +14,7 @@ import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import Fuse from "fuse.js";
 import { dateNew } from "./ReUsableFunctions";
+import { SearchIcon } from "@heroicons/react/solid";
 import {
   MedexOrderStatus,
   medexOrderStatusDisplayName,
@@ -80,7 +81,7 @@ function OpenBill() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters",dateFilters)
+  // console.log("dateFiltersdateFilters", dateFilters)
   let facilityName = "";
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -135,43 +136,46 @@ function OpenBill() {
   //==================================converting ist to yyyy-mm-dd===========================
 
   const getData = async (fromDateFilter: any, toDateFilter: any) => {
-    setLoading(true);
-    setOrderDataByFilter([]);
-    setStoreAllData([])
-    let fromUnix;
-    let passingToDate;
-    let toUnix;
-    fromUnix = moment(fromDateFilter).unix();
-    if (!fromUnix) {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-      fromUnix = moment(fromDateFilter).unix();
-    } else {
-      passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
-      toUnix = passingToDate + 86399;
-    }
-
-    const orderStatus = await ordersService.getOrderList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      dateFilters?.from,
-      dateFilters?.to,
-      loggedInUser?.resourceId
-    );
-    setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
-    setOrderDataByFilter([...orderStatus?.data?.orders]);
-    console.log("orderStatus?.data?.orders", orderStatus?.data?.orders)
-    setUserCreatedBy(orderStatus?.data?.orders[0]?.metaInfo?.updatedBy)
-    setGetDataFromDates([...orderStatus?.data?.orders]);
-    setStoreAllData([...orderStatus?.data?.orders]);
     try {
       setLoading(true);
-      setLoading(false);
+      setOrderDataByFilter([]);
+      setStoreAllData([])
+      let fromUnix;
+      let passingToDate;
+      let toUnix;
+      fromUnix = moment(fromDateFilter).unix();
+      if (!fromUnix) {
+        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+        toUnix = passingToDate + 86399;
+        fromUnix = moment(fromDateFilter).unix();
+      } else {
+        passingToDate = moment(toDateFilter, "DD/MM/YYYY").unix();
+        toUnix = passingToDate + 86399;
+      }
+
+      const orderStatus1 = await ordersService.getOrderList(
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        dateFilters?.from,
+        dateFilters?.to,
+        loggedInUser?.resourceId
+      );
+      setFacilityID(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+      setOrderDataByFilter([...orderStatus1?.data?.orders]);
+      // console.log("orderStatus?.data?.orders", orderStatus1?.data?.orders);
+      // console.log(orderStatus1?.data?.orders?.length, orderFilterBy, orderStatus, user, patientName, "GetDataaaaaaaaa - 1234");
+      if (orderStatus1?.data?.orders?.length > 0 && (orderFilterBy !== "" || orderStatus !== "" || user !== "" || patientName !== "")) {
+        setUserCreatedBy(orderStatus1?.data?.orders[0]?.metaInfo?.updatedBy)
+        setGetDataFromDates([...orderStatus1?.data?.orders]);
+        setStoreAllData([...orderStatus1?.data?.orders]);
+        AllFilters(orderFilterBy, orderStatus, user, patientName, orderStatus1?.data?.orders);
+      }
+
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
+
     setLoading(false);
   };
-
 
 
   const paginationOrder = (e: any) => {
@@ -196,20 +200,20 @@ function OpenBill() {
     return dateg;
   };
 
-  useEffect(() => {
-    if (
-      dateFilters && loggedInUser?.facilites?.facilityId
-        ? loggedInUser?.facilites?.facilityId
-        : loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    ) {
-      getData(dateFilters);
-    }
-  }, [
-    loggedInUser?.facilites?.facilityId
-      ? loggedInUser?.facilites?.facilityId
-      : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    dateFilters,
-  ]);
+  // useEffect(() => {
+  //   if (
+  //     dateFilters && loggedInUser?.facilites?.facilityId
+  //       ? loggedInUser?.facilites?.facilityId
+  //       : loggedInUser?.decodedTokenInfo?.facility?.facilityId
+  //   ) {
+  //     getData(dateFilters);
+  //   }
+  // }, [
+  //   loggedInUser?.facilites?.facilityId
+  //     ? loggedInUser?.facilites?.facilityId
+  //     : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+  //   dateFilters,
+  // ]);
 
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
@@ -250,25 +254,25 @@ function OpenBill() {
 
   const FilterByOrderStatus = (e) => {
     setOrderStatus(() => e.target.value);
-    AllFilters(orderFilterBy, e.target.value, user, patientName);
+    // AllFilters(orderFilterBy, e.target.value, user, patientName);
   }
   const FilterByOrderType = (e) => {
     setOrderFilterBy(() => e.target.value);
-    AllFilters(e.target.value, orderStatus, user, patientName);
+    // AllFilters(e.target.value, orderStatus, user, patientName);
   }
 
   const FilterByUser = (e: any) => {
     setUser(() => e?.target?.checked);
-    AllFilters(orderFilterBy, orderStatus, e?.target?.checked, patientName);
+    // AllFilters(orderFilterBy, orderStatus, e?.target?.checked, patientName);
   }
   const FilterByCommon = (e) => {
     let SerchValue = e.target.value.split(' ').map(word => word.trim()).join(' ');
     setPatientName(() => SerchValue);
-    AllFilters(orderFilterBy, orderStatus, user, SerchValue);
+    // AllFilters(orderFilterBy, orderStatus, user, SerchValue);
   }
-  const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon) => {
-    let filterSearchKeys = BillingKeys;
-    let tempOrdersArray = [...storeAllData]
+  const AllFilters = (orderFilterBy, orderStatus, user, filterByCommon, ordersData) => {
+    // console.log(filterByCommon, "filterByCommon")
+    let tempOrdersArray = [...ordersData]
     let result: any = tempOrdersArray;
     if (orderFilterBy !== "none" && orderFilterBy !== '') {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.orderType === orderFilterBy);
@@ -282,7 +286,7 @@ function OpenBill() {
       tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.metaInfo.createdBy === null || objItem?.metaInfo.createdBy === loggedInUser?.resourceId || objItem?.metaInfo?.updatedBy === loggedInUser?.resourceId);
       result = tempOrdersArray;
     }
-    console.log(tempOrdersArray, "filterByCommon")
+
     if (filterByCommon && filterByCommon !== '') {
       var regex = /^[0-9]*$/;
       let isValid = regex.test(filterByCommon);
@@ -302,38 +306,34 @@ function OpenBill() {
           }
         }
         else {
-          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderBillId?.toLowerCase()=== filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
+          tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.visitDisplayId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.orderBillId?.toLowerCase() === filterByCommon?.toLowerCase() || objItem?.customerInfo?.appUserDisplayId?.toLowerCase() === filterByCommon?.toLowerCase());
           result = tempOrdersArray;
         }
       }
     }
-    console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
+    // console.log(result, orderFilterBy, orderStatus, user, filterByCommon, tempOrdersArray, "AllFilters123");
     paginate(1);
-    setOrderDataByFilter(
-      () => result);
-
+    setOrderDataByFilter(() => result);
   }
 
   const BillingKeys = [
     "customerInfo.fullName",
   ];
 
-  useEffect(() => {
-    FilterByUser(() => user)
-  }, [storeAllData?.length, allDataFromStatus?.length])
+  // useEffect(() => {
+  //   FilterByUser(() => user)
+  // }, [storeAllData?.length, allDataFromStatus?.length])
 
   //====================================clearing the filter ===============================
   const clearFilter = () => {
-    // setOrderDataByFilter([]);
-    setOrderDataByFilter(storeAllData)
-    console.log("storeAllDatastoreAllData", storeAllData)
+    setOrderDataByFilter([]);
+    // setOrderDataByFilter(storeAllData)
     setOrderStatus("none");
     setPatientName("");
     setPhoneNumber("");
     setOrderFilterBy("none");
     setUser(false)
-    // getData(fromDateFilter, toDateFilter);
-    // setAllDataFromStatus([]);
+
     setCurrentPage(1);
     setDateFilters(
       {
@@ -344,14 +344,13 @@ function OpenBill() {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
-
   };
 
   const routeHandler = async (contest) => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest?.orderType) {
       if (contest?.status === MedexOrderStatus?.OPEN || contest?.status === MedexOrderStatus?.NEW || contest?.status === MedexOrderStatus?.PENDING) {
         const medexUserData = await usersService.getMedexUser(contest?.customerInfo?.medexUID);
-        console.log(contest, medexUserData, "routeHandlerrouteHandler");
+        // console.log(contest, medexUserData, "routeHandlerrouteHandler");
         if (
           medexUserData?.employerInfo?.employerId === null ||
           medexUserData?.employerInfo?.employerId === undefined ||
@@ -390,8 +389,8 @@ function OpenBill() {
   };
 
   const onDateChange = (dates: any, dateStrings: any) => {
-    console.log("datedatatttaatattata", dates)
-      ; setOrderStatus("")
+    // console.log("datedatatttaatattata", dates)
+    ; setOrderStatus("")
     setPatientName("")
     setOrderFilterBy("");
     setSelectedDateRanges(dates);
@@ -437,13 +436,18 @@ function OpenBill() {
       });
     setShowApprovalsSlider(true);
   };
-  console.log("check date", moment().subtract(1, "day"))
+  // console.log("check date", moment().subtract(1, "day"))
 
   const customerDashboard = (context) => {
     Router.push(
       `/customer/${context?.customerInfo?.medexUID}`
     )
   }
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      getData(dateFilters);
+    }
+  };
 
   return (
     <>
@@ -475,7 +479,7 @@ function OpenBill() {
                 onChange={onDateChange}
                 disabledDate={(current) => current?.isAfter(moment())}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}
@@ -502,39 +506,6 @@ function OpenBill() {
                   );
                 }}
               />
-              {/* <input
-                  type="text"
-                  onClick={() => setDisplayDatePicker(true)}
-                  value={fromDateFilter + " - " + toDateFilter}
-                  readOnly
-                  className=" form-control px-4 py-1.5 w-60 text-base font-normal text-secondary-500 bg-onPrimary bg-clip-padding border border-solid border-secondary-300 rounded transition ease-in-out m-0 focus:text-gray-700 focus:bg-onPrimary focus:border-primary-600 focus:outline-none"
-                  placeholder="Select a date"
-                />
-                {displayDatePicker ? (
-                  <svg
-                    onClick={() => setDisplayDatePicker(false)}
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-6 w-6 mt-1 ml-1 hover:cursor-pointer"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                ) : null} */}
-
-              {/* {displayDatePicker ? (
-                <div className="absolute z-10 shadow-lg">
-                  <DateRangePicker
-                    onChange={(item) => getFromDate(item)}
-                    showSelectionPreview={true}
-                    moveRangeOnFirstSelection={false}
-                    months={2}
-                    ranges={state}
-                    direction="horizontal"
-                  />
-                </div>
-              ) : null} */}
             </div>
 
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -596,6 +567,7 @@ function OpenBill() {
                 value={patientName}
                 className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                 onChange={(e) => FilterByCommon(e)}
+                onKeyDown={handleKeyDown}
                 type="text"
               />
             </div>
@@ -610,7 +582,30 @@ function OpenBill() {
                 onChange={(e) => FilterByUser(e)}
               />
             </div>
+            <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
+              {
+                loading === false ? 
+                <button
+                className="bg-transparent hover:bg-indigo-500 text-indigo-700 font-semibold hover:text-white py-2 px-4 border border-indigo-500 hover:border-transparent rounded mt-3"
+                onClick={() => getData(dateFilters)}
+                aria-label="Search"
+              >
+                <SearchIcon
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                />
+              </button>
+                
+                // <button
+                //   onClick={() => getData(dateFilters)}
+                //   className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+                // >
+                //   Get Data
+                // </button>
+                 : null
+              }
 
+            </div>
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
               <button
@@ -742,7 +737,7 @@ function OpenBill() {
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {(currentPage - 1) * postPerPage + (idx + 1)}
                           </td>
-                          {console.log(contest, "contestfromthebilldashboard")}
+                          {/* {console.log(contest, "contestfromthebilldashboard")} */}
                           <td onClick={() => routeHandler(contest)} className="text-left underline cursor-pointer px-6 py-4 whitespace-nowrap text-sm text-blue-800">
                             {contest?.visitDisplayId}
                           </td>
@@ -1000,7 +995,7 @@ function OpenBill() {
                             ) : null}
                           </tr>
                         ))
-                        : null}
+                        : <tr>No Records Available</tr>}
                   </tbody>
                 </table>
               </div>

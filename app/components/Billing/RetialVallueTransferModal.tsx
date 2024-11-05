@@ -34,7 +34,7 @@ const RetailValueTransferModal = ({
   const [alertMessage, setAlertMessage] = useState("");
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)
 
-  console.log(apiData, "apiSchemaDataapiSchemaData-11111");
+  // console.log(apiData, "apiSchemaDataapiSchemaData-11111");
   const handleValidation = async () => {
     let patientDepositExists = false
     if (collectRefundDetails) {
@@ -76,7 +76,7 @@ const RetailValueTransferModal = ({
       setApiSchemaData(() => apiData);
       retailValueTransferItem();
     }
-    console.log(apiData, "retailValue Transfer Case");
+    // console.log(apiData, "retailValue Transfer Case");
     setDisableSubmitButton(true);
   };
 

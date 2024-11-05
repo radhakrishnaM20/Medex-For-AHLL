@@ -56,7 +56,7 @@ const TemplatesModal = ({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(preferneces);
-      console.log("preferneces", preferneces);
+      // console.log("preferneces", preferneces);
     }
   };
 
@@ -89,26 +89,26 @@ const TemplatesModal = ({
     setApiBody(apiBody);
     setOpen(false);
   };
-  console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
+  // console.log("apiBody?.reportNotes66777", apiBody?.reportNotes);
   const updateNotesHandler = async () => {
     if(apiBody?.conductingDoctorInfo?.conductedById==="" ||apiBody?.conductingDoctorInfo?.conductedById===null ||apiBody?.conductingDoctorInfo?.conductedById===undefined){
       apiBody.status= radiologyUpdatedData?.status;
     }
     setOpen(false);
     // alert('Hi');
-    console.log("apiBody?.reportNotes", apiBody);
+    // console.log("apiBody?.reportNotes", apiBody);
 
     const selectedTemplate = apiBody?.reportNotes
       ? apiBody?.reportNotes?.[0]
       : {};
-    console.log(
-      "selectedTemplate",
-      selectedTemplate,
-      Object.keys(selectedTemplate).length
-    );
+    // console.log(
+    //   "selectedTemplate",
+    //   selectedTemplate,
+    //   Object.keys(selectedTemplate).length
+    // );
     if (Object.keys(selectedTemplate).length > 0) {
     }
-    console.log("templateInfo", templateInfo);
+    // console.log("templateInfo", templateInfo);
     const reportNotesSchema: any = {
       noteId: selectedTemplate?.noteId,
       notes: templateInfo,
@@ -118,22 +118,22 @@ const TemplatesModal = ({
       updatedAt: moment(new Date()).unix(),
     };
 
-    console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);
+    // console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);
 
     apiBody?.reportNotes?.push(reportNotesSchema);
-    console.log("apiBody before update", apiBody?.reportNotes);
+    // console.log("apiBody before update", apiBody?.reportNotes);
     let radiologyData = apiBody;
-    console.log(radiologyData, "updated template info");
+    // console.log(radiologyData, "updated template info");
     await radiologyService
       .addRadiologyReport({ radiologyData })
       .then((response: any) => {
-        console.log("next response", response);
+        // console.log("next response", response);
         const message = "Updated Successfully";
         toast.success(message);
       })
       .catch((err) => {
         const message = `Error Updating report status`;
-        console.log(message, err);
+        // console.log(message, err);
         toast.error(message);
       });
     await radiologyService

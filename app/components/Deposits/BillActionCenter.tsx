@@ -125,7 +125,7 @@ const BillActionCenter = ({
         authToken
       )
       .then((response) => {
-        console.log("response", response)
+        // console.log("response", response)
         setCreditNote([response?.data?.CreditNote[0]]);
       });
   };
@@ -140,7 +140,7 @@ const BillActionCenter = ({
       .then((res) =>
         res?.data?.depositData
       );
-    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    // console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
     if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
@@ -229,7 +229,7 @@ const BillActionCenter = ({
     await ordersService
       .createApprovallog({ approvalLog })
       .then((res) => {
-        console.log(res, `createApprovallog`)
+        // console.log(res, `createApprovallog`)
 
         if (res?.data?.approvalHierarchyLog?.message) {
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
@@ -262,7 +262,7 @@ const BillActionCenter = ({
         .getDepositByVisitId(
           router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,ApiData?.depositId
         );
-      console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
+      // console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
 
       setApiSchemaData((schema: any) => ({ ...schema, depositId: medexVisit?.data?.depositData?.depositId }));
       if (medexVisit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt && medexVisit?.data?.depositData !== null) {
@@ -292,7 +292,7 @@ const BillActionCenter = ({
         .getDepositsByDepositId(
           ApiData?.depositId
         );
-      console.log("medexDepositmedexDeposit", medexDeposit, ApiData)
+      // console.log("medexDepositmedexDeposit", medexDeposit, ApiData)
       setApiSchemaData((schema: any) => ({ ...schema, depositId: medexDeposit?.data?.depositData?.depositId }));
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page");
@@ -335,7 +335,7 @@ const BillActionCenter = ({
       .then((res) =>
         res?.data?.depositData
       );
-    console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
+    // console.log("medexOrdermedexOrdermedexOrder", medexOrder, ApiData)
     if (medexOrder?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
       setTitleDatavalue("Please Refresh Page")
       setOpen(true)
@@ -371,7 +371,7 @@ const BillActionCenter = ({
   const routeFun = () => {
     window.open(`/print/depositServicePrint`)
   }
-  console.log(ApiData?.changelog, "changelogchangelogchangelog")
+  // console.log(ApiData?.changelog, "changelogchangelogchangelog")
   //console.log(ApiData.lineItems.filter((items:any)=>{items.isCancelled===true}).length,"length")
   return (
     <>
@@ -600,7 +600,7 @@ const BillActionCenter = ({
                       </button>
                       : null
                 ) : null}
-                {console.log(ApiData, "setHideCancelsetHideCancel")}
+                {/* {console.log(ApiData, "setHideCancelsetHideCancel")} */}
 
 
                 {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS) ? (

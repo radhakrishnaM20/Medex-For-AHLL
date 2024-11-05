@@ -39,7 +39,7 @@ const RadiologyPdf = ({radiologyData,headerPref,footerContentPref,getEmrResource
     // const [getEmrDoctorInfoFromEMR, setEmrDoctorInfoFromEMR] = useState<any>();
 
 
-    console.log(reportRefId, authToken, status,radiologyData, "reportRefId, authToken, status")
+    // console.log(reportRefId, authToken, status,radiologyData, "reportRefId, authToken, status")
 
 
     // const HeaderFun = async (facilityId: any) => {

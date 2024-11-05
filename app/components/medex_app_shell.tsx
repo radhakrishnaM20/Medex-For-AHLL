@@ -364,7 +364,7 @@ function MedeXAppShell({
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1", dateFilters)
+  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [open, setOpen] = useState(true);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
@@ -395,12 +395,12 @@ function MedeXAppShell({
 
 
       navigation?.map((allScopes) => {
-        console.log(allScopes, "allScopes")
+        // console.log(allScopes, "allScopes")
         navPreferences?.map((scopes: any) => {
           if (scopes?.key === allScopes?.value && scopes?.value?.isEnabled) {
             if (allScopes?.name === 'Scm') {
               allScopes.href = allScopes?.href + `?access_token=${localStorage.getItem('auth0AccessToken')}`
-              console.log(allScopes, loggedInUser, "console.log(allScopes,)")
+              // console.log(allScopes, loggedInUser, "console.log(allScopes,)")
             }
             scopesToDisplay.push(allScopes);
           }
@@ -412,7 +412,7 @@ function MedeXAppShell({
       setSideNavBarFromScopes([...scopesToDisplay]);
     }
   };
-  console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
+  // console.log(sideNavBarFromScopes, oneHubUserPreferences, "sideNavBarFromScopes");
   
 
   const list = async () => {
@@ -503,12 +503,12 @@ function MedeXAppShell({
     role: `#${loggedInUser?.roles?.[0]}`,
     facilityName: `${loggedInUser?.resourceId}`,
   };
-  console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
+  // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
 
     const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
-    console.log(checkResource?.data?.data, "checkResourcecheckResource");
+    // console.log(checkResource?.data?.data, "checkResourcecheckResource");
     if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {
       window.open(`${href}`);
     }

@@ -79,21 +79,12 @@ function TemplateEditLog({
     (state: any) => state.preferences
   );
 
-  console.log(lastObjAddendum, "lastObjAddendum in test info");
-  console.log("cardiologyData", cardiologyData);
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
 
-  // useEffect(() => {
-
-  // },[cardiologyData?.reportNotes])
-
-  // if(cardiologyData){
-  //   setReversedReportNotes(cardiologyData?.reportNotes?.reverse())
-  // }
 
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
@@ -111,14 +102,10 @@ function TemplateEditLog({
       setLogo(Logo);
     }
   };
-  console.log(
-    oneHubUserPreferences?.preferenceInfo?.cardiologyActions?.config
-      ?.isCardiologyEdittemplateEnable,
-    "oneHubUserPreference"
-  );
+  
   const notes = (e: any) => {
     apiBody.notes = rejectReason;
-    console.log("notess", rejectReason);
+    
     setOpenCommentBox(false);
   };
 
@@ -154,8 +141,6 @@ function TemplateEditLog({
       </div>
     );
   }
-
-  console.log(cardiologyData, "notes");
 
   return (
     <>
@@ -233,8 +218,7 @@ function TemplateEditLog({
                 <tbody className="bg-onPrimary divide-y divide-gray-200">
                   {reversedReportNotes?.map((notes: any, idx: any) => (
                     <tr key={idx}>
-                      {console.log("notes", notes)}
-
+                     
                       <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
                       </td>

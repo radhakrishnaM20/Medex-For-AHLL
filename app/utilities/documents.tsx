@@ -33,7 +33,7 @@ function classNames(...classes: any) {
  */
 export default function MedexDocuments({ array, nameKey, urlKey }: any) {
   const [items, setItems] = useState<any>([]);
-  console.log(items, `MedexDocuments   `);
+  // console.log(items, `MedexDocuments   `);
   useEffect(() => {
     const items: { name: any; url: any }[] = [];
     array?.map((a: any) => items.push({ name: a[nameKey], url: a[urlKey] }));

@@ -41,7 +41,7 @@ class DepositService {
   //   });
   // }
   getDepositList(params ={}) {
-    console.log(params,"medexUID-params");
+    // console.log(params,"medexUID-params");
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDeposits}`,
@@ -50,7 +50,7 @@ class DepositService {
   }
 
   getDepositListForFDE(params ={}) {
-    console.log(params,"medexUID-params");
+    // console.log(params,"medexUID-params");
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.getDepositList}`,

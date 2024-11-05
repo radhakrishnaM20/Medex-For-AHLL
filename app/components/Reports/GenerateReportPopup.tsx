@@ -34,7 +34,7 @@ export default function GenerateReportPopup({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
+  // console.log(loggedInUser?.user_metadata?.fullName, "loggedInUserloggedInUser");
 
 
   // useEffect(() => {
@@ -87,7 +87,7 @@ export default function GenerateReportPopup({
   
   const handleDownloadExcel = async () => {
     try {
-      console.log(`Total data to be processed: ${reportsData.length} rows`);
+      // console.log(`Total data to be processed: ${reportsData.length} rows`);
 
         // Generate CSV content
         const header = [
@@ -113,7 +113,7 @@ export default function GenerateReportPopup({
             ...rows.map(row => row.join(','))
         ].join('\n');
 
-        console.log('CSV content generated, preparing to save.');
+        // console.log('CSV content generated, preparing to save.');
 
         // Create a Blob from the CSV content
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -121,9 +121,9 @@ export default function GenerateReportPopup({
         // Save the file using FileSaver
         saveAs(blob, `${reportInfo?.reportname || 'Report'}.csv`);
 
-        console.log('CSV file generated and download initiated.');
+        // console.log('CSV file generated and download initiated.');
   } catch (error) {
-      console.error('Error generating Excel file:', error);
+      // console.error('Error generating Excel file:', error);
   }
 };
   

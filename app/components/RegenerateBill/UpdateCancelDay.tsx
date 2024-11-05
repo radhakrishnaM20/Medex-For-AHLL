@@ -58,7 +58,7 @@ function UpdateCancelDay() {
     const onSubmitButtonClick = async () => {
         setLoading(true);
         let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
-        console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
+        // console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
         setFilterOrderBillId([orderBillId?.data?.order])
         setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId);
         setNoOfcancelDays(() => orderBillId?.data?.order?.orderCancellationDays);
@@ -115,7 +115,7 @@ function UpdateCancelDay() {
         }
     };
 
-    console.log("filterOrderBillId", filterOrderBillId)
+    // console.log("filterOrderBillId", filterOrderBillId)
     return (
         <div className="-mt-16 h-screen">
             <div className="flex flex-wrap -mx-3 mb-6">
@@ -272,7 +272,7 @@ function UpdateCancelDay() {
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                                 {idx + 1}
                                                                             </td>
-                                                                            {console.log(contest, "contestfromthebilldashboard")}
+                                                                            {/* {console.log(contest, "contestfromthebilldashboard")} */}
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                                                                                 {contest?.visitDisplayId ? contest?.visitDisplayId : "--"}
                                                                             </td>

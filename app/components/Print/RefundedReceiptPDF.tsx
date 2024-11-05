@@ -53,7 +53,7 @@ const RefundedReceiptPDF = ({
         setInvoiceData({ ...response?.data?.invoice });
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -76,7 +76,7 @@ const RefundedReceiptPDF = ({
         })
       })
       .catch((err) => {
-        console.log(err);
+        // console.log(err);
       });
   };
 
@@ -104,7 +104,7 @@ const RefundedReceiptPDF = ({
           //sendWindowUrl()
         })
         .catch((err) => {
-          console.log(err);
+          // console.log(err);
         });
     } else {
       const data = await depositservice

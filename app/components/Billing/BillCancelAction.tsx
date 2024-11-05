@@ -118,7 +118,7 @@ const BillCancelAction = ({
           rejectRemarks
         )
         .then((res) => {
-          console.log("resresresresresresresresres", res)
+          // console.log("resresresresresresresresres", res)
           if (res?.data?.status == "Success") {
             if (res?.data?.approvalLog === "Action already taken") {
               setTitleDatavalue(res?.data?.approvalLog);
@@ -205,7 +205,7 @@ const BillCancelAction = ({
 
           if (res?.data?.status == "Success") {
             if (res?.data?.approvalLog === "Action already taken") {
-              console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
+              // console.log(res?.data?.approvalLog, "res?.data?.approvalLog")
 
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);

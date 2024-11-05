@@ -186,14 +186,14 @@ export default function MedexUid() {
     }
 
   };
-  console.log('oneHubUserPreferences', oneHubUserPreferences);
+  // console.log('oneHubUserPreferences', oneHubUserPreferences);
   const displayuserDetails = async () => {
     setOpenModal(() => true);
     const medexUID = router?.query?.medexUid;
 
     // alert(medexUID);
     const medexUserData = await usersService.getMedexUser(medexUID);
-    console.log("medexUserDatamedexUserData", medexUserData)
+    // console.log("medexUserDatamedexUserData", medexUserData)
     setMedexUser(() => ({ ...medexUserData }));
     if (
       medexUserData?.employerInfo?.employerId === null ||
@@ -333,7 +333,7 @@ export default function MedexUid() {
   const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
+      // console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
       // setLoyaltyPoints((objloyalty) => ({
       //   ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
       //   storeCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
@@ -341,7 +341,7 @@ export default function MedexUid() {
       setLoyaltyPoints({ ...loyaltyPoints, isActive: isActive, storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
     }
     catch (err) {
-      console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
+      // console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
     }
   }
 
@@ -409,7 +409,7 @@ export default function MedexUid() {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
       // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
-      console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+      // console.log("prefernecespreferneces", preferneces?.preferenceInfo)
       selectedItemData =
         // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
         await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
@@ -417,7 +417,7 @@ export default function MedexUid() {
     // const selectedItemData = 
     // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
     //  await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-    console.log("selectedItemData44", selectedItemData?.data?.sku);
+    // console.log("selectedItemData44", selectedItemData?.data?.sku);
 
     let billingObject = {
       patientId: AppUserId,
@@ -463,7 +463,7 @@ export default function MedexUid() {
         )
       }
     })
-    console.log("billingObject", billingObject)
+    // console.log("billingObject", billingObject)
 
 
     if (flowName === MedexOrderType.LEADS) {
@@ -541,7 +541,7 @@ export default function MedexUid() {
       setPreferenceButtons(() => scopesFromPreference)
 
       const oneApolloConfig = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG);
-      console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
+      // console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
 
       if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
         // alert('Hello...!!!');
@@ -591,7 +591,7 @@ export default function MedexUid() {
     }
     setTabs([...tabs]);
   };
-  console.log("medexUsermedexUsermedexUsermedexUser", medexUser)
+  // console.log("medexUsermedexUsermedexUsermedexUser", medexUser)
 
   const feedbackSliderHandler = (e: any) => {
     setShowFeedbackSlider(true);

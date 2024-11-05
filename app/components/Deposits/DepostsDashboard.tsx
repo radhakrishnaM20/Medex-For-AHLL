@@ -64,7 +64,7 @@ function DepositsDashboard() {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1",dateFilters)
+  // console.log("dateFiltersdateFilters1",dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -159,7 +159,7 @@ function DepositsDashboard() {
       setLoading(true);
       setLoading(false);
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
     setLoading(false);
 
@@ -420,7 +420,7 @@ function DepositsDashboard() {
                 open={openCalendar}
                 onChange={onDateChange}
                 onOpenChange={(value: boolean) => {
-                  console.log({ value });
+                  // console.log({ value });
                   value && setOpenCalendar(true);
                 }}
                 value={selectedDateRanges}

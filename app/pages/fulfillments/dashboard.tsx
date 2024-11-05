@@ -1,6 +1,7 @@
 /* eslint-disable jsx-a11y/alt-text */
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useRef, useState } from "react";
+import { SearchIcon } from "@heroicons/react/solid";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
 import Router from "next/router";
 import moment from "moment";
@@ -69,7 +70,7 @@ const Mainbody = () => {
     from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
     to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  console.log("dateFiltersdateFilters1", dateFilters)
+  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -163,10 +164,15 @@ const Mainbody = () => {
     setOpenCalendar(false);
   };
 
-  useEffect(() => {
-    listOrders(Constants.FIRSTPAGE);
-  }, [dateFilters]);
+  // useEffect(() => {
+  //   listOrders(Constants.FIRSTPAGE);
+  // }, [dateFilters]);
 
+  const handleKeyDown = (event:any) => {
+    if (event.key === 'Enter') {
+      listOrders(Constants.FIRSTPAGE)
+    }
+  };
   const listOrders = async (action: any) => {
     setLoading(true);
 
@@ -174,8 +180,6 @@ const Mainbody = () => {
       from: dateFilters?.from * 1,
       to: dateFilters?.to * 1,
     };
-
-
 
     let fulfilments = await fulfillmentService.getFulfillments(filters)
     setFulfillments(fulfilments?.data?.fulfillments);
@@ -186,8 +190,10 @@ const Mainbody = () => {
     setStatusCounts(fulfilments?.data?.fulfillments?.statusCounts);
     setOrderDataByFilter(fulfilments?.data?.fulfillments?.fulfillments)
     setSearchResultArray(fulfilments?.data?.fulfillments?.fulfillments)
-    console.log(fulfilments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
-
+    // console.log(fulfilments?.data?.fulfillments, "fulfilmentsfulfilmentsfulfilmentsfulfilmentsfulfilments")
+    if (fulfilments?.data?.fulfillments?.length > 0 && ((statusFilter !== "" && statusFilter !== null && statusFilter !== undefined) || selectDepartment !== "" || patientName !== "")) {
+      getFilteredDataForAll(statusFilter, selectDepartment, patientName);
+    }
     setLoading(false);
   };
 
@@ -308,7 +314,7 @@ const Mainbody = () => {
       if (objDepartment !== "" && objDepartment !== " " && objDepartment !== undefined && objDepartment !== null) {
         objDepartmentCheck = departmentInfo?.includes(objDepartment?.toLowerCase());
       }
-      console.log(matchesSearch, isCancelled, objDepartmentCheck, objCustomer, objDepartment, objStatus, "FilterOrderByAppointmentId")
+      // console.log(matchesSearch, isCancelled, objDepartmentCheck, objCustomer, objDepartment, objStatus, "FilterOrderByAppointmentId")
       return matchesSearch && isCancelled && objDepartmentCheck;
     });
 
@@ -320,18 +326,16 @@ const Mainbody = () => {
   const FilterOrderByAppointmentId = (e: any) => {
 
     let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
-
-
     setPatientName(() => SerchValue);
-    getFilteredDataForAll(statusFilter, selectDepartment, SerchValue);
+    // getFilteredDataForAll(statusFilter, selectDepartment, SerchValue);
 
   };
 
   const UpdateDataFromStatus = (e: any) => {
-    console.log('e.target.value', e.target.value);
+    // console.log('e.target.value', e.target.value);
     let objStatus = e.target.value;
     setStatusFilter(() => e.target.value);
-    getFilteredDataForAll(objStatus, selectDepartment, patientName);
+    // getFilteredDataForAll(objStatus, selectDepartment, patientName);
   };
 
 
@@ -339,7 +343,7 @@ const Mainbody = () => {
     setStatusFilter(null)
     setStatus("")
     setUhid("");
-    // setDateFilters({});
+    setPatientName("");
     setDateFilters(
       {
         from: DEFAULT_DATE_RANGE[0].unix(),
@@ -349,12 +353,13 @@ const Mainbody = () => {
     setSelectedDateRanges(
       DEFAULT_DATE_RANGE
     );
+    setFulfillments(() => []);
   }
   const selectDepartmentHandler = (item: any) => {
     setSelectDepartment(() => item?.departmentName);
     setQuery(() => item?.departmentName);
-    let objDept = item?.departmentName;
-    getFilteredDataForAll(statusFilter, objDept, patientName);
+    // let objDept = item?.departmentName;
+    // getFilteredDataForAll(statusFilter, objDept, patientName);
   }
 
   const filterDepartment = async (e: any) => {
@@ -362,16 +367,16 @@ const Mainbody = () => {
     const objDeptData = departmentList?.filter((objDept: any) => objDept?.departmentName?.toLowerCase()?.includes(e.target?.value?.toLowerCase()));
     setSelectDepartment(() => e.target.value);
     setSubDepartmentList(() => objDeptData);
-    if (e.target.value?.length === 0) {
-      getFilteredDataForAll(statusFilter, e.target.value, patientName);
-    }
+    // if (e.target.value?.length === 0) {
+    //   getFilteredDataForAll(statusFilter, e.target.value, patientName);
+    // }
   };
 
   return (
     <div className="h-screen ">
       <div className="p-4 pt-8 bg-surface">
         <div className="flex">
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Filter By Date
             </label>
@@ -392,7 +397,7 @@ const Mainbody = () => {
               disabledDate={(current) => current.isAfter(moment())}
               onChange={onDateChange}
               onOpenChange={(value: boolean) => {
-                console.log({ value });
+                // console.log({ value });
                 value && setOpenCalendar(true);
               }}
               value={selectedDateRanges}
@@ -420,7 +425,7 @@ const Mainbody = () => {
               }}
             />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
             <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
               Filter By Status
             </label>
@@ -438,12 +443,12 @@ const Mainbody = () => {
             </select>
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-            <label className="block text-gray-700 text-sm font-bold mb-2 pl-2">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
+            <label className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md">
               Filter By Department
             </label>
             <Combobox
-              className="w-80"
+              className="w-50"
               as="div"
               value={
                 query
@@ -455,16 +460,17 @@ const Mainbody = () => {
               <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                 <Combobox.Input
                   placeholder="Search by doctor or speciality..."
-                  className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
                   onChange={(e) => {
                     setQuery(e.target.value);
                     filterDepartment(e);
                   }}
                   autoComplete="off"
                   defaultValue={selectDepartment}
+                  onKeyDown={handleKeyDown}
                 />
                 <ul>
-                  {subDepartmentList?.length > 0 && selectDepartment?.length>0
+                  {subDepartmentList?.length > 0 && selectDepartment?.length > 0
                     ? subDepartmentList && (
                       <Combobox.Options className=" absolute z-10 mt-1 max-h-60 w-full overflow-auto h-44 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                         {subDepartmentList?.map((items: any, idx: any) =>
@@ -523,19 +529,43 @@ const Mainbody = () => {
             </Combobox>
           </div>
 
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Filter By Customer
             </label>
             <input
               placeholder="Name/UHID/visitId/BillNo"
               value={patientName}
-              className="max-w-sm w-60 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
               onChange={(e) => FilterOrderByAppointmentId(e)}
+              onKeyDown={handleKeyDown}
               type="text"
             />
           </div>
-          <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
+            {
+              loading === false ? 
+              <button
+              className="bg-transparent hover:bg-indigo-500 text-indigo-700 font-semibold hover:text-white py-2 px-4 border border-indigo-500 hover:border-transparent rounded mt-3"
+              onClick={() => listOrders(Constants.FIRSTPAGE)}
+              aria-label="Search"
+            >
+              <SearchIcon
+                className="h-5 w-5"
+                aria-hidden="true"
+              />
+            </button>
+              // <button
+              //   onClick={() => listOrders(Constants.FIRSTPAGE)}
+              //   className="bg-transparent hover:bg-orange-500 text-orange-700 font-semibold hover:text-white py-2 px-4 border border-orange-500 hover:border-transparent rounded mt-3"
+              // >
+              //   Get Data
+              // </button> 
+              : null
+            }
+
+          </div>
+          <div className="sm:mt-0 sm:col-span-1 sm:pr-6 ml-1">
             <button
               onClick={clearFilter}
               className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-2">

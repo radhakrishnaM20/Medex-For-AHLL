@@ -17,7 +17,7 @@ export default function BillTotal({
   const router = useRouter()
   const [showModel, setShowModel] = useState(false);
 
-  console.log(partialAmount, tableItemData?.length, tableItemData?.[0]?.netValue, "partialAmountpartialAmountpartialAmount")
+  // console.log(partialAmount, tableItemData?.length, tableItemData?.[0]?.netValue, "partialAmountpartialAmountpartialAmount")
 
   useEffect(() => {
 

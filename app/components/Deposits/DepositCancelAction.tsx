@@ -146,7 +146,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
             // router.push("/cancellation/cancellationDashboard");
 
             if(res?.data?.approvalLog === "Action already taken"){
-              console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+              // console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
               setTitleDatavalue(res?.data?.approvalLog);
               setOpen(true);
             }else{
@@ -197,7 +197,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
       ordersService.updateApproval(approvalLogId, loggedInUser?.email, ApprovalStatus?.REJECTED,rejectRemarks).then((res) =>{
         if (res?.data?.status == "Success") {
           if(res?.data?.approvalLog === "Action already taken"){
-            console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
+            // console.log(res?.data?.approvalLog,"res?.data?.approvalLog")
             setTitleDatavalue(res?.data?.approvalLog);
             setOpen(true);
             setDisableApproval(true)

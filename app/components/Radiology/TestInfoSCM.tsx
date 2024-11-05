@@ -49,14 +49,14 @@ const TestInfoSCM = ({
       setOneHubUserPreferences(preferneces);
     }
   };
-  console.log(
-    oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config
-      ?.isRadiologyScmConsumeEnable,
-    "cfgdvhsn"
-  );
+  // console.log(
+  //   oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config
+  //     ?.isRadiologyScmConsumeEnable,
+  //   "cfgdvhsn"
+  // );
   const selectingFilmType = async (e: any) => {
     e.preventDefault()
-    console.log("filmsss", e);
+    // console.log("filmsss", e);
     setLoading(true);
     setUsedFilmType(e.target.selectedOptions?.[0]?.innerText);
     setSelectedUsedFilemTypes(e.target.value)
@@ -70,12 +70,12 @@ const TestInfoSCM = ({
       filters["item_variant_id"] = scm_item_ids.toString();
     filters["department_id"] = radiologyData?.departmentInfo?.departmentId;
 
-    console.log("filters scm quantity", filters);
+    // console.log("filters scm quantity", filters);
     let scmData: any;
     await scmService
       .availableQuantity(filters)
       .then((response: any) => {
-        console.log("response", response);
+        // console.log("response", response);
         //response?.data?.available?.[0]?.available_quantity
         // item_variant_id
         scmData = response?.data?.available?.[0];
@@ -84,33 +84,33 @@ const TestInfoSCM = ({
         );
         setVariantId(response?.data?.available?.[0]?.item_variant_id);
 
-        console.log(scmData, response, "api response scm");
+        // console.log(scmData, response, "api response scm");
         // const message = "Updated Successfully";
         // toast.success(message);
       })
       .catch((err) => {
-        console.log("error", err);
+        // console.log("error", err);
         const message = `Error Fetching Data`;
         toast.error(message);
       });
 
-    console.log("getScmData", scmData);
+    // console.log("getScmData", scmData);
     if (e.target.value?.lenght > 0 && e.target.value <= availableQuantity) {
       setUsedFilms(() => e.target.value);
     } else {
       // setUsedFilms(() => e.target.value);
       // Display an error message if the entered quantity is invalid.
-      console.log("Invalid quantity entered");
+      // console.log("Invalid quantity entered");
     }
   };
 
-  console.log("radiology data auto consumption", radiologyData, apiBody);
+  // console.log("radiology data auto consumption", radiologyData, apiBody);
 
   const updateFilmsUsed = async () => {
 
     // setUsedFilmType(null);
     if (usedFilms > 0 && usedFilmType?.item_Name !== "") {
-      console.log("consumption update", availableQuantity, radiologyData);
+      // console.log("consumption update", availableQuantity, radiologyData);
 
       let tempApiBody: any = {};
 
@@ -129,11 +129,13 @@ const TestInfoSCM = ({
           },
         ],
       };
-      console.log("tempApiBody", tempApiBody);
+      // console.log("tempApiBody", tempApiBody);
 
       await scmService
         .consumeInventory(tempApiBody)
-        .then((res: any) => console.log(res, "scm response"))
+        .then((res: any) => 
+        console.log(res, "scm response")
+        )
         .then((response: any) => {
           toast.success("Updated Successfully");
         })
@@ -148,11 +150,11 @@ const TestInfoSCM = ({
         quantity: Number(usedFilms),
       };
 
-      console.log(ScmItem, apiBody, "ScmItemScmItem");
+      // console.log(ScmItem, apiBody, "ScmItemScmItem");
       // apiBody?.scmItemsUsed?.scmItemName !== ""
       apiBody?.scmItemsUsed?.push(ScmItem);
       let radiologyData = apiBody;
-      console.log("apiBody.ScmItem", apiBody);
+      // console.log("apiBody.ScmItem", apiBody);
       await radiologyService.addRadiologyReport({ radiologyData });
       const getData = await radiologyService.radiologyTestByReportId(
         apiBody?.reportId
@@ -175,10 +177,10 @@ const TestInfoSCM = ({
    setAvailableQuantity(0)
   };
 
-  console.log(usedFilms, "usedFilms");
+  // console.log(usedFilms, "usedFilms");
 
   const filmsUsed = (e: any) => {
-    console.log("value items consumes input", e.target.value);
+    // console.log("value items consumes input", e.target.value);
 
     setConsumedQantityCount(() => e?.target?.value)
     if (e.target.value > 0 && e.target.value <= availableQuantity) {
@@ -294,10 +296,10 @@ const TestInfoSCM = ({
 
             {radiologyData?.scmItemsUsed?.length > 0 ? (
               <div>
-                {console.log(
+                {/* {console.log(
                   "radiologyData?.scmItemsUsed",
                   radiologyData?.scmItemsUsed
-                )}
+                )} */}
                 <table className="w-72 p-2 m-1 divide-gray-200">
                   <thead className="w-72 bg-gray-100">
                     <tr>

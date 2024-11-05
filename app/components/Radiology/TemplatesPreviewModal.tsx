@@ -65,7 +65,7 @@ const TemplatesPreviewModal = ({
     }
   };
 
-  console.log(oneHubUserPreferences, `123456321234`);
+  // console.log(oneHubUserPreferences, `123456321234`);
   const AddTemplateInfo = () => {
     const templateContent = dataTemplate
       ? typeof dataTemplate === "string"
@@ -127,9 +127,9 @@ const TemplatesPreviewModal = ({
       noteId: selectedTemplate?.templateId ? selectedTemplate?.templateId : "",
       notes: templateContent,
       createdBy: loggedInUser?.user_metadata?.fullName,
-      createdAt: moment(new Date()).unix(),
+      createdAt: moment().tz('Asia/Kolkata').unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
-      updatedAt: moment(new Date()).unix(),
+      updatedAt: moment().tz('Asia/Kolkata').unix(),
     };
     if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) {
       tempReportNotes.push(reportNotesSchema);
@@ -148,7 +148,7 @@ const TemplatesPreviewModal = ({
     } else if (
       radiologyData?.status === RadiologyStatus.REPORT_REVERTED_FOR_ADDENDUM
     ) {
-      console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
+      // console.log("addendum", reversedReportNotes?.[0], reportNotesSchema);
       const addendumDoneAt = moment(new Date()).format(
         "DD MMMM YYYY, HH:mm:ss"
       );
@@ -163,7 +163,7 @@ const TemplatesPreviewModal = ({
       reportNotesSchema.createdBy = reversedReportNotes?.[0]?.createdBy;
       reportNotesSchema.notes = ` ${reversedReportNotes?.[0]?.notes} ${addendumHTML} ${templateContent} `;
 
-      console.log("reportNotesSchema addendum", reportNotesSchema);
+      // console.log("reportNotesSchema addendum", reportNotesSchema);
 
       tempReportNotes.push(reportNotesSchema);
       apiBody.status = RadiologyStatus.REPORT_DRAFTED;
@@ -215,7 +215,7 @@ const TemplatesPreviewModal = ({
           templateIds = res?.data?.temlateForTest?.templateIds;
           // setTemplatesListbyDep(res?.data?.temlateForTest)
         });
-      console.log("templateIds", templateIds);
+      // console.log("templateIds", templateIds);
       if (templateIds != undefined) {
         await ordersService
           .getTemplateFromTemplateId(templateIds)
@@ -345,7 +345,7 @@ const TemplatesPreviewModal = ({
                             }
                           />
                           {/* <p>{radiologyData?.reportNotes?.[radiologyData?.reportNotes?.length - 1]?.notes}</p> */}
-                          {console.log("radiology hey", radiologyData)}
+                          {/* {console.log("radiology hey", radiologyData)} */}
                         </div>
                       ) : null}
                     </div>

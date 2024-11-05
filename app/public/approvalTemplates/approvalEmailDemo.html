@@ -19,16 +19,16 @@
       success: function (data) {
         if (data?.message === "ok") {
           document.querySelector(".success").innerHTML = `Order Updated Successfully. ${data.approvalLog}`;
-          console.log(JSON.stringify(data), "Success");
+          // console.log(JSON.stringify(data), "Success");
         }
         else {
           document.querySelector(".success").innerHTML = data?.approvalLog;
-          console.log(JSON.stringify(data), "Success");
+          // console.log(JSON.stringify(data), "Success");
         }
       },
       error: function (error) {
         alert(JSON.stringify(error));
-        console.log(JSON.stringify(error), "Error");
+        // console.log(JSON.stringify(error), "Error");
       },
     });
   }

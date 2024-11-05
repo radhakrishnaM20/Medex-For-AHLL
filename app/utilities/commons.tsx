@@ -96,7 +96,6 @@ export function getDifferences(obj1: any, obj2: any) {
       }
     }
   }
-
   return differences;
 }
 

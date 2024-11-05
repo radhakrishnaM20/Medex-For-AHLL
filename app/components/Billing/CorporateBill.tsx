@@ -54,7 +54,7 @@ const CorporateBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  console.log(loggedInUser, objOrderId, "loggedInUser");
+  // console.log(loggedInUser, objOrderId, "loggedInUser");
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.clientId),
@@ -127,7 +127,7 @@ const CorporateBill = () => {
     (state: any) => state?.preferences
   );
 
-  console.log(apiSchemaFormat, "Main Api Data With All Data ");
+  // console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
 
@@ -153,7 +153,7 @@ const CorporateBill = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
-        console.log(medexOrder, "apiSchemaFormat1");
+        // console.log(medexOrder, "apiSchemaFormat1");
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.changelog = medexOrder?.changelog;
@@ -259,7 +259,7 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
-        console.log(medexOrder, 'order from order');
+        // console.log(medexOrder, 'order from order');
 
         if (apiSchemaData?.status !== MedexOrderStatus.NEW ||
           apiSchemaData.status !== MedexOrderStatus.OPEN ||
@@ -281,10 +281,10 @@ const CorporateBill = () => {
           queryId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
-        console.log(medexOrder?.data?.ahllVisit?.patientDetails[0]?.appUserInfo, "medexOrder for visit");
+        // console.log(medexOrder?.data?.ahllVisit?.patientDetails[0]?.appUserInfo, "medexOrder for visit");
         //**************** Date Handler Function From reUsble Function Component starts  ******************/
         const dateHandler = await dateHandlerfunction(medexOrder?.data.orders);
-        console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
+        // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit");
         apiSchemaFormat.orderDisplayId = "";
 
         apiSchemaFormat.rateCardInfo.rateCardId = "";
@@ -304,7 +304,7 @@ const CorporateBill = () => {
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
-        console.log(medexOrder?.data?.ahllVisit?.employerInfo, "employerInfoemployerInfoemployerInfo");
+        // console.log(medexOrder?.data?.ahllVisit?.employerInfo, "employerInfoemployerInfoemployerInfo");
 
         let refundInfoSchema = {
           accountName: "",
@@ -389,11 +389,11 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = [];
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
-        console.log(
-          apiSchemaFormat,
-          apiSchemaData,
-          "apiSchemaFormat-apiSchemaData"
-        );
+        // console.log(
+        //   apiSchemaFormat,
+        //   apiSchemaData,
+        //   "apiSchemaFormat-apiSchemaData"
+        // );
       }
 
       if (router?.query?.leadId) {
@@ -666,19 +666,19 @@ const CorporateBill = () => {
       setOneHubUserPreferences(preferneces)
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.AHLL_APPROVAL_AUTHORITIES);
-        console.log(scopesFromPreference, "app scopes from preference");
+        // console.log(scopesFromPreference, "app scopes from preference");
         setEmailConfiguration(scopesFromPreference?.[0]);
       }
 
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
       setLoading(false);
     }
     getCreditNoteByPatientId();
     setLoading(false);
   };
 
-  console.log(apiSchemaData, "api schema data first");
+  // console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -693,7 +693,7 @@ const CorporateBill = () => {
     }
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
-    console.log(apiSchemaData, "api schema in create order");
+    // console.log(apiSchemaData, "api schema in create order");
     ordersService.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
         apiSchemaData.orderId = res?.data?.orderId;
@@ -701,10 +701,10 @@ const CorporateBill = () => {
         // apiSchemaData?.lineItems?.map((item: any) => {
         //   item.orderId = res?.data?.orderId;
         // });
-        console.log("checking for orderId", apiSchemaData);
+        // console.log("checking for orderId", apiSchemaData);
         //console.log(apiSchemaData.orderId, "1order");
         setEstimateOrderId(estimateOrderId => res?.data?.orderId);
-        console.log(res?.data?.orderId, "2order");
+        // console.log(res?.data?.orderId, "2order");
         // setShowPopupEstimate(true)
 
         //localStorage.setItem("orderId", apiSchemaData.orderId);
@@ -830,7 +830,7 @@ const CorporateBill = () => {
       0))?.toFixed(2)),
   };
 
-  console.log(billInstructions, `paymentOrderCreate`);
+  // console.log(billInstructions, `paymentOrderCreate`);
 
   const updateOpenOrder = () => {
     apiSchemaData.lineItems = tableItemData;
@@ -860,7 +860,7 @@ const CorporateBill = () => {
           }
           if (estimateRoutingStatus) {
             setEstimateOrderId(() => res?.data?.orderId);
-            console.log(res?.data?.orderId, "3order");
+            // console.log(res?.data?.orderId, "3order");
             //setShowPopupEstimate(true)
             setShowEstimatePopup(true);
 
@@ -932,12 +932,12 @@ const CorporateBill = () => {
         (paymentOrderCreate.checkoutAmount = (Number(apiSchemaData?.customerToPay) + Number(apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0)) * 100).toFixed(2)
 
         if (!apiSchemaData?.checkoutId) {
-          console.log(paymentOrderCreate, "paymentOrderCreate1");
+          // console.log(paymentOrderCreate, "paymentOrderCreate1");
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((rescheck: any) => {
               if (rescheck?.data?.status === "Success") {
-                console.log(rescheck, "OrderCreate res");
+                // console.log(rescheck, "OrderCreate res");
                 apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
 
                 ordersService
@@ -955,7 +955,7 @@ const CorporateBill = () => {
                     }
                   })
                   .catch((err) => {
-                    console.log(err);
+                    // console.log(err);
                   });
               }
             });
@@ -971,7 +971,7 @@ const CorporateBill = () => {
           .paymentCheckoutCreate(paymentOrderCreate)
           .then((res) => {
             if (res?.data?.status === "Success") {
-              console.log(res, "OrderCreate res");
+              // console.log(res, "OrderCreate res");
               apiSchemaData.checkoutId = res?.data?.checkoutId;
 
               ordersService
@@ -992,7 +992,7 @@ const CorporateBill = () => {
                   }
                 })
                 .catch((err) => {
-                  console.log(err);
+                  // console.log(err);
                 });
             }
           });
@@ -1029,7 +1029,7 @@ const CorporateBill = () => {
                 }
               })
               .catch((err) => {
-                console.log(err);
+                // console.log(err);
               });
           }
         });
@@ -1049,12 +1049,12 @@ const CorporateBill = () => {
             100;
         }
         paymentOrderCreate.checkoutAmount = checkoutAmount;
-        console.log(apiSchemaData?.customerToPay, apiSchemaData?.previousOrderPaidAmount, apiSchemaData?.dueAmount,
-          refundAfterValueTransfer, checkoutAmount,
-          paymentOrderCreate,
-          apiSchemaData?.checkoutId,
-          " checkout amount in func"
-        );
+        // console.log(apiSchemaData?.customerToPay, apiSchemaData?.previousOrderPaidAmount, apiSchemaData?.dueAmount,
+        //   refundAfterValueTransfer, checkoutAmount,
+        //   paymentOrderCreate,
+        //   apiSchemaData?.checkoutId,
+        //   " checkout amount in func"
+        // );
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           let checkout = paymentOrderCreate;
           if (!apiSchemaData?.checkoutId) {
@@ -1081,7 +1081,7 @@ const CorporateBill = () => {
                       }
                     })
                     .catch((err) => {
-                      console.log(err);
+                      // console.log(err);
                     });
                 }
               });
@@ -1162,7 +1162,7 @@ const CorporateBill = () => {
       );
 
     setApiSchemaData((schemaData: any) => ({ ...schemaData, visitId: medexOrder?.data?.order?.visitId, checkoutId: medexOrder?.data?.order?.checkoutId }));
-    console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
+    // console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
     if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt && medexOrder?.data?.order !== null) {
       setTitleDatavalue("Please Refresh Page");
       setOpen(true);
@@ -1176,7 +1176,7 @@ const CorporateBill = () => {
       });
       return;
     }
-    console.log(apiSchemaData, "apiSchemaData in update handler");
+    // console.log(apiSchemaData, "apiSchemaData in update handler");
     if (
       apiSchemaData?.status === MedexOrderStatus?.CANCELLED &&
       cancelReason === ""
@@ -1200,9 +1200,9 @@ const CorporateBill = () => {
       (instruction: any) => instruction.isDocumentRequired === true
     );
 
-    console.log("billInstructionsRequired", billInstructionsRequired)
+    // console.log("billInstructionsRequired", billInstructionsRequired)
 
-    console.log("apiSchemaData", apiSchemaData);
+    // console.log("apiSchemaData", apiSchemaData);
     let validate: any = 0;
     if (billInstructionsRequired?.length > 0 &&
       apiSchemaData?.supportedDocuments?.length > 0) {
@@ -1217,7 +1217,7 @@ const CorporateBill = () => {
             (docs: any) => docs?.documentFor === intructions?.title && docs?.url !== null
           )
         );
-        console.log("validatevalidate", validate)
+        // console.log("validatevalidate", validate)
       }
       if (validate.length === 0) {
         setAlertMessageStatus(true);
@@ -1249,11 +1249,11 @@ const CorporateBill = () => {
         (instruction: any) => instruction.isDocumentRequired === true
       );
 
-      console.log(
-        billInstructionsRequired,
-        apiSchemaData.supportedDocuments,
-        "validate1"
-      );
+      // console.log(
+      //   billInstructionsRequired,
+      //   apiSchemaData.supportedDocuments,
+      //   "validate1"
+      // );
       let validate: any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
@@ -1296,7 +1296,7 @@ const CorporateBill = () => {
   };
 
   const getCreditNoteByPatientId = async () => {
-    console.log(loggedInUser, "loggedinUser");
+    // console.log(loggedInUser, "loggedinUser");
     const creditnote = await creditNoteService.getCreditnoteByPatientId(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       apiSchemaData?.customerInfo?.appUserId
@@ -1304,26 +1304,26 @@ const CorporateBill = () => {
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
       if (router?.query?.orderId === creditNoteData?.orderId) {
-        console.log(creditNoteData, "creditNoteDataaaa");
+        // console.log(creditNoteData, "creditNoteDataaaa");
         setCreditNoteId(creditNoteData?.creditNoteId);
       }
       creditNoteID = creditNoteData?.creditNoteId;
     });
   };
-  console.log(creditNoteID, "CreditNoteId");
-  console.log(creditNoteId, "NoteIdcredit");
+  // console.log(creditNoteID, "CreditNoteId");
+  // console.log(creditNoteId, "NoteIdcredit");
 
   const canceRefund = () => {
     getCreditNoteByPatientId();
     setCreditNotePopup(true);
-    console.log("printcreditnotehdv");
+    // console.log("printcreditnotehdv");
     //let orderId = apiSchemaData?.orderId
     // Router.push({
     //   pathname: "creditNote",
     //   query: { orderId },
     // });
   };
-  console.log(apiSchemaData, "ApidataInnnn");
+  // console.log(apiSchemaData, "ApidataInnnn");
   useEffect(() => {
     getData();
     setApiSchemaData(() => apiSchemaFormat);
@@ -1365,7 +1365,7 @@ const CorporateBill = () => {
 
   useEffect(() => {
     if (router?.query?.visitId && orderId) {
-      console.log("calling condition");
+      // console.log("calling condition");
 
       router.push(
         `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`
@@ -1375,7 +1375,7 @@ const CorporateBill = () => {
     }
     getConsultingDoctors();
   }, [orderId, objOrderId]);
-  console.log("fulfill check", fulfillmentData);
+  // console.log("fulfill check", fulfillmentData);
 
 
   const getConsultingDoctors = async () => {
@@ -1384,7 +1384,7 @@ const CorporateBill = () => {
     apiSchemaData?.lineItems?.map((objItems: any) => {
       if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         let objConsultDoctorsFilter = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION);
-        console.log(objConsultDoctorsFilter, apiSchemaData, "ApiData for Prescription");
+        // console.log(objConsultDoctorsFilter, apiSchemaData, "ApiData for Prescription");
         objConsultDoctors.push(objConsultDoctorsFilter);
 
       }
@@ -1393,14 +1393,14 @@ const CorporateBill = () => {
 
       }
     });
-    console.log(objConsultDoctors, "objConsultDoctorsobjConsultDoctors");
+    // console.log(objConsultDoctors, "objConsultDoctorsobjConsultDoctors");
     setConsultingDoctors(() => objConsultDoctors);
   }
 
   const consultingDoctorHandler = async (e: any) => {
     setPrescriptionLoading(() => true)
     const optionsData = optionHandler(e);
-    console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
+    // console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
     let objConsultingDoc = {
       doctorId: optionsData[1],
       doctorName: optionsData[0]
@@ -1409,7 +1409,7 @@ const CorporateBill = () => {
     apiSchemaData?.lineItems?.map((objItems: any) => {
       if (objItems?.itemType === Sku_Type?.PACKAGE) {
         objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
-        console.log("objDocDataobjDocData", objDocData)
+        // console.log("objDocDataobjDocData", objDocData)
         objConsultingDoc.departmentName = objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
         objConsultingDoc.careProviderId = objDocData?.[0]?.careProviderInfo?.careProviderId;
       } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
@@ -1418,22 +1418,22 @@ const CorporateBill = () => {
         objConsultingDoc.careProviderId = objDocData?.careProviderInfo?.careProviderId;
       }
     });
-    console.log(objDocData, objConsultingDoc, "objDocData11111")
+    // console.log(objDocData, objConsultingDoc, "objDocData11111")
     await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
 
-      console.log(res?.data?.data, `ress===>1`)
+      // console.log(res?.data?.data, `ress===>1`)
       if (res?.data?.data?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
         res?.data?.data?.map(item => {
 
           if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-            console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
+            // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
             ResourceInfoFromEMRSchema = {
               qualification: item?.attributes?.qualification,
               registrationId: item?.attributes?.registrationId,
               fullName: item?.attributes?.fullName
             }
-            console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
+            // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema })
           }
         }
@@ -1466,7 +1466,7 @@ const CorporateBill = () => {
 
     const headerPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
     const footerContentPref = await fetchPreferences(PREFERENCE_TYPES.PRINT_LOGOS);
-    console.log(footerContentPref, headerPref, "headerPrefheaderPref")
+    // console.log(footerContentPref, headerPref, "headerPrefheaderPref")
 
     let html = `<!DOCTYPE html>
     <html>

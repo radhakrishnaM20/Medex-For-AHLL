@@ -168,7 +168,7 @@ class IAM {
   }
 
   async getUsersForReport(appId: any, reportType: any, body: any) {
-    console.log(appId, body, "getUsersForReport");
+    // console.log(appId, body, "getUsersForReport");
     const res = await axios({
       method: HTTP_METHODS.POST,
       url: `${this.iamConfig.url}/${this.iamConfig.path.users.getUsersForReport}?appId=${appId}&reportType=${reportType}`,

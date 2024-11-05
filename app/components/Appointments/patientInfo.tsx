@@ -45,7 +45,7 @@ const patientInfo = ({ patientDetails }: any) => {
     }
   };
 
-console.log("patientDetails",patientDetails)
+// console.log("patientDetails",patientDetails)
   return (
     <div className="py-6">
       <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">

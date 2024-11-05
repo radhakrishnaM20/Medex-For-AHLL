@@ -78,7 +78,7 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-      console.log(tempItem, "tempItemtempItemtempItem");
+      // console.log(tempItem, "tempItemtempItemtempItem");
       setConsultationDoctorData({ ...tempItem });
       // setSelectedDoctorDetails(tempItem);
       // onItemSelected(tempItem);
@@ -106,7 +106,7 @@ const VisitDetails = ({
     // setDisableButton(() => false);
   };
 
-  console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
+  // console.log(consultationData, selectedDoctorDetails, visitData, "consultationData,selectedDoctorDetails,visitData")
 
   return (
     <div>
