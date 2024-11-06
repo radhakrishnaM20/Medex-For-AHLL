@@ -487,8 +487,10 @@ class CONFIG {
         pharmacyOrders: {
           getOrders: "pharmacyorders",
           createOrder: "pharmacyorders/create",
-          checkoutWebhook: "pharmacyorders/webhook/checkout"
         },
+        pharmacyOrderWebhook: {
+          checkoutWebhook: "pharmacyorders-webhook/webhook/checkout"
+        }
       }
     };
   }

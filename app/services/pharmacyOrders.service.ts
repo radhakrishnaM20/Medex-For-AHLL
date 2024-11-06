@@ -41,7 +41,7 @@ class PharmacyOrdersService {
   }
 
   successCallback() {
-    return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.checkoutWebhook}`
+    return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrderWebhook.checkoutWebhook}`
   }
 
   async createOrder(payload: PharmacyOrdersObject) {

@@ -133,7 +133,6 @@ const CustomerDataComponent = () => {
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
     payload.orderRefId = result;
-    debugger
     payload.customerInfo = {
       appUserDisplayId: customerInfo.phUserId,
       fullName: customerInfo?.fullName,
