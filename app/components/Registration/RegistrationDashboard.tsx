@@ -46,6 +46,7 @@ import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
 import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
 import Model from "../Billing/model";
+import { Radio, RadioChangeEvent } from "antd";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -181,7 +182,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCommunicationMobile, setIsCommunicationMobile] = useState(false);
   const [isCommunicationAlterMobile, setIsCommunicationAlterMobile] =
     useState(false);
-
+  const [ commMobileNum, setCommMobileNum ] = useState<string>("primary");
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let getScopes: any = [];
@@ -855,8 +856,15 @@ console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
       setLoading(false);
       return;
     }
+    if (commMobileNum === "alternate") {
+      if (e?.altMobileNumber === undefined || e?.altMobileNumber?.length !== 10) {
+        setAlertMessage("Alternate Mobile Number is required if selected as the Communication Mobile Number");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
 
-    // console.log(ageDay);
     if (
       (router?.query?.registrationType?.toLowerCase() === "capappointment" ||
         router?.query?.registrationType?.toLowerCase() === "cap") &&
@@ -1310,6 +1318,7 @@ console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
         permanentAddress: permanentAddress,
         fdeFeedback: fdeFeedback,
         consentFormUrl: consentFormBloburl,
+        communicationMobileType: commMobileNum,
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -5528,6 +5537,18 @@ console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
                         </p>
                       )}
                     </div>
+
+                    <div className="col-span-6 sm:col-span-3 -mt-2">
+                      <label className="flex mb-2">Communication Mobile Number</label>
+                      <Controller render={({field}) => (
+                      <Radio.Group {...field} className="flex" defaultValue={"primary"} onChange={(e: RadioChangeEvent) =>  setCommMobileNum(e.target.value)}>
+                        <Radio value={"primary"}>Primary Number</Radio>
+                        <Radio value={"alternate"}>Alternate Number</Radio>
+                      </Radio.Group>
+                      )}>
+
+                      </Controller>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -8134,7 +8155,7 @@ console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
                             type="text"
                             pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                             name="mothersName"
-                            maxLength="50"
+                            maxlength="50"
                             placeholder="Mother's Maiden Name"
                             onChangeCapture={(e) => MaidenName(e)}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"

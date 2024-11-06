@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Button, DatePicker, Form, Input, Modal, Radio, Select } from "antd";
+import { Button, DatePicker, Form, Input, Modal, Radio, RadioChangeEvent, Select } from "antd";
 
 import {
   addressFields,
@@ -20,14 +20,6 @@ import { AppDispatch, RootState } from "../../../../../redux/store";
 import PinCodeComponent from "./PinCode";
 
 import "antd/dist/antd.css";
-
-const customerKeys: string[] = [
-  "firstName",
-  "lastName",
-  "salutation",
-  "gender",
-  "phoneNumber",
-];
 
 const reducerFn = (state: any, action: any): any => {
   switch (action.type) {
@@ -214,7 +206,7 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                           <Radio.Group
                             id={inputField.label}
                             value={radioState.gender}
-                            onChange={(e) => {
+                            onChange={(e: RadioChangeEvent) => {
                               dispatch({
                                 type: inputField.label,
                                 value: e.target.value,

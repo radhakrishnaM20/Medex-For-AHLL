@@ -80,7 +80,7 @@ export type PharmacyOrdersObject = {
   lineItems: LineItemInfo[];
   successCallback: string;
   failureCallback: string;
-  webhookURL: string;
+  webhookUrl: string;
   customerInfo: any;
   checkoutAmount: number;
   checkoutStatus: string;

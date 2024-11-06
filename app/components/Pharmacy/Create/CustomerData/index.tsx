@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, Input, message, Radio, Select } from "antd";
+import { Button, Input, message, Radio, RadioChangeEvent } from "antd";
 
 import {
   addProductsToOrder,
@@ -117,7 +117,7 @@ const CustomerDataComponent = () => {
       lineItems: lineItemsFormat(products),
       successCallback: "",
       failureCallback: "",
-      webhookURL: pharmacyOrdersService.successCallback(),
+      webhookUrl: pharmacyOrdersService.successCallback(),
       customerInfo: {
         customerId: customerInfo.phUserId,
         name: customerInfo.fullName,
@@ -125,7 +125,7 @@ const CustomerDataComponent = () => {
         userInfo: customerInfo.userInfo,
       },
       checkoutAmount: generateTotal(),
-      checkoutStatus: "Initiated",
+      checkoutStatus: "new",
       isAllowPartialPayment: false,
       totalDiscountAmount: 0,
       totalGSTAmount: 0,
@@ -133,6 +133,7 @@ const CustomerDataComponent = () => {
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
     payload.orderRefId = result;
+    debugger
     payload.customerInfo = {
       appUserDisplayId: customerInfo.phUserId,
       fullName: customerInfo?.fullName,
@@ -248,7 +249,7 @@ const CustomerDataComponent = () => {
                     );
                   case "radio":
                     return (
-                      <Radio.Group className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" value={prescription} onChange={(e: any) => setPrescription(e.target.value)}>
+                      <Radio.Group className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" value={prescription} onChange={(e: RadioChangeEvent) => setPrescription(e.target.value)}>
                         <Radio value={1}>Yes</Radio>
                         <Radio value={2}>No</Radio>
                       </Radio.Group>
