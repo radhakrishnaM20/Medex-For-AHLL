@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import { Badge, Button, Popover, Tooltip } from "antd";
 import {
   ArrowLeftIcon,
@@ -19,7 +20,6 @@ import ReturnPopUpComponent from "./Return-Pop-Up";
 import LineItems from "./LineItems";
 
 import "antd/dist/antd.css";
-import { NextRouter, useRouter } from "next/router";
 
 type OrderViewProps = {
   orderId: string;

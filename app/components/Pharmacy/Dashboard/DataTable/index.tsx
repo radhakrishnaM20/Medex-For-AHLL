@@ -237,7 +237,7 @@ const DataTableComponent = () => {
   }, []);
 
   function convertResponseToTableObj(data: any[]): any {
-    let tableData: any[] = data.map((item: any) => {
+    let tableData: any[] = data?.map((item: any) => {
       let obj = {
         customer: item.customerInfo.name,
         mobileNumber: item.customerInfo.phoneNumber,

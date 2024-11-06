@@ -1,20 +1,33 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Button, DatePicker, Form, Modal, Radio } from "antd";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { useForm } from "react-hook-form";
+import { Button, DatePicker, Form, Input, Modal, Radio, Select } from "antd";
 
-import { addressFields, customerDefaultValues, genderFields, inputFields, PREFERENCE_TYPES } from "../../../../../constants";
-import { convertString, convertStringToEpoch, disableFutureDates, getDifferences } from "../../../../../utilities/commons";
+import {
+  addressFields,
+  genderFields,
+  inputFields,
+  PREFERENCE_TYPES,
+} from "../../../../../constants";
+import {
+  convertString,
+  convertStringToEpoch,
+  disableFutureDates,
+} from "../../../../../utilities/commons";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
+import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
+import { tagUserToOrder } from "../../../../../redux/slices/pharmacyorders";
 import { AddCustomerProps, pharmacyFormProps } from "../../../../../types";
-import schemas from "../../../../../utilities/validationSchema";
-import { useAppSelector } from "../../../../../redux/hooks";
-import { RootState } from "../../../../../redux/store";
+import { AppDispatch, RootState } from "../../../../../redux/store";
 import PinCodeComponent from "./PinCode";
 
 import "antd/dist/antd.css";
 
-const customerKeys: string[] = ["firstName", "lastName", "salutation", "gender", "dateOfBirth", "phoneNumber", "pincode", "area", "city", "state", "country"];
+const customerKeys: string[] = [
+  "firstName",
+  "lastName",
+  "salutation",
+  "gender",
+  "phoneNumber",
+];
 
 const reducerFn = (state: any, action: any): any => {
   switch (action.type) {
@@ -26,42 +39,28 @@ const reducerFn = (state: any, action: any): any => {
       return { state, dob: "", gender: "" };
     default:
       return state;
-  };
+  }
 };
 
-const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, messageApi }: AddCustomerProps) => {
+const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, setShowUserModal, messageApi }: AddCustomerProps) => {
+  const [form] = Form.useForm();
   // state variables
+  const appDispatch: AppDispatch = useAppDispatch();
   const getScopes = useAppSelector((state: RootState) => state?.preferences);
   const customerInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const pincodeRef = useRef<any>(null);
   const [salutionsTitles, setSalutionsTitles] = useState<any[]>([]);
-  const [toggleSubmitBtn, setToggleSubmitBtn] = useState<boolean>(true);
   const [radioState, dispatch] = useReducer(reducerFn, { dob: "", gender: "" });
-  const { register, handleSubmit, setValue, reset, formState, getValues, trigger } = useForm<pharmacyFormProps>({ defaultValues: customerDefaultValues, mode: "onChange", resolver: yupResolver(schemas.pharmacyUserSchema)});
-  
+
   // side-effects
   useEffect(() => {
     getSalutationsFromPreference(); // get the default salutations available
-    Object.keys(customerDefaultValues).map((item: any) => {
-      register(item, { required: true });
-    })
   }, []);
 
   useEffect(() => {
-    setValue("phoneNumber", phoneNumber);
-  },[phoneNumber]);
-
-  useEffect(() => {
-    let presentValues = getValues();
-    let result: any = getDifferences(customerDefaultValues, presentValues);
-    let count: string[] = customerKeys.filter((item: string) => !Object.keys(result).includes(item));
-    if (count.length === 0) {
-      setToggleSubmitBtn(false);
-    } else {
-      setToggleSubmitBtn(true);
-    }
-  }, [formState]);
+    form.setFieldValue("phoneNumber", phoneNumber);
+  }, [phoneNumber]);
 
   // functions
   const getSalutationsFromPreference = async (): Promise<void> => {
@@ -98,31 +97,35 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
         country: data.country,
       },
       facilityInfo: {
-        ...customerInfo.decodedTokenInfo.facility
-      }
+        ...customerInfo.decodedTokenInfo.facility,
+      },
     };
     let result = await new PharmacyUsersService().addNewUser(payload);
     if (result) {
       messageApi.open({
-        type: 'success',
-        content: 'Customer Added Successfully',
+        type: "success",
+        content: "Customer Added Successfully",
       });
+      appDispatch(tagUserToOrder(result));
       dispatch({ type: "reset" });
-      reset();
+      form.resetFields();
       dispatchFn({ type: "input", value: "" });
       pincodeRef.current.updateValue("");
       setShowUserModal(false);
-      setToggleSubmitBtn(true);
+      setIsModalOpen(false);
     }
-  };
+  }
+
+  function handleChanges() {}
 
   function changeDatePicker(e: any): void {
-    let result = convertStringToEpoch(e);
-    setValue("dateOfBirth", result.formattedDate);
+    form.setFieldValue("dateOfBirth", e);
     dispatch({ type: "dob", value: e });
-  };
+  }
 
-  const titleTemplate = () => ( <div className="text-2xl pb-2">Create Customer</div>);
+  const titleTemplate = () => (
+    <div className="text-2xl pb-2">Create Customer</div>
+  );
 
   return (
     <Modal
@@ -132,7 +135,12 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
       footer=""
       className="w-max"
     >
-      <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+      <Form
+        form={form}
+        name="customer-form"
+        onFieldsChange={handleChanges}
+        onFinish={onSubmit}
+      >
         <div className="mb-2 text-lg border-b-2 border-gray-200">
           Basic Details
         </div>
@@ -142,83 +150,103 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
               label: keyof pharmacyFormProps;
               field: string;
               type: string;
+              maxLength?: number;
+              required: boolean;
             }) => (
-              <Form.Item key={inputField.label} className={`w-80 lg:w-64 md:w-52 sm:w-40 mb-0`}>
+              <div>
                 <label>
                   {convertString(inputField.label)}
-                  <span className="text-red-500">*</span>
+                  {inputField.required && (
+                    <span className="text-red-500">*</span>
+                  )}
                 </label>
                 {(() => {
                   switch (inputField.field) {
                     case "dropdown":
                       return (
-                        <select
-                          id={inputField.label}
-                          {...register(inputField.label)}
-                          className="w-full border-1 border-gray-200 rounded-md"
+                        <Form.Item
+                          name={`${inputField.label}`}
+                          rules={[
+                            {
+                              required: inputField.required,
+                              message: `${convertString(
+                                inputField.label
+                              )} is required`,
+                            },
+                          ]}
                         >
-                          <option
-                            disabled
-                            value={""}
-                            selected
-                          >{`Select ${convertString(
-                            inputField.label
-                          )}`}</option>
-                          {salutionsTitles.map((title: any) => (
-                            <option key={title.value} value={title.value}>{title.label}</option>
-                          ))}
-                        </select>
+                          <Select
+                            options={salutionsTitles}
+                            placeholder={`Select ${convertString(
+                              inputField.label
+                            )}`}
+                            className="flex items-center"
+                            style={{ height: "32px" }}
+                          />
+                        </Form.Item>
                       );
                     case "input":
                       return (
-                        <input
-                          id={inputField.label}
-                          type={inputField.type}
-                          className={`w-full border-1 border-gray-200 rounded-md`}
-                          {...register(inputField.label)}
-                          placeholder={`Enter ${convertString(
-                            inputField.label
-                          )}`}
-                        />
+                        <Form.Item
+                          name={`${inputField.label}`}
+                          rules={[
+                            {
+                              required: inputField.required,
+                              message: `${convertString(
+                                inputField.label
+                              )} is required`,
+                            },
+                          ]}
+                        >
+                          <Input
+                            maxLength={inputField.maxLength}
+                            className="rounded-md"
+                            placeholder={`Enter ${convertString(
+                              inputField.label
+                            )}`}
+                            style={{ height: "32px" }}
+                          />
+                        </Form.Item>
                       );
                     case "radio":
                       return (
-                        <Radio.Group
-                          id={inputField.label}
-                          {...register(inputField.label)}
-                          value={radioState.gender}
-                          onChange={(e) => {
-                            dispatch({
-                              type: inputField.label,
-                              value: e.target.value,
-                            });
-                            setValue("gender", e.target.value);
-                          }}
-                          className="w-full mt-2"
-                        >
-                          {genderFields.map((gender: string) => (
-                            <Radio key={gender} value={gender}>{gender}</Radio>
-                          ))}
-                        </Radio.Group>
+                        <Form.Item name={`${inputField.label}`} rules={[{ required: true, message: "Gender is required" }]}>
+                          <Radio.Group
+                            id={inputField.label}
+                            value={radioState.gender}
+                            onChange={(e) => {
+                              dispatch({
+                                type: inputField.label,
+                                value: e.target.value,
+                              });
+                              form.setFieldValue("gender", e.target.value);
+                            }}
+                            className="w-full mt-2"
+                          >
+                            {genderFields.map((gender: string) => (
+                              <Radio key={gender} value={gender}>
+                                {gender}
+                              </Radio>
+                            ))}
+                          </Radio.Group>
+                        </Form.Item>
                       );
                     case "datePicker":
                       return (
-                        <DatePicker
-                          // {...register(inputField.label)}
-                          disabledDate={disableFutureDates}
-                          value={radioState.dob}
-                          onChange={(e) => changeDatePicker(e)}
-                          className="w-full h-10 border-1 border-gray-200 rounded-md"
-                          id={inputField.label}
-                          placeholder="Enter the DOB"
-                        />
+                        <Form.Item name={inputField.label}>
+                          <DatePicker
+                            disabledDate={disableFutureDates}
+                            value={radioState.dob}
+                            onChange={(e) => changeDatePicker(e)}
+                            className="w-full rounded-md"
+                            id={inputField.label}
+                            placeholder="Enter the DOB"
+                          />
+                        </Form.Item>
                       );
                   }
                 })()}
-                <small className="text-red-500 text-xs">
-                  {formState.errors[inputField.label]?.message}&nbsp;
-                </small>
-              </Form.Item>
+              </div>
             )
           )}
         </div>
@@ -230,9 +258,13 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
             (inputField: {
               label: keyof pharmacyFormProps;
               field: string;
+              maxLength?: number;
               required: boolean;
             }) => (
-              <Form.Item key={inputField.label} className={`w-80 lg:w-64 md:w-52 sm:w-40 mb-0`}>
+              <Form.Item
+                key={inputField.label}
+                className={`w-80 lg:w-64 md:w-52 sm:w-40 mb-0`}
+              >
                 <label>
                   {convertString(inputField.label)}
                   {inputField.required && (
@@ -241,64 +273,33 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
                 </label>
                 {(() => {
                   switch (inputField.field) {
-                    case "dropdown":
-                      return (
-                        <select
-                          id={inputField.label}
-                          {...register(inputField.label)}
-                          className="w-full border-1 border-gray-200 rounded-md"
-                          placeholder={`Select ${convertString(
-                            inputField.label
-                          )}`}
-                        >
-                          {salutionsTitles.map((title: any) => (
-                            <option key={title.value} value={title.value}>{title.label}</option>
-                          ))}
-                        </select>
-                      );
                     case "input":
                       return (
                         <>
                           {inputField.label === "pincode" ? (
-                            <PinCodeComponent ref={pincodeRef} setValue={setValue} trigger={trigger} />
+                            <Form.Item name={`${inputField.label}`}>
+                              <PinCodeComponent
+                                ref={pincodeRef}
+                                setValue={form.setFieldValue}
+                              />
+                            </Form.Item>
                           ) : (
-                            <input
-                              id={inputField.label}
-                              type="text"
-                              className={`w-full border-1 border-gray-200 rounded-md`}
-                              {...register(inputField.label)}
-                              placeholder={`Enter ${convertString(
-                                inputField.label
-                              )}`}
-                            />
+                            <Form.Item name={`${inputField.label}`}>
+                              <Input
+                                maxLength={inputField.maxLength}
+                                className="rounded-md"
+                                placeholder={`Enter ${convertString(
+                                  inputField.label
+                                )}`}
+                                style={{ height: "32px" }}
+                              />
+                            </Form.Item>
                           )}
                         </>
                       );
-                    case "radio":
-                      return (
-                        <Radio.Group
-                          id={inputField.label}
-                          {...register(inputField.label)}
-                          className="w-full mt-2"
-                        >
-                          {genderFields.map((gender: string) => (
-                            <Radio key={gender} value={gender}>{gender}</Radio>
-                          ))}
-                        </Radio.Group>
-                      );
-                    case "datePicker":
-                      return (
-                        <DatePicker
-                          className="w-full"
-                          id={inputField.label}
-                          placeholder="Enter the DOB"
-                        />
-                      );
+                    
                   }
                 })()}
-                <small className="text-red-500 text-xs">
-                  {formState.errors[inputField.label]?.message}&nbsp;
-                </small>
               </Form.Item>
             )
           )}
@@ -308,9 +309,8 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
             htmlType="reset"
             onClick={() => {
               dispatch({ type: "reset" });
-              reset();
+              form.resetFields();
               setShowUserModal(false);
-              setToggleSubmitBtn(true);
             }}
             className="rounded-md font-semibold bg-white text-black border-white focus:border-white shadow-md"
           >
@@ -318,10 +318,7 @@ const AddCustomer = ({ phoneNumber,showUserModal, dispatchFn, setShowUserModal, 
           </Button>
           <Button
             htmlType="submit"
-            disabled={toggleSubmitBtn}
-            className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 ${
-              toggleSubmitBtn ? "opacity-50" : ""
-            }`}
+            className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
           >
             Submit
           </Button>

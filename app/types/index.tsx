@@ -9,6 +9,7 @@ export type AddCustomerProps = {
   phoneNumber: string;
   showUserModal: boolean;
   dispatchFn: any;
+  setIsModalOpen: any;
   setShowUserModal: any;
   messageApi: any;
 };

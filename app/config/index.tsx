@@ -157,11 +157,6 @@ class CONFIG {
           addUser: "pharmacyusers/add",
           getUsers: "pharmacyusers"
         },
-        pharmacyOrders: {
-          getOrders: "pharmacyorders",
-          createOrder: "pharmacyorders/create",
-          checkoutWebhook: "pharmacyorders/webhook/checkout"
-        },
         familyTags: {
           tagsAdd: "tags/add",
           tags: "tags"
@@ -488,7 +483,12 @@ class CONFIG {
         },
         emrResource: {
           getResourceFromEMR: 'emr/list?'
-        }
+        },
+        pharmacyOrders: {
+          getOrders: "pharmacyorders",
+          createOrder: "pharmacyorders/create",
+          checkoutWebhook: "pharmacyorders/webhook/checkout"
+        },
       }
     };
   }

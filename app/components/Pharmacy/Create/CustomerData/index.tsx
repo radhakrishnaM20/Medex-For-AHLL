@@ -63,6 +63,7 @@ const CustomerDataComponent = () => {
   }, [referralDoctors]);
 
   useEffect(() => {
+    
     setTemplate("");
     handleCustomerSelect(customerInfo);
   }, [customerInfo]);
@@ -71,12 +72,12 @@ const CustomerDataComponent = () => {
     if (Object.keys(customerData).length > 0) {
       // Format the address fields into a template string
       const templateVal = `Phone Number: ${
-        customerData.phoneNumber || "N/A"
-      }\nPincode: ${customerData.addressInfo.pincode || "N/A"}\nArea: ${
-        customerData.addressInfo.area || "N/A"
-      }\nCity: ${customerData.addressInfo.city || "N/A"}\nState: ${
-        customerData.addressInfo.state || "N/A"
-      }\nCountry: ${customerData.addressInfo.country || "N/A"}`;
+        customerData?.phoneNumber || "N/A"
+      }\nPincode: ${customerData?.addressInfo?.pincode || "N/A"}\nArea: ${
+        customerData?.addressInfo?.area || "N/A"
+      }\nCity: ${customerData?.addressInfo?.city || "N/A"}\nState: ${
+        customerData?.addressInfo?.state || "N/A"
+      }\nCountry: ${customerData?.addressInfo?.country || "N/A"}`;
       setTemplate(templateVal); // Set the template here
     }
   };
@@ -154,9 +155,10 @@ const CustomerDataComponent = () => {
       let link = await checkoutService.connectRazorpaygateway(
         response?.data?.checkoutId,
         customerInfo?.phoneNumber,
-        // apiSchemaData?.customerInfo?.email,
+        customerInfo?.userInfo?.email,
         customerInfo?.phUserId,
-        customerInfo?.appUserId
+        customerInfo?.appUserId,
+        "pharmacy"
       );
       router.push(link);
     }

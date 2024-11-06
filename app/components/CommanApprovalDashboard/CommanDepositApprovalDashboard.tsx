@@ -256,7 +256,7 @@ function CommanDepositApprovalDashboard() {
         let SerchValue = e.target.value
         setPatientName(() => SerchValue);
         let tempOrderData = [...storeAllData];
-        debugger;
+        ;
         // console.log(storeAllData, "storeAllData");
         if (SerchValue?.length > 0) {
             tempOrderData = tempOrderData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(SerchValue?.toLowerCase())

@@ -114,6 +114,7 @@ const CustomerModal = ({ isModalOpen, setIsModalOpen, messageApi }: ModalProps) 
             }
           }
           }
+          maxLength={10}
           onSearch={(e: any) => SearchCustomer(e)}
           placeholder="Search Customers by Mobile Number"
           loading={modalState.isLoading}
@@ -127,6 +128,7 @@ const CustomerModal = ({ isModalOpen, setIsModalOpen, messageApi }: ModalProps) 
       <AddCustomer
         phoneNumber={modalState.searchInput}
         dispatchFn={dispatch}
+        setIsModalOpen={setIsModalOpen}
         showUserModal={showUserModal}
         setShowUserModal={setShowUserModal}
         messageApi={messageApi}

@@ -271,22 +271,11 @@ a:hover #iconWrapper {
     border-radius: 6px !important;
 }
 
-.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector {
-    height: 42px !important;
-    border: 1px solid #e2e8f0;
-}
-
-.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector .ant-select-selection-placeholder {
-    padding: 4px;
-    color: #64748b;
-    font-size: 16px;
-}
-
-.ant-select.ant-select-in-form-item.ant-select-auto-complete .ant-select-selector .ant-select-selection-search input[type="search"]{
-    padding-top: 8px;
-}
-
 #pharmacy_table {
     height: calc(100vh - 156px);
     overflow: scroll;
+}
+
+.ant-upload.ant-upload-select.ant-upload-select-text {
+    width: 100%;
 }

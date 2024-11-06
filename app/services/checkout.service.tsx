@@ -33,13 +33,14 @@ class CheckoutService {
         mobileNo: string,
         emailId: string,
         medexUID: string,
-        appUserId?:string
+        appUserId?:string,
+        orderType?: string
     ) {
         if(appUserId===undefined || appUserId===null)
         {
             return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
                 "exchangeToken"
-            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}`;
+            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}&orderType=${orderType}`;
         }
         else{
             return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(

@@ -20,7 +20,7 @@ class PharmacyUsersService {
         }`,
         data,
       });
-      return result;
+      return result.data;
     } catch (error: any) {
       console.log(error);
       return error;

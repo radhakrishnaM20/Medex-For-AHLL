@@ -11,7 +11,7 @@ type AddressFieldsType = {
 };
 
 const PinCodeComponent = forwardRef((props: any, ref: any) => {
-  const { setValue, trigger } = props;
+  const { setValue } = props;
   // component variables
   const [pincode, setPincode] = useState<string>("");
   const [locationData, setLocationData] = useState<any[]>([]);
@@ -41,10 +41,6 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
     addressFields.forEach((field: any) => {
       setValue(field.label, findlocation[field.value]);
     });
-    let keys = addressFields.map((item) => {
-      return item.label;
-    });
-    trigger([...keys]);
   };
 
   async function getAddressByPincode(e: any): Promise<void> {
@@ -62,17 +58,23 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
     });
   }
 
+  function handleClear() {
+    addressFields.forEach((field: any) => {
+      setValue(field.label, "");
+    });
+  }
+
   return (
     <AutoComplete
       options={locationData}
       className="w-full"
-      id="pincode"
       value={pincode}
       style={{ width: 200 }}
       onSearch={(text) => getAddressByPincode(text)}
       placeholder="Enter Pincode"
       onSelect={(value) => setAddressInfo(value)}
       allowClear={true}
+      onClear={handleClear}
     />
   );
 });

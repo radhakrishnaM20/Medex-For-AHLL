@@ -8,7 +8,7 @@ import { GetPharmacyOrdersPayload, PharmacyOrdersObject } from "../types";
 class PharmacyOrdersService {
   #usersConfig;
   constructor() {
-    this.#usersConfig = configService.iam();
+    this.#usersConfig = configService.orders();
   }
 
   async getOrders(payload: GetPharmacyOrdersPayload): Promise<any> {
