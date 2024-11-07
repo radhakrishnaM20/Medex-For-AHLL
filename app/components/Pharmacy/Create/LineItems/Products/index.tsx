@@ -214,15 +214,15 @@ const ProductData = (props: ProductDataPropType) => {
             item_name: itemPresent.item_name,
             item_code: itemPresent.item_code,
             quantity: quantities[item],
-            gst_per: itemPresent.gst_per,
-            ucp: itemPresent.ucp,
-            mrp: itemPresent.mrp,
             batch_quantity: [],
           };
           obj["batch_quantity"].push({
             quantity: quantities[item],
             batch_no: batch,
-            expiry_date: itemPresent.expiry_date
+            gst_per: itemPresent.gst_per,
+            expiry_date: itemPresent.expiry_date,
+            ucp: itemPresent.ucp,
+            mrp: itemPresent.mrp,
           });
           productPayload.push(obj);
         } else {
@@ -235,7 +235,8 @@ const ProductData = (props: ProductDataPropType) => {
               quantity: productPayload[findIndex].quantity + quantities[item],
               batch_quantity: [
                 ...productPayload[findIndex].batch_quantity,
-                { quantity: quantities[item], batch_no: batch, expiry_date: itemPresent.expiry_date },
+                { quantity: quantities[item], batch_no: batch, ucp: itemPresent.ucp,
+                  mrp: itemPresent.mrp, gst_per: itemPresent.gst_per, expiry_date: itemPresent.expiry_date },
               ],
             };
           } else {
@@ -244,7 +245,8 @@ const ProductData = (props: ProductDataPropType) => {
               batch_quantity: productPayload[findIndex].batch_quantity.map(
                 (batch_one: any) => {
                   if (batch_one.batch_no === batch) {
-                    return { quantity: quantities[item], batch_no: batch, expiry_date: itemPresent.expiry_date };
+                    return { quantity: quantities[item], batch_no: batch, ucp: itemPresent.ucp,
+                      mrp: itemPresent.mrp, gst_per: itemPresent.gst_per, expiry_date: itemPresent.expiry_date };
                   }
                   return batch_one; // Return the unchanged item for other batches
                 }

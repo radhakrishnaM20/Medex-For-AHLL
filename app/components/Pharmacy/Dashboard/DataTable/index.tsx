@@ -101,7 +101,7 @@ const DataTableComponent = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="max-w-4">{index + 1}</div>
+        <div className="min-w-12 max-w-12">{index + 1}</div>
       ),
       fixed: "left",
     },
@@ -134,7 +134,7 @@ const DataTableComponent = () => {
       key: "customer",
       render: (text: string) => (
         <div
-          className="min-w-16 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
+          className="min-w-20 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
           title={text.charAt(0).toUpperCase() + text.substring(1)}
         >
           {text.charAt(0).toUpperCase() + text.substring(1)}
@@ -147,15 +147,15 @@ const DataTableComponent = () => {
       key: "payment",
       render(value) {
         switch (value) {
-          case "Partial":
+          case "partial":
             return (
               <Badge
                 status="warning"
-                text="Partial"
+                text="Partial Paid"
                 className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
-          case "Returned":
+          case "cancelled":
             return (
               <Badge
                 status="error"
@@ -163,7 +163,7 @@ const DataTableComponent = () => {
                 className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
               />
             );
-          case "Success":
+          case "success":
             return (
               <Badge
                 status="success"
@@ -171,7 +171,7 @@ const DataTableComponent = () => {
                 className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
               />
             );
-          case "Initiated":
+          case "new":
             return (
               <Badge
                 status="processing"
@@ -201,6 +201,9 @@ const DataTableComponent = () => {
       title: "Items",
       dataIndex: "items",
       key: "items",
+      render(value: any) {
+        return <div className="min-w-12">{value}</div>
+      }
     },
     {
       title: "Action",
@@ -393,27 +396,37 @@ const DataTableComponent = () => {
           ></Button>
         )}
       </div>
-      <Pagination
-        current={paginationState.currentPage}
-        pageSize={paginationState.pageSize}
-        total={paginationState.totalItems}
-        className=""
-        showTotal={showTotal}
-        onChange={handleChange}
-        showSizeChanger
-      />
+      
     </div>
   );
+
+  function footer() {
+    return (
+      <div className="bg-background p-2 rounded-md">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    )
+  }
 
   return (
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
-        id="pharmacy_table"
         showHeader={true}
         title={title}
+        footer={footer}
         bordered
-        scroll={{ x: "max-content" }}
+        scroll={{ x: "max-content", y: 500 }}
         pagination={false}
         dataSource={tableData}
         rowClassName={""}

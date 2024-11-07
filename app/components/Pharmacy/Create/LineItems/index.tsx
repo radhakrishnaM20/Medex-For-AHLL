@@ -3,13 +3,14 @@ import { Button, ConfigProvider, Empty, Table, Tooltip } from "antd";
 import { PencilOutline } from "heroicons-react";
 import { XIcon } from "@heroicons/react/outline";
 
-import ProductData from "./Products";
-import Rupee from "../../../../public/images/rupee.svg";
-import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
-import { AppDispatch, RootState } from "../../../../redux/store";
 import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { convertBatchesToProducts } from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
+import { AppDispatch, RootState } from "../../../../redux/store";
+import Rupee from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
+import ProductData from "./Products";
 
 import "antd/dist/antd.css";
 
@@ -50,10 +51,10 @@ const LineItemsComponent = () => {
         return <div className="w-20">{value}</div>;
       },
     },
-    { title: "Unit Price", dataIndex: "ucp", key: "ucp" },
-    { title: "Tax Percent", dataIndex: "gst_per", key: "gst_per", render:(value: any) => {return (<div className="w-16">{value} %</div>)} },
-    { title: "MRP", dataIndex: "mrp", key: "mrp", render: (value: any) => { return (<div>{Number(value).toFixed(2)}</div>) } },
-    { title: "Total", dataIndex: "total", key: "total", render: (value: any, record: any) => { return (<div>{Number(record.mrp * record.quantity).toFixed(2)}</div>) } },
+    { title: "Batch No", dataIndex: "batch_no", key: "batch_no", render: (value: any, record: any) => { return (<div className="w-16">{value}</div>) } },
+    { title: "MRP", dataIndex: "mrp", key: "mrp", render: (value: any, record: any) => { return (<div className="w-16">{value}</div>) } },
+    { title: "Tax Amount", dataIndex: "tax", key: "tax", render:(value: any, record: any) => {return (<div className="w-16">{value}</div>)} },
+    { title: "Total", dataIndex: "total", key: "total", render: (value: any, record: any) => { return (<div>{value}</div>) } },
     {
       title: "Actions",
       dataIndex: "",
@@ -61,13 +62,26 @@ const LineItemsComponent = () => {
       render(value: any, record: any, index: any) {
 
         function clearProduct(record: any) {
-          let filterProds = products.filter(
-            (item: any) =>
-              !(
-                item.item_code === record.item_code &&
-                item.batch_no === record.batch_no
-              )
-          );
+
+          let filterProds = products.filter((item: any) => {
+            // Find the index of the batch that matches the `batch_no`
+            let batchIndex = item.batch_quantity.findIndex((batch: any) => record.batch_no === batch.batch_no);
+          
+            if (batchIndex === -1) {
+              // If the batch isn't found, keep the product
+              return true;
+            } else if (item.batch_quantity.length === 1) {
+              // If there is only one batch and it matches, remove the entire product
+              return false;
+            } else {
+              // If there are multiple batches, remove only the matching batch
+              item.batch_quantity = [
+                ...item.batch_quantity.slice(0, batchIndex),
+                ...item.batch_quantity.slice(batchIndex + 1)
+              ];
+              return true;
+            }
+          });          
           dispatch(addProductsToOrder(filterProds));
         }
 
@@ -96,7 +110,9 @@ const LineItemsComponent = () => {
   // side-effects
   useEffect(() => {
     if (products) {
-      setProducts(products);
+      let result: any = convertBatchesToProducts(products);
+      
+      setProducts(result);
     }
   }, [products]);
 
@@ -113,8 +129,11 @@ const LineItemsComponent = () => {
 
   function generateTotal() {
     let count = 0;
-    productsAvailable.forEach((product: any) => {
-      count += (product.quantity * product.mrp)
+    productsAvailable?.forEach((product: any) => {
+      product.batch_quantity.forEach((item: any) => {
+        let taxAmt: number = Number(item.ucp) * (Number(item.gst_per) / 100) * item.quantity;
+        count += (taxAmt + (Number(item.ucp) * item.quantity));
+      })
     });
     return Number(count).toFixed(2);
   }

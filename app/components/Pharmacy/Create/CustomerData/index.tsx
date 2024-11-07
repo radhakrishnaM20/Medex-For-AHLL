@@ -2,14 +2,8 @@ import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import { Button, Input, message, Radio, RadioChangeEvent } from "antd";
 
-import {
-  addProductsToOrder,
-  tagUserToOrder,
-} from "../../../../redux/slices/pharmacyorders";
-import {
-  convertIntoOrderObj,
-  lineItemsFormat,
-} from "../../../../utilities/commons";
+import { addProductsToOrder, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
+import { convertBatchesToProducts, convertIntoOrderObj, lineItemsFormat } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import checkoutService from "../../../../services/checkout.service";
@@ -27,7 +21,7 @@ const CustomerDataComponent = () => {
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, referralDoctors }: any = useAppSelector(
+  const { customerInfo, products, referralDoctors, activeOrder }: any = useAppSelector(
     (state: RootState) => state.pharmacyOrders
   );
   const { decodedTokenInfo } = useAppSelector(
@@ -63,10 +57,17 @@ const CustomerDataComponent = () => {
   }, [referralDoctors]);
 
   useEffect(() => {
-    
     setTemplate("");
     handleCustomerSelect(customerInfo);
   }, [customerInfo]);
+
+  useEffect(() => {
+    console.log(activeOrder);
+    if (activeOrder && Object.keys(activeOrder).length) {
+      
+
+    }
+  },[activeOrder]);
 
   const handleCustomerSelect = (customerData: any): void => {
     if (Object.keys(customerData).length > 0) {
@@ -101,11 +102,14 @@ const CustomerDataComponent = () => {
   }
 
   function generateTotal(): number {
-    let count: number = 0;
+    let count = 0;
     products.forEach((product: any) => {
-      count += product.quantity * Number(product.mrp);
+      product.batch_quantity.forEach((item: any) => {
+        let taxAmt: number = Number(item.ucp) * (Number(item.gst_per) / 100) * item.quantity;
+        count += (taxAmt + (Number(item.ucp) * item.quantity));
+      })
     });
-    return count;
+    return parseFloat(Number(count).toFixed(2));
   }
 
   async function CreateOrder() {
@@ -125,10 +129,10 @@ const CustomerDataComponent = () => {
         userInfo: customerInfo.userInfo,
       },
       checkoutAmount: generateTotal(),
-      checkoutStatus: "new",
-      isAllowPartialPayment: false,
+      checkoutStatus: "Initiated",
+      isAllowPartialPayment: true,
       totalDiscountAmount: 0,
-      totalGSTAmount: 0,
+      totalGSTAmount: convertBatchesToProducts(products).reduce((acc: any,item: any) => acc + Number(item.tax),0),
     };
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
@@ -147,20 +151,22 @@ const CustomerDataComponent = () => {
       phoneNumber: customerInfo?.phoneNumber,
     };
     payload.checkoutAmount = payload.checkoutAmount * 100;
-    payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
+    payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result}`;
     payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
-    let response = await checkoutService.paymentCheckoutCreate(payload);
-
+    let response: any = await checkoutService.paymentCheckoutCreate(payload);
     if (response) {
-      let link = await checkoutService.connectRazorpaygateway(
-        response?.data?.checkoutId,
-        customerInfo?.phoneNumber,
-        customerInfo?.userInfo?.email,
-        customerInfo?.phUserId,
-        customerInfo?.appUserId,
-        "pharmacy"
-      );
-      router.push(link);
+      let updateOrder: any = await pharmacyOrdersService.updateOrder({ checkoutId: response?.data?.checkoutId }, result);
+      if (updateOrder) {
+        let link = await checkoutService.connectRazorpaygateway(
+          response?.data?.checkoutId,
+          customerInfo?.phoneNumber,
+          customerInfo?.userInfo?.email,
+          customerInfo?.phUserId,
+          customerInfo?.appUserId,
+          "pharmacy"
+        );
+        router.push(link);
+      }
     }
   }
 

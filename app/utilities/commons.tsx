@@ -1,5 +1,6 @@
 import moment from "moment";
 import { store } from "../redux/store";
+import PharmacyUsersService from "../services/pharmacyUsers.service";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -147,12 +148,33 @@ export function getDirtyValues(original: any, current: any): boolean {
   return Object.keys(dirtyValues).length > 0;
 }
 
+export function convertBatchesToProducts(data: any) {
+  let prodArr: any[] = [];
+  data.forEach((item: any) => {
+    item.batch_quantity.forEach((batchItem: any) => {
+      let obj = {
+        ...item,
+        batch_no: batchItem.batch_no,
+        quantity: batchItem.quantity,
+        expiry_date: batchItem.expiry_date,
+        tax: calculateFunction(batchItem, "tax"),
+        mrp: calculateFunction(batchItem, "mrp"),
+        total: calculateFunction(batchItem, "total")
+      };
+      prodArr.push(obj);
+    });
+  });
+  return prodArr;
+}
+
 export function lineItemsFormat(data: any) {
   let result: any[] = [];
-  data.forEach((item: any) => {
+  let itemsArr = convertBatchesToProducts(data);
+  
+  itemsArr.forEach((item: any) => {
     let obj = {
       aggrementInfo: {},
-      batchInfo: item.batch_quantity,
+      batchInfo: {batchNo: item.batch_no, expiryDate: item.expiry_date},
       cancelRequestRaised: false,
       chargeHeadInfo: {},
       group: {},
@@ -161,9 +183,9 @@ export function lineItemsFormat(data: any) {
       itemDescription: "",
       itemId: "",
       itemName: item.item_name,
-      itemType: "",
-      netValue: item.quantity * item.mrp,
-      price: item.mrp,
+      itemType: "pharmacy",
+      netValue: Number(item.mrp),
+      price: Number(item.total),
       quantity: item.quantity,
       sponsershipAmount: 0,
       sponsershipInfo: {},
@@ -171,12 +193,12 @@ export function lineItemsFormat(data: any) {
       statusLog: [],
       subGroup: {},
       targetFacilityInfo: {},
-      taxAmount: 0,
+      taxAmount: Number(item.tax),
       taxAmounts: [],
       taxGroupInfo: {},
       taxAfterDiscount: 0,
       totalAfterDiscount: item.quantity * item.mrp,
-      unitPrice: item.ucp,
+      unitPrice: parseFloat(Number(item.mrp / item.quantity).toFixed(2)),
     };
     result.push(obj);
   });
@@ -210,7 +232,7 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     orderDisplayId: "",
     orderId: "",
     openInfo: {},
-    orderType: "PHARMACY_ORDER",
+    orderType: "pharmacy",
     payments: [],
     postBillDiscount: 0,
     prescribedInfo: {},
@@ -218,21 +240,26 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     refundableAmount: 0,
     refundInfo: {},
     rejectInfo: {},
-    status: "Initiated",
+    status: "new",
     sourceOfAwareness: {},
     sponserInfo: {},
     supportedDocuments: [],
     taxAfterDiscount: 0,
     totalAfterDiscount: data.totalAfterDiscount,
     totalAmount: data.checkoutAmount,
-    totalTaxAmounts: 0,
+    totalTaxAmounts: data.lineItems.reduce(
+      (accm: any, item: any) => accm + item.taxAmount,
+      0
+    ),
     valueTransferInfo: {},
     visitDisplayId: "",
     visitId: "",
   };
   if (referredDoctor) {
     const docList: any = store.getState().pharmacyOrders.referralDoctors;
-    let docData: any = Object.values(docList).find((item: any) => item.referralName === referredDoctor.label);
+    let docData: any = Object.values(docList).find(
+      (item: any) => item.referralName === referredDoctor.label
+    );
     obj.referralInfo = {
       contactInfo: {
         address: docData.contactInfo.address,
@@ -247,4 +274,53 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     };
   }
   return obj;
+}
+
+export async function convertOrderObjIntoUserAndOrder(data: any) {
+  const pharmacyUsers = new PharmacyUsersService();
+  let userData = await pharmacyUsers.searchUserByMobileNumber(
+    data.customerInfo.phoneNumber
+  );
+  let lineItems: any[] = [];
+  data.lineItems.forEach((item: any) => {
+    let obj = {
+      item_name: item.itemName,
+      item_code: item.itemCode,
+      batch_quantity: item.batchInfo,
+      quantity: item.quantity,
+      ucp: item.unitPrice,
+      mrp: item.price,
+    };
+    lineItems.push(obj);
+  });
+  return { lineItems: lineItems, user: userData };
+}
+
+export function calculateFunction(value: any, type: string) {
+  switch (type) {
+    case "tax": {
+      let count: number = 0;
+      // Calculate tax amount (as a number, not string)
+      let taxAmt: number = Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
+      count += taxAmt;
+      return count.toFixed(2); // return the tax amount rounded to 2 decimals
+    }
+    
+    case "mrp": {
+      let count: number = 0;
+      // Calculate tax amount (as a number)
+      count += (Number(value.ucp) * value.quantity);
+      return count.toFixed(2); // return the MRP after subtracting the tax, rounded to 2 decimals
+    }
+    
+    case "total": {
+      let count: number = 0;
+      // Calculate tax amount (as a number)
+      let taxAmt: number = Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
+      count += (taxAmt + (Number(value.ucp) * value.quantity));
+      return count.toFixed(2); // return the total including tax, rounded to 2 decimals
+    }    
+    default:
+      break;
+  }
 }

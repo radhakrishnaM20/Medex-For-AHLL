@@ -11,6 +11,7 @@ class PharmacyOrdersService {
     this.#usersConfig = configService.orders();
   }
 
+  // get order based on id or orders based on search
   async getOrders(payload: GetPharmacyOrdersPayload): Promise<any> {
     try {
       const { limit, search, skip, orderType, dates, orderId } = payload;
@@ -27,12 +28,7 @@ class PharmacyOrdersService {
 
       // Build the request URL with query parameters
       const queryString = params.toString() ? `?${params.toString()}` : "";
-      let result = await axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.#usersConfig.url}/${
-          this.#usersConfig.path.pharmacyOrders.getOrders
-        }${queryString}`,
-      });
+      let result = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getOrders}${queryString}` });
       return result.data;
     } catch (error: any) {
       console.error(error);
@@ -40,25 +36,34 @@ class PharmacyOrdersService {
     }
   }
 
+  // success callback for checkout
   successCallback() {
     return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrderWebhook.checkoutWebhook}`
   }
 
+  // create order
   async createOrder(payload: PharmacyOrdersObject) {
     try {
-      let result: any = await axios({
-        method: HTTP_METHODS.POST,
-        url: `${this.#usersConfig.url}/${
-          this.#usersConfig.path.pharmacyOrders.createOrder
-        }`,
-        data: payload
-      });
+      let result: any = await axios({ method: HTTP_METHODS.POST, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.createOrder}`, data: payload });
       return result.data;
     } catch (error: any) {
       console.error(error);
       return error;
     }
   }
-}
+  
+  // update order based on orderId
+  async updateOrder(payload: any, orderId: string) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateOrder}/${orderId}`, data: payload });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
+};
+
 
 export default PharmacyOrdersService;

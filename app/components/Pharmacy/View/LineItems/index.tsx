@@ -34,13 +34,14 @@ const columns: TableColumnsType<any> = [
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "price", dataIndex: "price", title: "MRP" },
+  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount" },
+  { key: "netValue", dataIndex: "netValue", title: "MRP"  },
   {
-    key: "total",
-    dataIndex: "total",
+    key: "price",
+    dataIndex: "price",
     title: "Total",
     render(value: any, record: any, index: number) {
-      return <div>{record.quantity * record.price}</div>;
+      return <div>{value}</div>;
     },
   },
 ];
@@ -67,16 +68,14 @@ const LineItems = (props: LineItemsProps) => {
     let data: any[] = [];
     if (lineItems && lineItems.length > 0) {
       lineItems.forEach((item: any) => {
-        item.batchInfo.forEach((batch: any) => {
           let obj = {
             ...item,
-            key: `${item.itemCode}+${batch.batch_no}`,
-            batchNo: batch.batch_no,
-            expiryDate: batch.expiry_date,
-            quantity: batch.quantity,
+            key: `${item.itemCode}+${item.batchInfo.batch_no}`,
+            batchNo: item.batchInfo.batchNo,
+            expiryDate: item.batchInfo.expiryDate,
+            quantity: item.quantity,
           };
           data.push(obj);
-        });
       });
     }
     setTableData(data);

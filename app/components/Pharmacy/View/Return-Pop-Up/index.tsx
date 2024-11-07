@@ -118,7 +118,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       },
     },
     {
-      title: "MRP", dataIndex: "price", key: "price",
+      title: "MRP", dataIndex: "netValue", key: "netValue",
       render: (value: any) => { return <div style={{ width: "94px" }}>{value}</div> },
     },
   ];
@@ -140,15 +140,12 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       selectedLineItems.forEach((item: any) => {
         let [code, batch] = item.split("+");
         let lineItem = items.find((line: any) => line.itemCode === code);
-        let batches = lineItem.batchInfo;
-        let currentBatch = batches.find(
-          (child: any) => child.batch_no === batch
-        );
+        let currentBatch = lineItem.batchInfo;
         let obj = {
           ...lineItem,
-          batchNo: currentBatch.batch_no,
-          expiryDate: currentBatch.expiry_date,
-          quantity: currentBatch.quantity,
+          batchNo: currentBatch.batchNo,
+          expiryDate: currentBatch.expiryDate,
+          quantity: lineItem.quantity,
         };
         lineItemList.push(obj);
       });
