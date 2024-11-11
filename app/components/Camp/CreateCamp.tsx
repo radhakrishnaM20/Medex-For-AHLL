@@ -590,8 +590,8 @@ let  JSONTOExcelData:any;
                     {...field}
                     options={facilityList}
                     onChange={handleFacilityList}
-                    getOptionLabel={(option: any) => option.facilityName}
-                    getOptionValue={(option:any) => option.facilityId}
+                    getOptionLabel={(option: any) => option?.facilityName}
+                    getOptionValue={(option:any) => option?.facilityId}
                     value={selectedFacilities}
                     name="performingCenters"
                     placeholder="Performing Centers"
@@ -632,8 +632,8 @@ let  JSONTOExcelData:any;
                     {...field}
                     options={corporateList}
                     onChange={handleCorporateList}
-                    getOptionLabel={(option: any) => option.employerName}
-                    getOptionValue={(option:any) => option.employerId}
+                    getOptionLabel={(option: any) => option?.employerName}
+                    getOptionValue={(option:any) => option?.employerId}
                     value={selectedCorporateName}
                     name="corporateName"
                     placeholder="Corporate Name"
@@ -676,8 +676,8 @@ let  JSONTOExcelData:any;
                     name="agreementName"
                     isDisabled={!editFeature}
                     value={selectedAgreementName}
-                    getOptionLabel={(option: any) => option.agreementName}
-                    getOptionValue={(option:any) => option.agreementId}
+                    getOptionLabel={(option: any) => option?.agreementName}
+                    getOptionValue={(option:any) => option?.agreementId}
                     isMulti
                     placeholder="Agreement Name"
                     // styles={{
@@ -717,8 +717,8 @@ let  JSONTOExcelData:any;
                     isDisabled={!editFeature}
                     isLoading={loading}
                     value={selectedPackageList}
-                    getOptionLabel={(option: any) => option.package?.skuName}
-                    getOptionValue={(option:any) => option.package?.skuId}
+                    getOptionLabel={(option: any) => option?.package?.skuName}
+                    getOptionValue={(option:any) => option?.package?.skuId}
                     isMulti
                     placeholder="Package Name"
                     // styles={{
