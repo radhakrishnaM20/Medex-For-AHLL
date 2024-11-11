@@ -209,7 +209,7 @@ const BillAddItem = ({
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);
       allSkusFromRateCards(rateCardId);
-      alert('Hello');
+      // alert('Hello');
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
