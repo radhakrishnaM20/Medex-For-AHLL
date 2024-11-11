@@ -77,7 +77,6 @@ const SelectedDoctotVisitDetailPopUp = ({
                       </label>
                       <VisitDetails
                         open={openVisit}
-                        // setOpen={setOpenVisit}
                         visitData={visitData}
                         selectedDoctorDetails={selectedDoctorDetails}
                         setSelectedDoctorDetails={setSelectedDoctorDetails}

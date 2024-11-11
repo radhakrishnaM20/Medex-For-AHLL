@@ -109,27 +109,12 @@ export default function AgreementSlider({apiData,
                                                     </div>
                                                 </div>
 
-                                                {/* Team members */}
                                                 <div className="space-y-2 px-4 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
                                                     <div>
                                                         <h3 className="text-sm font-medium text-gray-900">Effective From</h3>
                                                     </div>
                                                     <div className="sm:col-span-2">
                                                         <div className="flex space-x-2">
-                                                            {/* {team.map((person) => (
-                                <a
-                                  key={person.email}
-                                  href={person.href}
-                                  className="flex-shrink-0 rounded-full hover:opacity-75"
-                                >
-                                  <img
-                                    className="inline-block h-8 w-8 rounded-full"
-                                    src={person.imageUrl}
-                                    alt={person.name}
-                                  />
-                                </a>
-                              ))} */}
-
                                                             {moment.unix(agreementData?.effectiveFrom).format("MM/DD/YYYY")}
                                                         </div>
                                                     </div>

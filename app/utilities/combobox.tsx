@@ -155,18 +155,10 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
                                 {({ active, selected }) => (
                                     <>
                                         <span className={classNames('block capitalize', selected && 'font-semibold')} style={{ wordWrap: 'break-word' }}>
-                                            {/* Apply word-wrap: break-word style here */}
+                                            
                                             {item?.name ? item?.name : item?.package?.skuName}
                                         </span>
-                                        {/*<span
-                  className={classNames(
-                      'ml-2 truncate text-gray-500',
-                      active ? 'text-indigo-200' : 'text-gray-500'
-                  )}
-                                      >
-                  {item.subtext}
-                </span>*/}
-
+                                        
                                         {selected && (
                                             <span
                                                 className={classNames(

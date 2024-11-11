@@ -73,8 +73,7 @@ const BillInfo = ({
       setAgreementData(() => agreement);
       // alert('hi')
     }
-    setLoader(false)
-
+    setLoader(false);
   }
 
   const loggedInUser: any = useAppSelector(
