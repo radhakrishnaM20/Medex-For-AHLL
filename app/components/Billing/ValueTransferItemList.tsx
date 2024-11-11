@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import TaxModal from "../Billing/TaxModal";
 import Slider from "../Billing/slider";
+import { Sku_Category } from "../../models/MedexSku";
 
 function ValueTransferItemList({
   itemData,
@@ -39,7 +40,16 @@ function ValueTransferItemList({
     setSliderInclusions(contest);
   };
 
-  // console.log(capAppPackageId, "capAppontmentPackageChangeHandler");
+  // const handleKeyDown = (event: any) => {
+  //   const key = event.key;
+
+  //   // Allow only number keys (0-9) and control keys
+  //   if (!/[a-zA-z0-9]/.test(key) && !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(key)) {
+  //     event.preventDefault();
+  //   }
+  // };
+
+
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
     var regex = /^[0-9]*$/;
     let isValid = regex.test(text.target.value);
@@ -165,7 +175,9 @@ function ValueTransferItemList({
                         </a>
                       </td>
                       <td className="px-2 py-4 whitespace-nowrap text-sm text-secondary-500">
-                        <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown} />
+                        {
+                          contest?.packageCategory===Sku_Category?.CORPORATE_PACKAGE?<input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown} />:null
+                        }
                       </td>
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                         {contest?.status}

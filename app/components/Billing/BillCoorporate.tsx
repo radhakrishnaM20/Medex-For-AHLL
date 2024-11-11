@@ -73,8 +73,7 @@ const BillInfo = ({
       setAgreementData(() => agreement);
       // alert('hi')
     }
-    setLoader(false)
-
+    setLoader(false);
   }
 
   const loggedInUser: any = useAppSelector(
@@ -85,8 +84,8 @@ const BillInfo = ({
   let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
-    setShown(()=>false);
-    // console.log(agreement, "agreementInfoagreementInfo");
+    setShown(() => false);
+    console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
@@ -103,7 +102,11 @@ const BillInfo = ({
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
       instructionsForBilling: agreement?.instructionsForBilling,
-      isActive: agreement?.isActive
+      isActive: agreement?.isActive,
+      isRetailBillApplied: agreement?.isRetailBillApplied,
+      cntRateCards: agreement?.cntRateCards,
+      discountPlans: agreement?.discountPlans,
+      rateCards: agreement?.rateCards
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -189,8 +192,8 @@ const BillInfo = ({
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
-    setShown(()=>false);
+    console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+    setShown(() => false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
@@ -272,7 +275,6 @@ const BillInfo = ({
       }
     }
 
-    // console.log(agreementData,"agreementData-123456")
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -282,6 +284,7 @@ const BillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
+      packageCategory: skuInclusion?.package?.packageCategory,
       capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
@@ -316,7 +319,7 @@ const BillInfo = ({
       taxGroupInfo: skuInclusion?.package?.taxGroup,
     }
     tableItemData.push({ ...lineItemsSchema });
-    
+
     setTableItemData([...tableItemData]);
     // setShown(()=>true);
   };

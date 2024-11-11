@@ -6,6 +6,7 @@ import {
   ApprovalType,
   CreditedTo,
   CreditFor,
+  DISCOUNT_TYPES,
   DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
@@ -112,6 +113,7 @@ const BillTotal = ({
       setOneHubUserPreferences(preferneces);
     }
   };
+
   const getCheckoutTransactionsByCheckoutId = async () => {
     // setLoading(()=>true);
     setLoading(true);
@@ -175,6 +177,7 @@ const BillTotal = ({
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
   let localRefundToSponsor = 0;
+  let localRefundedToSponsor = 0;
   let localTotalRefundedAmount = 0;
   let localTotalRefundForPostBillDiscount = 0;
   let localTotalAfterDiscount = 0;
@@ -183,868 +186,824 @@ const BillTotal = ({
   let localTotalRegistrationFee = 0;
   let localTotalRegistrationFeeWaiveOff = 0;
 
-  useEffect(() => {
-    //  calculateRefundableToPatient()
-    let isAnyItemSelectedForCancel = false;
+  // useEffect(() => {
 
-    tableItemData?.filter((item: any) => {
-      if (item?.status == LineItemStatus.CANCEL_REQUESTED) {
-        isAnyItemSelectedForCancel = true;
-      }
-    });
-    setTotalBillAmount((totalBillAmount) => 0);
+  //   let isAnyItemSelectedForCancel = false;
 
-    setTotalPaidAmount((totalPaidAmount) => 0);
-    setSponsorshipTotalAmount((sponsorshipTotalAmount) => 0);
-    // if(router.pathname=='/billing/corporatebill'||router.pathname=='/billing/retailBill'){
-    // setTotalAmountForEmail(0)
-    // setTotalAfterDiscountForEmail(0)
-    // setDueAmountForEmail(0)
-    // setRefundableAmountForEmail(0) 
-    // setAmountPaidForEmail(0)
-    // }
-    if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
-      localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
-        (accumulator: any, item: any) => {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice * item?.quantity) +
-            Number(item?.taxAmount)
-          );
-        },
-        0
-      );
+  //   tableItemData?.filter((item: any) => {
+  //     if (item?.status == LineItemStatus.CANCEL_REQUESTED) {
+  //       isAnyItemSelectedForCancel = true;
+  //     }
+  //   });
+  //   setTotalBillAmount((totalBillAmount) => 0);
 
-      //alert(localTotalBillAmount);
+  //   setTotalPaidAmount((totalPaidAmount) => 0);
+  //   setSponsorshipTotalAmount((sponsorshipTotalAmount) => 0);
 
-      localTotalAfterDiscount = mappedItems?.reduce(
-        (accumulator: any, item: any) => {
-          return (
-            Number(accumulator) +
-            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
-          );
-        },
-        0
-      );
+  //   if (apiSchemaData && apiSchemaData?.lineItems?.length > 0) {
+  //     localTotalBillAmount = apiSchemaData?.lineItems?.reduce(
+  //       (accumulator: any, item: any) => {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.unitPrice * item?.quantity) +
+  //           Number(item?.taxAmount)
+  //         );
+  //       },
+  //       0
+  //     );
 
-    }
-    localTotalRegistrationFee = mappedItems?.reduce(
-      (accumulator: any, item: any) => {
-        return item?.itemType === Sku_Type?.REGISTRATION
-          ? Number(accumulator) +
-          Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
-          : Number(accumulator);
-      },
-      0
-    );
+  //     //alert(localTotalBillAmount);
+
+  //     localTotalAfterDiscount = mappedItems?.reduce(
+  //       (accumulator: any, item: any) => {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+  //         );
+  //       },
+  //       0
+  //     );
+
+  //   }
+  //   localTotalRegistrationFee = mappedItems?.reduce(
+  //     (accumulator: any, item: any) => {
+  //       return item?.itemType === Sku_Type?.REGISTRATION
+  //         ? Number(accumulator) +
+  //         Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+  //         : Number(accumulator);
+  //     },
+  //     0
+  //   );
 
 
-    localTotalRegistrationFeeWaiveOff = mappedItems?.reduce(
-      (accumulator: any, item: any) => {
-        return (item?.itemType === Sku_Type?.REGISTRATION ?
-          Number(accumulator) +
-          Number(item?.isDiscountApplicable === true ? (item?.price * item?.quantity) : 0) : Number(accumulator)
-        );
-      },
-      0
-    );
-    // console.log(localTotalRegistrationFee,localTotalRegistrationFeeWaiveOff, "localTotalRegistrationFee123");
+  //   localTotalRegistrationFeeWaiveOff = mappedItems?.reduce(
+  //     (accumulator: any, item: any) => {
+  //       return (item?.itemType === Sku_Type?.REGISTRATION ?
+  //         Number(accumulator) +
+  //         Number(item?.isDiscountApplicable === true ? (item?.price * item?.quantity) : 0) : Number(accumulator)
+  //       );
+  //     },
+  //     0
+  //   );
+  //   // console.log(localTotalRegistrationFee,localTotalRegistrationFeeWaiveOff, "localTotalRegistrationFee123");
 
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      apiSchemaData.status === MedexOrderStatus.CLOSED &&
-      apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
-    ) {
-      if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-        DiscountType.PERCENTAGE
-      ) {
-        localTotalAfterDiscount =
-          apiSchemaData.totalAmount -
-          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
-          ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-          100;
-        localTotalAfterDiscount =
-          Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
-        // console.log( apiSchemaData.totalAmount,
-        //   Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee),
-        //   ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
-        //     apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-        //   100,"localTotalRegistrationFeelocalTotalRegistrationFee");
+  //   if (
+  //     apiSchemaData?.discountInfo?.planCategory ===
+  //     DiscountApplyingAs.DiscretionaryDiscount &&
+  //     apiSchemaData.status === MedexOrderStatus.CLOSED &&
+  //     apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
+  //   ) {
+  //     if (
+  //       apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //       DiscountType.PERCENTAGE
+  //     ) {
+  //       localTotalAfterDiscount =
+  //         apiSchemaData.totalAmount -
+  //         Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
+  //         ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
+  //           apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+  //         100;
+  //       localTotalAfterDiscount =
+  //         Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
 
-        // console.log(apiSchemaData.totalAmount,
-        //   Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee), ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
-        //     apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-        // 100, localTotalRegistrationFeeWaiveOff, "localTotalRegistrationFeelocalTotalRegistrationFee")
-      }
-      if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-        DiscountType.RUPEE
-      ) {
-        localTotalAfterDiscount =
-          apiSchemaData.totalAmount -
-          Number(localTotalRegistrationFee) -
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        localTotalAfterDiscount =
-          Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
-      }
-    } else if (mappedItems && mappedItems?.length > 0) {
-      localTotalBillAmount = mappedItems?.reduce(
-        (accumulator: any, item: any) => {
-          return (
-            Number(accumulator) +
-            Number(item?.unitPrice * item?.quantity) +
-            Number(item?.taxAmount)
-          );
-        },
-        0
-      );
-      localTotalAfterDiscount = mappedItems?.reduce(
-        (accumulator: any, item: any) => {
-          return (
-            Number(accumulator) +
-            Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
-          );
-        },
-        0
-      );
-      // console.log(localTotalAfterDiscount, "localTotalAfterDiscount2");
-      if (
-        apiSchemaData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount &&
-        apiSchemaData?.payments?.length &&
-        apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
-      ) {
-        if (
-          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.PERCENTAGE
-        ) {
-          localTotalAfterDiscount =
-            apiSchemaData.totalAmount -
-            Number(localTotalRegistrationFee) -
-            ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFee)) *
-              apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-            100;
-          localTotalAfterDiscount =
-            Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
-          // console.log(localTotalAfterDiscount, "localTotalAfterDiscount3")
-          // console.log(apiSchemaData.totalAmount - (apiSchemaData?.totalAmount * discountInfo?.discountInfo?.discountValue / 100), 'localsdkfjso')
-        }
-        if (
-          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType.RUPEE
-        ) {
-          localTotalAfterDiscount =
-            apiSchemaData.totalAmount -
-            Number(localTotalRegistrationFee) -
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-          localTotalAfterDiscount =
-            Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
-          // console.log(localTotalAfterDiscount, "localTotalAfterDiscount4")
-        }
-      }
-    } else {
-      localTotalBillAmount = 0;
-      localTotalAfterDiscount = 0;
-    }
+  //     }
+  //     if (
+  //       apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //       DiscountType.RUPEE
+  //     ) {
+  //       localTotalAfterDiscount =
+  //         apiSchemaData.totalAmount -
+  //         Number(localTotalRegistrationFee) -
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+  //       localTotalAfterDiscount =
+  //         Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+  //     }
+  //   } else if (mappedItems && mappedItems?.length > 0) {
+  //     localTotalBillAmount = mappedItems?.reduce(
+  //       (accumulator: any, item: any) => {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.unitPrice * item?.quantity) +
+  //           Number(item?.taxAmount)
+  //         );
+  //       },
+  //       0
+  //     );
+  //     localTotalAfterDiscount = mappedItems?.reduce(
+  //       (accumulator: any, item: any) => {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : 0)
+  //         );
+  //       },
+  //       0
+  //     );
+  //     // console.log(localTotalAfterDiscount, "localTotalAfterDiscount2");
+  //     if (
+  //       apiSchemaData?.discountInfo?.planCategory ===
+  //       DiscountApplyingAs.DiscretionaryDiscount &&
+  //       apiSchemaData?.payments?.length &&
+  //       apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected
+  //     ) {
+  //       if (
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //         DiscountType.PERCENTAGE
+  //       ) {
+  //         localTotalAfterDiscount =
+  //           apiSchemaData.totalAmount -
+  //           Number(localTotalRegistrationFee) -
+  //           ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFee)) *
+  //             apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+  //           100;
+  //         localTotalAfterDiscount =
+  //           Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+  //         // console.log(localTotalAfterDiscount, "localTotalAfterDiscount3")
+  //         // console.log(apiSchemaData.totalAmount - (apiSchemaData?.totalAmount * discountInfo?.discountInfo?.discountValue / 100), 'localsdkfjso')
+  //       }
+  //       if (
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //         DiscountType.RUPEE
+  //       ) {
+  //         localTotalAfterDiscount =
+  //           apiSchemaData.totalAmount -
+  //           Number(localTotalRegistrationFee) -
+  //           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+  //         localTotalAfterDiscount =
+  //           Number(localTotalAfterDiscount) + Number(localTotalRegistrationFee);
+  //         // console.log(localTotalAfterDiscount, "localTotalAfterDiscount4")
+  //       }
+  //     }
+  //   } else {
+  //     localTotalBillAmount = 0;
+  //     localTotalAfterDiscount = 0;
+  //   }
 
-    if (apiSchemaData?.payments?.length > 0) {
-      localTotalPaidAmount = apiSchemaData?.payments?.reduce(
-        (accumulator: any, item: any) => {
-          return Number(accumulator) + Number(item?.paymentAmount / 100);
-        },
-        0
-      );
-    } else {
-      localTotalPaidAmount = 0;
-    }
-    localSponshipAmount =
-      apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
-        ? tableItemData?.reduce((accumulator: any, item: any) => {
-          return (
-            Number(accumulator) +
-            Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
-          );
-        }, 0)
-        : 0;
+  //   if (apiSchemaData?.payments?.length > 0) {
+  //     localTotalPaidAmount = apiSchemaData?.payments?.reduce(
+  //       (accumulator: any, item: any) => {
+  //         return Number(accumulator) + Number(item?.paymentAmount / 100);
+  //       },
+  //       0
+  //     );
+  //   } else {
+  //     localTotalPaidAmount = 0;
+  //   }
+  //   localSponshipAmount =
+  //     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
+  //       ? tableItemData?.reduce((accumulator: any, item: any) => {
+  //         return (
+  //           Number(accumulator) +
+  //           Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+  //         );
+  //       }, 0)
+  //       : 0;
 
-    //  apiSchemaData.employerToPay = localSponshipAmount;
-    if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      localTotalDueAmount =
-        (apiSchemaData?.totalAmount
-          ? apiSchemaData?.totalAmount
-          : tableItemData?.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.netValue);
-          }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (localTotalPaidAmount ? localTotalPaidAmount : 0) -
-          (tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.netValue)
-              : Number(accumulator) + Number(0);
-          }, 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCELLED ||
-                item?.status === LineItemStatus.CANCEL_REQUESTED
-                ? Number(accumulator) + Number(item?.sponsorshipAmount)
-                : Number(accumulator) + Number(0);
-            }, 0)) +
-          (apiSchemaData?.valueTransferRefundedAmount
-            ? apiSchemaData?.valueTransferRefundedAmount
-            : 0) >=
-          0
-          ? (apiSchemaData?.totalAmount
-            ? apiSchemaData?.totalAmount
-            : tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (localTotalPaidAmount ? localTotalPaidAmount : 0) -
-          (tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED ||
-              item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + Number(item?.netValue)
-              : Number(accumulator) + Number(0);
-          }, 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCELLED ||
-                item?.status === LineItemStatus.CANCEL_REQUESTED
-                ? Number(accumulator) + Number(item?.sponsorshipAmount)
-                : Number(accumulator) + Number(0);
-            }, 0)) +
-          (apiSchemaData?.valueTransferRefundedAmount
-            ? apiSchemaData?.valueTransferRefundedAmount
-            : 0)
-          : 0;
-      localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
-    } else {
-      let DiscretionaryPercentage = 0;
-      if (
-        apiSchemaData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount &&
-        (apiSchemaData?.discountInfo?.discountStatus ===
-          DiscountStatus?.approved ||
-          apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending)
-      ) {
-        if (
-          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType?.PERCENTAGE
-        ) {
-          DiscretionaryPercentage =
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        } else if (
-          apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-          DiscountType?.RUPEE
-        ) {
-          DiscretionaryPercentage = Number(
-            (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
-              apiSchemaData?.totalAfterDiscount) *
-            100
-          );
-        }
-      }
-      localTotalDueAmount =
-        (apiSchemaData?.totalAmount
-          ? localTotalAfterDiscount < 0
-            ? apiSchemaData?.totalAmount
-            : localTotalAfterDiscount
-          : tableItemData?.reduce(function (accumulator: any, item: any) {
-            return Number(accumulator) + Number(item?.totalAfterDiscount);
-          }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (localTotalPaidAmount ? localTotalPaidAmount : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED
-              || item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
-              : Number(accumulator) + Number(0);
-          }, 0) >=
-          0
-          ? (apiSchemaData?.totalAmount
-            ? localTotalAfterDiscount < 0
-              ? apiSchemaData?.totalAmount
-              : localTotalAfterDiscount
-            : tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount);
-            }, 0)) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          (localTotalPaidAmount ? localTotalPaidAmount : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED
-              || item?.status === LineItemStatus.CANCEL_REQUESTED
-              ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
-              : Number(accumulator) + Number(0);
-          }, 0)
-          : 0;
-      localTotalDueAmount = Number(localTotalDueAmount?.toFixed(2));
-      // console.log(localTotalDueAmount, "localTotalDueAmount-1")
-    }
+  //   //  apiSchemaData.employerToPay = localSponshipAmount;
+  //   if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+  //     localTotalDueAmount =
+  //       (apiSchemaData?.totalAmount
+  //         ? apiSchemaData?.totalAmount
+  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return Number(accumulator) + Number(item?.netValue);
+  //         }, 0)) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
+  //         (tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED ||
+  //             item?.status === LineItemStatus.CANCEL_REQUESTED
+  //             ? Number(accumulator) + Number(item?.netValue)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0) -
+  //           tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return item?.status === LineItemStatus.CANCELLED ||
+  //               item?.status === LineItemStatus.CANCEL_REQUESTED
+  //               ? Number(accumulator) + Number(item?.sponsorshipAmount)
+  //               : Number(accumulator) + Number(0);
+  //           }, 0)) +
+  //         (apiSchemaData?.valueTransferRefundedAmount
+  //           ? apiSchemaData?.valueTransferRefundedAmount
+  //           : 0) >=
+  //         0
+  //         ? (apiSchemaData?.totalAmount
+  //           ? apiSchemaData?.totalAmount
+  //           : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return Number(accumulator) + Number(item?.netValue);
+  //           }, 0)) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
+  //         (tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED ||
+  //             item?.status === LineItemStatus.CANCEL_REQUESTED
+  //             ? Number(accumulator) + Number(item?.netValue)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0) -
+  //           tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return item?.status === LineItemStatus.CANCELLED ||
+  //               item?.status === LineItemStatus.CANCEL_REQUESTED
+  //               ? Number(accumulator) + Number(item?.sponsorshipAmount)
+  //               : Number(accumulator) + Number(0);
+  //           }, 0)) +
+  //         (apiSchemaData?.valueTransferRefundedAmount
+  //           ? apiSchemaData?.valueTransferRefundedAmount
+  //           : 0)
+  //         : 0;
+  //     console.log(localTotalDueAmount, "localTotalDueAmountlocalTotalDueAmountlocalTotalDueAmount-11111");
+  //     localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
+  //   } else {
+  //     let DiscretionaryPercentage = 0;
+  //     if (
+  //       apiSchemaData?.discountInfo?.planCategory ===
+  //       DiscountApplyingAs.DiscretionaryDiscount &&
+  //       (apiSchemaData?.discountInfo?.discountStatus ===
+  //         DiscountStatus?.approved ||
+  //         apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending)
+  //     ) {
+  //       if (
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //         DiscountType?.PERCENTAGE
+  //       ) {
+  //         DiscretionaryPercentage =
+  //           apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+  //       } else if (
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //         DiscountType?.RUPEE
+  //       ) {
+  //         DiscretionaryPercentage = Number(
+  //           (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
+  //             apiSchemaData?.totalAfterDiscount) *
+  //           100
+  //         );
+  //       }
+  //     }
+  //     localTotalDueAmount =
+  //       (apiSchemaData?.totalAmount
+  //         ? localTotalAfterDiscount < 0
+  //           ? apiSchemaData?.totalAmount
+  //           : localTotalAfterDiscount
+  //         : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return Number(accumulator) + Number(item?.totalAfterDiscount);
+  //         }, 0)) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
+  //         tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED
+  //             || item?.status === LineItemStatus.CANCEL_REQUESTED
+  //             ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0) >=
+  //         0
+  //         ? (apiSchemaData?.totalAmount
+  //           ? localTotalAfterDiscount < 0
+  //             ? apiSchemaData?.totalAmount
+  //             : localTotalAfterDiscount
+  //           : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return Number(accumulator) + Number(item?.totalAfterDiscount);
+  //           }, 0)) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         (localTotalPaidAmount ? localTotalPaidAmount : 0) -
+  //         tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED
+  //             || item?.status === LineItemStatus.CANCEL_REQUESTED
+  //             ? Number(accumulator) + ((100 - DiscretionaryPercentage) / 100) * Number(item?.totalAfterDiscount)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0)
+  //         : 0;
+  //     localTotalDueAmount = Number(localTotalDueAmount?.toFixed(2));
+  //     // console.log(localTotalDueAmount, "localTotalDueAmount-1")
+  //   }
 
-    let postBillDiscountForLineItemPercent = 0;
-    let postBillDiscount = 0;
+  //   let postBillDiscountForLineItemPercent = 0;
+  //   let postBillDiscount = 0;
 
-    if (
-      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
-    ) {
-      if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType.PERCENTAGE
-      ) {
-        postBillDiscount =
-          apiSchemaData?.totalAfterDiscount -
-          (apiSchemaData?.totalAfterDiscount *
-            Number(
-              apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-            )) /
-          100;
-        // console.log(postBillDiscount, apiSchemaData?.totalAfterDiscount, 'sdfsfsfd')
-        postBillDiscountForLineItemPercent = Number(
-          apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        );
-      } else if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType.RUPEE
-      ) {
-        postBillDiscount = Number(
-          apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        );
-        postBillDiscountForLineItemPercent =
-          (Number(
-            apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-          ) /
-            apiSchemaData?.totalAfterDiscount) *
-          100;
-      }
-    }
+  //   if (
+  //     Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) > 0
+  //   ) {
+  //     if (
+  //       apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
+  //       DiscountType.PERCENTAGE
+  //     ) {
+  //       postBillDiscount =
+  //         apiSchemaData?.totalAfterDiscount -
+  //         (apiSchemaData?.totalAfterDiscount *
+  //           Number(
+  //             apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+  //           )) /
+  //         100;
+  //       // console.log(postBillDiscount, apiSchemaData?.totalAfterDiscount, 'sdfsfsfd')
+  //       postBillDiscountForLineItemPercent = Number(
+  //         apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+  //       );
+  //     } else if (
+  //       apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
+  //       DiscountType.RUPEE
+  //     ) {
+  //       postBillDiscount = Number(
+  //         apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+  //       );
+  //       postBillDiscountForLineItemPercent =
+  //         (Number(
+  //           apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+  //         ) /
+  //           apiSchemaData?.totalAfterDiscount) *
+  //         100;
+  //     }
+  //   }
 
-    if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
-      if (apiSchemaData?.employerToPay) {
-        localRefundToSponsor = tableItemData?.reduce(function (
-          accumulator: any,
-          item: any
-        ) {
-          return item?.status === LineItemStatus.CANCEL_REQUESTED //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-            ? Number(accumulator) + Number(item?.sponsorshipAmount)
-            : Number(accumulator) + Number(0);
-        },
-          0);
-      }
-    } else if (
-      apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
-    ) {
-      if (
-        totalAfterDiscount ===
-        localTotalPaidAmount + apiSchemaData?.employerToPay
-      ) {
-      } else {
-        //  console.log(localTotalRefundableAmount, 'comsing in se')
-        // console.log(localTotalRefundableAmount, 'comsing in se....')
-      }
-    } else if (isAnyItemSelectedForCancel) {
-    }
+  //   if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
+  //     if (apiSchemaData?.employerToPay) {
+  //       localRefundToSponsor = tableItemData?.reduce(function (
+  //         accumulator: any,
+  //         item: any
+  //       ) {
+  //         return item?.status === LineItemStatus.CANCEL_REQUESTED //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+  //           ? Number(accumulator) + Number(item?.sponsorshipAmount)
+  //           : Number(accumulator) + Number(0);
+  //       },
+  //         0);
+  //     }
+  //   } else if (
+  //     apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
+  //   ) {
+  //     if (
+  //       totalAfterDiscount ===
+  //       localTotalPaidAmount + apiSchemaData?.employerToPay
+  //     ) {
+  //     } else {
+  //       //  console.log(localTotalRefundableAmount, 'comsing in se')
+  //       // console.log(localTotalRefundableAmount, 'comsing in se....')
+  //     }
+  //   } else if (isAnyItemSelectedForCancel) {
+  //   }
 
-    let cancelledItemsBeforePostBill = 0;
-    if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
-      localTotalRefundedAmount =
-        apiSchemaData?.totalAmount -
-          (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED
-              ? Number(accumulator) +
-              Number(item?.netValue) * Number(item?.quantity)
-              : Number(accumulator) + Number(0);
-          }, 0) <
-          0
-          ? -(
-            (apiSchemaData?.totalAmount
-              ? Number(apiSchemaData?.totalAmount.toFixed(2))
-              : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (
-                  Number(accumulator) +
-                  Number(item?.netValue) * Number(item?.quantity)
-                );
-              }, 0)) -
-            (apiSchemaData?.employerToPay
-              ? apiSchemaData?.employerToPay
-              : 0) -
-            (localTotalPaidAmount
-              ? Number(localTotalPaidAmount.toFixed(2))
-              : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCELLED
-                ? item?.refundAmount
-                  ? Number(accumulator) + Number(item?.refundAmount)
-                  : Number(accumulator) +
-                  Number(item?.totalAfterDiscount) -
-                  Number(item?.sponsorshipAmount)
-                : Number(accumulator) + Number(0);
-            }, 0)
-          )
-          : 0;
-    } else if (
-      apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
-    ) {
-      // console.log(tableItemData, "corporate calculate11");
-      if (
-        totalAfterDiscount ===
-        localTotalPaidAmount + apiSchemaData?.employerToPay
-      ) {
-        localTotalRefundedAmount = tableItemData?.reduce(function (
-          accumulator: any,
-          item: any
-        ) {
-          return item?.status === LineItemStatus.CANCELLED
-            ? Number(accumulator) +
-            Number(item?.totalAfterDiscount) -
-            (Number(item?.totalAfterDiscount) *
-              postBillDiscountForLineItemPercent) /
-            100 -
-            (apiSchemaData?.discountInfo?.planCategory ===
-              DiscountApplyingAs.DiscretionaryDiscount
-              ? apiSchemaData?.discountInfo?.discountInfo?.discountType ===
-                DiscountType.PERCENTAGE
-                ? (Number(item?.totalAfterDiscount) *
-                  Number(
-                    apiSchemaData?.discountInfo?.discountInfo
-                      ?.discountValue
-                  )) /
-                100
-                : Number(item?.totalAfterDiscount) -
-                Number(
-                  apiSchemaData?.discountInfo?.discountInfo?.discountValue
-                )
-              : 0)
-            : Number(accumulator) + Number(0);
-        },
-          0);
-        // console.log(localTotalAfterDiscount, 'local total refund case 1')
-      } else {
-        localTotalRefundedAmount =
-          localTotalAfterDiscount -
-            (localTotalPaidAmount
-              ? Number(localTotalPaidAmount.toFixed(2))
-              : 0) -
-            (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCELLED
-                ? Number(accumulator) + Number(item?.totalAfterDiscount)
-                : Number(accumulator) + Number(0);
-            }, 0) <
-            0
-            ? -(
-              (localTotalAfterDiscount
-                ? Number(localTotalAfterDiscount.toFixed(2))
-                : tableItemData?.reduce(function (
-                  accumulator: any,
-                  item: any
-                ) {
-                  return (
-                    Number(accumulator) + Number(item?.totalAfterDiscount)
-                  );
-                },
-                  0)) -
-              (apiSchemaData?.employerToPay
-                ? apiSchemaData?.employerToPay
-                : 0) -
-              (localTotalPaidAmount
-                ? Number(localTotalPaidAmount.toFixed(2))
-                : 0) -
-              tableItemData?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus.CANCELLED
-                  ? item?.refundAmount
-                    ? Number(accumulator) + Number(item?.refundAmount)
-                    : Number(accumulator) +
-                    Number(item?.totalAfterDiscount) -
-                    (apiSchemaData?.discountInfo?.planCategory ===
-                      DiscountApplyingAs.DiscretionaryDiscount
-                      ? apiSchemaData?.discountInfo?.discountInfo
-                        ?.discountType === DiscountType.PERCENTAGE
-                        ? (Number(item?.totalAfterDiscount) *
-                          Number(
-                            apiSchemaData?.discountInfo?.discountInfo
-                              ?.discountValue
-                          )) /
-                        100
-                        : Number(item?.totalAfterDiscount) -
-                        Number(
-                          apiSchemaData?.discountInfo?.discountInfo
-                            ?.discountValue
-                        )
-                      : 0)
-                  : Number(accumulator) + Number(0);
-              }, 0)
-            )
-            : 0;
-      }
-    } else {
-      cancelledItemsBeforePostBill = tableItemData?.reduce(function (
-        accumulator: any,
-        item: any
-      ) {
-        return item?.status === LineItemStatus.CANCELLED &&
-          item?.isCancelledAfterPostBill === false
-          ? Number(accumulator) + Number(item?.totalAfterDiscount)
-          : Number(accumulator) + Number(0);
-      },
-        0);
+  //   let cancelledItemsBeforePostBill = 0;
+  //   if (apiSchemaData?.orderType == MedexOrderType?.CORPORATE_AGREEMENT) {
+  //     localTotalRefundedAmount =
+  //       apiSchemaData?.totalAmount -
+  //         (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED
+  //             ? Number(accumulator) +
+  //             Number(item?.netValue) * Number(item?.quantity)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0) <
+  //         0
+  //         ? -(
+  //           (apiSchemaData?.totalAmount
+  //             ? Number(apiSchemaData?.totalAmount.toFixed(2))
+  //             : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //               return (
+  //                 Number(accumulator) +
+  //                 Number(item?.netValue) * Number(item?.quantity)
+  //               );
+  //             }, 0)) -
+  //           (apiSchemaData?.employerToPay
+  //             ? apiSchemaData?.employerToPay
+  //             : 0) -
+  //           (localTotalPaidAmount
+  //             ? Number(localTotalPaidAmount.toFixed(2))
+  //             : 0) -
+  //           tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return item?.status === LineItemStatus.CANCELLED
+  //               ? item?.refundAmount
+  //                 ? Number(accumulator) + Number(item?.refundAmount)
+  //                 : Number(accumulator) +
+  //                 Number(item?.totalAfterDiscount) -
+  //                 Number(item?.sponsorshipAmount)
+  //               : Number(accumulator) + Number(0);
+  //           }, 0)
+  //         )
+  //         : 0;
+  //   } else if (
+  //     apiSchemaData?.status == MedexOrderStatus.CANCELLATION_IN_PROGRESS
+  //   ) {
+  //     // console.log(tableItemData, "corporate calculate11");
+  //     if (
+  //       totalAfterDiscount ===
+  //       localTotalPaidAmount + apiSchemaData?.employerToPay
+  //     ) {
+  //       localTotalRefundedAmount = tableItemData?.reduce(function (
+  //         accumulator: any,
+  //         item: any
+  //       ) {
+  //         return item?.status === LineItemStatus.CANCELLED
+  //           ? Number(accumulator) +
+  //           Number(item?.totalAfterDiscount) -
+  //           (Number(item?.totalAfterDiscount) *
+  //             postBillDiscountForLineItemPercent) /
+  //           100 -
+  //           (apiSchemaData?.discountInfo?.planCategory ===
+  //             DiscountApplyingAs.DiscretionaryDiscount
+  //             ? apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+  //               DiscountType.PERCENTAGE
+  //               ? (Number(item?.totalAfterDiscount) *
+  //                 Number(
+  //                   apiSchemaData?.discountInfo?.discountInfo
+  //                     ?.discountValue
+  //                 )) /
+  //               100
+  //               : Number(item?.totalAfterDiscount) -
+  //               Number(
+  //                 apiSchemaData?.discountInfo?.discountInfo?.discountValue
+  //               )
+  //             : 0)
+  //           : Number(accumulator) + Number(0);
+  //       },
+  //         0);
+  //       // console.log(localTotalAfterDiscount, 'local total refund case 1')
+  //     } else {
+  //       localTotalRefundedAmount =
+  //         localTotalAfterDiscount -
+  //           (localTotalPaidAmount
+  //             ? Number(localTotalPaidAmount.toFixed(2))
+  //             : 0) -
+  //           (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //           tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return item?.status === LineItemStatus.CANCELLED
+  //               ? Number(accumulator) + Number(item?.totalAfterDiscount)
+  //               : Number(accumulator) + Number(0);
+  //           }, 0) <
+  //           0
+  //           ? -(
+  //             (localTotalAfterDiscount
+  //               ? Number(localTotalAfterDiscount.toFixed(2))
+  //               : tableItemData?.reduce(function (
+  //                 accumulator: any,
+  //                 item: any
+  //               ) {
+  //                 return (
+  //                   Number(accumulator) + Number(item?.totalAfterDiscount)
+  //                 );
+  //               },
+  //                 0)) -
+  //             (apiSchemaData?.employerToPay
+  //               ? apiSchemaData?.employerToPay
+  //               : 0) -
+  //             (localTotalPaidAmount
+  //               ? Number(localTotalPaidAmount.toFixed(2))
+  //               : 0) -
+  //             tableItemData?.reduce(function (accumulator: any, item: any) {
+  //               return item?.status === LineItemStatus.CANCELLED
+  //                 ? item?.refundAmount
+  //                   ? Number(accumulator) + Number(item?.refundAmount)
+  //                   : Number(accumulator) +
+  //                   Number(item?.totalAfterDiscount) -
+  //                   (apiSchemaData?.discountInfo?.planCategory ===
+  //                     DiscountApplyingAs.DiscretionaryDiscount
+  //                     ? apiSchemaData?.discountInfo?.discountInfo
+  //                       ?.discountType === DiscountType.PERCENTAGE
+  //                       ? (Number(item?.totalAfterDiscount) *
+  //                         Number(
+  //                           apiSchemaData?.discountInfo?.discountInfo
+  //                             ?.discountValue
+  //                         )) /
+  //                       100
+  //                       : Number(item?.totalAfterDiscount) -
+  //                       Number(
+  //                         apiSchemaData?.discountInfo?.discountInfo
+  //                           ?.discountValue
+  //                       )
+  //                     : 0)
+  //                 : Number(accumulator) + Number(0);
+  //             }, 0)
+  //           )
+  //           : 0;
+  //     }
+  //   } else {
+  //     cancelledItemsBeforePostBill = tableItemData?.reduce(function (
+  //       accumulator: any,
+  //       item: any
+  //     ) {
+  //       return item?.status === LineItemStatus.CANCELLED &&
+  //         item?.isCancelledAfterPostBill === false
+  //         ? Number(accumulator) + Number(item?.totalAfterDiscount)
+  //         : Number(accumulator) + Number(0);
+  //     },
+  //       0);
 
-      localTotalRefundedAmount =
-        localTotalAfterDiscount -
-          (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
-          (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
-          tableItemData?.reduce(function (accumulator: any, item: any) {
-            return item?.status === LineItemStatus.CANCELLED
-              ? Number(accumulator) + Number(item?.totalAfterDiscount)
-              : Number(accumulator) + Number(0);
-          }, 0) <
-          0
-          ? -(
-            (localTotalAfterDiscount
-              ? Number(localTotalAfterDiscount.toFixed(2))
-              : tableItemData?.reduce(function (accumulator: any, item: any) {
-                return (
-                  Number(accumulator) + Number(item?.totalAfterDiscount)
-                );
-              }, 0)) -
-            (apiSchemaData?.employerToPay
-              ? apiSchemaData?.employerToPay
-              : 0) -
-            (localTotalPaidAmount
-              ? Number(localTotalPaidAmount.toFixed(2))
-              : 0) -
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return item?.status === LineItemStatus.CANCELLED
-                ? item?.refundAmount
-                  ? Number(accumulator) + Number(item?.refundAmount)
-                  : Number(accumulator) +
-                  Number(item?.totalAfterDiscount) -
-                  (Number(item?.totalAfterDiscount) *
-                    postBillDiscountForLineItemPercent) /
-                  100 -
-                  (apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.DiscretionaryDiscount
-                    ? apiSchemaData?.discountInfo?.discountInfo
-                      ?.discountType === DiscountType.PERCENTAGE
-                      ? (Number(item?.totalAfterDiscount) *
-                        Number(
-                          apiSchemaData?.discountInfo?.discountInfo
-                            ?.discountValue
-                        )) /
-                      100
-                      : Number(item?.totalAfterDiscount) -
-                      Number(
-                        apiSchemaData?.discountInfo?.discountInfo
-                          ?.discountValue
-                      )
-                    : 0)
-                : Number(accumulator) + Number(0);
-            }, 0)
-          )
-          : 0;
+  //     localTotalRefundedAmount =
+  //       localTotalAfterDiscount -
+  //         (localTotalPaidAmount ? Number(localTotalPaidAmount.toFixed(2)) : 0) -
+  //         (apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0) -
+  //         tableItemData?.reduce(function (accumulator: any, item: any) {
+  //           return item?.status === LineItemStatus.CANCELLED
+  //             ? Number(accumulator) + Number(item?.totalAfterDiscount)
+  //             : Number(accumulator) + Number(0);
+  //         }, 0) <
+  //         0
+  //         ? -(
+  //           (localTotalAfterDiscount
+  //             ? Number(localTotalAfterDiscount.toFixed(2))
+  //             : tableItemData?.reduce(function (accumulator: any, item: any) {
+  //               return (
+  //                 Number(accumulator) + Number(item?.totalAfterDiscount)
+  //               );
+  //             }, 0)) -
+  //           (apiSchemaData?.employerToPay
+  //             ? apiSchemaData?.employerToPay
+  //             : 0) -
+  //           (localTotalPaidAmount
+  //             ? Number(localTotalPaidAmount.toFixed(2))
+  //             : 0) -
+  //           tableItemData?.reduce(function (accumulator: any, item: any) {
+  //             return item?.status === LineItemStatus.CANCELLED
+  //               ? item?.refundAmount
+  //                 ? Number(accumulator) + Number(item?.refundAmount)
+  //                 : Number(accumulator) +
+  //                 Number(item?.totalAfterDiscount) -
+  //                 (Number(item?.totalAfterDiscount) *
+  //                   postBillDiscountForLineItemPercent) /
+  //                 100 -
+  //                 (apiSchemaData?.discountInfo?.planCategory ===
+  //                   DiscountApplyingAs.DiscretionaryDiscount
+  //                   ? apiSchemaData?.discountInfo?.discountInfo
+  //                     ?.discountType === DiscountType.PERCENTAGE
+  //                     ? (Number(item?.totalAfterDiscount) *
+  //                       Number(
+  //                         apiSchemaData?.discountInfo?.discountInfo
+  //                           ?.discountValue
+  //                       )) /
+  //                     100
+  //                     : Number(item?.totalAfterDiscount) -
+  //                     Number(
+  //                       apiSchemaData?.discountInfo?.discountInfo
+  //                         ?.discountValue
+  //                     )
+  //                   : 0)
+  //               : Number(accumulator) + Number(0);
+  //           }, 0)
+  //         )
+  //         : 0;
 
-      // console.log(localTotalAfterDiscount, localTotalRefundedAmount, 'local total refund case 3')
-    }
-    let registrationFeeAmount = 0;
+  //     // console.log(localTotalAfterDiscount, localTotalRefundedAmount, 'local total refund case 3')
+  //   }
+  //   let registrationFeeAmount = 0;
 
-    if (
-      apiSchemaData?.postBillDiscount?.discountInfo &&
-      apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected
-    ) {
-      if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType.RUPEE
-      ) {
-        tableItemData?.map((item: any) => {
-          if (item.itemType === Sku_Type.REGISTRATION) {
-            registrationFeeAmount = item.netValue;
-          }
-        });
+  //   if (
+  //     apiSchemaData?.postBillDiscount?.discountInfo &&
+  //     apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected
+  //   ) {
+  //     if (
+  //       apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
+  //       DiscountType.RUPEE
+  //     ) {
+  //       tableItemData?.map((item: any) => {
+  //         if (item.itemType === Sku_Type.REGISTRATION) {
+  //           registrationFeeAmount = item.netValue;
+  //         }
+  //       });
 
-        locatTotalPaidAfterPostBillDiscount =
-          localTotalPaidAmount -
-          (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-          apiSchemaData?.postBillDiscount?.discountInfo?.discountValue -
-          (apiSchemaData?.valueTransferRefundedAmount
-            ? apiSchemaData?.valueTransferRefundedAmount
-            : 0);
-        setTotalPaidAfterPostBillDiscount(
-          () => locatTotalPaidAfterPostBillDiscount
-        );
-        // if (localTotalRefundedAmount > 0) {
-        //   tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
-        // }
+  //       locatTotalPaidAfterPostBillDiscount =
+  //         localTotalPaidAmount -
+  //         (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
+  //         apiSchemaData?.postBillDiscount?.discountInfo?.discountValue -
+  //         (apiSchemaData?.valueTransferRefundedAmount
+  //           ? apiSchemaData?.valueTransferRefundedAmount
+  //           : 0);
+  //       setTotalPaidAfterPostBillDiscount(
+  //         () => locatTotalPaidAfterPostBillDiscount
+  //       );
+  //       // if (localTotalRefundedAmount > 0) {
+  //       //   tempRefundAfterPostBill = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue - registrationFeeAmount - localTotalRefundedAmount
+  //       // }
 
-        // console.log(localTotalPaidAmount, apiSchemaData?.postBillDiscount?.discountInfo?.discountValue, registrationFeeAmount, (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0), 'tempRefundAfterPostBill 2')
+  //       // console.log(localTotalPaidAmount, apiSchemaData?.postBillDiscount?.discountInfo?.discountValue, registrationFeeAmount, (apiSchemaData?.valueTransferRefundedAmount ? apiSchemaData?.valueTransferRefundedAmount : 0), 'tempRefundAfterPostBill 2')
 
-        setRefundAfterPostBill(
-          () => apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
-        );
-      }
-      if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType.PERCENTAGE
-      ) {
-        let tempPassLocalPaidAmount = localTotalPaidAmount;
-        tableItemData?.map((item: any) => {
-          if (item?.itemType === Sku_Type.REGISTRATION) {
-            registrationFeeAmount = item?.totalAfterDiscount;
-          }
+  //       setRefundAfterPostBill(
+  //         () => apiSchemaData?.postBillDiscount?.discountInfo?.discountValue
+  //       );
+  //     }
+  //     if (
+  //       apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
+  //       DiscountType.PERCENTAGE
+  //     ) {
+  //       let tempPassLocalPaidAmount = localTotalPaidAmount;
+  //       tableItemData?.map((item: any) => {
+  //         if (item?.itemType === Sku_Type.REGISTRATION) {
+  //           registrationFeeAmount = item?.totalAfterDiscount;
+  //         }
 
-        });
+  //       });
 
-        locatTotalPaidAfterPostBillDiscount =
-          ((localTotalPaidAmount -
-            (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-            (apiSchemaData?.valueTransferRefundedAmount
-              ? apiSchemaData?.valueTransferRefundedAmount
-              : 0)) *
-            (100 -
-              apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) /
-          100;
+  //       locatTotalPaidAfterPostBillDiscount =
+  //         ((localTotalPaidAmount -
+  //           (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
+  //           (apiSchemaData?.valueTransferRefundedAmount
+  //             ? apiSchemaData?.valueTransferRefundedAmount
+  //             : 0)) *
+  //           (100 -
+  //             apiSchemaData?.postBillDiscount?.discountInfo?.discountValue)) /
+  //         100;
 
-        setTotalPaidAfterPostBillDiscount(
-          () => locatTotalPaidAfterPostBillDiscount
-        );
+  //       setTotalPaidAfterPostBillDiscount(
+  //         () => locatTotalPaidAfterPostBillDiscount
+  //       );
 
-        let tempRefundAfterPostBill =
-          ((localTotalPaidAmount -
-            (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-            (apiSchemaData?.valueTransferRefundedAmount
-              ? apiSchemaData?.valueTransferRefundedAmount
-              : 0)) *
-            apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
-          100;
-        // console.log(
-        //   localTotalPaidAmount,
-        //   locatTotalPaidAfterPostBillDiscount,
-        //   registrationFeeAmount,
-        //   apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0,
-        //   "localTotalPaidAmount in post bill"
-        // );
+  //       let tempRefundAfterPostBill =
+  //         ((localTotalPaidAmount -
+  //           (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
+  //           (apiSchemaData?.valueTransferRefundedAmount
+  //             ? apiSchemaData?.valueTransferRefundedAmount
+  //             : 0)) *
+  //           apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) /
+  //         100;
+  //       // console.log(
+  //       //   localTotalPaidAmount,
+  //       //   locatTotalPaidAfterPostBillDiscount,
+  //       //   registrationFeeAmount,
+  //       //   apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0,
+  //       //   "localTotalPaidAmount in post bill"
+  //       // );
 
-        // // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
-        // //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
-        // //   tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
-        // // }
+  //       // // if (totalRefundedAmount > 0 && (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus.approved)) {
+  //       // //   let amountPaidAfterRefunded = localTotalPaidAmount -cancelledItemsBeforePostBill- localTotalRefundedAmount
+  //       // //   tempRefundAfterPostBill = (amountPaidAfterRefunded) - (amountPaidAfterRefunded - (amountPaidAfterRefunded * apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100))
+  //       // // }
 
-        // if (allItemCancelled) {
-        //   tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
-        // }
-        // // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
-        // //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
-        // // }
-        setRefundAfterPostBill(() => tempRefundAfterPostBill);
-      }
+  //       // if (allItemCancelled) {
+  //       //   tempRefundAfterPostBill = (localTotalPaidAmount - registrationFeeAmount) * (apiSchemaData?.postBillDiscount?.discountInfo?.discountValue / 100)
+  //       // }
+  //       // // if(apiSchemaData?.postBillDiscount?.refundOnPostBill){
+  //       // //   tempRefundAfterPostBill=apiSchemaData?.postBillDiscount?.refundOnPostBill
+  //       // // }
+  //       setRefundAfterPostBill(() => tempRefundAfterPostBill);
+  //     }
 
-      // if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
-      //   getRefundedAmountOnOrder()
-      // }
-    }
+  //     // if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.approved) {
+  //     //   getRefundedAmountOnOrder()
+  //     // }
+  //   }
 
-    if (
-      apiSchemaData?.postBillDiscount?.discountStatus ===
-      DiscountStatus.approved &&
-      Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) >
-      0 &&
-      setTotalRefundForPostBillDiscount
-    ) {
-      localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
-      setTotalRefundForPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount);
-    }
+  //   if (
+  //     apiSchemaData?.postBillDiscount?.discountStatus ===
+  //     DiscountStatus.approved &&
+  //     Number(apiSchemaData?.postBillDiscount?.discountInfo?.discountValue) >
+  //     0 &&
+  //     setTotalRefundForPostBillDiscount
+  //   ) {
+  //     localTotalRefundForPostBillDiscount = locatTotalPaidAfterPostBillDiscount;
+  //     setTotalRefundForPostBillDiscount(() => locatTotalPaidAfterPostBillDiscount);
+  //   }
 
-    // console.log(totalRefundForPostBillDiscount, 'totalRefundForPostBillDiscount')
+  //   // console.log(totalRefundForPostBillDiscount, 'totalRefundForPostBillDiscount')
 
-    apiSchemaData.totalAmount = Number(localTotalBillAmount?.toFixed(2));
-    apiSchemaData.totalPaidAmount = localTotalPaidAmount;
-    if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-      apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
-    } else {
-      // console.log(localTotalAfterDiscount, 'localTotalAfterDiscount localTotalAfterDiscount')
-      apiSchemaData.totalAfterDiscount = localTotalAfterDiscount
-        ? Number(localTotalAfterDiscount?.toFixed(2))
-        : Number(localTotalDueAmount?.toFixed(2));
-    }
+  //   apiSchemaData.totalAmount = Number(localTotalBillAmount?.toFixed(2));
+  //   apiSchemaData.totalPaidAmount = localTotalPaidAmount;
+  //   if (apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+  //     apiSchemaData.totalAfterDiscount = apiSchemaData?.totalAmount;
+  //   } else {
+  //     // console.log(localTotalAfterDiscount, 'localTotalAfterDiscount localTotalAfterDiscount')
+  //     apiSchemaData.totalAfterDiscount = localTotalAfterDiscount
+  //       ? Number(localTotalAfterDiscount?.toFixed(2))
+  //       : Number(localTotalDueAmount?.toFixed(2));
+  //   }
 
-    if (
-      apiSchemaData?.status === MedexOrderStatus.NEW ||
-      apiSchemaData?.status === MedexOrderStatus.OPEN
-    ) {
-      apiSchemaData.customerToPay = Number(localTotalDueAmount?.toFixed(2));
-    }
-    apiSchemaData.employerToPay = Number(localSponshipAmount?.toFixed(2));
-    setApiSchemaData(() => apiSchemaData);
-    setTotalBillAmount(() => Number(localTotalBillAmount?.toFixed(2)));
-    setTotalPaidAmount(() => localTotalPaidAmount);
-    setSponsorshipTotalAmount(() => localSponshipAmount);
+  //   if (
+  //     apiSchemaData?.status === MedexOrderStatus.NEW ||
+  //     apiSchemaData?.status === MedexOrderStatus.OPEN
+  //   ) {
+  //     apiSchemaData.customerToPay = Number(localTotalDueAmount?.toFixed(2));
+  //   }
+  //   apiSchemaData.employerToPay = Number(localSponshipAmount?.toFixed(2));
+  //   setApiSchemaData(() => apiSchemaData);
+  //   setTotalBillAmount(() => Number(localTotalBillAmount?.toFixed(2)));
+  //   setTotalPaidAmount(() => localTotalPaidAmount);
+  //   setSponsorshipTotalAmount(() => localSponshipAmount);
 
-    // setTotalRefundableAmount(() => localTotalRefundableAmount);
-    setTotalRefundForSponsor(localRefundToSponsor);
-    // setTotalRefundedAmount(() => localTotalRefundedAmount);
-    setTotalAfterDiscount(() => Number(localTotalAfterDiscount?.toFixed(2)));
-    // console.log(localTotalAfterDiscount, localTotalDueAmount, "localTotalAfterDiscount-localTotalDueAmount")
+  //   // setTotalRefundableAmount(() => localTotalRefundableAmount);
+  //   setTotalRefundForSponsor(localRefundToSponsor);
+  //   // setTotalRefundedAmount(() => localTotalRefundedAmount);
+  //   setTotalAfterDiscount(() => Number(localTotalAfterDiscount?.toFixed(2)));
+  //   // console.log(localTotalAfterDiscount, localTotalDueAmount, "localTotalAfterDiscount-localTotalDueAmount")
 
-    let localTotalAfterDiscretionary = 0;
-    if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected &&
-      (apiSchemaData?.status == MedexOrderStatus.NEW ||
-        apiSchemaData?.status == MedexOrderStatus.OPEN ||
-        apiSchemaData?.status == MedexOrderStatus.DISCOUNT_PENDING)
-    ) {
-      if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-        DiscountType.PERCENTAGE
-      ) {
-        localTotalAfterDiscretionary =
-          apiSchemaData.totalAmount -
-          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
-          ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
-            apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
-          100;
-        localTotalAfterDiscretionary =
-          Number(localTotalAfterDiscretionary) + Number(localTotalRegistrationFee);
+  //   let localTotalAfterDiscretionary = 0;
+  //   if (
+  //     apiSchemaData?.discountInfo?.planCategory ===
+  //     DiscountApplyingAs.DiscretionaryDiscount &&
+  //     apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus.rejected &&
+  //     (apiSchemaData?.status == MedexOrderStatus.NEW ||
+  //       apiSchemaData?.status == MedexOrderStatus.OPEN ||
+  //       apiSchemaData?.status == MedexOrderStatus.DISCOUNT_PENDING)
+  //   ) {
+  //     if (
+  //       apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+  //       DiscountType.PERCENTAGE
+  //     ) {
+  //       localTotalAfterDiscretionary =
+  //         apiSchemaData.totalAmount -
+  //         Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
+  //         ((apiSchemaData?.totalAmount - Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee)) *
+  //           apiSchemaData?.discountInfo?.discountInfo?.discountValue) /
+  //         100;
+  //       localTotalAfterDiscretionary =
+  //         Number(localTotalAfterDiscretionary) + Number(localTotalRegistrationFee);
 
-        localTotalAfterDiscretionary =
-          localTotalAfterDiscount -
-          Number(localTotalRegistrationFee) -
-          ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
-            Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
-          100;
+  //       localTotalAfterDiscretionary =
+  //         localTotalAfterDiscount -
+  //         Number(localTotalRegistrationFee) -
+  //         ((localTotalAfterDiscount - Number(localTotalRegistrationFee)) *
+  //           Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue)) /
+  //         100;
 
-        localTotalAfterDiscretionary =
-          Number(localTotalAfterDiscretionary) +
-          Number(localTotalRegistrationFee);
-        localTotalAfterDiscount = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
+  //       localTotalAfterDiscretionary =
+  //         Number(localTotalAfterDiscretionary) +
+  //         Number(localTotalRegistrationFee);
+  //       localTotalAfterDiscount = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
 
 
-        localTotalDueAmount = Number(localTotalAfterDiscretionary?.toFixed(2));
-        // console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
-        setTotalAfterDiscountForEmail(() =>
-          isFloat(localTotalAfterDiscretionary)
-            ? Number(localTotalAfterDiscretionary).toFixed(2)
-            : localTotalAfterDiscretionary + '.00'
-        );
-        setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
+  //       localTotalDueAmount = Number(localTotalAfterDiscretionary?.toFixed(2));
+  //       // console.log(localTotalDueAmount, localTotalAfterDiscretionary, "localTotalDueAmount-2");
+  //       setTotalAfterDiscountForEmail(() =>
+  //         isFloat(localTotalAfterDiscretionary)
+  //           ? Number(localTotalAfterDiscretionary).toFixed(2)
+  //           : localTotalAfterDiscretionary + '.00'
+  //       );
+  //       setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
 
-        apiSchemaData.customerToPay = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
-        // setTotalAfterDiscountAfterDiscretionary(localTotalAfterDiscretionary)
+  //       apiSchemaData.customerToPay = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
 
-        // console.log(
-        //   localTotalAfterDiscretionary,
-        //   localTotalAfterDiscount,
-        //   localTotalRegistrationFee,
-        //   "localTotalRegistrationFeelocalTotalRegistrationFee-123"
-        // );
-        apiSchemaData.totalAfterDiscount = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
-        setApiSchemaData(() => apiSchemaData);
-        // setApiSchemaData((apiSchemaData:any)=>({...apiSchemaData,customerToPay:Number(
-        //   localTotalAfterDiscretionary.toFixed(2)
-        // ),totalAfterDiscount:Number(
-        //   localTotalAfterDiscretionary.toFixed(2)
-        // )}));
-      }
-      if (
-        apiSchemaData?.discountInfo?.discountInfo?.discountType ==
-        DiscountType.RUPEE
-      ) {
-        localTotalAfterDiscretionary =
-          localTotalAfterDiscount -
-          Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
-          apiSchemaData?.discountInfo?.discountInfo?.discountValue;
-        localTotalAfterDiscount = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
-        localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
-        // console.log(localTotalDueAmount, "localTotalDueAmount-3");
-        setTotalAfterDiscountForEmail(
-          Number(localTotalAfterDiscretionary.toFixed(2))
-        );
+  //       apiSchemaData.totalAfterDiscount = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
+  //       setApiSchemaData(() => apiSchemaData);
 
-        setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
-        // setTotalAfterDiscountAfterDiscretionary(Math.round(localTotalAfterDiscretionary))
+  //     }
+  //     if (
+  //       apiSchemaData?.discountInfo?.discountInfo?.discountType ==
+  //       DiscountType.RUPEE
+  //     ) {
+  //       localTotalAfterDiscretionary =
+  //         localTotalAfterDiscount -
+  //         Number(localTotalRegistrationFeeWaiveOff > 0 ? localTotalRegistrationFeeWaiveOff : localTotalRegistrationFee) -
+  //         apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+  //       localTotalAfterDiscount = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
+  //       localTotalDueAmount = Number(localTotalAfterDiscretionary.toFixed(2));
+  //       // console.log(localTotalDueAmount, "localTotalDueAmount-3");
+  //       setTotalAfterDiscountForEmail(
+  //         Number(localTotalAfterDiscretionary.toFixed(2))
+  //       );
 
-        apiSchemaData.totalAfterDiscount = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
-        apiSchemaData.customerToPay = Number(
-          localTotalAfterDiscretionary.toFixed(2)
-        );
-        setApiSchemaData(() => apiSchemaData);
-      }
-    }
+  //       setTotalAfterDiscount(Number(localTotalAfterDiscretionary.toFixed(2)));
+  //       // setTotalAfterDiscountAfterDiscretionary(Math.round(localTotalAfterDiscretionary))
 
-    if (
-      router.pathname == "/billing/corporatebill" ||
-      router.pathname == "/billing/retailBill"
-    ) {
-      setTotalAfterDiscountForEmail(localTotalAfterDiscount);
-      // console.log(Number(localTotalRefundableAmount.toFixed(2)), 'localTotalRefundableAmount passsing to backend');
-      // if (localTotalRefundableAmount >= 0) {
-      //   setRefundableAmountForEmail(Number(localTotalRefundableAmount.toFixed(2)))
-      // }
-      // else {
-      //   setRefundableAmountForEmail(0);
-      // }
+  //       apiSchemaData.totalAfterDiscount = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
+  //       apiSchemaData.customerToPay = Number(
+  //         localTotalAfterDiscretionary.toFixed(2)
+  //       );
+  //       setApiSchemaData(() => apiSchemaData);
+  //     }
+  //   }
 
-      setDueAmountForEmail(() => Number(localTotalDueAmount.toFixed(2)));
-      setAmountPaidForEmail(localTotalPaidAmount);
-      setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)));
-      setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)));
-    }
+  //   if (
+  //     router.pathname == "/billing/corporatebill" ||
+  //     router.pathname == "/billing/retailBill"
+  //   ) {
+  //     setTotalAfterDiscountForEmail(localTotalAfterDiscount);
 
-    // totalBillData();
-    // setApiSchemaData((schema:any) =>{
-    //   schema.customerToPay = localTotalDueAmount,
-    //   schema.employerToPay = localSponshipAmount,
-    //   schema.totalAmount = Math.round(localTotalBillAmount),
-    //   schema.totalPaidAmount = localTotalPaidAmount,
-    //   schema.totalAfterDiscount = apiSchemaData.orderType === MedexOrderType?.CORPORATE_AGREEMENT?apiSchemaData.totalAmount:localTotalAfterDiscount
-    //   ? Math.round(localTotalAfterDiscount)
-    //   : Math.round(localTotalDueAmount)
-    // });
 
-    //
-  }, [
-    apiSchemaData,
-    totalBillAmount,
-    totalPaidAmount,
-    totalDueAmount,
-    sponsorshipTotalAmount,
-    totalRefundableAmount,
-    cancelledItems,
-    mappedItems,
-    tableItemData,
-    router,
-  ]);
+  //     setDueAmountForEmail(() => Number(localTotalDueAmount.toFixed(2)));
+  //     setAmountPaidForEmail(localTotalPaidAmount);
+  //     setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)));
+  //     setTotalAmountForEmail(Number(localTotalBillAmount.toFixed(2)));
+  //   }
+
+  // }, [
+  //   apiSchemaData,
+  //   totalBillAmount,
+  //   totalPaidAmount,
+  //   totalDueAmount,
+  //   sponsorshipTotalAmount,
+  //   totalRefundableAmount,
+  //   cancelledItems,
+  //   mappedItems,
+  //   tableItemData,
+  //   router,
+  // ]);
 
   useEffect(() => {
     getRefundedAmountOnOrder();
   }, [refundAfterPostBill, ApiData, tableItemData]);
 
   const getRefundedAmountOnOrder = async () => {
-    let creditNoteArray:any;
-   if(apiSchemaData?.orderId!==null && apiSchemaData?.orderId!==undefined){
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
-      apiSchemaData?.orderId
-    );
-     creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
-    let refundedAmountFromCancel = creditNoteArray?.reduce(
-      (acc: any, item: any) => acc + item?.creditAmount,
-      0
-    );
-   }
-    
+    let creditNoteArray: any;
+    if (apiSchemaData?.orderId !== null && apiSchemaData?.orderId !== undefined) {
+      const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
+        apiSchemaData?.orderId
+      );
+      creditNoteArray = getCreditNoteByOrderId?.data?.CreditNote;
+      let refundedAmountFromCancel = creditNoteArray?.reduce(
+        (acc: any, item: any) => acc + item?.creditAmount,
+        0
+      );
+    }
 
     let refundOnCancel = 0;
     let refundOnPostBill = 0;
@@ -1113,6 +1072,127 @@ const BillTotal = ({
   const PostBillingRefundNoteFun = () => {
     setShowPostBillingDiscountModel(true);
   };
+
+  console.log(tableItemData, "tableItem-data");
+
+
+
+  useEffect(() => {
+    setTotalBillAmount(() => localTotalBillAmount);
+    setSponsorshipTotalAmount(() => localSponshipAmount);
+    setTotalAfterDiscount(() => localTotalAfterDiscount);
+    setTotalPaidAmount(() => localTotalPaidAmount / 100);
+    setTotalRefundForSponsor(() => localRefundToSponsor);
+    setRefundedToSponsor(() => localRefundedToSponsor);
+    setRefundableAmountForEmail(() => localTotalRefundableAmount);
+    setTotalRefundableAmount(() => localTotalRefundableAmount);
+    setTotalDueAmount(() => localTotalDueAmount);
+    setDueAmountForEmail(() => localTotalDueAmount);
+    setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
+
+    setApiSchemaData((apiSchemaData: any) => ({
+      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
+      refundableAmount: localTotalRefundableAmount,
+    }));
+    // alert("hellll")
+  }, [totalBillAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    sponsorshipTotalAmount,
+    totalRefundableAmount,
+    cancelledItems,
+    mappedItems,
+    tableItemData,
+    router, discountInfo, VALUE_TRANSFER_APPROVAL_PENDING])
+
+  useEffect(() => {
+    getTotalAmount();
+    getTotalSponsorShipAmount();
+    getTotalAfterDiscountAmount();
+    getTotalPaidAmount();
+    getSponsorRefundableAmount();
+    calculatRefundedSponsorAmount();
+    calculatAmountDue();
+    postBillDiscountAmount();
+  }, [
+    apiSchemaData,
+    totalBillAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    sponsorshipTotalAmount,
+    totalRefundableAmount,
+    cancelledItems,
+    mappedItems,
+    tableItemData,
+    router, discountInfo, VALUE_TRANSFER_APPROVAL_PENDING
+  ])
+
+  const getTotalAmount = () => {
+    localTotalBillAmount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.netValue) || 0;
+      return accumulator + total;
+    }, 0);
+  }
+
+  const getTotalSponsorShipAmount = () => {
+    localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.sponsorshipAmount) || 0;
+      if (item?.sponsorshipInfo?.sponsorship > 0) {
+        return accumulator + total;
+      } else {
+        return accumulator;
+      }
+    }, 0);
+  }
+
+  const getTotalAfterDiscountAmount = () => {
+    localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.totalAfterDiscount) || 0;
+      return accumulator + total;
+    }, 0);
+
+    if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
+      }
+      else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.RUPEE) {
+        localTotalAfterDiscount = Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue) < 0 ? 0 : Number((Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue))?.toFixed(2))
+      }
+    }
+    // setTotalAfterDiscount(() => localTotalAfterDiscount);
+    // setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)) }));
+  }
+
+
+  const getTotalPaidAmount = () => {
+    localTotalPaidAmount = apiSchemaData?.payments?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.paymentAmount) || 0;
+      return accumulator + total;
+    }, 0);
+    // setTotalPaidAmount(() => localTotalPaidAmount / 100);
+  }
+
+  const getTotalDueAmount = () => {
+    localTotalDueAmount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.totalAfterDiscount) || 0;
+      return accumulator + total;
+    }, 0);
+    setTotalDueAmount(() => localTotalDueAmount);
+  }
+  const getSponsorRefundableAmount = () => {
+
+    localRefundToSponsor = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any
+    ) {
+      return item?.status === LineItemStatus.CANCEL_REQUESTED //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+        ? Number(accumulator) + Number(item?.sponsorshipAmount)
+        : Number(accumulator) + Number(0);
+    },
+      0);
+    // setTotalRefundForSponsor(() => localRefundToSponsor);
+  }
+
 
   const calculateRefundableToPatient = () => {
     let refundableOnCancel = 0;
@@ -1309,8 +1389,8 @@ const BillTotal = ({
     let percentage = (number / paidAmount) * 100;
     return percentage;
   };
+
   const calculatAmountDue = () => {
-    let tempDueAmount = 0;
     let totalPaidAmount = apiSchemaData?.payments?.length
       ? Number(
         apiSchemaData?.payments
@@ -1322,55 +1402,26 @@ const BillTotal = ({
       )
       : 0;
 
-
+    let tempDueAmount = 0;
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;
+    let activeLineItemsRegSum = 0;
     let cancelledSponserShipLineItemsSum = 0;
-    let refundedToSponsor = 0;
     let DiscretionaryPercentage = 0;
     let DiscretionaryDiscountAmount = 0;
-    if (
-      apiSchemaData?.postBillDiscount?.discountStatus ===
-      DiscountStatus?.approved
-    ) {
-      if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType?.PERCENTAGE
-      ) {
-        postBillPercentage =
-          apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
-      } else if (
-        apiSchemaData?.postBillDiscount?.discountInfo?.discountType ===
-        DiscountType?.RUPEE
-      ) {
-        if (
-          apiSchemaData?.amountPaid -
-          (apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-          (apiSchemaData?.valueTransferRefundedAmount
-            ? apiSchemaData?.valueTransferRefundedAmount
-            : 0) >
-          0
-        ) {
-          postBillPercentage = Number(
-            (apiSchemaData?.postBillDiscount?.refundOnPostBill /
-              (apiSchemaData?.amountPaid -
-                (apiSchemaData?.refundAmount
-                  ? apiSchemaData?.refundAmount
-                  : 0) -
-                (apiSchemaData?.valueTransferRefundedAmount
-                  ? apiSchemaData?.valueTransferRefundedAmount
-                  : 0))) *
-            100
-          );
-        }
+    let sponsorShipAmount = 0;
+
+    if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.approved) {
+      if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
+      } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
+        postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100;
       }
     }
     if (
       apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      (apiSchemaData?.discountInfo?.discountStatus ===
-        DiscountStatus?.approved ||
-        apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending)
+      DiscountApplyingAs?.DiscretionaryDiscount &&
+      apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected
     ) {
       if (
         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
@@ -1382,128 +1433,101 @@ const BillTotal = ({
         apiSchemaData?.discountInfo?.discountInfo?.discountType ===
         DiscountType?.RUPEE
       ) {
-        DiscretionaryPercentage = Number(
+        DiscretionaryPercentage =
           (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
             apiSchemaData?.totalAfterDiscount) *
-          100
-        );
+          100;
       }
     }
+    activeLineItemsSum = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
 
-    activeLineItemsSum =
-      tableItemData?.reduce((accumulator: any, item: any) => {
-        const total = Number(item?.totalAfterDiscount) || 0;
-        if (item?.status === LineItemStatus?.CREATED) {
-          return accumulator + total;
-        }
-        return accumulator;
-      }, 0);
-    cancelledSponserShipLineItemsSum =
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus?.CANCEL_REQUESTED
-          ? Number(accumulator) +
-          Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
-          : Number(accumulator) + 0;
-      }, 0);
-    refundedToSponsor =
-      tableItemData?.reduce(function (accumulator: any, item: any) {
-        return item?.status === LineItemStatus?.CANCELLED
-          ? Number(accumulator) +
-          Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
-          : Number(accumulator) + 0;
-      }, 0);
+    activeLineItemsRegSum = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
 
-    let intermediateResult = Number(
-      (
-        (activeLineItemsSum *
-          (100 - (postBillPercentage ? Number(postBillPercentage) : 0))) /
-        100
-      )?.toFixed(2)
-    );
+    sponsorShipAmount = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
 
+    cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCELLED
+        ? Number(accumulator) +
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        : Number(accumulator) + 0;
+    },
+      0);
 
-    let afterDiscre = Number(
-      ((activeLineItemsSum - Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
-        (100 -
-          (DiscretionaryPercentage ? Number(DiscretionaryPercentage ? DiscretionaryPercentage : 0) : 0))) /
-      100
-    );
-    let afterpostBill = Number(
-      (Number(afterDiscre + Number(localTotalRegistrationFee ? localTotalRegistrationFee : 0)) *
-        (100 - (postBillPercentage ? Number(postBillPercentage ? postBillPercentage : 0) : 0))) /
-      100
-    );
+    let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
+    let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
 
-    // console.log(tableItemData,activeLineItemsSum, afterDiscre, afterpostBill, tempDueAmount, "afterpostBillafterpostBill")
-    tempDueAmount = Number(
-      Number(totalPaidAmount) +
-      Number(apiSchemaData?.employerToPay) -
-      Number(
-        apiSchemaData?.valueTransferRefundedAmount
-          ? apiSchemaData?.valueTransferRefundedAmount
-          : 0
-      ) -
-      Number(
-        cancelledSponserShipLineItemsSum
-          ? cancelledSponserShipLineItemsSum?.toFixed(2)
-          : 0
-      ) -
-      Number(refundedToSponsor ? refundedToSponsor?.toFixed(2) : 0) -
-      Number(apiSchemaData?.refundAmount ? apiSchemaData?.refundAmount : 0) -
-      Number(
-        postBillPercentage > 0
-          ? apiSchemaData?.postBillDiscount?.refundOnPostBill
-            ? apiSchemaData?.postBillDiscount?.refundOnPostBill
-            : 0
-          : 0
-      ) -
-      Number(afterpostBill?.toFixed(2))
-    );
+    let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
+    afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
+    let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
+
+    console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount,totalPaidAmount,apiSchemaData?.valueTransferRefundedAmount,apiSchemaData?.postBillDiscount?.refundOnPostBill,afterpostBill);
+
+    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+
 
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
-      tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
-        ? -Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2))
+      tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
+        ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2))
         : apiSchemaData?.valueTransferInfo?.refundAmount
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
     }
-    // console.log(tempDueAmount, totalPaidAmount, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum,
-    // refundedToSponsor, apiSchemaData?.refundAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, "total amount due checking")
+    console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
-      setTotalDueAmount(() => Number(tempDueAmount));
+      // setTotalDueAmount(() => Number(tempDueAmount));
       localTotalDueAmount = Number(tempDueAmount);
       localTotalRefundableAmount = 0;
-      setTotalRefundableAmount(() => 0);
-      setApiSchemaData((apiSchemaData: any) => ({
-        ...apiSchemaData,
-        dueAmount: tempDueAmount,
-        refundableAmount: 0,
-      }));
-      setRefundableAmountForEmail(() => 0);
-      // console.log(localTotalDueAmount, "localTotalDueAmount-4");
+
 
     } else {
       tempDueAmount = Number(tempDueAmount);
-      setTotalDueAmount(() => 0);
+      // setTotalDueAmount(() => 0);
       localTotalDueAmount = 0;
       localTotalRefundableAmount = Number(tempDueAmount);
-      setTotalRefundableAmount(() => localTotalRefundableAmount);
-      setApiSchemaData((apiSchemaData: any) => ({
-        ...apiSchemaData,
-        dueAmount: 0,
-        refundableAmount: tempDueAmount,
-      }));
-      setRefundableAmountForEmail(() => localTotalRefundableAmount);
-      // console.log(localTotalDueAmount, "localTotalDueAmount-5");
-
     }
 
   };
 
+  const postBillDiscountAmount = () => {
+    if (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus?.rejected) {
+      localTotalRefundForPostBillDiscount = apiSchemaData?.postBillDiscount?.refundOnPostBill;
+    }
+  }
+
   // console.log(apiSchemaData, "localTotalDueAmount-55555");
   const calculatRefundedSponsorAmount = () => {
-    let refundedSponsorAmount = apiSchemaData?.lineItems?.reduce(
+    localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
       (acc: any, item: any) => {
         if (item?.status === LineItemStatus.CANCELLED) {
           acc += Number(item?.sponsorshipAmount);
@@ -1512,21 +1536,20 @@ const BillTotal = ({
       },
       0
     );
-    setRefundedToSponsor(() => refundedSponsorAmount);
+    // setRefundedToSponsor(() => localRefundedToSponsor);
   };
 
 
-  useEffect(() => {
-    // alert('Hi');
-    calculatAmountDue();
-    calculatRefundedSponsorAmount();
-  }, [
-    refundOnCancel,
-    apiSchemaData?.totalAfterDiscount,
-    apiSchemaData?.payments,
-    cancelledItems,
-    totalDueAmount,tableItemData?.length, apiSchemaData?.agreementInfo?.agreementId
-  ]);
+  // useEffect(() => {
+  //   calculatAmountDue();
+  //   // calculatRefundedSponsorAmount();
+  // }, [
+  //   refundOnCancel,
+  //   apiSchemaData?.totalAfterDiscount,
+  //   apiSchemaData?.payments,
+  //   cancelledItems,
+  //   totalDueAmount, tableItemData, apiSchemaData?.agreementInfo?.agreementId
+  // ]);
   // console.log();
   return (
     <>
@@ -1541,22 +1564,16 @@ const BillTotal = ({
       <div className="border mb-4 border-b ">
         <dl
           className={
-            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"
+            "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-5 md:divide-y-0 md:divide-x"
           }
         >
           <div className="px-4 py-5 sm:p-6 flex justify-between">
             <div>
-              <dt className="text-base font-normal text-gray-900">
-                Total Amount
-              </dt>
+              <dt className="text-base font-normal text-gray-900">Total Amount</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
-                  {/* {totalBillAmount
-                    ? Math.round(totalBillAmount)
-                    : Math.round(apiSchemaData?.totalAmount)} */}
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+
                   {isFloat(totalBillAmount)
                     ? Number(totalBillAmount).toFixed(2)
                     : totalBillAmount + ".00"}
@@ -1564,16 +1581,27 @@ const BillTotal = ({
               </dd>
             </div>
           </div>
-          {isDiscountEnabled ? (
+
+          {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
             <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">
-                After Discount Amount
-              </dt>
+              <dt className="text-base font-normal text-gray-900">Amount Sponsored</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                  {isFloat(sponsorshipTotalAmount)
+                    ? Number(sponsorshipTotalAmount).toFixed(2)
+                    : sponsorshipTotalAmount + ".00"}
+                </div>
+              </dd>
+            </div>
+          ) : null}
+
+          {isDiscountEnabled ? (
+            <div className="px-4 py-5 sm:p-6">
+              <dt className="text-base font-normal text-gray-900">After Discount Amount</dt>
+              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                <div className="flex items-baseline text-2xl font-semibold">
+                  <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
                     ? isFloat(totalAfterDiscount)
                       ? Number(totalAfterDiscount).toFixed(2)
@@ -1589,36 +1617,17 @@ const BillTotal = ({
               </dd>
             </div>
           ) : null}
-          {apiSchemaData?.orderType === MedexOrderType.CORPORATE_AGREEMENT ? (
-            <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">
-                Amount Sponsored
-              </dt>
-              <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-                <div className="flex items-baseline text-2xl font-semibold">
-                  <span className="mr-2 text-sm font-medium text-gray-500">
-                    INR
-                  </span>
-                  {isFloat(sponsorshipTotalAmount)
-                    ? Number(sponsorshipTotalAmount).toFixed(2)
-                    : sponsorshipTotalAmount + ".00"}
-                </div>
-              </dd>
-            </div>
-          ) : null}
 
           <div className="px-4 py-5 sm:p-6">
             <dt className="text-base font-normal text-gray-900">Amount Paid</dt>
             <dd>
               <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                { }
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                 {isFloat(totalPaidAmount)
                   ? Number(totalPaidAmount).toFixed(2)
                   : totalPaidAmount + ".00"}
               </div>
+              {/* Additional logic for showing transaction buttons */}
               <div className="ml-6">
                 {totalPaidAmount > 0 ? (
                   oneHubUserPreferences?.preferenceInfo.billing.billingPage
@@ -1649,25 +1658,22 @@ const BillTotal = ({
                 ) : null}
 
                 {apiSchemaData.status === MedexOrderStatus.CLOSED &&
-                  apiSchemaData?.orderType === MedexOrderType.RETAIL &&
-                  apiSchemaData?.postBillDiscount?.discountStatus !==
-                  DiscountStatus.approved &&
-                  apiSchemaData?.postBillDiscount?.discountStatus !==
-                  DiscountStatus.pending &&
-                  apiSchemaData?.totalPaidAmount > 0 ? (
-                  <div className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0">
-                    <SpecialDiscount
-                      apiSchemaData={apiSchemaData}
-                      setApiSchemaData={setApiSchemaData}
-                      updateHandler={updateHandler}
-                      getApprovalAuthorityForDiscount={
-                        getApprovalAuthorityForDiscount
-                      }
-                      tableItemData={tableItemData}
-                      setHideCancel={setHideCancel}
-                    />
-                  </div>
-                ) : null}
+                  (!apiSchemaData?.postBillDiscount || apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.rejected)
+                  && apiSchemaData?.totalPaidAmount > 0
+                  ? (
+                    <div className="underline cursor-pointer inline-flex items-baseline rounded-full text-sm font-medium md:mt-2 lg:mt-0">
+                      <SpecialDiscount
+                        apiSchemaData={apiSchemaData}
+                        setApiSchemaData={setApiSchemaData}
+                        updateHandler={updateHandler}
+                        getApprovalAuthorityForDiscount={
+                          getApprovalAuthorityForDiscount
+                        }
+                        tableItemData={tableItemData}
+                        setHideCancel={setHideCancel}
+                      />
+                    </div>
+                  ) : null}
                 {refundOnPostBill > 0 ? (
                   <div
                     onClick={() => PostBillingRefundNoteFun()}
@@ -1679,60 +1685,35 @@ const BillTotal = ({
               </div>
             </dd>
           </div>
-          {/* {console.log("apiSchemaData", apiSchemaData)} */}
+
           <div className="px-4 py-5 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">Amount Due</dt>
+            <dt className="text-base font-normal text-gray-900">Due Amount</dt>
             <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
               <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {apiSchemaData?.valueTransferInfo?.dueAmount > 0 ?
-                  isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
-                    ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
-                    : "0.00" :
-                  (apiSchemaData.status === MedexOrderStatus.NEW ||
-                    apiSchemaData.status === MedexOrderStatus.OPEN) &&
-                    isSelectedDiscretionaryDiscount
-                    ? isFloat(apiSchemaData?.totalAfterDiscount)
-                      ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
-                      : apiSchemaData?.totalAfterDiscount + ".00"
-                    : isFloat(totalDueAmount)
-                      ? Number(totalDueAmount).toFixed(2)
-                      : totalDueAmount + ".00"
+                <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                {
+                  isFloat(totalDueAmount)
+                    ? Number(totalDueAmount).toFixed(2)
+                    : totalDueAmount + ".00"
+                  // apiSchemaData?.valueTransferInfo?.dueAmount > 0
+                  //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
+                  //     ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
+                  //     : "0.00"
+                  //   : (apiSchemaData.status === MedexOrderStatus.NEW ||
+                  //     apiSchemaData.status === MedexOrderStatus.OPEN) &&
+                  //     isSelectedDiscretionaryDiscount
+                  //     ? isFloat(apiSchemaData?.totalAfterDiscount)
+                  //       ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
+                  //       : apiSchemaData?.totalAfterDiscount + ".00"
+                  //     : isFloat(totalDueAmount)
+                  //       ? Number(totalDueAmount).toFixed(2)
+                  //       : totalDueAmount + ".00"
                 }
-
               </div>
             </dd>
           </div>
-          {/* {hidecancel ||
-          apiSchemaData?.status === MedexOrderStatus.CANCELLED ||
-          (apiSchemaData?.status === MedexOrderStatus.CLOSED &&
-            totalRefundableAmount > 0) ||
-          apiSchemaData?.status ===
-            MedexOrderStatus.CANCELLATION_IN_PROGRESS ? ( */}
-
-          {/* <div className="flex justify-between">
-            {apiSchemaData?.status === MedexOrderStatus.CLOSED && apiSchemaData?.postBillDiscount?.discountInfo ? 
-            
-          <div className="-mt-2 sm:p-6">
-            <dt className="text-base font-normal text-gray-900">{apiSchemaData?.postBillDiscount?.discountStatus===DiscountStatus.pending ?'Final Payable Amount' : 'Final Paid Amount'} </dt>
-            <div className="text-sm text-gray-400">
-            Post billing discount
-            </div>
-            <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
-              <div className="flex items-baseline text-2xl font-semibold">
-                <span className="mr-2 text-sm font-medium text-gray-500">
-                  INR
-                </span>
-                {apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus.rejected ? Math.round(totalPaidAmount) : Math.round(totalPaidAfterPostBillDiscount)}
-              </div>
-            </dd>
-          </div>:null
-          }
-         
-          </div> */}
         </dl>
+
         <dl
           className={
             "grid grid-cols-1 rounded-lg bg-white overflow-hidden shadow divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0 md:divide-x"

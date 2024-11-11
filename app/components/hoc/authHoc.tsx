@@ -39,7 +39,7 @@ export default function withAuthHoc(WrappedComponent: any) {
           logout({ returnTo: window.location.origin });
         }, SESSION_DURATION);
       }
-    }, [isAuthenticated,SESSION_DURATION, logout]);
+    }, [isAuthenticated, SESSION_DURATION, logout]);
 
     useEffect(() => {
       if (isAuthenticated) {
@@ -74,8 +74,9 @@ export default function withAuthHoc(WrappedComponent: any) {
     }
 
     const localLogin = useCallback(
-      async ({ facilityId = undefined, role = undefined }) => {
 
+      async ({ facilityId = undefined, role = undefined }) => {
+        
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
         });
@@ -100,7 +101,7 @@ export default function withAuthHoc(WrappedComponent: any) {
         const objSession: any = prefRes.data?.preferences?.filter((objfil: any) => objfil?.preferenceType === PREFERENCE_TYPES?.SESSION_TIME_OUT);
         // console.log(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut), "objSession?.preferenceInfo?.sessionTimeOut")
         if (objSession?.length > 0) {
-          if(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut)>0){
+          if (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) > 0) {
             setSESSION_DURATION(() => (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) * 60 * 1000));
           }
         }

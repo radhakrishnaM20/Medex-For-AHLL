@@ -25,12 +25,18 @@ const SelectedDoctotVisitDetailPopUp = ({
   setConsultationDoctorData,
   consultationDoctorData,
   setVisitAction,
+  setTableItemData,
+  setApiData,
+  apiData,
+  tableItemData,
+  setDiscountInfo,
+  discountInfo,selectedAgreement
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
   // console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
-    setOpen(()=>false);
+    setOpen(() => false);
   };
   return (
     <div>
@@ -71,7 +77,6 @@ const SelectedDoctotVisitDetailPopUp = ({
                       </label>
                       <VisitDetails
                         open={openVisit}
-                        // setOpen={setOpenVisit}
                         visitData={visitData}
                         selectedDoctorDetails={selectedDoctorDetails}
                         setSelectedDoctorDetails={setSelectedDoctorDetails}
@@ -83,6 +88,13 @@ const SelectedDoctotVisitDetailPopUp = ({
                         doctorSourcefrom={doctorSourcefrom}
                         bookAppointmentData={bookAppointmentData}
                         setVisitAction={setVisitAction}
+                        setTableItemData={setTableItemData}
+                        setApiSchemaData={setApiData}
+                        apiSchemaData={ApiData}
+                        tableItemData={tableItemData}
+                        setDiscountInfo={setDiscountInfo}
+                        discountInfo={discountInfo}
+                        selectedAgreement={selectedAgreement}
                       />
                     </div>
                   </div>

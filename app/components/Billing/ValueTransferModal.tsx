@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import moment from "moment";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, RefundTypes } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
 import patientDepositService from "../../services/patientDeposit.service";
@@ -44,7 +44,7 @@ const ValueTransferModal = ({
     
     let patientDepositExists = false
     if (collectRefundDetails){
-      if (refundDetailsBank?.refundMode === "nonRefundable") {
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
           .then((res) => {
@@ -52,14 +52,14 @@ const ValueTransferModal = ({
           });
       } 
   
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists){
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
       }
       else if (
-        (refundDetailsBank?.refundMode === "refundable" &&
+        (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE &&
           (refundDetailsBank?.accountName === "" ||
             refundDetailsBank?.accountNo === "" ||
             refundDetailsBank?.ifsc === "" ||

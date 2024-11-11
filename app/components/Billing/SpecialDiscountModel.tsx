@@ -80,17 +80,15 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
   }
 
   const getDiscountValue = async (e: any) => {
-
-
     if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
       e.target.value = 0
       setAlertMessage('Enter valid discount')
       setAlertMessageStatus(true)
       setDiscountValue(() => 0);
       return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
+    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData?.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
       e.target.value = 0
-      setAlertMessage(`You can't apply for more than paid amount discount-${Number(ApischemaData.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
+      setAlertMessage(`You can't apply for more than paid amount discount-${Number(ApischemaData?.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
       setAlertMessageStatus(true)
       setDiscountValue(() => 0);
       return
@@ -99,12 +97,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       applyingDiscountInfo.discountValue = e.target.value
       setDiscountValue(e.target.value)
       setApplyingDiscountInfo(applyingDiscountInfo)
-
     }
-
-
-
-
   }
 
   const applyForClosedBillDiscount = async () => {
