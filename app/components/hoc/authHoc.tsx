@@ -39,7 +39,7 @@ export default function withAuthHoc(WrappedComponent: any) {
           logout({ returnTo: window.location.origin });
         }, SESSION_DURATION);
       }
-    }, [isAuthenticated, SESSION_DURATION, logout]);
+    }, [isAuthenticated,SESSION_DURATION, logout]);
 
     useEffect(() => {
       if (isAuthenticated) {
@@ -120,7 +120,7 @@ export default function withAuthHoc(WrappedComponent: any) {
       logout({ returnTo: `${window.location.origin}` });
     }, []);
 
-    // if (isLoading) return <MedeXLoadingOverlay />;
+    if (isLoading) return <MedeXLoadingOverlay />;
 
     // skip authentication to print page routes
     const printPageRoutePath = '/print';
