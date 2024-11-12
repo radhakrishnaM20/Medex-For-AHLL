@@ -34,7 +34,7 @@ function CancellationPharmacysDashboard() {
 
     const routeHandler = (order: any) => {
         Router.push({
-            pathname: "../billing/BillCancelProgressPage/",
+            pathname: "../pharmacy/cancel/pharmacycancelprogresspage/",
             query: { orderId: order?.orderId },
         });
     };
@@ -58,22 +58,19 @@ function CancellationPharmacysDashboard() {
 
     const cancellationInProgressData = async () => {
         setLoading(true);
-        //   const ordersToBeCancelled: any = await ordersService.getOrderByStatus(
-        //     MedexOrderStatus.CANCELLATION_IN_PROGRESS,
-        //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
-        //   );
+
         let approvals = [];
 
         try {
-            const ordersApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.ORDERS_APPROVAL);
-            const corporateApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.CORPORATE_APPROVAL);
+            const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.ORDERS_APPROVAL);
 
-            const ordersApprovalList = ordersApprovalResponse?.data?.approvalList || [];
-            const corporateApprovalList = corporateApprovalResponse?.data?.approvalList || [];
 
-            approvals = [...ordersApprovalList, ...corporateApprovalList];
+            const pharmacyApprovalList = pharmacyApprovalResponse?.data?.approvalList || [];
 
-            const cancellationInProgress: any = approvals?.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+
+            approvals = [...pharmacyApprovalList];
+
+            const cancellationInProgress: any = approvals?.filter((objPharmacy) => objPharmacy?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
 
             setCancellationInProgress(cancellationInProgress);
             setOrderDataByFilter(cancellationInProgress);
@@ -81,8 +78,6 @@ function CancellationPharmacysDashboard() {
             console.error("Error fetching approvals:", error);
         }
 
-        // setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
-        // setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
         setLoading(false);
     };
 
@@ -116,7 +111,7 @@ function CancellationPharmacysDashboard() {
                                         scope="col"
                                         className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                                     >
-                                        OrderId
+                                        PharmacyId
                                     </th>
                                     <th
                                         scope="col"
@@ -194,7 +189,7 @@ function CancellationPharmacysDashboard() {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 {order?.openInfo?.openedAt
-                                                    ? // mapOrderDate(contest?.openInfo?.openedAt)
+                                                    ?
                                                     dateNew(order?.openInfo?.openedAt)
                                                     : ""}
                                             </td>
@@ -267,7 +262,7 @@ function CancellationPharmacysDashboard() {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                 {order?.openInfo?.openedAt
-                                                    ? // mapOrderDate(contest?.openInfo?.openedAt)
+                                                    ?
                                                     dateNew(order?.openInfo?.openedAt)
                                                     : ""}
                                             </td>
