@@ -8,11 +8,11 @@ import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard"
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
 import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard"
 import PendingPostBillDiscount from '../../components/Billing/PendingPostBillDiscount'
-
 import React, { useEffect, useState } from "react";
 import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCardApprovalDashboard";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import CancellationPharmacysDashboard from "../../components/Pharmacy/Cancel/PharmacyOrderCancellation";
 
 class TabNames {
   static ORDERS = "Order Cancellation";
@@ -23,22 +23,23 @@ class TabNames {
   static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
   static VALUETRANSFER = "Value Transfer"
   static RATECARD_APPROVAL = "RateCard Approvals"
+  static PHARMACY = "Pharmacy Cancellation";
 }
 
 
 const cancellationDashboard = () => {
 
   const [tabs, setTabs] = useState([
-    { name: TabNames.ORDERS, href: "#", current: true,value:"isOrdersApprovalEnable"},
-    { name: TabNames.DEPOSITS, href: "#", current: false ,value:"isDepositsApprovalEnable"},
-    // { name: TabNames.CUSTOMORDERS, href: "#", current: false ,value:"isEmiApprovalTabEnable" },
-    { name: TabNames.EMI, href: "#", current: false,value:"isEmiApprovalTabEnable" },
-    { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false,value:"isPendingDiscountOrdersEnable" },
-    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false,value:"isPendingPostbillDiscountOrdersEnable" },
-    { name: TabNames.VALUETRANSFER, href: "#", current: false ,value:"isValueTransferEnable"},
-    { name: TabNames.RATECARD_APPROVAL, href: "#", current: false,value:"isRatecardApprovalsEnable" }
+    { name: TabNames.ORDERS, href: "#", current: true, value: "isOrdersApprovalEnable" },
+    { name: TabNames.DEPOSITS, href: "#", current: false, value: "isDepositsApprovalEnable" },
+    { name: TabNames.EMI, href: "#", current: false, value: "isEmiApprovalTabEnable" },
+    { name: TabNames.PENDINGDISCOUNTORDERS, href: "#", current: false, value: "isPendingDiscountOrdersEnable" },
+    { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false, value: "isPendingPostbillDiscountOrdersEnable" },
+    { name: TabNames.VALUETRANSFER, href: "#", current: false, value: "isValueTransferEnable" },
+    { name: TabNames.RATECARD_APPROVAL, href: "#", current: false, value: "isRatecardApprovalsEnable" },
+    { name: TabNames.PHARMACY, href: "#", current: false, value: "isPharmacyApprovalsEnable" }
   ]);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  // const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -52,19 +53,17 @@ const cancellationDashboard = () => {
 
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
-      let navPreferences:any = preferneces && preferneces.preferenceInfo ?
-        Object.keys(preferneces.preferenceInfo?.approvals?.config).map((key:any) => ({
+      // setOneHubUserPreferences(preferneces)
+      let navPreferences: any = preferneces && preferneces.preferenceInfo ?
+        Object.keys(preferneces.preferenceInfo?.approvals?.config).map((key: any) => ({
           key: key,
           value: preferneces.preferenceInfo.approvals.config[key]
         })) :
         [];
-      let objTabs=  tabs?.filter((defaultTabs)=>navPreferences?.some((scopes:any)=>scopes?.key===defaultTabs?.value && scopes?.value===true))
-        setTabs(()=>objTabs);
-        // console.log(objTabs,`ArrayArray1111`)
+      let objTabs = tabs?.filter((defaultTabs) => navPreferences?.some((scopes: any) => scopes?.key === defaultTabs?.value && scopes?.value === true))
+      setTabs(() => objTabs);
+      // console.log(objTabs,`ArrayArray1111`)
     }
-    
-
 
   };
 
@@ -80,7 +79,7 @@ const cancellationDashboard = () => {
     return classes.filter(Boolean).join(" ");
   }
   const renderSelectedTab = () => {
-    const selectedTab =tabs.find((t: any) => t.current)  ;
+    const selectedTab = tabs.find((t: any) => t.current);
     switch (selectedTab?.name) {
       case TabNames.ORDERS:
         return <CancellationOrdersDashboard />;
@@ -98,6 +97,8 @@ const cancellationDashboard = () => {
         return <ValueTransferApprovalDashboard />;
       case TabNames.RATECARD_APPROVAL:
         return <RateCardApprovalDashboard />;
+      case TabNames.PHARMACY:
+        return <CancellationPharmacysDashboard />;
 
     }
   };
@@ -112,7 +113,7 @@ const cancellationDashboard = () => {
                 id="tabs"
                 name="tabs"
                 className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
-                // defaultValue={tabs.find((tab: any) => tab.current).name}
+              // defaultValue={tabs.find((tab: any) => tab.current).name}
               >
                 {tabs.map((tab: any) => (
 

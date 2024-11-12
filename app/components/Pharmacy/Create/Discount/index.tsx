@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 
-import { DISCOUNT_APPLICABLE_TYPE, DiscountStatus, DiscountType, MedexDiagnosisStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
+import { DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES, DiscountStatus, DiscountType, MedexDiagnosisStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 import { ordersSchema } from "../../../../schemaFiles/orders";
 import ApplyDiscount from "../../../Billing/ApplyDiscount";
 import iamService from "../../../../services/iam.service";
@@ -38,8 +38,8 @@ const ApplyDiscountOnOrder = (props: any) => {
     let result: any[] = [];
     
     tableItemData.forEach((item: any) => {
-      if (item.discountInfo?.discount) {
-        if (item.discountInfo.discountType === "PERCENTAGE") {
+      if (item?.discountInfo?.discount) {
+        if (item?.discountInfo.discountType === DiscountType?.PERCENTAGE) {
           let unitAfterDiscount = (item.quantity * item.unitPrice) * ((100 - item.discountInfo.discount) / 100);
           let taxAmount = unitAfterDiscount * (Number(item.batchInfo.gstPer) / 100);
           item.priceAfterDiscount = unitAfterDiscount;

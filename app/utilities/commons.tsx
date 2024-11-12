@@ -1,6 +1,7 @@
 import moment from "moment";
 import { store } from "../redux/store";
 import PharmacyUsersService from "../services/pharmacyUsers.service";
+import { DiscountType } from "../models/MedexOrder";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -179,8 +180,9 @@ export function lineItemsFormat(data: any) {
       chargeHeadInfo: {},
       discountInfo: {
         discount: 0,
-        discountType: "PERCENTAGE",
-        isDiscountApplicable: true
+        discountType: DiscountType?.PERCENTAGE,
+        isDiscountApplicable: true,
+        discountRule:[]
       },
       group: {},
       inclusions: [],
@@ -204,7 +206,8 @@ export function lineItemsFormat(data: any) {
       taxAfterDiscount: 0,
       totalAfterDiscount: 0,
       unitPrice: item.ucp,
-      mrp: item.mrp
+      mrp: item.mrp,
+      priceAfterDiscount:0
     };
     result.push(obj);
   });
