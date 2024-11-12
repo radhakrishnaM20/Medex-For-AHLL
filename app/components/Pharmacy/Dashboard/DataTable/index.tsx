@@ -10,6 +10,7 @@ import {
   Pagination,
   PaginationProps,
   Select,
+  Statistic,
   Table,
   TableProps,
   Tooltip,
@@ -92,8 +93,7 @@ const DataTableComponent = () => {
     paginationData
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   const columns: TableProps<SampleDataType>["columns"] = [
     {
@@ -192,7 +192,7 @@ const DataTableComponent = () => {
         return (
           <div className="flex items-center">
             <Rupee />
-            <span>{value}</span>
+            <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
           </div>
         );
       },
@@ -422,6 +422,7 @@ const DataTableComponent = () => {
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
+        rowKey={(record) => record.orderId}
         showHeader={true}
         title={title}
         footer={footer}

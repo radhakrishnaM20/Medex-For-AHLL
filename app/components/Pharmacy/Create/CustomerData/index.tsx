@@ -3,7 +3,7 @@ import { NextRouter, useRouter } from "next/router";
 import { Button, Input, message, Radio, RadioChangeEvent } from "antd";
 
 import { addProductsToOrder, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
-import { convertBatchesToProducts, convertIntoOrderObj, lineItemsFormat } from "../../../../utilities/commons";
+import { convertBatchesToProducts, convertIntoOrderObj } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import checkoutService from "../../../../services/checkout.service";
@@ -35,10 +35,10 @@ const CustomerDataComponent = () => {
   const [template, setTemplate] = useState<string>("");
   const pharmacyOrdersService = new PharmacyOrdersService();
   const InputFields: any[] = [
-    { id: 1, label: "customer", title: "Customer", type: "input" },
-    { id: 2, label: "invoiceAddress", title: "Invoice Address", type: "textarea" },
-    { id: 3, label: "referralDoctor", title: "Referral Doctor", type: "select" },
-    { id: 4, label: "fromPrescription", title: "From Prescription", type: "radio" }
+    { id: 1, label: "customer", title: "Customer", type: "input", required: true },
+    { id: 2, label: "invoiceAddress", title: "Invoice Address", type: "textarea", required: false },
+    { id: 3, label: "referralDoctor", title: "Referral Doctor", type: "select", required: false },
+    { id: 4, label: "fromPrescription", title: "From Prescription", type: "radio", required: true }
   ];
 
   // side-effects
@@ -118,7 +118,7 @@ const CustomerDataComponent = () => {
       facilityInfo: decodedTokenInfo.facility,
       transactionSource: TransactionSource.PHARMACY,
       orderRefId: "",
-      lineItems: lineItemsFormat(products),
+      lineItems: products,
       successCallback: "",
       failureCallback: "",
       webhookUrl: pharmacyOrdersService.successCallback(),
@@ -132,7 +132,7 @@ const CustomerDataComponent = () => {
       checkoutStatus: "Initiated",
       isAllowPartialPayment: true,
       totalDiscountAmount: 0,
-      totalGSTAmount: convertBatchesToProducts(products).reduce((acc: any,item: any) => acc + Number(item.tax),0),
+      totalGSTAmount: products.reduce((acc: any,item: any) => acc + Number(item.taxAmount),0),
     };
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
@@ -209,7 +209,7 @@ const CustomerDataComponent = () => {
               key={inputField.id}
               className="flex items-center justify-between w-full"
             >
-              <label htmlFor={inputField.label}>{inputField.title}</label>
+              <label className="flex gap-1" htmlFor={inputField.label}>{inputField.title}{inputField.required && <span className="text-red-500">*</span>}</label>
               {(() => {
                 switch (inputField.type) {
                   case "select":

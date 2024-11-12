@@ -56,7 +56,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean }) => {
         onChange={(newValue) => setValue(newValue)}
         onSelect={(newValue) => {
           setValue(newValue);
-          setSearchString(newValue.label);
+          setSearchString(newValue.key);
           setOpenProductModal(true);
         }}
         onClear={() => {
@@ -66,7 +66,6 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean }) => {
         className="sm:w-2/3 md:w-2/3 lg:w-2/3 xl:w-1/2"
       />
       <ProductData
-        type="add"
         setRefChange={handleEmpty}
         productString={searchString}
         openProductModal={openProductModal}

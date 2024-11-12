@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 
-import { DiscountStatus, DiscountType } from "../../../../models/MedexOrder";
+import { DISCOUNT_APPLICABLE_TYPE, DiscountStatus, DiscountType, MedexDiagnosisStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 import { ordersSchema } from "../../../../schemaFiles/orders";
 import ApplyDiscount from "../../../Billing/ApplyDiscount";
 import iamService from "../../../../services/iam.service";
@@ -10,13 +10,15 @@ import { Sku_Type } from "../../../../models/MedexSku";
 import { RootState } from "../../../../redux/store";
 
 const ApplyDiscountOnOrder = (props: any) => {
-  const { setCheckOutBtn, lineItems } = props;
+  const { setCheckOutBtn, lineItems, setProducts } = props;
   const router: NextRouter = useRouter();
   const loggedInUser: any = useAppSelector((state: RootState) => state.loggedInUserInfo);
   let objOrderId: any = router.query.orderId;
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
+    (apiSchemaFormat.status = MedexOrderStatus.NEW),
+    (apiSchemaFormat.lineItems = lineItems),
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
@@ -28,11 +30,35 @@ const ApplyDiscountOnOrder = (props: any) => {
   const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] = useState<boolean>(false);
   const [discountApprover, setDiscountApprover] = useState();
   const [mappedItems, setMappedItems] = useState<any>();
-  const [apiSchemaData, setApiSchemaData] = useState<any>(apiSchemaFormat);
-  const [tableItemData, setTableItemData] = useState<any[]>(lineItems);
+  const [apiSchemaData, setApiSchemaData] = useState<any>({...apiSchemaFormat});
+  const [tableItemData, setTableItemData] = useState<any[]>([...lineItems]);
   const [discountInfo, setDiscountInfo] = useState<any>({});
 
+  useEffect(() => {
+    let result: any[] = [];
+    
+    tableItemData.forEach((item: any) => {
+      if (item.discountInfo?.discount) {
+        if (item.discountInfo.discountType === "PERCENTAGE") {
+          let unitAfterDiscount = (item.quantity * item.unitPrice) * ((100 - item.discountInfo.discount) / 100);
+          let taxAmount = unitAfterDiscount * (Number(item.batchInfo.gstPer) / 100);
+          item.priceAfterDiscount = unitAfterDiscount;
+          item.taxAfterDiscount = taxAmount;
+          item.totalAfterDiscount = parseFloat(Number(unitAfterDiscount + taxAmount).toPrecision(2));
+        } else {
+
+        }
+        item.discountInfo.discountApplied = true;
+        result.push(item);
+      } else {
+        result.push(item);
+      }
+    });
+    // setProducts(result);
+  },[tableItemData]);
+
   const applyDiscount = (item: any) => {
+    
     setDiscountInfo({ ...item });
     let tempTableItemData = [...lineItems];
     tempTableItemData = tableItemData?.map((res) => {
@@ -44,11 +70,11 @@ const ApplyDiscountOnOrder = (props: any) => {
             res.unitPrice * res.quantity -
             (res.unitPrice * res.quantity * item?.discountInfo?.discountValue) /
               100;
-          setTableItemData(tempTableItemData);
+              setTableItemData(tempTableItemData);
         } else {
           res.priceAfterDiscount =
             res.unitPrice * res.quantity - item?.discountInfo?.discountValue;
-          setTableItemData(tempTableItemData);
+            setTableItemData(tempTableItemData);
         }
       }
     });
@@ -77,10 +103,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     let toDate = new Date(item.endDate);
   };
 
-  const applyDiscountForDiscretionaryDiscount = async (
-    discount: any,
-    lineItems: any
-  ) => {
+  const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
     let tempApiData = { ...apiSchemaData };
     const updatedTableItemData = [];
     let registrationFee = 0;
@@ -170,12 +193,13 @@ const ApplyDiscountOnOrder = (props: any) => {
   return (
     <>
       <ApplyDiscount
+        discountType="PHARMACY"
         applyDiscount={applyDiscount}
         discountInfo={discountInfo}
         setDiscountInfo={setDiscountInfo}
         apiSchemaData={apiSchemaData}
         setApiSchemaData={setApiSchemaData}
-        tableItemData={tableItemData}
+        tableItemData={[...tableItemData]}
         setTableItemData={setTableItemData}
         mappedItems={mappedItems}
         setMappedItems={setMappedItems}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ConfigProvider, Empty, Table, TableColumnsType } from "antd";
+import { ConfigProvider, Empty, Statistic, Table, TableColumnsType } from "antd";
 import { TableRowSelection } from "antd/lib/table/interface";
 
 import { AppDispatch } from "../../../../redux/store";
@@ -30,18 +30,32 @@ const columns: TableColumnsType<any> = [
     fixed: "left",
   },
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
-  { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price" },
+  { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", render(value, record, index) {
+    return (
+      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+    )
+  }, },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount" },
-  { key: "netValue", dataIndex: "netValue", title: "MRP"  },
+  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", render(value, record, index) {
+    return (
+      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+    )
+  }, },
+  { key: "netValue", dataIndex: "netValue", title: "MRP", render(value, record, index) {
+    return (
+      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+    )
+  },  },
   {
     key: "price",
     dataIndex: "price",
     title: "Total",
     render(value: any, record: any, index: number) {
-      return <div>{value}</div>;
+      return (
+        <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+      )
     },
   },
 ];
@@ -55,7 +69,7 @@ const LineItems = (props: LineItemsProps) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]);
 
   const onSelectChange = (newSelectedRowKeys: any[]) => {
-    console.log("selectedRowKeys changed: ", newSelectedRowKeys);
+    // console.log("selectedRowKeys changed: ", newSelectedRowKeys);
     setIsLineItemSelected(!(newSelectedRowKeys.length > 0));
     dispatch(addSelectedLineItems(newSelectedRowKeys));
     setSelectedRowKeys(newSelectedRowKeys);
@@ -99,6 +113,7 @@ const LineItems = (props: LineItemsProps) => {
         rowSelection={rowSelection}
         id="pharmacy_order_table"
         showHeader={true}
+        rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
         bordered
         scroll={{ x: "max-content" }}
         pagination={false}

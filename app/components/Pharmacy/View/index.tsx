@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Badge, Button, Popover, Tooltip } from "antd";
+import { Badge, Button, Col, Popover, Row, Statistic, Tooltip } from "antd";
 import {
   ArrowLeftIcon,
   HomeIcon,
@@ -144,7 +144,9 @@ const OrderViewComponent = (props: OrderViewProps) => {
         phoneNumber: orderInfo.customerInfo.phoneNumber,
         userInfo: orderInfo.customerInfo.userInfo,
       },
-      checkoutAmount: Number((orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)),
+      checkoutAmount: Number(
+        (orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)
+      ),
       checkoutStatus: "Initiated",
       isAllowPartialPayment: true,
       totalDiscountAmount: 0,
@@ -168,7 +170,10 @@ const OrderViewComponent = (props: OrderViewProps) => {
     payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
     let response: any = await checkoutService.paymentCheckoutCreate(payload);
     if (response) {
-      let updateOrder: any = await pharmacyOrdersService.updateOrder({ checkoutId: response?.data?.checkoutId }, orderInfo.orderId);
+      let updateOrder: any = await pharmacyOrdersService.updateOrder(
+        { checkoutId: response?.data?.checkoutId },
+        orderInfo.orderId
+      );
       if (updateOrder) {
         let link = await checkoutService.connectRazorpaygateway(
           response?.data?.checkoutId,
@@ -181,7 +186,7 @@ const OrderViewComponent = (props: OrderViewProps) => {
         router.push(link);
       }
     }
-  };
+  }
 
   return (
     <>
@@ -195,25 +200,36 @@ const OrderViewComponent = (props: OrderViewProps) => {
       >
         <div className="shadow-md h-full rounded-md bg-white">
           <div className="header flex justify-between p-4 border-b-1 items-center">
-            <div className="flex items-center">
+            <div className="flex items-center gap-1">
               <Tooltip title="Go To Pharmacy Orders" placement="bottom">
                 <Button
                   onClick={() => router.push("/pharmacy/orders")}
+                  className="flex justify-center items-center"
                   type="text"
                   icon={<ArrowLeftIcon width={20} height={20} />}
                 ></Button>
               </Tooltip>
-              <div  className="text-green-700 flex gap-2 items-center font-bold text-xl">
+              <div className="text-green-700 flex gap-2 items-center font-bold text-xl">
                 {orderInfo?.orderDisplayId}
                 {renderOrderStatus()}
               </div>
             </div>
             <div className="flex gap-2">
-              { orderInfo.status === "partial" && <Button onClick={() => checkoutPartialAmount()} style={{ height: "40px" }} className="bg-[#00897B] border-[#00897B] text-md text-white font-bold rounded-md shadow-md">Checkout</Button>}
+              {orderInfo.status === "partial" && (
+                <Button
+                  onClick={() => checkoutPartialAmount()}
+                  style={{ height: "40px" }}
+                  className="bg-[#00897B] border-[#00897B] text-md text-white font-bold rounded-md shadow-md"
+                >
+                  Checkout
+                </Button>
+              )}
               <Button
                 onClick={() => setShowReturnPopup(true)}
                 disabled={isLineItemSelected}
-                className={`flex items-center gap-2 rounded-md bg-red-500 font-semibold text-white ${isLineItemSelected && "opacity-50"}`}
+                className={`flex items-center gap-2 rounded-md bg-red-500 font-semibold text-white ${
+                  isLineItemSelected && "opacity-50"
+                }`}
                 style={{ height: "40px" }}
                 icon={<ReceiptRefundIcon width={20} height={20} />}
               >
@@ -268,29 +284,17 @@ const OrderViewComponent = (props: OrderViewProps) => {
               setIsLineItemSelected={setIsLineItemSelected}
             />
           </div>
-          <div className="total-amount flex flex-col items-end float-right m-4">
-            <span className="grid grid-cols-2 gap-1 text-lg">
-              Total:{" "}
-              <span className="flex items-center justify-end ml-2">
-                <RupeeIcon width={16} height={16} />
-                {orderInfo?.totalAmount}
-              </span>
-            </span>
-            <span className="grid grid-cols-2 gap-1 text-lg">
-              Amount Paid:{" "}
-              <span className="flex items-center justify-end ml-2">
-                <RupeeIcon width={16} height={16} />
-                {orderInfo?.amountPaid}
-              </span>
-            </span>
-            <span className="grid grid-cols-2 gap-1 text-lg">
-              Remaining Amount:{" "}
-              <span className="flex items-center justify-end ml-2">
-                <RupeeIcon width={16} height={16} />
-              {(orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)}
-              </span>
-            </span>
-          </div>
+          <Row className="p-4" gutter={[0, 16]} justify="end" align="top">
+            <Col span={24} style={{ textAlign: 'right' }}>
+              <Statistic title="Total Amount" value={orderInfo?.totalAmount} precision={2} />
+            </Col>
+            <Col span={24} style={{ textAlign: 'right' }}>
+              <Statistic title="Amount Paid" value={orderInfo?.amountPaid} precision={2} />
+            </Col>
+            <Col span={24} style={{ textAlign: 'right' }}>
+              <Statistic title="Remaining Amount" value={(orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)} precision={2} />
+            </Col>
+          </Row>
         </div>
       </div>
     </>
@@ -298,4 +302,3 @@ const OrderViewComponent = (props: OrderViewProps) => {
 };
 
 export default OrderViewComponent;
-

@@ -29,8 +29,7 @@ class PharmacyUsersService {
 
   async getAllProductsInFacility(): Promise<any> {
     try {
-      const result = await axios({
-        method: HTTP_METHODS.POST,
+      const result = await axios({ method: HTTP_METHODS.POST,
         url: `${this.#scmConfig.url}/get_item_masters_by_location/13/`,
         headers: {
           Authorization: "Token ahll_scm@2024",
@@ -43,35 +42,15 @@ class PharmacyUsersService {
     }
   }
 
-  async searchProductsInFacility(payload: {
-    facility: string;
-    search: string;
-    type: string;
-  }): Promise<any> {
+  async searchProductsInFacility(payload: { facility: string; search: string; type?: string;}): Promise<any> {
     try {
-      if (payload.type === "batch") {
-        const result = await axios({
-          method: HTTP_METHODS.POST,
-          url: `${this.#scmConfig.url}/get_item_masters_by_loc_batchno/13/${
-            payload.search
-          }`,
-          headers: {
-            Authorization: "Token ahll_scm@2024",
-          },
-        });
-        return result.data;
-      } else {
-        const result = await axios({
-          method: HTTP_METHODS.POST,
-          url: `${this.#scmConfig.url}/get_item_masters_by_loc_search/13/${
-            payload.search
-          }`,
-          headers: {
-            Authorization: "Token ahll_scm@2024",
-          },
-        });
-        return result.data;
-      }
+      const result = await axios({ method: HTTP_METHODS.POST,
+        url: `${this.#scmConfig.url}/get_item_masters_by_loc_search/${payload.facility}/${payload.search}/`,
+        headers: {
+          Authorization: "Token ahll_scm@2024",
+        },
+      });
+      return result.data;
     } catch (error: any) {
       console.log(error);
       return error;
@@ -80,11 +59,8 @@ class PharmacyUsersService {
 
   async searchUserByMobileNumber(data: string): Promise<any> {
     try {
-      const result = await axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.#usersConfig.url}/${
-          this.#usersConfig.path.pharmacyUsers.getUsers
-        }?phoneNumber=${data}`,
+      const result = await axios({ method: HTTP_METHODS.GET,
+        url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?phoneNumber=${data}`,
       });
       return result.data === "" ? [] : result.data;
     } catch (error: any) {

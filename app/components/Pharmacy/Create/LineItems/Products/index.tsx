@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, InputNumber, Modal, Table } from "antd";
 
+import { lineItemsFormat } from "../../../../../utilities/commons";
 import { AppDispatch, RootState } from "../../../../../redux/store";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
@@ -11,13 +12,12 @@ import "antd/dist/antd.css";
 // types
 type ProductDataPropType = {
   productString: any;
-  type: string;
   openProductModal: boolean;
   setOpenProductModal: any;
   setRefChange: any;
 };
 const ProductData = (props: ProductDataPropType) => {
-  const { setRefChange, openProductModal, setOpenProductModal } = props;
+  const { productString, setRefChange, openProductModal, setOpenProductModal } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
   const { products } = useAppSelector(
@@ -33,7 +33,7 @@ const ProductData = (props: ProductDataPropType) => {
     {
       title: "S.No",
       dataIndex: "key",
-      key: "item_code",
+      key: "key",
       fixed: "left",
       render: (value: any, record: any, index: any) => {
         return (
@@ -45,8 +45,8 @@ const ProductData = (props: ProductDataPropType) => {
     },
     {
       title: "Product Code",
-      dataIndex: "item_code",
-      key: "item_code",
+      dataIndex: "itemCode",
+      key: "itemCode",
       fixed: "left",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
@@ -54,8 +54,8 @@ const ProductData = (props: ProductDataPropType) => {
     },
     {
       title: "Product Name",
-      dataIndex: "item_name",
-      key: "item_name",
+      dataIndex: "itemName",
+      key: "itemName",
       fixed: "left",
       render: (value: any) => {
         return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
@@ -63,26 +63,26 @@ const ProductData = (props: ProductDataPropType) => {
     },
     {
       title: "Batch No",
-      dataIndex: "batch_no",
-      key: "batch_no",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>;
       },
     },
     {
       title: "Expiry Date",
-      dataIndex: "expiry_date",
-      key: "expiry_date",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>;
       },
     },
     {
       title: "Available Quantity",
-      dataIndex: "available_quantity",
-      key: "available_quantity",
-      render: (value: any) => {
-        return <div style={{ width: "64px" }}>{value}</div>;
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.batchInfo.availableQuantity}</div>;
       },
     },
     {
@@ -91,22 +91,22 @@ const ProductData = (props: ProductDataPropType) => {
       key: "qunatity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
-          if (newValue <= record.available_quantity) {
+          if (newValue <= record.batchInfo.availableQuantity) {
             setQuantities((prev: any) => ({
               ...prev,
-              [`${record.item_code}+${record.batch_no}`]: newValue,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
             }));
             let errObj = JSON.parse(JSON.stringify(error));
-            delete errObj[`${record.item_code}+${record.batch_no}`];
+            delete errObj[`${record.itemCode}+${record.batchInfo.batchNo}`];
             setError(errObj);
           } else {
             setQuantities((prev: any) => ({
               ...prev,
-              [`${record.item_code}+${record.batch_no}`]: newValue,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
             }));
             setError((prev: any) => ({
               ...prev,
-              [`${record.item_code}+${record.batch_no}`]: true,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
             }));
           }
         };
@@ -117,12 +117,12 @@ const ProductData = (props: ProductDataPropType) => {
             style={{ width: "64px" }}
             min={1}
             className={`rounded-md border-gray-200 ${
-              error[`${record.item_code}+${record.batch_no}`]
+              error[`${record.itemCode}+${record.batchInfo.batchNo}`]
                 ? "border-red-500"
                 : ""
             }`}
             value={
-              quantities[`${record.item_code}+${record.batch_no}`] || value
+              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] || value
             }
           />
         );
@@ -132,16 +132,16 @@ const ProductData = (props: ProductDataPropType) => {
       title: "Unit Price",
       dataIndex: "ucp",
       key: "ucp",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.unitPrice}</div>;
       },
     },
     {
       title: "GST",
       dataIndex: "gst_per",
       key: "gst_per",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.batchInfo.gstPer}</div>;
       },
     },
     {
@@ -156,43 +156,34 @@ const ProductData = (props: ProductDataPropType) => {
 
   // side-effects
   useEffect(() => {
-    if (props.productString) {
+    if (productString !== "" && typeof productString !== "object") {
       (async () => {
-        let type = typeof props.productString === "object" ? "batch" : "text";
         let result = await pharmacyService.searchProductsInFacility({
-          facility: "1",
-          search: props.productString,
-          type: type,
+          facility: "13",
+          search: productString,
         });
         if (result && result.items_data) {
-          let productsList = result.items_data;
+          let productsList = lineItemsFormat(result.items_data);
           let productQuantites: any = {};
           productsList.forEach((item: any) => {
-            let existingProducts = products.find(
-              (product: any) => product.item_code === item.item_code
+            let existingProduct: any = products.find(
+              (product: any) => product.itemCode === item.itemCode
             );
-            if (existingProducts) {
-              existingProducts.batch_quantity.forEach((item: any) => {
-                productQuantites[
-                  `${existingProducts.item_code}+${item.batch_no}`
-                ] = item.quantity;
-              });
+            if (existingProduct) {
+              productQuantites[`${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`] = existingProduct.quantity;
             }
           });
           products.forEach((item: any) => {
-            item.batch_quantity.forEach((child: any) => {
-              productQuantites[`${item.item_code}+${child.batch_no}`] =
-                child.quantity;
-            });
+            productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] = item.quantity;
           });
           setQuantities(productQuantites);
-          setAvailableProducts(result.items_data);
+          setAvailableProducts(productsList);
         } else {
           setAvailableProducts([]);
         }
       })();
     }
-  }, [props.productString]);
+  }, [productString]);
 
   // clear state
   function clearData(): void {
@@ -206,54 +197,22 @@ const ProductData = (props: ProductDataPropType) => {
     let productPayload: any[] = [...products];
     Object.keys(quantities).forEach((item) => {
       let [code, batch] = item.split("+");
-      let itemPresent: any = availableproducts.find((product: any) => product.item_code === code && product.batch_no === batch);
+      let itemPresent: any = availableproducts.find((product: any) => product.itemCode === code && product.batchInfo.batchNo === batch);
       if (itemPresent && quantities[item] > 0) {
-        let findIndex: number = productPayload.findIndex((product: any) => product.item_name === itemPresent.item_name);
+        let findIndex: number = productPayload.findIndex((product: any) => product.itemName === itemPresent.itemName);
         if (findIndex === -1) {
-          let obj: any = {
-            item_name: itemPresent.item_name,
-            item_code: itemPresent.item_code,
-            quantity: quantities[item],
-            batch_quantity: [],
-          };
-          obj["batch_quantity"].push({
-            quantity: quantities[item],
-            batch_no: batch,
-            gst_per: itemPresent.gst_per,
-            expiry_date: itemPresent.expiry_date,
-            ucp: itemPresent.ucp,
-            mrp: itemPresent.mrp,
-          });
+          let obj = {
+            ...itemPresent, quantity: quantities[item],
+            netValue: itemPresent.unitPrice * quantities[item] + ((itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100),
+            taxAmount: (itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100 ,
+            price: (itemPresent.unitPrice * quantities[item]),
+          };  
           productPayload.push(obj);
         } else {
-          let batchIndex = productPayload[findIndex].batch_quantity.findIndex(
-            (item: any) => item.batch_no === batch
-          );
-          if (batchIndex === -1) {
-            productPayload[findIndex] = {
-              ...productPayload[findIndex],
-              quantity: productPayload[findIndex].quantity + quantities[item],
-              batch_quantity: [
-                ...productPayload[findIndex].batch_quantity,
-                { quantity: quantities[item], batch_no: batch, ucp: itemPresent.ucp,
-                  mrp: itemPresent.mrp, gst_per: itemPresent.gst_per, expiry_date: itemPresent.expiry_date },
-              ],
-            };
-          } else {
-            productPayload[findIndex] = {
-              ...productPayload[findIndex],
-              batch_quantity: productPayload[findIndex].batch_quantity.map(
-                (batch_one: any) => {
-                  if (batch_one.batch_no === batch) {
-                    return { quantity: quantities[item], batch_no: batch, ucp: itemPresent.ucp,
-                      mrp: itemPresent.mrp, gst_per: itemPresent.gst_per, expiry_date: itemPresent.expiry_date };
-                  }
-                  return batch_one; // Return the unchanged item for other batches
-                }
-              ),
-            };
-            productPayload[findIndex] = { ...productPayload[findIndex], quantity: productPayload[findIndex].batch_quantity.reduce((acc: any, item: any) => acc + item.quantity, 0)};
-          }
+          productPayload[findIndex] = { ...itemPresent, quantity: quantities[item],
+            netValue: (itemPresent.unitPrice * quantities[item]) + ((itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100),
+            taxAmount: (Number(itemPresent.unitPrice) * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100 ,
+            price: itemPresent.unitPrice * quantities[item], }
         }
       }
     });
@@ -287,16 +246,24 @@ const ProductData = (props: ProductDataPropType) => {
   function renderQuantity(): number {
     let count: number = 0;
     availableproducts.forEach((product: any) => {
-      count += quantities[product.item_code + "+" + product.batch_no] ? quantities[product.item_code + "+" + product.batch_no] : 0;
+      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo] ? quantities[product.itemCode + "+" + product.batchInfo.batchNo] : 0;
     });
     return count;
   };
 
   function renderHeader() {
+    if (availableproducts && availableproducts[0]?.itemName) {
+      return (
+        <div className="grid grid-cols-2 items-center w-max divide-x-2 divide-gray-500">
+          <span className="pr-2">{availableproducts[0]?.itemName}</span>
+          <span className="pl-2">Quantity - {renderQuantity()}</span>
+        </div>
+      );
+    }
 
     return (
       <div className="grid grid-cols-2 items-center w-max divide-x-2 divide-gray-500">
-        <span className="pr-2">{props.productString}</span>
+        <span className="pr-2">{productString}</span>
         <span className="pl-2">Quantity - {renderQuantity()}</span>
       </div>
     );
@@ -319,6 +286,7 @@ const ProductData = (props: ProductDataPropType) => {
           {availableproducts.length > 0 ? (
             <Table
               className="rounded-md"
+              rowKey={(record: any) => `${record.itemCode}+${record.batchInfo.batchNo}`}
               scroll={{ x: "max-content", y: 420 }}
               pagination={false}
               bordered

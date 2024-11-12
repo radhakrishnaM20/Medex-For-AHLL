@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
-import { Button, ConfigProvider, Empty, Table, Tooltip } from "antd";
-import { PencilOutline } from "heroicons-react";
-import { XIcon } from "@heroicons/react/outline";
+import {
+  Button,
+  Col,
+  ConfigProvider,
+  Empty,
+  Row,
+  Statistic,
+  Table,
+  TableColumnsType,
+  Tooltip,
+} from "antd";
+import { XIcon, PencilIcon } from "@heroicons/react/outline";
 
 import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
-import { convertBatchesToProducts } from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import Rupee from "../../../../public/images/rupee.svg";
@@ -17,31 +25,38 @@ import "antd/dist/antd.css";
 const LineItemsComponent = () => {
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products } = useAppSelector(
+    (state: RootState) => state.pharmacyOrders
+  );
   // component variables
-  const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
+  const [openProductSearchModal, setOpenProductSearchModal] =
+    useState<boolean>(false);
   const [productsAvailable, setProducts] = useState<any[]>([]);
   const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
   const [editProduct, setEditProduct] = useState<any>({});
 
-  const columns: any["columns"] = [
+  const columns: TableColumnsType<any> = [
     {
       title: "S.No",
       dataIndex: "key",
       key: "key",
       fixed: "left",
       render(value: any, record: any, index: any) {
-        return <div className="w-4" key={index}>{index + 1}</div>;
+        return (
+          <div className="w-12" key={index}>
+            {index + 1}
+          </div>
+        );
       },
     },
     {
       title: "Item Name",
-      dataIndex: "item_name",
-      key: "item_name",
+      dataIndex: "itemName",
+      key: "itemName",
       fixed: "left",
       render(value: any, record: any, index: any) {
-        return <div style={{ width: "200px" }}>{value}</div>
-      }
+        return <div style={{ width: "200px" }}>{value}</div>;
+      },
     },
     {
       title: "Quantity",
@@ -51,68 +66,122 @@ const LineItemsComponent = () => {
         return <div className="w-20">{value}</div>;
       },
     },
-    { title: "Batch No", dataIndex: "batch_no", key: "batch_no", render: (value: any, record: any) => { return (<div className="w-16">{value}</div>) } },
-    { title: "MRP", dataIndex: "mrp", key: "mrp", render: (value: any, record: any) => { return (<div className="w-16">{value}</div>) } },
-    { title: "Tax Amount", dataIndex: "tax", key: "tax", render:(value: any, record: any) => {return (<div className="w-16">{value}</div>)} },
-    { title: "Total", dataIndex: "total", key: "total", render: (value: any, record: any) => { return (<div>{value}</div>) } },
+    {
+      title: "Batch No",
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div className="w-16">{record.batchInfo.batchNo}</div>;
+      },
+    },
+    {
+      title: "Unit Price",
+      dataIndex: "unitPrice",
+      key: "unitPrice",
+      render: (value: any, record: any) => {
+        return <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />;
+      },
+    },
+    {
+      title: "Tax Amount",
+      dataIndex: "taxAmount",
+      key: "taxAmount",
+      render: (value: any, record: any) => {
+        if (record.discountInfo?.discountApplied) {
+          return <div className="w-16">{record.taxAfterDiscount}</div>;
+        }
+        return <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />;
+      },
+    },
+    {
+      title: "Total",
+      dataIndex: "netValue",
+      key: "netValue",
+      render: (value: any, record: any) => {
+        if (record.discountInfo?.discountApplied) {
+          return <Statistic valueStyle={{ fontSize: "14px" }} value={record.totalAfterDiscount} precision={2} />
+        }
+        return (
+          <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+        )
+      },
+    },
     {
       title: "Actions",
       dataIndex: "",
       key: "",
       render(value: any, record: any, index: any) {
-
         function clearProduct(record: any) {
-
           let filterProds = products.filter((item: any) => {
-            // Find the index of the batch that matches the `batch_no`
-            let batchIndex = item.batch_quantity.findIndex((batch: any) => record.batch_no === batch.batch_no);
-          
-            if (batchIndex === -1) {
-              // If the batch isn't found, keep the product
-              return true;
-            } else if (item.batch_quantity.length === 1) {
-              // If there is only one batch and it matches, remove the entire product
-              return false;
-            } else {
-              // If there are multiple batches, remove only the matching batch
-              item.batch_quantity = [
-                ...item.batch_quantity.slice(0, batchIndex),
-                ...item.batch_quantity.slice(batchIndex + 1)
-              ];
+            if (item.itemCode === record.itemCode && item.batchInfo.batchNo === record.batchInfo.batchNo) {
               return true;
             }
-          });          
+            return false;
+          });
           dispatch(addProductsToOrder(filterProds));
         }
 
         return (
           <div className="flex gap-1 items-center">
             <Tooltip title="Edit Item" placement="bottom">
-            <Button
-              onClick={() => {setEditProduct(record.item_name); setOpenProductSearchModal(true)}}
-              type="link"
-              icon={<PencilOutline color="#000" width={20} height={20} />}
-            ></Button>
+              <Button
+                onClick={() => {
+                  setEditProduct(record.itemId);
+                  setOpenProductSearchModal(true);
+                }}
+                type="link"
+                icon={<PencilIcon color="#000" width={20} height={20} />}
+              ></Button>
             </Tooltip>
             <Tooltip placement="bottom" title="Remove Item">
-            <Button
-              onClick={() => clearProduct(record)}
-              type="link"
-              icon={<XIcon color="#ef4444" width={20} height={20} />}
-            ></Button>
+              <Button
+                onClick={() => clearProduct(record)}
+                type="link"
+                icon={<XIcon color="#ef4444" width={20} height={20} />}
+              ></Button>
             </Tooltip>
           </div>
         );
       },
     },
   ];
-  
+
+  const [columnVals, setColumnVals] = useState<any[]>([...columns]);
+
   // side-effects
   useEffect(() => {
     if (products) {
-      let result: any = convertBatchesToProducts(products);
-      
-      setProducts(result);
+      let discountAvailable = products.some(
+        (item: any) => item.discountInfo?.discountApplied === true
+      );
+      if (discountAvailable) {
+        let newCols: any = {
+          title: "Discount",
+          dataIndex: "discountInfo",
+          key: "discountInfo",
+          render: (value: any, record: any) => {
+            return <div className="w-12">{record.discountInfo.discount}</div>;
+          },
+        };
+        let index = columnVals.findIndex(
+          (child: any) => child.key === "discountInfo"
+        );
+        if (index === -1) {
+          let result = [...columnVals];
+          result.splice(5, 0, newCols);
+          setColumnVals(result);
+        }
+      } else {
+        let index = columnVals.findIndex(
+          (child: any) => child.key === "discountInfo"
+        );
+        if (index !== -1) {
+          let result = [...columnVals];
+          result.splice(index, 1);
+          setColumnVals(result);
+        }
+      }
+      setProducts(products);
     }
   }, [products]);
 
@@ -127,26 +196,55 @@ const LineItemsComponent = () => {
     }
   };
 
-  function generateTotal() {
+  function generateAmount(type: string): string {
     let count = 0;
-    productsAvailable?.forEach((product: any) => {
-      product.batch_quantity.forEach((item: any) => {
-        let taxAmt: number = Number(item.ucp) * (Number(item.gst_per) / 100) * item.quantity;
-        count += (taxAmt + (Number(item.ucp) * item.quantity));
-      })
-    });
+    switch (type) {
+      case "discount":
+        productsAvailable?.forEach((product: any) => {
+          if (product.discountInfo?.discountApplied) {
+            let discountAmount =
+              product.quantity *
+              product.unitPrice *
+              ((product.discountInfo.discount) / 100);
+      
+            count += discountAmount;
+            return;
+          }
+        });
+        break;
+      case "total":
+        productsAvailable?.forEach((product: any) => {
+          if (product.discountInfo?.discountApplied) {
+            count += parseFloat(product.totalAfterDiscount);
+            return;
+          }
+          count += parseFloat(product.netValue);
+          return;
+        });
+        break;
+      default:
+        break;
+    }
     return Number(count).toFixed(2);
   }
+
+  function handleLineItemsFunction(data: any[]) {
+    ;
+    setProducts(data);
+  };
 
   return (
     <>
       <div className="flex flex-col gap-4">
         <div className="flex w-full px-4 pt-4">
-          <InfiniteScrollAutoComplete disabled={Object.keys(customerInfo).length === 0} />
+          <InfiniteScrollAutoComplete
+            disabled={Object.keys(customerInfo).length === 0}
+          />
         </div>
         <ConfigProvider renderEmpty={renderEmpty}>
           <Table
             scroll={{ x: "max-content", y: 240 }}
+            rowKey={(record: any) => record.itemCode}
             dataSource={productsAvailable}
             locale={{
               emptyText: (
@@ -158,26 +256,31 @@ const LineItemsComponent = () => {
             }}
             className="rounded-none"
             pagination={false}
-            columns={columns}
+            columns={columnVals}
           ></Table>
         </ConfigProvider>
         <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
-          {
-            products.length > 0 && 
-            <ApplyDiscountOnOrder lineItems={products} setCheckOutBtn={setCheckOutBtn} />
-          }
-          <div className="flex justify-center items-center gap-2 text-2xl font-light">
-            <span>Total: </span>
-            <span className="flex items-center">
-              <Rupee width={20} height={20} />
-              {generateTotal()}
-            </span>
-          </div>
+          {products.length > 0 && (
+            <ApplyDiscountOnOrder
+              setProducts={handleLineItemsFunction}
+              lineItems={products}
+              setCheckOutBtn={setCheckOutBtn}
+            />
+          )}
+          <Row className="p-4" gutter={[0, 16]} justify="end" align="top">
+            {
+              productsAvailable.some(
+                (item: any) => item.discountInfo?.discountApplied === true
+              ) && <Col span={24} style={{ textAlign: 'right' }}><Statistic title="Total Discount" value={generateAmount("discount")} precision={2} /></Col>
+            }
+            <Col span={24} style={{ textAlign: 'right' }}>
+              <Statistic title="Total Amount" value={generateAmount("total")} precision={2} />
+            </Col>
+          </Row>
         </div>
       </div>
       <ProductData
         productString={editProduct}
-        type={"edit"}
         openProductModal={openProductSearchModal}
         setOpenProductModal={setOpenProductSearchModal}
         setRefChange={setEditProduct}

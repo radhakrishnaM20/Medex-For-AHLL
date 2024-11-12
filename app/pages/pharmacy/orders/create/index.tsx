@@ -3,12 +3,12 @@ import { NextRouter, useRouter } from "next/router";
 
 import { addActiveOrder, addProductsAvailableInFacility, addProductsToOrder, addReferralDoctorsList, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import { convertOrderObjIntoUserAndOrder } from "../../../../utilities/commons";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import CreateOrderComponent from "../../../../components/Pharmacy/Create";
+import referralService from "../../../../services/referrals.service";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
-import { convertOrderObjIntoUserAndOrder } from "../../../../utilities/commons";
-import referralService from "../../../../services/referrals.service";
 
 const CreateOrderPage = () => {
     const router: NextRouter = useRouter();
@@ -22,7 +22,7 @@ const CreateOrderPage = () => {
             let result = await pharmacyUsersService.getAllProductsInFacility();
             if (result) {
                 result = result.map((item: any) => {
-                  return { label: item.item_name, value: item.item_code }
+                  return { key: item.item_id, label: item.item_name, value: item.item_code }
                 })
                 dispatch(addProductsAvailableInFacility(result));
             }
@@ -57,7 +57,6 @@ const CreateOrderPage = () => {
             setCurrentOrder(router.query.orderId);
         };
     },[router.query]);
-
 
     return (
         <CreateOrderComponent />

@@ -155,6 +155,7 @@ export function convertBatchesToProducts(data: any) {
       let obj = {
         ...item,
         batch_no: batchItem.batch_no,
+        gst_per: batchItem.gst_per,
         quantity: batchItem.quantity,
         expiry_date: batchItem.expiry_date,
         tax: calculateFunction(batchItem, "tax"),
@@ -169,36 +170,41 @@ export function convertBatchesToProducts(data: any) {
 
 export function lineItemsFormat(data: any) {
   let result: any[] = [];
-  let itemsArr = convertBatchesToProducts(data);
-  
+  let itemsArr = [...data];
   itemsArr.forEach((item: any) => {
     let obj = {
       aggrementInfo: {},
-      batchInfo: {batchNo: item.batch_no, expiryDate: item.expiry_date},
+      batchInfo: {batchNo: item.batch_no, gstPer: item.gst_per, expiryDate: item.expiry_date, availableQuantity: item.available_quantity},
       cancelRequestRaised: false,
       chargeHeadInfo: {},
+      discountInfo: {
+        discount: 0,
+        discountType: "PERCENTAGE",
+        isDiscountApplicable: true
+      },
       group: {},
       inclusions: [],
       itemCode: item.item_code,
       itemDescription: "",
-      itemId: "",
+      itemId: item.itemId,
       itemName: item.item_name,
       itemType: "pharmacy",
-      netValue: Number(item.mrp),
-      price: Number(item.total),
-      quantity: item.quantity,
+      netValue: 0, // price + tax
+      price: 0,
+      quantity: 0,
       sponsershipAmount: 0,
       sponsershipInfo: {},
       status: "created",
       statusLog: [],
       subGroup: {},
       targetFacilityInfo: {},
-      taxAmount: Number(item.tax),
+      taxAmount: 0,
       taxAmounts: [],
       taxGroupInfo: {},
       taxAfterDiscount: 0,
-      totalAfterDiscount: item.quantity * item.mrp,
-      unitPrice: parseFloat(Number(item.mrp / item.quantity).toFixed(2)),
+      totalAfterDiscount: 0,
+      unitPrice: item.ucp,
+      mrp: item.mrp
     };
     result.push(obj);
   });

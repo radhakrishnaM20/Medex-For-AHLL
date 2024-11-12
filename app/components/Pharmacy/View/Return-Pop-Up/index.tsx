@@ -139,7 +139,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (showReturnPopup) {
       selectedLineItems.forEach((item: any) => {
         let [code, batch] = item.split("+");
-        let lineItem = items.find((line: any) => line.itemCode === code);
+        let lineItem = items.find((line: any) => line.itemCode === code && line.batchInfo.batchNo === batch);
         let currentBatch = lineItem.batchInfo;
         let obj = {
           ...lineItem,
@@ -195,7 +195,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       onFieldsChange={handleChanges}
       onFinish={onSubmit}
     >
-        <Table className="rounded-md" scroll={{ x: "max-content", y: 300 }} pagination={false} bordered dataSource={tableItems} columns={columns}></Table>
+        <Table rowKey={(record: any) => `${record.itemCode}+${record.batchInfo.batchNo}`} className="rounded-md" scroll={{ x: "max-content", y: 300 }} pagination={false} bordered dataSource={tableItems} columns={columns}></Table>
         <div className="refund-info flex flex-col gap-2 mt-4">
           <div className="grid gap-x-6 gap-y-4 grid-cols-4">
             {returnInfoItems.map((refundItem: any, index: number) => (
@@ -261,7 +261,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               </div>
             ))}
           </div>
-            </div>
+        </div>
           }
         </div>
       </Form>

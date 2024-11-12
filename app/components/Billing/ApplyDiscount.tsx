@@ -54,7 +54,8 @@ function ApplyDiscount({
   setDiscountApprover,
   setCheckOutButtonDisbale,
   cleardiscountButtonDisbale,
-  setCleardiscountButtonDisbale
+  setCleardiscountButtonDisbale,
+  discountType
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -163,11 +164,15 @@ function ApplyDiscount({
   const callDiscountPlans = async () => {
     let discountPlans: any = [];
     if (getScopes?.length > 0) {
+      
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS
       );
       discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+      if (discountType) {
+        
+      }
     }
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
@@ -328,6 +333,14 @@ function ApplyDiscount({
 
           // console.log("item-SKU", discObject?.[j]);
         }
+        // based on pharmacy
+      else if (
+        discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.PHARMACY
+      ) {
+        discountValue = discObject?.[j]?.discountValue;
+        discountType = discObject?.[j]?.discountType;
+        discountRule = discObject?.[j];
+      }
         if (discObject?.length === j + 1) {
           // console.log(
           //   discountType,
@@ -491,6 +504,17 @@ function ApplyDiscount({
         //   discountValue,
         //   "discountValuediscountValuediscountValuediscountValue"
         // );
+        // lineItem = {
+        //   ...lineItem, 
+        //   discountInfo: {
+        //     ...lineItem.discountInfo,
+        //     discountType: discountType
+        //     ? discountType
+        //     : DiscountType?.PERCENTAGE,
+        //     discount: discountValue ? discountValue : 0,
+        //     discountRule: discountRule,
+        //   }
+        // }
         lineItem.discountInfo.discountType = discountType
           ? discountType
           : DiscountType?.PERCENTAGE;

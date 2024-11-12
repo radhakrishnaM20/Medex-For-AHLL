@@ -127,12 +127,7 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
       footer=""
       className="w-max"
     >
-      <Form
-        form={form}
-        name="customer-form"
-        onFieldsChange={handleChanges}
-        onFinish={onSubmit}
-      >
+      <Form form={form} name="customer-form" onFieldsChange={handleChanges} onFinish={onSubmit}>
         <div className="mb-2 text-lg border-b-2 border-gray-200">
           Basic Details
         </div>
@@ -144,8 +139,8 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
               type: string;
               maxLength?: number;
               required: boolean;
-            }) => (
-              <div>
+            }, index: number) => (
+              <div key={`${inputField.label}_${index}`}>
                 <label>
                   {convertString(inputField.label)}
                   {inputField.required && (
@@ -252,10 +247,9 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
               field: string;
               maxLength?: number;
               required: boolean;
-            }) => (
-              <Form.Item
-                key={inputField.label}
-                className={`w-80 lg:w-64 md:w-52 sm:w-40 mb-0`}
+            }, index: number) => (
+              <div
+                key={`${inputField.label}_${index}`}
               >
                 <label>
                   {convertString(inputField.label)}
@@ -292,29 +286,31 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                     
                   }
                 })()}
-              </Form.Item>
+              </div>
             )
           )}
         </div>
-        <div className="flex justify-end gap-2">
-          <Button
-            htmlType="reset"
-            onClick={() => {
-              dispatch({ type: "reset" });
-              form.resetFields();
-              setShowUserModal(false);
-            }}
-            className="rounded-md font-semibold bg-white text-black border-white focus:border-white shadow-md"
-          >
-            Cancel
-          </Button>
-          <Button
-            htmlType="submit"
-            className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
-          >
-            Submit
-          </Button>
-        </div>
+        <Form.Item>
+          <div className="flex justify-end gap-2">
+            <Button
+              htmlType="reset"
+              onClick={() => {
+                dispatch({ type: "reset" });
+                form.resetFields();
+                setShowUserModal(false);
+              }}
+              className="rounded-md font-semibold bg-white text-black border-white focus:border-white shadow-md"
+            >
+              Cancel
+            </Button>
+            <Button
+              htmlType="submit"
+              className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
+            >
+              Submit
+            </Button>
+          </div>
+        </Form.Item>
       </Form>
     </Modal>
   );
