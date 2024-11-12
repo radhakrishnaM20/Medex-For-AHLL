@@ -10,4 +10,5 @@ export class Sku_Type {
 }
 export class Sku_Category {
     static MULTI_VISIT_PACKAGE = 'MULTI_VISIT_PACKAGE';
+    static CORPORATE_PACKAGE = 'corporate';
 }

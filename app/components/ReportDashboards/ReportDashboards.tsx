@@ -1939,7 +1939,7 @@ const ReportDashboards = (tableId: any) => {
                     options={allListOfReportCategory}
                     onChange={(e: any) => getListOfAllTypesOfTemplates(e)}
                     getOptionLabel={(option: any) => option.label}
-                    getOptionValue={(option) => option.value}
+                    getOptionValue={(option:any) => option.value}
                     value={selectedReportCategoryValue}
                     // hideSelectedOptions={true}
                     // closeMenuOnSelect={false}

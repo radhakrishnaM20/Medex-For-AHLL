@@ -1,3 +1,5 @@
+import { DISCOUNT_TYPES, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus } from "../../models/MedexOrder";
+import { Sku_Type } from "../../models/MedexSku";
 import ordersService from "../../services/orders.service";
 
 //================ GetServiceByStaus Function Starts=============//
@@ -102,7 +104,7 @@ export const dateHandlerfunction = async (apiData: any) => {
 
 
 
-export const dateNew = (handleDate: any)=>{
+export const dateNew = (handleDate: any) => {
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -112,70 +114,232 @@ export const dateNew = (handleDate: any)=>{
   const check = `${dt}-${month}-${year}`;
   return check;
 }
-export const dateNewc = (handleDate: any)=>{
+export const dateNewc = (handleDate: any) => {
   const unixTimestamp = handleDate;
   const date = new Date(unixTimestamp * 1000);
   const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
   const year = date.getFullYear();
   const month = months[date.getMonth()];
   let dt = String(date.getDate());
-  if (Number(dt)< 10) {
-  dt = "0" + dt;
+  if (Number(dt) < 10) {
+    dt = "0" + dt;
   }
   //const check = `${dt}/${month}/${year}`;
-   const check = `${year}-${month}-${dt}`;
+  const check = `${year}-${month}-${dt}`;
   return check;
 }
-export const dateNewr = (handleDate: any)=>{
-  if(handleDate==0)
-  {
+export const dateNewr = (handleDate: any) => {
+  if (handleDate == 0) {
     const unixTimestamp = handleDate;
-  const date = new Date(unixTimestamp * 1000);
-  const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-  const year = date.getFullYear();
-  const month = months[date.getMonth()];
-  let dt = date.getDate(); 
-  const check = `${year}-${month}-${dt}`;
-  return check;
+    const date = new Date(unixTimestamp * 1000);
+    const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+    const year = date.getFullYear();
+    const month = months[date.getMonth()];
+    let dt = date.getDate();
+    const check = `${year}-${month}-${dt}`;
+    return check;
   }
-  else{
-  const unixTimestamp = handleDate;
-  const date = new Date(unixTimestamp * 1000);
-  const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-  const year = date.getFullYear();
-  const month = months[date.getMonth()];
-  let dt = String(date.getDate());
-  if (Number(dt)< 10) {
-  dt = "0" + dt;
+  else {
+    const unixTimestamp = handleDate;
+    const date = new Date(unixTimestamp * 1000);
+    const months = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+    const year = date.getFullYear();
+    const month = months[date.getMonth()];
+    let dt = String(date.getDate());
+    if (Number(dt) < 10) {
+      dt = "0" + dt;
+    }
+    const check = `${year}-${month}-${dt}`;
+    return check;
   }
-  const check = `${year}-${month}-${dt}`;
-  return check;
-}
 
 }
 
-export const isFloat=(number:any)=>{
+export const isFloat = (number: any) => {
   return Number(number) === number && number % 1 !== 0;
 }
 
-export  const returnNumberInDecimal=(number:any)=>{
-  if(number && number >= 0){
-    if(isFloat(number)){
+export const returnNumberInDecimal = (number: any) => {
+  if (number && number >= 0) {
+    if (isFloat(number)) {
       return Number(number.toFixed(2))
-    }else{
-      return Number(number+'.00')
+    } else {
+      return Number(number + '.00')
     }
   }
-  else if (number && number < 0){
+  else if (number && number < 0) {
     number = - Number(number)
-    if(isFloat(number)){
+    if (isFloat(number)) {
       return Number(number.toFixed(2))
-    }else{
-      return Number(number+'.00')
+    } else {
+      return Number(number + '.00')
     }
   }
   else {
     return Number(0.00)
   }
-    
+
 }
+
+let localTotalRefundableAmount = 0;
+let localTotalRefundForPostBillDiscount = 0;
+let localTotalDueAmount = 0;
+
+
+
+export const getDataCalculation = (objTableItemData: any, apiSchemaData: any) => {
+
+  let localTotalPaidAmount = apiSchemaData?.payments?.reduce((accumulator: any, item: any) => {
+    const total = Number(item?.paymentAmount) || 0;
+    return accumulator + total;
+  }, 0);
+
+  let localRefundToSponsor = objTableItemData?.reduce(function (
+    accumulator: any,
+    item: any
+  ) {
+    return item?.status === LineItemStatus.CANCEL_REQUESTED //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+      ? Number(accumulator) + Number(item?.sponsorshipAmount)
+      : Number(accumulator) + Number(0);
+  },
+    0);
+
+  let localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
+    (acc: any, item: any) => {
+      if (item?.status === LineItemStatus.CANCELLED) {
+        acc += Number(item?.sponsorshipAmount);
+      }
+      return acc;
+    },
+    0
+  );
+  if (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus?.rejected) {
+    localTotalRefundForPostBillDiscount = apiSchemaData?.postBillDiscount?.refundOnPostBill;
+  }
+}
+const calculatAmountDue = (objTableItemData: any, apiSchemaData: any) => {
+  let totalPaidAmount = apiSchemaData?.payments?.length
+    ? Number(
+      apiSchemaData?.payments
+        ?.reduce(
+          (acc: any, item: any) => acc + item?.paymentAmount / 100,
+          0
+        )
+        ?.toFixed(2)
+    )
+    : 0;
+
+  let tempDueAmount = 0;
+  let postBillPercentage = 0;
+  let activeLineItemsSum = 0;
+  let activeLineItemsRegSum = 0;
+  let cancelledSponserShipLineItemsSum = 0;
+  let DiscretionaryPercentage = 0;
+  let DiscretionaryDiscountAmount = 0;
+  let sponsorShipAmount = 0;
+
+  if (apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.approved) {
+    if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+      postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
+    } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
+      postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100;
+    }
+  }
+  if (
+    apiSchemaData?.discountInfo?.planCategory ===
+    DiscountApplyingAs?.DiscretionaryDiscount &&
+    apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected
+  ) {
+    if (
+      apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+      DiscountType?.PERCENTAGE
+    ) {
+      DiscretionaryPercentage =
+        apiSchemaData?.discountInfo?.discountInfo?.discountValue;
+    } else if (
+      apiSchemaData?.discountInfo?.discountInfo?.discountType ===
+      DiscountType?.RUPEE
+    ) {
+      DiscretionaryPercentage =
+        (apiSchemaData?.discountInfo?.discountInfo?.discountValue /
+          apiSchemaData?.totalAfterDiscount) *
+        100;
+    }
+  }
+  activeLineItemsSum = objTableItemData?.reduce(function (
+    accumulator: any,
+    item: any,
+  ) {
+    return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+      Number(accumulator) +
+      Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+    ) : (Number(accumulator) + 0)
+  },
+    0);
+
+  activeLineItemsRegSum = objTableItemData?.reduce(function (
+    accumulator: any,
+    item: any,
+  ) {
+    return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
+      Number(accumulator) +
+      Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+    ) : (Number(accumulator) + 0)
+  },
+    0);
+
+  sponsorShipAmount = objTableItemData?.reduce(function (
+    accumulator: any,
+    item: any,
+  ) {
+    return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+      Number(accumulator) +
+      Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+    ) : (Number(accumulator) + 0)
+  },
+    0);
+
+  cancelledSponserShipLineItemsSum = objTableItemData?.reduce(function (
+    accumulator: any,
+    item: any,
+  ) {
+    return item?.status === LineItemStatus?.CANCELLED
+      ? Number(accumulator) +
+      Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      : Number(accumulator) + 0;
+  },
+    0);
+
+  let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
+  let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
+
+  let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
+  afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
+  let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
+
+  console.log("tempDueAmount - 111", activeLineItemsSum, DescritionaryLevelPercentage, postBillWisePercentage, afterDiscretionary, afterpostBill, DescritionaryLevelPercentage, Number(afterpostBill), Number(sponsorShipAmount))
+
+  tempDueAmount = (Number(apiSchemaData?.previousOrderPaidAmount ? Number(apiSchemaData?.previousOrderPaidAmount?.toFixed(2)) : 0) + Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+
+  console.log(objTableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
+  if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
+    tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
+      ? -Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2))
+      : apiSchemaData?.valueTransferInfo?.refundAmount
+        ? apiSchemaData?.valueTransferInfo?.refundAmount
+        : 0;
+  }
+
+  if (tempDueAmount < 0) {
+    tempDueAmount = -Number(tempDueAmount);
+    localTotalDueAmount = Number(tempDueAmount);
+    localTotalRefundableAmount = 0;
+  } else {
+    tempDueAmount = Number(tempDueAmount);
+
+    localTotalDueAmount = 0;
+    localTotalRefundableAmount = Number(tempDueAmount);
+  }
+
+};
+

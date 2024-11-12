@@ -16,6 +16,8 @@ import {
   MedexOrderType,
   LineItemStatus,
   TransactionSource,
+  DiscountType,
+  DiscountStatus,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -42,6 +44,10 @@ import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import emrService from "../../services/emr.service";
 import dynamic from "next/dynamic";
+import BillAddItem, { SearchItemFrom } from "./BillAddItem";
+import BillAddDoctors from "./BillAddDoctors";
+import ApplyDiscount from "./ApplyDiscount";
+
 
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => { return (<p className="text-red-400">Action buttons are loading.Please wait...</p>) }
@@ -107,6 +113,9 @@ const CorporateBill = () => {
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>();
   const [remarks, setRemarks] = useState("");
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
+  const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
+  const [consultationData, setConsultationData] = useState({});
+  const [openConsultation, setOpenConsultation] = useState(false);
   const [selectedDoctors, setSelectedDoctors] = useState({
     doctorId: "",
     doctorName: "",
@@ -114,8 +123,20 @@ const CorporateBill = () => {
     registrationNo: "",
     departmentName: ""
   });
+  const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [prescriptionLoading, setPrescriptionLoading] = useState(false);
   const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState(false);
+  const [discountInfo, setDiscountInfo] = useState({});
+  const [
+    authorityApproverForDiscretionary,
+    setAuthorityApproverForDiscretionary,
+  ] = useState("");
+  const [isDiscountCleared, setIsDiscountCleared] = useState(false);
+  const [discountApprover, setDiscountApprover] = useState();
+  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
+    useState(false);
+  const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
+
 
   let estimateRoutingStatus = false;
 
@@ -150,6 +171,9 @@ const CorporateBill = () => {
             loggedInUser?.decodedTokenInfo?.facility?.facilityId
           )
           .then((res) => res.data?.order);
+
+        console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
+
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -198,7 +222,8 @@ const CorporateBill = () => {
           medexOrder?.referralInfo?.contactInfo?.email;
         apiSchemaFormat.referralInfo.contactInfo.address =
           medexOrder?.referralInfo?.contactInfo?.address;
-        apiSchemaFormat.postBillDiscount = {};
+        apiSchemaFormat.discountInfo = medexOrder?.discountInfo;
+        apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
         apiSchemaFormat.employerInfo = medexOrder?.employerInfo;
         apiSchemaFormat.genericDocumentsUpload = medexOrder?.genericDocumentsUpload
         apiSchemaFormat.capAppointmentId = medexOrder?.capAppointmentId
@@ -210,6 +235,7 @@ const CorporateBill = () => {
         apiSchemaFormat.customerToPay = Number(medexOrder?.customerToPay.toFixed(2));
         apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
         apiSchemaFormat.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
+        apiSchemaFormat.totalAfterDiscount = Number(medexOrder?.totalAfterDiscount.toFixed(2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -249,14 +275,13 @@ const CorporateBill = () => {
         apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
         apiSchemaFormat.valueTransferRefundedAmount = medexOrder?.valueTransferRefundedAmount;
-        apiSchemaFormat.discountInfo = {};
         apiSchemaFormat.valueTransferedOrderCount = medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = {};
-        // apiSchemaFormat.prescribedInfo = medexOrder?.prescribedInfo;
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
+
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         // console.log(medexOrder, 'order from order');
@@ -270,11 +295,30 @@ const CorporateBill = () => {
         }
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaFormat.billType = medexOrder?.billType;
-        setTableItemData(tableItemData => medexOrder?.lineItems);
+        setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
+
+        if (medexOrder?.discountInfo?.approverInfo) {
+          setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
+        }
+        setDiscountInfo(() => medexOrder?.discountInfo);
+        setGetDiscountStatus(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
+        );
+        setEmailConfiguration(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType ===
+              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+          )?.[0]
+        );
       }
 
       if (queryId) {
+        // alert('visit-Id');
         apiSchemaFormat.employerInfo = {};
         vistId = queryId;
         const medexOrder = await ordersService.getPDetailsByVisit(
@@ -300,7 +344,7 @@ const CorporateBill = () => {
         apiSchemaFormat.referralInfo.referralTypeId = "";
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.orderId = null,
-        apiSchemaFormat.genericDocumentsUpload = [],
+          apiSchemaFormat.genericDocumentsUpload = [],
 
           apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -387,6 +431,21 @@ const CorporateBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = [];
+
+        setGetDiscountStatus(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
+        );
+        setEmailConfiguration(
+          getScopes?.filter(
+            (AllScopes: any) =>
+              AllScopes?.preferenceType ===
+              PREFERENCE_TYPES?.BILLAHLL_APPROVAL_AUTHORITIESING
+          )?.[0]
+        );
+
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
         // console.log(
@@ -650,8 +709,7 @@ const CorporateBill = () => {
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
-          )?.[0]?.preferenceInfo?.isDiscountEnabled &&
-          medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
         );
         setEmailConfiguration(
           getScopes?.filter(
@@ -677,8 +735,8 @@ const CorporateBill = () => {
     getCreditNoteByPatientId();
     setLoading(false);
   };
-
-  // console.log(apiSchemaData, "api schema data first");
+  console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
+  console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -1769,6 +1827,15 @@ const CorporateBill = () => {
                 remarks={remarks}
                 setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 checkOutButtonDisbale={checkOutButtonDisbale}
+                setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                authorityApproverForDiscretionary={
+                  authorityApproverForDiscretionary
+                }
+                discountApprover={discountApprover}
+                setDiscountInfo={setDiscountInfo}
+                discountInfo={discountInfo}
+                itemsFromRateCard={itemsFromRateCard}
+                setItemsFromRateCard={setItemsFromRateCard}
               />
             </Suspense>
           }
@@ -1863,21 +1930,62 @@ const CorporateBill = () => {
               />
             ) : null
           }
+          {
+            selectedAgreement?.isRetailBillApplied === true ? <>
+              <div>
+                {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                  apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+                  (apiSchemaData?.discountInfo?.discountStatus !==
+                    DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
+                  ? (
+                    <BillAddItem
+                      searchItemFrom={SearchItemFrom.RATE_CARD}
+                      setApiSchemaData={setApiSchemaData}
+                      apiSchemaData={apiSchemaData}
+                      rateCardId={selectedAgreement?.rateCards}
+                      setDiscountInfo={setDiscountInfo}
+                      discountInfo={discountInfo}
+                      // onItemSelected={onItemSelected}
+                      orderType={apiSchemaData?.orderType}
+                      itemsFromRateCard={itemsFromRateCard}
+                      setItemsFromRateCard={setItemsFromRateCard}
+                      tableItemData={tableItemData}
+                      setTableItemData={setTableItemData}
+                      selectedAgreement={selectedAgreement}
+                    />
+                  ) : null}
+              </div>
+              <div>
+                {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+                  apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+                  (apiSchemaData?.discountInfo?.discountStatus !==
+                    DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
+                  <BillAddDoctors
+                    searchItemFrom={SearchItemFrom.RATE_CARD}
+                    rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                    setDiscountInfo={setDiscountInfo}
+                    discountInfo={discountInfo}
+                    // onItemSelected={onItemSelected}
+                    consultationData={consultationData}
+                    orderType={apiSchemaData?.orderType}
+                    ApiData={apiSchemaData}
+                    setApiData={setApiSchemaData}
+                    itemsFromRateCard={itemsFromRateCard}
+                    setItemsFromRateCard={setItemsFromRateCard}
+                    open={openConsultation}
+                    setOpen={setOpenConsultation}
+                    tableItemData={tableItemData}
+                    setTableItemData={setTableItemData}
+                    selectedAgreement={selectedAgreement}
+                  />
+                ) : null}
+              </div>
+            </>
 
-          {/* <ValueTransferBillInfo
-                  apiData={apiSchemaData}
-                  setTableItemData={setTableItemData}
-                  tableItemData={tableItemData}
-                  setSelectedAgreement={setSelectedAgreement}
-                  selectedAgreement={selectedAgreement}
-                  setApiSchemaData={setApiSchemaData}
-                  documentsRequired={documentsRequired}
-                  setDocumentsRequired={setDocumentsRequired}
-                  setBillInstructions={setBillInstructions}
-                  billInstructions={billInstructions}/> */}
+              : null
+          }
 
-          {apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
-            tableItemData?.length > 0 ? (
+          {tableItemData?.length > 0 ? (
             <div>
               <div>
                 <ItemsList
@@ -1895,6 +2003,35 @@ const CorporateBill = () => {
                   setShown={setShown}
                 />
               </div>
+              <>
+                {
+                  // (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
+                  getDiscountStatus &&
+                    tableItemData?.length > 0 &&
+                    apiSchemaData?.totalAmount > 0 ? (
+                    <ApplyDiscount
+                      discountInfo={discountInfo}
+                      setDiscountInfo={setDiscountInfo}
+                      apiSchemaData={apiSchemaData}
+                      setApiSchemaData={setApiSchemaData}
+                      tableItemData={tableItemData}
+                      setTableItemData={setTableItemData}
+                      itemsFromRateCard={itemsFromRateCard}
+                      setItemsFromRateCard={setItemsFromRateCard}
+                      setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+                      setIsDiscountCleared={setIsDiscountCleared}
+                      // applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+                      isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
+                      setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
+                      discountApprover={discountApprover}
+                      setDiscountApprover={setDiscountApprover}
+                      setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+                      setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                      cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                    />
+                  ) : null
+                }
+              </>
               <div>
                 <BillTotal
                   apiSchemaData={apiSchemaData}
@@ -1917,6 +2054,7 @@ const CorporateBill = () => {
                   setHideCancel={setHideCancel}
                   setRefundAfterValueTransfer={setRefundAfterValueTransfer}
                   VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
+                  isDiscountEnabled={getDiscountStatus}
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus?.NEW ||

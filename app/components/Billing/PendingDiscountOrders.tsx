@@ -82,12 +82,12 @@ function PendingDiscountOrders() {
   );
 
   const routeHandler = (contest: any) => {
-    if (MedexOrderType.RETAIL === contest.orderType) {
+    // if (MedexOrderType.RETAIL === contest.orderType) {
       Router.push({
         pathname: "/billing/discountApprovalPage",
         query: { orderId: contest?.orderId, resetButtonDisable: true  },
       });
-    }
+    // }
   };
 
   useEffect(() => {

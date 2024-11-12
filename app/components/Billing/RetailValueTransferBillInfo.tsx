@@ -648,23 +648,15 @@ function RetailValueTransferBillInfo({
             100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
-      // (skuItem?.sku?.isDiscountApplicable === true &&
-      //   skuItem?.sku?.discountPercent &&
-      //   !apiData?.discountInfo?.planId
-      //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-      //   (skuItem?.sku?.skuPrice *
-      //     skuItem?.sku?.skuQuantity *
-      //     skuItem?.sku?.discountPercent) /
-      //   100
-      //   : skuItem?.sku?.skuPrice) + 0,
+     
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable
         ? skuItem?.sku?.isDiscountApplicable
         : false,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
-      isProHealth:skuItem?.sku?.isProHealth?skuItem?.sku?.isProHealth :false ,
-      isZenApplicable: skuItem?.sku?.isZenApplicable ? skuItem?.sku?.isZenApplicable : false
+      isZenApplicable: skuItem?.sku?.isZenApplicable ? skuItem?.sku?.isZenApplicable : false,
+      packageCategory: skuItem?.sku?.packageCategory,
     };
 
     (lineItemsSchema.priceAfterDiscount = Number(

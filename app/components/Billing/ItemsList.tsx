@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { MedexOrderType } from "../../models/MedexOrder";
+import { DiscountType, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
@@ -35,7 +35,7 @@ const ItemsList = ({
   discountInfo,
   applyDiscountForDiscretionaryDiscount,
   setCheckOutButtonDisbale,
-  setLoading,setShown
+  setLoading, setShown
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -72,22 +72,20 @@ const ItemsList = ({
             // console.log("taxTypes", taxTypes)
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
-            
+            console.log(data, "data-ItemList");
             const netValue = Number(
-              (taxAfterDiscount
-                ? taxAfterDiscount
-                : taxAmount
+              (
+                taxAmount
                   ? taxAmount
                   : 0) + (data?.price ? data.price : 0)
             );
-            // console.log(taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
-            const netValueAfterDiscount =
-              Number(taxAfterDiscount ? taxAfterDiscount : 0) + (data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
-                Number(data?.priceAfterDiscount >= 0
-                  ? data?.priceAfterDiscount :data?.price * data?.quantity))
-                  // : data?.price
-                  //   ? data?.price * data?.quantity
-                  //   : 0);
+            console.log(netValue, taxAmount, taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
+           
+            data.netValue = Number(netValue?.toFixed(2));
+            data.taxAmount = Number(taxAmount?.toFixed(2));
+            data.priceAfterDiscount = Number(data?.price ? data.price : 0);
+            data.totalAfterDiscount = Number(Number(netValue?.toFixed(2)));
+
             if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
               localSponshipAmount = data?.sponsorshipInfo?.sponsorship
                 ? netValue * (data?.sponsorshipInfo?.sponsorship / 100)
@@ -97,26 +95,58 @@ const ItemsList = ({
               data.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
                 ? Number(localSponshipAmount?.toFixed(2))
                 : localSponshipAmount;
+              data.sponsorTaxAmount = Number(Number((taxAmount * data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2);
+              data.taxAfterDiscount = Number(Number(Number(taxAmount))?.toFixed(2));
+              data.priceAfterDiscount = Number((Number((data?.price ? data.price : 0)) * Number((100 - data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2));
+              data.totalAfterDiscount = Number(Number(Number(netValue) - Number(localSponshipAmount))?.toFixed(2));
             }
-            // data.sponsorshipAmount = Number(data?.sponsorshipAmount)
+            if (data?.discountInfo?.isDiscountApplicable === true) {
+              if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
+                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount)) * (data?.discountInfo?.discount)) / 100)?.toFixed(2));
+
+                data.priceAfterDiscount = Number((Number(data.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
+                data.totalAfterDiscount = Number(Number((Number(data.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
+              } else if (data?.discountInfo?.discountType === DiscountType?.RUPEE && data?.discountInfo?.discount > 0) {
+                data.taxAfterDiscount = Number((Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)) < 0 ? 0 : (Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)));
+
+                data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.discountInfo?.discount) < 0 ? 0 : Number((Number(data.priceAfterDiscount) - Number(data?.discountInfo?.discount))?.toFixed(2));
+                data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount) < 0 ? 0 : Number(Number(Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount))?.toFixed(2));
+              }
+            }
+            data.taxAmounts = taxAmounts;
+            data.taxGroup = taxGroup;
+
+            //#region 
+            // const netValueAfterDiscount =
+            //   Number(taxAfterDiscount ? taxAfterDiscount : 0) +
+            //   (data?.priceAfterDiscount === null ? Number(data?.price * data?.quantity) :
+            //     Number(data?.priceAfterDiscount >= 0
+            //       ? data?.priceAfterDiscount : data?.price * data?.quantity))
+
             // if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-            //   data.netValue =Number(data?.price);
-            //   data.totalAfterDiscount =
-            //     Number(data?.netValue - data?.sponsorshipAmount);
+            //   localSponshipAmount = data?.sponsorshipInfo?.sponsorship
+            //     ? netValue * (data?.sponsorshipInfo?.sponsorship / 100)
+            //     : data?.employerToPay
+            //       ? data?.employerToPay
+            //       : 0;
+            //   data.sponsorshipAmount = Number(localSponshipAmount?.toFixed(2))
+            //     ? Number(localSponshipAmount?.toFixed(2))
+            //     : localSponshipAmount;
             // }
 
-            data.taxAmount = Number(taxAmount?.toFixed(2));
-            data.taxAfterDiscount = taxAfterDiscount
-              ? Number(taxAfterDiscount?.toFixed(2))
-              : 0;
-            data.netValue = Number(netValue?.toFixed(2));
-            data.taxGroup = taxGroup;
-            data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
-            data.taxAmounts = taxAmounts
+            // data.taxAmount = Number(taxAmount?.toFixed(2));
+            // data.taxAfterDiscount = taxAfterDiscount
+            //   ? Number(taxAfterDiscount?.toFixed(2))
+            //   : 0;
+            // data.netValue = Number(netValue?.toFixed(2));
+            // data.taxGroup = taxGroup;
+            // data.totalAfterDiscount = Number(netValueAfterDiscount?.toFixed(2));
+            // data.taxAmounts = taxAmounts
+            //#endregion
           }
         }
         updateMappedItems();
-        setShown(()=>true);
+        setShown(() => true);
       }
     })();
   }, [tableItemData]);
@@ -131,24 +161,24 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
-      // console.log("taxGroup",taxGroup, taxTypes)
-      for (const taxType of taxTypes){
-        let taxAmountSchema = {
-          taxType: "",
-          amount: 0
-        }
-        // console.log("taxType00000", taxType)
-        taxGroup?.taxes?.forEach(
-          (tax: any) => {
-            if (taxType === tax?.taxType){
-              taxAmountSchema.taxType = taxType,
-              taxAmountSchema.amount = Number(tax.taxPercentage) * Number(contest?.priceAfterDiscount) / 100
-              taxAmounts?.push(taxAmountSchema)
-            }
-          }
-        );
+    console.log("taxGroup", taxGroup, taxTypes)
+    for (const taxType of taxTypes) {
+      let taxAmountSchema = {
+        taxType: "",
+        amount: 0
       }
-      // contest.taxAmounts = taxAmounts
+      console.log("taxType00000", taxType)
+      taxGroup?.taxes?.forEach(
+        (tax: any) => {
+          if (taxType === tax?.taxType) {
+            taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax?.taxPercentage) * Number(contest?.price * contest?.quantity) / 100
+            taxAmounts?.push(taxAmountSchema)
+          }
+        }
+      );
+    }
+    // contest.taxAmounts = taxAmounts
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)

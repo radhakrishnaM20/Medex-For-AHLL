@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, } from "react";
 import router from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import moment from "moment";
@@ -12,6 +12,10 @@ import ConsultationForm from "../Billing/ConsultationForm";
 import ApplyDiscount from "../Billing/ApplyDiscount";
 import BillAddItem, { SearchItemFrom } from "../Billing/BillAddItem";
 import { ordersSchema } from "../../schemaFiles/orders";
+import Loader from "../Billing/Loader";
+import MedexCombobox from "../../utilities/combobox";
+import AlertMesseages from "../Billing/AlertMesseages";
+import AgreementSlider from "../Billing/AgreementSlider";
 import {
     MedexOrderStatus,
     MedexOrderType,
@@ -28,15 +32,38 @@ import { Sku_Type } from "../../models/MedexSku";
 import iamService from "../../services/iam.service";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import scmService from "../../services/scm.service";
+import sponsorsService from "../../services/sponsors.service";
+import InfiniteScroll from "react-infinite-scroll-component";
+import { debounceTime, filter, retry, Subject } from "rxjs";
 
 function QuickEnquiry() {
     const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-    const [facilityId, setFacilityId] = useState(
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
+    const [show, setShow] = useState(false);
     const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
     const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [shown, setShown] = useState(false);
+    const [corporateAgreements, setCorporateAgreements] = useState([]);
+    const [clearOnSelection, setClearOnSelection] = useState(true);
+    const [allEmployers, setAllEmployers] = useState([]);
+    const [subFilterData, setSubFilterData] = useState<any>([]);
+    const [subAgreementFilterData, setAgreementSubFilterData] = useState<any>([]);
+    const [lastId, setLastId] = useState({ lastIndex: 0 });
+    const [tempId, setTempId] = useState({ tempIndex: 0 });
+    const [searchKey, setSearchKey] = useState("");
+    const [agreementSearchKey, setAgreementSearchKey] = useState("");
+    const [limit, setLimit] = useState(8);
+    const [cursor, setCursor] = useState<number>(0);
+    let divRef: any = useRef(null);
+    let listRef: any = useRef(null);
+
+    const [loader, setLoader] = useState(false);
+    const [selectedAgreement, setSelectedAgreement] = useState<any>({});
+    const [agreementData, setAgreementData] = useState("");
+    const [billInstructions, setBillInstructions] = useState();
+    const [alertMessage, setAlertMessage] = useState("");
+    const [open, setOpen] = useState(false);
+
     const apiSchemaFormat: any = ordersSchema;
     apiSchemaFormat.orderType = MedexOrderType?.RETAIL;
     apiSchemaFormat.status = MedexOrderStatus.OPEN;
@@ -167,6 +194,7 @@ function QuickEnquiry() {
     const [totalAmountForEmail, setTotalAmountForEmail] = useState(0.00);
     const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
         useState(false);
+    const [documentsRequired, setDocumentsRequired] = useState(false);
 
     const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
@@ -468,9 +496,6 @@ function QuickEnquiry() {
                 console.log(error)
             }
         }
-
-        // if (disco) isDiscountApplicable
-        // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
         let discountApplicableInfo = {
             isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -786,6 +811,10 @@ function QuickEnquiry() {
     };
     // console.log(discountInfo, apiSchemaData, "disocuntInfoooooo");
     const refreshEnquiry = async () => {
+        setSelectedAgreement(() => { });
+        setSearchKey(() => "");
+        setAgreementSubFilterData(() => []);
+        setCorporateAgreements(() => []);
         setTableItemData(() => []);
         setMappedItems(() => []);
         setIsDiscountCleared(() => true);
@@ -793,46 +822,509 @@ function QuickEnquiry() {
         setDiscountInfo(() => { });
         // setGetDiscountStatus(() =>false);
         apiSchemaData.discountInfo = {}
+        setClearOnSelection(() => true);
+        setApiSchemaData(() => apiSchemaFormat);
     };
+    useEffect(() => {
+        getAllEmployersData();
+    }, [])
 
+    const getAllEmployersData = async () => {
+        const getItems = await sponsorsService.getEmployers();
+        setAllEmployers(getItems?.data?.employers);
+
+    };
+    // console.log(allEmployers?.length, 'allEmployers?.length');
+
+
+    const searchItems = async (e: any) => {
+        // console.log(e, allEmployers?.length, "objItemsobjItemsobjItemsobjItems-111");
+        if (e?.length) {
+            let result = allEmployers?.filter((objItems: any) =>
+                objItems?.employerName?.toLowerCase()?.includes(e?.toLowerCase())
+            )
+            // console.log(result?.length, "objItemsobjItemsobjItemsobjItems");
+            setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
+        }
+        else {
+            setSubFilterData(() => allEmployers?.slice(0, (limit ? limit : 20)));
+        }
+        setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
+
+    };
+    const searchTextSubject = new Subject<string>();
+    searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+        if (text.length > 0) {
+            searchItems(text);
+        }
+    });
+    const onSearchItemKeyDownFunction = (event: any) => {
+        const listItems = listRef?.current?.querySelectorAll(`tr`);
+        const list = [...listItems || []];
+        const currentItem = list?.find((row: any) => {
+            return row.id == cursor
+        });
+        const previousItem = list?.find((row: any) => {
+            return row.id == cursor - 1;
+        });
+        if (!currentItem || !divRef.current) {
+            return;
+        }
+        if (event.keyCode === 38 && cursor > 0) {
+            divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+            setCursor(cursor - 1)
+        } else if (event.keyCode === 40 && cursor < subFilterData?.length - 1) {
+            divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+            setCursor(cursor + 1)
+        }
+
+        if (event.keyCode === 13) {
+            addItemToItemList(subFilterData[cursor])
+        }
+    }
+    const saerchingSkuFromSearchBar = (e: any) => {
+        if (e.target.value) {
+            callingRateCardsAndSkuList(e, e.target.value)
+        }
+        setSearchKey(() => e.target.value)
+    }
+    const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
+        setLoading(true);
+        setSubFilterData([]);
+        setTableItemData(() => []);
+        setAgreementSubFilterData(() => []);
+        setCorporateAgreements(() => []);
+        setSelectedAgreement(() => { });
+        setSearchKey(() => "");
+        setCursor(0)
+        e.preventDefault();
+        skuName?.length >= 2 ?
+            await searchTextSubject.next(skuName) : null;
+        setLoading(false);
+    };
+    const fetchMore = () => {
+        setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
+        setTimeout(() => {
+            setSubFilterData(
+                subFilterData.concat(
+                    allEmployers?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+                )
+            );
+        }, 300);
+
+        setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
+    };
+    const addItemToItemList = async (items: any) => {
+        const getItems = await sponsorsService.getAgreementBySponsorId(items?.employerId);
+        console.log(getItems?.data?.agreements?.length, "addItemToItemList");
+        setCorporateAgreements(getItems?.data?.agreements);
+        setSubFilterData([]);
+        setSearchKey(items?.employerName);
+        setCursor(0);
+        setApiSchemaData((objApiData: any) => ({ ...objApiData, employerInfo: { employerId: items?.employerId, employerName: items?.employerName }, orderType: MedexOrderType?.CORPORATE_AGREEMENT }));
+    }
+
+    const agreementSelectionhandler = async (agreement: any) => {
+        setShown(() => false);
+        console.log(agreement, "agreementInfoagreementInfo");
+        setLoader(true)
+        setDocumentsRequired(false);
+        setTableItemData(() => []);
+        setAgreementData({ ...agreement });
+        setSelectedAgreement({
+            ...selectedAgreement,
+            agreementId: agreement?.agreementId,
+            agreementName: agreement?.agreementName,
+            sponsorshipPercent: agreement?.sponsershipPercentage ? agreement?.sponsershipPercentage : 0,
+            effectiveFrom: agreement?.effectiveFrom,
+            effectiveTo: agreement?.effectiveTo,
+            supportingDocuments: agreement?.documents,
+            instructionsForBilling: agreement?.instructionsForBilling,
+            isActive: agreement?.isActive,
+            isRetailBillApplied: agreement?.isRetailBillApplied,
+            cntRateCards: agreement?.cntRateCards,
+            discountPlans: agreement?.discountPlans,
+            rateCards: agreement?.rateCards
+        });
+        setBillInstructions((billInstructions) => (agreement?.billingInstructions
+            ? agreement?.billingInstructions
+            : agreement?.instructionsForBilling));
+
+        const getPackages = await sponsorsService.getPackagesByAgreementId(
+            agreement?.agreementId
+        );
+        let agreementInfo = {
+            agreementId: agreement?.agreementId,
+            agreementName: agreement?.agreementName,
+            effectiveFrom: agreement?.effectiveFrom,
+            effectiveTo: agreement?.effectiveTo,
+            instructionsForBilling: agreement?.instructionsForBilling,
+            sponsorshipPercent: agreement?.sponsershipPercentage,
+            supportingDocuments: agreement?.documents,
+            isActive: agreement?.isActive
+          };
+      
+          setApiSchemaData((apiData:any) => ({ ...apiData, agreementInfo: agreementInfo }));
+
+        setAgreementSubFilterData([...getPackages?.data?.agreement]);
+
+        setLoader(false)
+    };
+  
+
+    const packageSelectionhandler = async (selectedPackage: any) => {
+        isCorporateNamesHandler(selectedPackage);
+    };
+    const isCorporateNamesHandler = (skuInclusion: any) => {
+        console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+        setShown(() => false);
+        const item = tableItemData.find(
+            (res: any) => res?.itemId === skuInclusion?.package?.skuId
+        );
+        if (item) {
+            setAlertMessage("Item Already Exist..!");
+            setOpen(true);
+            return;
+        }
+        let targetFacilityInfo = {
+            facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+            facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        };
+
+        if (skuInclusion?.package?.inclusions?.length === 0) {
+            setAlertMessage("Please Add Inclusions in this Package and try again once...!");
+            setOpen(true);
+            return;
+        }
+
+        let agreementInfo = {
+            aggrementId: selectedAgreement?.agreementId,
+            aggrementName: selectedAgreement?.agreementName,
+        };
+
+
+        let inclusions: any = [];
+        for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
+            let objInclusionsSchema: any = {};
+            if (inclusions?.some((objExist: any) => objExist?.itemId === skuInclusion?.package?.inclusions?.[j]?.skuId)) {
+
+            }
+            else {
+                objInclusionsSchema.itemDisplayId = skuInclusion?.package?.inclusions?.[j]?.skuDisplayId;
+                objInclusionsSchema.itemId =
+                    skuInclusion?.package?.inclusions?.[j]?.skuId;
+                objInclusionsSchema.itemName =
+                    skuInclusion?.package?.inclusions?.[j]?.skuName;
+                objInclusionsSchema.itemCode =
+                    skuInclusion?.package?.inclusions?.[j]?.skuCode;
+                objInclusionsSchema.departmentInfo = skuInclusion?.package?.inclusions?.[j]?.departmentInfo,
+                    objInclusionsSchema.sampleTypeInfo = skuInclusion?.package?.inclusions?.[j]?.sampleTypeInfo
+                objInclusionsSchema.itemDescription =
+                    skuInclusion?.package?.inclusions?.[j]?.skuDescription;
+                objInclusionsSchema.itemType =
+                    skuInclusion?.package?.inclusions?.[j]?.skuType;
+                objInclusionsSchema.isCombinedTest = skuInclusion?.package?.inclusions?.[j]?.isCombinedTest;
+                objInclusionsSchema.isConsentRequired = skuInclusion?.package?.inclusions?.[j]?.isConsentRequired;
+                objInclusionsSchema.serviceType = skuInclusion?.package?.inclusions?.[j]?.serviceType;
+                objInclusionsSchema.status = LineItemStatus.CREATED;
+                objInclusionsSchema.cancelRequestRaised = false,
+                    objInclusionsSchema.statusLog = [];
+                objInclusionsSchema.unitPrice =
+                    Number(skuInclusion?.package?.inclusions?.[j]?.skuPrice);
+                objInclusionsSchema.quantity = skuInclusion?.package?.inclusions?.[j]
+                    ?.quantity
+                    ? skuInclusion?.package?.inclusions?.[j]?.quantity
+                    : 1;
+                objInclusionsSchema.price =
+                    skuInclusion?.package?.inclusions?.[j]?.skuPrice * 1;
+                objInclusionsSchema.group = {
+                    groupId: skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupId,
+                    groupName:
+                        skuInclusion?.package?.inclusions?.[j]?.skuGroup?.skuGroupName,
+                };
+                objInclusionsSchema.subGroup = {
+                    subGroupId:
+                        skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+                    subGroupName:
+                        skuInclusion?.package?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+                };
+
+                objInclusionsSchema.contrast = skuInclusion?.package?.inclusions?.[j]?.contrast,
+                    objInclusionsSchema.requiredFilms = skuInclusion?.package?.inclusions?.[j]?.requiredFilms,
+                    objInclusionsSchema.suggestedScmItems = skuInclusion?.package?.inclusions?.[j]?.suggestedScmItems,
+                    objInclusionsSchema.filmsUsed = skuInclusion?.package?.inclusions?.[j]?.filmsUsed,
+                    objInclusionsSchema.taxGroupInfo =
+                    skuInclusion?.package?.inclusions?.[j].taxGroup ? skuInclusion?.package?.inclusions?.[j].taxGroup : "";
+                inclusions.push({ ...objInclusionsSchema });
+            }
+        }
+
+        let lineItemsSchema = {
+            agreementInfo: agreementInfo,
+            itemId: skuInclusion?.package?.skuId,
+            itemDisplayId: skuInclusion?.package?.skuDisplayId,
+            itemName: skuInclusion?.package?.skuName,
+            itemCode: skuInclusion?.package?.skuCode,
+            itemDescription: skuInclusion?.package?.skuDescription,
+            itemType: skuInclusion?.package?.skuType,
+            serviceType: skuInclusion?.package?.serviceType,
+            packageCategory: skuInclusion?.package?.packageCategory,
+            capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
+            sponsorshipInfo: {
+                sponsorship: selectedAgreement?.sponsorshipPercent,
+            },
+            chargeHeadInfo: {
+                chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
+                chargeHeadName: skuInclusion?.package?.chargeHeadInfo?.chargeHeadName
+            },
+            departmentInfo: skuInclusion?.package?.departmentInfo,
+            inclusions: inclusions,
+            status: LineItemStatus.CREATED,
+            cancelRequestRaised: false,
+            statusLog: [],
+            unitPrice: Number(skuInclusion?.package?.skuPrice),
+            quantity: skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1,
+            price: skuInclusion?.package?.skuPrice * 1,
+            group: {
+                groupId: skuInclusion?.package?.skuGroup?.skuGroupId,
+                groupName: skuInclusion?.package?.skuGroup?.skuGroupName,
+                sacNumber: skuInclusion?.package?.skuGroup?.sacNumber,
+            },
+            subGroup: {
+                subGroupId: skuInclusion?.package?.skuSubGroup?.skuSubGroupId,
+                subGroupName: skuInclusion?.package?.skuSubGroup?.skuSubGroupName,
+            },
+            netValue: skuInclusion?.package?.skuPrice * (skuInclusion?.package?.quantity
+                ? skuInclusion?.package?.quantity
+                : 1),
+            targetFacilityInfo: targetFacilityInfo,
+            taxGroupInfo: skuInclusion?.package?.taxGroup,
+        }
+        tableItemData.push({ ...lineItemsSchema });
+
+        setTableItemData([...tableItemData]);
+
+    };
+    const showSlider = (e: any) => {
+        setShow(true);
+    };
     return (
         <div>
+            {open ? (
+                <AlertMesseages
+                    open={open}
+                    setOpen={setOpen}
+                    message={alertMessage}
+                />
+            ) : null}
+            <AgreementSlider
+                apiData={apiSchemaData}
+                show={show}
+                setShow={setShow}
+                agreementData={selectedAgreement}
+            />
             <div className="col-span-1 flex justify-between">
                 <h3 className="text-lg leading-6 font-medium text-gray-900 mt-2 ml-3">
                     Quick Enquiry
                 </h3>
             </div>
-            <div className="flex flex-col h-screen">
-                <div>
-                    {
-                        <BillAddItem
-                            searchItemFrom={SearchItemFrom.RATE_CARD}
-                            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-                            onItemSelected={onItemSelected}
-                            orderType={MedexOrderType?.RETAIL}
-                            itemsFromRateCard={itemsFromRateCard}
-                            setItemsFromRateCard={setItemsFromRateCard}
-                            tableItemData={tableItemData}
-                            setTableItemData={setTableItemData}
 
-                        />
-                    }
+            <div className="flex flex-col h-screen">
+                <div className="border-t p-4 grid grid-cols-4">
+                    <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+                        <label
+                            htmlFor="country"
+                            className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
+                        >
+                            Employer
+                        </label>
+                        <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
+                            <input
+                                type="text" placeholder="Search by employers..."
+                                className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                                onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                                onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                                value={searchKey}
+                                autoComplete="off"
+                                id="searchBox"
+                            />
+                        </form>
+                        {loading ? <Loader loading={loading} /> : null}
+                        {subFilterData?.length && searchKey?.length > 0 ?
+                            <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
+                                <InfiniteScroll
+                                    dataLength={subFilterData?.length}
+                                    next={fetchMore}
+                                    hasMore={true}
+                                    endMessage={subFilterData?.length === allEmployers?.length ? <p style={{ textAlign: "center" }}>
+                                        <b>Yay! You have seen it all</b>
+                                    </p> : null}
+                                    loader={
+                                        <h4 className="text-black bg-slate-50">
+                                            {subFilterData?.length >= allEmployers?.length ? <p style={{ textAlign: "center" }}>
+                                                <b>Yay! You have seen it all</b>
+                                            </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                                        </h4>
+                                    }
+                                    scrollableTarget="divScroller"
+                                >
+                                    <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
+                                        <thead>
+                                        </thead>
+                                        <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
+                                            {subFilterData?.map((user: any, index: any) => (
+                                                <tr id={index} key={index} onClick={() => addItemToItemList(user)}
+                                                    className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                                                >
+                                                    <td className="pb-2 ml-4 pl-4 " >
+                                                        <div >
+                                                            <p >
+                                                                {user?.employerName}
+                                                            </p>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </InfiniteScroll>
+                            </div>
+                            : null
+
+                        }
+                    </div>
                 </div>
+                <div className="border-t p-4 grid grid-cols-4">
+
+                    <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+                        <label
+                            htmlFor="country"
+                            className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
+                        >
+                            Agreement
+                        </label>
+                        <div className="sm:col-span-3 w-[43rem] items-center text-sm text-secondary-900">
+                            <MedexCombobox
+                                array={corporateAgreements}
+                                idKey="agreementId"
+                                nameKey="agreementName"
+                                onSelect={agreementSelectionhandler}
+                                clearOnSelection={clearOnSelection}
+                            />
+                            {selectedAgreement?.agreementId ? (
+                                <div>
+                                    <button
+                                        onClick={(e) => showSlider(e)}
+                                        className="underline text-blue-800 mr-1 cursor-pointer"
+                                    >
+                                        Agreement Details
+                                    </button>
+                                </div>
+                            ) : null}
+                        </div>
+                        {console.log(selectedAgreement, "selectedAgreementselectedAgreement")}
+
+                    </div>
+                </div>
+                <div className="border-t p-4 grid grid-cols-4">
+
+                    <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+                        <label
+                            htmlFor="country"
+                            className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
+                        >
+                            Package
+                        </label>
+
+                        <div className="sm:col-span-3 w-[40rem] items-center text-sm text-secondary-900 ">
+
+                            <MedexCombobox
+                                array={subAgreementFilterData}
+                                idKey="package.skuId"
+                                nameKey="package.skuName"
+                                onSelect={packageSelectionhandler}
+                                clearOnSelection={true}
+                            />
+
+                        </div>
+                        <div className="mb-6 mr-20">
+                            {loader ?
+                                <Loader />
+                                : null
+
+                            }
+                        </div>
+                    </div>
+                </div>
+                {
+                    selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0 ? (
+
+                        <div>
+                            {
+                                <BillAddItem
+                                    searchItemFrom={SearchItemFrom.RATE_CARD}
+                                    setApiSchemaData={setApiSchemaData}
+                                    apiSchemaData={apiSchemaData}
+                                    rateCardId={apiSchemaData?.orderType === MedexOrderType?.RETAIL ? apiSchemaData?.rateCardInfo?.rateCardId : selectedAgreement?.rateCards}
+                                    setDiscountInfo={setDiscountInfo}
+                                    discountInfo={discountInfo}
+                                    orderType={apiSchemaData?.orderType}
+                                    itemsFromRateCard={itemsFromRateCard}
+                                    setItemsFromRateCard={setItemsFromRateCard}
+                                    tableItemData={tableItemData}
+                                    setTableItemData={setTableItemData}
+                                    selectedAgreement={selectedAgreement}
+                                // searchItemFrom={SearchItemFrom.RATE_CARD}
+                                // apiSchemaData={apiSchemaData?.customerInfo}
+                                // setApiSchemaData={setApiSchemaData}
+                                // rateCardId={apiSchemaData?.orderType === MedexOrderType?.RETAIL ? apiSchemaData?.rateCardInfo?.rateCardId : selectedAgreement?.rateCards}
+                                // orderType={apiSchemaData?.orderType}
+                                // itemsFromRateCard={itemsFromRateCard}
+                                // setItemsFromRateCard={setItemsFromRateCard}
+                                // tableItemData={tableItemData}
+                                // setTableItemData={setTableItemData}
+                                />
+                            }
+                            {
+                                <BillAddDoctors
+                                    searchItemFrom={SearchItemFrom.RATE_CARD}
+                                    rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                                    setDiscountInfo={setDiscountInfo}
+                                    discountInfo={discountInfo}
+                                    consultationData={consultationData}
+                                    orderType={apiSchemaData?.orderType}
+                                    ApiData={apiSchemaData}
+                                    setApiData={setApiSchemaData}
+                                    itemsFromRateCard={itemsFromRateCard}
+                                    setItemsFromRateCard={setItemsFromRateCard}
+                                    open={openConsultation}
+                                    setOpen={setOpenConsultation}
+                                    tableItemData={tableItemData}
+                                    setTableItemData={setTableItemData}
+                                    selectedAgreement={selectedAgreement}
+                                // searchItemFrom={SearchItemFrom.RATE_CARD}
+                                // rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+                                // onItemSelected={onItemSelected}
+                                // consultationData={consultationData}
+                                // orderType={MedexOrderType?.RETAIL}
+                                // itemsFromRateCard={itemsFromRateCard}
+                                // setItemsFromRateCard={setItemsFromRateCard}
+                                // open={openConsultation}
+                                // setOpen={setOpenConsultation}
+                                // tableItemData={tableItemData}
+                                // setApiData={setApiSchemaData}
+                                // setTableItemData={setTableItemData}
+                                />
+                            }
+                        </div>
+
+                    )
+                        : null
+                }
                 <div>
-                    {
-                        <BillAddDoctors
-                            searchItemFrom={SearchItemFrom.RATE_CARD}
-                            rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-                            onItemSelected={onItemSelected}
-                            consultationData={consultationData}
-                            orderType={MedexOrderType?.RETAIL}
-                            itemsFromRateCard={itemsFromRateCard}
-                            setItemsFromRateCard={setItemsFromRateCard}
-                            open={openConsultation}
-                            setOpen={setOpenConsultation}
-                            tableItemData={tableItemData}
-                        />
-                    }
                     <div className="flex justify-between pl-2 pb-2 border-t">
                         <div
                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -878,10 +1370,11 @@ function QuickEnquiry() {
                         applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
                         setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                         setLoading={setLoading}
+                        setShown={setShown}
                     />
                     {
+                        (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&
                         tableItemData?.length > 0 && <ApplyDiscount
-                            // applyDiscount={applyDiscount}
                             discountInfo={discountInfo}
                             setDiscountInfo={setDiscountInfo}
                             apiSchemaData={apiSchemaData}

@@ -3,9 +3,10 @@ import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { debounceTime, filter, retry, Subject } from "rxjs";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexGenderType } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
@@ -15,6 +16,15 @@ import ValueTransferItemList from "./ValueTransferItemList";
 import Message from "./Message";
 import { ValueTransferItemStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
+import BillAddItem from "./BillAddItem";
+import { Sku_Type } from "../../models/MedexSku";
+import ratecardService from "../../services/ratecards.service";
+import InfiniteScroll from "react-infinite-scroll-component";
+
+export class SearchItemFrom {
+  static SKU = "sku";
+  static RATE_CARD = "ratecard";
+}
 
 const ValueTransferBillInfo = ({
   apiData,
@@ -32,6 +42,10 @@ const ValueTransferBillInfo = ({
   setRefundDetailsBank,
   collectRefundDetails,
   setCollectRefundDetails,
+  setDiscountInfo,
+  discountInfo,
+  itemsFromRateCard,
+  setItemsFromRateCard
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -46,6 +60,17 @@ const ValueTransferBillInfo = ({
   const [loaderForPackage, setLoaderForPackage] = useState(false);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
     useState([]);
+  const [viewAllItems, setViewAllItems] = useState<any[]>([]);
+  const [filterData, setFilterData] = useState([]);
+  const [subFilterData, setSubFilterData] = useState<any>([]);
+  const [lastId, setLastId] = useState({ lastIndex: 0 });
+  const [tempId, setTempId] = useState({ tempIndex: 0 });
+  const [searchKey, setSearchKey] = useState("");
+  const [limit, setLimit] = useState(8);
+  const [cursor, setCursor] = useState<number>(0);
+  let divRef: any = useRef(null);
+  let listRef: any = useRef(null);
+  const [allSkuFromRateCards, setAllSkuFromRateCards] = useState([]);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -57,14 +82,450 @@ const ValueTransferBillInfo = ({
       let allAgreements = getItems?.data?.agreements;
       let agreement: any = {};
       allAgreements?.filter((agg: any) => {
-        if (agg.agreementId === apiData?.agreementInfo?.agreementId &&agg.agreementName===apiData?.agreementInfo?.agreementName ) {
+        if (agg.agreementId === apiData?.agreementInfo?.agreementId && agg.agreementName === apiData?.agreementInfo?.agreementName) {
           agreement = agg;
           return;
         }
       });
+      console.log(agreement, "agreementagreementagreementagreement");
       agreementSelectionhandler(agreement);
+      allSkusFromRateCards(agreement?.rateCards)
       setCorporateAgreements(getItems?.data?.agreements);
     }
+  };
+
+
+  const allSkusFromRateCards = async (getRateCardIds: any) => {
+    const collectRateCardId: any = [];
+    getRateCardIds?.map((rateCardIds: any) => {
+      collectRateCardId.push(rateCardIds.rateCardId);
+    });
+    const skuFromRateCards = await ratecardService.allRateCardSkus(
+      collectRateCardId
+    );
+    setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
+    const newSkuSchema: any = [];
+    let transFormedGender = apiData?.customerInfo?.gender?.toLowerCase();
+    if (transFormedGender === 'other') transFormedGender = transFormedGender.concat('s');
+    skuFromRateCards?.data?.rateCards?.map((item: any) => {
+      item?.skus?.map((sku: any) => {
+        if (sku?.skuType === Sku_Type?.PACKAGE || sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) {
+          if (!sku?.hasOwnProperty("applicableFor")) {
+            sku["applicableFor"] = MedexGenderType?.ALL;
+          }
+          if (sku?.hasOwnProperty("ageRange")) {
+            if (sku?.ageRange?.to === 0 || sku?.ageRange?.to === null || sku?.ageRange?.to === undefined || sku?.ageRange === null || sku?.ageRange === undefined) {
+              let objAgeRange = {
+                from: 0,
+                to: 125
+              };
+              sku["ageRange"] = objAgeRange;
+            }
+          }
+          if (!sku?.hasOwnProperty("ageRange")) {
+            let objAgeRange = {
+              from: 0,
+              to: 125
+            };
+            sku["ageRange"] = objAgeRange;;
+          }
+          if (apiData?.customerInfo?.appUserInfo?.age === undefined || apiData?.customerInfo?.appUserInfo?.age === null) {
+            const skuSchema = {
+              targetFacilityInfo: item?.fulfillFacilityInfo,
+              clientId: item?.clientId,
+              clientName: item?.clientName,
+              effectiveFrom: item?.effectiveFrom,
+              effectiveTo: item?.effectiveTo,
+              isActive: item?.isActive,
+              rateCardId: item?.rateCardId,
+              rateCardName: item?.rateCardName,
+              sku: sku,
+            };
+            newSkuSchema.push({ ...skuSchema });
+          }
+          else if ((sku?.applicableFor === transFormedGender && ((sku?.ageRange?.from <= Number(apiData?.customerInfo?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiData?.customerInfo?.appUserInfo?.age)))) || (sku?.applicableFor === MedexGenderType?.ALL && ((sku?.ageRange?.from <= Number(apiData?.customerInfo?.appUserInfo?.age) && sku?.ageRange?.to >= Number(apiData?.customerInfo?.appUserInfo?.age))))) {
+            const skuSchema = {
+              targetFacilityInfo: item?.fulfillFacilityInfo,
+              clientId: item?.clientId,
+              clientName: item?.clientName,
+              effectiveFrom: item?.effectiveFrom,
+              effectiveTo: item?.effectiveTo,
+              isActive: item?.isActive,
+              rateCardId: item?.rateCardId,
+              rateCardName: item?.rateCardName,
+              sku: sku,
+            };
+            newSkuSchema.push({ ...skuSchema });
+          }
+        }
+      });
+    });
+
+    setSubFilterData(newSkuSchema?.sort((a: any, b: any) => a?.sku?.skuName.localeCompare(b?.sku?.skuName))?.slice(0, (limit ? limit : 20)))
+    setTempId({ ...tempId, tempIndex: (limit ? limit : 20) });
+    setFilterData(() => newSkuSchema);
+    setItemsFromRateCard(() => newSkuSchema);
+    setViewAllItems(() => newSkuSchema);
+  };
+
+  const searchTextSubject = new Subject<string>();
+  searchTextSubject.pipe(debounceTime(500)).subscribe((text: string) => {
+    if (text.length > 0) {
+      searchItems(text);
+    }
+  });
+
+  const searchItems = async (e: any) => {
+    setSubFilterData(() => []);
+    setCursor(0)
+    if (e.length) {
+      let result = itemsFromRateCard?.filter((objItems: any) => objItems?.sku?.skuCode?.toLowerCase()?.includes(e?.toLowerCase()) || objItems?.sku?.skuName?.toLowerCase()?.includes(e?.toLowerCase()))
+      setFilterData(() => result);
+      setSubFilterData(() => result?.slice(0, (limit ? limit : 20)));
+    }
+    else {
+      setFilterData(() => itemsFromRateCard);
+    }
+    setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
+  };
+
+  const saerchingSkuFromSearchBar = (e: any) => {
+    if (e.target.value) {
+      callingRateCardsAndSkuList(e, e.target.value)
+    }
+    setSearchKey(() => e.target.value)
+  }
+  const onSearchItemKeyDownFunction = (event: any) => {
+    const listItems = listRef?.current?.querySelectorAll(`tr`);
+    const list = [...listItems || []];
+    const currentItem = list?.find((row: any) => {
+      return row.id == cursor
+    });
+    const previousItem = list?.find((row: any) => {
+      return row.id == cursor - 1;
+    });
+    if (!currentItem || !divRef.current) {
+      return;
+    }
+    if (event.keyCode === 38 && cursor > 0) {
+      divRef.current.scrollTop = currentItem.offsetTop - previousItem?.offsetHeight;
+      setCursor(cursor - 1)
+    } else if (event.keyCode === 40 && cursor < subFilterData?.length - 1) {
+      divRef.current.scrollTop = currentItem.offsetTop + currentItem?.offsetHeight;;
+      setCursor(cursor + 1)
+    }
+
+    if (event.keyCode === 13) {
+      addItemToItemList(subFilterData[cursor]);
+    }
+  }
+
+
+  const addItemToItemList = async (items: any) => {
+
+    const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(items?.rateCardId, items?.sku?.skuId);
+
+    if (items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE && process.env.NEXT_PUBLIC_IS_PROHEALTH_ENABLED === "0") {
+      setAlertMessageForProHealth('Pro Health Package Service is not configured.Please try it once again...!');
+      setAlertMessageStatusForProHealth(true);
+      return;
+    }
+    if ((getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PACKAGE || getSkuData?.data?.ratecardSku?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) && getSkuData?.data?.ratecardSku?.sku?.inclusions?.length === 0) {
+      setAlertMessageForProHealth('inclusions are not added in packages.Please try it once again...!');
+      setAlertMessageStatusForProHealth(true);
+      return;
+    }
+
+    const skuSchema = {
+      targetFacilityInfo: getSkuData?.data?.ratecardSku?.fulfillFacilityInfo,
+      clientId: getSkuData?.data?.ratecardSku?.clientId,
+      clientName: getSkuData?.data?.ratecardSku?.clientName,
+      effectiveFrom: getSkuData?.data?.ratecardSku?.effectiveFrom,
+      effectiveTo: getSkuData?.data?.ratecardSku?.effectiveTo,
+      isActive: getSkuData?.data?.ratecardSku?.isActive,
+      rateCardId: getSkuData?.data?.ratecardSku?.rateCardId,
+      rateCardName: getSkuData?.data?.ratecardSku?.rateCardName,
+      sku: getSkuData?.data?.ratecardSku?.sku
+    };
+
+    let skuItem = getSkuData?.data?.ratecardSku?.sku;
+
+    // console.log(skuItem,"skuItemskuItemskuItemskuItem - 123");
+
+    let isAddingSamePackage = false;
+    let itemsAllowedForValueTransfer = 0;
+
+    tableItemData?.map((item: any) => {
+      if (
+        item.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED
+      ) {
+        itemsAllowedForValueTransfer = itemsAllowedForValueTransfer + 1;
+      }
+    });
+    if (selectedItemForValueTransfer?.length >= itemsAllowedForValueTransfer) {
+      setAlertMessage(
+        `only ${itemsAllowedForValueTransfer} packages selected for value transfer`
+      );
+      setAlertMessageStatus(true);
+      isAddingSamePackage = true;
+      return;
+    }
+
+    if (
+      tableItemData?.some(
+        (items: any) => items?.itemId === skuItem?.skuId
+      )
+    ) {
+      setAlertMessage("Package Already Exists In The Order");
+      setAlertMessageStatus(true);
+      isAddingSamePackage = true;
+      return;
+    }
+
+    if (selectedItemForValueTransfer?.length) {
+      if (
+        selectedItemForValueTransfer?.some(
+          (selectedItems: any) =>
+            selectedItems?.itemId === skuItem?.skuId
+        )
+      ) {
+        setAlertMessage("Package Already Added");
+        setAlertMessageStatus(true);
+        isAddingSamePackage = true;
+        return;
+      }
+    }
+
+    if (isAddingSamePackage) {
+      apiData.valueTransferInfo = {};
+      setApiSchemaData(apiData);
+      setModifiedTableItemData([]);
+      return;
+    }
+
+    const item = tableItemData?.find(
+      (res: any) => res?.itemId === skuItem?.skuId
+    );
+    if (item) {
+      setAlertMessage("Item Already Exist..!");
+      setAlertMessageStatus(true);
+      return;
+    }
+
+    let targetFacilityInfo = {
+      facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+    };
+
+    let inclusions: any = [];
+    let objInclusionsSchema = {};
+
+
+    for (let j = 0; j < skuItem?.inclusions?.length; j++) {
+      objInclusionsSchema.itemId =
+        skuItem?.inclusions?.[j]?.skuId;
+      objInclusionsSchema.itemName =
+        skuItem?.inclusions?.[j]?.skuName;
+      objInclusionsSchema.itemCode =
+        skuItem?.inclusions?.[j]?.skuCode;
+      objInclusionsSchema.departmentInfo =
+        skuItem?.inclusions?.[j]?.departmentInfo,
+        objInclusionsSchema.sampleTypeInfo =
+        skuItem?.inclusions?.[j]?.sampleTypeInfo;
+      objInclusionsSchema.itemDescription =
+        skuItem?.inclusions?.[j]?.skuDescription;
+      objInclusionsSchema.itemType =
+        skuItem?.inclusions?.[j]?.skuType;
+      objInclusionsSchema.serviceType =
+        skuItem?.inclusions?.[j]?.serviceType;
+      objInclusionsSchema.status = LineItemStatus.CREATED;
+      objInclusionsSchema.cancelRequestRaised = false,
+        objInclusionsSchema.statusLog = [];
+      objInclusionsSchema.unitPrice =
+        skuItem?.inclusions?.[j]?.skuPrice;
+      objInclusionsSchema.quantity = skuItem?.inclusions?.[j]
+        ?.quantity
+        ? skuItem?.inclusions?.[j]?.quantity
+        : 1;
+      objInclusionsSchema.price =
+        skuItem?.inclusions?.[j]?.skuPrice * 1;
+      objInclusionsSchema.group = {
+        groupId: skuItem?.inclusions?.[j]?.skuGroup?.skuGroupId,
+        groupName:
+          skuItem?.inclusions?.[j]?.skuGroup?.skuGroupName,
+      };
+      objInclusionsSchema.subGroup = {
+        subGroupId:
+          skuItem?.inclusions?.[j]?.skuSubGroup?.skuSubGroupId,
+        subGroupName:
+          skuItem?.inclusions?.[j]?.skuSubGroup?.skuSubGroupName,
+      };
+
+      objInclusionsSchema.contrast =
+        skuItem?.inclusions?.[j]?.contrast,
+        objInclusionsSchema.filmsRequired =
+        skuItem?.inclusions?.[j]?.filmsRequired,
+        objInclusionsSchema.filmsUsed =
+        skuItem?.inclusions?.[j]?.filmsUsed,
+        objInclusionsSchema.taxGroupInfo = skuItem?.inclusions?.[
+          j
+        ].taxGroup
+          ? skuItem?.inclusions?.[j].taxGroup
+          : "";
+      inclusions.push({ ...objInclusionsSchema });
+    }
+
+    let lineItemsSchema = {
+      agreementInfo: selectedAgreement, //apiData?.agreementInfo,
+      itemId: skuItem?.skuId,
+      itemName: skuItem?.skuName,
+      itemCode: skuItem?.skuCode,
+      itemDescription: skuItem?.skuDescription,
+      itemType: skuItem?.skuType,
+      serviceType: skuItem?.serviceType,
+      capAppointmentPackageId: skuItem?.capAppointmentPackageId,
+      sponsorshipInfo: {
+        sponsorship: agreementData?.sponsershipPercentage,
+      },
+      packageCategory: skuItem?.packageCategory,
+      inclusions: inclusions,
+      status: LineItemStatus.CREATED,
+      cancelRequestRaised: false,
+      statusLog: [],
+      unitPrice: Number(skuItem?.skuPrice),
+      quantity: skuItem?.skuQuantity ? Number(skuItem?.skuQuantity) : 1,
+      price: skuItem?.skuQuantity
+        ? Number(skuItem?.skuQuantity) *
+        Number(skuItem?.skuPrice)
+        : Number(skuItem?.skuPrice),
+      customerToPay: 0,
+      group: {
+        groupId: skuItem?.skuGroup?.skuGroupId,
+        groupName: skuItem?.skuGroup?.skuGroupName,
+      },
+      chargeHeadInfo: {
+        chargeHeadId: skuItem?.chargeHeadInfo?.chargeHeadId,
+        chargeHeadName: skuItem?.chargeHeadInfo?.chargeHeadName,
+      },
+      subGroup: {
+        subGroupId: skuItem?.skuSubGroup?.skuSubGroupId,
+        subGroupName: skuItem?.skuSubGroup?.skuSubGroupName,
+      },
+      targetFacilityInfo: targetFacilityInfo,
+      netValue:
+        Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity)
+          : 1),
+      sponsorshipAmount: 0,
+      totalAfterDiscount: Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity)
+        : 1),
+      taxGroupInfo: {
+        taxGroupId: skuItem?.taxGroup?.taxGroupId,
+        taxGroupName: skuItem?.taxGroup?.taxGroupName,
+      },
+      taxGroup: {},
+      taxAmount: 0,
+      taxAfterDiscount: 0,
+      isZenApplicable: skuItem?.isZenApplicable ? skuItem?.isZenApplicable : false,
+      packageCategory: skuItem?.packageCategory,
+    };
+
+    lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
+      Number(agreementData?.sponsershipPercentage)) / 100;
+
+    const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+    const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
+      lineItemsSchema,
+      taxGroups
+    );
+
+    if (taxAmount || taxAfterDiscount) {
+      lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
+      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
+      lineItemsSchema.totalAmount =
+        skuInclusion?.package?.skuPrice *
+        (skuInclusion?.package?.skuQuantity
+          ? skuInclusion?.package?.skuQuantity
+          : 1) +
+        taxAmount;
+      lineItemsSchema.totalAmount = Number(lineItemsSchema.totalAmount.toFixed(2));
+      lineItemsSchema.netValue = lineItemsSchema?.price + taxAmount;
+      lineItemsSchema.netValue = Number(
+        Number(lineItemsSchema?.netValue).toFixed(2)
+      );
+
+      lineItemsSchema.sponsorshipAmount =
+        Number(agreementData?.sponsershipPercentage) === 100
+          ? Number(lineItemsSchema?.netValue)
+          : (Number(lineItemsSchema?.netValue) *
+            Number(agreementData?.sponsershipPercentage)) /
+          100;
+     
+      lineItemsSchema.taxGroup = taxGroup;
+    }
+
+    lineItemsSchema.sponsorshipAmount = Number(
+      (lineItemsSchema?.sponsorshipAmount).toFixed(2)
+    );
+
+    lineItemsSchema.customerToPay = Number(
+      (
+        Number(lineItemsSchema?.netValue) -
+        Number(lineItemsSchema?.sponsorshipAmount)
+      ).toFixed(2)
+    );
+    lineItemsSchema.totalAfterDiscount =lineItemsSchema?.customerToPay 
+
+    setModifiedTableItemData([]);
+
+    let allItemsForValueTransfer = [];
+
+    if (apiData?.valueTransferInfo?.lineItems) {
+      allItemsForValueTransfer = apiData?.valueTransferInfo.lineItems;
+    }
+
+    allItemsForValueTransfer.push({...lineItemsSchema});
+    setModifiedTableItemData([...allItemsForValueTransfer]);
+    setSelectedItemForValueTransfer(allItemsForValueTransfer);
+    showRefundDetails(allItemsForValueTransfer);
+
+    const objValueTransfer = {
+      lineItems: allItemsForValueTransfer,
+    };
+
+    apiData.valueTransferInfo = objValueTransfer;
+
+    setApiSchemaData({ ...apiData });
+
+    setSubFilterData([]);
+    setFilterData([]);
+    setSearchKey('');
+    setCursor(0);
+
+  }
+
+  const callingRateCardsAndSkuList = async (e: any, skuName: any) => {
+    setLoading(true);
+    setSubFilterData([]);
+    setFilterData([]);
+    setCursor(0)
+    e.preventDefault();
+    skuName?.length >= 2 ?
+      await searchTextSubject.next(skuName) : null;
+    setLoading(false);
+  };
+
+  const fetchMore = () => {
+    setLastId({ ...lastId, lastIndex: tempId?.tempIndex + (limit ? limit : 20) });
+
+    setTimeout(() => {
+      setSubFilterData(
+        subFilterData.concat(
+          filterData?.slice(tempId?.tempIndex, tempId?.tempIndex + (limit ? limit : 20))
+        )
+      );
+    }, 300);
+
+    setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
   const getTaxAmount = (contest: any, taxGroups: any) => {
@@ -125,10 +586,6 @@ const ValueTransferBillInfo = ({
     setAgreementData("");
     setBlobUrl([]);
     setAgreementData(agreement);
-    // setSelectedAgreement({
-    //   agreementId: agreement?.agreementId,
-    //   agreementName: agreement?.agreementName,
-    // });
 
     setBillInstructions(
       agreement?.billingInstructions
@@ -138,13 +595,10 @@ const ValueTransferBillInfo = ({
     const getPackages = await sponsorsService.getPackagesByAgreementId(
       agreement?.agreementId
     );
-    // apiData.agreementInfo = {
-    //   agreementId: agreement?.agreementId,
-    //   agreementName: agreement?.agreementName,
-    // };
-    // const hunderPercentSponsoredPackages = getPackages?.data?.agreement?.filter(
-    //   (item: any) => item?.sponsorshipPercent == 100
-    // );
+
+
+
+    console.log(getPackages, "getPackagesgetPackagesgetPackages");
     setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };
@@ -190,11 +644,11 @@ const ValueTransferBillInfo = ({
 
     tableItemData?.map((itemData: any) => {
       if (itemData?.valueTransfer === ValueTransferItemStatus.VALUE_TRANSFER_REQUESTED) {
-        totalPackagesAmount = totalPackagesAmount + (Number(itemData?.totalAfterDiscount) - Number(itemData?.sponsorshipAmount));
+        totalPackagesAmount = totalPackagesAmount + (Number(itemData?.totalAfterDiscount));//- Number(itemData?.sponsorshipAmount)
       }
     });
     valueTransferTableData?.map((VTData) => {
-      totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount - VTData?.sponsorshipAmount);
+      totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount);//- VTData?.sponsorshipAmount
     });
     if (
       totalVTReqAmount < totalPackagesAmount && valueTransferTableData?.length > 0
@@ -206,7 +660,7 @@ const ValueTransferBillInfo = ({
   };
 
   const isCorporateNamesHandler = async (skuInclusion: any) => {
-    
+
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
@@ -272,14 +726,9 @@ const ValueTransferBillInfo = ({
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     };
 
-    // let agreementInfo = {
-    //   aggrementId: apiData?.agreementInfo.agreementId,
-    //   aggrementName: apiData?.agreementInfo.agreementName,
-    // };
-
     let inclusions: any = [];
     let objInclusionsSchema = {};
-    // console.log(skuInclusion,"skuInclusion?.package");
+
 
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       objInclusionsSchema.itemId =
@@ -334,7 +783,7 @@ const ValueTransferBillInfo = ({
           : "");
       inclusions.push({ ...objInclusionsSchema });
     }
-    
+
     let lineItemsSchema = {
       agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -343,7 +792,7 @@ const ValueTransferBillInfo = ({
       itemDescription: skuInclusion?.package?.skuDescription,
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
-      capAppointmentPackageId:skuInclusion?.package?.capAppointmentPackageId,
+      capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage,
       },
@@ -421,18 +870,10 @@ const ValueTransferBillInfo = ({
       lineItemsSchema.totalAfterDiscount = Number(
         lineItemsSchema?.totalAfterDiscount.toFixed(2)
       );
-      // (skuItem?.sku?.isDiscountApplicable === true &&
-      //   skuItem?.sku?.discountPercent &&
-      //   !apiData?.discountInfo?.planId
-      //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-      //   (skuItem?.sku?.skuPrice *
-      //     skuItem?.sku?.skuQuantity *
-      //     skuItem?.sku?.discountPercent) /
-      //   100
-      //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
+
       lineItemsSchema.taxGroup = taxGroup;
     }
-    
+
     lineItemsSchema.sponsorshipAmount = Number(
       (lineItemsSchema?.sponsorshipAmount).toFixed(2)
     );
@@ -443,11 +884,8 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
     );
-    // console.log(lineItemsSchema,"skuInclusion?.package-123");
-    setModifiedTableItemData([]);
 
-    // let valueTransferLineItem = [];
-    // valueTransferLineItem.push(lineItemsSchema);
+    setModifiedTableItemData([]);
 
     let allItemsForValueTransfer = [];
 
@@ -467,7 +905,6 @@ const ValueTransferBillInfo = ({
     apiData.valueTransferInfo = objValueTransfer;
 
     setApiSchemaData({ ...apiData });
-    // apiData.valueTransferInfo.lineItems=modifiedTableItemData;
   };
   const showSlider = (e) => {
     setShow(true);
@@ -645,28 +1082,99 @@ const ValueTransferBillInfo = ({
           ) : null}
         </div>
         {selectedAgreement?.agreementId ? (
-          <div className="border-t p-4 grid grid-cols-4 mb-24">
-            <div className="col-span-1 text-lg w-10 mt-2">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-4 sm:items-left ">
-              <label
-                htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 -ml-4"
-              >
-                Add Package
-              </label>
-              <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
-                <MedexCombobox
-                  array={agreementPackages}
-                  idKey="packageId"
-                  nameKey="package.skuName"
-                  onSelect={packageSelectionhandler}
-                />
+          <>
+            {loaderForPackage ? <Loader /> : null}
+            <div className="border-t p-4 grid grid-cols-5 mb-2">
+
+              <div className="col-span-1 text-lg w-40 mt-2">Sponsor Package</div>
+
+              <div className="col-span-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-left ">
+
+                <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
+                  <MedexCombobox
+                    array={agreementPackages}
+                    idKey="packageId"
+                    nameKey="package.skuName"
+                    onSelect={packageSelectionhandler}
+                  />
+                </div>
               </div>
-              <div className="sm:col-span-1 mr-16 mb-6 items-center text-sm text-gray-900  w-full">
-                {loaderForPackage ? <Loader /> : null}
-              </div>
+
             </div>
-          </div>
+            {
+              selectedAgreement?.isRetailBillApplied===true?
+            <div className="border-t p-2 grid grid-cols-5 mb-2">
+
+              <div className="col-span-1 text-lg w-40 mt-2">Retail Package</div>
+
+              <div className="col-span-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-left ">
+
+                <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
+                  <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
+                    <input
+                      type="text" placeholder="Search by items..."
+                      className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                      onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                      onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                      value={searchKey}
+                      autoComplete="off"
+                      id="searchBox"
+                    />
+                  </form>
+                  {loading ? <Loader loading={loading} /> : null}
+                  {subFilterData?.length && searchKey?.length > 0 ?
+                    <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
+                      <InfiniteScroll
+                        dataLength={subFilterData?.length}
+                        next={fetchMore}
+                        hasMore={true}
+                        endMessage={subFilterData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
+                          <b>Yay! You have seen it all</b>
+                        </p> : null}
+                        loader={
+                          <h4 className="text-black bg-slate-50">
+                            {subFilterData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
+                              <b>Yay! You have seen it all</b>
+                            </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                          </h4>
+                        }
+                        scrollableTarget="divScroller"
+                      >
+                        <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
+                          <thead>
+                          </thead>
+                          <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
+                            {subFilterData?.map((user: any, index: any) => (
+                              <tr id={index} key={index} onClick={() => addItemToItemList(user)}
+                                className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                              >
+                                <td className="pb-2 ml-4 pl-4 ">
+                                  <div >
+                                    <p >
+                                      {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                                    </p>
+                                    <p>
+                                      {user?.rateCardName ? user?.rateCardName : null}
+                                    </p>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </InfiniteScroll>
+                    </div>
+                    : null
+
+                  }
+                </div>
+              </div>
+
+            </div> 
+            : null
+            }
+          </>
+
         ) : null}
 
         {
