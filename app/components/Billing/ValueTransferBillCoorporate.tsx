@@ -1101,6 +1101,8 @@ const ValueTransferBillInfo = ({
               </div>
 
             </div>
+            {
+              selectedAgreement?.isRetailBillApplied===true?
             <div className="border-t p-2 grid grid-cols-5 mb-2">
 
               <div className="col-span-1 text-lg w-40 mt-2">Retail Package</div>
@@ -1168,7 +1170,9 @@ const ValueTransferBillInfo = ({
                 </div>
               </div>
 
-            </div>
+            </div> 
+            : null
+            }
           </>
 
         ) : null}

@@ -120,7 +120,8 @@ const BillInfo = ({
       instructionsForBilling: agreement?.instructionsForBilling,
       sponsorshipPercent: agreement?.sponsershipPercentage,
       supportingDocuments: agreement?.documents,
-      isActive: agreement?.isActive
+      isActive: agreement?.isActive,
+      isRetailBillApplied: agreement?.isRetailBillApplied,
     };
 
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));

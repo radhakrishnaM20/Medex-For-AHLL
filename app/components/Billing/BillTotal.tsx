@@ -1,4 +1,4 @@
-import react, { Fragment, useCallback, useEffect, useState } from "react";
+import react, { Fragment, useCallback, useEffect, useState, useReducer } from "react";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
@@ -1075,36 +1075,6 @@ const BillTotal = ({
 
   console.log(tableItemData, "tableItem-data");
 
-
-
-  useEffect(() => {
-    setTotalBillAmount(() => localTotalBillAmount);
-    setSponsorshipTotalAmount(() => localSponshipAmount);
-    setTotalAfterDiscount(() => localTotalAfterDiscount);
-    setTotalPaidAmount(() => localTotalPaidAmount / 100);
-    setTotalRefundForSponsor(() => localRefundToSponsor);
-    setRefundedToSponsor(() => localRefundedToSponsor);
-    setRefundableAmountForEmail(() => localTotalRefundableAmount);
-    setTotalRefundableAmount(() => localTotalRefundableAmount);
-    setTotalDueAmount(() => localTotalDueAmount);
-    setDueAmountForEmail(() => localTotalDueAmount);
-    setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
-
-    setApiSchemaData((apiSchemaData: any) => ({
-      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
-      refundableAmount: localTotalRefundableAmount,
-    }));
-    // alert("hellll")
-  }, [totalBillAmount,
-    totalPaidAmount,
-    totalDueAmount,
-    sponsorshipTotalAmount,
-    totalRefundableAmount,
-    cancelledItems,
-    mappedItems,
-    tableItemData,
-    router, discountInfo, VALUE_TRANSFER_APPROVAL_PENDING])
-
   useEffect(() => {
     getTotalAmount();
     getTotalSponsorShipAmount();
@@ -1124,8 +1094,42 @@ const BillTotal = ({
     cancelledItems,
     mappedItems,
     tableItemData,
-    router, discountInfo, VALUE_TRANSFER_APPROVAL_PENDING
+    router, discountInfo,
+    VALUE_TRANSFER_APPROVAL_PENDING,
+    ApiData?.valueTransferInfo?.lineItems
   ])
+
+
+  useEffect(() => {
+    setTotalBillAmount(() => localTotalBillAmount);
+    setSponsorshipTotalAmount(() => localSponshipAmount);
+    setTotalAfterDiscount(() => localTotalAfterDiscount);
+    setTotalPaidAmount(() => localTotalPaidAmount / 100);
+    setTotalRefundForSponsor(() => localRefundToSponsor);
+    setRefundedToSponsor(() => localRefundedToSponsor);
+    setRefundableAmountForEmail(() => localTotalRefundableAmount);
+    setTotalRefundableAmount(() => localTotalRefundableAmount);
+    setTotalDueAmount(() => localTotalDueAmount);
+    setDueAmountForEmail(() => localTotalDueAmount);
+    setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
+
+    setApiSchemaData((apiSchemaData: any) => ({
+      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
+      refundableAmount: localTotalRefundableAmount,
+    }));
+  }, [totalBillAmount,
+    totalPaidAmount,
+    totalDueAmount,
+    sponsorshipTotalAmount,
+    totalRefundableAmount,
+    cancelledItems,
+    mappedItems,
+    tableItemData,
+    router, discountInfo,
+    VALUE_TRANSFER_APPROVAL_PENDING,
+    ApiData?.valueTransferInfo?.lineItems
+  ])
+
 
   const getTotalAmount = () => {
     localTotalBillAmount = tableItemData?.reduce((accumulator: any, item: any) => {
@@ -1133,7 +1137,7 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
   }
-
+  console.log(localSponshipAmount, "localSponshipAmount");
   const getTotalSponsorShipAmount = () => {
     localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.sponsorshipAmount) || 0;
@@ -1144,6 +1148,7 @@ const BillTotal = ({
       }
     }, 0);
   }
+
 
   const getTotalAfterDiscountAmount = () => {
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
@@ -1490,7 +1495,7 @@ const BillTotal = ({
     afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-    console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount,totalPaidAmount,apiSchemaData?.valueTransferRefundedAmount,apiSchemaData?.postBillDiscount?.refundOnPostBill,afterpostBill);
+    console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
@@ -1524,8 +1529,7 @@ const BillTotal = ({
       localTotalRefundForPostBillDiscount = apiSchemaData?.postBillDiscount?.refundOnPostBill;
     }
   }
-
-  // console.log(apiSchemaData, "localTotalDueAmount-55555");
+  
   const calculatRefundedSponsorAmount = () => {
     localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
       (acc: any, item: any) => {
@@ -1536,21 +1540,9 @@ const BillTotal = ({
       },
       0
     );
-    // setRefundedToSponsor(() => localRefundedToSponsor);
+   
   };
-
-
-  // useEffect(() => {
-  //   calculatAmountDue();
-  //   // calculatRefundedSponsorAmount();
-  // }, [
-  //   refundOnCancel,
-  //   apiSchemaData?.totalAfterDiscount,
-  //   apiSchemaData?.payments,
-  //   cancelledItems,
-  //   totalDueAmount, tableItemData, apiSchemaData?.agreementInfo?.agreementId
-  // ]);
-  // console.log();
+  
   return (
     <>
       <div>
