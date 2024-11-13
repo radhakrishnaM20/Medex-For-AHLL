@@ -1497,7 +1497,7 @@ const BillTotal = ({
 
     console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
-    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
 
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {

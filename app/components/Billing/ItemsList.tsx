@@ -69,7 +69,7 @@ const ItemsList = ({
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
             )?.preferenceInfo?.taxTypes;
-            // console.log("taxTypes", taxTypes)
+
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
             console.log(data, "data-ItemList");
@@ -80,7 +80,7 @@ const ItemsList = ({
                   : 0) + (data?.price ? data.price : 0)
             );
             console.log(netValue, taxAmount, taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
-           
+
             data.netValue = Number(netValue?.toFixed(2));
             data.taxAmount = Number(taxAmount?.toFixed(2));
             data.priceAfterDiscount = Number(data?.price ? data.price : 0);
@@ -99,6 +99,10 @@ const ItemsList = ({
               data.taxAfterDiscount = Number(Number(Number(taxAmount))?.toFixed(2));
               data.priceAfterDiscount = Number((Number((data?.price ? data.price : 0)) * Number((100 - data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2));
               data.totalAfterDiscount = Number(Number(Number(netValue) - Number(localSponshipAmount))?.toFixed(2));
+            }
+            if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
+              data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
+              data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)?.toFixed(2)));
             }
             if (data?.discountInfo?.isDiscountApplicable === true) {
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
