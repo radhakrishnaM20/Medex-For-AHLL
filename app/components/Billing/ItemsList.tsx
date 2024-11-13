@@ -100,6 +100,10 @@ const ItemsList = ({
               data.priceAfterDiscount = Number((Number((data?.price ? data.price : 0)) * Number((100 - data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2));
               data.totalAfterDiscount = Number(Number(Number(netValue) - Number(localSponshipAmount))?.toFixed(2));
             }
+            if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
+              data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
+              data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)?.toFixed(2)));
+            }
             if (data?.discountInfo?.isDiscountApplicable === true) {
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
                 data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount)) * (data?.discountInfo?.discount)) / 100)?.toFixed(2));
