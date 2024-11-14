@@ -84,7 +84,7 @@ const CorporateItemsList = ({
 
       //here capturing deleted lineitems from open bills
       //#region 
-      if (ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) {
+      if (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) {
         tableItemData?.filter((value: any) => {
           if (value?.itemId === itemId) {
             if (!ApiData?.deletedLineItems?.some((objitem: any) => value?.itemId === objitem?.itemId)) {
@@ -843,9 +843,9 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td scope="col" className="px-2 py-3 whitespace-nowrap text-sm text-gray-500 flex">
                               {contest?.netValue
-                                ? isFloat(contest?.netValue-contest?.sponsorshipAmount)
-                                  ? Number(contest?.netValue-contest?.sponsorshipAmount)?.toFixed(2)
-                                  : parseFloat((Number(contest?.netValue)-Number(contest?.sponsorshipAmount))?.toString()) + '.00'
+                                ? isFloat(contest?.netValue - contest?.sponsorshipAmount)
+                                  ? Number(contest?.netValue - contest?.sponsorshipAmount)?.toFixed(2)
+                                  : parseFloat((Number(contest?.netValue) - Number(contest?.sponsorshipAmount))?.toString()) + '.00'
                                 : "--"}(
                               {contest?.discountInfo?.isDiscountApplicable ||
                                 (contest?.discountInfo?.discount > 0 &&
@@ -896,8 +896,9 @@ const CorporateItemsList = ({
                               colSpan={3}
                             >
                               {
-                                ApiData?.status ==
-                                  MedexOrderStatus.OPEN ? null :
+                                ApiData?.status ===
+                                  MedexOrderStatus.OPEN || ApiData?.status ===
+                                  MedexOrderStatus.NEW ? 
                                   (
                                     <button
                                       onClick={(e) =>
@@ -926,7 +927,7 @@ const CorporateItemsList = ({
                                         </svg>
                                       </a>
                                     </button>
-                                  )}
+                                  ):null}
                             </td>
                           )}
 
@@ -1554,8 +1555,9 @@ const CorporateItemsList = ({
                                   colSpan={3}
                                 >
                                   {
-                                    ApiData?.status ==
-                                      MedexOrderStatus.OPEN ? null :
+                                    ApiData?.status ===
+                                      MedexOrderStatus.OPEN || ApiData?.status ===
+                                      MedexOrderStatus.NEW ? 
                                       (
                                         <button
                                           onClick={(e) =>
@@ -1584,7 +1586,7 @@ const CorporateItemsList = ({
                                             </svg>
                                           </a>
                                         </button>
-                                      ) }
+                                      ):null }
                                 </td>
                               )}
 
