@@ -1775,7 +1775,7 @@ const BillActionCenter = ({
         customerToPayInNextorder = Number(customerToPayInNextorder.toFixed(2));
       }
 
-      console.log(customerToPayInNextorder, "tempValueTransferLineItem?.length");
+      // console.log(customerToPayInNextorder, "tempValueTransferLineItem?.length");
 
       if (
         customerToPayInNextorder >

@@ -16,7 +16,6 @@ const SelectedDoctotVisitDetailPopUp = ({
   setOpen,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
-  ApiData,
   visitData,
   consultationData,
   onItemSelected,
@@ -90,7 +89,7 @@ const SelectedDoctotVisitDetailPopUp = ({
                         setVisitAction={setVisitAction}
                         setTableItemData={setTableItemData}
                         setApiSchemaData={setApiData}
-                        apiSchemaData={ApiData}
+                        apiSchemaData={apiData}
                         tableItemData={tableItemData}
                         setDiscountInfo={setDiscountInfo}
                         discountInfo={discountInfo}

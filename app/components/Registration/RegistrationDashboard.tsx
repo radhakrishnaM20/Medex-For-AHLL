@@ -773,7 +773,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationsForDobFeilds = () => {
     const dobInEpoch =
       schemaData?.appUserInfo?.dobInEpoch || generalDetails?.dobInEpoch;
-console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
+// console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
     if (
       !dobInEpoch ||
       ageYear < 0 ||

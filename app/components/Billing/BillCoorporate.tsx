@@ -5,7 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexOrderType, DiscountStatus } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
@@ -85,7 +85,7 @@ const BillInfo = ({
 
   const agreementSelectionhandler = async (agreement: any) => {
     setShown(() => false);
-    console.log(agreement, "agreementInfoagreementInfo");
+    // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
@@ -193,7 +193,7 @@ const BillInfo = ({
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+    // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
     setShown(() => false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
@@ -355,7 +355,8 @@ const BillInfo = ({
   }, [apiData?.agreementInfo?.agreementName, apiData?.supportedDocuments?.length, billInstructions?.length, blobUrl])
 
   const getAgreementName = () => {
-    if (apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && apiData?.status === MedexOrderStatus.OPEN) {
+    if (apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT && apiData?.status === MedexOrderStatus.OPEN && (apiData?.discountInfo?.discountStatus !==
+      DiscountStatus?.approved || apiData?.discountInfo?.discountStatus === "")) {
       document.getElementsByName("randomComboBoxUnique")[0].value = apiData?.agreementInfo?.agreementName
     }
     if (apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT && apiData?.status == MedexOrderStatus.NEW && !apiData?.agreementInfo?.agreementName) {
@@ -376,8 +377,9 @@ const BillInfo = ({
             >
               Agreement Name:
             </label>
-            {apiData.status === MedexOrderStatus.NEW ||
-              apiData.status === MedexOrderStatus.OPEN ? (
+            {(apiData.status === MedexOrderStatus.NEW ||
+              apiData.status === MedexOrderStatus.OPEN) && (apiData?.discountInfo?.discountStatus !==
+                DiscountStatus?.approved || apiData?.discountInfo?.discountStatus === "") ? (
               <div className="sm:col-span-3 w-[43rem] items-center text-sm text-secondary-900">
                 <MedexCombobox
                   array={corporateAgreements}
@@ -567,7 +569,8 @@ const BillInfo = ({
               </div>
             </div>
           )}</div>
-        {selectedAgreement?.agreementId && (apiData.status === MedexOrderStatus.NEW || apiData.status === MedexOrderStatus.OPEN) ? (
+        {selectedAgreement?.agreementId && (apiData.status === MedexOrderStatus.NEW || apiData.status === MedexOrderStatus.OPEN) && (apiData?.discountInfo?.discountStatus !==
+          DiscountStatus?.approved || apiData?.discountInfo?.discountStatus === "") ? (
           <div className="border-t p-4 grid grid-cols-4">
             <div className="col-span-1 text-lg">Package</div>
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">

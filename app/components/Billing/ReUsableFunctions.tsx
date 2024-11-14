@@ -317,11 +317,11 @@ const calculatAmountDue = (objTableItemData: any, apiSchemaData: any) => {
   afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
   let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-  console.log("tempDueAmount - 111", activeLineItemsSum, DescritionaryLevelPercentage, postBillWisePercentage, afterDiscretionary, afterpostBill, DescritionaryLevelPercentage, Number(afterpostBill), Number(sponsorShipAmount))
+  // console.log("tempDueAmount - 111", activeLineItemsSum, DescritionaryLevelPercentage, postBillWisePercentage, afterDiscretionary, afterpostBill, DescritionaryLevelPercentage, Number(afterpostBill), Number(sponsorShipAmount))
 
   tempDueAmount = (Number(apiSchemaData?.previousOrderPaidAmount ? Number(apiSchemaData?.previousOrderPaidAmount?.toFixed(2)) : 0) + Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
-  console.log(objTableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
+  // console.log(objTableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
   if (apiSchemaData?.status === MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING) {
     tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
       ? -Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2))

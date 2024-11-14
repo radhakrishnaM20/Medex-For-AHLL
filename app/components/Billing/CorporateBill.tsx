@@ -172,7 +172,7 @@ const CorporateBill = () => {
           )
           .then((res) => res.data?.order);
 
-        console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
+        // console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
 
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
@@ -735,8 +735,8 @@ const CorporateBill = () => {
     getCreditNoteByPatientId();
     setLoading(false);
   };
-  console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
-  console.log(apiSchemaData, "api schema data first");
+  // console.log(getDiscountStatus, apiSchemaData?.agreementInfo, apiSchemaData?.discountInfo, "apiSchemaData?.discountInfoapiSchemaData?.discountInfo")
+  // console.log(apiSchemaData, "api schema data first");
 
   //====================================Create order ===============================
   const CreateOrdersData = () => {
@@ -2005,9 +2005,8 @@ const CorporateBill = () => {
               </div>
               <>
                 {
-                  // (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
                   getDiscountStatus &&
-                    tableItemData?.length > 0 &&
+                    tableItemData?.length > 0 && tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

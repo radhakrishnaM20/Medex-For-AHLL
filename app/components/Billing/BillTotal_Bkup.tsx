@@ -133,7 +133,7 @@ const BillTotal_Bkup = ({
             apiSchemaData?.facilityInfo?.facilityId
           );
 
-          console.log(obj, "objjjjjjjjjjjjjjj");
+          // console.log(obj, "objjjjjjjjjjjjjjj");
           setShowAlert(true);
           setAlertMessage("Updated Successfully");
         } catch (error: any) {
@@ -419,7 +419,7 @@ const BillTotal_Bkup = ({
             ? apiSchemaData?.valueTransferRefundedAmount
             : 0)
           : 0;
-          console.log(localTotalDueAmount,"localTotalDueAmountlocalTotalDueAmountlocalTotalDueAmount-11111");
+          // console.log(localTotalDueAmount,"localTotalDueAmountlocalTotalDueAmountlocalTotalDueAmount-11111");
       localTotalDueAmount = Number(localTotalDueAmount.toFixed(2));
     } else {
       let DiscretionaryPercentage = 0;
@@ -1429,7 +1429,7 @@ const BillTotal_Bkup = ({
     );
 
     // console.log(tableItemData, activeLineItemsSum, afterDiscre, afterpostBill, tempDueAmount,totalPaidAmount, "afterpostBillafterpostBill")
-    console.log(totalPaidAmount, localTotalBillAmount, afterpostBill, afterDiscre, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum, refundedToSponsor, apiSchemaData?.postBillDiscount?.refundOnPostBill, "afterpostBillafterpostBill");
+    // console.log(totalPaidAmount, localTotalBillAmount, afterpostBill, afterDiscre, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.valueTransferRefundedAmount, cancelledSponserShipLineItemsSum, refundedToSponsor, apiSchemaData?.postBillDiscount?.refundOnPostBill, "afterpostBillafterpostBill");
     tempDueAmount = Number(
       Number(totalPaidAmount)
       // + Number(apiSchemaData?.employerToPay)
@@ -1455,7 +1455,7 @@ const BillTotal_Bkup = ({
       ) -
       Number(afterpostBill?.toFixed(2))
     );
-    console.log(mappedItems, tempDueAmount, "tempDueAmounttempDueAmount")
+    // console.log(mappedItems, tempDueAmount, "tempDueAmounttempDueAmount")
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.amountDue
         ? -Number((apiSchemaData?.valueTransferInfo?.amountDue).toFixed(2))
