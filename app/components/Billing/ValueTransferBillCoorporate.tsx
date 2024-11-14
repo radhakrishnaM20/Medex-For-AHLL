@@ -87,7 +87,7 @@ const ValueTransferBillInfo = ({
           return;
         }
       });
-      console.log(agreement, "agreementagreementagreementagreement");
+      // console.log(agreement, "agreementagreementagreementagreement");
       agreementSelectionhandler(agreement);
       allSkusFromRateCards(agreement?.rateCards)
       setCorporateAgreements(getItems?.data?.agreements);
@@ -598,7 +598,7 @@ const ValueTransferBillInfo = ({
 
 
 
-    console.log(getPackages, "getPackagesgetPackagesgetPackages");
+    // console.log(getPackages, "getPackagesgetPackagesgetPackages");
     setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };

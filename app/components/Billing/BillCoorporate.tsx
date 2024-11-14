@@ -85,7 +85,7 @@ const BillInfo = ({
 
   const agreementSelectionhandler = async (agreement: any) => {
     setShown(() => false);
-    console.log(agreement, "agreementInfoagreementInfo");
+    // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
     // setAgreementData(agreementData => "");
@@ -193,7 +193,7 @@ const BillInfo = ({
   const [open, setOpen] = useState(false);
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
-    console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+    // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
     setShown(() => false);
     const item = tableItemData.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId

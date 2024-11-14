@@ -237,7 +237,7 @@ const BillAddItem = ({
     setAllSkuFromRateCards(skuFromRateCards?.data?.rateCards);
     const newSkuSchema: any = [];
     let transFormedGender = apiSchemaData?.customerInfo?.gender?.toLowerCase();
-    console.log(apiSchemaData, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
+    // console.log(apiSchemaData, apiSchemaData?.customerInfo?.appUserInfo?.age, "apiSchemaDataapiSchemaData");
     if (transFormedGender === 'other') transFormedGender = transFormedGender.concat('s');
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
@@ -651,7 +651,7 @@ const BillAddItem = ({
       return;
     }
 
-    console.log("selected Line Item retail", selectedAgreement, items)
+    // console.log("selected Line Item retail", selectedAgreement, items)
 
     items.skuPrice = 0;
     let getSkuData: any;
@@ -660,7 +660,7 @@ const BillAddItem = ({
         items.rateCardId,
         items?.sku?.skuId
       );
-      console.log(getSkuData, "getSkuData-123");
+      // console.log(getSkuData, "getSkuData-123");
       items.sku = getSkuData?.data?.ratecardSku?.sku;
     }
     let itemStatus: boolean = false;
@@ -677,7 +677,7 @@ const BillAddItem = ({
       if (scm_item_ids?.length > 0)
         filters["item_variant_id"] = scm_item_ids.toString();
       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-      console.log(filters, `filtersfiltersfilters`)
+      // console.log(filters, `filtersfiltersfilters`)
 
       try {
         await scmService.availableQuantity(filters);
@@ -686,7 +686,7 @@ const BillAddItem = ({
       }
     }
 
-    console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
+    // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -1018,13 +1018,13 @@ const BillAddItem = ({
 
     }
 
-    console.log(apiSchemaData?.discountInfo, tableItemData, "discountInfodiscountInfo")
+    // console.log(apiSchemaData?.discountInfo, tableItemData, "discountInfodiscountInfo")
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
     }
     else if ((discountInfo?.planId)) {
-      console.log("applying line item wise disc")
+      // console.log("applying line item wise disc")
 
       applyDiscountPlan(discountInfo, tableItemData)
     }
@@ -1096,7 +1096,7 @@ const BillAddItem = ({
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
         presentItem.priceAfterDiscount = presentItem?.totalAfterDiscount;
       }
-      console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
+      // console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
       if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
         setOnlyRegFeeIsPresent(true)
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
@@ -1157,7 +1157,7 @@ const BillAddItem = ({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-ChargeHead", discObject?.[j]);
+        // console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
         DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
@@ -1167,7 +1167,7 @@ const BillAddItem = ({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SkuGroup", discObject?.[j]);
+        // console.log("item-SkuGroup", discObject?.[j]);
       }
       else if (
         discObject?.[j]?.applicableType ===
@@ -1178,7 +1178,7 @@ const BillAddItem = ({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SkuSubGroup", discObject?.[j]);
+        // console.log("item-SkuSubGroup", discObject?.[j]);
       }
       else if (
         discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
@@ -1188,10 +1188,10 @@ const BillAddItem = ({
         discountType = discObject?.[j]?.discountType;
         discountRule = discObject?.[j];
 
-        console.log("item-SKU", discObject?.[j]);
+        // console.log("item-SKU", discObject?.[j]);
       }
       if (discObject?.length === j + 1) {
-        console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
+        // console.log(discountType, discountValue, discountRule, "adding item to open order with disc.")
         return {
           discountType: discountType,
           discountValue: discountValue,
@@ -1203,7 +1203,7 @@ const BillAddItem = ({
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
 
-    console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+    // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
@@ -1290,7 +1290,7 @@ const BillAddItem = ({
             tempDiscInfo.discountStatus = DiscountStatus.canProceed;
           }
           apiSchemaData.discountInfo = tempDiscInfo
-          console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
+          // console.log("tempTableItemData999", tempTableItemData, apiSchemaData)
           setTableItemData([...tempTableItemData]);
           setApiSchemaData(apiSchemaData)
         }

@@ -112,7 +112,7 @@ function ApplyDiscount({
       setIsSelectedDiscretionaryDisocunt(() => true);
     }
     // alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
-    console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
+    // console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType,discountInfo,discountApprover]);
 
   useEffect(() => {
@@ -317,7 +317,7 @@ function ApplyDiscount({
           discountType = discObject?.[j]?.discountType;
           discountRule = discObject?.[j];
 
-          console.log("item-SkuSubGroup", discObject?.[j]);
+          // console.log("item-SkuSubGroup", discObject?.[j]);
         } else if (
           discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
           itemData?.itemId === discObject?.[j]?.applicableToId
@@ -506,7 +506,7 @@ function ApplyDiscount({
     tempTableItemData?.forEach((item: any) => {
       item?.discountInfo?.discountRule ? appliedDiscountRuleCount = appliedDiscountRuleCount + 1 : appliedDiscountRuleCount = appliedDiscountRuleCount
     })
-    console.log("tempTableItemData while adding discount", tableItemData, appliedDiscountRuleCount)
+    // console.log("tempTableItemData while adding discount", tableItemData, appliedDiscountRuleCount)
     if (appliedDiscountRuleCount) {
       let priceOfItemLessThanDiscount = false;
 
@@ -519,7 +519,7 @@ function ApplyDiscount({
           res.totalAfterDiscount = 0;
         }
         else if (res?.discountInfo?.isDiscountApplicable) {
-          console.log("reshggfhdsg", res);
+          // console.log("reshggfhdsg", res);
           if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
             res.priceAfterDiscount =
               res?.totalAfterDiscount -
@@ -530,13 +530,13 @@ function ApplyDiscount({
             );
 
             // setTableItemData([...tempTableItemData]);
-            console.log("tempTableItemData", tempTableItemData);
+            // console.log("tempTableItemData", tempTableItemData);
           }
           else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
             // console.log(res, "discount in rupees")
             let tempPriceAfterDiscount =
               res.totalAfterDiscount - res?.discountInfo?.discount;
-            console.log("amount discount", tempPriceAfterDiscount)
+            // console.log("amount discount", tempPriceAfterDiscount)
             if (tempPriceAfterDiscount < 0) {
               itemsFromRateCard?.map((rateCardItem: any) => {
                 if (
@@ -717,7 +717,7 @@ function ApplyDiscount({
           100;
         tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : tempTotalAfterDiscount;
         tempApiData.discountInfo = discount;
-        console.log(tempTotalAfterDiscount, "tempTotalAfterDiscounttempTotalAfterDiscount");
+        // console.log(tempTotalAfterDiscount, "tempTotalAfterDiscounttempTotalAfterDiscount");
         if (discount?.isApprovalRequired === true) {
           discount.discountStatus = DiscountStatus.pending;
           tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
@@ -734,7 +734,7 @@ function ApplyDiscount({
         registrationFee = Number(presentItem?.unitPrice) * Number(presentItem?.quantity);
         presentItem.priceAfterDiscount = presentItem?.totalAfterDiscount;
       }
-      console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
+      // console.log("lineItems?.length === 1", registrationFee, presentItem?.totalAfterDiscount, lineItems?.length === 1)
       if (lineItems?.length === 1 && presentItem.itemType === Sku_Type.REGISTRATION) {
         setOnlyRegFeeIsPresent(true)
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed
