@@ -84,10 +84,10 @@ const CorporateItemsList = ({
 
       //here capturing deleted lineitems from open bills
       //#region 
-      if (ApiData?.status === MedexOrderStatus?.OPEN) {
+      if (ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) {
         tableItemData?.filter((value: any) => {
-          if (value.itemId === itemId) {
-            if (!ApiData.deletedLineItems?.some((objitem: any) => value.itemId === objitem?.itemId)) {
+          if (value?.itemId === itemId) {
+            if (!ApiData?.deletedLineItems?.some((objitem: any) => value?.itemId === objitem?.itemId)) {
               ApiData.deletedLineItems.push(value);
             }
           }

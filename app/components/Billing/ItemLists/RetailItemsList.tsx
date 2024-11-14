@@ -137,16 +137,16 @@ const RetailItemsList = ({
 
       //here capturing deleted lineitems from open bills
       //#region 
-      if (ApiData?.status === MedexOrderStatus?.OPEN) {
+      if (ApiData?.status === MedexOrderStatus?.OPEN ||ApiData?.status === MedexOrderStatus?.NEW) {
         tableItemData?.filter((value: any) => {
           if (
             value.itemId === itemId ||
             (value.rateCardInfo.rateCardId == rateCardId &&
               value.itemId === itemId)
           ) {
-            if (!ApiData.deletedLineItems?.some((objitem: any) => value.itemId === objitem?.itemId ||
-              (value.rateCardInfo.rateCardId == objitem?.rateCardInfo?.rateCardId &&
-                value.itemId === objitem?.itemId))) {
+            if (!ApiData?.deletedLineItems?.some((objitem: any) => value?.itemId === objitem?.itemId ||
+              (value?.rateCardInfo.rateCardId == objitem?.rateCardInfo?.rateCardId &&
+                value?.itemId === objitem?.itemId))) {
               ApiData.deletedLineItems.push(value);
             }
             // return value;
