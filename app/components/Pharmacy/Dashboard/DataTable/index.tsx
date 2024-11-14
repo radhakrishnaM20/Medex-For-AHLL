@@ -19,7 +19,6 @@ import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 import Envelope from "../../../../public/images/envelope.svg";
-import Rupee from "../../../../public/images/rupee.svg";
 
 import {
   disableFutureDates,
@@ -34,10 +33,12 @@ import "antd/dist/antd.css";
 
 const filters = { dateRange: "", inputSearch: "", selectType: "All" };
 const selectOptions = [
-  { title: "All", value: "All" },
-  { title: "Partial", value: "Partial" },
-  { title: "Success", value: "Success" },
-  { title: "Returned", value: "Returned" },
+  { label: "All", value: "All", color: "#fff" },
+  { label: "Draft", value: "new", color: "#3b82f6" },
+  { label: "Partial", value: "partial", color: "#eab308" },
+  { label: "Success", value: "success", color: "#22c55e" },
+  { label: "Cancellation In Progress", value: "Cancellation_In_Progress", color: "#fb923c" },
+  { label: "Returned", value: "returned", color: "#ef4444" },
 ];
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
@@ -80,9 +81,11 @@ const paginationReducerFn = (state: any, action: any) => {
 const DataTableComponent = () => {
   const router: NextRouter = useRouter();
   const { RangePicker } = DatePicker;
+  const { Option } = Select;
   const pharmacyOrdersService = new PharmacyOrdersService();
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [filterState, filterDispatch] = useReducer(
     FilterModeForDataReducer,
@@ -134,10 +137,10 @@ const DataTableComponent = () => {
       key: "customer",
       render: (text: string) => (
         <div
-          className="min-w-20 max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
-          title={text.charAt(0).toUpperCase() + text.substring(1)}
+          className="min-w-20 capitalise max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
+          title={text}
         >
-          {text.charAt(0).toUpperCase() + text.substring(1)}
+          {text}
         </div>
       ),
     },
@@ -150,8 +153,16 @@ const DataTableComponent = () => {
           case "partial":
             return (
               <Badge
-                status="warning"
+                color="yellow"
                 text="Partial Paid"
+                className="border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
+              />
+            );
+          case "Cancellation_In_Progress":
+            return (
+              <Badge
+                status="warning"
+                text="Cancellation In Progress"
                 className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
@@ -175,7 +186,7 @@ const DataTableComponent = () => {
             return (
               <Badge
                 status="processing"
-                text="Pending"
+                text="Draft"
                 className="border-2 border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
               />
             );
@@ -185,13 +196,12 @@ const DataTableComponent = () => {
       },
     },
     {
-      title: "Total Price",
+      title: "Amount Paid",
       dataIndex: "total",
       key: "total",
       render(value: any) {
         return (
           <div className="flex items-center">
-            <Rupee />
             <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
           </div>
         );
@@ -209,12 +219,20 @@ const DataTableComponent = () => {
       title: "Action",
       key: "action",
       render(value: any, record: any, index: number) {
+        function handleRouteChange(){ 
+          if (record.payment === "new") {
+            router.push(`orders/create?orderId=${record.orderId}`)
+          } else {
+            router.push(`orders/view/${record.orderId}`)
+          }
+        }
+
         return (
           <div className="flex justify-start gap-2 items-center">
             <Tooltip placement="bottom" title="View Order Info">
               <Button
                 className="flex justify-center items-center"
-                onClick={() => router.push(`orders/view/${record.orderId}`)}
+                onClick={() =>  handleRouteChange()}
                 type="text"
                 icon={<Envelope width={20} height={20} />}
               ></Button>
@@ -235,6 +253,7 @@ const DataTableComponent = () => {
   // side-effects
   useEffect(() => {
     (async () => {
+      setLoading(true);
       debouncedFetchProducts({});
     })();
   }, []);
@@ -268,7 +287,20 @@ const DataTableComponent = () => {
   };
 
   const handleChange = (page: any, pageSize: any): void => {
-    let payload = { skip: page - 1, limit: pageSize };
+    const { dateRange, inputSearch, selectType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+        orderType: selectType,
+      };
+    } else {
+      payload = { skip: page -1, limit: pageSize };
+    }
+    setLoading(true);
     debouncedFetchProducts(payload);
     paginationDispatch({ type: "currentPage", value: page });
     paginationDispatch({ type: "pageSize", value: pageSize });
@@ -278,6 +310,7 @@ const DataTableComponent = () => {
     const result = await pharmacyOrdersService.getOrders(payload);
     let response = convertResponseToTableObj(result.list);
     paginationDispatch({ type: "totalItems", value: result.count });
+    setLoading(false);
     setTableData(response);
   }
 
@@ -286,7 +319,6 @@ const DataTableComponent = () => {
   function searchFilter(): void {
     const { dateRange, inputSearch, selectType } = filterState;
     let payload: any = {};
-
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: 10,
@@ -296,12 +328,13 @@ const DataTableComponent = () => {
         orderType: selectType,
       };
     }
-
+    setLoading(true);
     debouncedFetchProducts(payload);
   }
 
   function clearFilters(): void {
     filterDispatch({});
+    setLoading(true);
     debouncedFetchProducts({});
   }
 
@@ -360,14 +393,24 @@ const DataTableComponent = () => {
           }}
         />
         <Select
-          size={"middle"}
-          defaultValue={"All"}
+          optionLabelProp=""
+          size="middle"
+          defaultValue="All"
           value={filterState.selectType}
-          placeholder={"Select Type"}
+          placeholder="Select Type"
           onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
-          style={{ width: "120px", height: "32px" }}
-          options={selectOptions}
-        />
+          style={{ width: "120px" }}
+          className="rounded-md shadow-sm text-sm"
+        >
+          {selectOptions.map((item) => (
+            <Option label={item.label} value={item.value} key={item.label} className="flex items-center">
+              <div className="flex items-center w-max space-x-2">
+                <span className={`h-2 w-2 rounded-md`} style={{ backgroundColor: item.color }}></span>
+                <span>{item.label}</span>
+              </div>
+            </Option>
+          ))}
+        </Select>
         <Input
           placeholder="Search by Order ID, Mobile and Customer Name"
           value={filterState.inputSearch}
@@ -422,6 +465,7 @@ const DataTableComponent = () => {
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
+        loading={loading}
         rowKey={(record) => record.orderId}
         showHeader={true}
         title={title}

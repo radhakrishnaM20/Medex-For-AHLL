@@ -279,3 +279,24 @@ a:hover #iconWrapper {
 .ant-upload.ant-upload-select.ant-upload-select-text {
     width: 100%;
 }
+
+.ant-space-compact.ant-space-compact-block.ant-dropdown-button.rounded-md.bg-red-500 {
+    height: 36px;
+}
+
+.ant-btn.ant-btn-default.ant-btn-icon-only.ant-btn-compact-item.ant-btn-compact-last-item.ant-dropdown-trigger {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    background: #00897B;
+    height: 36px;
+    color: #fff;
+}
+
+.ant-btn.ant-btn-compact-first-item.ant-btn-compact-item.ant-btn-default {
+    height: 36px;
+    background: #00897B;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    color: white;
+    font-weight: 600;
+}

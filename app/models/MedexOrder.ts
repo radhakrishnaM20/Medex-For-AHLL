@@ -9,6 +9,7 @@ export class MedexOrderType {
   static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
   static CANCELLED_REFUNDED = "Cancelled/Refunded";
   static DEPOSIT_ADJUSTED = "Deposit Adjusted";
+  static PHARMACY = 'pharmacy';
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
@@ -505,6 +506,7 @@ export enum ApprovalFlowTypes {
   CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
   CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
   CORPORATE_ZERO_REFUND = 'corporate_zero_refund_approval',
+  PHARMACY_CANCELLATION_APPROVAL = 'pharmacy_cancellation_approval'
 }
 
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   Col,
@@ -14,9 +15,9 @@ import { XIcon, PencilIcon } from "@heroicons/react/outline";
 
 import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { AppDispatch, RootState, store } from "../../../../redux/store";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
-import { AppDispatch, RootState } from "../../../../redux/store";
-import Rupee from "../../../../public/images/rupee.svg";
+import RupeeIcon from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
@@ -24,16 +25,27 @@ import "antd/dist/antd.css";
 
 const LineItemsComponent = () => {
   // state variables
+  const router: NextRouter = useRouter();
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
-  );
+  const { customerInfo, products } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
-  const [openProductSearchModal, setOpenProductSearchModal] =
-    useState<boolean>(false);
+  const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
   const [productsAvailable, setProducts] = useState<any[]>([]);
   const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [editProduct, setEditProduct] = useState<any>({});
+
+  function clearProduct(record: any) {
+    let productList: any[] = store.getState().pharmacyOrders.products;
+    let filterProds = productList.filter((item: any) => {
+      if (item.itemCode === record.itemCode && item.batchInfo.batchNo === record.batchInfo.batchNo
+      ) {
+        return true;
+      }
+      return false;
+    });
+    dispatch(addProductsToOrder(filterProds));
+  }
 
   const columns: TableColumnsType<any> = [
     {
@@ -79,7 +91,13 @@ const LineItemsComponent = () => {
       dataIndex: "unitPrice",
       key: "unitPrice",
       render: (value: any, record: any) => {
-        return <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />;
+        return (
+          <Statistic
+            valueStyle={{ fontSize: "14px" }}
+            value={value}
+            precision={2}
+          />
+        );
       },
     },
     {
@@ -90,7 +108,13 @@ const LineItemsComponent = () => {
         if (record.discountInfo?.discountApplied) {
           return <div className="w-16">{record.taxAfterDiscount}</div>;
         }
-        return <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />;
+        return (
+          <Statistic
+            valueStyle={{ fontSize: "14px" }}
+            value={value}
+            precision={2}
+          />
+        );
       },
     },
     {
@@ -99,11 +123,21 @@ const LineItemsComponent = () => {
       key: "netValue",
       render: (value: any, record: any) => {
         if (record.discountInfo?.discountApplied) {
-          return <Statistic valueStyle={{ fontSize: "14px" }} value={record.totalAfterDiscount} precision={2} />
+          return (
+            <Statistic
+              valueStyle={{ fontSize: "14px" }}
+              value={record.totalAfterDiscount}
+              precision={2}
+            />
+          );
         }
         return (
-          <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-        )
+          <Statistic
+            valueStyle={{ fontSize: "14px" }}
+            value={value}
+            precision={2}
+          />
+        );
       },
     },
     {
@@ -111,15 +145,6 @@ const LineItemsComponent = () => {
       dataIndex: "",
       key: "",
       render(value: any, record: any, index: any) {
-        function clearProduct(record: any) {
-          let filterProds = products.filter((item: any) => {
-            if (item.itemCode === record.itemCode && item.batchInfo.batchNo === record.batchInfo.batchNo) {
-              return true;
-            }
-            return false;
-          });
-          dispatch(addProductsToOrder(filterProds));
-        }
 
         return (
           <div className="flex gap-1 items-center">
@@ -148,42 +173,22 @@ const LineItemsComponent = () => {
 
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
 
+  
+
   // side-effects
   useEffect(() => {
-    if (products) {
-      let discountAvailable = products.some(
-        (item: any) => item.discountInfo?.discountApplied === true
-      );
-      if (discountAvailable) {
-        let newCols: any = {
-          title: "Discount",
-          dataIndex: "discountInfo",
-          key: "discountInfo",
-          render: (value: any, record: any) => {
-            return <div className="w-12">{record.discountInfo.discount}</div>;
-          },
-        };
-        let index = columnVals.findIndex(
-          (child: any) => child.key === "discountInfo"
-        );
-        if (index === -1) {
-          let result = [...columnVals];
-          result.splice(5, 0, newCols);
-          setColumnVals(result);
-        }
-      } else {
-        let index = columnVals.findIndex(
-          (child: any) => child.key === "discountInfo"
-        );
-        if (index !== -1) {
-          let result = [...columnVals];
-          result.splice(index, 1);
-          setColumnVals(result);
-        }
+    if (router.query?.orderId) {
+      if (products.length > 0) {
+        setProducts(products);
+        setLoading(false);
       }
-      setProducts(products);
+    } else {
+      if (products) {
+        setProducts(products);
+      }
+      setLoading(false);
     }
-  }, [products]);
+  }, [products, router.query]);
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -205,8 +210,8 @@ const LineItemsComponent = () => {
             let discountAmount =
               product.quantity *
               product.unitPrice *
-              ((product.discountInfo.discount) / 100);
-      
+              (product.discountInfo.discount / 100);
+
             count += discountAmount;
             return;
           }
@@ -229,9 +234,8 @@ const LineItemsComponent = () => {
   }
 
   function handleLineItemsFunction(data: any[]) {
-    ;
     setProducts(data);
-  };
+  }
 
   return (
     <>
@@ -243,9 +247,11 @@ const LineItemsComponent = () => {
         </div>
         <ConfigProvider renderEmpty={renderEmpty}>
           <Table
+            loading={loading}
             scroll={{ x: "max-content", y: 240 }}
             rowKey={(record: any) => record.itemCode}
             dataSource={productsAvailable}
+            bordered
             locale={{
               emptyText: (
                 <Empty
@@ -268,13 +274,25 @@ const LineItemsComponent = () => {
             />
           )}
           <Row className="p-4" gutter={[0, 16]} justify="end" align="top">
-            {
-              productsAvailable.some(
-                (item: any) => item.discountInfo?.discountApplied === true
-              ) && <Col span={24} style={{ textAlign: 'right' }}><Statistic title="Total Discount" value={generateAmount("discount")} precision={2} /></Col>
-            }
-            <Col span={24} style={{ textAlign: 'right' }}>
-              <Statistic title="Total Amount" value={generateAmount("total")} precision={2} />
+            {productsAvailable.some(
+              (item: any) => item.discountInfo?.discountApplied === true
+            ) && (
+              <Col span={24} style={{ textAlign: "right" }}>
+                <Statistic
+                  title="Total Discount"
+                  prefix={<RupeeIcon width={16} height={16} />}
+                  value={generateAmount("discount")}
+                  precision={2}
+                />
+              </Col>
+            )}
+            <Col span={24} style={{ textAlign: "right" }}>
+              <Statistic
+                title="Total Amount"
+                prefix={<RupeeIcon width={16} height={16} />}
+                value={generateAmount("total")}
+                precision={2}
+              />
             </Col>
           </Row>
         </div>

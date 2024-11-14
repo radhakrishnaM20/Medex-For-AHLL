@@ -3,7 +3,6 @@ import { NextRouter, useRouter } from "next/router";
 
 import { addActiveOrder, addProductsAvailableInFacility, addProductsToOrder, addReferralDoctorsList, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
-import { convertOrderObjIntoUserAndOrder } from "../../../../utilities/commons";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import CreateOrderComponent from "../../../../components/Pharmacy/Create";
 import referralService from "../../../../services/referrals.service";
@@ -28,6 +27,19 @@ const CreateOrderPage = () => {
             }
             let referrals: any = await referralService.listReferrals();
             dispatch(addReferralDoctorsList([...referrals?.data?.referrals]));
+            if (router.query?.orderId) {
+                let orderId: any = router.query?.orderId;
+                let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});
+                dispatch(addActiveOrder(orderResult));
+                if (orderResult.status === "new") {
+                    let user = {...orderResult.customerInfo};
+                    let lineItems = [ ...orderResult.lineItems ];
+                    dispatch(tagUserToOrder(user));
+                    dispatch(addProductsToOrder(lineItems));
+                } else {
+                    router.push("/pharmacy/orders");
+                };
+            }
         })();
 
         // clean-up function
@@ -39,24 +51,6 @@ const CreateOrderPage = () => {
             dispatch(addReferralDoctorsList([]));
         }
     },[]);
-
-    async function setCurrentOrder(orderId: any) {
-        let result: any = await pharmacyOrdersService.getOrders({orderId: orderId});
-        dispatch(addActiveOrder(result));
-        if (result.status === "new") {
-            let { user, lineItems } = await convertOrderObjIntoUserAndOrder(result);
-            dispatch(tagUserToOrder(user));
-            dispatch(addProductsToOrder(lineItems));
-        } else {
-            router.push("/pharmacy/orders");
-        };
-    };
-
-    useEffect(() => {
-        if (router.query && router.query?.orderId) {
-            setCurrentOrder(router.query.orderId);
-        };
-    },[router.query]);
 
     return (
         <CreateOrderComponent />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ConfigProvider, Empty, Statistic, Table, TableColumnsType } from "antd";
+import { Badge, ConfigProvider, Empty, Statistic, Table, TableColumnsType } from "antd";
 import { TableRowSelection } from "antd/lib/table/interface";
 
 import { AppDispatch } from "../../../../redux/store";
@@ -9,6 +9,7 @@ import "antd/dist/antd.css";
 import { addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
 
 type LineItemsProps = {
+  loading: boolean
   lineItems: any[];
   setIsLineItemSelected: any;
 };
@@ -38,30 +39,29 @@ const columns: TableColumnsType<any> = [
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (value ? value : "N/A") },
+  { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
+    if (value === "cancel_requested") {
+      return (
+        <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
+      )
+    }
+    return <Badge status="default" text="Order Created" />
+  }, },
   { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", render(value, record, index) {
     return (
       <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   }, },
-  { key: "netValue", dataIndex: "netValue", title: "MRP", render(value, record, index) {
+  { key: "netValue", dataIndex: "netValue", title: "Total", render(value, record, index) {
     return (
       <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   },  },
-  {
-    key: "price",
-    dataIndex: "price",
-    title: "Total",
-    render(value: any, record: any, index: number) {
-      return (
-        <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-      )
-    },
-  },
 ];
 
 const LineItems = (props: LineItemsProps) => {
-  const { lineItems, setIsLineItemSelected } = props;
+  const { loading, lineItems, setIsLineItemSelected } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
   // component variables
@@ -110,6 +110,7 @@ const LineItems = (props: LineItemsProps) => {
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
+        loading={loading}
         rowSelection={rowSelection}
         id="pharmacy_order_table"
         showHeader={true}

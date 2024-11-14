@@ -1,7 +1,7 @@
 import moment from "moment";
 import { store } from "../redux/store";
 import PharmacyUsersService from "../services/pharmacyUsers.service";
-import { DiscountType } from "../models/MedexOrder";
+import { ApprovalFlowTypes, MedexOrderStatus, MedexOrderType, DiscountType } from "../models/MedexOrder";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -149,26 +149,6 @@ export function getDirtyValues(original: any, current: any): boolean {
   return Object.keys(dirtyValues).length > 0;
 }
 
-export function convertBatchesToProducts(data: any) {
-  let prodArr: any[] = [];
-  data.forEach((item: any) => {
-    item.batch_quantity.forEach((batchItem: any) => {
-      let obj = {
-        ...item,
-        batch_no: batchItem.batch_no,
-        gst_per: batchItem.gst_per,
-        quantity: batchItem.quantity,
-        expiry_date: batchItem.expiry_date,
-        tax: calculateFunction(batchItem, "tax"),
-        mrp: calculateFunction(batchItem, "mrp"),
-        total: calculateFunction(batchItem, "total")
-      };
-      prodArr.push(obj);
-    });
-  });
-  return prodArr;
-}
-
 export function lineItemsFormat(data: any) {
   let result: any[] = [];
   let itemsArr = [...data];
@@ -216,46 +196,46 @@ export function lineItemsFormat(data: any) {
 
 export function convertIntoOrderObj(data: any, referredDoctor: any) {
   let obj = {
-    agreementInfo: {},
-    amountPaid: 0,
-    billType: "",
-    cancelInfo: {},
+    agreementInfo: data.agreementInfo || {},
+    amountPaid: data.amountpaid || 0,
+    billType: data.billType || "",
+    cancelInfo: data.cancelInfo || {},
     capAppointmentId: "",
-    changeLog: [],
-    clientId: "",
-    closedInfo: {},
-    customerInfo: { ...data.customerInfo },
-    customerToPay: 0,
-    discountInfo: {},
-    dueAmount: data.dueAmount,
-    employerInfo: {},
-    employerToPay: 0,
-    facilityInfo: { ...data.facilityInfo },
+    changelog: data.changelog || [],
+    clientId: data.clientId,
+    closedInfo: data.closedInfo || {},
+    customerInfo: data.customerInfo || {},
+    customerToPay: data.customerToPay || 0,
+    discountInfo: data.discountInfo || {},
+    dueAmount: data.dueAmount || 0,
+    employerInfo: data.employerInfo || {},
+    employerToPay: data.employerToPay || 0,
+    facilityInfo: data.facilityInfo || 0,
     genericDocumentsUpload: [],
     invoiceBlobURL: "",
-    invoiceInfo: {},
+    invoiceInfo: data.invoiceInfo || {},
     isClosedOrderSentToAR: false,
     lineItems: data.lineItems,
-    metaInfo: {},
-    orderBillId: "",
-    orderDisplayId: "",
-    orderId: "",
-    openInfo: {},
-    orderType: "pharmacy",
-    payments: [],
-    postBillDiscount: 0,
-    prescribedInfo: {},
-    referralInfo: {},
-    refundableAmount: 0,
-    refundInfo: {},
-    rejectInfo: {},
-    status: "new",
-    sourceOfAwareness: {},
-    sponserInfo: {},
+    metaInfo: data.metaInfo || {},
+    orderBillId: data.orderBillId || "",
+    orderDisplayId: data.orderDisplayId || "",
+    orderId: data.orderId || "",
+    openInfo: data.openInfo || "",
+    orderType: MedexOrderType.PHARMACY,
+    payments: data.payments || [],
+    postBillDiscount: data.postBillDiscount || 0,
+    prescribedInfo: data.prescribedInfo || {},
+    referralInfo: data.referralInfo || {},
+    refundableAmount: data.refundableAmount || 0,
+    refundInfo: data.refundInfo || {},
+    rejectInfo: data.rejectInfo || {},
+    status: data.status || MedexOrderStatus.NEW,
+    sourceOfAwareness: data.sourceOfAwareness || {},
+    sponserInfo: data.sponserInfo || {},
     supportedDocuments: [],
-    taxAfterDiscount: 0,
-    totalAfterDiscount: data.totalAfterDiscount,
-    totalAmount: data.checkoutAmount,
+    taxAfterDiscount: data.taxAfterDiscount || 0,
+    totalAfterDiscount: data.totalAfterDiscount || 0,
+    totalAmount: data.totalAmount|| 0,
     totalTaxAmounts: data.lineItems.reduce(
       (accm: any, item: any) => accm + item.taxAmount,
       0
@@ -332,4 +312,117 @@ export function calculateFunction(value: any, type: string) {
     default:
       break;
   }
+}
+
+export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVals: any) {
+  let obj: any = {
+    approvalLog: {
+      sourceId: data.orderId,
+      approvalType: ApprovalFlowTypes.PHARMACY_CANCELLATION_APPROVAL,
+      facilityId: data.facilityInfo.facilityId,
+      sourceInfo: {
+        orderId: data.orderId,
+        orderDisplayId: data.orderDisplayId,
+        orderBillId: "",
+        clientId: data.clientId,
+        status: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+        customerInfo: { ...data.customerInfo },
+        facilityInfo: { ...data.facilityInfo },
+        referralInfo: { ...data.referralInfo },
+        discountInfo: { ...data.discountInfo },
+        employerInfo: { ...data.employerInfo },
+        rateCardInfo: { ...data.rateCardInfo },
+        agreementInfo: {
+          agreementId: "",
+          agreementName: "",
+          sponsorshipPercent: ""
+        },
+        changelog: [],
+        lineItems: [...lineItems],
+        deletedLineItems: [],
+        totalAmount: data.totalAmount,
+        dueAmount: data.totalAmount - data.amountPaid,
+        employerToPay: 0,
+        customerToPay: 0,
+        amountPaid: data.amountPaid,
+        openInfo: {
+          openedAt: 0,
+          openedBy: "",
+        },
+        closedInfo: {
+          closedAt: 0,
+          closedBy: "",
+          description: ""
+        },
+        cancelInfo: {
+          cancelledReqestedAt: 0,
+          cancelledBy: "",
+          cancelReason: "",
+          description: ""
+        },
+        refundInfo: {
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          accountType: "",
+          refundMode: "",
+          refundType: "",
+          documents: [],
+          refundRemarks: ""
+        },
+        visitId: "",
+        RefundPatientDepositAmount: {
+          refundPatientDepositAmount: 0,
+          refundedAt: 0,
+          refundIssuedBy: ""
+        },
+        payments: [...data.payments],
+        prescribedInfo: {
+          doctorId: "",
+          doctorName: "",
+          doctorDisplayId: ""
+        },
+        supportedDocuments: [],
+        orderType: MedexOrderType.PHARMACY,
+        medexorderId: "",
+        checkoutId: data.checkoutId,
+        rejectInfo: {
+          rejectedAt: 0,
+          rejectedBy: "",
+          rejectedReason: "",
+          description: ""
+        },
+        sponsorInfo: {},
+        customPriceRemarks: "",
+        refundableAmount: 0,
+        valueTransferInfo: {
+          lineItems: [],
+          rejectInfo: {
+            rejectedAt: 0,
+            rejectedBy: "",
+            rejectedReason: "",
+            description: ""
+          }
+        },
+        visitDisplayId: "",
+        totalAfterDiscount: data.totalAfterDiscount,
+        remarks: "",
+        taxAfterDiscount: data.taxAfterDiscount,
+        orderCancellationDays: 0,
+        refundAmount: 0,
+        postBillDiscount: null,
+        sourceOfAwareness: {
+            awarenessSourceName: "",
+            awarenessSourceId: ""
+        },
+        isComingFromValueTransfer: false,
+        billType: "",
+        metaInfo: {...data.metaInfo},
+        capAppointmentId: "",
+        totalPaidAmount: data.amountPaid
+      }
+    }
+  };
+  return obj;
 }
