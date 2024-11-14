@@ -2005,9 +2005,8 @@ const CorporateBill = () => {
               </div>
               <>
                 {
-                  // (selectedAgreement?.isRetailBillApplied === true || apiSchemaData?.agreementInfo?.isRetailBillApplied === true) && (selectedAgreement?.sponsorshipPercent < 100 || apiSchemaData?.agreementInfo?.sponsorshipPercent < 100) &&
                   getDiscountStatus &&
-                    tableItemData?.length > 0 &&
+                    tableItemData?.length > 0 && tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

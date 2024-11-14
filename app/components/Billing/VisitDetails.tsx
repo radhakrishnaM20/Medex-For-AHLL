@@ -25,7 +25,7 @@ const VisitDetails = ({
   setApiSchemaData,
   apiSchemaData,
   setDiscountInfo,
-  discountInfo,selectedAgreement
+  discountInfo, selectedAgreement
 }: any) => {
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
@@ -413,7 +413,7 @@ const VisitDetails = ({
         sponsorshipInfo: {
           sponsorship: selectedAgreement?.sponsorshipPercent ? selectedAgreement?.sponsorshipPercent : 0,
         },
-        packageCategory: items?.sku?.packageCategory
+        packageCategory: items?.sku?.packageCategory ? items?.sku?.packageCategory : null
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
@@ -618,8 +618,9 @@ const VisitDetails = ({
       }
       updatedTableItemData.push({ ...presentItem });
     }
+    console.log(apiSchemaData,"apiSchemaData.lineItemsapiSchemaData.lineItems");
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
-    apiSchemaData.lineItems = updatedTableItemData
+    // apiSchemaData.lineItems = updatedTableItemData
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({ ...tempApiData })
   };
@@ -744,7 +745,7 @@ const VisitDetails = ({
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
-             
+
             } else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
               let tempPriceAfterDiscount =
                 (res?.unitPrice * res?.quantity) - res?.discountInfo?.discount;
