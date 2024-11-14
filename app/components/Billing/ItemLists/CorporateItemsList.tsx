@@ -1507,10 +1507,15 @@ const CorporateItemsList = ({
                                   className="px-2 py-3 text-left text-xs font-medium text-gray-600  tracking-wider"
                                 >
                                   {
-                                    contest?.sponsorshipInfo?.sponsorship > 0 ? ((Number(contest?.unitPrice) *
-                                      Number(tableItemData?.[idx]?.quantity)) * (contest?.sponsorshipInfo?.sponsorship / 100)) :
-                                      (Number(contest?.unitPrice) *
-                                        Number(tableItemData?.[idx]?.quantity))}
+                                    contest?.sponsorshipInfo?.sponsorship > 0 ? isFloat((Number(contest?.unitPrice) *
+                                      Number(tableItemData?.[idx]?.quantity)) * (contest?.sponsorshipInfo?.sponsorship / 100)) ? (Number((Number(contest?.unitPrice) *
+                                        Number(tableItemData?.[idx]?.quantity)) * (contest?.sponsorshipInfo?.sponsorship / 100))?.toFixed(2)) :
+                                      ((Number(contest?.unitPrice) *
+                                        Number(tableItemData?.[idx]?.quantity)) * (contest?.sponsorshipInfo?.sponsorship / 100)) + '.00' :
+                                      isFloat(Number(contest?.unitPrice) *
+                                        Number(tableItemData?.[idx]?.quantity)) ? (Number(contest?.unitPrice) *
+                                          Number(tableItemData?.[idx]?.quantity))?.toFixed(2) : (Number(contest?.unitPrice) *
+                                            Number(tableItemData?.[idx]?.quantity)) + '.00'}
 
                                   <span>
                                     ({contest?.sponsorshipInfo?.sponsorship}%)
