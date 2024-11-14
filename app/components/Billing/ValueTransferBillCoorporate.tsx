@@ -87,7 +87,7 @@ const ValueTransferBillInfo = ({
           return;
         }
       });
-      console.log(agreement, "agreementagreementagreementagreement");
+      // console.log(agreement, "agreementagreementagreementagreement");
       agreementSelectionhandler(agreement);
       allSkusFromRateCards(agreement?.rateCards)
       setCorporateAgreements(getItems?.data?.agreements);
@@ -249,8 +249,6 @@ const ValueTransferBillInfo = ({
     };
 
     let skuItem = getSkuData?.data?.ratecardSku?.sku;
-
-    // console.log(skuItem,"skuItemskuItemskuItemskuItem - 123");
 
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
@@ -459,7 +457,7 @@ const ValueTransferBillInfo = ({
           : (Number(lineItemsSchema?.netValue) *
             Number(agreementData?.sponsershipPercentage)) /
           100;
-     
+
       lineItemsSchema.taxGroup = taxGroup;
     }
 
@@ -473,7 +471,7 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
     );
-    lineItemsSchema.totalAfterDiscount =lineItemsSchema?.customerToPay 
+    lineItemsSchema.totalAfterDiscount = lineItemsSchema?.customerToPay
 
     setModifiedTableItemData([]);
 
@@ -483,7 +481,7 @@ const ValueTransferBillInfo = ({
       allItemsForValueTransfer = apiData?.valueTransferInfo.lineItems;
     }
 
-    allItemsForValueTransfer.push({...lineItemsSchema});
+    allItemsForValueTransfer.push({ ...lineItemsSchema });
     setModifiedTableItemData([...allItemsForValueTransfer]);
     setSelectedItemForValueTransfer(allItemsForValueTransfer);
     showRefundDetails(allItemsForValueTransfer);
@@ -596,9 +594,6 @@ const ValueTransferBillInfo = ({
       agreement?.agreementId
     );
 
-
-
-    console.log(getPackages, "getPackagesgetPackagesgetPackages");
     setAgreementPackages(getPackages?.data?.agreement);
     setLoaderForPackage(false);
   };
@@ -906,6 +901,7 @@ const ValueTransferBillInfo = ({
 
     setApiSchemaData({ ...apiData });
   };
+
   const showSlider = (e) => {
     setShow(true);
   };
@@ -1102,76 +1098,76 @@ const ValueTransferBillInfo = ({
 
             </div>
             {
-              selectedAgreement?.isRetailBillApplied===true?
-            <div className="border-t p-2 grid grid-cols-5 mb-2">
+              selectedAgreement?.isRetailBillApplied === true ?
+                <div className="border-t p-2 grid grid-cols-5 mb-2">
 
-              <div className="col-span-1 text-lg w-40 mt-2">Retail Package</div>
+                  <div className="col-span-1 text-lg w-40 mt-2">Retail Package</div>
 
-              <div className="col-span-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-left ">
+                  <div className="col-span-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:items-left ">
 
-                <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
-                  <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
-                    <input
-                      type="text" placeholder="Search by items..."
-                      className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
-                      onChange={(e: any) => saerchingSkuFromSearchBar(e)}
-                      onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
-                      value={searchKey}
-                      autoComplete="off"
-                      id="searchBox"
-                    />
-                  </form>
-                  {loading ? <Loader loading={loading} /> : null}
-                  {subFilterData?.length && searchKey?.length > 0 ?
-                    <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
-                      <InfiniteScroll
-                        dataLength={subFilterData?.length}
-                        next={fetchMore}
-                        hasMore={true}
-                        endMessage={subFilterData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
-                          <b>Yay! You have seen it all</b>
-                        </p> : null}
-                        loader={
-                          <h4 className="text-black bg-slate-50">
-                            {subFilterData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
+                    <div className="sm:col-span-3 items-center text-sm text-gray-900 ml-7 w-full">
+                      <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
+                        <input
+                          type="text" placeholder="Search by items..."
+                          className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                          onChange={(e: any) => saerchingSkuFromSearchBar(e)}
+                          onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
+                          value={searchKey}
+                          autoComplete="off"
+                          id="searchBox"
+                        />
+                      </form>
+                      {loading ? <Loader loading={loading} /> : null}
+                      {subFilterData?.length && searchKey?.length > 0 ?
+                        <div id="divScroller" ref={divRef} style={{ height: 150, wordWrap: 'break-word' }} className="absolute break-words z-10 inset-30 m-auto overflow-y-scroll w-96" >
+                          <InfiniteScroll
+                            dataLength={subFilterData?.length}
+                            next={fetchMore}
+                            hasMore={true}
+                            endMessage={subFilterData?.length === filterData?.length ? <p style={{ textAlign: "center" }}>
                               <b>Yay! You have seen it all</b>
-                            </p> : <p className="color: #9b2c2c;">Loading... more</p>}
-                          </h4>
-                        }
-                        scrollableTarget="divScroller"
-                      >
-                        <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
-                          <thead>
-                          </thead>
-                          <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
-                            {subFilterData?.map((user: any, index: any) => (
-                              <tr id={index} key={index} onClick={() => addItemToItemList(user)}
-                                className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
-                              >
-                                <td className="pb-2 ml-4 pl-4 ">
-                                  <div >
-                                    <p >
-                                      {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
-                                    </p>
-                                    <p>
-                                      {user?.rateCardName ? user?.rateCardName : null}
-                                    </p>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </InfiniteScroll>
+                            </p> : null}
+                            loader={
+                              <h4 className="text-black bg-slate-50">
+                                {subFilterData?.length >= filterData?.length ? <p style={{ textAlign: "center" }}>
+                                  <b>Yay! You have seen it all</b>
+                                </p> : <p className="color: #9b2c2c;">Loading... more</p>}
+                              </h4>
+                            }
+                            scrollableTarget="divScroller"
+                          >
+                            <table className="table  is-striped is-bordered is-full rounded-md  w-96 mt-2 " >
+                              <thead>
+                              </thead>
+                              <tbody ref={listRef} className="border-gray-300 bg-slate-50 rounded-md shadow-2xl">
+                                {subFilterData?.map((user: any, index: any) => (
+                                  <tr id={index} key={index} onClick={() => addItemToItemList(user)}
+                                    className={cursor === index ? "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500  active bg-indigo-500 border-indigo-50 text-white" : "py-8 p-4 w-full sm:text-sm font-semibold hover:bg-indigo-500 cursor-pointer text-gray-900 hover:text-white hover:border-indigo-500 "}
+                                  >
+                                    <td className="pb-2 ml-4 pl-4 ">
+                                      <div >
+                                        <p >
+                                          {user?.sku?.skuName ? user?.sku?.skuName : user?.skuName}
+                                        </p>
+                                        <p>
+                                          {user?.rateCardName ? user?.rateCardName : null}
+                                        </p>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </InfiniteScroll>
+                        </div>
+                        : null
+
+                      }
                     </div>
-                    : null
+                  </div>
 
-                  }
                 </div>
-              </div>
-
-            </div> 
-            : null
+                : null
             }
           </>
 

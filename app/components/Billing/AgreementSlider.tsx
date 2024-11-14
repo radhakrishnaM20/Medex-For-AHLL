@@ -140,7 +140,16 @@ export default function AgreementSlider({apiData,
                                                         </div>
                                                     </div>
                                                 </div>
-
+                                                <div className="space-y-2 px-4 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
+                                                    <div>
+                                                        <h3 className="text-sm font-medium text-gray-900">Is Retail Billing</h3>
+                                                    </div>
+                                                    <div className="sm:col-span-2">
+                                                        <div className="flex space-x-2">                                                          
+                                                            {agreementData?.isRetailBillApplied === true ? "Yes" : "No"}
+                                                        </div>
+                                                    </div>
+                                                </div>
 
                                                 {/* Privacy */}
                                                 <fieldset className="space-y-2 px-4 sm:grid sm:grid-cols-3 sm:items-start sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">

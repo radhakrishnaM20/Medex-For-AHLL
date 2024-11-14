@@ -1073,7 +1073,7 @@ const BillTotal = ({
     setShowPostBillingDiscountModel(true);
   };
 
-  console.log(tableItemData, "tableItem-data");
+  // console.log(tableItemData, "tableItem-data");
 
   useEffect(() => {
     getTotalAmount();
@@ -1137,7 +1137,7 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
   }
-  console.log(localSponshipAmount, "localSponshipAmount");
+  // console.log(localSponshipAmount, "localSponshipAmount");
   const getTotalSponsorShipAmount = () => {
     localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.sponsorshipAmount) || 0;
@@ -1495,7 +1495,7 @@ const BillTotal = ({
     afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-    console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
+    // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
@@ -1507,7 +1507,7 @@ const BillTotal = ({
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
     }
-    console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
+    // console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
       // setTotalDueAmount(() => Number(tempDueAmount));
