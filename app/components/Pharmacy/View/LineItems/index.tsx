@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Badge, ConfigProvider, Empty, Statistic, Table, TableColumnsType } from "antd";
 import { TableRowSelection } from "antd/lib/table/interface";
 
+import { addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
 import { AppDispatch } from "../../../../redux/store";
 import { useAppDispatch } from "../../../../redux/hooks";
 
 import "antd/dist/antd.css";
-import { addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
 
 type LineItemsProps = {
-  loading: boolean
+  loading: boolean;
   lineItems: any[];
   setIsLineItemSelected: any;
+  hideSelectable?: boolean;
+  customColumns?: any[]
 };
 
 const columns: TableColumnsType<any> = [
@@ -61,7 +63,7 @@ const columns: TableColumnsType<any> = [
 ];
 
 const LineItems = (props: LineItemsProps) => {
-  const { loading, lineItems, setIsLineItemSelected } = props;
+  const { loading, lineItems, setIsLineItemSelected, customColumns=columns, hideSelectable = false } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
   // component variables
@@ -108,6 +110,28 @@ const LineItems = (props: LineItemsProps) => {
 
   return (
     <ConfigProvider renderEmpty={renderEmpty}>
+      {
+        hideSelectable ? <Table
+        columns={customColumns}
+        loading={loading}
+        id="pharmacy_order_table"
+        showHeader={true}
+        rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
+        bordered
+        scroll={{ x: "max-content" }}
+        pagination={false}
+        dataSource={tableData}
+        rowClassName={""}
+        className="rounded-md h-max"
+        locale={{
+          emptyText: (
+            <Empty
+              className="flex flex-col justify-center items-center"
+              description="No Data Found"
+            ></Empty>
+          ),
+        }}
+      /> : 
       <Table
         columns={columns}
         loading={loading}
@@ -130,6 +154,7 @@ const LineItems = (props: LineItemsProps) => {
           ),
         }}
       />
+      }
     </ConfigProvider>
   );
 };

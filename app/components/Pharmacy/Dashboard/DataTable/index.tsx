@@ -104,7 +104,7 @@ const DataTableComponent = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="min-w-12 max-w-12">{index + 1}</div>
+        <div className="min-w-12 w-12 max-w-12">{index + 1}</div>
       ),
       fixed: "left",
     },
@@ -113,7 +113,7 @@ const DataTableComponent = () => {
       dataIndex: "orderDisplayId",
       key: "orderDisplayId",
       render: (value: any, record: any) => (
-        <div className="min-w-32">{record.orderDisplayId}</div>
+        <div className="min-w-32 w-32">{record.orderDisplayId}</div>
       ),
       fixed: "left",
     },
@@ -121,14 +121,14 @@ const DataTableComponent = () => {
       title: "Mobile Number",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      render: (text) => <div className="min-w-32">{text}</div>,
+      render: (text) => <div className="min-w-32 w-32">{text}</div>,
     },
     {
       title: "Date",
       dataIndex: "date",
       key: "date",
       render: (text) => (
-        <div className="min-w-16">{formatUnixToDDMMYYYY(text)}</div>
+        <div className="min-w-24 w-24">{formatUnixToDDMMYYYY(text)}</div>
       ),
     },
     {
@@ -137,7 +137,7 @@ const DataTableComponent = () => {
       key: "customer",
       render: (text: string) => (
         <div
-          className="min-w-20 capitalise max-w-36 overflow-hidden text-ellipsis whitespace-nowrap"
+          className="min-w-40 w-42 capitalise max-w-60 overflow-hidden text-ellipsis whitespace-nowrap"
           title={text}
         >
           {text}
@@ -147,6 +147,7 @@ const DataTableComponent = () => {
     {
       title: "Payment",
       dataIndex: "payment",
+      className: "w-40",
       key: "payment",
       render(value) {
         switch (value) {
@@ -155,7 +156,7 @@ const DataTableComponent = () => {
               <Badge
                 color="yellow"
                 text="Partial Paid"
-                className="border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
+                className="border-2 w-max border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
               />
             );
           case "Cancellation_In_Progress":
@@ -163,7 +164,7 @@ const DataTableComponent = () => {
               <Badge
                 status="warning"
                 text="Cancellation In Progress"
-                className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+                className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
           case "cancelled":
@@ -171,7 +172,7 @@ const DataTableComponent = () => {
               <Badge
                 status="error"
                 text="Returned"
-                className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
+                className="border-2 w-max border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
               />
             );
           case "success":
@@ -179,7 +180,7 @@ const DataTableComponent = () => {
               <Badge
                 status="success"
                 text="Success"
-                className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
+                className="border-2 w-max border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
               />
             );
           case "new":
@@ -187,7 +188,7 @@ const DataTableComponent = () => {
               <Badge
                 status="processing"
                 text="Draft"
-                className="border-2 border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
+                className="border-2 w-max border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
               />
             );
           default:
@@ -201,7 +202,7 @@ const DataTableComponent = () => {
       key: "total",
       render(value: any) {
         return (
-          <div className="flex items-center">
+          <div className="flex items-center w-24">
             <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
           </div>
         );
@@ -228,7 +229,7 @@ const DataTableComponent = () => {
         }
 
         return (
-          <div className="flex justify-start gap-2 items-center">
+          <div className="w-16 flex justify-start gap-2 items-center">
             <Tooltip placement="bottom" title="View Order Info">
               <Button
                 className="flex justify-center items-center"

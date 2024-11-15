@@ -148,10 +148,8 @@ const CustomerDataComponent = () => {
     if (activeOrder && activeOrder?.orderId?.length > 0) {
       payload = { ...payload, ...activeOrder, lineItems: [...products] };
     }
-    debugger
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
-    debugger
     if (orderType === "checkout") {
       payload.orderRefId = result;
       payload.customerInfo = {

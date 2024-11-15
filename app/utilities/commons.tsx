@@ -318,7 +318,7 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
   let obj: any = {
     approvalLog: {
       sourceId: data.orderId,
-      approvalType: ApprovalFlowTypes.PHARMACY_CANCELLATION_APPROVAL,
+      approvalType: ApprovalFlowTypes.PHARMACY_ZERO_REFUND_APPROVAL,
       facilityId: data.facilityInfo.facilityId,
       sourceInfo: {
         orderId: data.orderId,
@@ -355,7 +355,7 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
           description: ""
         },
         cancelInfo: {
-          cancelledReqestedAt: 0,
+          cancelledRequestedAt: 0,
           cancelledBy: "",
           cancelReason: "",
           description: ""

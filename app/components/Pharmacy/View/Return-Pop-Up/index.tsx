@@ -1,26 +1,29 @@
 import { memo, useEffect, useState } from "react";
 import { Button, Input, InputNumber, Modal, Select, Table, Upload, Form, UploadFile, message, Statistic } from "antd";
 import { UploadIcon } from "@heroicons/react/outline";
+import { NextRouter, useRouter } from "next/router";
 import { nanoid } from "nanoid";
 import dayjs from "dayjs";
 
 import { convertApprovalHeirarchyObject, convertString } from "../../../../utilities/commons";
+import { ApprovalFlowTypes, LineItemStatus } from "../../../../models/MedexOrder";
+import ordersService from "../../../../services/orders.service";
 import blobService from "../../../../services/blob.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
-import { LineItemStatus } from "../../../../models/MedexOrder";
-import ordersService from "../../../../services/orders.service";
 
 type ReturnPopupProps = { showReturnPopup: boolean; setShowReturnPopup: any, orderInfo: any };
 
 const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const [form] = Form.useForm();
+  const router: NextRouter = useRouter();
   const { showReturnPopup, setShowReturnPopup, orderInfo } = props;
   // state variables
   const { selectedLineItems, activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const loggedInUser  = useAppSelector((state: RootState) => state.loggedInUserInfo);
   const getScopes: any = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [error, setError] = useState<any>({});
@@ -205,6 +208,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     form.validateFields();
+    console.log(loggedInUser);
     let totalRefundAmount: number = 0;
     let lineitems = tableItems.map((item: any) => {
       let key = `${item.itemCode}+${item.batchInfo.batchNo}`;
@@ -220,15 +224,16 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       documents: [...fileList],
       refundRemarks: values.refundRemarks
     };
-    payload.cancelInfo = {
-      cancelledRequestedAt: dayjs().unix(),
-      cancelledBy: "",
+    payload.approvalLog.sourceInfo.cancelInfo = {
+      cancelledRequestedAt: dayjs(new Date()).unix(),
+      cancelledBy: loggedInUser.resourceId,
       cancelReason: reasonList.find((item: any) => item.value === values.refundType).label,
       description: ""
     }
     if (values.refundMode === 1) {
-      payload.refundableAmount = totalRefundAmount;
-      payload.refundAmount = totalRefundAmount;
+      payload.approvalLog.sourceInfo.refundableAmount = totalRefundAmount;
+      payload.approvalLog.approvalType = ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+      payload.approvalLog.sourceInfo.refundAmount = totalRefundAmount;
       payload.approvalLog.sourceInfo.refundInfo = {
         ...payload.approvalLog.sourceInfo.refundInfo,
         accountName: values.accountName,
@@ -240,10 +245,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     }
     let result = await ordersService.createApprovallog(payload);
     if (result.data.status === "Success") {
-      let message = result.data.message;
+      let message = result.data.approvalHierarchyLog.message;
       success(message);
       form.resetFields();
       setShowReturnPopup(false);
+      router.push(`/pharmacy/orders/view/${payload.approvalLog.sourceId}`)
     }
   }
 

@@ -62,9 +62,7 @@ function CancellationPharmacysDashboard() {
         let approvals = [];
 
         try {
-            const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.ORDERS_APPROVAL);
-
-
+            const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.PHARMACY_APPROVAL);
             const pharmacyApprovalList = pharmacyApprovalResponse?.data?.approvalList || [];
 
 

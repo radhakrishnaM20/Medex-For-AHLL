@@ -119,6 +119,11 @@ export class ApprovalType {
   static VALUE_TRANSFER = 'value_transfer';
   static POSTBILL_DISCOUNT = 'postBill_approval';
   static RATECARD_APPROVAL = 'ratecard_approval';
+  static PHARMACY_APPROVAL = 'pharmacy_approval';
+  static PHARMACY_REFUND_APPROVAL ='pharmacy_refund_approval';
+  static PHARMACY_NON_REFUND_APPROVAL ='pharmacy_non_refund_approval';
+  static PHARMACY_CANCELLATION_APPROVAL ='pharmacy_cancellation_approval';
+  static PHARMACY_ZERO_REFUND_APPROVAL='pharmacy_zero_refund_approval'
 }
 
 export class ApprovalStatus {
@@ -506,7 +511,11 @@ export enum ApprovalFlowTypes {
   CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
   CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
   CORPORATE_ZERO_REFUND = 'corporate_zero_refund_approval',
-  PHARMACY_CANCELLATION_APPROVAL = 'pharmacy_cancellation_approval'
+  PHARMACY_APPROVAL = 'pharmacy_approval',
+  PHARMACY_REFUND_APPROVAL ='pharmacy_refund_approval',
+  PHARMACY_NON_REFUND_APPROVAL ='pharmacy_non_refund_approval',
+  PHARMACY_CANCELLATION_APPROVAL ='pharmacy_cancellation_approval',
+  PHARMACY_ZERO_REFUND_APPROVAL='pharmacy_zero_refund_approval'
 }
 
 
