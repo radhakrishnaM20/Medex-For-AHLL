@@ -373,58 +373,139 @@ const ValueTransferBillInfo = ({
       inclusions.push({ ...objInclusionsSchema });
     }
 
-    let lineItemsSchema = {
-      agreementInfo: selectedAgreement, //apiData?.agreementInfo,
-      itemId: skuItem?.skuId,
-      itemName: skuItem?.skuName,
-      itemCode: skuItem?.skuCode,
-      itemDescription: skuItem?.skuDescription,
-      itemType: skuItem?.skuType,
-      serviceType: skuItem?.serviceType,
-      capAppointmentPackageId: skuItem?.capAppointmentPackageId,
-      sponsorshipInfo: {
-        sponsorship: agreementData?.sponsershipPercentage,
+    let lineItemsSchema: any = {
+      agreementInfo:selectedAgreement,
+      rateCardInfo: {
+        rateCardId: items?.rateCardId,
+        rateCardName: items?.rateCardName,
       },
-      packageCategory: skuItem?.packageCategory,
-      inclusions: inclusions,
+
+      itemId: items?.skuId
+        ? items?.skuId
+        : items?.sku?.skuId
+          ? items?.sku?.skuId
+          : items?.doctorId,
+      itemName: items?.skuName
+        ? items?.skuName
+        : items?.sku?.skuName
+          ? items?.sku?.skuName
+          : items?.doctorName,
+      itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
+      itemDisplayId: items?.doctorDisplayId ? items?.doctorDisplayId : items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
+      isIncrementAllowed: items?.isIncrementAllowed
+        ? items?.isIncrementAllowed
+        : items?.sku?.isIncrementAllowed,
+      isDecrementAllowed: items?.isDecrementAllowed
+        ? items?.isDecrementAllowed
+        : items?.sku?.isDecrementAllowed,
+      consumptionItems: items?.sku?.consumptionItems,
+      itemDescription: items?.skuDescription
+        ? items?.skuDescription
+        : items?.sku?.skuDescription,
+      itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
+      serviceType: items?.sku?.serviceType
+        ? items?.sku?.serviceType
+        : items?.serviceType,
+      chargeHeadInfo: chargeHeadInfo,
+      sampleTypeInfo: {
+        sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
+          ? items?.sku?.sampleTypeInfo?.sampleTypeId
+          : items?.sampleTypeInfo?.sampleTypeId,
+        sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
+          ? items?.sku?.sampleTypeInfo?.sampleTypeName
+          : items?.sampleTypeInfo?.sampleTypeName,
+      },
+      departmentInfo: {
+        departmentId: items?.sku?.departmentInfo?.departmentId
+          ? items?.sku?.departmentInfo?.departmentId
+          : items?.departmentInfo?.departmentId,
+        departmentName: items?.sku?.departmentInfo?.departmentName
+          ? items?.sku?.departmentInfo?.departmentName
+          : items?.departmentInfo?.departmentName,
+      },
+      contrast: items?.sku?.contrast,
+      requiredFilms: items?.sku?.requiredFilms,
+      suggestedScmItems: items?.sku?.suggestedScmItems,
+      filmsUsed: items?.sku?.filmsUsed,
+      isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
+      isConsentRequired: items?.sku?.isConsentRequired,
+      isCombinedTest: items?.sku?.isCombinedTest,
+      careProviderInfo: careProviderInfo,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
-      statusLog: [],
-      unitPrice: Number(skuItem?.skuPrice),
-      quantity: skuItem?.skuQuantity ? Number(skuItem?.skuQuantity) : 1,
-      price: skuItem?.skuQuantity
-        ? Number(skuItem?.skuQuantity) *
-        Number(skuItem?.skuPrice)
-        : Number(skuItem?.skuPrice),
-      customerToPay: 0,
-      group: {
-        groupId: skuItem?.skuGroup?.skuGroupId,
-        groupName: skuItem?.skuGroup?.skuGroupName,
-      },
-      chargeHeadInfo: {
-        chargeHeadId: skuItem?.chargeHeadInfo?.chargeHeadId,
-        chargeHeadName: skuItem?.chargeHeadInfo?.chargeHeadName,
-      },
-      subGroup: {
-        subGroupId: skuItem?.skuSubGroup?.skuSubGroupId,
-        subGroupName: skuItem?.skuSubGroup?.skuSubGroupName,
-      },
-      targetFacilityInfo: targetFacilityInfo,
-      netValue:
-        Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity)
-          : 1),
-      sponsorshipAmount: 0,
-      totalAfterDiscount: Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity)
-        : 1),
+      parameters: parameters,
+      attachments: attachmentInfo,
+      inclusions: items?.sku?.inclusions
+        ? items?.sku?.inclusions
+        : items?.inclusions
+          ? items?.inclusions
+          : [],
+
+      unitPrice:
+        items?.sku?.skuPrice ||
+          (items?.newVisitTariff &&
+            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+            items?.visitCharge &&
+            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+          ? items?.sku?.skuPrice
+            ? items?.sku?.skuPrice
+            : items?.visitCharge
+          : items?.skuPrice,
+      quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+      price:
+        items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
+          : items?.sku?.skuPrice
+            ? items?.sku?.skuPrice *
+            (items?.sku?.quantity ? items?.sku?.quantity : 1)
+            : items?.visitCharge * 1
+              ? items?.visitCharge * 1
+              : items?.skuPrice,
+      group: group,
+      subGroup: subGroup,
       taxGroupInfo: {
-        taxGroupId: skuItem?.taxGroup?.taxGroupId,
-        taxGroupName: skuItem?.taxGroup?.taxGroupName,
+        taxGroupId: items?.sku?.taxGroup?.taxGroupId
+          ? items?.sku?.taxGroup?.taxGroupId
+          : items?.taxGroup?.taxGroupId,
+        taxGroupName: items?.sku?.taxGroup?.taxGroupName
+          ? items?.sku?.taxGroup?.taxGroupName
+          : items?.taxGroup?.taxGroupName,
       },
-      taxGroup: {},
+      priceAfterDiscount:
+        items?.sku?.isDiscountApplicable &&
+          items?.sku?.discountPercent &&
+          !apiSchemaData?.discountInfo?.planId
+          ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
+          (items?.sku?.skuPrice *
+            items?.sku?.skuQuantity *
+            items?.sku?.discountPercent) /
+          100
+          : items?.sku?.skuPrice
+            ? items?.sku?.skuPrice
+            : items?.visitCharge,
+      discountInfo: discountApplicableInfo,
+      targetFacilityInfo: targetFacilityInfo,
+      remarks: "",
+      isCancelledAfterPostBill: false,
       taxAmount: 0,
       taxAfterDiscount: 0,
-      isZenApplicable: skuItem?.isZenApplicable ? skuItem?.isZenApplicable : false,
-      packageCategory: skuItem?.packageCategory,
+      sponsorshipAmount: 0,
+      baseUnitPrice:
+        items?.sku?.skuPrice ||
+          (items?.newVisitTariff &&
+            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
+            items?.visitCharge &&
+            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
+          ? items?.sku?.skuPrice
+            ? items?.sku?.skuPrice
+            : items?.visitCharge
+          : items?.skuPrice,
+      discountAmount: 0,
+      sponsorshipInfo: {
+        sponsorship: selectedAgreement?.sponsershipPercentage ? selectedAgreement?.sponsershipPercentage : selectedAgreement?.sponsorshipPercent,
+      },
+      packageCategory: items?.sku?.packageCategory,
+      isZenApplicable: items?.sku?.isZenApplicable
     };
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *

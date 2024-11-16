@@ -19,6 +19,7 @@ import { Sku_Type } from "../../models/MedexSku";
 import AlertMesseages from "./AlertMesseages";
 import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
+import { onItemSelectionHadler } from "../../utilities/onItemSelection";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -290,7 +291,7 @@ const BillAddItem = ({
         }
       });
     });
-    
+
     // const sortDataByAscendingOrder = newSkuSchema?.sort(function (
     //   a: any,
     //   b: any
@@ -650,8 +651,10 @@ const BillAddItem = ({
       setOpen(true);
       return;
     }
+    console.log(apiSchemaData, "onItemSelectedonItemSelectedonItemSelected");
+    // await onItemSelectionHadler(items, tableItemData, setParameters, setAttachementInfo, parameters, attachmentInfo, apiSchemaData, null);
 
-    // console.log("selected Line Item retail", selectedAgreement, items)
+    //#region 
 
     items.skuPrice = 0;
     let getSkuData: any;
@@ -677,16 +680,13 @@ const BillAddItem = ({
       if (scm_item_ids?.length > 0)
         filters["item_variant_id"] = scm_item_ids.toString();
       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-      // console.log(filters, `filtersfiltersfilters`)
-
+      
       try {
         await scmService.availableQuantity(filters);
       } catch (error) {
         console.log(error)
       }
     }
-
-    // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -1015,20 +1015,16 @@ const BillAddItem = ({
         objLineItems.discountAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) - Number(objLineItems.totalAfterDiscount);
         objLineItems.sponsorshipAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) * (Number(selectedAgreement?.sponsorshipPercent));
       });
-
     }
 
-    // console.log(apiSchemaData?.discountInfo, tableItemData, "discountInfodiscountInfo")
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
     }
     else if ((discountInfo?.planId)) {
-      // console.log("applying line item wise disc")
-
       applyDiscountPlan(discountInfo, tableItemData)
     }
-
+    //#endregion
 
     setTableItemData([...tableItemData]);
     setLoading(() => false);
