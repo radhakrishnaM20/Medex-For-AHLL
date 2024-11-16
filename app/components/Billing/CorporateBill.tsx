@@ -2004,10 +2004,13 @@ const CorporateBill = () => {
                 />
               </div>
               <>
+              {
+                console.log(selectedAgreement?.sponsorshipPercent,apiSchemaData?.agreementInfo?.sponsorshipPercent,"apiSchemaData?.agreementInfo?.sponsorshipPercent")
+              }
                 {
                   getDiscountStatus &&
                     tableItemData?.length > 0 && tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length &&
-                    apiSchemaData?.totalAmount > 0 ? (
+                    apiSchemaData?.totalAmount > 0 &&(Number(selectedAgreement?.sponsorshipPercent)<100 ||Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)<100) ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}
                       setDiscountInfo={setDiscountInfo}
