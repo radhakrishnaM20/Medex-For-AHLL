@@ -617,7 +617,7 @@ const CorporateItemsList = ({
                                   contest?.itemName
                                 )}
                               </div>
-                              {contest?.itemType === Sku_Type?.PACKAGE ? (
+                              {contest?.itemType === Sku_Type?.PACKAGE ||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? (
                                 <a title="Transfer Facility"
                                   onClick={() => facilityChangeHandler(contest)}
                                   className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
@@ -648,7 +648,7 @@ const CorporateItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
-                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
+                              (contest?.itemType === Sku_Type?.PACKAGE  && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
                                 <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
                                 /></> : null
@@ -678,7 +678,6 @@ const CorporateItemsList = ({
                                       ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
                                       : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                               }
-                            // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
                             >
                               {contest?.status}
                             </td>
@@ -993,12 +992,9 @@ const CorporateItemsList = ({
                                   disabled={
                                     (ApiData?.status ===
                                       MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                                      // ApiData?.status ===
-                                      // MedexOrderStatus?.CLOSED ||
                                       ApiData?.status ===
                                       MedexOrderStatus?.CANCELLED) ||
                                     contest?.status === LineItemStatus.CANCELLED
-
                                   }
 
                                   className="diabled: bg-gray-100 border-gray-100"
@@ -1019,7 +1015,7 @@ const CorporateItemsList = ({
                             MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
-                            contest?.status !== LineItemStatus.CANCELLED &&
+                            contest?.status !== LineItemStatus.CANCELLED && (contest?.packageCategory===Sku_Category?.CORPORATE_PACKAGE ||contest?.itemType===Sku_Type?.PACKAGE||contest?.itemType===Sku_Type?.PROHEALTH_PACKAGE) &&
                             !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                             <td className="w-8">
                               <input
@@ -1084,7 +1080,6 @@ const CorporateItemsList = ({
         </div>
       </div>
       {ApiData?.valueTransferInfo?.lineItems?.length ? (
-        // ApiData?.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
         <div className="flex flex-col border p-4">
           <div className="overflow-x-auto sm:-mx-6 lg:-mx-8">
             <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
@@ -1216,7 +1211,6 @@ const CorporateItemsList = ({
                         To Pay
                       </th>
 
-
                       {isEditable && (
                         <th
                           colSpan={2}
@@ -1269,7 +1263,7 @@ const CorporateItemsList = ({
                                 ApiData?.orderType ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   <div>
-                                    {contest.inclusions ? (
+                                    {contest?.inclusions ? (
                                       <a
                                         onClick={(e) => showSlider(contest)}
                                         className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
@@ -1373,7 +1367,6 @@ const CorporateItemsList = ({
                                         : false
                                     }
                                     onClick={() => quantityDecrementhanler(idx)}
-                                    // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     className={`${contest?.itemName !==
                                       "USER_REGISTRATION_FEE"
                                       ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -1401,7 +1394,6 @@ const CorporateItemsList = ({
                                         contest?.itemId
                                       )
                                     }
-                                    // className="inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                     className={`${contest?.itemName !==
                                       "USER_REGISTRATION_FEE"
                                       ? "inline-flex items-center mx-2 px-1.5 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-300 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"

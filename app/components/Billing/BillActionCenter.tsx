@@ -683,12 +683,12 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else  //if (ApiData?.refundInfo?.refundMode === "" || ApiData?.refundInfo?.refundMode === " ") 
+      else
       {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
       }
     }
-    // console.log(ApiData?.refundInfo?.refundMode, orderApprovalType, "orderApprovalTypeorderApprovalType");
+
     let approvalLog = {
       sourceId: ApiData?.orderId,
       approvalType: orderApprovalType,//ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL,
@@ -696,8 +696,6 @@ const BillActionCenter = ({
       sourceInfo: ApiData,
     };
     approvalLogList = approvalsList?.hierarchyList;
-
-    // console.log(ApiData?.refundInfo, orderApprovalType, "ApiData?.refundInfo?.refundMode");
 
     let approvaltype = orderApprovalType; //ApiData?.orderType === "retail" ? ApprovalType?.ORDERS_APPROVAL : ApprovalType?.CORPORATE_APPROVAL
     await iamService.getApprovalAuthorityList(ApiData?.facilityInfo?.facilityId, approvaltype)
