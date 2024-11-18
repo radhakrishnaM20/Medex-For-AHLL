@@ -3,8 +3,9 @@ import { Badge, ConfigProvider, Empty, Statistic, Table, TableColumnsType } from
 import { TableRowSelection } from "antd/lib/table/interface";
 
 import { addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
-import { AppDispatch } from "../../../../redux/store";
+import { MedexOrderStatus } from "../../../../models/MedexOrder";
 import { useAppDispatch } from "../../../../redux/hooks";
+import { AppDispatch } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
 
@@ -40,22 +41,31 @@ const columns: TableColumnsType<any> = [
   }, },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
+  
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (value ? value : "N/A") },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo?.[0].refundQuantity : "N/A") },
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
-    if (value === "cancel_requested") {
-      return (
-        <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
-      )
+
+    switch (value) {
+      case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+        return <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
+      case MedexOrderStatus.CANCELLED:
+        return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
+      case MedexOrderStatus.NEW:
+        return <Badge status="processing" text="Draft" />
+      default:
+        return <Badge status="processing" text="In progress" />
     }
-    return <Badge status="default" text="Order Created" />
   }, },
-  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", render(value, record, index) {
+  { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
+    return <div>{value.discount}</div>
+  }, },
+  { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Tax Amount", render(value, record, index) {
     return (
       <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   }, },
-  { key: "netValue", dataIndex: "netValue", title: "Total", render(value, record, index) {
+  { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", render(value, record, index) {
     return (
       <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )

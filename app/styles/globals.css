@@ -218,10 +218,6 @@ a:hover #iconWrapper {
     border-top-width: 1px;
 }
 
-/* #pharmacy_table .ant-table-title{
-    background-color: rgb(239 242 237 / 1) !important;
-} */
-
 .ant-layout-sider-trigger {
     background: transparent !important;
     width: max-content !important;
@@ -285,11 +281,13 @@ a:hover #iconWrapper {
 }
 
 .ant-btn.ant-btn-default.ant-btn-icon-only.ant-btn-compact-item.ant-btn-compact-last-item.ant-dropdown-trigger {
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
     background: #00897B;
     height: 36px;
     color: #fff;
+    border: none;
+    border-left: 1px solid #fff;
 }
 
 .ant-btn.ant-btn-compact-first-item.ant-btn-compact-item.ant-btn-default {
@@ -299,4 +297,23 @@ a:hover #iconWrapper {
     border-bottom-left-radius: 6px;
     color: white;
     font-weight: 600;
+    border: none;
+}
+
+.ant-dropdown.shadow-md.rounded-md.ant-dropdown-placement-bottomLeft.ant-dropdown-hidden {
+    width: max-content !important;
+    overflow: hidden;
+    /* background: white; */
+}
+
+.ant-dropdown-menu {
+    z-index: 999;
+    /* width: max-content !important; */
+    /* background: white; */
+}
+
+.ant-dropdown-menu-item {
+    overflow: hidden;
+    /* background: white; */
+    /* width: max-content !important; */
 }

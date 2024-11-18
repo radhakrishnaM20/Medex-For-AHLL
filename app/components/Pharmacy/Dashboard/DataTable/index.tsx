@@ -30,15 +30,16 @@ import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { SampleDataType } from "../../../../types";
 
 import "antd/dist/antd.css";
+import { MedexOrderStatus } from "../../../../models/MedexOrder";
 
 const filters = { dateRange: "", inputSearch: "", selectType: "All" };
 const selectOptions = [
   { label: "All", value: "All", color: "#fff" },
-  { label: "Draft", value: "new", color: "#3b82f6" },
+  { label: "Draft", value: MedexOrderStatus.NEW, color: "#3b82f6" },
   { label: "Partial", value: "partial", color: "#eab308" },
   { label: "Success", value: "success", color: "#22c55e" },
-  { label: "Cancellation In Progress", value: "Cancellation_In_Progress", color: "#fb923c" },
-  { label: "Returned", value: "returned", color: "#ef4444" },
+  { label: "Cancellation In Progress", value: MedexOrderStatus.CANCELLATION_IN_PROGRESS, color: "#fb923c" },
+  { label: "Returned", value: MedexOrderStatus.CANCELLED, color: "#ef4444" },
 ];
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
@@ -151,11 +152,12 @@ const DataTableComponent = () => {
       key: "payment",
       render(value) {
         switch (value) {
+          case "Discount_Pending":
           case "partial":
             return (
               <Badge
                 color="yellow"
-                text="Partial Paid"
+                text={ value === "partial" ? "Partial Paid" : "Discount Approval Pending"}
                 className="border-2 w-max border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
               />
             );
@@ -238,13 +240,13 @@ const DataTableComponent = () => {
                 icon={<Envelope width={20} height={20} />}
               ></Button>
             </Tooltip>
-            <Tooltip placement="bottom" title="Print Order">
+            { record.payment !== "cancelled" && <Tooltip placement="bottom" title="Print Order">
               <Button
                 className="flex justify-center items-center"
                 type="text"
                 icon={<PrinterIcon width={20} height={20} />}
               ></Button>
-            </Tooltip>
+            </Tooltip>}
           </div>
         );
       },
@@ -319,6 +321,7 @@ const DataTableComponent = () => {
 
   function searchFilter(): void {
     const { dateRange, inputSearch, selectType } = filterState;
+    
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {

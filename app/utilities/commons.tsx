@@ -1,7 +1,13 @@
 import moment from "moment";
 import { store } from "../redux/store";
 import PharmacyUsersService from "../services/pharmacyUsers.service";
-import { ApprovalFlowTypes, MedexOrderStatus, MedexOrderType, DiscountType } from "../models/MedexOrder";
+import {
+  ApprovalFlowTypes,
+  MedexOrderStatus,
+  MedexOrderType,
+  DiscountType,
+  DiscountStatus,
+} from "../models/MedexOrder";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -154,15 +160,19 @@ export function lineItemsFormat(data: any) {
   let itemsArr = [...data];
   itemsArr.forEach((item: any) => {
     let obj = {
-      aggrementInfo: {},
-      batchInfo: {batchNo: item.batch_no, gstPer: item.gst_per, expiryDate: item.expiry_date, availableQuantity: item.available_quantity},
+      batchInfo: {
+        batchNo: item.batch_no,
+        gstPer: item.gst_per,
+        expiryDate: item.expiry_date,
+        availableQuantity: item.available_quantity,
+      },
       cancelRequestRaised: false,
       chargeHeadInfo: {},
       discountInfo: {
         discount: 0,
         discountType: DiscountType?.PERCENTAGE,
         isDiscountApplicable: true,
-        discountRule:[]
+        discountRule: [],
       },
       group: {},
       inclusions: [],
@@ -174,8 +184,6 @@ export function lineItemsFormat(data: any) {
       netValue: 0, // price + tax
       price: 0,
       quantity: 0,
-      sponsershipAmount: 0,
-      sponsershipInfo: {},
       status: "created",
       statusLog: [],
       subGroup: {},
@@ -187,7 +195,7 @@ export function lineItemsFormat(data: any) {
       totalAfterDiscount: 0,
       unitPrice: item.ucp,
       mrp: item.mrp,
-      priceAfterDiscount:0
+      priceAfterDiscount: 0,
     };
     result.push(obj);
   });
@@ -196,7 +204,6 @@ export function lineItemsFormat(data: any) {
 
 export function convertIntoOrderObj(data: any, referredDoctor: any) {
   let obj = {
-    agreementInfo: data.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",
     cancelInfo: data.cancelInfo || {},
@@ -205,11 +212,16 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     clientId: data.clientId,
     closedInfo: data.closedInfo || {},
     customerInfo: data.customerInfo || {},
-    customerToPay: data.customerToPay || 0,
+    customerToPay: data.lineItems.reduce(
+      (acc: any, item: any) => acc + item.totalAfterDiscount,
+      0
+    ),
     discountInfo: data.discountInfo || {},
-    dueAmount: data.dueAmount || 0,
-    employerInfo: data.employerInfo || {},
-    employerToPay: data.employerToPay || 0,
+    dueAmount:
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      ) - Number(data.amountPaid || 0),
     facilityInfo: data.facilityInfo || 0,
     genericDocumentsUpload: [],
     invoiceBlobURL: "",
@@ -229,20 +241,26 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     refundableAmount: data.refundableAmount || 0,
     refundInfo: data.refundInfo || {},
     rejectInfo: data.rejectInfo || {},
-    status: data.status || MedexOrderStatus.NEW,
+    status: data.status || "new",
     sourceOfAwareness: data.sourceOfAwareness || {},
-    sponserInfo: data.sponserInfo || {},
     supportedDocuments: [],
-    taxAfterDiscount: data.taxAfterDiscount || 0,
-    totalAfterDiscount: data.totalAfterDiscount || 0,
-    totalAmount: data.totalAmount|| 0,
+    taxAfterDiscount: data.lineItems.reduce(
+      (acc: any, item: any) => acc + item.taxAfterDiscount,
+      0
+    ),
+    totalAfterDiscount: data.lineItems.reduce(
+      (acc: any, item: any) => acc + item.totalAfterDiscount,
+      0
+    ),
+    totalAmount: data.lineItems.reduce(
+      (acc: any, item: any) => acc + item.netValue,
+      0
+    ),
     totalTaxAmounts: data.lineItems.reduce(
       (accm: any, item: any) => accm + item.taxAmount,
       0
     ),
     valueTransferInfo: {},
-    visitDisplayId: "",
-    visitId: "",
   };
   if (referredDoctor) {
     const docList: any = store.getState().pharmacyOrders.referralDoctors;
@@ -261,6 +279,33 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
       referralType: docData.referralType,
       referralTypeId: "Doctor",
     };
+  }
+  let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
+  if (Object.keys(activeDiscount).length > 0) {
+    let activeItem = data.lineItems.find((item: any) => {
+      if (item.discountInfo.isDiscountApplicable) {
+        return true;
+      }
+    });
+    obj.discountInfo = {
+      ...activeDiscount,
+      discountInfo: {
+        discountType: activeItem.discountInfo.discountType,
+        discount: activeItem.discountInfo.discount,
+      },
+      discountStatus: activeDiscount.discountStatus
+        ? activeDiscount.discountStatus
+        : activeDiscount.isApprovalRequired
+        ? DiscountStatus.pending
+        : DiscountStatus.canProceed,
+      isApprovalRequired: activeDiscount.isApprovalRequired,
+      isDocumentsRequired: false,
+      planId: activeDiscount.planId,
+      planName: activeDiscount.planName,
+      planCategory: activeDiscount.planCategory,
+    };
+  } else {
+    obj.discountInfo = {};
   }
   return obj;
 }
@@ -290,31 +335,41 @@ export function calculateFunction(value: any, type: string) {
     case "tax": {
       let count: number = 0;
       // Calculate tax amount (as a number, not string)
-      let taxAmt: number = Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
+      let taxAmt: number =
+        Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
       count += taxAmt;
       return count.toFixed(2); // return the tax amount rounded to 2 decimals
     }
-    
+
     case "mrp": {
       let count: number = 0;
       // Calculate tax amount (as a number)
-      count += (Number(value.ucp) * value.quantity);
+      count += Number(value.ucp) * value.quantity;
       return count.toFixed(2); // return the MRP after subtracting the tax, rounded to 2 decimals
     }
-    
+
     case "total": {
       let count: number = 0;
       // Calculate tax amount (as a number)
-      let taxAmt: number = Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
-      count += (taxAmt + (Number(value.ucp) * value.quantity));
+      let taxAmt: number =
+        Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
+      count += taxAmt + Number(value.ucp) * value.quantity;
       return count.toFixed(2); // return the total including tax, rounded to 2 decimals
-    }    
+    }
     default:
       break;
   }
 }
 
-export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVals: any) {
+export function roundToTwo(value: number) {
+  return parseFloat(value.toFixed(2));
+}
+
+export function convertApprovalHeirarchyObject(
+  data: any,
+  lineItems: any,
+  formVals?: any
+) {
   let obj: any = {
     approvalLog: {
       sourceId: data.orderId,
@@ -325,7 +380,7 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
         orderDisplayId: data.orderDisplayId,
         orderBillId: "",
         clientId: data.clientId,
-        status: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+        status: data.status || MedexOrderStatus.CANCELLATION_IN_PROGRESS,
         customerInfo: { ...data.customerInfo },
         facilityInfo: { ...data.facilityInfo },
         referralInfo: { ...data.referralInfo },
@@ -335,31 +390,19 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
         agreementInfo: {
           agreementId: "",
           agreementName: "",
-          sponsorshipPercent: ""
+          sponsorshipPercent: "",
         },
-        changelog: [],
+        changelog: [...data.changelog],
         lineItems: [...lineItems],
         deletedLineItems: [],
         totalAmount: data.totalAmount,
         dueAmount: data.totalAmount - data.amountPaid,
         employerToPay: 0,
-        customerToPay: 0,
+        customerToPay: data.totalAfterDiscount,
         amountPaid: data.amountPaid,
-        openInfo: {
-          openedAt: 0,
-          openedBy: "",
-        },
-        closedInfo: {
-          closedAt: 0,
-          closedBy: "",
-          description: ""
-        },
-        cancelInfo: {
-          cancelledRequestedAt: 0,
-          cancelledBy: "",
-          cancelReason: "",
-          description: ""
-        },
+        openInfo: { ...data.openInfo },
+        closedInfo: { ...data.closedInfo },
+        cancelInfo: { ...data.cancelInfo },
         refundInfo: {
           accountName: "",
           accountNo: "",
@@ -369,30 +412,25 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
           refundMode: "",
           refundType: "",
           documents: [],
-          refundRemarks: ""
+          refundRemarks: "",
         },
         visitId: "",
         RefundPatientDepositAmount: {
           refundPatientDepositAmount: 0,
           refundedAt: 0,
-          refundIssuedBy: ""
+          refundIssuedBy: "",
         },
         payments: [...data.payments],
         prescribedInfo: {
           doctorId: "",
           doctorName: "",
-          doctorDisplayId: ""
+          doctorDisplayId: "",
         },
         supportedDocuments: [],
         orderType: MedexOrderType.PHARMACY,
         medexorderId: "",
         checkoutId: data.checkoutId,
-        rejectInfo: {
-          rejectedAt: 0,
-          rejectedBy: "",
-          rejectedReason: "",
-          description: ""
-        },
+        rejectInfo: { ...data.rejectInfo },
         sponsorInfo: {},
         customPriceRemarks: "",
         refundableAmount: 0,
@@ -402,8 +440,8 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
             rejectedAt: 0,
             rejectedBy: "",
             rejectedReason: "",
-            description: ""
-          }
+            description: "",
+          },
         },
         visitDisplayId: "",
         totalAfterDiscount: data.totalAfterDiscount,
@@ -413,16 +451,16 @@ export function convertApprovalHeirarchyObject(data: any, lineItems: any, formVa
         refundAmount: 0,
         postBillDiscount: null,
         sourceOfAwareness: {
-            awarenessSourceName: "",
-            awarenessSourceId: ""
+          awarenessSourceName: "",
+          awarenessSourceId: "",
         },
         isComingFromValueTransfer: false,
         billType: "",
-        metaInfo: {...data.metaInfo},
+        metaInfo: { ...data.metaInfo },
         capAppointmentId: "",
-        totalPaidAmount: data.amountPaid
-      }
-    }
+        totalPaidAmount: data.amountPaid,
+      },
+    },
   };
   return obj;
 }

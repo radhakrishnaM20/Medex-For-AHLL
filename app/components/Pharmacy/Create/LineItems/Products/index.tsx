@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button, InputNumber, Modal, Table } from "antd";
 
-import { lineItemsFormat } from "../../../../../utilities/commons";
+import { lineItemsFormat, roundToTwo } from "../../../../../utilities/commons";
 import { AppDispatch, RootState } from "../../../../../redux/store";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
@@ -17,7 +17,8 @@ type ProductDataPropType = {
   setRefChange: any;
 };
 const ProductData = (props: ProductDataPropType) => {
-  const { productString, setRefChange, openProductModal, setOpenProductModal } = props;
+  const { productString, setRefChange, openProductModal, setOpenProductModal } =
+    props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
   const { products } = useAppSelector(
@@ -74,7 +75,9 @@ const ProductData = (props: ProductDataPropType) => {
       dataIndex: "batchInfo",
       key: "batchInfo",
       render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>;
+        return (
+          <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>
+        );
       },
     },
     {
@@ -82,7 +85,11 @@ const ProductData = (props: ProductDataPropType) => {
       dataIndex: "batchInfo",
       key: "batchInfo",
       render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.batchInfo.availableQuantity}</div>;
+        return (
+          <div style={{ width: "94px" }}>
+            {record.batchInfo.availableQuantity}
+          </div>
+        );
       },
     },
     {
@@ -122,7 +129,8 @@ const ProductData = (props: ProductDataPropType) => {
                 : ""
             }`}
             value={
-              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] || value
+              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] ||
+              value
             }
           />
         );
@@ -159,7 +167,7 @@ const ProductData = (props: ProductDataPropType) => {
     if (productString !== "" && typeof productString !== "object") {
       (async () => {
         let result = await pharmacyService.searchProductsInFacility({
-          facility: "13",
+          facility: "19",
           search: productString,
         });
         if (result && result.items_data) {
@@ -170,11 +178,14 @@ const ProductData = (props: ProductDataPropType) => {
               (product: any) => product.itemCode === item.itemCode
             );
             if (existingProduct) {
-              productQuantites[`${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`] = existingProduct.quantity;
+              productQuantites[
+                `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
+              ] = existingProduct.quantity;
             }
           });
           products.forEach((item: any) => {
-            productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] = item.quantity;
+            productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] =
+              item.quantity;
           });
           setQuantities(productQuantites);
           setAvailableProducts(productsList);
@@ -197,22 +208,134 @@ const ProductData = (props: ProductDataPropType) => {
     let productPayload: any[] = [...products];
     Object.keys(quantities).forEach((item) => {
       let [code, batch] = item.split("+");
-      let itemPresent: any = availableproducts.find((product: any) => product.itemCode === code && product.batchInfo.batchNo === batch);
+      let itemPresent: any = availableproducts.find(
+        (product: any) =>
+          product.itemCode === code && product.batchInfo.batchNo === batch
+      );
       if (itemPresent && quantities[item] > 0) {
-        let findIndex: number = productPayload.findIndex((product: any) => product.itemName === itemPresent.itemName);
+        let findIndex: number = productPayload.findIndex(
+          (product: any) => product.itemName === itemPresent.itemName
+        );
         if (findIndex === -1) {
           let obj = {
-            ...itemPresent, quantity: quantities[item],
-            netValue: itemPresent.unitPrice * quantities[item] + ((itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100),
-            taxAmount: (itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100 ,
-            price: (itemPresent.unitPrice * quantities[item]),
-          };  
+            ...itemPresent,
+            quantity: quantities[item],
+            netValue: roundToTwo(
+              itemPresent.unitPrice * quantities[item] +
+                (itemPresent.unitPrice *
+                  quantities[item] *
+                  Number(itemPresent.batchInfo.gstPer)) /
+                  100
+            ),
+            taxAmount: roundToTwo(
+              (itemPresent.unitPrice *
+                quantities[item] *
+                Number(itemPresent.batchInfo.gstPer)) /
+                100
+            ),
+            taxAfterDiscount: roundToTwo(
+              (itemPresent.unitPrice *
+                quantities[item] *
+                Number(itemPresent.batchInfo.gstPer)) /
+                100
+            ),
+            totalAfterDiscount: roundToTwo(
+              itemPresent.unitPrice * quantities[item] +
+                (itemPresent.unitPrice *
+                  quantities[item] *
+                  Number(itemPresent.batchInfo.gstPer)) /
+                  100
+            ),
+            price: roundToTwo(itemPresent.unitPrice * quantities[item]),
+          };
           productPayload.push(obj);
         } else {
-          productPayload[findIndex] = { ...itemPresent, quantity: quantities[item],
-            netValue: (itemPresent.unitPrice * quantities[item]) + ((itemPresent.unitPrice * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100),
-            taxAmount: (Number(itemPresent.unitPrice) * quantities[item]) * Number(itemPresent.batchInfo.gstPer) / 100 ,
-            price: itemPresent.unitPrice * quantities[item], }
+          productPayload[findIndex] = {
+            ...productPayload[findIndex],
+            quantity: quantities[item],
+            netValue: roundToTwo(
+              itemPresent.unitPrice * quantities[item] +
+                (itemPresent.unitPrice *
+                  quantities[item] *
+                  Number(itemPresent.batchInfo.gstPer)) /
+                  100
+            ),
+            taxAmount: roundToTwo(
+              (Number(itemPresent.unitPrice) *
+                quantities[item] *
+                Number(itemPresent.batchInfo.gstPer)) /
+                100
+            ),
+            taxAfterDiscount: roundToTwo(
+              (itemPresent.unitPrice *
+                quantities[item] *
+                Number(itemPresent.batchInfo.gstPer)) /
+                100
+            ),
+            totalAfterDiscount: roundToTwo(
+              (itemPresent.unitPrice * quantities[item]) +
+                (itemPresent.unitPrice *
+                  quantities[item] *
+                  Number(itemPresent.batchInfo.gstPer)) /
+                  100
+            ),
+            price: roundToTwo(itemPresent.unitPrice * quantities[item]),
+          };
+
+          if (
+            productPayload[findIndex].discountInfo?.isDiscountApplicable &&
+            productPayload[findIndex].discountInfo.discountRule.length > 0
+          ) {
+            if (productPayload[findIndex].discountInfo.discountType === "PERCENTAGE") {
+              productPayload[findIndex] = {
+                ...productPayload[findIndex],
+                taxAfterDiscount: roundToTwo(
+                  (productPayload[findIndex].unitPrice * quantities[item] * Number(productPayload[findIndex].batchInfo.gstPer) / 100) *
+                ((100 - productPayload[findIndex].discountInfo.discount) / 100)
+                ),
+                totalAfterDiscount: roundToTwo(
+                  ((productPayload[findIndex].unitPrice * quantities[item]) +
+                (productPayload[findIndex].unitPrice * quantities[item] * Number(productPayload[findIndex].batchInfo.gstPer) / 100)) *
+                ((100 - productPayload[findIndex].discountInfo.discount) / 100)),
+                priceAfterDiscount: roundToTwo(
+                  productPayload[findIndex].unitPrice * quantities[item] +
+                    (((productPayload[findIndex].unitPrice *
+                      quantities[item] *
+                      Number(productPayload[findIndex].batchInfo.gstPer)) /
+                      100) *
+                      (100 - productPayload[findIndex].discountInfo.discount)) /
+                      100
+                ),
+              };
+            } else {
+              productPayload[findIndex] = {
+                ...productPayload[findIndex],
+                taxAfterDiscount: roundToTwo(
+                  (productPayload[findIndex].unitPrice *
+                    quantities[item] *
+                    Number(productPayload[findIndex].batchInfo.gstPer)) /
+                    100 -
+                    productPayload[findIndex].discountInfo.discount
+                ),
+                totalAfterDiscount: roundToTwo(
+                  productPayload[findIndex].unitPrice * quantities[item] +
+                    (productPayload[findIndex].unitPrice *
+                      quantities[item] *
+                      Number(productPayload[findIndex].batchInfo.gstPer)) /
+                      100 -
+                    productPayload[findIndex].discountInfo.discount
+                ),
+                priceAfterDiscount: roundToTwo(
+                  productPayload[findIndex].unitPrice * quantities[item] +
+                    (productPayload[findIndex].unitPrice *
+                      quantities[item] *
+                      Number(productPayload[findIndex].batchInfo.gstPer)) /
+                      100 -
+                    productPayload[findIndex].discountInfo.discount
+                ),
+              };
+            }
+          }
         }
       }
     });
@@ -236,20 +359,25 @@ const ProductData = (props: ProductDataPropType) => {
         >
           Cancel
         </Button>
-        <Button onClick={() => addLineItemsToOrder()} disabled={Object.keys(error).length > 0}>
+        <Button
+          onClick={() => addLineItemsToOrder()}
+          disabled={Object.keys(error).length > 0}
+        >
           Add
         </Button>
       </div>
     );
   }
-  
+
   function renderQuantity(): number {
     let count: number = 0;
     availableproducts.forEach((product: any) => {
-      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo] ? quantities[product.itemCode + "+" + product.batchInfo.batchNo] : 0;
+      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo]
+        ? quantities[product.itemCode + "+" + product.batchInfo.batchNo]
+        : 0;
     });
     return count;
-  };
+  }
 
   function renderHeader() {
     if (availableproducts && availableproducts[0]?.itemName) {
@@ -286,7 +414,9 @@ const ProductData = (props: ProductDataPropType) => {
           {availableproducts.length > 0 ? (
             <Table
               className="rounded-md"
-              rowKey={(record: any) => `${record.itemCode}+${record.batchInfo.batchNo}`}
+              rowKey={(record: any) =>
+                `${record.itemCode}+${record.batchInfo.batchNo}`
+              }
               scroll={{ x: "max-content", y: 420 }}
               pagination={false}
               bordered

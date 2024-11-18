@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   Col,
   ConfigProvider,
+  Divider,
   Empty,
   Row,
   Statistic,
@@ -23,16 +24,16 @@ import ProductData from "./Products";
 
 import "antd/dist/antd.css";
 
-const LineItemsComponent = () => {
+const LineItemsComponent = memo(() => {
   // state variables
   const router: NextRouter = useRouter();
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
   const [productsAvailable, setProducts] = useState<any[]>([]);
-  const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
+  const [disable, setDisable] = useState<boolean>(false);
   const [editProduct, setEditProduct] = useState<any>({});
 
   function clearProduct(record: any) {
@@ -40,9 +41,9 @@ const LineItemsComponent = () => {
     let filterProds = productList.filter((item: any) => {
       if (item.itemCode === record.itemCode && item.batchInfo.batchNo === record.batchInfo.batchNo
       ) {
-        return true;
+        return false;
       }
-      return false;
+      return true;
     });
     dispatch(addProductsToOrder(filterProds));
   }
@@ -92,12 +93,31 @@ const LineItemsComponent = () => {
       key: "unitPrice",
       render: (value: any, record: any) => {
         return (
-          <Statistic
-            valueStyle={{ fontSize: "14px" }}
-            value={value}
-            precision={2}
-          />
+          <div className="w-32">
+            <Statistic
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
+          </div>
         );
+      },
+    },
+    {
+      title: "Discount",
+      dataIndex: "discountInfo",
+      key: "discountInfo",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <Statistic
+            valueStyle={{ fontSize: "14px" }}
+            value={value.discount}
+            precision={2}
+            className="w-36"
+          />
+          </div>
+        )
       },
     },
     {
@@ -105,15 +125,17 @@ const LineItemsComponent = () => {
       dataIndex: "taxAmount",
       key: "taxAmount",
       render: (value: any, record: any) => {
-        if (record.discountInfo?.discountApplied) {
-          return <div className="w-16">{record.taxAfterDiscount}</div>;
+        if (record.discountInfo?.isDiscountApplicable) {
+          return <div className="w-32">{record.taxAfterDiscount}</div>;
         }
         return (
-          <Statistic
-            valueStyle={{ fontSize: "14px" }}
-            value={value}
-            precision={2}
-          />
+          <div className="w-32">
+            <Statistic
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
+          </div>
         );
       },
     },
@@ -122,21 +144,25 @@ const LineItemsComponent = () => {
       dataIndex: "netValue",
       key: "netValue",
       render: (value: any, record: any) => {
-        if (record.discountInfo?.discountApplied) {
+        if (record.discountInfo?.isDiscountApplicable) {
           return (
+          <div className="w-32">
             <Statistic
               valueStyle={{ fontSize: "14px" }}
               value={record.totalAfterDiscount}
               precision={2}
             />
+            </div>
           );
         }
         return (
+          <div className="w-32">
           <Statistic
             valueStyle={{ fontSize: "14px" }}
             value={value}
             precision={2}
           />
+          </div>
         );
       },
     },
@@ -145,11 +171,13 @@ const LineItemsComponent = () => {
       dataIndex: "",
       key: "",
       render(value: any, record: any, index: any) {
-
+        
         return (
-          <div className="flex gap-1 items-center">
+          <>
+          { disable ? <></> : <div className="flex gap-1 items-center">
             <Tooltip title="Edit Item" placement="bottom">
               <Button
+                disabled={disable}
                 onClick={() => {
                   setEditProduct(record.itemId);
                   setOpenProductSearchModal(true);
@@ -161,18 +189,19 @@ const LineItemsComponent = () => {
             <Tooltip placement="bottom" title="Remove Item">
               <Button
                 onClick={() => clearProduct(record)}
+                disabled={disable}
                 type="link"
                 icon={<XIcon color="#ef4444" width={20} height={20} />}
               ></Button>
             </Tooltip>
-          </div>
+          </div>}
+          </>
         );
       },
     },
   ];
 
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
-
   
 
   // side-effects
@@ -190,6 +219,17 @@ const LineItemsComponent = () => {
     }
   }, [products, router.query]);
 
+  useEffect(() => {
+    if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
+      if (activeDiscount.discountStatus === "Approved") {
+        setDisable(true);
+        let res = [...columns];
+        res.pop();
+        setColumnVals(res);
+      }
+    }
+  },[activeOrder, activeDiscount]);
+
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
       return (
@@ -204,14 +244,18 @@ const LineItemsComponent = () => {
   function generateAmount(type: string): string {
     let count = 0;
     switch (type) {
+      case "excludediscount":
+        productsAvailable?.forEach((product: any) => {
+          count += parseFloat(product?.netValue);
+          return;
+        });
+        break;
       case "discount":
         productsAvailable?.forEach((product: any) => {
-          if (product.discountInfo?.discountApplied) {
+          if (product.discountInfo?.isDiscountApplicable) {
             let discountAmount =
-              product.quantity *
-              product.unitPrice *
+              ((product.quantity * product.unitPrice) + ((product.quantity * product.unitPrice) * (product.batchInfo.gstPer) /100)) *
               (product.discountInfo.discount / 100);
-
             count += discountAmount;
             return;
           }
@@ -219,7 +263,7 @@ const LineItemsComponent = () => {
         break;
       case "total":
         productsAvailable?.forEach((product: any) => {
-          if (product.discountInfo?.discountApplied) {
+          if (product.discountInfo?.isDiscountApplicable) {
             count += parseFloat(product.totalAfterDiscount);
             return;
           }
@@ -233,17 +277,11 @@ const LineItemsComponent = () => {
     return Number(count).toFixed(2);
   }
 
-  function handleLineItemsFunction(data: any[]) {
-    setProducts(data);
-  }
-
   return (
     <>
       <div className="flex flex-col gap-4">
         <div className="flex w-full px-4 pt-4">
-          <InfiniteScrollAutoComplete
-            disabled={Object.keys(customerInfo).length === 0}
-          />
+          <InfiniteScrollAutoComplete disabled={Object.keys(customerInfo).length === 0 || disable} />
         </div>
         <ConfigProvider renderEmpty={renderEmpty}>
           <Table
@@ -265,19 +303,28 @@ const LineItemsComponent = () => {
             columns={columnVals}
           ></Table>
         </ConfigProvider>
-        <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
           {products.length > 0 && (
             <ApplyDiscountOnOrder
-              setProducts={handleLineItemsFunction}
               lineItems={products}
-              setCheckOutBtn={setCheckOutBtn}
             />
           )}
-          <Row className="p-4" gutter={[0, 16]} justify="end" align="top">
+        <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
+          <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
+            
+            <Col style={{ textAlign: "right" }}>
+              <Statistic
+                title="Total Amount"
+                prefix={<RupeeIcon width={16} height={16} />}
+                value={generateAmount("excludediscount")}
+                precision={2}
+              />
+            </Col>
             {productsAvailable.some(
-              (item: any) => item.discountInfo?.discountApplied === true
+              (item: any) => item.discountInfo?.isDiscountApplicable === true
             ) && (
-              <Col span={24} style={{ textAlign: "right" }}>
+              <>
+              <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
                 <Statistic
                   title="Total Discount"
                   prefix={<RupeeIcon width={16} height={16} />}
@@ -285,15 +332,17 @@ const LineItemsComponent = () => {
                   precision={2}
                 />
               </Col>
+              </>
             )}
-            <Col span={24} style={{ textAlign: "right" }}>
-              <Statistic
-                title="Total Amount"
-                prefix={<RupeeIcon width={16} height={16} />}
-                value={generateAmount("total")}
-                precision={2}
-              />
-            </Col>
+            <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                <Statistic
+                  title="Total After Discount"
+                  prefix={<RupeeIcon width={16} height={16} />}
+                  value={generateAmount("total")}
+                  precision={2}
+                />
+              </Col>
           </Row>
         </div>
       </div>
@@ -305,6 +354,6 @@ const LineItemsComponent = () => {
       />
     </>
   );
-};
+});
 
 export default LineItemsComponent;

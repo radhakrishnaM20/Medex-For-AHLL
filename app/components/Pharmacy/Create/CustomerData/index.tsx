@@ -2,29 +2,33 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { NextRouter, useRouter } from "next/router";
 import { Breadcrumb, Button, Dropdown, Input, MenuProps, message, Radio, RadioChangeEvent, Skeleton, Space } from "antd";
+import moment from "moment";
 
 import { addProductsToOrder, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
-import { convertIntoOrderObj } from "../../../../utilities/commons";
+import { convertApprovalHeirarchyObject, convertIntoOrderObj } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import checkoutService from "../../../../services/checkout.service";
-import { TransactionSource } from "../../../../models/MedexOrder";
+import { ApprovalStatus, DiscountStatus, MedexOrderStatus, TransactionSource } from "../../../../models/MedexOrder";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import DebounceSelect from "./DebounceVirtualSelect";
 import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
+import ordersService from "../../../../services/orders.service";
 
-const CustomerDataComponent = () => {
+const CustomerDataComponent = (props: any) => {
   const { TextArea } = Input;
   const [messageApi, contextHolder] = message.useMessage();
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, referralDoctors, activeOrder }: any = useAppSelector((state: RootState) => state.pharmacyOrders);
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { customerInfo, products, referralDoctors, activeOrder, activeDiscount }: any = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [openCustomerModal, setOpenCustomerModal] = useState<boolean>(false);
+  const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
+  const [disableUser, setDisableUser] = useState<boolean>(false);
   const [referredDoctor, setReferredDoctor] = useState<any>(null);
   const [doctorsList, setDoctorsList] = useState<any[]>([]);
   const [prescription, setPrescription] = useState<number>(2);
@@ -70,7 +74,7 @@ const CustomerDataComponent = () => {
     setTemplate("");
     handleCustomerSelect(customerInfo);
     if (router.query?.orderId) {
-      if (activeOrder && Object.keys(activeOrder).length) {
+      if (activeOrder && Object.keys(activeOrder).length > 0) {
         let skeletonChange = Object.keys(customerInfo).length > 0 ? true : false;
         if (activeOrder.referralInfo?.referralId && activeOrder.referralInfo?.referralId.length > 0) {
           let doctor: any = Object.values(referralDoctors).find((item: any) => item.referralId === activeOrder.referralInfo?.referralId);
@@ -81,7 +85,25 @@ const CustomerDataComponent = () => {
     } else {
       setSkeleton(false);
     }
-  }, [customerInfo, activeOrder, router.query]);
+    if (activeDiscount) {
+      if (activeOrder && Object.keys(activeOrder).length > 0) {
+        let changelog = activeDiscount.discountStatus === "Approved";
+        if (changelog) {
+          setCheckOutBtn(false);
+          setDisableUser(true);
+        } 
+        else if (activeDiscount.discountStatus === "Discount_Rejected") {
+          setCheckOutBtn(false);
+          setDisableUser(true);
+        } else {
+          setCheckOutBtn(true);
+          setDisableUser(true);
+        }
+      } else {
+        setCheckOutBtn(activeDiscount.isApprovalRequired);
+      }
+    }
+  }, [customerInfo, activeOrder, router.query, activeDiscount]);
 
   const handleCustomerSelect = (customerData: any): void => {
     if (Object.keys(customerData).length > 0) {
@@ -118,15 +140,15 @@ const CustomerDataComponent = () => {
   function generateTotal(): number {
     let count = 0;
     products.forEach((product: any) => {
-      count += product.netValue;
+      count += product.totalAfterDiscount;
     });
     return parseFloat(Number(count).toFixed(2));
   }
 
   async function CreateOrder(orderType: string): Promise<void> {
     let payload: any = {
-      clientId: decodedTokenInfo.azp,
-        facilityInfo: decodedTokenInfo.facility,
+      clientId: loggedInUser.decodedTokenInfo.azp,
+        facilityInfo: loggedInUser.decodedTokenInfo.facility,
         transactionSource: TransactionSource.PHARMACY,
         orderRefId: "",
         lineItems: products,
@@ -149,45 +171,76 @@ const CustomerDataComponent = () => {
       payload = { ...payload, ...activeOrder, lineItems: [...products] };
     }
     let resultForOrder: any = convertIntoOrderObj(payload,referredDoctor);
+    if (orderType === "discount_approval") {
+      resultForOrder.status = DiscountStatus.pending;
+    }
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
-    if (orderType === "checkout") {
-      payload.orderRefId = result;
-      payload.customerInfo = {
-        appUserDisplayId: customerInfo.phUserId,
-        fullName: customerInfo?.fullName,
-        customerId: customerInfo.phUserId,
-        firstName: customerInfo.userInfo.firstName,
-        middleName: "",
-        lastName: customerInfo.userInfo.lastName,
-        email: "",
-        age: 0,
-        gender: "",
-        address: "",
-        phoneNumber: customerInfo?.phoneNumber,
-      };
-      payload.checkoutAmount = payload.checkoutAmount ? payload.checkoutAmount * 100 : payload.totalAmount * 100;
-      
-      payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result}`;
-      payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
-      payload.checkoutId = null;
-      let response: any = await checkoutService.paymentCheckoutCreate(payload);
-      if (response) {
-        let updateOrder: any = await pharmacyOrdersService.updateOrder({ checkoutId: response?.data?.checkoutId }, result);
-        if (updateOrder) {
-          let link = await checkoutService.connectRazorpaygateway(
-            response?.data?.checkoutId,
-            customerInfo?.phoneNumber,
-            customerInfo?.userInfo?.email,
-            customerInfo?.phUserId,
-            customerInfo?.appUserId,
-            "pharmacy"
-          );
-          router.push(link);
+    switch (orderType) {
+      case "checkout":
+        payload.orderRefId = result;
+        payload.customerInfo = {
+          appUserDisplayId: customerInfo.phUserId,
+          fullName: customerInfo?.fullName,
+          customerId: customerInfo.phUserId,
+          firstName: customerInfo.userInfo.firstName,
+          middleName: "",
+          lastName: customerInfo.userInfo.lastName,
+          email: "",
+          age: 0,
+          gender: "",
+          address: "",
+          phoneNumber: customerInfo?.phoneNumber,
+        };
+        payload.checkoutAmount = payload.checkoutAmount ? payload.checkoutAmount * 100 : payload.totalAmount * 100;
+        payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result}`;
+        payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
+        payload.checkoutId = null;
+        let response: any = await checkoutService.paymentCheckoutCreate(payload);
+        if (response) {
+          let updateOrder: any = await pharmacyOrdersService.updateOrder({ checkoutId: response?.data?.checkoutId }, result);
+          if (updateOrder) {
+            let link = await checkoutService.connectRazorpaygateway(
+              response?.data?.checkoutId,
+              customerInfo?.phoneNumber,
+              customerInfo?.userInfo?.email,
+              customerInfo?.phUserId,
+              customerInfo?.appUserId,
+              "pharmacy"
+            );
+            router.push(link);
+          }
         }
-      }
-    } else {
+        break;
+      case "discount_approval":
+        let getData: any = await pharmacyOrdersService.getOrders({ orderId: result });
+        let hierarchyData: any = convertApprovalHeirarchyObject(getData, getData.lineItems);
+        hierarchyData.approvalLog.approvalType = "discount_approval";
+        if (activeDiscount.planName === "Discretionary Discount") {
+          hierarchyData.approvalLog.approvalType = "discretionary_approval";
+          hierarchyData.approvalLog["approverInfo"] = { ...activeDiscount.approverInfo };
+        }
+        let heirarchy: any = await ordersService.createApprovallog(hierarchyData);
+        if (heirarchy) {
+          message.success(`${heirarchy?.data?.approvalHierarchyLog?.message}`, 5);
+          if (router.query.orderId) {
+            router.reload();
+          } else {
+            router.push(`/pharmacy/orders/create?orderId=${result}`);
+            router.reload();
+          }  
+        }
+        break;
+      case "draft":
         message.success( "Order Saved as a Draft Successfully.", 5);
-        router.push(`/pharmacy/orders/create?orderId=${result}`);
+        if (router.query.orderId) {
+          router.reload();
+        } else {
+          router.push(`/pharmacy/orders/create?orderId=${result}`);
+          router.reload();
+        }
+        break;
+      default:
+        break;
     }
   }
 
@@ -199,22 +252,40 @@ const CustomerDataComponent = () => {
     return [...doctorsList];
   }
 
+  async function cancelDraftOrder() {
+    let payload: any = { ...activeOrder };
+    payload.status = MedexOrderStatus.CANCELLED;
+    payload.lineItems = payload.lineItems.map((item: any) => {
+      return { ...item, status: MedexOrderStatus.CANCELLED };
+    });
+    payload.closedInfo = {
+      closedAt: moment().unix(),
+      closedBy: loggedInUser.resourceId
+    }
+    let result: any = await pharmacyOrdersService.updateOrder({...payload}, payload.orderId);
+    if (result) {
+      message.success("Order Cancelled Successfully", 5);
+      router.push("/pharmacy/orders");
+    }
+  };
+
   return (
     <>
       {contextHolder}
       <div className="flex flex-col gap-4">
-        <div className="flex justify-between items-center border-b-1 border-gray-200 p-4">
+        <div className="flex sticky z-10 bg-white top-0 justify-between items-center border-b-1 border-gray-200 p-4">
           <Breadcrumb>
             <Breadcrumb.Item key={"home"}><Link href={"/home"}><span className="cursor-pointer">Home</span></Link></Breadcrumb.Item>
             <Breadcrumb.Item key={"pharmacy"} ><Link href="/pharmacy/orders"><span className="cursor-pointer">Pharmacy Orders</span></Link></Breadcrumb.Item>
             { skeleton ? <Skeleton.Input active className="h-6" size="default" /> : <Breadcrumb.Item key={`create`}><Link href={`${activeOrder && activeOrder?.orderId ? `/pharmacy/orders/create?orderId=${activeOrder?.orderId}` : '/pharmacy/orders/create'} `}><span>{activeOrder && activeOrder?.orderId ? "Draft Order" : "New Order"}</span></Link></Breadcrumb.Item>}
           </Breadcrumb>
           <div className="flex items-center gap-4">
-            <Button onClick={() => cancelOrderCreation()}
+            { activeOrder && activeOrder?.status === "new" ? <Button onClick={() => cancelDraftOrder()} className="border-none text-white bg-red-500 rounded-md">Cancel Order</Button> : <Button onClick={() => cancelOrderCreation()}
               className="rounded-md text-md h-8 border-gray-50 font-semibold bg-white text-black focus:border-white shadow-md">
               Cancel
-            </Button>
-            <Dropdown.Button menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }} disabled={products.length === 0} onClick={() => CreateOrder("checkout")}>Checkout</Dropdown.Button>
+            </Button>}
+            { checkoutBtn ? <Dropdown.Button menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }} disabled={products.length === 0} onClick={() => CreateOrder("discount_approval")}>Proceed for Approval</Dropdown.Button> : 
+            <Dropdown.Button menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }} disabled={products.length === 0} onClick={() => CreateOrder("checkout")}>Checkout</Dropdown.Button>}
           </div>
         </div>
         <div className="sm:w-2/3 md:w-2/3 lg:w-2/3 xl:w-1/2 flex flex-col gap-4 pl-4">
@@ -249,6 +320,7 @@ const CustomerDataComponent = () => {
                       { skeleton ? <Skeleton.Input active={true} className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" size={"default"} /> : <Input
                         id={inputField.label}
                         placeholder="Select Customer"
+                        disabled={disableUser}
                         value={customerInfo.fullName || customerInfo.name}
                         allowClear
                         onChange={(e: any) =>

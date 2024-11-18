@@ -30,7 +30,7 @@ import RupeeIcon from "../../../public/images/rupee.svg";
 import LineItems from "../View/LineItems";
 import InfoPopUp from "./Info-Pop-Up";
 
-import "antd/dist/antd.css";
+// import "antd/dist/antd.css";
 
 const columns: TableColumnsType<any> = [
   {
@@ -101,8 +101,8 @@ const RefColumns: TableColumnsType<any> = [
   }, },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
-  { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (value ? value : "N/A") },
+  // { key: "quantity", dataIndex: "quantity", title: "Quantity" },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Quantity", render: (value, record, index) => (value ? value : "N/A") },
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
     if (value === "cancel_requested") {
       return (
@@ -118,7 +118,7 @@ const RefColumns: TableColumnsType<any> = [
   }, },
   { key: "netValue", dataIndex: "netValue", title: "Total", render(value, record, index) {
     return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+      <Statistic valueStyle={{ fontSize: "14px" }} value={record.refundAmount} precision={2} />
     )
   },  },
 ];
@@ -248,7 +248,7 @@ const PharmacyCancelProgress = () => {
             </div>
             <div className="flex gap-2">
               <Input className="rounded-md w-60" placeholder="Enter Remarks for Rejection" />
-              <Dropdown.Button className="rounded-md w-max" menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }}>Approve</Dropdown.Button>
+              <Dropdown.Button placement="bottomLeft" className="rounded-md w-max" menu={menuProps} overlayClassName="shadow-md bg-white rounded-md" overlayStyle={{ width: "128px" }}>Approve</Dropdown.Button>
             </div>
           </div>
           <div className="body overflow-auto">
@@ -400,7 +400,7 @@ const PharmacyCancelProgress = () => {
                       prefix={<RupeeIcon width={20} height={20} />}
                       value={orderInfo?.lineItems
                         .reduce(
-                          (acc: number, val: any) => acc + val.refundAmount,
+                          (acc: number, val: any) => acc + (val.refundAmount || 0),
                           0
                         )
                         .toFixed(2)}

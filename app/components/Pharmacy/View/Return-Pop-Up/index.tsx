@@ -6,7 +6,7 @@ import { nanoid } from "nanoid";
 import dayjs from "dayjs";
 
 import { convertApprovalHeirarchyObject, convertString } from "../../../../utilities/commons";
-import { ApprovalFlowTypes, LineItemStatus } from "../../../../models/MedexOrder";
+import { ApprovalFlowTypes, LineItemStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 import ordersService from "../../../../services/orders.service";
 import blobService from "../../../../services/blob.service";
 import { useAppSelector } from "../../../../redux/hooks";
@@ -14,6 +14,7 @@ import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
+import moment from "moment";
 
 type ReturnPopupProps = { showReturnPopup: boolean; setShowReturnPopup: any, orderInfo: any };
 
@@ -215,9 +216,22 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let findQtyValue = values[key];
       let amount = findQtyValue * item.unitPrice;
       totalRefundAmount += amount + ((Number(item.batchInfo.gstPer)/100) * amount );
-      return { ...item, status: LineItemStatus.CANCEL_REQUESTED, refundAmount: amount + ((Number(item.batchInfo.gstPer)/100) * amount ), refundQuantity: findQtyValue };
+      let returnedQuantityInfo = {
+        refundQuantity: findQtyValue,
+        status: MedexOrderStatus.PENDING,
+        refundAmount: amount + ((Number(item.batchInfo.gstPer)/100) * amount ),
+        raisedBy: loggedInUser.resourceId,
+        raisedAt: moment().unix()
+      };
+      if (item?.returnedQuantityInfo) {
+        item.returnedQuantityInfo.push(returnedQuantityInfo);
+      } else {
+        item["returnedQuantityInfo"] = [{...returnedQuantityInfo}];
+      }
+      return { ...item, status: LineItemStatus.CANCEL_REQUESTED, };
     });
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
+    payload.approvalLog.sourceInfo.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
     payload.approvalLog.sourceInfo.refundInfo = {
       ...payload.approvalLog.sourceInfo.refundInfo,
       refundMode: refundModeOptions.find((item: any) => item.value === values.refundMode).label,
@@ -230,10 +244,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       cancelReason: reasonList.find((item: any) => item.value === values.refundType).label,
       description: ""
     }
+    payload.approvalLog.sourceInfo.refundableAmount = totalRefundAmount;
+    payload.approvalLog.sourceInfo.refundAmount = totalRefundAmount;
     if (values.refundMode === 1) {
-      payload.approvalLog.sourceInfo.refundableAmount = totalRefundAmount;
       payload.approvalLog.approvalType = ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-      payload.approvalLog.sourceInfo.refundAmount = totalRefundAmount;
       payload.approvalLog.sourceInfo.refundInfo = {
         ...payload.approvalLog.sourceInfo.refundInfo,
         accountName: values.accountName,
@@ -249,7 +263,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       success(message);
       form.resetFields();
       setShowReturnPopup(false);
-      router.push(`/pharmacy/orders/view/${payload.approvalLog.sourceId}`)
+      router.reload();
     }
   }
 

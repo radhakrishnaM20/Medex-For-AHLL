@@ -1,36 +1,185 @@
+import { useEffect, useReducer, useState } from "react";
+import Router, { NextRouter, useRouter } from "next/router";
+import moment from "moment";
+import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, Pagination, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
+import { SearchIcon, XIcon } from "@heroicons/react/outline";
+
 import { useAppSelector } from "../../../redux/hooks";
-import { useEffect, useState } from "react";
-import {
-    ApprovalFlowTypes,
-    ApprovalType,
-    MedexOrderStatus,
-    medexOrderStatusDisplayName,
-} from "../../../models/MedexOrder";
-import { dateNew } from "../../Billing/ReUsableFunctions";
-import Router from "next/router";
-import { paginateIndex } from "../../Billing/ReUsableFunctions";
-import "react-date-range/dist/styles.css";
-import "react-date-range/dist/theme/default.css";
-import Loader from "../../Billing/Loader";
-import PaginationAndFilter from "../../Billing/PaginationAndFilter";
+import { ApprovalType,  MedexOrderStatus } from "../../../models/MedexOrder";
+import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../../utilities/commons";
 import ordersService from "../../../services/orders.service";
 
+import "antd/dist/antd.css";
+import { SampleDataType } from "../../../types";
+import useDebounce from "../../../hooks/useDebounce";
+import Envelope from "../../../public/images/envelope.svg";
+
+type PaginationData = {
+    currentPage: number;
+    pageSize: number;
+    totalItems: number;
+};
+
+const filters = { dateRange: "", inputSearch: "" };
+
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      break;
+  }
+};
+
 function CancellationPharmacysDashboard() {
+    const { RangePicker } = DatePicker;
+    const router: NextRouter = useRouter();
     const [cancellationInProgress, setCancellationInProgress] = useState([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [postPerPage, setPostPerPage] = useState(10);
-    const [orderDataByFilter, setOrderDataByFilter] = useState([]);
+    const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+    const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+    const [datePanel, setDatePanel] = useState<boolean>(false);
     const [loading, setLoading] = useState(false);
-    const searchKeys = [
-        "customerInfo.fullName",
-        "customerInfo.phone",
-        "customerInfo.email",
-        "orderBillId"
-    ]
+
+    const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+
+    const columns: TableProps<SampleDataType>["columns"] = [
+        {
+        title: "S.NO",
+        dataIndex: "key",
+        key: "key",
+        render: (value: any, record: any, index: number) => (
+            <div className="min-w-12 w-12 max-w-12">{index + 1}</div>
+        ),
+        fixed: "left",
+        },
+        {
+        title: "Order ID",
+        dataIndex: "orderDisplayId",
+        key: "orderDisplayId",
+        render: (value: any, record: any) => (
+            <div className="min-w-32 w-32">{record.orderDisplayId}</div>
+        ),
+        fixed: "left",
+        },
+        {
+        title: "Mobile Number",
+        dataIndex: "mobileNumber",
+        key: "mobileNumber",
+        render: (text: any) => <div className="min-w-32 w-32">{text}</div>,
+        },
+        {
+        title: "Date",
+        dataIndex: "date",
+        key: "date",
+        render: (text: any) => (
+            <div className="min-w-24 w-24">{formatUnixToDDMMYYYY(text)}</div>
+        ),
+        },
+        {
+        title: "Customer",
+        dataIndex: "customer",
+        key: "customer",
+        render: (text: string) => (
+            <div
+            className="min-w-40 w-42 capitalise max-w-60 overflow-hidden text-ellipsis whitespace-nowrap"
+            title={text}
+            >
+            {text}
+            </div>
+        ),
+        },
+        {
+        title: "Payment",
+        dataIndex: "payment",
+        className: "w-40",
+        key: "payment",
+        render(value: any) {
+            switch (value) {
+            case "Cancellation_In_Progress":
+                return (
+                <Badge
+                    status="warning"
+                    text="Cancellation In Progress"
+                    className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+                />
+                );
+            default:
+                break;
+            }
+        },
+        },
+        {
+        title: "Amount Paid",
+        dataIndex: "total",
+        key: "total",
+        render(value: any) {
+            return (
+            <div className="flex items-center w-24">
+                <Statistic
+                valueStyle={{ fontSize: "14px" }}
+                value={value}
+                precision={2}
+                />
+            </div>
+            );
+        },
+        },
+        {
+        title: "Items",
+        dataIndex: "items",
+        key: "items",
+        render(value: any) {
+            return <div className="min-w-12">{value}</div>;
+        },
+        },
+        {
+        title: "Action",
+        key: "action",
+        render(value: any, record: any, index: number) {
+            function handleRouteChange() {
+                router.push(`/pharmacy/orders/cancel/pharmacycancelprogresspage?orderId=${record.orderId}`);
+            }
+
+            return (
+            <div className="w-16 flex justify-start gap-2 items-center">
+                <Tooltip placement="bottom" title="View Order Info">
+                    <Button
+                        className="flex justify-center items-center"
+                        onClick={() => handleRouteChange()}
+                        type="text"
+                        icon={<Envelope width={20} height={20} />}
+                    ></Button>
+                </Tooltip>
+            </div>
+            );
+        },
+        },
+    ];
 
     const routeHandler = (order: any) => {
         Router.push({
@@ -39,292 +188,143 @@ function CancellationPharmacysDashboard() {
         });
     };
 
-    const currentPost = paginateIndex(
-        currentPage,
-        postPerPage,
-        orderDataByFilter
-    );
-
-    let indexOfLastPost = currentPage * postPerPage;
-    let indexOfFirstPost = indexOfLastPost - postPerPage;
-    let currentPostInPage = orderDataByFilter?.slice(
-        indexOfFirstPost,
-        indexOfLastPost
-    );
-
     useEffect(() => {
-        cancellationInProgressData();
+        debouncedFetchProducts({search: ""});
     }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
-    const cancellationInProgressData = async () => {
-        setLoading(true);
 
+    function convertResponseToTableObj(data: any[]): any {
+        let tableData: any[] = data?.map((item: any) => {
+        let obj = {
+            customer: item.customerInfo.name,
+            mobileNumber: item.customerInfo.phoneNumber,
+            date: item.metaInfo.createdAt,
+            items: item.lineItems.length,
+            orderId: item.orderId,
+            orderDisplayId: item.orderDisplayId,
+            payment: item.status,
+            total: item.totalAmount,
+        };
+        return obj;
+        });
+        return tableData;
+    }
+
+    async function fetchProducts(payload: any): Promise<void> {
         let approvals = [];
-
-        try {
-            const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.PHARMACY_APPROVAL);
-            const pharmacyApprovalList = pharmacyApprovalResponse?.data?.approvalList || [];
-
-
-            approvals = [...pharmacyApprovalList];
-
-            const cancellationInProgress: any = approvals?.filter((objPharmacy) => objPharmacy?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-
-            setCancellationInProgress(cancellationInProgress);
-            setOrderDataByFilter(cancellationInProgress);
-        } catch (error) {
-            console.error("Error fetching approvals:", error);
+        let { search = "" } = payload;
+        const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.PHARMACY_APPROVAL);
+        const pharmacyApprovalList = pharmacyApprovalResponse?.data?.approvalList || [];
+        approvals = [...pharmacyApprovalList];
+        let cancellationInProgress: any = approvals?.filter((objPharmacy) => objPharmacy?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+        if (search !== "") {
+            cancellationInProgress = cancellationInProgress.filter((item: any) => {
+                return item.orderDisplayId.toLowerCase().startsWith(search.toLowerCase()) || item.customerInfo.name.toLowerCase().startsWith(search.toLowerCase())
+                || item.customerInfo.phoneNumber.includes(search);
+                ;
+            });
         }
-
+        setCancellationInProgress(convertResponseToTableObj(cancellationInProgress));
+        paginationDispatch({ type: "totalItems", value: cancellationInProgress.length });
         setLoading(false);
+    }
+
+    const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
+
+    function searchFilter(): void {
+        const { dateRange, inputSearch } = filterState;
+        let payload: any = { orderType: "Cancellation_In_Progress" };
+        if (getDirtyValues(filterState, filters)) {
+        payload = {
+            limit: 10,
+            skip: 0,
+            dates: dateRange,
+            search: inputSearch,
+            orderType: "Cancellation_In_Progress",
+        };
+        }
+        setLoading(true);
+        debouncedFetchProducts(payload);
+    }
+
+    function clearFilters(): void {
+        filterDispatch({});
+        setLoading(true);
+        debouncedFetchProducts({ search: "", orderType: "Cancellation_In_Progress" });
+    }
+
+    const renderEmpty = (componentName: any) => {
+        if (componentName === "Table.filter") {
+        return (
+            <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description="No Filter(Custom)"
+            />
+        );
+        }
     };
 
+    const title = () => (
+        <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+        <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+            <Input
+            placeholder="Search by Order ID, Mobile and Customer Name"
+            value={filterState.inputSearch}
+            className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+            onChange={(e) => {
+                filterDispatch({ type: "inputSearch", value: e.target.value });
+                if (e.target.value === "") {
+                setTimeout(() => searchFilter(), 500);
+                }
+            }}
+            onPressEnter={() => searchFilter()}
+            style={{ marginBottom: 16 }}
+            />
+            <Tooltip title="Search" placement="bottom">
+            <Button
+                onClick={() => searchFilter()}
+                className="flex justify-center items-center rounded-md"
+                icon={<SearchIcon width={20} height={20} />}
+            ></Button>
+            </Tooltip>
+            {getDirtyValues(filters, filterState) && (
+            <Button
+                onClick={() => clearFilters()}
+                className="flex justify-center items-center rounded-md"
+                icon={<XIcon width={20} height={20} />}
+            ></Button>
+            )}
+        </div>
+        </div>
+    );
+
+
     return (
-        <div className="flex flex-col max-h-[41.5rem]">
-            <div className="bg-surface">
-                <PaginationAndFilter
-                    getOrders={cancellationInProgress}
-                    orderDataByFilter={orderDataByFilter}
-                    setOrderDataByFilter={setOrderDataByFilter}
-                    currentPage={currentPage}
-                    setCurrentPage={setCurrentPage}
-                    postPerPage={postPerPage}
-                    searchKeys={searchKeys}
-                />
-            </div>
-
-            <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-                <div className="py-2 align-middle sm:px-6 lg:px-8">
-                    <div className="overflow-x-auto h[42rem] border-b mb-10 border-gray-200 sm:rounded-lg shadow-lg">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gray-100">
-                                <tr>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        S.No
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        PharmacyId
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Bill NO
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        OPEN DATE
-                                    </th>
-
-                                    <th
-                                        scope="col"
-                                        className="font-bold px-6 py-3 text-left text-xs text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Customer Name
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Mobile NO
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        OrderPrice
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Type
-                                    </th>
-                                    <th
-                                        scope="col"
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Order Status
-                                    </th>
-
-                                    <th
-                                        colSpan={3}
-                                        className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-                                    >
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {loading && (
-                                    <tr>
-                                        <h1 className="m-4"> Loading...</h1>
-                                        <td>
-                                            <Loader />
-                                        </td>
-                                    </tr>
-                                )}
-                                {currentPostInPage.length > 0
-                                    ? currentPostInPage?.map((order: any, idx: any) => (
-                                        <tr key={idx}>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderDisplayId}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderBillId}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.openInfo?.openedAt
-                                                    ?
-                                                    dateNew(order?.openInfo?.openedAt)
-                                                    : ""}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.customerInfo?.fullName}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.customerInfo?.phone}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {isFloat(Number(order?.totalAfterDiscount))
-                                                    ? Number(order?.totalAfterDiscount).toFixed(2)
-                                                    : Number(order?.totalAfterDiscount) + '.00'}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderType}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                <p
-                                                    className={
-                                                        order?.status ===
-                                                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                                            ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                                                    }
-                                                >
-                                                    {order?.status
-                                                        ? medexOrderStatusDisplayName(order?.status)
-                                                        : `New Visit`}
-                                                </p>{" "}
-                                            </td>
-                                            <td
-                                                className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                                                onClick={() => {
-                                                    routeHandler(order);
-                                                }}
-                                            >
-                                                <div
-                                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                    data-tip="Bill Cancel"
-                                                >
-                                                    <a
-                                                        href="#"
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            className="h-6 w-6"
-                                                            fill="none"
-                                                            viewBox="0 0 24 24"
-                                                            stroke="currentColor"
-                                                        >
-                                                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
-                                    : currentPost?.map((order: any, idx: any) => (
-                                        <tr key={idx}>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {(currentPage - 1) * postPerPage + (idx + 1)}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderDisplayId}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderBillId}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.openInfo?.openedAt
-                                                    ?
-                                                    dateNew(order?.openInfo?.openedAt)
-                                                    : ""}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.customerInfo?.fullName}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.customerInfo?.phone}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {isFloat(order?.totalAfterDiscount)
-                                                    ? order?.totalAfterDiscount
-                                                    : order?.totalAfterDiscount + '.00'}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                {order?.orderType}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                                <p
-                                                    className={
-                                                        order?.status ===
-                                                            MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                                            ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                                            : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                                                    }
-                                                >
-                                                    {order?.status
-                                                        ? medexOrderStatusDisplayName(order?.status)
-                                                        : `New Visit`}
-                                                </p>{" "}
-                                            </td>
-                                            <td
-                                                className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                                                onClick={() => {
-                                                    routeHandler(order);
-                                                }}
-                                            >
-                                                <div
-                                                    className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                                                    data-tip="Bill Cancel"
-                                                >
-                                                    <a
-                                                        href="#"
-                                                        className="text-indigo-600 hover:text-indigo-900"
-                                                    >
-                                                        <svg
-                                                            xmlns="http://www.w3.org/2000/svg"
-                                                            className="h-6 w-6"
-                                                            fill="none"
-                                                            viewBox="0 0 24 24"
-                                                            stroke="currentColor"
-                                                        >
-                                                            <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                                        </svg>
-                                                    </a>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+        <div className="m-4 p-2 bg-white rounded-md">
+            <ConfigProvider renderEmpty={renderEmpty}>
+            <Table
+                columns={columns}
+                loading={loading}
+                rowKey={(record: any) => record.orderId}
+                showHeader={true}
+                title={title}
+                bordered
+                scroll={{ x: "max-content", y: 500 }}
+                pagination={false}
+                dataSource={cancellationInProgress}
+                rowClassName={""}
+                style={{ height: "calc(100vh - 156px)" }}
+                className="rounded-md h-inherit"
+                locale={{
+                emptyText: (
+                    <Empty
+                    className="flex flex-col justify-center items-center"
+                    description="No Data Found"
+                    ></Empty>
+                ),
+                }}
+            />
+            </ConfigProvider>
         </div>
     );
 }

@@ -30,7 +30,7 @@ class PharmacyUsersService {
   async getAllProductsInFacility(): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
-        url: `${this.#scmConfig.url}/get_item_masters_by_location/13/`,
+        url: `${this.#scmConfig.url}/get_item_masters_by_location/19/`,
         headers: {
           Authorization: "Token ahll_scm@2024",
         },

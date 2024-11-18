@@ -7,7 +7,7 @@ import { ArrowNarrowLeftIcon, HomeIcon, InformationCircleIcon, MailIcon, PhoneIc
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import {  useAppSelector } from "../../../redux/hooks";
 import checkoutService from "../../../services/checkout.service";
-import { TransactionSource } from "../../../models/MedexOrder";
+import { MedexOrderStatus, TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
 import { PharmacyOrdersObject } from "../../../types";
 import ReturnPopUpComponent from "./Return-Pop-Up";
@@ -21,7 +21,7 @@ const OrderViewComponent = () => {
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
-  const { activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [orderInfo, setOrderInfo] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(true);
@@ -29,25 +29,26 @@ const OrderViewComponent = () => {
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
 
   useEffect(() => {
+    console.log(activeDiscount);
       if (Object.keys(activeOrder).length > 0) {
         setTimeout(() => {
           setOrderInfo(activeOrder);
           setLoading(false);
         },300)
       }
-  }, [activeOrder]);
+  }, [activeOrder, activeDiscount]);
 
   function renderOrderStatus() {
     return (
       <div>
         {(() => {
           switch (orderInfo.status) {
+            case "Discount_Pending":
             case "partial":
               return (
                 <Badge
-                  // status="warning"
                   color="yellow"
-                  text="Partial Paid"
+                  text={ orderInfo.status === "partial" ? "Partial Paid" : "Discount Approval Pending"}
                   className="border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
                 />
               );
@@ -214,7 +215,7 @@ const OrderViewComponent = () => {
                 Reset
               </Button>
               }
-              {(orderInfo.status !== "success" && orderInfo.status !== 'Cancellation_In_Progress') && (
+              {(orderInfo.status === MedexOrderStatus.NEW || orderInfo.status === "partial") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
                   style={{ height: "36px" }}
@@ -234,13 +235,13 @@ const OrderViewComponent = () => {
               >
                 Return
               </Button>}
-              <Button
+              { orderInfo.status !== "cancelled" && <Button
                 className="flex items-center gap-2 rounded-md bg-blue-500 font-semibold text-white"
                 style={{ height: "36px" }}
                 icon={<PrinterIcon width={20} height={20} />}
               >
                 Print
-              </Button>
+              </Button>}
             </div>
           </div>
           <div className="p-4 customer-info">
@@ -284,33 +285,47 @@ const OrderViewComponent = () => {
               setIsLineItemSelected={setIsLineItemSelected}
             />
           </div>
+          {
+            (activeDiscount && Object.keys(activeDiscount).length > 0) && 
+            <div className="text-base bg-background mx-4 p-2 rounded-md">
+              <div>Discount Info:</div>
+              <div className="flex justify-between mt-1">
+              <div className="text-gray-600">Name: <span className="text-gray-900">{activeDiscount.planName}</span></div>
+              <div className="text-gray-600">Status: <span className="text-gray-900">{activeDiscount.discountStatus === "Approved" ? "Discount Approved" : "Approval Pending"}</span></div>
+              </div>
+            </div>
+          }
           <Row className="p-4 gap-4" gutter={[16, 0]} justify="end" align="middle">
             <Col style={{ textAlign: 'right' }}>
               { loading ? <Skeleton.Button active /> : <Statistic prefix={<RupeeIcon width={16} height={16} />} title="Total Amount" value={orderInfo?.totalAmount} precision={2} />}
             </Col>
             <Divider className="h-16 bg-gray-200" type="vertical" />
             <Col style={{ textAlign: 'right' }}>
+              { loading ? <Skeleton.Button active /> : <Statistic prefix={<RupeeIcon width={16} height={16} />} title="Total After Discount" value={orderInfo?.totalAfterDiscount} precision={2} />}
+            </Col>
+            <Divider className="h-16 bg-gray-200" type="vertical" />
+            <Col style={{ textAlign: 'right' }}>
               { loading ? <Skeleton.Button active /> : <Statistic prefix={<RupeeIcon width={16} height={16} />} title="Amount Paid" value={orderInfo?.amountPaid} precision={2} />}
             </Col>
-            {orderInfo.status !== "Cancellation_In_Progress" && (
+            {orderInfo.status !== MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
               <>
               <Divider className="h-16 bg-gray-200" type="vertical" />
-              <Col style={{ textAlign: 'right' }}>
-                { loading ? <Skeleton.Button active /> : <Statistic prefix={<RupeeIcon width={16} height={16} />} title="Remaining Amount" value={(orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)} precision={2} />}
-              </Col>
+              { orderInfo.status !== MedexOrderStatus.CANCELLED && <Col style={{ textAlign: 'right' }}>
+                { loading ? <Skeleton.Button active /> : <Statistic prefix={<RupeeIcon width={16} height={16} />} title="Remaining Amount" value={(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid).toFixed(2)} precision={2} />}
+              </Col>}
               </>
             )}
-            {orderInfo.status === "Cancellation_In_Progress" && (
+            {orderInfo.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS && (
               <>
-              <Divider className="h-16 bg-gray-200" type="vertical" />
-              <Col style={{ textAlign: 'right' }}>
-                { loading ? <Skeleton.Button active /> : <Statistic
-                  title="Refund Amount"
-                  prefix={<RupeeIcon width={20} height={20} />}
-                  value={orderInfo?.lineItems.reduce((acc: number, val: any) => acc + val.refundAmount, 0).toFixed(2)}
-                  precision={2}
-                />}
-              </Col>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: 'right' }}>
+                  { loading ? <Skeleton.Button active /> : <Statistic
+                    title="Refund Amount"
+                    prefix={<RupeeIcon width={20} height={20} />}
+                    value={orderInfo?.refundAmount}
+                    precision={2}
+                  />}
+                </Col>
               </>
             )}
           </Row>

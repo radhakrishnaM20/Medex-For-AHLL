@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, Pagination, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
-import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+import { SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
