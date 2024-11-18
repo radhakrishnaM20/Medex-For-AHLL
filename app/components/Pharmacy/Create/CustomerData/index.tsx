@@ -81,11 +81,12 @@ const CustomerDataComponent = (props: any) => {
           setReferredDoctor({label: doctor.referralName, value: doctor.referralDisplayId });
         }
         setSkeleton(!skeletonChange);
+        setDisableUser(true);
       }
     } else {
       setSkeleton(false);
     }
-    if (activeDiscount) {
+    if (activeDiscount && Object.keys(activeDiscount).length > 0) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
         let changelog = activeDiscount.discountStatus === "Approved";
         if (changelog) {
@@ -102,6 +103,8 @@ const CustomerDataComponent = (props: any) => {
       } else {
         setCheckOutBtn(activeDiscount.isApprovalRequired);
       }
+    } else {
+      setCheckOutBtn(false);
     }
   }, [customerInfo, activeOrder, router.query, activeDiscount]);
 
@@ -226,7 +229,9 @@ const CustomerDataComponent = (props: any) => {
             router.reload();
           } else {
             router.push(`/pharmacy/orders/create?orderId=${result}`);
-            router.reload();
+            setTimeout(() => {
+              router.reload();
+            }, 100);  // Delay reload by 100ms (you can adjust this value)
           }  
         }
         break;
@@ -236,7 +241,9 @@ const CustomerDataComponent = (props: any) => {
           router.reload();
         } else {
           router.push(`/pharmacy/orders/create?orderId=${result}`);
-          router.reload();
+          setTimeout(() => {
+            router.reload();
+          }, 100);  // Delay reload by 100ms (you can adjust this value)
         }
         break;
       default:
@@ -280,7 +287,7 @@ const CustomerDataComponent = (props: any) => {
             { skeleton ? <Skeleton.Input active className="h-6" size="default" /> : <Breadcrumb.Item key={`create`}><Link href={`${activeOrder && activeOrder?.orderId ? `/pharmacy/orders/create?orderId=${activeOrder?.orderId}` : '/pharmacy/orders/create'} `}><span>{activeOrder && activeOrder?.orderId ? "Draft Order" : "New Order"}</span></Link></Breadcrumb.Item>}
           </Breadcrumb>
           <div className="flex items-center gap-4">
-            { activeOrder && activeOrder?.status === "new" ? <Button onClick={() => cancelDraftOrder()} className="border-none text-white bg-red-500 rounded-md">Cancel Order</Button> : <Button onClick={() => cancelOrderCreation()}
+            { activeOrder && activeOrder?.status === "new" ? <Button style={{ height: "36px", borderRadius: "6px" }} onClick={() => cancelDraftOrder()} className="border-none text-white bg-red-500">Cancel Order</Button> : <Button onClick={() => cancelOrderCreation()}
               className="rounded-md text-md h-8 border-gray-50 font-semibold bg-white text-black focus:border-white shadow-md">
               Cancel
             </Button>}
@@ -341,6 +348,7 @@ const CustomerDataComponent = (props: any) => {
                       {
                         skeleton ? <Skeleton.Input active={true} style={{ "height": "120px" }} className="xl:w-80 lg:w-60 md:w-60 sm:w-52 rounded-md" /> : <TextArea
                           value={template}
+                          disabled={disableUser}
                           onChange={(e: any) => setTemplate(e.target.value)}
                           className="xl:w-80 lg:w-60 md:w-60 sm:w-52 rounded-md"
                           placeholder="Enter Invoice Address"
@@ -351,7 +359,7 @@ const CustomerDataComponent = (props: any) => {
                     );
                   case "radio":
                     return (
-                      <Radio.Group className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" value={prescription} onChange={(e: RadioChangeEvent) => setPrescription(e.target.value)}>
+                      <Radio.Group className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md" value={prescription} onChange={(e: RadioChangeEvent) => setPrescription(2)}>
                         <Radio value={1}>Yes</Radio>
                         <Radio value={2}>No</Radio>
                       </Radio.Group>

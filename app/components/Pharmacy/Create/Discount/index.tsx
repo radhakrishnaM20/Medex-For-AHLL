@@ -539,6 +539,9 @@ const ApplyDiscountOnOrder = (props: any) => {
                             </span>
                           </span>
                           <span className="pl-2 text-base font-normal text-gray-600">
+                            Discount percent: <span className="text-gray-900">{activeDiscount.discountInfo.discountValue}%</span>
+                          </span>
+                          <span className="pl-2 text-base font-normal text-gray-600">
                             Status:{" "}
                             <span className="text-gray-900">
                               {discountState.isApproverReqd 

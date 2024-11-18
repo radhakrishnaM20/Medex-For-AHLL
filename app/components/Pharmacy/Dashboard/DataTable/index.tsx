@@ -35,7 +35,7 @@ import { MedexOrderStatus } from "../../../../models/MedexOrder";
 const filters = { dateRange: "", inputSearch: "", selectType: "All" };
 const selectOptions = [
   { label: "All", value: "All", color: "#fff" },
-  { label: "Draft", value: MedexOrderStatus.NEW, color: "#3b82f6" },
+  { label: "Draft", value: "new", color: "#3b82f6" },
   { label: "Partial", value: "partial", color: "#eab308" },
   { label: "Success", value: "success", color: "#22c55e" },
   { label: "Cancellation In Progress", value: MedexOrderStatus.CANCELLATION_IN_PROGRESS, color: "#fb923c" },

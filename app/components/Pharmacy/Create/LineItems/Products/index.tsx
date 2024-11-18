@@ -356,11 +356,15 @@ const ProductData = (props: ProductDataPropType) => {
             setRefChange("");
             setOpenProductModal(false);
           }}
+          className="rounded-md shadow-md border-none bg-white text-gray-900"
+          style={{ height: "36px" }}
         >
           Cancel
         </Button>
         <Button
+          className={`rounded-md bg-primary-500 text-white border-primary-500 ${Object.keys(error).length > 0 ? "opacity-50" : ""}`}
           onClick={() => addLineItemsToOrder()}
+          style={{ height: "36px" }}
           disabled={Object.keys(error).length > 0}
         >
           Add

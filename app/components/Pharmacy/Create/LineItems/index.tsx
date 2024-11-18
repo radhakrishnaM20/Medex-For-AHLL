@@ -223,10 +223,15 @@ const LineItemsComponent = memo(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
       if (activeDiscount.discountStatus === "Approved") {
         setDisable(true);
-        let res = [...columns];
-        res.pop();
-        setColumnVals(res);
       }
+    }
+    
+    if (activeDiscount && Object.keys(activeDiscount).length > 0) {
+      let res = [...columns];
+      res.pop();
+      setColumnVals(res);
+    } else {
+      setColumnVals(columns);
     }
   },[activeOrder, activeDiscount]);
 
