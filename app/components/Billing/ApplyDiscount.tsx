@@ -10,7 +10,8 @@ import {
   MedexOrderStatus,
   DISCOUNT_TYPES,
   ahllServiceTypes,
-  MedexOrderType
+  MedexOrderType,
+  OrderType
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import Fuse from "fuse.js";
@@ -54,7 +55,8 @@ function ApplyDiscount({
   setDiscountApprover,
   setCheckOutButtonDisbale,
   cleardiscountButtonDisbale,
-  setCleardiscountButtonDisbale
+  setCleardiscountButtonDisbale,
+  selectedAgreement
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -105,7 +107,7 @@ function ApplyDiscount({
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
-    setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : 0);
+    setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage);
     if (apiSchemaData?.discountInfo?.approverInfo) {
       setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo);
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
@@ -113,7 +115,7 @@ function ApplyDiscount({
     }
     // alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
     // console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
-  }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType,discountInfo,discountApprover]);
+  }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
@@ -162,28 +164,41 @@ function ApplyDiscount({
   getScopes = useAppSelector((state: any) => state?.preferences);
   const callDiscountPlans = async () => {
     let discountPlans: any = [];
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS
-      );
-      discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+    if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
+      discountPlans = [...selectedAgreement?.discountPlans];
+    } else {
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS
+        );
+        discountPlans = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+      }
     }
+
     setGetAllDiscountPlans(discountPlans);
     setFilterDiscountPlans(discountPlans);
+    if (discountPlans?.length === 0) {
+      let objDiscountTypes = {
+        discountName: "Discretionary Discount",
+        discountId: DISCOUNT_TYPES.DISCRETIONARY
+      }
+      discountTypes.push({ ...objDiscountTypes });
+    }
   };
 
   const onChangePercentageHandler = (event: any) => {
     // clearDiscount(false)
+    debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
     const MAX_PERCENTAGE_VALUE = 100;
     const MAX_PERCENTAGE_LENGTH = 3;
-    let { value } = event.target;
+    let value = event.target.value;
 
     if (Number(value) <= MAX_PERCENTAGE_VALUE) {
-      if (Number(value) == MAX_PERCENTAGE_VALUE) {
+      if (Number(value) === MAX_PERCENTAGE_VALUE) {
         setDiscretionaryPercentage(() => MAX_PERCENTAGE_VALUE);
         return;
       }
@@ -275,10 +290,6 @@ function ApplyDiscount({
       )
       ?.sort((a, b) => b?.priority - a?.priority);
 
-    // console.log(
-    //   discObject,
-    //   "discountValuediscountValuediscountValuediscountValue-111"
-    // );
     if (discObject?.length === 0 || !discObject) {
       return {
         discountType: DiscountType.PERCENTAGE,
@@ -878,7 +889,7 @@ function ApplyDiscount({
                       Enter Discount Percent
                     </label>
                     <input
-                      onChange={onChangePercentageHandler}
+                      onChange={(e: any) => onChangePercentageHandler(e)}
                       value={discretionaryPercentage}
                       type="text"
                       placeholder="Enter Discount Percentage"
