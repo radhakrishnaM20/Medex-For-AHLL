@@ -106,10 +106,9 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-      // console.log(tempItem, "tempItemtempItemtempItem");
+      
       setConsultationDoctorData({ ...tempItem });
-      // setSelectedDoctorDetails(tempItem);
-      // onItemSelected(tempItem);
+      
       setOpen(false);
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
@@ -131,7 +130,7 @@ const VisitDetails = ({
     if (setVisitAction) {
       setVisitAction(() => true);
     }
-    // setDisableButton(() => false);
+  
   };
 
   const loggedInUser: any = useAppSelector(
@@ -502,7 +501,14 @@ const VisitDetails = ({
         lineItemsSchema.inclusions = inclusions;
       }
 
-      // setConsultationData({});
+      selectedAgreement?.cntRateCards?.map((objRates: any) => {
+        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='increment') {
+          lineItemsSchema.price = Number(lineItemsSchema.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema.price));
+        }
+        else  if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement') {
+          lineItemsSchema.price = Number(lineItemsSchema.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema.price));
+        }
+      })
 
       let rateCardInfo = {
         rateCardName: items?.rateCardName,

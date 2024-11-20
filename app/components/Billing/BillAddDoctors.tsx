@@ -56,7 +56,8 @@ const BillAddDoctors = ({
   setTableItemData,
   setApiData,
   setDiscountInfo,
-  discountInfo,selectedAgreement
+  discountInfo,
+  selectedAgreement
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -188,30 +189,21 @@ const BillAddDoctors = ({
       setAlertMessageStatus(true)
       return;
     }
-    // console.log(getDocsFromSearch, item, "getDocsFromSearch");
-
+    
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item.rateCardId = doc.doctorRateCardId;
         item.rateCardName = doc?.doctorRateCardName;
-        // item.serviceType = doc?.serviceType;
-        // item.skuType = item?.speciality
-        //   ? item?.speciality
-        //   : item?.specialityInfo?.specialityName;
-
+        
         let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-        // doc?.doctorTariffs?.map((docId: any) => {
-        // console.log(doc, item, objDocTariffs, "getDocsFromSearch-123");
+       
         if (objDocTariffs?.length > 0) {
-          // item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-          // item.rateCardName = getDocsFromSearch?.doctorRateCardName;
           item.serviceType = objDocTariffs?.[0]?.serviceType;
           item.skuType = objDocTariffs?.[0]?.speciality
             ? objDocTariffs?.[0]?.speciality
             : objDocTariffs?.[0]?.specialityInfo?.specialityName;
         }
       }
-      // });
     });
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName

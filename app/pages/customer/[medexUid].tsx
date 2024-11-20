@@ -235,7 +235,7 @@ export default function MedexUid() {
         ? medexUserData?.appUserInfo?.communication?.emailId
         : medexUserData?.appUserInfo?.email
     );
-    // setCustomerType(medexUserData?.appUserInfo?.fdeFeedback);
+
     SetDpPhoto(
       medexUserData?.appUserInfo?.dp ||
       medexUserData?.appUserInfo?.capturePicture
@@ -294,24 +294,11 @@ export default function MedexUid() {
     setSearchField(!searchField);
   }
 
-  // const getHistory = async () => {
-  //   const patientDepositHistoryData =
-  //     await patientDepositService.getPatientDepositHistoryByAppUserId(
-  //       AppUserId
-  //     );
-  //     setPatientDepositHistoryId(patientDepositHistoryData?.data?.getHistory?.patientDepsoitHistoryId);
-  // };
 
   useEffect(() => {
 
     displayuserDetails();
 
-    // getScopesFromPreference();
-    // getPatientActionsFromPreference();
-    // getTabsFromPreference();
-
-    // familyRelationData()
-    // getPatientDeathButtonsFromPreference();
   }, [router?.query, medexUser?.appUserInfo?.mobileNumber, getScopes?.length]);
 
   const patientDepsoitHistoryId = router.query.patientDepositHistoryId;
@@ -328,20 +315,14 @@ export default function MedexUid() {
     }
   }, [medexUID])
 
-  // const MedexUId = localStorage.getItem("MedexUId");
-
   const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
     try {
       const objLoyaltyPoints = await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      // console.log(objLoyaltyPoints, "objLoyaltyPointsobjLoyaltyPoints");
-      // setLoyaltyPoints((objloyalty) => ({
-      //   ...objloyalty, businessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
-      //   storeCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode, isActive: oneApolloConfig?.[0]?.preferenceInfo?.isActive
-      // }));
+
       setLoyaltyPoints({ ...loyaltyPoints, isActive: isActive, storeCode: schema?.StoreCode, businessUnit: schema?.BusinessUnit, loyaltyPoints: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.AvailableCredits, tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier });
     }
     catch (err) {
-      // console.log(err, "objLoyaltyPointsobjLoyaltyPointsobjLoyaltyPoints");
+
     }
   }
 
@@ -393,7 +374,7 @@ export default function MedexUid() {
       }
       return;
     }
-
+    
     let flowName = e.value;
     let employerInfo: any = null;
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -408,17 +389,12 @@ export default function MedexUid() {
     let selectedItemData: any
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
-      // setOneHubUserPreferences(preferneces) ?.preferenceInfo?.skuDisplayId
-      // console.log("prefernecespreferneces", preferneces?.preferenceInfo)
+      
       selectedItemData =
         // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
         await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
     }
-    // const selectedItemData = 
-    // // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
-    //  await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
-    // console.log("selectedItemData44", selectedItemData?.data?.sku);
-
+   
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
