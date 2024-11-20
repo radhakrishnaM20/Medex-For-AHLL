@@ -20,7 +20,8 @@ import {
   ApprovalStatus,
   DiscountApplyingAs,
   TransactionSource,
-  DISCOUNT_TYPES
+  DISCOUNT_TYPES,
+  OrderType
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 // import BillActionCenter from "./BillActionCenter";
@@ -157,6 +158,7 @@ const RetailBill = () => {
   const [orderCancellationDays, setOrderCancellationDays] = useState(0);
   let estimateRoutingStatus = false;
   let creditNoteID;
+  const [selectedAgreement, setSelectedAgreement] = useState<any>();
   // let getDiscountStatus;
 
   let getScopes: any = [];
@@ -186,6 +188,7 @@ const RetailBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    apiSchemaFormat.orderType = OrderType?.RETAIL;
     let amountPaid = 0;
     try {
 
@@ -2475,7 +2478,7 @@ const RetailBill = () => {
                   setApiSchemaData={setApiSchemaData}
                   rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                   // onItemSelected={onItemSelected}
-                  orderType={apiSchemaData?.orderType}
+                  orderType={OrderType?.RETAIL}
                   itemsFromRateCard={itemsFromRateCard}
                   setItemsFromRateCard={setItemsFromRateCard}
                   tableItemData={tableItemData}

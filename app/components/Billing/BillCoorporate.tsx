@@ -122,6 +122,9 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive,
       isRetailBillApplied: agreement?.isRetailBillApplied,
+      cntRateCards: agreement?.cntRateCards,
+      discountPlans: agreement?.discountPlans,
+      rateCards: agreement?.rateCards
     };
 
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));

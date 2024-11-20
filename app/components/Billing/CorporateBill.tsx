@@ -18,6 +18,7 @@ import {
   TransactionSource,
   DiscountType,
   DiscountStatus,
+  OrderType,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -1307,11 +1308,6 @@ const CorporateBill = () => {
         (instruction: any) => instruction.isDocumentRequired === true
       );
 
-      // console.log(
-      //   billInstructionsRequired,
-      //   apiSchemaData.supportedDocuments,
-      //   "validate1"
-      // );
       let validate: any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
@@ -1945,8 +1941,7 @@ const CorporateBill = () => {
                       rateCardId={selectedAgreement?.rateCards}
                       setDiscountInfo={setDiscountInfo}
                       discountInfo={discountInfo}
-                      // onItemSelected={onItemSelected}
-                      orderType={apiSchemaData?.orderType}
+                      orderType={OrderType?.corporate_agreement}
                       itemsFromRateCard={itemsFromRateCard}
                       setItemsFromRateCard={setItemsFromRateCard}
                       tableItemData={tableItemData}
@@ -1965,7 +1960,6 @@ const CorporateBill = () => {
                     rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                     setDiscountInfo={setDiscountInfo}
                     discountInfo={discountInfo}
-                    // onItemSelected={onItemSelected}
                     consultationData={consultationData}
                     orderType={apiSchemaData?.orderType}
                     ApiData={apiSchemaData}

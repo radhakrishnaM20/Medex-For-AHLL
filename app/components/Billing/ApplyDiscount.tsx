@@ -165,7 +165,8 @@ function ApplyDiscount({
   const callDiscountPlans = async () => {
     let discountPlans: any = [];
     if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
-      discountPlans = [...selectedAgreement?.discountPlans];
+      console.log(selectedAgreement,"selectedAgreementselectedAgreementselectedAgreement");
+      discountPlans = selectedAgreement?.discountPlans ? [...selectedAgreement?.discountPlans] : apiSchemaData?.agreementInfo?.discountPlans;
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter(
