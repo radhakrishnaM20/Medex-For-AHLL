@@ -155,14 +155,11 @@ const RefColumns: TableColumnsType<any> = [
   },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
-  // { key: "quantity", dataIndex: "quantity", title: "Quantity" },
   {
     key: "refundQuantity",
     dataIndex: "refundQuantity",
     title: "Quantity",
-    render: (value, record, index) =>
-      record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1]
-        .refundQuantity,
+    render: (value, record, index) => record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1].refundQuantity,
   },
   {
     key: "status",

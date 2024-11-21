@@ -13,6 +13,7 @@ import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCa
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import CancellationPharmacysDashboard from "../../components/Pharmacy/Cancel/PharmacyOrderCancellation";
+import DiscountApproval from "../../components/Pharmacy/View/Discount-Approval/DiscountApproval";
 
 class TabNames {
   static ORDERS = "Order Cancellation";
@@ -24,6 +25,7 @@ class TabNames {
   static VALUETRANSFER = "Value Transfer"
   static RATECARD_APPROVAL = "RateCard Approvals"
   static PHARMACY = "Pharmacy Cancellation";
+  static PHARMACY_DISCOUNT = "Phamracy Pending Discount Orders"
 }
 
 
@@ -37,7 +39,8 @@ const cancellationDashboard = () => {
     { name: TabNames.PENDINGPOSTBILLDISOCUNT, href: "#", current: false, value: "isPendingPostbillDiscountOrdersEnable" },
     { name: TabNames.VALUETRANSFER, href: "#", current: false, value: "isValueTransferEnable" },
     { name: TabNames.RATECARD_APPROVAL, href: "#", current: false, value: "isRatecardApprovalsEnable" },
-    { name: TabNames.PHARMACY, href: "#", current: false, value: "isPharmacyApprovalsEnable" }
+    { name: TabNames.PHARMACY, href: "#", current: false, value: "isPharmacyApprovalsEnable" },
+    { name: TabNames.PHARMACY_DISCOUNT, href: "#", current: false, value: "isPharmacyApprovalsEnable" }
   ]);
   // const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -99,6 +102,8 @@ const cancellationDashboard = () => {
         return <RateCardApprovalDashboard />;
       case TabNames.PHARMACY:
         return <CancellationPharmacysDashboard />;
+      case TabNames.PHARMACY_DISCOUNT:
+        return <DiscountApproval />
 
     }
   };

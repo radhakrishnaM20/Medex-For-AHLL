@@ -161,7 +161,7 @@ const DataTableComponent = () => {
               <Badge
                 color="yellow"
                 text={ value === "partial_paid" ? "Partial Paid" : "Discount Approval Pending"}
-                className="border-2 w-max border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
+                className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${value === "partial_paid" ? "w-max" : "w-36"}`}
               />
             );
           case "Cancellation_In_Progress":
@@ -377,7 +377,7 @@ const DataTableComponent = () => {
             ],
           }}
           format={"DD/MM/YYYY"}
-          placeholder={["Select Start Date", "End Date"]}
+          placeholder={["Start Date", "End Date"]}
           open={datePanel}
           value={filterState.dateRange}
           onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}

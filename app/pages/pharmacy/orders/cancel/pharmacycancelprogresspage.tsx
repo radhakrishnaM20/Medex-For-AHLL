@@ -24,6 +24,12 @@ const PharmacyCancelProgressPage = () => {
         dispatch(addApprovalInfoToOrder(approvalInfo.data.approvalList));
       }
     })();
+
+
+    return () => {
+      dispatch(addActiveCancelOrder({}));
+      dispatch(addApprovalInfoToOrder({}));
+    };
   },[router.query]);
 
   return (

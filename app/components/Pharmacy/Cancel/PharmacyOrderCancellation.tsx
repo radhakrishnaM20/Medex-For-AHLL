@@ -1,18 +1,16 @@
 import { useEffect, useReducer, useState } from "react";
 import Router, { NextRouter, useRouter } from "next/router";
-import moment from "moment";
-import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, Pagination, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
-import { SearchIcon, XIcon } from "@heroicons/react/outline";
+import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
+import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 
 import { useAppSelector } from "../../../redux/hooks";
 import { ApprovalType,  MedexOrderStatus } from "../../../models/MedexOrder";
-import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../../utilities/commons";
+import {  formatUnixToDDMMYYYY, getDirtyValues } from "../../../utilities/commons";
 import ordersService from "../../../services/orders.service";
+import useDebounce from "../../../hooks/useDebounce";
+import { SampleDataType } from "../../../types";
 
 import "antd/dist/antd.css";
-import { SampleDataType } from "../../../types";
-import useDebounce from "../../../hooks/useDebounce";
-import Envelope from "../../../public/images/envelope.svg";
 
 type PaginationData = {
     currentPage: number;
@@ -33,12 +31,6 @@ const FilterModeForDataReducer = (state: any, action: any) => {
   }
 };
 
-const paginationData: PaginationData = {
-  currentPage: 1,
-  pageSize: 10,
-  totalItems: 10,
-};
-
 const paginationReducerFn = (state: any, action: any) => {
   switch (action.type) {
     case "currentPage":
@@ -56,7 +48,6 @@ function CancellationPharmacysDashboard() {
     const { RangePicker } = DatePicker;
     const router: NextRouter = useRouter();
     const [cancellationInProgress, setCancellationInProgress] = useState([]);
-    const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
     const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
     const [datePanel, setDatePanel] = useState<boolean>(false);
     const [loading, setLoading] = useState(false);
@@ -172,7 +163,7 @@ function CancellationPharmacysDashboard() {
                         className="flex justify-center items-center"
                         onClick={() => handleRouteChange()}
                         type="text"
-                        icon={<Envelope width={20} height={20} />}
+                        icon={<ArrowCircleRightIcon width={24} height={24} />}
                     ></Button>
                 </Tooltip>
             </div>
@@ -180,13 +171,6 @@ function CancellationPharmacysDashboard() {
         },
         },
     ];
-
-    const routeHandler = (order: any) => {
-        Router.push({
-            pathname: "../pharmacy/cancel/pharmacycancelprogresspage/",
-            query: { orderId: order?.orderId },
-        });
-    };
 
     useEffect(() => {
         debouncedFetchProducts({search: ""});
@@ -225,7 +209,6 @@ function CancellationPharmacysDashboard() {
             });
         }
         setCancellationInProgress(convertResponseToTableObj(cancellationInProgress));
-        paginationDispatch({ type: "totalItems", value: cancellationInProgress.length });
         setLoading(false);
     }
 

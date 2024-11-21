@@ -148,7 +148,6 @@ const LineItems = (props: LineItemsProps) => {
         columns={columns}
         loading={loading}
         rowSelection={rowSelection}
-        id="pharmacy_order_table"
         showHeader={true}
         rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
         bordered
