@@ -212,16 +212,16 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     clientId: data.clientId,
     closedInfo: data.closedInfo || {},
     customerInfo: data.customerInfo || {},
-    customerToPay: data.lineItems.reduce(
+    customerToPay: roundToTwo(data.lineItems.reduce(
       (acc: any, item: any) => acc + item.totalAfterDiscount,
       0
-    ),
+    )),
     discountInfo: data.discountInfo || {},
     dueAmount:
-      data.lineItems.reduce(
+      roundToTwo(data.lineItems.reduce(
         (acc: any, item: any) => acc + item.totalAfterDiscount,
         0
-      ) - Number(data.amountPaid || 0),
+      ) - Number(data.amountPaid || 0)),
     facilityInfo: data.facilityInfo || 0,
     genericDocumentsUpload: [],
     invoiceBlobURL: "",
@@ -244,22 +244,22 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     status: data.status || "new",
     sourceOfAwareness: data.sourceOfAwareness || {},
     supportedDocuments: [],
-    taxAfterDiscount: data.lineItems.reduce(
+    taxAfterDiscount: roundToTwo(data.lineItems.reduce(
       (acc: any, item: any) => acc + item.taxAfterDiscount,
       0
-    ),
-    totalAfterDiscount: data.lineItems.reduce(
+    )),
+    totalAfterDiscount: roundToTwo(data.lineItems.reduce(
       (acc: any, item: any) => acc + item.totalAfterDiscount,
       0
-    ),
-    totalAmount: data.lineItems.reduce(
+    )),
+    totalAmount: roundToTwo(data.lineItems.reduce(
       (acc: any, item: any) => acc + item.netValue,
       0
-    ),
-    totalTaxAmounts: data.lineItems.reduce(
+    )),
+    totalTaxAmounts: roundToTwo(data.lineItems.reduce(
       (accm: any, item: any) => accm + item.taxAmount,
       0
-    ),
+    )),
     valueTransferInfo: {},
   };
   if (referredDoctor) {
@@ -395,11 +395,11 @@ export function convertApprovalHeirarchyObject(
         changelog: [...data.changelog],
         lineItems: [...lineItems],
         deletedLineItems: [],
-        totalAmount: data.totalAmount,
-        dueAmount: data.totalAmount - data.amountPaid,
+        totalAmount: roundToTwo(data.totalAmount),
+        dueAmount: roundToTwo(data.totalAfterDiscount - data.amountPaid),
         employerToPay: 0,
-        customerToPay: data.totalAfterDiscount,
-        amountPaid: data.amountPaid,
+        customerToPay: roundToTwo(data.totalAfterDiscount),
+        amountPaid: roundToTwo(data.amountPaid),
         openInfo: { ...data.openInfo },
         closedInfo: { ...data.closedInfo },
         cancelInfo: { ...data.cancelInfo },
@@ -444,9 +444,9 @@ export function convertApprovalHeirarchyObject(
           },
         },
         visitDisplayId: "",
-        totalAfterDiscount: data.totalAfterDiscount,
+        totalAfterDiscount: roundToTwo(data.totalAfterDiscount),
         remarks: "",
-        taxAfterDiscount: data.taxAfterDiscount,
+        taxAfterDiscount: roundToTwo(data.taxAfterDiscount),
         orderCancellationDays: 0,
         refundAmount: 0,
         postBillDiscount: null,
@@ -458,7 +458,7 @@ export function convertApprovalHeirarchyObject(
         billType: "",
         metaInfo: { ...data.metaInfo },
         capAppointmentId: "",
-        totalPaidAmount: data.amountPaid,
+        totalPaidAmount: roundToTwo(data.amountPaid),
       },
     },
   };

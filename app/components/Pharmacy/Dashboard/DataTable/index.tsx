@@ -31,12 +31,14 @@ import { SampleDataType } from "../../../../types";
 
 import "antd/dist/antd.css";
 import { MedexOrderStatus } from "../../../../models/MedexOrder";
+import { useAppSelector } from "../../../../redux/hooks";
+import { RootState } from "../../../../redux/store";
 
 const filters = { dateRange: "", inputSearch: "", selectType: "All" };
 const selectOptions = [
   { label: "All", value: "All", color: "#fff" },
   { label: "Draft", value: "new", color: "#3b82f6" },
-  { label: "Partial", value: "partial", color: "#eab308" },
+  { label: "Partial", value: "partial_paid", color: "#eab308" },
   { label: "Success", value: "success", color: "#22c55e" },
   { label: "Cancellation In Progress", value: MedexOrderStatus.CANCELLATION_IN_PROGRESS, color: "#fb923c" },
   { label: "Returned", value: MedexOrderStatus.CANCELLED, color: "#ef4444" },
@@ -84,6 +86,7 @@ const DataTableComponent = () => {
   const { RangePicker } = DatePicker;
   const { Option } = Select;
   const pharmacyOrdersService = new PharmacyOrdersService();
+  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -153,11 +156,11 @@ const DataTableComponent = () => {
       render(value) {
         switch (value) {
           case "Discount_Pending":
-          case "partial":
+          case "partial_paid":
             return (
               <Badge
                 color="yellow"
-                text={ value === "partial" ? "Partial Paid" : "Discount Approval Pending"}
+                text={ value === "partial_paid" ? "Partial Paid" : "Discount Approval Pending"}
                 className="border-2 w-max border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md"
               />
             );
@@ -169,6 +172,7 @@ const DataTableComponent = () => {
                 className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
+          case "closed":
           case "cancelled":
             return (
               <Badge
@@ -230,6 +234,12 @@ const DataTableComponent = () => {
           }
         }
 
+        function goToPrintPage() {
+          let baseUrl = window.location.href.split("/pharmacy")[0];
+          let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${record.orderId}&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${decodedTokenInfo.facility.facilityId}`
+          window.open(url, "_blank"); 
+        };
+
         return (
           <div className="w-16 flex justify-start gap-2 items-center">
             <Tooltip placement="bottom" title="View Order Info">
@@ -240,10 +250,11 @@ const DataTableComponent = () => {
                 icon={<Envelope width={20} height={20} />}
               ></Button>
             </Tooltip>
-            { record.payment !== "cancelled" && <Tooltip placement="bottom" title="Print Order">
+            { (record.payment !== "new") && <Tooltip placement="bottom" title="Print Order">
               <Button
                 className="flex justify-center items-center"
                 type="text"
+                onClick={() => goToPrintPage()}
                 icon={<PrinterIcon width={20} height={20} />}
               ></Button>
             </Tooltip>}
@@ -271,7 +282,7 @@ const DataTableComponent = () => {
         orderId: item.orderId,
         orderDisplayId: item.orderDisplayId,
         payment: item.status,
-        total: item.totalAmount,
+        total: item.amountPaid,
       };
       return obj;
     });

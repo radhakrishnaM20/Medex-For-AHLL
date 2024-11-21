@@ -43,7 +43,7 @@ const columns: TableColumnsType<any> = [
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo?.[0].refundQuantity : "N/A") },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : 0 }, 0) : "N/A") },
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
 
     switch (value) {
@@ -53,6 +53,8 @@ const columns: TableColumnsType<any> = [
         return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
       case MedexOrderStatus.NEW:
         return <Badge status="processing" text="Draft" />
+      case "success":
+        return <Badge status="success" className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md" text="Fully Paid" />
       default:
         return <Badge status="processing" text="In progress" />
     }

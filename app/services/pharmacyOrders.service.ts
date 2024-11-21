@@ -14,7 +14,7 @@ class PharmacyOrdersService {
   // get order based on id or orders based on search
   async getOrders(payload: GetPharmacyOrdersPayload): Promise<any> {
     try {
-      const { limit, search, skip, orderType, dates, orderId } = payload;
+      const { limit, search, skip, orderType, dates, orderId, authToken } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
 
@@ -28,7 +28,12 @@ class PharmacyOrdersService {
 
       // Build the request URL with query parameters
       const queryString = params.toString() ? `?${params.toString()}` : "";
-      let result = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getOrders}${queryString}` });
+      let result: any = {};
+      if (authToken) {
+        result = await axios({ method: HTTP_METHODS.GET, headers: { "Authorization": `Bearer ${authToken}` }, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getOrders}${queryString}` });
+      } else {
+        result = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getOrders}${queryString}` });
+      }
       return result.data;
     } catch (error: any) {
       console.error(error);
@@ -51,7 +56,7 @@ class PharmacyOrdersService {
       return error;
     }
   }
-  
+
   // update order based on orderId
   async updateOrder(payload: any, orderId: string) {
     try {

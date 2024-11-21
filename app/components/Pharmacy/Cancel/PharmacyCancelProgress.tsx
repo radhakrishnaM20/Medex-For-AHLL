@@ -9,6 +9,7 @@ import {
   Dropdown,
   Input,
   MenuProps,
+  message,
   Popover,
   Row,
   Skeleton,
@@ -25,10 +26,12 @@ import {
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
-import { formatUnixToDDMMYYYY } from "../../../utilities/commons";
+import { formatUnixToDDMMYYYY, roundToTwo } from "../../../utilities/commons";
 import RupeeIcon from "../../../public/images/rupee.svg";
 import LineItems from "../View/LineItems";
 import InfoPopUp from "./Info-Pop-Up";
+import ordersService from "../../../services/orders.service";
+import { NextRouter, useRouter } from "next/router";
 
 // import "antd/dist/antd.css";
 
@@ -49,32 +52,74 @@ const columns: TableColumnsType<any> = [
     fixed: "left",
   },
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
-  { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
-  }, },
+  {
+    key: "unitPrice",
+    dataIndex: "unitPrice",
+    title: "Unit Price",
+    render(value, record, index) {
+      return (
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={value}
+          precision={2}
+        />
+      );
+    },
+  },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
-    if (value === "cancel_requested") {
+  {
+    key: "status",
+    dataIndex: "status",
+    title: "Status",
+    render(value, record, index) {
+      if (value === "cancel_requested") {
+        return (
+          <Badge
+            status="warning"
+            text="Cancellation In progress"
+            className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+          />
+        );
+      }
+      if (value === "success") {
+        return <Badge status="success" text="Fully Paid" className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md" />
+      }
+      if (value === "cancelled") {
+          return <Badge status="error" text="Cancelled" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
+      }
+      return <Badge status="default" text="Order Created" />;
+    },
+  },
+  {
+    key: "taxAmount",
+    dataIndex: "taxAmount",
+    title: "Tax Amount",
+    render(value, record, index) {
       return (
-        <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
-      )
-    }
-    return <Badge status="default" text="Order Created" />
-  }, },
-  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
-  }, },
-  { key: "netValue", dataIndex: "netValue", title: "Total", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
-  },  },
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={value}
+          precision={2}
+        />
+      );
+    },
+  },
+  {
+    key: "netValue",
+    dataIndex: "netValue",
+    title: "Total",
+    render(value, record, index) {
+      return (
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={value}
+          precision={2}
+        />
+      );
+    },
+  },
 ];
 
 const RefColumns: TableColumnsType<any> = [
@@ -94,39 +139,86 @@ const RefColumns: TableColumnsType<any> = [
     fixed: "left",
   },
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
-  { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
-  }, },
+  {
+    key: "unitPrice",
+    dataIndex: "unitPrice",
+    title: "Unit Price",
+    render(value, record, index) {
+      return (
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={value}
+          precision={2}
+        />
+      );
+    },
+  },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   // { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Quantity", render: (value, record, index) => (value ? value : "N/A") },
-  { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
-    if (value === "cancel_requested") {
+  {
+    key: "refundQuantity",
+    dataIndex: "refundQuantity",
+    title: "Quantity",
+    render: (value, record, index) =>
+      record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1]
+        .refundQuantity,
+  },
+  {
+    key: "status",
+    dataIndex: "status",
+    title: "Status",
+    render(value, record, index) {
+      if (value === "cancel_requested") {
+        return (
+          <Badge
+            status="warning"
+            text="Cancellation In progress"
+            className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+          />
+        );
+      }
+      return <Badge status="default" text="Order Created" />;
+    },
+  },
+  {
+    key: "taxAmount",
+    dataIndex: "taxAmount",
+    title: "Tax Amount",
+    render(value, record, index) {
       return (
-        <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
-      )
-    }
-    return <Badge status="default" text="Order Created" />
-  }, },
-  { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
-  }, },
-  { key: "netValue", dataIndex: "netValue", title: "Total", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={record.refundAmount} precision={2} />
-    )
-  },  },
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={value}
+          precision={2}
+        />
+      );
+    },
+  },
+  {
+    key: "netValue",
+    dataIndex: "netValue",
+    title: "Total",
+    render(value, record, index) {
+      return (
+        <Statistic
+          valueStyle={{ fontSize: "14px" }}
+          value={
+            record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1]
+              .refundAmount
+          }
+          precision={2}
+        />
+      );
+    },
+  },
 ];
 
 const PharmacyCancelProgress = () => {
+  const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
-  const { cancelOrder } = useAppSelector(
+  const { cancelOrder, approvalInfo } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
   );
   // component variables
@@ -134,12 +226,56 @@ const PharmacyCancelProgress = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
   const [activeSelection, setActiveSelection] = useState<string>("");
+  const [showError, setShowError] = useState<boolean>(false);
+  const [rejectInfo, setRejectInfo] = useState<string>("");
 
-  const handleMenuClick: MenuProps['onClick'] = (e) => {
+  async function handleApproval(approvalType: string) {
+    if (approvalType !== "approve" && rejectInfo.length === 0) {
+      setShowError(true);
+      return;
+    } else {
+      let result: any;
+      if (approvalType === "approve") {
+        result = await ordersService.updateApproval(
+          approvalInfo.approvalHierarchyId,
+          approvalInfo.currentApproverInfo.email,
+          "Approved"
+        );
+      } else {
+        result = await ordersService.updateApproval(
+          approvalInfo.approvalHierarchyId,
+          approvalInfo.currentApproverInfo.email,
+          "Rejected",
+          rejectInfo
+        );
+      }
+      if (result) {
+        message.success(
+          `${
+            approvalType === "approve"
+              ? result.data.approvalLog
+              : "Order Rejected Successfully"
+          }`,
+          5
+        );
+        setTimeout(() => {
+          router.push("/cancellation/cancellationDashboard");
+        }, 500);
+      }
+    }
+  }
+
+  const handleMenuClick: MenuProps["onClick"] = (e) => {
+    handleApproval("reject");
   };
 
-  const items: MenuProps['items'] = [
-    { label: "Reject", key: 1, className: "text-red-500 font-semibold flex justify-center items-center px-2" }
+  const items: MenuProps["items"] = [
+    {
+      label: "Reject",
+      key: 1,
+      className:
+        "text-red-500 font-semibold flex justify-center items-center px-2",
+    },
   ];
 
   const menuProps = {
@@ -161,7 +297,6 @@ const PharmacyCancelProgress = () => {
       <div>
         {(() => {
           switch (orderInfo.status) {
-            
             case "Cancellation_In_Progress":
               return (
                 <Badge
@@ -211,7 +346,13 @@ const PharmacyCancelProgress = () => {
 
   return (
     <>
-      <InfoPopUp selection={activeSelection} setSelection={setActiveSelection} showModal={showReturnPopup} setShowModal={setShowReturnPopup} orderInfo={orderInfo} />
+      <InfoPopUp
+        selection={activeSelection}
+        setSelection={setActiveSelection}
+        showModal={showReturnPopup}
+        setShowModal={setShowReturnPopup}
+        orderInfo={orderInfo}
+      />
       <div
         className="bg-background p-4"
         style={{ height: "calc(100vh - 50px)" }}
@@ -247,130 +388,157 @@ const PharmacyCancelProgress = () => {
               )}
             </div>
             <div className="flex gap-2">
-              <Input className="rounded-md w-60" placeholder="Enter Remarks for Rejection" />
-              <Dropdown.Button placement="bottomLeft" className="rounded-md w-max" menu={menuProps} overlayClassName="shadow-md bg-white rounded-md" overlayStyle={{ width: "128px" }}>Approve</Dropdown.Button>
+              <div className="flex flex-col">
+                <Input
+                  value={rejectInfo}
+                  onChange={(e: any) => {
+                    setRejectInfo(e.target.value);
+                    setShowError(e.target.value.length === 0 ? true : false);
+                  }}
+                  className={`rounded-md w-60 ${
+                    showError ? "border-red-500" : ""
+                  }`}
+                  placeholder="Enter Remarks for Rejection"
+                />
+                {showError && (
+                  <small className="text-red-500">
+                    Reject Remarks is required.
+                  </small>
+                )}
+              </div>
+              <Dropdown.Button
+                placement="bottomLeft"
+                className="rounded-md w-max"
+                menu={menuProps}
+                overlayClassName="shadow-md bg-white rounded-md"
+                onClick={() => handleApproval("approve")}
+                overlayStyle={{ width: "128px" }}
+              >
+                Approve
+              </Dropdown.Button>
             </div>
           </div>
           <div className="body overflow-auto">
-          <div className="p-4 customer-info">
-            <div className="text-base mb-2">Customer Info:</div>
-            <div className="text-base text-gray-900 flex justify-between bg-white border-1 border-gray-200 shadow-md rounded-md p-2">
-              {loading ? (
-                <Skeleton.Input active />
-              ) : (
-                <Statistic
-                  title={"Customer Name:"}
-                  value={`${orderInfo?.customerInfo?.name}`}
-                />
-              )}
-              {loading ? (
-                <Skeleton.Input active />
-              ) : (
-                <Statistic
-                  title={"Phone Number:"}
-                  formatter={(value: any) => value}
-                  value={`${orderInfo?.customerInfo?.phoneNumber}`}
-                />
-              )}
-              {orderInfo?.referralInfo &&
-                Object.keys(orderInfo?.referralInfo).length > 0 && (
-                  <div className="flex flex-col">
-                    Referral Info:
-                    <div className="flex items-center gap-1">
-                      <span className="ml-2">
-                        {loading ? (
-                          <Skeleton.Input active />
-                        ) : (
-                          orderInfo?.referralInfo?.referralName
-                        )}
-                      </span>
-                      <Popover title="Doctor Info" content={referDoctorInfo}>
-                        <Button
-                          type="text"
-                          className="flex justify-center items-center"
-                          icon={
-                            <InformationCircleIcon width={20} height={20} />
-                          }
-                        ></Button>
-                      </Popover>
-                    </div>
-                  </div>
+            <div className="p-4 customer-info">
+              <div className="text-base mb-2">Customer Info:</div>
+              <div className="text-base text-gray-900 flex justify-between bg-white border-1 border-gray-200 shadow-md rounded-md p-2">
+                {loading ? (
+                  <Skeleton.Input active />
+                ) : (
+                  <Statistic
+                    title={"Customer Name:"}
+                    value={`${orderInfo?.customerInfo?.name}`}
+                  />
                 )}
-            </div>
-          </div>
-          <div className="pl-4 text-base mb-2">Cancellation Info:</div>
-          <div className="border-gray-200 border-1 mx-4 mb-4 p-2 rounded-md shadow-md">
-            <div className="flex items-center justify-between">
-              <Statistic
-                title={"Reason for Cancellation:"}
-                value={`${orderInfo?.cancelInfo?.cancelReason}`}
-              />
-              <Statistic
-                title={"Cancel Request Raised At:"}
-                value={`${formatUnixToDDMMYYYY(
-                  orderInfo?.cancelInfo?.cancelledRequestedAt
-                )}`}
-              />
-              <div>
-                <Button onClick={() => { setActiveSelection("cancelInfo"); setShowReturnPopup(true)}} type="link">View Cancellation Details</Button>
-                <Button onClick={() => { setActiveSelection("logInfo"); setShowReturnPopup(true)}} type="link">View Log Info</Button>
+                {loading ? (
+                  <Skeleton.Input active />
+                ) : (
+                  <Statistic
+                    title={"Phone Number:"}
+                    formatter={(value: any) => value}
+                    value={`${orderInfo?.customerInfo?.phoneNumber}`}
+                  />
+                )}
+                {orderInfo?.referralInfo &&
+                  Object.keys(orderInfo?.referralInfo).length > 0 && (
+                    <div className="flex flex-col">
+                      Referral Info:
+                      <div className="flex items-center gap-1">
+                        <span className="ml-2">
+                          {loading ? (
+                            <Skeleton.Input active />
+                          ) : (
+                            orderInfo?.referralInfo?.referralName
+                          )}
+                        </span>
+                        <Popover title="Doctor Info" content={referDoctorInfo}>
+                          <Button
+                            type="text"
+                            className="flex justify-center items-center"
+                            icon={
+                              <InformationCircleIcon width={20} height={20} />
+                            }
+                          ></Button>
+                        </Popover>
+                      </div>
+                    </div>
+                  )}
               </div>
             </div>
-          </div>
-          <div className="line-items mb-4">
-            <div className="text-base pl-4 pb-2">Order Line Items:</div>
-            <LineItems
-              loading={loading}
-              hideSelectable={true}
-              customColumns={columns}
-              lineItems={orderInfo?.lineItems}
-              setIsLineItemSelected={[]}
-            />
-          </div>
-          <div className="mb-4">
-            <div className="text-base pl-4 pb-2">Cancelled Line Items:</div>
-            <LineItems
-              loading={loading}
-              customColumns={RefColumns}
-              hideSelectable={true}
-              lineItems={orderInfo?.lineItems?.filter(
-                (item: any) => item.status === "cancel_requested"
-              )}
-              setIsLineItemSelected={[]}
-            />
-          <Row
-            className="p-4 gap-4"
-            gutter={[16, 0]}
-            justify="end"
-            align="middle"
-          >
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
+            <div className="pl-4 text-base mb-2">Cancellation Info:</div>
+            <div className="border-gray-200 border-1 mx-4 mb-4 p-2 rounded-md shadow-md">
+              <div className="flex items-center justify-between">
                 <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Total Amount"
-                  value={orderInfo?.totalAmount}
-                  precision={2}
+                  title={"Reason for Cancellation:"}
+                  value={`${orderInfo?.cancelInfo?.cancelReason}`}
                 />
-              )}
-            </Col>
-            <Divider className="h-16 bg-gray-200" type="vertical" />
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
                 <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Amount Paid"
-                  value={orderInfo?.amountPaid}
-                  precision={2}
+                  title={"Cancel Request Raised At:"}
+                  value={`${formatUnixToDDMMYYYY(
+                    orderInfo?.cancelInfo?.cancelledRequestedAt
+                  )}`}
                 />
-              )}
-            </Col>
-            {orderInfo.status !== "Cancellation_In_Progress" && (
-              <>
+                <div>
+                  <Button
+                    onClick={() => {
+                      setActiveSelection("cancelInfo");
+                      setShowReturnPopup(true);
+                    }}
+                    type="link"
+                  >
+                    View Cancellation Details
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      setActiveSelection("logInfo");
+                      setShowReturnPopup(true);
+                    }}
+                    type="link"
+                  >
+                    View Log Info
+                  </Button>
+                </div>
+              </div>
+            </div>
+            <div className="line-items mb-4">
+              <div className="text-base pl-4 pb-2">Order Line Items:</div>
+              <LineItems
+                loading={loading}
+                hideSelectable={true}
+                customColumns={columns}
+                lineItems={orderInfo?.lineItems}
+                setIsLineItemSelected={[]}
+              />
+            </div>
+            <div className="mb-4">
+              <div className="text-base pl-4 pb-2">Cancelled Line Items:</div>
+              <LineItems
+                loading={loading}
+                customColumns={RefColumns}
+                hideSelectable={true}
+                lineItems={orderInfo?.lineItems?.filter(
+                  (item: any) => item.status === "cancel_requested"
+                )}
+                setIsLineItemSelected={[]}
+              />
+              <Row
+                className="p-4 gap-4"
+                gutter={[16, 0]}
+                justify="end"
+                align="middle"
+              >
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      title="Total Amount"
+                      value={orderInfo?.totalAmount}
+                      precision={2}
+                    />
+                  )}
+                </Col>
                 <Divider className="h-16 bg-gray-200" type="vertical" />
                 <Col style={{ textAlign: "right" }}>
                   {loading ? (
@@ -378,40 +546,65 @@ const PharmacyCancelProgress = () => {
                   ) : (
                     <Statistic
                       prefix={<RupeeIcon width={16} height={16} />}
-                      title="Remaining Amount"
-                      value={(
-                        orderInfo?.totalAmount - orderInfo?.amountPaid
-                      ).toFixed(2)}
+                      title="Amount Paid"
+                      value={orderInfo?.amountPaid}
                       precision={2}
                     />
                   )}
                 </Col>
-              </>
-            )}
-            {orderInfo.status === "Cancellation_In_Progress" && (
-              <>
-                <Divider className="h-16 bg-gray-200" type="vertical" />
-                <Col style={{ textAlign: "right" }}>
-                  {loading ? (
-                    <Skeleton.Button active />
-                  ) : (
-                    <Statistic
-                      title="Refundable Amount"
-                      prefix={<RupeeIcon width={20} height={20} />}
-                      value={orderInfo?.lineItems
-                        .reduce(
-                          (acc: number, val: any) => acc + (val.refundAmount || 0),
-                          0
-                        )
-                        .toFixed(2)}
-                      precision={2}
-                    />
-                  )}
-                </Col>
-              </>
-            )}
-          </Row>
-          </div>
+                {orderInfo.status !== "Cancellation_In_Progress" && (
+                  <>
+                    <Divider className="h-16 bg-gray-200" type="vertical" />
+                    <Col style={{ textAlign: "right" }}>
+                      {loading ? (
+                        <Skeleton.Button active />
+                      ) : (
+                        <Statistic
+                          prefix={<RupeeIcon width={16} height={16} />}
+                          title="Remaining Amount"
+                          value={(
+                            orderInfo?.totalAmount - orderInfo?.amountPaid
+                          ).toFixed(2)}
+                          precision={2}
+                        />
+                      )}
+                    </Col>
+                  </>
+                )}
+                {orderInfo.status === "Cancellation_In_Progress" && (
+                  <>
+                    <Divider className="h-16 bg-gray-200" type="vertical" />
+                    <Col style={{ textAlign: "right" }}>
+                      {loading ? (
+                        <Skeleton.Button active />
+                      ) : (
+                        <Statistic
+                          title="Refund Amount"
+                          prefix={<RupeeIcon width={20} height={20} />}
+                          value={roundToTwo(orderInfo?.lineItems.reduce(
+                            (acc: number, val: any) => {
+                              if (val.returnedQuantityInfo) {
+                                let item: any =
+                                  val?.returnedQuantityInfo[
+                                    val?.returnedQuantityInfo?.length - 1
+                                  ];
+                                return (acc +=
+                                  item.status !== "rejected"
+                                    ? item.refundAmount
+                                    : 0);
+                              }
+                              return (acc += 0);
+                            },
+                            0
+                          ))}
+                          precision={2}
+                        />
+                      )}
+                    </Col>
+                  </>
+                )}
+              </Row>
+            </div>
           </div>
         </div>
       </div>

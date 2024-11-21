@@ -51,6 +51,7 @@ export type GetPharmacyOrdersPayload = {
   orderType?: string;
   dates?: any;
   orderId?: string;
+  authToken?: string;
 }
 
 type FacilityInfo = {

@@ -5,7 +5,7 @@ import { NextRouter, useRouter } from "next/router";
 import { nanoid } from "nanoid";
 import dayjs from "dayjs";
 
-import { convertApprovalHeirarchyObject, convertString } from "../../../../utilities/commons";
+import { convertApprovalHeirarchyObject, convertString, roundToTwo } from "../../../../utilities/commons";
 import { ApprovalFlowTypes, LineItemStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 import ordersService from "../../../../services/orders.service";
 import blobService from "../../../../services/blob.service";
@@ -35,7 +35,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const refundModeOptions: any[] = [
     { label: "Refundable", value: 1 },
-    { label: "Non-Refundable", value: 2 },
+    // { label: "Non-Refundable", value: 2 },
     { label: "Cancel-Without-Refund", value: 3 },
   ]
   const returnInfoItems: any[] = [
@@ -94,14 +94,27 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     { title: "Return Quantity", dataIndex: "returnQuantity", key: "returnQuantity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
-          if (newValue <= record.quantity) {
-            setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
-            let errObj = JSON.parse(JSON.stringify(error));
-            delete errObj[`${record.itemCode}+${record.batchNo}`];
-            setError(errObj);
+          if (record.status === "cancelled") {
+            let presentTotalQty = record.returnedQuantityInfo.reduce((accm: number, item: any) => {return accm + item.refundQuantity }, 0);
+            if (newValue <= (record.quantity - presentTotalQty)) {
+              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+              let errObj = JSON.parse(JSON.stringify(error));
+              delete errObj[`${record.itemCode}+${record.batchNo}`];
+              setError(errObj);
+            } else {
+              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+              setError((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: true }));
+            }
           } else {
-            setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
-            setError((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: true }));
+            if (newValue <= record.quantity) {
+              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+              let errObj = JSON.parse(JSON.stringify(error));
+              delete errObj[`${record.itemCode}+${record.batchNo}`];
+              setError(errObj);
+            } else {
+              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+              setError((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: true }));
+            }
           }
         };
 
@@ -112,10 +125,19 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
-                  if (value <= record.quantity) {
-                    return Promise.resolve();
+                  if (record.status === "cancelled") {
+                    let presentTotalQty = record.returnedQuantityInfo.reduce((accm: number, item: any) => {return accm + item.refundQuantity }, 0);
+                    if (value <= (record.quantity - presentTotalQty)) {
+                      return Promise.resolve();
+                    } else {
+                      return Promise.reject("Some message here");
+                    }
                   } else {
-                    return Promise.reject("Some message here");
+                    if (value <= record.quantity) {
+                      return Promise.resolve();
+                    } else {
+                      return Promise.reject("Some message here");
+                    }
                   }
                 },
               },
@@ -209,33 +231,47 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     form.validateFields();
-    console.log(loggedInUser);
     let totalRefundAmount: number = 0;
-    let lineitems = tableItems.map((item: any) => {
+    let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
+    let lineitems = lineItemsList.map((item: any) => {
       let key = `${item.itemCode}+${item.batchInfo.batchNo}`;
       let findQtyValue = values[key];
-      let amount = findQtyValue * item.unitPrice;
-      totalRefundAmount += amount + ((Number(item.batchInfo.gstPer)/100) * amount );
-      let returnedQuantityInfo = {
-        refundQuantity: findQtyValue,
-        status: MedexOrderStatus.PENDING,
-        refundAmount: amount + ((Number(item.batchInfo.gstPer)/100) * amount ),
-        raisedBy: loggedInUser.resourceId,
-        raisedAt: moment().unix()
-      };
-      if (item?.returnedQuantityInfo) {
-        item.returnedQuantityInfo.push(returnedQuantityInfo);
+      if (findQtyValue) {
+        let amount = findQtyValue * item.unitPrice;
+        let refundAmount = 0;
+        if (item.discountInfo.isDiscountApplicable && item.discountInfo.discount > 0) {
+          totalRefundAmount += ((amount + ((Number(item.batchInfo.gstPer)/100) * amount )) * ((100 - item.discountInfo.discount)/100));
+          refundAmount = ((amount + ((Number(item.batchInfo.gstPer)/100) * amount )) * ((100 - item.discountInfo.discount)/100))
+        } else {
+          totalRefundAmount += amount + ((Number(item.batchInfo.gstPer)/100) * amount );
+          refundAmount = amount + ((Number(item.batchInfo.gstPer)/100) * amount )
+        }
+        let returnedQuantityInfo = {
+          refundQuantity: findQtyValue,
+          status: MedexOrderStatus.PENDING,
+          refundAmount: roundToTwo(refundAmount),
+          raisedBy: loggedInUser.resourceId,
+          raisedAt: moment().unix()
+        };
+        if (item?.returnedQuantityInfo) {
+          let refundArr = [...item.returnedQuantityInfo];
+          refundArr.push(returnedQuantityInfo);
+          item.returnedQuantityInfo = [ ...refundArr ];
+        } else {
+          item["returnedQuantityInfo"] = [{...returnedQuantityInfo}];
+        }
+        return { ...item, status: LineItemStatus.CANCEL_REQUESTED, };
       } else {
-        item["returnedQuantityInfo"] = [{...returnedQuantityInfo}];
+        return { ...item };
       }
-      return { ...item, status: LineItemStatus.CANCEL_REQUESTED, };
     });
+
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
     payload.approvalLog.sourceInfo.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
     payload.approvalLog.sourceInfo.refundInfo = {
       ...payload.approvalLog.sourceInfo.refundInfo,
       refundMode: refundModeOptions.find((item: any) => item.value === values.refundMode).label,
-      documents: [...fileList],
+      documents: [...fileList.map((item: any) => { return { ...item, documentName: item.name } })],
       refundRemarks: values.refundRemarks
     };
     payload.approvalLog.sourceInfo.cancelInfo = {
@@ -244,8 +280,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       cancelReason: reasonList.find((item: any) => item.value === values.refundType).label,
       description: ""
     }
-    payload.approvalLog.sourceInfo.refundableAmount = totalRefundAmount;
-    payload.approvalLog.sourceInfo.refundAmount = totalRefundAmount;
+    payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(totalRefundAmount);
+    payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
     if (values.refundMode === 1) {
       payload.approvalLog.approvalType = ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
       payload.approvalLog.sourceInfo.refundInfo = {
@@ -294,7 +330,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           // If file exists, update the matching object
           return prev.map((file: any) =>
             file.id === info.file.uid
-              ? { ...file, name: doc.documentName, url: doc.url }
+              ? { ...file, name: doc.documentName, documentName: doc.documentName, url: doc.url }
               : file
           );
         } else {

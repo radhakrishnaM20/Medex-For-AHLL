@@ -271,9 +271,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                 ((100 - item.discountInfo.discount) / 100)
             ),
             priceAfterDiscount: roundToTwo(
-              item.unitPrice *
-                item.quantity *
-                ((100 - item.discountInfo.discount) / 100)
+              (item.unitPrice * item.quantity) * ((100 - item.discountInfo.discount) / 100)
             ),
           };
         } else {
@@ -293,12 +291,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                 item.discountInfo.discount
             ),
             priceAfterDiscount: roundToTwo(
-              item.unitPrice * item.quantity +
-                (item.unitPrice *
-                  item.quantity *
-                  Number(item.batchInfo.gstPer)) /
-                  100 -
-                item.discountInfo.discount
+              (item.unitPrice * item.quantity) - item.discountInfo.discount
             ),
           };
         }
@@ -322,7 +315,10 @@ const ApplyDiscountOnOrder = (props: any) => {
         "No approver for added discount, please add another discount",
         5
       );
-
+      discountDispatch({ 
+        type: "discretionaryApprovers",
+        value: []
+      })
       return;
     } else {
       for (let i = 0; i < tempApproverListWithCount?.length; i++) {
@@ -385,10 +381,7 @@ const ApplyDiscountOnOrder = (props: any) => {
               100
         ),
         priceAfterDiscount: roundToTwo(
-          item.unitPrice * item.quantity +
-            (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) /
-              100
-        ),
+          item.unitPrice * item.quantity),
       };
     });
     discountDispatch({ type: null });
@@ -421,7 +414,7 @@ const ApplyDiscountOnOrder = (props: any) => {
             ((100 - discountInfo.discount) / 100)
         ),
         priceAfterDiscount: roundToTwo(
-          item.unitPrice * item.quantity * ((100 - discountInfo.discount) / 100)
+          (item.unitPrice * item.quantity) * ((100 - discountInfo.discount) / 100)
         ),
       };
     });
@@ -431,7 +424,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     );
     let tempDiscountInfo = {
       discountInfo: {
-        discountValue: parseFloat(discountState.discretionaryDiscount.percent),
+        discount: parseFloat(discountState.discretionaryDiscount.percent),
         discountType: DiscountType?.PERCENTAGE,
       },
       discountStatus: DiscountStatus.pending,
@@ -533,20 +526,18 @@ const ApplyDiscountOnOrder = (props: any) => {
                       content={
                         <div className="flex flex-col">
                           <span className="pl-2 text-base font-normal text-gray-600">
-                            Discount:{" "}
+                            Name:{" "}
                             <span className="text-gray-900">
                               Discretionary Discount
                             </span>
                           </span>
                           <span className="pl-2 text-base font-normal text-gray-600">
-                            Discount percent: <span className="text-gray-900">{activeDiscount.discountInfo.discountValue}%</span>
+                            Discount percent: <span className="text-gray-900">{activeDiscount.discountInfo.discount}%</span>
                           </span>
                           <span className="pl-2 text-base font-normal text-gray-600">
                             Status:{" "}
                             <span className="text-gray-900">
-                              {discountState.isApproverReqd 
-                                ? "Discount Pending"
-                                : (activeDiscount.discountStatus === "Approved" ? "Discount Approved" : "Discount Applied")}
+                              {(activeDiscount.discountStatus === "Approved" ? "Discount Approved" : ( activeDiscount.discountStatus === "Discount_Rejected" ?  "Approval Rejected" : "Discount Pending"))}
                             </span>
                           </span>
                         </div>

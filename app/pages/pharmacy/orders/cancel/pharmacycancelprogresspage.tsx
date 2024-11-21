@@ -5,7 +5,8 @@ import PharmacyCancelProgress from "../../../../components/Pharmacy/Cancel/Pharm
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
-import { addActiveCancelOrder } from "../../../../redux/slices/pharmacyorders";
+import { addActiveCancelOrder, addApprovalInfoToOrder } from "../../../../redux/slices/pharmacyorders";
+import ordersService from "../../../../services/orders.service";
 
 
 const PharmacyCancelProgressPage = () => {
@@ -18,15 +19,16 @@ const PharmacyCancelProgressPage = () => {
       if (router.query?.orderId) {
         let orderId: any = router.query?.orderId;
         let result = await pharmacyOrdersService.getOrders({ orderId: orderId });
+        let approvalInfo = await ordersService.getApprovalLog(orderId);
         dispatch(addActiveCancelOrder(result));
-
+        dispatch(addApprovalInfoToOrder(approvalInfo.data.approvalList));
       }
     })();
   },[router.query]);
 
   return (
     <Fragment>
-      <PharmacyCancelProgress   />
+      <PharmacyCancelProgress />
     </Fragment>
   );
 };

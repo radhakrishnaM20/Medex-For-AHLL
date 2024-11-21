@@ -174,10 +174,9 @@ const LineItemsComponent = memo(() => {
         
         return (
           <>
-          { disable ? <></> : <div className="flex gap-1 items-center">
+          <div className="flex gap-1 w-24 items-center">
             <Tooltip title="Edit Item" placement="bottom">
               <Button
-                disabled={disable}
                 onClick={() => {
                   setEditProduct(record.itemId);
                   setOpenProductSearchModal(true);
@@ -189,12 +188,11 @@ const LineItemsComponent = memo(() => {
             <Tooltip placement="bottom" title="Remove Item">
               <Button
                 onClick={() => clearProduct(record)}
-                disabled={disable}
                 type="link"
                 icon={<XIcon color="#ef4444" width={20} height={20} />}
               ></Button>
             </Tooltip>
-          </div>}
+          </div>
           </>
         );
       },
@@ -221,8 +219,10 @@ const LineItemsComponent = memo(() => {
 
   useEffect(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
-      if (activeDiscount.discountStatus === "Approved") {
+      if (activeDiscount.discountStatus === "Approved" || activeDiscount.discountStatus === "Discount_Pending") {
         setDisable(true);
+      } else {
+        setDisable(false);
       }
     }
     

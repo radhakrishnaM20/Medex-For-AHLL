@@ -298,13 +298,7 @@ const ProductData = (props: ProductDataPropType) => {
                 (productPayload[findIndex].unitPrice * quantities[item] * Number(productPayload[findIndex].batchInfo.gstPer) / 100)) *
                 ((100 - productPayload[findIndex].discountInfo.discount) / 100)),
                 priceAfterDiscount: roundToTwo(
-                  productPayload[findIndex].unitPrice * quantities[item] +
-                    (((productPayload[findIndex].unitPrice *
-                      quantities[item] *
-                      Number(productPayload[findIndex].batchInfo.gstPer)) /
-                      100) *
-                      (100 - productPayload[findIndex].discountInfo.discount)) /
-                      100
+                  (productPayload[findIndex].unitPrice * quantities[item]) - ((productPayload[findIndex].unitPrice * quantities[item]) * ((productPayload[findIndex].discountInfo.discount)/100)) 
                 ),
               };
             } else {
@@ -326,12 +320,7 @@ const ProductData = (props: ProductDataPropType) => {
                     productPayload[findIndex].discountInfo.discount
                 ),
                 priceAfterDiscount: roundToTwo(
-                  productPayload[findIndex].unitPrice * quantities[item] +
-                    (productPayload[findIndex].unitPrice *
-                      quantities[item] *
-                      Number(productPayload[findIndex].batchInfo.gstPer)) /
-                      100 -
-                    productPayload[findIndex].discountInfo.discount
+                  (productPayload[findIndex].unitPrice * quantities[item]) - productPayload[findIndex].discountInfo.discount
                 ),
               };
             }
