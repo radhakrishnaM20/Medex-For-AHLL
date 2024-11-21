@@ -925,10 +925,12 @@ const BillAddItem = ({
 
       selectedAgreement?.rateCards?.map((objRates: any) => {
         if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='increment') {
-          lineItemsSchema.price = Number(lineItemsSchema.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema.price));
+          lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
-        else  if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement') {
-          lineItemsSchema.price = Number(lineItemsSchema.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema.price));
+        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement') {
+          lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
       });
 

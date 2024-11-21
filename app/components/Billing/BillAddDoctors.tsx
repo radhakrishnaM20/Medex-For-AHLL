@@ -6,7 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, OrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
@@ -90,20 +90,36 @@ const BillAddDoctors = ({
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
-        passingRateCards = id?.doctorRateCardId
-          ? passingRateCards?.length
-            ? passingRateCards + "," + id?.doctorRateCardId
-            : id?.doctorRateCardId
-          : passingRateCards?.length
-            ? passingRateCards + "," + id?.rateCardId
-            : id?.rateCardId;
-      });
+
+    if (ApiData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
+      // console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
+      const objCntRateCards = selectedAgreement?.cntRateCards ? [...selectedAgreement?.cntRateCards] : ApiData?.agreementInfo?.cntRateCards;
+      if (objCntRateCards?.length > 0) {
+        objCntRateCards?.map((id: any) => {
+          passingRateCards = id?.doctorRateCardId
+            ? passingRateCards?.length
+              ? passingRateCards + "," + id?.doctorRateCardId
+              : id?.doctorRateCardId
+            : passingRateCards?.length
+              ? passingRateCards + "," + id?.rateCardId
+              : id?.rateCardId;
+        })
+      }
     }
-
-
+    else {
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+        scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
+          passingRateCards = id?.doctorRateCardId
+            ? passingRateCards?.length
+              ? passingRateCards + "," + id?.doctorRateCardId
+              : id?.doctorRateCardId
+            : passingRateCards?.length
+              ? passingRateCards + "," + id?.rateCardId
+              : id?.rateCardId;
+        });
+      }
+    }
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       "",
@@ -112,9 +128,7 @@ const BillAddDoctors = ({
         : consultationData?.itemInfo?.serviceType
     );
     setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
-    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
-
     setRateCardIdsForDoctors(passingRateCards);
   };
 
@@ -189,14 +203,14 @@ const BillAddDoctors = ({
       setAlertMessageStatus(true)
       return;
     }
-    
+
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item.rateCardId = doc.doctorRateCardId;
         item.rateCardName = doc?.doctorRateCardName;
-        
+
         let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-       
+
         if (objDocTariffs?.length > 0) {
           item.serviceType = objDocTariffs?.[0]?.serviceType;
           item.skuType = objDocTariffs?.[0]?.speciality

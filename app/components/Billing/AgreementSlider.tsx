@@ -8,7 +8,7 @@ import moment from 'moment';
 // import { LinkIcon, PlusIcon, QuestionMarkCircleIcon } from '@heroicons/react/20/solid'
 
 
-export default function AgreementSlider({apiData,
+export default function AgreementSlider({ apiData,
     show,
     setShow,
     agreementData
@@ -135,7 +135,7 @@ export default function AgreementSlider({apiData,
                                                         <h3 className="text-sm font-medium text-gray-900">Active</h3>
                                                     </div>
                                                     <div className="sm:col-span-2">
-                                                        <div className="flex space-x-2">                                                          
+                                                        <div className="flex space-x-2">
                                                             {agreementData?.isActive === true ? "Yes" : "No"}
                                                         </div>
                                                     </div>
@@ -145,8 +145,37 @@ export default function AgreementSlider({apiData,
                                                         <h3 className="text-sm font-medium text-gray-900">Is Retail Billing</h3>
                                                     </div>
                                                     <div className="sm:col-span-2">
-                                                        <div className="flex space-x-2">                                                          
+                                                        <div className="flex space-x-2">
                                                             {agreementData?.isRetailBillApplied === true ? "Yes" : "No"}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2 px-4 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
+                                                    <div>
+                                                        <h3 className="text-sm font-medium text-gray-900">Rate Card(s)</h3>
+                                                    </div>
+                                                    <div className="sm:col-span-2">
+                                                        <div className="flex space-x-2">
+                                                            {agreementData?.rateCards?.length ? agreementData?.rateCards?.map((objdata: any, idx: any) => {
+                                                                return (
+                                                                    idx === 0 ? objdata?.rateCardName : ' , ' + objdata?.rateCardName
+                                                                )
+                                                            }) : 'N/A'}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div className="space-y-2 px-4 sm:grid sm:grid-cols-3 sm:items-center sm:gap-4 sm:space-y-0 sm:px-6 sm:py-5">
+                                                    <div>
+                                                        <h3 className="text-sm font-medium text-gray-900">Cons.Rate Card(s)</h3>
+                                                    </div>
+                                                    <div className="sm:col-span-2">
+                                                        <div className="flex space-x-2">
+                                                            {
+                                                                agreementData?.cntRateCards?.length ? agreementData?.cntRateCards?.map((objdata: any, idx: any) => {
+                                                                    return (
+                                                                        idx === 0 ? objdata?.doctorRateCardName : ' , ' + objdata?.doctorRateCardName
+                                                                    )
+                                                                }) : 'N/A'}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -161,7 +190,7 @@ export default function AgreementSlider({apiData,
                                                         <div className="space-y-5 sm:mt-0">
                                                             <div className="relative  items-start">
                                                                 {agreementData?.instructionsForBilling ?
-                                                                    agreementData?.instructionsForBilling.map((ins: any,idx:any) => (
+                                                                    agreementData?.instructionsForBilling.map((ins: any, idx: any) => (
                                                                         <div className="pl-7 text-sm mb-2" key={idx}>
                                                                             <h3 className="font-medium text-gray-900">
                                                                                 Title:<span className='ml-4 text-gray-500'>{ins?.title}</span>
