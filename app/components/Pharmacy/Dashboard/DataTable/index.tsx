@@ -250,7 +250,7 @@ const DataTableComponent = () => {
                 icon={<Envelope width={20} height={20} />}
               ></Button>
             </Tooltip>
-            { (record.payment !== "new") && <Tooltip placement="bottom" title="Print Order">
+            { (record.payment !== "new" && record.payment !== "Discount_Pending") && <Tooltip placement="bottom" title="Print Order">
               <Button
                 className="flex justify-center items-center"
                 type="text"
