@@ -67,7 +67,7 @@ const CommonPharmacyApprovalDashboard = () => {
     useEffect(() => {
         (async () => {
         setLoading(true);
-        debouncedFetchProducts({ orderType: "Cancellation_In_Progress" });
+        debouncedFetchProducts({ orderType: ["Cancellation_In_Progress", "Discount_Pending"] });
         })();
     }, []);
 
@@ -124,12 +124,13 @@ const CommonPharmacyApprovalDashboard = () => {
         key: "payment",
         render(value) {
             switch (value) {
+            case "Discount_Pending":
             case "Cancellation_In_Progress":
                 return (
                 <Badge
                     status="warning"
-                    text="Cancellation In Progress"
-                    className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+                    text={ value === "Discount_Pending" ? "Discount Approval Pending" : "Cancellation In Progress"}
+                    className={`border-2 w-36 px-2 rounded-md ${value === "Discount_Pending" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`}
                 />
                 );
             default:
@@ -166,7 +167,11 @@ const CommonPharmacyApprovalDashboard = () => {
         key: "action",
         render(value: any, record: any, index: number) {
             function handleRouteChange() {
-                router.push(`/pharmacy/orders/cancel/pharmacycancelprogresspage?orderId=${record.orderId}`);
+                if (record.payment === "Discount_Pending") {
+                    router.push(`/pharmacy/orders/discount/approve?orderId=${record.orderId}`);
+                } else {
+                    router.push(`/pharmacy/orders/cancel/pharmacycancelprogresspage?orderId=${record.orderId}`);
+                }
             }
 
             return (
@@ -211,10 +216,10 @@ const CommonPharmacyApprovalDashboard = () => {
             skip: page - 1,
             dates: dateRange,
             search: inputSearch,
-            orderType: "Cancellation_In_Progress",
+            orderType: ["Cancellation_In_Progress", "Discount_Pending"],
         };
         } else {
-        payload = { skip: page - 1, limit: pageSize, orderType: "Cancellation_In_Progress" };
+        payload = { skip: page - 1, limit: pageSize, orderType: ["Cancellation_In_Progress", "Discount_Pending"] };
         }
         setLoading(true);
         debouncedFetchProducts(payload);
@@ -234,14 +239,14 @@ const CommonPharmacyApprovalDashboard = () => {
 
     function searchFilter(): void {
         const { dateRange, inputSearch } = filterState;
-        let payload: any = { orderType: "Cancellation_In_Progress" };
+        let payload: any = { orderType: ["Cancellation_In_Progress", "Discount_Pending"] };
         if (getDirtyValues(filterState, filters)) {
         payload = {
             limit: 10,
             skip: 0,
             dates: dateRange,
             search: inputSearch,
-            orderType: "Cancellation_In_Progress",
+            orderType: ["Cancellation_In_Progress", "Discount_Pending"],
         };
         }
         setLoading(true);
@@ -251,7 +256,7 @@ const CommonPharmacyApprovalDashboard = () => {
     function clearFilters(): void {
         filterDispatch({});
         setLoading(true);
-        debouncedFetchProducts({ orderType: "Cancellation_In_Progress" });
+        debouncedFetchProducts({ orderType: ["Cancellation_In_Progress", "Discount_Pending"] });
     }
 
     const renderEmpty = (componentName: any) => {

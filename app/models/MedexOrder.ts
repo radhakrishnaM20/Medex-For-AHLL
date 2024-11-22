@@ -124,6 +124,8 @@ export class ApprovalType {
   static PHARMACY_NON_REFUND_APPROVAL ='pharmacy_non_refund_approval';
   static PHARMACY_CANCELLATION_APPROVAL ='pharmacy_cancellation_approval';
   static PHARMACY_ZERO_REFUND_APPROVAL='pharmacy_zero_refund_approval'
+  static PHARMACY_DISCOUNT_APPROVAL = 'pharmacy_discount_approval';
+  static PHARMACY_DISCRETIONARY_APPROVAL = 'pharmacy_discretionary_approval';
 }
 
 export class ApprovalStatus {

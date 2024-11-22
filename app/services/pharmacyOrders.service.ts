@@ -17,7 +17,7 @@ class PharmacyOrdersService {
       const { limit, search, skip, orderType, dates, orderId, authToken } = payload;
       // Create a new URLSearchParams object
       const params: any = new URLSearchParams();
-
+      
       // Append parameters only if they exist
       if (limit) params.append("limit", limit);
       if (search) params.append("search", search);

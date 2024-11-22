@@ -9,7 +9,7 @@ import { convertApprovalHeirarchyObject, convertIntoOrderObj } from "../../../..
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import checkoutService from "../../../../services/checkout.service";
-import { ApprovalStatus, DiscountStatus, MedexOrderStatus, TransactionSource } from "../../../../models/MedexOrder";
+import { ApprovalStatus, ApprovalType, DiscountStatus, MedexOrderStatus, TransactionSource } from "../../../../models/MedexOrder";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import DebounceSelect from "./DebounceVirtualSelect";
 import CustomerModal from "./CustomerModal";
@@ -217,9 +217,9 @@ const CustomerDataComponent = (props: any) => {
       case "discount_approval":
         let getData: any = await pharmacyOrdersService.getOrders({ orderId: result });
         let hierarchyData: any = convertApprovalHeirarchyObject(getData, getData.lineItems);
-        hierarchyData.approvalLog.approvalType = "discount_approval";
+        hierarchyData.approvalLog.approvalType = ApprovalType.PHARMACY_DISCOUNT_APPROVAL;
         if (activeDiscount.planName === "Discretionary Discount") {
-          hierarchyData.approvalLog.approvalType = "discretionary_approval";
+          hierarchyData.approvalLog.approvalType = ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL;
           hierarchyData.approvalLog["approverInfo"] = { ...activeDiscount.approverInfo };
         }
         let heirarchy: any = await ordersService.createApprovallog(hierarchyData);

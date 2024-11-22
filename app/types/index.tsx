@@ -48,7 +48,7 @@ export type GetPharmacyOrdersPayload = {
   limit?: number;
   skip?: number;
   search?: string;
-  orderType?: string;
+  orderType?: string | string[];
   dates?: any;
   orderId?: string;
   authToken?: string;

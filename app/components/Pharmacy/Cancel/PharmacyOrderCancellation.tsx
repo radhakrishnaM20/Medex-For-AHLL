@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
-import Router, { NextRouter, useRouter } from "next/router";
+import { NextRouter, useRouter } from "next/router";
 import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
 import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 
@@ -12,12 +12,6 @@ import { SampleDataType } from "../../../types";
 
 import "antd/dist/antd.css";
 
-type PaginationData = {
-    currentPage: number;
-    pageSize: number;
-    totalItems: number;
-};
-
 const filters = { dateRange: "", inputSearch: "" };
 
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -28,19 +22,6 @@ const FilterModeForDataReducer = (state: any, action: any) => {
       return { ...state, dateRange: action.value };
     default:
       return { ...state, ...filters };
-  }
-};
-
-const paginationReducerFn = (state: any, action: any) => {
-  switch (action.type) {
-    case "currentPage":
-      return { ...state, currentPage: action.value };
-    case "pageSize":
-      return { ...state, pageSize: action.value };
-    case "totalItems":
-      return { ...state, totalItems: action.value };
-    default:
-      break;
   }
 };
 
