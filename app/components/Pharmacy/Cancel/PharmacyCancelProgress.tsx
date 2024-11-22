@@ -84,10 +84,22 @@ const columns: TableColumnsType<any> = [
         );
       }
       if (value === "success") {
-        return <Badge status="success" text="Fully Paid" className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md" />
+        return (
+          <Badge
+            status="success"
+            text="Fully Paid"
+            className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
+          />
+        );
       }
       if (value === "cancelled") {
-          return <Badge status="error" text="Cancelled" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
+        return (
+          <Badge
+            status="error"
+            text="Cancelled"
+            className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
+          />
+        );
       }
       return <Badge status="default" text="Order Created" />;
     },
@@ -159,7 +171,9 @@ const RefColumns: TableColumnsType<any> = [
     key: "refundQuantity",
     dataIndex: "refundQuantity",
     title: "Quantity",
-    render: (value, record, index) => record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1].refundQuantity,
+    render: (value, record, index) =>
+      record.returnedQuantityInfo[record.returnedQuantityInfo.length - 1]
+        .refundQuantity,
   },
   {
     key: "status",
@@ -543,31 +557,58 @@ const PharmacyCancelProgress = () => {
                   ) : (
                     <Statistic
                       prefix={<RupeeIcon width={16} height={16} />}
+                      title="Discount Amount"
+                      value={(
+                        orderInfo?.totalAmount - orderInfo?.totalAfterDiscount
+                      ).toFixed(2)}
+                      precision={2}
+                    />
+                  )}
+                </Col>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      title="Total After Discount"
+                      value={orderInfo?.totalAfterDiscount}
+                      precision={2}
+                    />
+                  )}
+                </Col>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
                       title="Amount Paid"
                       value={orderInfo?.amountPaid}
                       precision={2}
                     />
                   )}
                 </Col>
-                {orderInfo.status !== "Cancellation_In_Progress" && (
-                  <>
-                    <Divider className="h-16 bg-gray-200" type="vertical" />
-                    <Col style={{ textAlign: "right" }}>
-                      {loading ? (
-                        <Skeleton.Button active />
-                      ) : (
-                        <Statistic
-                          prefix={<RupeeIcon width={16} height={16} />}
-                          title="Remaining Amount"
-                          value={(
-                            orderInfo?.totalAmount - orderInfo?.amountPaid
-                          ).toFixed(2)}
-                          precision={2}
-                        />
-                      )}
-                    </Col>
-                  </>
-                )}
+
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      title="Remaining Amount"
+                      value={(
+                        orderInfo?.totalAfterDiscount - orderInfo?.amountPaid ||
+                        0
+                      ).toFixed(2)}
+                      precision={2}
+                    />
+                  )}
+                </Col>
+
                 {orderInfo.status === "Cancellation_In_Progress" && (
                   <>
                     <Divider className="h-16 bg-gray-200" type="vertical" />
@@ -578,22 +619,24 @@ const PharmacyCancelProgress = () => {
                         <Statistic
                           title="Refund Amount"
                           prefix={<RupeeIcon width={20} height={20} />}
-                          value={roundToTwo(orderInfo?.lineItems.reduce(
-                            (acc: number, val: any) => {
-                              if (val.returnedQuantityInfo) {
-                                let item: any =
-                                  val?.returnedQuantityInfo[
-                                    val?.returnedQuantityInfo?.length - 1
-                                  ];
-                                return (acc +=
-                                  item.status !== "rejected"
-                                    ? item.refundAmount
-                                    : 0);
-                              }
-                              return (acc += 0);
-                            },
-                            0
-                          ))}
+                          value={roundToTwo(
+                            orderInfo?.lineItems.reduce(
+                              (acc: number, val: any) => {
+                                if (val.returnedQuantityInfo) {
+                                  let item: any =
+                                    val?.returnedQuantityInfo[
+                                      val?.returnedQuantityInfo?.length - 1
+                                    ];
+                                  return (acc +=
+                                    item.status !== "rejected"
+                                      ? item.refundAmount
+                                      : 0);
+                                }
+                                return (acc += 0);
+                              },
+                              0
+                            )
+                          )}
                           precision={2}
                         />
                       )}

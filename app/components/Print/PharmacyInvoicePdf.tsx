@@ -276,22 +276,29 @@ const PharmacyInvoicepdf = ({
 
   function renderDiscountedAmount(item: any, type: string) {
     const refundQuantity = item?.returnedQuantityInfo?.length
-      ? item.returnedQuantityInfo[item.returnedQuantityInfo.length - 1]
-          .refundQuantity
-      : 0;
+      ? item.returnedQuantityInfo[item.returnedQuantityInfo.length - 1] : 0;
 
-    const unitPrice = Number(item?.unitPrice);
     const discount = Number(item?.discountInfo?.discount || 0);
 
-    const totalAmount = unitPrice * refundQuantity;
+    const totalAmount = refundQuantity.refundAmount;
 
-    const finalAmount =
-      discount === 0
-        ? totalAmount.toFixed(2)
-        : (totalAmount - (totalAmount * (discount / 100))).toFixed(2);
-    const taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100)
+    let finalAmount: any = 0;
+    let taxAmount = 0;
+    if (item.discountInfo.discountType === "RUPEE") {
+      taxAmount = (item.taxAfterDiscount) * ((refundQuantity.refundQuantity) / item.quantity);
+      finalAmount = (Number(totalAmount) - (taxAmount));
+
+    } else {
+      finalAmount =
+        discount === 0
+          ? totalAmount.toFixed(2)
+          : (totalAmount - (totalAmount * (discount / 100))).toFixed(2);
+      taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100)
+    }
+
+
         if (type === "total") {
-          return finalAmount;
+          return Number(finalAmount).toFixed(2);
         }
         if (type === "tax") {
           return taxAmount.toFixed(2);
@@ -1042,7 +1049,7 @@ const PharmacyInvoicepdf = ({
                                         MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {Number(
-                                              item.discountInfo.discount === 0
+                                              item.discountInfo.discountType === "RUPEE" ?  0 :item.discountInfo.discount === 0
                                                 ? 0
                                                 : Number(
                                                     Number(item?.unitPrice) *

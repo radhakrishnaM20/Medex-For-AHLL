@@ -28,9 +28,11 @@ const LineItemsComponent = memo(() => {
   // state variables
   const router: NextRouter = useRouter();
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products, activeOrder, activeDiscount } =
+    useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
-  const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
+  const [openProductSearchModal, setOpenProductSearchModal] =
+    useState<boolean>(false);
   const [productsAvailable, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
@@ -39,7 +41,9 @@ const LineItemsComponent = memo(() => {
   function clearProduct(record: any) {
     let productList: any[] = store.getState().pharmacyOrders.products;
     let filterProds = productList.filter((item: any) => {
-      if (item.itemCode === record.itemCode && item.batchInfo.batchNo === record.batchInfo.batchNo
+      if (
+        item.itemCode === record.itemCode &&
+        item.batchInfo.batchNo === record.batchInfo.batchNo
       ) {
         return false;
       }
@@ -95,6 +99,7 @@ const LineItemsComponent = memo(() => {
         return (
           <div className="w-32">
             <Statistic
+              prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
               value={value}
               precision={2}
@@ -110,14 +115,23 @@ const LineItemsComponent = memo(() => {
       render(value, record, index) {
         return (
           <div className="w-32">
-            <Statistic
-            valueStyle={{ fontSize: "14px" }}
-            value={value.discount}
-            precision={2}
-            className="w-36"
-          />
+            {record.discountInfo?.discountType === "RUPEE" ? (
+              <Statistic
+                valueStyle={{ fontSize: "14px" }}
+                prefix={"₹"}
+                className="w-36"
+                value={`${record?.discountInfo.discount}`}
+              />
+            ) : (
+              <Statistic
+                valueStyle={{ fontSize: "14px" }}
+                className="w-36"
+                value={`${record.discountInfo.discount}`}
+                suffix="%"
+              />
+            )}
           </div>
-        )
+        );
       },
     },
     {
@@ -126,11 +140,19 @@ const LineItemsComponent = memo(() => {
       key: "taxAmount",
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
-          return <div className="w-32">{record.taxAfterDiscount}</div>;
+          return <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={record.taxAfterDiscount}
+              precision={2}
+            />
+            </div>;
         }
         return (
           <div className="w-32">
             <Statistic
+              prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
               value={value}
               precision={2}
@@ -146,22 +168,23 @@ const LineItemsComponent = memo(() => {
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
           return (
-          <div className="w-32">
-            <Statistic
-              valueStyle={{ fontSize: "14px" }}
-              value={record.totalAfterDiscount}
-              precision={2}
-            />
+            <div className="w-32">
+              <Statistic
+                prefix={"₹"}
+                valueStyle={{ fontSize: "14px" }}
+                value={record.totalAfterDiscount}
+                precision={2}
+              />
             </div>
           );
         }
         return (
           <div className="w-32">
-          <Statistic
-            valueStyle={{ fontSize: "14px" }}
-            value={value}
-            precision={2}
-          />
+            <Statistic
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
           </div>
         );
       },
@@ -171,28 +194,27 @@ const LineItemsComponent = memo(() => {
       dataIndex: "",
       key: "",
       render(value: any, record: any, index: any) {
-        
         return (
           <>
-          <div className="flex gap-1 w-24 items-center">
-            <Tooltip title="Edit Item" placement="bottom">
-              <Button
-                onClick={() => {
-                  setEditProduct(record.itemId);
-                  setOpenProductSearchModal(true);
-                }}
-                type="link"
-                icon={<PencilIcon color="#000" width={20} height={20} />}
-              ></Button>
-            </Tooltip>
-            <Tooltip placement="bottom" title="Remove Item">
-              <Button
-                onClick={() => clearProduct(record)}
-                type="link"
-                icon={<XIcon color="#ef4444" width={20} height={20} />}
-              ></Button>
-            </Tooltip>
-          </div>
+            <div className="flex gap-1 w-24 items-center">
+              <Tooltip title="Edit Item" placement="bottom">
+                <Button
+                  onClick={() => {
+                    setEditProduct(record.itemId);
+                    setOpenProductSearchModal(true);
+                  }}
+                  type="link"
+                  icon={<PencilIcon color="#000" width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+              <Tooltip placement="bottom" title="Remove Item">
+                <Button
+                  onClick={() => clearProduct(record)}
+                  type="link"
+                  icon={<XIcon color="#ef4444" width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            </div>
           </>
         );
       },
@@ -200,7 +222,6 @@ const LineItemsComponent = memo(() => {
   ];
 
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
-  
 
   // side-effects
   useEffect(() => {
@@ -219,13 +240,16 @@ const LineItemsComponent = memo(() => {
 
   useEffect(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
-      if (activeDiscount.discountStatus === "Approved" || activeDiscount.discountStatus === "Discount_Pending") {
+      if (
+        activeDiscount.discountStatus === "Approved" ||
+        activeDiscount.discountStatus === "Discount_Pending"
+      ) {
         setDisable(true);
       } else {
         setDisable(false);
       }
     }
-    
+
     if (activeDiscount && Object.keys(activeDiscount).length > 0) {
       let res = [...columns];
       res.pop();
@@ -233,7 +257,7 @@ const LineItemsComponent = memo(() => {
     } else {
       setColumnVals(columns);
     }
-  },[activeOrder, activeDiscount]);
+  }, [activeOrder, activeDiscount]);
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -258,11 +282,22 @@ const LineItemsComponent = memo(() => {
       case "discount":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            let discountAmount =
-              ((product.quantity * product.unitPrice) + ((product.quantity * product.unitPrice) * (product.batchInfo.gstPer) /100)) *
-              (product.discountInfo.discount / 100);
-            count += discountAmount;
-            return;
+            if (product.discountInfo.discountType === "RUPEE") {
+              let discountAmount = (
+                product.netValue - product.totalAfterDiscount
+              ).toFixed(2);
+              count += parseFloat(discountAmount);
+            } else {
+              let discountAmount =
+                (product.quantity * product.unitPrice +
+                  (product.quantity *
+                    product.unitPrice *
+                    product.batchInfo.gstPer) /
+                    100) *
+                (product.discountInfo.discount / 100);
+              count += discountAmount;
+              return;
+            }
           }
         });
         break;
@@ -286,7 +321,9 @@ const LineItemsComponent = memo(() => {
     <>
       <div className="flex flex-col gap-4">
         <div className="flex w-full px-4 pt-4">
-          <InfiniteScrollAutoComplete disabled={Object.keys(customerInfo).length === 0 || disable} />
+          <InfiniteScrollAutoComplete
+            disabled={Object.keys(customerInfo).length === 0 || disable}
+          />
         </div>
         <ConfigProvider renderEmpty={renderEmpty}>
           <Table
@@ -308,14 +345,9 @@ const LineItemsComponent = memo(() => {
             columns={columnVals}
           ></Table>
         </ConfigProvider>
-          {products.length > 0 && (
-            <ApplyDiscountOnOrder
-              lineItems={products}
-            />
-          )}
+        {products.length > 0 && <ApplyDiscountOnOrder lineItems={products} />}
         <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
-            
             <Col style={{ textAlign: "right" }}>
               <Statistic
                 title="Total Amount"
@@ -328,26 +360,26 @@ const LineItemsComponent = memo(() => {
               (item: any) => item.discountInfo?.isDiscountApplicable === true
             ) && (
               <>
-              <Divider className="h-16 bg-gray-200" type="vertical" />
-              <Col style={{ textAlign: "right" }}>
-                <Statistic
-                  title="Total Discount"
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  value={generateAmount("discount")}
-                  precision={2}
-                />
-              </Col>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  <Statistic
+                    title="Total Discount"
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    value={generateAmount("discount")}
+                    precision={2}
+                  />
+                </Col>
               </>
             )}
             <Divider className="h-16 bg-gray-200" type="vertical" />
-              <Col style={{ textAlign: "right" }}>
-                <Statistic
-                  title="Total After Discount"
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  value={generateAmount("total")}
-                  precision={2}
-                />
-              </Col>
+            <Col style={{ textAlign: "right" }}>
+              <Statistic
+                title="Total After Discount"
+                prefix={<RupeeIcon width={16} height={16} />}
+                value={generateAmount("total")}
+                precision={2}
+              />
+            </Col>
           </Row>
         </div>
       </div>

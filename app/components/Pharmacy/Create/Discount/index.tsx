@@ -174,7 +174,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         });
       }
     } else {
-      discountDispatch({ type: "discountType", value: null });
+      discountDispatch({ type: "discountType", value: discountState.discountType !== null ? discountState.discountType : null });
       discountDispatch({ type: "activePlan", value: null });
     }
 
@@ -256,51 +256,53 @@ const ApplyDiscountOnOrder = (props: any) => {
           return {
             ...item,
             taxAfterDiscount: roundToTwo(
-              ((item.unitPrice *
+              ((Number(item.unitPrice) *
                 item.quantity *
                 Number(item.batchInfo.gstPer)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              (item.unitPrice * item.quantity +
-                (item.unitPrice *
+              (Number(item.unitPrice) * item.quantity +
+                (Number(item.unitPrice) *
                   item.quantity *
                   Number(item.batchInfo.gstPer)) /
                   100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             priceAfterDiscount: roundToTwo(
-              (item.unitPrice * item.quantity) * ((100 - item.discountInfo.discount) / 100)
+              (Number(item.unitPrice) * item.quantity) * ((100 - item.discountInfo.discount) / 100)
             ),
           };
         } else {
           return {
             ...item,
+            priceAfterDiscount: roundToTwo(
+              (Number(item.unitPrice) * item.quantity) - item.discountInfo.discount
+            ),
             taxAfterDiscount: roundToTwo(
-              (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) /
-                100 -
-                item.discountInfo.discount
+              (((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
             ),
             totalAfterDiscount: roundToTwo(
-              item.unitPrice * item.quantity +
-                (item.unitPrice *
-                  item.quantity *
-                  Number(item.batchInfo.gstPer)) /
-                  100 -
-                item.discountInfo.discount
-            ),
-            priceAfterDiscount: roundToTwo(
-              (item.unitPrice * item.quantity) - item.discountInfo.discount
-            ),
+              ((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) + 
+              (((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
+            )
           };
+          
         }
       } else {
         return { ...item };
       }
     });
-    discountDispatch({ type: "approval", value: data.isApprovalRequired });
-    dispatch(addProductsToOrder(items));
+    if (items.some((item: any) => item.priceAfterDiscount < 0)) {
+      message.error("Discount not applicable for items which has less price than discount");
+      discountDispatch({ type: "activePlan", value: null });
+      dispatch(addDiscountToOrder({}));
+    } else {
+      discountDispatch({ type: "approval", value: data.isApprovalRequired });
+      dispatch(addDiscountToOrder({...data, discountStatus: DiscountStatus.pending}));
+      dispatch(addProductsToOrder(items));
+    }
   }
 
   async function getDiscretionayDiscountCheck(data: any) {
@@ -347,7 +349,6 @@ const ApplyDiscountOnOrder = (props: any) => {
         if (result.isValid) {
           discountDispatch({ type: "activePlan", value: e });
           addDiscountToLineItems(result.data);
-          dispatch(addDiscountToOrder({...result.data, discountStatus: DiscountStatus.pending}));
         } else {
           discountDispatch({ type: "activePlan", value: null });
           message.error("Discount is not Applicable to Line Items");

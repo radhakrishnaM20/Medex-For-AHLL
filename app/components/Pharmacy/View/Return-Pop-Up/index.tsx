@@ -1,12 +1,32 @@
 import { memo, useEffect, useState } from "react";
-import { Button, Input, InputNumber, Modal, Select, Table, Upload, Form, UploadFile, message, Statistic } from "antd";
+import {
+  Button,
+  Input,
+  InputNumber,
+  Modal,
+  Select,
+  Table,
+  Upload,
+  Form,
+  UploadFile,
+  message,
+  Statistic,
+} from "antd";
 import { UploadIcon } from "@heroicons/react/outline";
 import { NextRouter, useRouter } from "next/router";
 import { nanoid } from "nanoid";
 import dayjs from "dayjs";
 
-import { convertApprovalHeirarchyObject, convertString, roundToTwo } from "../../../../utilities/commons";
-import { ApprovalFlowTypes, LineItemStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
+import {
+  convertApprovalHeirarchyObject,
+  convertString,
+  roundToTwo,
+} from "../../../../utilities/commons";
+import {
+  ApprovalFlowTypes,
+  LineItemStatus,
+  MedexOrderStatus,
+} from "../../../../models/MedexOrder";
 import ordersService from "../../../../services/orders.service";
 import blobService from "../../../../services/blob.service";
 import { useAppSelector } from "../../../../redux/hooks";
@@ -16,16 +36,26 @@ import { RootState } from "../../../../redux/store";
 import "antd/dist/antd.css";
 import moment from "moment";
 
-type ReturnPopupProps = { showReturnPopup: boolean; setShowReturnPopup: any, orderInfo: any };
+type ReturnPopupProps = {
+  showReturnPopup: boolean;
+  setShowReturnPopup: any;
+  orderInfo: any;
+};
 
 const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
   const { showReturnPopup, setShowReturnPopup, orderInfo } = props;
   // state variables
-  const { selectedLineItems, activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
-  const loggedInUser  = useAppSelector((state: RootState) => state.loggedInUserInfo);
-  const getScopes: any = useAppSelector((state: RootState) => state.preferences);
+  const { selectedLineItems, activeOrder } = useAppSelector(
+    (state: RootState) => state.pharmacyOrders
+  );
+  const loggedInUser = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const getScopes: any = useAppSelector(
+    (state: RootState) => state.preferences
+  );
   // component variables
   const [error, setError] = useState<any>({});
   const [quantities, setQuantities] = useState<any>({});
@@ -37,97 +67,197 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     { label: "Refundable", value: 1 },
     // { label: "Non-Refundable", value: 2 },
     { label: "Cancel-Without-Refund", value: 3 },
-  ]
+  ];
   const returnInfoItems: any[] = [
-    { id: 1, label: "refundMode", type: "select", required: true, options: [ ...refundModeOptions ] },
-    { id: 2, label: "refundType", type: "select", options: [...reasonList], required: true },
+    {
+      id: 1,
+      label: "refundMode",
+      type: "select",
+      required: true,
+      options: [...refundModeOptions],
+    },
+    {
+      id: 2,
+      label: "refundType",
+      type: "select",
+      options: [...reasonList],
+      required: true,
+    },
     // { id: 3, label: "referenceBillNo", type: "input", required: false },
     // { id: 4, label: "", type: "" },
-    { id: 4, label: "refundRemarks", type: "input", maxLength: 256, required: true },
+    {
+      id: 4,
+      label: "refundRemarks",
+      type: "input",
+      maxLength: 256,
+      required: true,
+    },
     { id: 5, label: "uploadDocuments", type: "upload", required: false },
   ];
 
   const refundInfoItems: any[] = [
-    { id: 1, label: "accountHolderName", type: "input", maxLength: 256, required: true },
-    { id: 2, label: "accountNumber", type: "input", maxLength: 128, required: true },
+    {
+      id: 1,
+      label: "accountHolderName",
+      type: "input",
+      maxLength: 256,
+      required: true,
+    },
+    {
+      id: 2,
+      label: "accountNumber",
+      type: "input",
+      maxLength: 128,
+      required: true,
+    },
     { id: 3, label: "ifscCode", type: "input", maxLength: 128, required: true },
     { id: 4, label: "bankName", type: "input", maxLength: 256, required: true },
-    { id: 5, label: "accountType", type: "select", required: true, options: [ { label: "Savings", value: 1 }, { label: "Current", value: 2 }] },
+    {
+      id: 5,
+      label: "accountType",
+      type: "select",
+      required: true,
+      options: [
+        { label: "Savings", value: 1 },
+        { label: "Current", value: 2 },
+      ],
+    },
   ];
 
   const columns: any["columns"] = [
-    { title: "S.No", dataIndex: "key", key: "key", fixed: "left",
+    {
+      title: "S.No",
+      dataIndex: "key",
+      key: "key",
+      fixed: "left",
       render: (value: any, record: any, index: any) => {
-        return <div style={{ width: "36px" }} key={index}>{index + 1}</div>;
+        return (
+          <div style={{ width: "36px" }} key={index}>
+            {index + 1}
+          </div>
+        );
       },
     },
-    { title: "Item Code", dataIndex: "itemCode", key: "itemCode", fixed: "left",
+    {
+      title: "Item Code",
+      dataIndex: "itemCode",
+      key: "itemCode",
+      fixed: "left",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
     },
-    { title: "Item Name", dataIndex: "itemName", key: "itemName", fixed: "left",
+    {
+      title: "Item Name",
+      dataIndex: "itemName",
+      key: "itemName",
+      fixed: "left",
       render: (value: any) => {
         return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
       },
     },
-    { title: "Batch No", dataIndex: "batchNo", key: "batchNo",
+    {
+      title: "Batch No",
+      dataIndex: "batchNo",
+      key: "batchNo",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
     },
-    { title: "Expiry Date", dataIndex: "expiryDate", key: "expiryDate",
+    {
+      title: "Expiry Date",
+      dataIndex: "expiryDate",
+      key: "expiryDate",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
     },
-    { title: "Purchased Quantity", dataIndex: "quantity", key: "quantity",
+    {
+      title: "Purchased Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
       render: (value: any) => {
         return <div style={{ width: "80px" }}>{value}</div>;
       },
     },
-    { title: "Unit Price", dataIndex: "unitPrice", key: "unitPrice",
+    {
+      title: "Unit Price",
+      dataIndex: "unitPrice",
+      key: "unitPrice",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
     },
-    { title: "Return Quantity", dataIndex: "returnQuantity", key: "returnQuantity",
+    {
+      title: "Return Quantity",
+      dataIndex: "returnQuantity",
+      key: "returnQuantity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
           if (record.status === "cancelled") {
-            let presentTotalQty = record.returnedQuantityInfo.reduce((accm: number, item: any) => {return accm + item.refundQuantity }, 0);
-            if (newValue <= (record.quantity - presentTotalQty)) {
-              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+            let presentTotalQty = record.returnedQuantityInfo.reduce(
+              (accm: number, item: any) => {
+                return accm + item.refundQuantity;
+              },
+              0
+            );
+            if (newValue <= record.quantity - presentTotalQty) {
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}`];
               setError(errObj);
             } else {
-              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
-              setError((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: true }));
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
+              setError((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: true,
+              }));
             }
           } else {
             if (newValue <= record.quantity) {
-              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}`];
               setError(errObj);
             } else {
-              setQuantities((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: newValue }));
-              setError((prev: any) => ({ ...prev, [`${record.itemCode}+${record.batchNo}`]: true }));
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
+              setError((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: true,
+              }));
             }
           }
         };
 
         return (
-          <Form.Item key={`${record.itemCode}+${record.batchNo}`} name={`${record.itemCode}+${record.batchNo}`}
+          <Form.Item
+            key={`${record.itemCode}+${record.batchNo}`}
+            name={`${record.itemCode}+${record.batchNo}`}
             rules={[
               { required: true, message: "" },
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
                   if (record.status === "cancelled") {
-                    let presentTotalQty = record.returnedQuantityInfo.reduce((accm: number, item: any) => {return accm + item.refundQuantity }, 0);
-                    if (value <= (record.quantity - presentTotalQty)) {
+                    let presentTotalQty = record.returnedQuantityInfo.reduce(
+                      (accm: number, item: any) => {
+                        return accm + item.refundQuantity;
+                      },
+                      0
+                    );
+                    if (value <= record.quantity - presentTotalQty) {
                       return Promise.resolve();
                     } else {
                       return Promise.reject("Some message here");
@@ -160,24 +290,37 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         );
       },
     },
-    { title: "Total", dataIndex: "netValue", key: "netValue",
+    {
+      title: "Total",
+      dataIndex: "netValue",
+      key: "netValue",
       render: (value: any) => {
-        return <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />;
+        return (
+          <Statistic
+            valueStyle={{ fontSize: "14px" }}
+            value={value}
+            precision={2}
+          />
+        );
       },
     },
   ];
- 
-  useEffect(() =>{
+
+  useEffect(() => {
     setShowBankDetails(false);
     form.resetFields();
     setFileList([]);
-  },[]);
+  }, []);
 
   useEffect(() => {
     if (getScopes?.length > 0) {
-      const scopesFromPreference = [...getScopes]?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS);
+      const scopesFromPreference = [...getScopes]?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
+      );
       let reasons: any =
-        scopesFromPreference[0]?.preferenceInfo?.cancellationReasons.map((item: string, index: number) => {
+        scopesFromPreference[0]?.preferenceInfo?.cancellationReasons.map(
+          (item: string, index: number) => {
             return { id: index + 1, label: item, value: index + 1 };
           }
         );
@@ -222,12 +365,26 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   function renderFooter() {
     return (
       <div className="w-full justify-end border-gray-200 pt-2 flex gap-2">
-        <Button htmlType="reset" className="border-none rounded-md shadow-md" onClick={() => {setShowReturnPopup(false); onReset();}}>Cancel</Button>
-        <Button htmlType="submit" className={`rounded-md bg-red-500 border-none text-white`} onClick={() => form.submit()}>Return</Button>
+        <Button
+          htmlType="reset"
+          className="border-none rounded-md shadow-md"
+          onClick={() => {
+            setShowReturnPopup(false);
+            onReset();
+          }}
+        >
+          Cancel
+        </Button>
+        <Button
+          htmlType="submit"
+          className={`rounded-md bg-red-500 border-none text-white`}
+          onClick={() => form.submit()}
+        >
+          Return
+        </Button>
       </div>
     );
-  } 
-
+  }
 
   async function onSubmit(values: any) {
     form.validateFields();
@@ -239,51 +396,76 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       if (findQtyValue) {
         let amount = findQtyValue * item.unitPrice;
         let refundAmount = 0;
-        if (item.discountInfo.isDiscountApplicable && item.discountInfo.discount > 0) {
-          totalRefundAmount += ((amount + ((Number(item.batchInfo.gstPer)/100) * amount )) * ((100 - item.discountInfo.discount)/100));
-          refundAmount = ((amount + ((Number(item.batchInfo.gstPer)/100) * amount )) * ((100 - item.discountInfo.discount)/100))
+        if (
+          item.discountInfo.isDiscountApplicable &&
+          item.discountInfo.discount > 0
+        ) {
+          if (item.discountInfo.discountType === "RUPEE") {
+            refundAmount =  item.totalAfterDiscount * ((findQtyValue) / item.quantity);
+            totalRefundAmount += refundAmount;
+          } else {
+            totalRefundAmount +=
+              (amount + (Number(item.batchInfo.gstPer) / 100) * amount) *
+              ((100 - item.discountInfo.discount) / 100);
+            refundAmount =
+              (amount + (Number(item.batchInfo.gstPer) / 100) * amount) *
+              ((100 - item.discountInfo.discount) / 100);
+          }
         } else {
-          totalRefundAmount += amount + ((Number(item.batchInfo.gstPer)/100) * amount );
-          refundAmount = amount + ((Number(item.batchInfo.gstPer)/100) * amount )
+          totalRefundAmount +=
+            amount + (Number(item.batchInfo.gstPer) / 100) * amount;
+          refundAmount =
+            amount + (Number(item.batchInfo.gstPer) / 100) * amount;
         }
         let returnedQuantityInfo = {
           refundQuantity: findQtyValue,
           status: MedexOrderStatus.PENDING,
           refundAmount: roundToTwo(refundAmount),
           raisedBy: loggedInUser.resourceId,
-          raisedAt: moment().unix()
+          raisedAt: moment().unix(),
         };
         if (item?.returnedQuantityInfo) {
           let refundArr = [...item.returnedQuantityInfo];
           refundArr.push(returnedQuantityInfo);
-          item.returnedQuantityInfo = [ ...refundArr ];
+          item.returnedQuantityInfo = [...refundArr];
         } else {
-          item["returnedQuantityInfo"] = [{...returnedQuantityInfo}];
+          item["returnedQuantityInfo"] = [{ ...returnedQuantityInfo }];
         }
-        return { ...item, status: LineItemStatus.CANCEL_REQUESTED, };
+        return { ...item, status: LineItemStatus.CANCEL_REQUESTED };
       } else {
         return { ...item };
       }
     });
 
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
-    payload.approvalLog.sourceInfo.status = MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+    payload.approvalLog.sourceInfo.status =
+      MedexOrderStatus.CANCELLATION_IN_PROGRESS;
     payload.approvalLog.sourceInfo.refundInfo = {
       ...payload.approvalLog.sourceInfo.refundInfo,
-      refundMode: refundModeOptions.find((item: any) => item.value === values.refundMode).label,
-      documents: [...fileList.map((item: any) => { return { ...item, documentName: item.name } })],
-      refundRemarks: values.refundRemarks
+      refundMode: refundModeOptions.find(
+        (item: any) => item.value === values.refundMode
+      ).label,
+      documents: [
+        ...fileList.map((item: any) => {
+          return { ...item, documentName: item.name };
+        }),
+      ],
+      refundRemarks: values.refundRemarks,
     };
     payload.approvalLog.sourceInfo.cancelInfo = {
       cancelledRequestedAt: dayjs(new Date()).unix(),
       cancelledBy: loggedInUser.resourceId,
-      cancelReason: reasonList.find((item: any) => item.value === values.refundType).label,
-      description: ""
-    }
-    payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(totalRefundAmount);
+      cancelReason: reasonList.find(
+        (item: any) => item.value === values.refundType
+      ).label,
+      description: "",
+    };
+    payload.approvalLog.sourceInfo.refundableAmount =
+      roundToTwo(totalRefundAmount);
     payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
     if (values.refundMode === 1) {
-      payload.approvalLog.approvalType = ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+      payload.approvalLog.approvalType =
+        ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
       payload.approvalLog.sourceInfo.refundInfo = {
         ...payload.approvalLog.sourceInfo.refundInfo,
         accountName: values.accountName,
@@ -291,7 +473,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         ifsc: values.ifscCode,
         bankName: values.bankName,
         accountType: values.accountType,
-      }
+      };
     }
     let result = await ordersService.createApprovallog(payload);
     if (result.data.status === "Success") {
@@ -325,12 +507,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       };
       setFileList((prev: any) => {
         const fileExists = prev.some((file: any) => file.id === info.file.uid);
-      
+
         if (fileExists) {
           // If file exists, update the matching object
           return prev.map((file: any) =>
             file.id === info.file.uid
-              ? { ...file, name: doc.documentName, documentName: doc.documentName, url: doc.url }
+              ? {
+                  ...file,
+                  name: doc.documentName,
+                  documentName: doc.documentName,
+                  url: doc.url,
+                }
               : file
           );
         } else {
@@ -341,9 +528,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           ];
         }
       });
-      
     } else {
-      setFileList(info.fileList)
+      setFileList(info.fileList);
     }
   }
 
@@ -447,7 +633,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                     case "upload":
                       return (
                         <>
-                          <Upload fileList={fileList} onChange={(e: any) => handleFileUpload(e)}>
+                          <Upload
+                            fileList={fileList}
+                            onChange={(e: any) => handleFileUpload(e)}
+                          >
                             <Button
                               style={{ height: "32px" }}
                               className="flex w-full justify-center items-center rounded-md gap-1"

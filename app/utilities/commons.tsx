@@ -248,6 +248,10 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
       (acc: any, item: any) => acc + item.taxAfterDiscount,
       0
     )),
+    priceAfterDiscount: roundToTwo(data.lineItems.reduce(
+      (acc: any, item: any) => acc + item.priceAfterDiscount,
+      0
+    )),
     totalAfterDiscount: roundToTwo(data.lineItems.reduce(
       (acc: any, item: any) => acc + item.totalAfterDiscount,
       0

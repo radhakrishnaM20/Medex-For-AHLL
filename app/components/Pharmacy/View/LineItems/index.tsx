@@ -6,6 +6,7 @@ import { addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
 import { MedexOrderStatus } from "../../../../models/MedexOrder";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
+import RupeeIcon from "../../../../public/images/rupee.svg";
 
 import "antd/dist/antd.css";
 
@@ -36,12 +37,11 @@ const columns: TableColumnsType<any> = [
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
   { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", render(value, record, index) {
     return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+      <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   }, },
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
-  
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
   { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : 0 }, 0) : "N/A") },
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
@@ -60,16 +60,14 @@ const columns: TableColumnsType<any> = [
     }
   }, },
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
-    return <div>{value.discount}</div>
+    return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },
   { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Tax Amount", render(value, record, index) {
-    return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
-    )
+    return <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
   }, },
   { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", render(value, record, index) {
     return (
-      <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+      <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   },  },
 ];
