@@ -47,8 +47,9 @@ const columns: TableColumnsType<any> = [
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
 
     switch (value) {
+      case "partial_paid":
       case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
-        return <Badge status="warning" text="Cancellation In progress" className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md" />
+        return <Badge status="warning" text={ value === "partial_paid" ? "Partial Paid" : "Cancellation In progress"} className={`border-2 px-2 rounded-md ${value === "partial_paid" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`} />
       case MedexOrderStatus.CANCELLED:
         return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
       case MedexOrderStatus.NEW:

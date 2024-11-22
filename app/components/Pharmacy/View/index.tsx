@@ -171,7 +171,7 @@ const OrderViewComponent = () => {
         userInfo: orderInfo.customerInfo.userInfo,
       },
       checkoutAmount: Number(
-        (orderInfo?.totalAmount - orderInfo?.amountPaid).toFixed(2)
+        (orderInfo?.dueAmount).toFixed(2)
       ),
       checkoutStatus: "Initiated",
       isAllowPartialPayment: true,
@@ -221,7 +221,7 @@ const OrderViewComponent = () => {
         if (orderItem.status === "success") {
           return true;
         } else if (orderInfo.status === "partial_paid") {
-          return false;
+          return true;
         } else if (orderInfo.status === "cancelled" || orderInfo.status === "closed") {
           let count = orderInfo.lineItems.reduce(
             (accm: number, item: any) => accm + item.quantity,
@@ -253,7 +253,7 @@ const OrderViewComponent = () => {
           return false;
         }
       case "checkout":
-        if (orderInfo.status === "new" || orderInfo.status === "partial_paid") {
+        if (orderInfo.status === "new" || orderInfo.status === "partial_paid" || (orderInfo.status === "cancelled" && orderInfo.dueAmount > 0)) {
           return true;
         } else {
           return false;
@@ -270,6 +270,31 @@ const OrderViewComponent = () => {
     let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${orderInfo.orderId}&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${decodedTokenInfo.facility.facilityId}`
     window.open(url, "_blank"); 
   };
+
+  function generateRefundAmount(amtType: string) {
+    if (amtType === "remaining") {
+      if (orderInfo.dueAmount !== 0 || orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
+        return orderInfo.dueAmount;
+      } else {
+        return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid).toFixed(2);
+      }
+    } else {
+      if (orderInfo.dueAmount !== 0) {
+        return orderInfo.refundAmount;
+      } else {
+        if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
+          return orderInfo.refundAmount;
+        } else {
+          return roundToTwo(orderInfo?.lineItems.reduce((accm: number, item: any) => {
+            if (item?.returnedQuantityInfo) {
+              return accm += item.returnedQuantityInfo.reduce((acc: number, child: any) => child.status !== "rejected" ? acc + child.refundAmount : 0 , 0) || 0;
+            }
+            return accm += 0;
+          },0))
+        }
+      };
+    }
+  }
 
   return (
     <>
@@ -502,7 +527,7 @@ const OrderViewComponent = () => {
                 />
               )}
             </Col>
-            <>
+           {orderInfo.status === "partial_paid" && <>
               <Divider className="h-16 bg-gray-200" type="vertical" />
               <Col style={{ textAlign: "right" }}>
                 {loading ? (
@@ -510,17 +535,15 @@ const OrderViewComponent = () => {
                 ) : (
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
-                    title="Remaining Amount"
-                    value={(
-                      orderInfo?.totalAfterDiscount - orderInfo?.amountPaid
-                    ).toFixed(2)}
+                    title="Due Amount"
+                    value={generateRefundAmount("remaining")}
                     precision={2}
                   />
                 )}
               </Col>
-            </>
+            </>}
             {orderInfo.status !== "new" &&
-              orderInfo.status !== "partial_paid" && (
+              orderInfo.status !== "partial_paid" && orderInfo.status !== "success" && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>
@@ -530,12 +553,7 @@ const OrderViewComponent = () => {
                       <Statistic
                         title="Refund Amount"
                         prefix={<RupeeIcon width={20} height={20} />}
-                        value={roundToTwo(orderInfo?.lineItems.reduce((accm: number, item: any) => {
-                          if (item?.returnedQuantityInfo) {
-                            return accm += item.returnedQuantityInfo.reduce((acc: number, child: any) => child.status !== "rejected" ? acc + child.refundAmount : 0 , 0) || 0;
-                          }
-                          return accm += 0;
-                        },0))}
+                        value={generateRefundAmount("refund")}
                         precision={2}
                       />
                     )}

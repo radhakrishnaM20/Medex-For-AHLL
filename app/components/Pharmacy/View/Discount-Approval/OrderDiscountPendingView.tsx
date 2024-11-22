@@ -46,6 +46,7 @@ const OrderDiscountPendingView = () => {
   const [rejectInfo, setRejectInfo] = useState<string>("");
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
   const [activeSelection, setActiveSelection] = useState<string>("");
+  const [handleDisable, setHandleDisable] = useState<boolean>(false);
 
   const handleMenuClick: MenuProps["onClick"] = (e) => {
     handleApproval("reject");
@@ -66,6 +67,7 @@ const OrderDiscountPendingView = () => {
   };
 
   async function handleApproval(approvalType: string) {
+    setHandleDisable(true);
     if (approvalType !== "approve" && rejectInfo.length === 0) {
         setShowError(true);
         return;
@@ -99,6 +101,7 @@ const OrderDiscountPendingView = () => {
           }, 500);
         }
       }
+    setHandleDisable(false);
   };
 
   useEffect(() => {
@@ -222,6 +225,7 @@ const OrderDiscountPendingView = () => {
               placement="bottomLeft"
               className="rounded-md w-max"
               menu={menuProps}
+              disabled={handleDisable}
               overlayClassName="shadow-md bg-white rounded-md"
               onClick={() => handleApproval("approve")}
               overlayStyle={{ width: "128px" }}

@@ -15,7 +15,7 @@ import {
 import { UploadIcon } from "@heroicons/react/outline";
 import { NextRouter, useRouter } from "next/router";
 import { nanoid } from "nanoid";
-import dayjs from "dayjs";
+import moment from "moment";
 
 import {
   convertApprovalHeirarchyObject,
@@ -34,7 +34,7 @@ import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
-import moment from "moment";
+import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 
 type ReturnPopupProps = {
   showReturnPopup: boolean;
@@ -194,7 +194,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       key: "returnQuantity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
-          if (record.status === "cancelled") {
+          if (record.status === "cancelled" || orderInfo.dueAmount > 0) {
             let presentTotalQty = record.returnedQuantityInfo.reduce(
               (accm: number, item: any) => {
                 return accm + item.refundQuantity;
@@ -250,7 +250,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
-                  if (record.status === "cancelled") {
+                  if (record.status === "cancelled" || orderInfo.dueAmount > 0) {
                     let presentTotalQty = record.returnedQuantityInfo.reduce(
                       (accm: number, item: any) => {
                         return accm + item.refundQuantity;
@@ -388,9 +388,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     form.validateFields();
+    console.log(loggedInUser);
     let totalRefundAmount: number = 0;
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
-    let lineitems = lineItemsList.map((item: any) => {
+    let lineitems: any[] = [];
+    lineitems = lineItemsList.map((item: any) => {
       let key = `${item.itemCode}+${item.batchInfo.batchNo}`;
       let findQtyValue = values[key];
       if (findQtyValue) {
@@ -436,7 +438,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         return { ...item };
       }
     });
-
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
     payload.approvalLog.sourceInfo.status =
       MedexOrderStatus.CANCELLATION_IN_PROGRESS;
@@ -453,7 +454,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       refundRemarks: values.refundRemarks,
     };
     payload.approvalLog.sourceInfo.cancelInfo = {
-      cancelledRequestedAt: dayjs(new Date()).unix(),
+      cancelledRequestedAt: moment(new Date()).unix(),
       cancelledBy: loggedInUser.resourceId,
       cancelReason: reasonList.find(
         (item: any) => item.value === values.refundType
@@ -463,25 +464,81 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     payload.approvalLog.sourceInfo.refundableAmount =
       roundToTwo(totalRefundAmount);
     payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
-    if (values.refundMode === 1) {
-      payload.approvalLog.approvalType =
-        ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-      payload.approvalLog.sourceInfo.refundInfo = {
-        ...payload.approvalLog.sourceInfo.refundInfo,
-        accountName: values.accountName,
-        accountNo: values.accountNumber,
-        ifsc: values.ifscCode,
-        bankName: values.bankName,
-        accountType: values.accountType,
-      };
-    }
-    let result = await ordersService.createApprovallog(payload);
-    if (result.data.status === "Success") {
-      let message = result.data.approvalHierarchyLog.message;
-      success(message);
-      form.resetFields();
-      setShowReturnPopup(false);
-      router.reload();
+    if (orderInfo.status === "partial_paid") {
+      if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
+        payload.approvalLog.sourceInfo.dueAmount = roundToTwo(orderInfo.dueAmount - roundToTwo(totalRefundAmount));
+        payload.approvalLog.sourceInfo.refundableAmount = 0;
+        payload.approvalLog.sourceInfo.refundAmount = 0;
+        lineitems = lineitems.map((item: any) => {
+          if (item.status === "cancel_requested") {
+            let returnedInfo = item.returnedQuantityInfo;
+            returnedInfo[returnedInfo.length - 1] = {...returnedInfo[returnedInfo.length - 1], status : "approved"};
+            return { ...item, status: "partial_paid" };
+          }
+          return { ...item };
+        })
+        let updateOrderObj = {
+          dueAmount: roundToTwo(orderInfo.dueAmount - roundToTwo(totalRefundAmount)),
+          lineItems: [...lineitems],
+          refundableAmount: 0,
+          refundAmount: 0,
+          cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
+          refundInfo: payload.approvalLog.sourceInfo.refundInfo,
+          changelog: [...orderInfo.changelog, { status: "Cancelled", updatedBy: loggedInUser.resourceId, emailId: loggedInUser.email, updatedAt: moment().unix() }]
+        };
+        let result: any = await new PharmacyOrdersService().updateOrder(updateOrderObj, orderInfo.orderId);
+        if (result) {
+          success("Order Cancelled Successfully");
+          form.resetFields();
+          setShowReturnPopup(false);
+          router.reload();
+        }
+      } else {
+        payload.approvalLog.sourceInfo.dueAmount = 0;
+        payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(roundToTwo(totalRefundAmount) - orderInfo.dueAmount);
+        payload.approvalLog.sourceInfo.refundAmount = roundToTwo(roundToTwo(totalRefundAmount) - orderInfo.dueAmount);
+        if (values.refundMode === 1) {
+          payload.approvalLog.approvalType =
+            ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+          payload.approvalLog.sourceInfo.refundInfo = {
+            ...payload.approvalLog.sourceInfo.refundInfo,
+            accountName: values.accountName,
+            accountNo: values.accountNumber,
+            ifsc: values.ifscCode,
+            bankName: values.bankName,
+            accountType: values.accountType,
+          };
+        }
+        let result = await ordersService.createApprovallog(payload);
+        if (result.data.status === "Success") {
+          let message = result.data.approvalHierarchyLog.message;
+          success(message);
+          form.resetFields();
+          setShowReturnPopup(false);
+          router.reload();
+        }
+      }
+    } else {
+      if (values.refundMode === 1) {
+        payload.approvalLog.approvalType =
+          ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+        payload.approvalLog.sourceInfo.refundInfo = {
+          ...payload.approvalLog.sourceInfo.refundInfo,
+          accountName: values.accountName,
+          accountNo: values.accountNumber,
+          ifsc: values.ifscCode,
+          bankName: values.bankName,
+          accountType: values.accountType,
+        };
+      }
+      let result = await ordersService.createApprovallog(payload);
+      if (result.data.status === "Success") {
+        let message = result.data.approvalHierarchyLog.message;
+        success(message);
+        form.resetFields();
+        setShowReturnPopup(false);
+        router.reload();
+      }
     }
   }
 
