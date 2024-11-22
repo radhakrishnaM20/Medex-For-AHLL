@@ -247,6 +247,7 @@ const ProductData = (props: ProductDataPropType) => {
                   100
             ),
             price: roundToTwo(itemPresent.unitPrice * quantities[item]),
+            priceAfterDiscount: roundToTwo(itemPresent.unitPrice * quantities[item]),
           };
           productPayload.push(obj);
         } else {
@@ -280,6 +281,7 @@ const ProductData = (props: ProductDataPropType) => {
                   100
             ),
             price: roundToTwo(itemPresent.unitPrice * quantities[item]),
+            priceAfterDiscount: roundToTwo(itemPresent.unitPrice * quantities[item]),
           };
 
           if (

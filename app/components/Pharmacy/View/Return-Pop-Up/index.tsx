@@ -454,7 +454,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       refundRemarks: values.refundRemarks,
     };
     payload.approvalLog.sourceInfo.cancelInfo = {
-      cancelledRequestedAt: moment(new Date()).unix(),
+      cancelledRequestedAt: moment().unix(),
       cancelledBy: loggedInUser.resourceId,
       cancelReason: reasonList.find(
         (item: any) => item.value === values.refundType

@@ -155,54 +155,13 @@ const OrderViewComponent = () => {
   };
 
   async function checkoutPartialAmount() {
-    let payload: PharmacyOrdersObject = {
-      clientId: "",
-      facilityInfo: decodedTokenInfo.facility,
-      transactionSource: TransactionSource.PHARMACY,
-      orderRefId: orderInfo.orderId,
-      lineItems: orderInfo.lineItems,
-      successCallback: "",
-      failureCallback: "",
-      webhookUrl: pharmacyOrdersService.successCallback(),
-      customerInfo: {
-        customerId: orderInfo.customerInfo.phUserId,
-        name: orderInfo.customerInfo.name,
-        phoneNumber: orderInfo.customerInfo.phoneNumber,
-        userInfo: orderInfo.customerInfo.userInfo,
-      },
-      checkoutAmount: Number(
-        (orderInfo?.dueAmount).toFixed(2)
-      ),
-      checkoutStatus: "Initiated",
-      isAllowPartialPayment: true,
-      totalDiscountAmount: 0,
-      totalGSTAmount: 0,
-    };
-    payload.customerInfo = {
-      appUserDisplayId: orderInfo.customerInfo.customerId,
-      fullName: orderInfo.customerInfo.name,
-      customerId: orderInfo.customerInfo.customerId,
-      firstName: orderInfo.customerInfo.userInfo.firstName,
-      middleName: "",
-      lastName: orderInfo.customerInfo.userInfo.lastName,
-      email: "",
-      age: 0,
-      gender: "",
-      address: "",
-      phoneNumber: orderInfo.customerInfo?.phoneNumber,
-    };
-    payload.checkoutAmount = payload.checkoutAmount * 100;
-    payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
-    payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
-    let response: any = await checkoutService.paymentCheckoutCreate(payload);
-    if (response) {
-      let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: response?.data?.checkoutId },
+          let updateOrder: any = await pharmacyOrdersService.updateOrder(
+        { checkoutId: orderInfo.checkoutId },
         orderInfo.orderId
       );
       if (updateOrder) {
         let link = await checkoutService.connectRazorpaygateway(
-          response?.data?.checkoutId,
+          orderInfo.checkoutId,
           orderInfo.customerInfo?.phoneNumber,
           orderInfo.customerInfo?.userInfo?.email,
           orderInfo.customerInfo?.phUserId,
@@ -211,7 +170,6 @@ const OrderViewComponent = () => {
         );
         router.push(link);
       }
-    }
   }
 
   function validateConditions(type: string): boolean {
