@@ -209,7 +209,7 @@ const DataTableComponent = () => {
       render(value: any) {
         return (
           <div className="flex items-center w-24">
-            <Statistic valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+            <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
           </div>
         );
       },
@@ -336,12 +336,15 @@ const DataTableComponent = () => {
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
-        limit: 10,
-        skip: 0,
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
         dates: dateRange,
         search: inputSearch,
         orderType: selectType,
       };
+    } else {
+      payload = { limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1, } 
     }
     setLoading(true);
     debouncedFetchProducts(payload);

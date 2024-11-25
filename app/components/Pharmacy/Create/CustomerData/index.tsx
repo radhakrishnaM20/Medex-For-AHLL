@@ -287,12 +287,20 @@ const CustomerDataComponent = (props: any) => {
             { skeleton ? <Skeleton.Input active className="h-6" size="default" /> : <Breadcrumb.Item key={`create`}><Link href={`${activeOrder && activeOrder?.orderId ? `/pharmacy/orders/create?orderId=${activeOrder?.orderId}` : '/pharmacy/orders/create'} `}><span>{activeOrder && activeOrder?.orderId ? "Draft Order" : "New Order"}</span></Link></Breadcrumb.Item>}
           </Breadcrumb>
           <div className="flex items-center gap-4">
+            {skeleton ? 
+            <>
+              <Skeleton.Button active className="h-8 w-24 rounded-md" size="default" />
+              <Skeleton.Button active className="h-8 w-24 rounded-md" size="default" />
+            </>
+            :
+            <>
             { activeOrder && activeOrder?.status === "new" ? <Button style={{ height: "36px", borderRadius: "6px" }} onClick={() => cancelDraftOrder()} className="border-none text-white bg-red-500">Cancel Order</Button> : <Button onClick={() => cancelOrderCreation()}
               className="rounded-md text-md h-8 border-gray-50 font-semibold bg-white text-black focus:border-white shadow-md">
               Cancel
             </Button>}
             { checkoutBtn ? <Dropdown.Button menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }} disabled={products.length === 0} onClick={() => CreateOrder("discount_approval")}>Proceed for Approval</Dropdown.Button> : 
             <Dropdown.Button menu={menuProps} overlayClassName="shadow-md rounded-md" overlayStyle={{ width: "128px" }} disabled={products.length === 0} onClick={() => CreateOrder("checkout")}>Checkout</Dropdown.Button>}
+            </>}
           </div>
         </div>
         <div className="sm:w-2/3 md:w-2/3 lg:w-2/3 xl:w-1/2 flex flex-col gap-4 pl-4">
