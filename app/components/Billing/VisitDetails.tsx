@@ -138,6 +138,7 @@ const VisitDetails = ({
   );
 
   const onItemSelected = async (items: any) => {
+    
     setCheckOutButtonDisbale(() => true)
     setShown(() => false);
     let serviceValidate = false;
@@ -190,8 +191,6 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-
-    // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -500,7 +499,7 @@ const VisitDetails = ({
 
         lineItemsSchema.inclusions = inclusions;
       }
-
+      
       selectedAgreement?.cntRateCards?.map((objRates: any) => {
         if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='increment' &&objRates?.appliedValue) {
           lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));

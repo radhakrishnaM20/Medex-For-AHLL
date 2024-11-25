@@ -21,7 +21,7 @@ const invoicePdf = ( { usersignature,
   objOrderData={objOrderData}
   cancelledItemsFromOrders={cancelledItemsFromOrders}
   invoiceData={invoiceData}
-  hasConsultation={hasConsultation}
+  consultation={hasConsultation}
   headerPref={headerPref}
   footerContentPref={footerPref} creditNote={creditNote}
   creditNoteLineItemData={creditNoteLineItemData}
@@ -95,12 +95,11 @@ export const getServerSideProps=async(context: any)=> {
         const { invoice } = response.data;
 
         if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
-          hasConsultation = invoice.lineItems.some((item: any) => item.itemType === "consultation" && item.careProviderInfo?.visitType === "main");
+          hasConsultation = invoice?.lineItems?.some((item: any) => item?.itemType === "consultation" && item?.careProviderInfo?.visitType === "main");
         }
       }
     })
     .catch((err) => {
-      // console.log(err);
     });
 
   await creditNoteService
