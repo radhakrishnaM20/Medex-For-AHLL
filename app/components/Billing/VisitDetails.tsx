@@ -502,11 +502,11 @@ const VisitDetails = ({
       }
 
       selectedAgreement?.cntRateCards?.map((objRates: any) => {
-        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='increment' &&objRates?.appliedValue) {
+        if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='increment' &&objRates?.appliedValue) {
           lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
-        else  if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement' &&objRates?.appliedValue) {
+        else  if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='decrement' &&objRates?.appliedValue) {
           lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
