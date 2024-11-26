@@ -352,7 +352,7 @@ class OrdersService {
     else {
       return axios({
         method: HTTP_METHODS.PATCH,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}&rejectionReason=${rejectionReason}`
       })
     }
 
