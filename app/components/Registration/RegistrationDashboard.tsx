@@ -54,6 +54,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     handleSubmit,
     control,
     getValues,
+    setValue,
     reset,
     formState: { errors },
   } = useForm();
@@ -2208,6 +2209,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
+      setValue("communicationMobileType", schemaData?.appUserInfo?.communicationMobileType)
+      setCommMobileNum(schemaData?.appUserInfo?.communicationMobileType);
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
       dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
@@ -5540,14 +5543,44 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
                     <div className="col-span-6 sm:col-span-3 -mt-2">
                       <label className="flex mb-2">Communication Mobile Number</label>
-                      <Controller render={({field}) => (
-                      <Radio.Group {...field} className="flex" defaultValue={"primary"} onChange={(e: RadioChangeEvent) =>  setCommMobileNum(e.target.value)}>
-                        <Radio value={"primary"}>Primary Number</Radio>
-                        <Radio value={"alternate"}>Alternate Number</Radio>
-                      </Radio.Group>
-                      )}>
-
-                      </Controller>
+                      <Controller
+                        render={({ field }) => (
+                          <div className="flex items-center gap-2">
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                {...field}
+                                value="primary"
+                                className="pl-2"
+                                checked={commMobileNum === "primary"} // Check if value matches 'primary'
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setValue("communicationMobileType", value); // Update form state
+                                  setCommMobileNum(value); // Optionally update external state
+                                }}
+                              />
+                              Primary Number
+                            </label>
+                            <label className="flex items-center gap-2">
+                              <input
+                                type="radio"
+                                {...field}
+                                value="alternate"
+                                checked={commMobileNum === "alternate"} // Check if value matches 'alternate'
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setValue("communicationMobileType", value); // Update form state
+                                  setCommMobileNum(value); // Optionally update external state
+                                }}
+                              />
+                              Alternate Number
+                            </label>
+                          </div>
+                        )}
+                        name="communicationMobileType"
+                        control={control}
+                        rules={{ required: false }}
+                      />
                     </div>
                   </div>
                 </div>
