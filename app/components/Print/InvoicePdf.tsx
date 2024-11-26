@@ -163,7 +163,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
     }
   };
 
-  
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -1562,17 +1562,18 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
                                       )
                                     )
                                       ? Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
+                                        // invoiceData?.totalAmount -
+                                        // localTotalPaidAmount
                                       ).toFixed(2)
                                       : Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
+                                        // invoiceData?.totalAmount -
+                                        // localTotalPaidAmount
                                       ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}

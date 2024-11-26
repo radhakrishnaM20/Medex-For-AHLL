@@ -344,6 +344,7 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
+    
     if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
@@ -439,9 +440,7 @@ export default function MedexUid() {
         )
       }
     })
-    // console.log("billingObject", billingObject)
-
-
+    
     if (flowName === MedexOrderType.LEADS) {
       router.push({
         pathname: "/leads/createLead",
@@ -470,15 +469,8 @@ export default function MedexUid() {
           pathname: "../billing/corporatebill",
           query: { visitId: visitdetails.data.ahllVisitId },
         });
-        // Router.push(
-        //   "../billing/corporatebill?visitId=" + visitdetails.data.ahllVisitId
-        // );
       }
-      // if (flowName === MedexOrderType.ADD_DEPOSIT) {
-      //   setShowPatientDeposit(true);
-      // }
     }
-
   };
   const getAgeFromEpoch = (date: any) => {
     return new Date().getFullYear() - new Date(dateNew(date)).getFullYear();

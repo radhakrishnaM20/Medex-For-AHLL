@@ -160,6 +160,7 @@ const CorporateBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    setSelectedAgreement(() => { });
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
@@ -449,11 +450,6 @@ const CorporateBill = () => {
 
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
-        // console.log(
-        //   apiSchemaFormat,
-        //   apiSchemaData,
-        //   "apiSchemaFormat-apiSchemaData"
-        // );
       }
 
       if (router?.query?.leadId) {
@@ -1941,7 +1937,7 @@ const CorporateBill = () => {
                       rateCardId={selectedAgreement?.rateCards}
                       setDiscountInfo={setDiscountInfo}
                       discountInfo={discountInfo}
-                      orderType={OrderType?.corporate_agreement}
+                      orderType={OrderType?.CORPORATE_AGREEMENT}
                       itemsFromRateCard={itemsFromRateCard}
                       setItemsFromRateCard={setItemsFromRateCard}
                       tableItemData={tableItemData}

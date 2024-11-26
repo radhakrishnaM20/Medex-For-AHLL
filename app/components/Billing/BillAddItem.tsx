@@ -206,11 +206,12 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
+    
     if (orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);
       allSkusFromRateCards(rateCardId);
-      // alert('Hello');
+      
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
@@ -924,11 +925,11 @@ const BillAddItem = ({
       }
 
       selectedAgreement?.rateCards?.map((objRates: any) => {
-        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='increment') {
+        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'increment') {
           lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
-        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement') {
+        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'decrement') {
           lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }

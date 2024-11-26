@@ -789,7 +789,7 @@ const CorporateItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-3 whitespace-nowrap mt-2 text-sm text-gray-500 flex">
+                          <td className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                             {contest?.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
                                 ? Number(contest?.taxAfterDiscount)?.toFixed(2)
@@ -840,7 +840,7 @@ const CorporateItemsList = ({
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                            <td scope="col" className="px-2 py-3 whitespace-nowrap text-sm text-gray-500 flex">
+                            <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                               {contest?.netValue
                                 ? isFloat(contest?.netValue - contest?.sponsorshipAmount)
                                   ? Number(contest?.netValue - contest?.sponsorshipAmount)?.toFixed(2)
@@ -859,9 +859,10 @@ const CorporateItemsList = ({
                                       DiscountType.RUPEE ?? "₹"}
                                   </p>
                                 </div>
-                              ) : (
-                                "N/A"
-                              )}
+                              ) 
+                              : 
+                              ('0%')
+                              }
                               )
 
 
