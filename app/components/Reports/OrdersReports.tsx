@@ -313,7 +313,7 @@ function OrdersReports() {
                     const fieldName = dateParamField.trim().replace(/\s+/g, '_');
                     return `${fieldName}: { _gte: "${fromDate}", _lte: "${toDate}" }`;
                 })() : (() => {
-                    const fromDate = epochToScmDate(dateFilters?.from);
+                    const fromDate = epochFromScmDate(dateFilters?.from);
                     const toDate = epochToScmDate(dateFilters?.to);
                     return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
                 })();
@@ -441,6 +441,10 @@ function OrdersReports() {
     };
     function epochToScmDate(epochTimestamp) {
         return moment.unix(epochTimestamp).utc().format('DD-MM-YYYY');
+
+    }
+    function epochFromScmDate(epochTimestamp) {
+        return moment.unix(epochTimestamp).utcOffset("+06:30").format('DD-MM-YYYY');
 
     }
     function epochToDate(epochTimestamp) {
