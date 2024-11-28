@@ -59,7 +59,7 @@ const CancelRemarksDialogBox = ({
   const disableModule = () => {
     setOpenCancelRemarks(false);
   };
-  
+
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
 
@@ -101,11 +101,15 @@ const CancelRemarksDialogBox = ({
       setRefBillNo(() => ApiData?.cancelRefBillNo);
       getOrderdetailsByBillNo(ApiData?.cancelRefBillNo);
     }
-   
+
   }, [getScopes?.length, reasonList]);
 
   const reasonHandler = (e: any) => {
-    setReason(e.target.value);
+    if (e.target.value === 'null') {
+      setReason(() => "")
+    } else {
+      setReason(e.target.value);
+    }
     if (ApiData?.cancelInfo === undefined || ApiData?.cancelInfo === null) {
     } else {
       ApiData.cancelInfo.cancelReason = reason;
@@ -150,7 +154,18 @@ const CancelRemarksDialogBox = ({
         reason === null ||
         reason === ""
       ) {
-        setAlertMessage("Please select Reason for Cancellation");
+        setAlertMessage("Please Select Reason For Cancellation");
+        setAlertMessageStatus(true);
+        return;
+      }
+      else if (
+
+        refBillNo === undefined ||
+        refBillNo === null ||
+        refBillNo === "" ||
+        refBillNo === " "
+      ) {
+        setAlertMessage("Please Enter New Bill.No");
         setAlertMessageStatus(true);
         return;
       } else {
@@ -166,21 +181,25 @@ const CancelRemarksDialogBox = ({
 
   const getOrderdetailsByBillNo = async (objRefBillNo: any) => {
     setLoading(() => true);
-
-    if (objRefBillNo) {
-      let orderBillId: any = await ordersService.getOrderByOrderBillId(objRefBillNo);
-      if (orderBillId?.data?.order) {
-        setRefBillDetails(() => orderBillId?.data?.order);
+    try {
+      if (objRefBillNo) {
+        let orderBillId: any = await ordersService.getOrderByOrderBillId(objRefBillNo);
+        if (orderBillId?.data?.order) {
+          setRefBillDetails(() => orderBillId?.data?.order);
+        }
+        else {
+          setAlertMessage(`No data found against bill no : ${objRefBillNo}`);
+          setAlertMessageStatus(true);
+        }
+      } else {
+        if (disabled === false) {
+          setAlertMessage("Please enter bill no");
+          setAlertMessageStatus(true);
+        }
       }
-      else {
-        setAlertMessage(`No data found against bill no : ${objRefBillNo}`);
-        setAlertMessageStatus(true);
-      }
-    } else {
-      if (disabled === false) {
-        setAlertMessage("Please enter bill no");
-        setAlertMessageStatus(true);
-      }
+    } catch (error: any) {
+      setAlertMessage(`${error?.message}`);
+      setAlertMessageStatus(true);
     }
     setLoading(() => false);
   }
@@ -240,7 +259,7 @@ const CancelRemarksDialogBox = ({
                                       placeholder="Please select reason"
                                       onChange={(e) => reasonHandler(e)}
                                     >
-                                      <option >Select</option>
+                                      <option value="null">Select</option>
                                       {reasonList?.map((reason: any, idx: any) => (
                                         <option key={idx} value={reason} style={{ marginLeft: "20px" }}>
                                           {reason}
@@ -328,7 +347,7 @@ const CancelRemarksDialogBox = ({
                             </div>
                             <div className="col-span-1">
                               <label className="text-sm ml-1">
-                                New Bill No
+                                New Bill No <span className="text-red-600">*</span>
                               </label>
                               <input
                                 type="text"
@@ -338,7 +357,9 @@ const CancelRemarksDialogBox = ({
                                 disabled={disabled}
                                 className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                 value={refBillNo}
-                                onChange={(e: any) => setRefBillNo(e.target.value)}
+                                onChange={(e: any) => {
+                                  setRefBillNo(e.target.value);
+                                }}
                                 placeholder="New Bill No"
                               />
                             </div>
@@ -427,7 +448,7 @@ const CancelRemarksDialogBox = ({
 
                         </>
                     }
-                   
+
                     <>
                       <div className="grid grid-cols-2 gap-4">
 
@@ -448,9 +469,9 @@ const CancelRemarksDialogBox = ({
                             type="button"
 
                             onClick={handleValidation}
-                            disabled={reason === undefined || reason === null || reason === ""}
+                            disabled={(reason === undefined || reason === null || reason === "") && (refBillNo === undefined || refBillNo === null || refBillNo === "")}
                             className={
-                              reason === undefined || reason === null || reason === ""
+                              (reason === undefined || reason === null || reason === "") && (refBillNo === undefined || refBillNo === null || refBillNo === "")
                                 ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                                 : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                             }
