@@ -203,7 +203,9 @@ const CancelRemarksDialogBox = ({
     }
     setLoading(() => false);
   }
-
+  const close = () => {
+    setOpenCancelRemarks(false);
+  };
   return (
     <>
       <div>
@@ -235,6 +237,29 @@ const CancelRemarksDialogBox = ({
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
                 <Dialog.Panel className="relative bg-onPrimary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 w-3/4">
+
+                  <div className="absolute top-0 right-0 m-3 flex items-center">
+                    <button
+                      type="button" 
+                      className="btn-close box-content w-6 h-7 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
+                      onClick={() => close()}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-7 w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
+                  </div>
                   <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
                     {
                       (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) === 100 || ApiData?.dueAmount > 0) ?
@@ -434,7 +459,7 @@ const CancelRemarksDialogBox = ({
                                   refBillDetail?.dueAmount
                                 }
                               </div>
-                            </div> : null
+                            </div> : ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS && refBillNo && !refBillDetail ? 'Bill No is not validated' : null
                           }
 
 
