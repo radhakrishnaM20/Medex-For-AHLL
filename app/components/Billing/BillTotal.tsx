@@ -1127,7 +1127,7 @@ const BillTotal = ({
     tableItemData,
     router, discountInfo,
     VALUE_TRANSFER_APPROVAL_PENDING,
-    ApiData?.valueTransferInfo?.lineItems
+    ApiData?.valueTransferInfo?.lineItems, localTotalDueAmount
   ])
 
 
@@ -1507,21 +1507,16 @@ const BillTotal = ({
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
     }
-    // console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
+    console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
     if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
-      // setTotalDueAmount(() => Number(tempDueAmount));
       localTotalDueAmount = Number(tempDueAmount);
       localTotalRefundableAmount = 0;
-
-
     } else {
       tempDueAmount = Number(tempDueAmount);
-      // setTotalDueAmount(() => 0);
       localTotalDueAmount = 0;
       localTotalRefundableAmount = Number(tempDueAmount);
     }
-
   };
 
   const postBillDiscountAmount = () => {
@@ -1529,7 +1524,7 @@ const BillTotal = ({
       localTotalRefundForPostBillDiscount = apiSchemaData?.postBillDiscount?.refundOnPostBill;
     }
   }
-  
+
   const calculatRefundedSponsorAmount = () => {
     localRefundedToSponsor = apiSchemaData?.lineItems?.reduce(
       (acc: any, item: any) => {
@@ -1540,9 +1535,9 @@ const BillTotal = ({
       },
       0
     );
-   
+
   };
-  
+
   return (
     <>
       <div>
@@ -1615,7 +1610,7 @@ const BillTotal = ({
             <dd>
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {isFloat(totalPaidAmount)
+                {tableItemData?.length === 0 ? "0.00" : isFloat(totalPaidAmount)
                   ? Number(totalPaidAmount).toFixed(2)
                   : totalPaidAmount + ".00"}
               </div>
@@ -1684,9 +1679,10 @@ const BillTotal = ({
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                 {
-                  isFloat(totalDueAmount)
-                    ? Number(totalDueAmount).toFixed(2)
-                    : totalDueAmount + ".00"
+                  tableItemData?.length === 0 ? "0.00" :
+                    isFloat(totalDueAmount)
+                      ? Number(totalDueAmount).toFixed(2)
+                      : totalDueAmount + ".00"
                   // apiSchemaData?.valueTransferInfo?.dueAmount > 0
                   //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
                   //     ? Number(apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2)
