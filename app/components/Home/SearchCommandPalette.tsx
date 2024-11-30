@@ -474,7 +474,7 @@ export const SearchCommandPalette = ({
     if (isValid === true) {
       if (registrationType === "newBookAppointment") {
         router.push({
-          pathname: "/Registrations/registrationDashboard",
+          pathname: "/registrations/user",
           query: {
             userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
             registrationType: registrationType,
@@ -483,7 +483,7 @@ export const SearchCommandPalette = ({
         });
       } else {
         router.push({
-          pathname: "/Registrations/registrationDashboard",
+          pathname: "/registrations/user",
           query: {
             userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
             registrationType: registrationType,
@@ -503,7 +503,7 @@ export const SearchCommandPalette = ({
     let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
       router.push({
-        pathname: "/Registrations/bookAppointments",
+        pathname: "/registrations/bookAppointments",
         query: {
           userPhoneNumber: phnNumber ? phnNumber : capPhoneNumber,
           registrationType: "newBookAppointment"
@@ -926,7 +926,7 @@ export const SearchCommandPalette = ({
                                                 onClick={(e) => {
                                                   router.push({
                                                     pathname:
-                                                      "/Registrations/registrationDashboard",
+                                                      "/registrations/user",
                                                     query: {
                                                       userPhoneNumber: phnNumber,
                                                       relation: relation,
@@ -1277,11 +1277,11 @@ export const SearchCommandPalette = ({
                             localStorage.setItem("UserUhid", userDataOnClick?.uhid, selectedUhid);
                             let newURL: any;
                             registrationType === "capAppointment" ?
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
-                              newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
+                              newURL = `${window.location.origin}/registrations/user?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                              newURL = `${window.location.origin}/registrations/user?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                             window.location.replace(newURL);
                             // router.push({
-                            //   pathname: "/Registrations/registrationDashboard",
+                            //   pathname: "/registrations/user",
                             //   query: { prismUHId: selectedUhid,
                             //     editStatus: true,
                             //     comingFromPrism: true}
@@ -1362,8 +1362,8 @@ export const SearchCommandPalette = ({
                               setNoUserFound(false);
                               let newURL: any;
                               registrationType === "capAppointment" ?
-                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
-                                newURL = `${window.location.origin}/Registrations/registrationDashboard?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
+                                newURL = `${window.location.origin}/registrations/user?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true&registrationType=CAP&capID=${capID}` :
+                                newURL = `${window.location.origin}/registrations/user?prismUHId=${userDataOnClick?.uhid}&editStatus=true&comingFromPrism=true`;
                               window.location.replace(newURL);
                             }}
                           >

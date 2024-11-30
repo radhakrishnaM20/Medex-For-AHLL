@@ -2,7 +2,7 @@ import React from "react";
 import { useState } from "react";
 import Fuse from "fuse.js";
 import Pagination from "../Billing/Pagination";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { useEffect } from "react";

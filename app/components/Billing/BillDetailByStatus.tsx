@@ -23,7 +23,7 @@ import {
 } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "./TrackApprovalsSlider";
 import AlertMesseages from "../../components/Billing/AlertMesseages";

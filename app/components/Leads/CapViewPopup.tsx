@@ -164,7 +164,7 @@ export default function CapViewPopup({
           setAlertMessageStatus(() => true);
           if (userDetails?.appUserDisplayId) {
             router.push({
-              pathname: `/Registrations/registrationDashboard`,
+              pathname: `/registrations/user`,
               query: {
                 prismUHId: userDetails?.appUserDisplayId,
                 editStatus: true,

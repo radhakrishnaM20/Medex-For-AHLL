@@ -8,7 +8,7 @@ import ordersService from "../../services/orders.service";
 import moment from "moment";
 import EditTemplateModal from "./EditTemplateModal";
 import { DatePicker, Button } from "antd";
-import "antd/dist/antd.css";
+
 import NProgress from "nprogress";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";

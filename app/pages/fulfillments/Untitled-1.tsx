@@ -11,7 +11,7 @@ import Pagination from "../../components/Billing/Pagination";
 import { dateNew, paginateIndex } from "../../components/Billing/ReUsableFunctions";
 import ordersService from "../../services/orders.service";
 import { Status } from "../../constants/orders.constants";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";

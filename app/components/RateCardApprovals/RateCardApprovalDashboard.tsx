@@ -17,7 +17,7 @@ import {
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import Loader from "../Billing/Loader";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import rateCardApprovalService from "../../services/rateCardApprovals.service";

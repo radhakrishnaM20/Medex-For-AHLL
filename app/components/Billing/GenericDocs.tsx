@@ -10,9 +10,7 @@ const GenericDocs = ({ medexUserId }: any) => {
     const [Orderslist, setOrderslist] = useState<any>([]);
     const [loading, setLoading] = useState(false);
     const [openModal, setOpenModal] = useState(false);
-    const loggedInUser: any = useAppSelector(
-        (state) => state.loggedInUserInfo
-    );
+    const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
 
     const Ordersbyid = async () => {
         setOpenModal(() => true);

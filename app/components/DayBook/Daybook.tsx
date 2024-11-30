@@ -9,7 +9,7 @@ import masterApprovalService from "../../services/master-approvals.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { DatePicker, Button } from "antd";
 import moment from "moment";
-import "antd/dist/antd.css";
+
 import React, { useEffect, useState, useRef } from "react";
 import usersService from "../../services/users.service";
 import { useAppSelector } from "../../redux/hooks";

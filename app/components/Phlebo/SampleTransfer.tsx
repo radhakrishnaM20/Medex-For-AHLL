@@ -7,7 +7,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Barcode from "react-barcode";
 import AlertModal from "./AlertModal";
 import { DatePicker, Button } from "antd";
-import "antd/dist/antd.css";
+
 import { filter } from "rxjs";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";

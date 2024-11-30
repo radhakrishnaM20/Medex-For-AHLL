@@ -13,7 +13,7 @@ import Model from '../Billing/model';
 import ReportsPopUp from './reporstPopUp';
 import { DatePicker, Button } from "antd";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
-import "antd/dist/antd.css";
+
 import GenerateReportPopup from './GenerateReportPopup';
 import hasuraService from '../../services/hasura.service';
 import DailogBox from '../Billing/DailogBox';

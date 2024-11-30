@@ -8,7 +8,7 @@ import NProgress from "nprogress";
 import fulfillmentService from "../../services/fulfillment.service";
 import { toast } from "react-toastify";
 import { Status } from "../../constants/orders.constants";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import FullfillmentSlider from "../../components/fullfillments/fullFillmentsSlider";
 import { medexFulfillmentDisplayName, MedexFulfillmentStatus } from "../../models/MedexOrder";

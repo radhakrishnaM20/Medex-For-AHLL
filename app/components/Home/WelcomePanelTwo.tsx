@@ -58,7 +58,7 @@ const WelcomePanelTwo = () => {
 
     return (
         <>
-            <div id="newsletter-banner" tabindex="-1" class="fixed top-0 z-50 flex justify-start md:w-[70%] lg:w-[80%] xl:w-[85%] 2xl:w-[100%] p-2 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 dark:border-gray-600 shadow-md">
+            {/* <div id="newsletter-banner" tabindex="-1" class="fixed top-0 z-50 flex justify-start md:w-[70%] lg:w-[80%] xl:w-[85%] 2xl:w-[100%] p-2 border-b border-gray-200 bg-gray-50 dark:bg-gray-700 dark:border-gray-600 shadow-md">
                 <div className="flex items-start capitalize flex-shrink-0 w-full sm:w-auto" >
                     <h1 className="ml-3  text-lg font-bold leading-7 sm:leading-9 sm:truncate text-customColor" style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                         Hello, {user.name}
@@ -105,7 +105,7 @@ const WelcomePanelTwo = () => {
                         </svg>
                     </div>
                 </div>
-            </div>
+            </div> */}
             <div>
                 <SearchCommandPalette
                     show={show}

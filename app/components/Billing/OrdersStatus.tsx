@@ -14,7 +14,7 @@ import {
 } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import depositservice from "../../services/deposit.service";

@@ -625,6 +625,17 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancellationDaysByOrderId}/${orderId}/days/${NoOfCancelDays}`
     });
   }
+
+  async getCustomerOrderInfo(phoneNumber: string) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersCharts}/${phoneNumber}` });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
 }
 const ordersService = new OrdersService();
 export default ordersService;

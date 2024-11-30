@@ -51,7 +51,7 @@
 //     }
 //   }
 //   const resgisterNewUser = (data: any) => {
-//     router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}Registrations/registrationDashboard?userPhoneNumber=${data?.customerInfo?.phone}`);
+//     router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}registrations/user?userPhoneNumber=${data?.customerInfo?.phone}`);
 //   }
 
 //   return (

@@ -5,7 +5,7 @@ import { useAppSelector } from "../../redux/hooks";
 import leadsService from "../../services/lead.service";
 import Modal from "../Billing/Modal";
 import ItemsList from "./ItemList";
-import "antd/dist/antd.css";
+
 import PatientInfo from "./patientInfo";
 import Router from "next/router";
 import Fuse from "fuse.js";

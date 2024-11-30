@@ -1,0 +1,243 @@
+import { useEffect, useState } from "react";
+import { Pie } from "@ant-design/charts";
+import { useAppSelector } from "../../../../redux/hooks";
+import { RootState } from "../../../../redux/store";
+import { PREFERENCE_TYPES } from "../../../../constants";
+import loyaltyPointsService from "../../../../services/loyaltyPoints.service";
+import {
+  Button,
+  Card,
+  Checkbox,
+  Col,
+  Divider,
+  Row,
+  Select,
+  Skeleton,
+  Statistic,
+  Tooltip,
+} from "antd";
+import { HomeIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
+
+import GreedyIcon from "../../../../public/images/greedy.svg"; // Import your SVGs as React components
+import ArrogantIcon from "../../../../public/images/arrogant.svg";
+import RichIcon from "../../../../public/images/rich.svg";
+import HappyIcon from "../../../../public/images/happy.svg";
+import ordersService from "../../../../services/orders.service";
+import depositservice from "../../../../services/deposit.service";
+import patientDepositService from "../../../../services/patientDeposit.service";
+
+const icons = [
+  {
+    key: "greedy",
+    label: "Greedy",
+    icon: <GreedyIcon width={36} height={36} />,
+  },
+  {
+    key: "arrogant",
+    label: "Arrogant",
+    icon: <ArrogantIcon width={36} height={36} />,
+  },
+  { key: "rich", label: "Rich", icon: <RichIcon width={36} height={36} /> },
+  { key: "happy", label: "Happy", icon: <HappyIcon width={36} height={36} /> },
+];
+
+const CustomerDetails = (props: any) => {
+  const { loading, customerInfo } = props;
+  const [loyaltyPoints, setLoyaltyPoints] = useState<any>();
+  const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
+  const [pieData, setPieData] = useState<any>({
+    data: [{ key: "1", type: "Orders", value: 1 }],
+    angleField: "value",
+    height: 400,
+    width: 400,
+    colorField: "type",
+    label: {
+      text: "value",
+      style: {
+        fontWeight: "bold",
+      },
+    },
+    innerRadius: 0.6,
+    legend: {
+      color: {
+        title: false,
+        position: 'bottom',
+        rowPadding: 5,
+      },
+    },
+    annotations: [
+      {
+        type: 'text',
+        style: {
+          text: 'Orders',
+          x: '50%',
+          y: '50%',
+          textAlign: 'center',
+          fontSize: 40,
+          fontStyle: 'bold',
+        },
+      },
+    ],
+  });
+  const handleClick = (iconKey: string) => {
+    setSelectedIcon(iconKey === selectedIcon ? null : iconKey); // Toggle selection
+  };
+
+  const getLoyaltyPointsByMobileNo = async (schema: any, isActive: boolean) => {
+    try {
+      const objLoyaltyPoints =
+        await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
+      const dataCharts: any = await ordersService.getCustomerOrderInfo(
+        customerInfo?.appUserInfo?.mobileNumber
+      );
+      const depositBalance = await patientDepositService.getPatientDepositByAppUserDisplayId(customerInfo?.appUserDisplayId);
+      let totalAmount = Number(parseFloat(depositBalance.data.singlePatientDepositData.totalBalance)/100).toFixed(2);
+      setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
+      setLoyaltyPoints({
+        ...loyaltyPoints,
+        isActive: isActive,
+        storeCode: schema?.StoreCode,
+        businessUnit: schema?.BusinessUnit,
+        depositAmt: totalAmount,
+        loyaltyPoints:
+          objLoyaltyPoints?.data?.customerLoyalty?.CustomerData
+            ?.AvailableCredits,
+        tier: objLoyaltyPoints?.data?.customerLoyalty?.CustomerData?.Tier,
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  async function getLoyaltyPoints() {
+    const oneApolloConfig = getScopes?.filter(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.ONE_APOLLO_CONFIG
+    );
+    // console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
+
+    if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
+      // alert('Hello...!!!');
+      if (
+        customerInfo?.appUserInfo?.mobileNumber !== undefined &&
+        customerInfo?.appUserInfo?.mobileNumber !== null &&
+        customerInfo?.appUserInfo?.mobileNumber !== ""
+      ) {
+        let schema = {
+          MobileNumber: customerInfo?.appUserInfo?.mobileNumber,
+          BusinessUnit: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloBU,
+          StoreCode: oneApolloConfig?.[0]?.preferenceInfo?.oneApolloStoreCode,
+        };
+        await getLoyaltyPointsByMobileNo(
+          schema,
+          oneApolloConfig?.[0]?.preferenceInfo?.isActive
+        );
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (
+      Object.keys(getScopes).length > 0 &&
+      Object.keys(customerInfo).length > 0
+    ) {
+      getLoyaltyPoints();
+    }
+  }, [customerInfo, getScopes]);
+
+  return (
+    <div className="mt-4">
+      <Row gutter={16} className="h-full">
+        {/* Card 1 (70% width, full height) */}
+        <Col span={17} className="h-full">
+          <Card title="General Info" bordered className="h-full mb-4">
+            <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
+              <Pie {...pieData} />
+              <div className="ml-4 flex flex-col gap-4">
+                <Statistic
+                  title="Loyalty Points"
+                  value={
+                    loyaltyPoints?.loyaltyPoints
+                      ? `${loyaltyPoints?.loyaltyPoints} (${loyaltyPoints?.tier})`
+                      : 0
+                  }
+                />
+                <Statistic
+                  title="Deposit Balance"
+                  value={
+                    loyaltyPoints?.depositAmt ? loyaltyPoints?.depositAmt : 0
+                  }
+                />
+              </div>
+            </div>            
+          </Card>
+          { customerInfo?.employerInfo?.employerName.length > 0 && <Card title="Sponsor Info">
+            <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
+              <Statistic title="Sponsor Name/ TPA Details" value={customerInfo?.employerInfo?.employerName} />
+              <Statistic title="Employee Id" value={customerInfo?.employerInfo?.employeeId} />
+            </div>
+          </Card>}
+        </Col>
+        <Col span={7} style={{ height: "100%" }}>
+          <Card
+            title="Contact Info"
+            bordered
+            className="mb-4"
+            style={{ height: "33.3%" }}
+          >
+            <div className="flex flex-col gap-2 overflow-x-auto scrollbar-hide" style={{ flex: 1 }}>
+              <Statistic
+                title="Contact Details"
+                prefix={<PhoneIcon width={18} height={18} />}
+                formatter={(value: any) => <>{value}</>}
+                value={customerInfo?.appUserInfo?.mobileNumber.toString()}
+              />
+              <Statistic
+                title=""
+                prefix={<MailIcon width={18} height={18} />}
+                value={customerInfo?.appUserInfo?.email}
+              />
+              <Statistic
+                title=""
+                prefix={<HomeIcon width={18} height={18} />}
+                value={customerInfo?.appUserInfo?.temporaryAddress?.address}
+              />
+            </div>
+          </Card>
+          <Card title="Family Info"
+            bordered
+            className="mb-4"
+            style={{ height: "33.3%" }}>
+              <div className="mb-2 w-[100%]">
+              <label htmlFor="familyMembers">Family Members</label>
+              <Select
+                id="familyMembers"
+                className="w-full"
+                placeholder="Select Family Members"
+              />
+            </div>
+          </Card>
+          <Card title="Customer Feedback" bordered style={{ height: "33.3%" }}>
+            <div className="flex justify-around overflow-x-auto scrollbar-hide my-3 py-2">
+              {icons.map(({ key, label, icon }) => (
+                <Tooltip title={label}>
+                  <Button
+                    key={key}
+                    type="link"
+                    onClick={() => handleClick(key)}
+                    className="cursor-pointer"
+                  >
+                    {icon}
+                  </Button>
+                </Tooltip>
+              ))}
+            </div>
+          </Card>
+        </Col>
+      </Row>
+    </div>
+  );
+};
+
+export default CustomerDetails;

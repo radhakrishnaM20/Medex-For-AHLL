@@ -31,7 +31,7 @@ import {
 import { useRouter } from "next/router";
 import Loader from "../Billing/Loader";
 import { PREFERENCE_TYPES } from "../../constants";
-import bookAppointments from "../../pages/Registrations/bookAppointments";
+import bookAppointments from "../../pages/registrations/bookAppointments";
 import bookappointment from "../../services/bookappointment.service";
 import { Sku_Type } from "../../models/MedexSku";
 import exp from "constants";

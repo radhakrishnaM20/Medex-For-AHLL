@@ -4,27 +4,24 @@ import { ExclamationIcon } from "@heroicons/react/outline";
 import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
 
-
-
-const DailogBox = ({ open, setOpen, titleDataValue, routingPath}: any) => {
-
-
-    // console.log(schemaData, "qwerty")
-    const [isBrowser, setIsBrowser] = useState(false);
+const DailogBox = ({ open, setOpen, titleDataValue, routingPath }: any) => {
   const router = useRouter();
+
+  // Function to close the dialog and redirect
   const disableModule = () => {
-    setOpen(false);
+    setOpen(false); // Close the dialog
     if (
       titleDataValue === "Updated Successfully" ||
-      titleDataValue === "Created Successfully" 
+      titleDataValue === "Created Successfully" ||
+      titleDataValue === "Updated Feedback Successfully"
     ) {
-      router.push(routingPath);
+      router.push(routingPath); // Redirect to the given routing path
     }
   };
-  //console.log(titleDataValue, "title data value");
+
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={setIsBrowser}>
+      <Dialog as="div" className="relative z-10" onClose={setOpen}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -50,8 +47,10 @@ const DailogBox = ({ open, setOpen, titleDataValue, routingPath}: any) => {
             >
               <Dialog.Panel className="relative bg-white rounded-lg px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-sm sm:w-full sm:p-6">
                 <div>
+                  {/* Conditional icons based on success or error */}
                   {titleDataValue === "Updated Successfully" ||
-                  titleDataValue === "Created Successfully" || titleDataValue === "Updated Feedback Successfully"  ? (
+                  titleDataValue === "Created Successfully" ||
+                  titleDataValue === "Updated Feedback Successfully" ? (
                     <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
                       <CheckIcon
                         className="h-6 w-6 text-green-600"
@@ -93,4 +92,5 @@ const DailogBox = ({ open, setOpen, titleDataValue, routingPath}: any) => {
     </Transition.Root>
   );
 };
+
 export default DailogBox;

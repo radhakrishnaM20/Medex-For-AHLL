@@ -16,7 +16,7 @@ const { RangePicker } = DatePicker;
 import Pagination from "../Billing/Pagination";
 import Fuse from "fuse.js";
 import { addDays, isToday } from "date-fns";
-import "antd/dist/antd.css";
+
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
 import 'moment-timezone';

@@ -34,7 +34,6 @@ import PatientConsentFormModal from "./PatientConsentFormModal";
 import ordersService from "../../services/orders.service";
 import "react-datepicker/dist/react-datepicker.css";
 import utilService from "../Utility/util_service";
-import "antd/dist/antd.css";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import InfiniteScroll from "react-infinite-scroll-component";

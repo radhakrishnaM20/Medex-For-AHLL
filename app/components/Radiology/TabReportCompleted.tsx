@@ -14,7 +14,7 @@ import {
   MedexDiagnosisStatusDisplayName,
 } from "../../models/MedexOrder";
 import { toast } from "react-toastify";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button } from "antd";
 import moment from "moment";
 import { RadiologyStatus } from "../../models/MedexOrder";

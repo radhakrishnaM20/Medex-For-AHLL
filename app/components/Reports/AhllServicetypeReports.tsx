@@ -11,7 +11,7 @@ import { LeadStatus } from "../../models/Lead";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 const { RangePicker } = DatePicker;
-import "antd/dist/antd.css";
+
 import { ahllServiceTypes } from "../../models/MedexOrder";
 import { dateNewr } from "../Billing/ReUsableFunctions";
 import configService from "../../config";

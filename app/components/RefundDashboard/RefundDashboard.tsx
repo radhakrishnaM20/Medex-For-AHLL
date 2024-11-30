@@ -11,7 +11,7 @@ import Fuse from "fuse.js";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import creditNoteService from "../../services/creditNote.service";
-import "antd/dist/antd.css";
+
 import { DatePicker, Button, Checkbox } from "antd";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { Printer } from "heroicons-react";

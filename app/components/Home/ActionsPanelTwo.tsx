@@ -1,10 +1,8 @@
 import React, { useEffect } from "react";
 import {
     AcademicCapIcon,
-    BadgeCheckIcon,
     CalendarIcon,
     CashIcon,
-    ClockIcon,
     ExclamationCircleIcon,
     ReceiptRefundIcon,
     DocumentReportIcon,
@@ -391,11 +389,6 @@ const ActionsPanelTwo = () => {
                 }
             });
         });
-        // console.log(
-
-        //   scopesFromPreference,actions,
-        //   "action scopes to disoplay"
-        // );
 
         setFirstActionList(firstScopesToDisplay);
         setSecondActionList(secondaryScopesToDisplay);
@@ -407,7 +400,7 @@ const ActionsPanelTwo = () => {
                 setShow={setShow}
                 setSearchField={setSearchField}
             />
-            <div className="flex justify-start pt-16 h-[100%] mb-4 pb-4">
+            <div className="flex justify-start my-4 pb-4">
                 <div className="block relative p-4 rounded shadow-lg bg-white w-[50%] ">
                     <label
                         htmlFor="title"
