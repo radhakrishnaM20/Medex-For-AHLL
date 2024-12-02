@@ -271,6 +271,9 @@ a:hover #iconWrapper {
     height: calc(100vh - 156px);
     overflow: scroll;
 }
+.ant-table-footer {
+    padding: 0px !important;
+}
 
 .ant-upload.ant-upload-select.ant-upload-select-text {
     width: 100%;

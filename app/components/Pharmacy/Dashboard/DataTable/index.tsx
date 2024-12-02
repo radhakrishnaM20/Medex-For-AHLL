@@ -463,7 +463,7 @@ const DataTableComponent = () => {
 
   function footer() {
     return (
-      <div className="bg-background p-2 rounded-md">
+      <div className="bg-gray-200 p-2">
         <Pagination
           current={paginationState.currentPage}
           pageSize={paginationState.pageSize}
