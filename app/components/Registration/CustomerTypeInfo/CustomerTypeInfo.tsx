@@ -98,12 +98,12 @@ const CustomerTypeInfo = (props: any) => {
             </Form.Item>
             <Form.Item
               label="Passport Exipry Date"
-              name={"passportExipryDate"}
+              name={"passportExpiryDate"}
               required={true}
               rules={[{ required: true, message: "Passport Expiry Date is required" }]}
             >
               <DatePicker
-                format={{ format: "DD/MM/YYYY" }}
+                format={{ format: "YYYY-MM-DD" }}
                 className="w-full"
                 placeholder="Select Expiry Date"
                 disabledDate={disablePastDates}

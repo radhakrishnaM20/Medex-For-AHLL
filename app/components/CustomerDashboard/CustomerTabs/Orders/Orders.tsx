@@ -41,7 +41,7 @@ const Orders = (props: any) => {
     } },
     { key: "orderType", dataIndex: "orderType", title: "Order Type" },
     { key: "status", dataIndex: "status", title: "Status", render(value: any) {
-        return <Badge text="Pending" color="#eab308" className="bg-yellow-50 flex items-center p-1 rounded-md border-2 border-yellow-500 rounded-md h-6" />
+        return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
     } },
     { key: "", dataIndex: "", title: "Actions", render() {
       return (
@@ -86,6 +86,7 @@ const Orders = (props: any) => {
       <ConfigProvider>
         <Table
           pagination={false}
+          className="overflow-auto"
           dataSource={tableData}
           loading={loading}
           bordered

@@ -200,21 +200,6 @@ function OpenBill() {
     return dateg;
   };
 
-  // useEffect(() => {
-  //   if (
-  //     dateFilters && loggedInUser?.facilites?.facilityId
-  //       ? loggedInUser?.facilites?.facilityId
-  //       : loggedInUser?.decodedTokenInfo?.facility?.facilityId
-  //   ) {
-  //     getData(dateFilters);
-  //   }
-  // }, [
-  //   loggedInUser?.facilites?.facilityId
-  //     ? loggedInUser?.facilites?.facilityId
-  //     : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-  //   dateFilters,
-  // ]);
-
   /*====================== Pagination Number Logic method Starts   ====================== */
   // Re usable Pagination code in ServiceByStatus Component this paginateIndex Function coming from ServieByStatus Component
   const currentPost = paginateIndex(

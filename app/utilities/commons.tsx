@@ -103,18 +103,18 @@ export function convertRegirstationDataToFormData(data: any): any {
     identificationNumber:
       data?.appUserInfo?.identificationDetails?.identificationNumber || "",
     customerType:
-      data?.appUserInfo?.identificationDetails?.customerType || "domestic",
+      data?.appUserInfo?.identificationDetails?.customerType || ( data?.appUserInfo?.identificationDetails?.isCustomerInternational ? "international" : "domestic"),
     isCustomerVIP:
       data.appUserInfo?.identificationDetails?.isCustomerVip || false,
     isCustomerMLC:
       data.appUserInfo?.identificationDetails?.isCustomerMlc || false,
-    passportNumber: "",
-    passportExpiryDate: "",
-    passportAddress: "",
+    passportNumber: data?.appUserInfo?.identificationDetails?.passportNumber || null,
+    passportExpiryDate: dayjs(data?.appUserInfo?.identificationDetails?.passportExpiryDate, "YYYY-MM-DD") || null,
+    passportAddress: data?.appUserInfo?.identificationDetails?.addressAsPerPassportNumber || null,
     passportRelatedDocuments: [],
-    accompaniedBy: "",
-    policeBatchNumber: "",
-    additionalInformation: "",
+    accompaniedBy: data?.appUserInfo?.identificationDetails?.accompaniedBy || null,
+    policeBatchNumber: data?.appUserInfo?.identificationDetails?.policeBatchNumber || null,
+    additionalInformation: data?.appUserInfo?.identificationDetails?.additionalIformation || null,
     mlcRelatedDocuments: [],
     vipRelatedDocuments: [],
     kinName: "",
@@ -127,13 +127,14 @@ export function convertRegirstationDataToFormData(data: any): any {
     education: null,
     bloodGroup: data?.appUserInfo?.bloodGroup || "",
     workSector: null,
-    sponsorName: null,
+    sponsorName: data?.employerInfo?.employerName || null,
     insurance: null,
-    employeeId: null,
+    employeeId: data?.employerInfo?.employeeId || null,
     documents: [],
     isConsentGiven: data?.appUserInfo?.isConsentGiven || false,
     profileUrl: data?.appUserInfo?.dp || "",
   };
+  debugger
   return userData;
 }
 
