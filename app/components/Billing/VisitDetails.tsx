@@ -106,10 +106,9 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-      // console.log(tempItem, "tempItemtempItemtempItem");
+      
       setConsultationDoctorData({ ...tempItem });
-      // setSelectedDoctorDetails(tempItem);
-      // onItemSelected(tempItem);
+      
       setOpen(false);
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
@@ -131,7 +130,7 @@ const VisitDetails = ({
     if (setVisitAction) {
       setVisitAction(() => true);
     }
-    // setDisableButton(() => false);
+  
   };
 
   const loggedInUser: any = useAppSelector(
@@ -139,6 +138,7 @@ const VisitDetails = ({
   );
 
   const onItemSelected = async (items: any) => {
+    
     setCheckOutButtonDisbale(() => true)
     setShown(() => false);
     let serviceValidate = false;
@@ -191,8 +191,6 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-
-    // console.log("items?.sku?.isDiscountApplicable", items?.isDiscountApplicable)
 
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
@@ -501,8 +499,17 @@ const VisitDetails = ({
 
         lineItemsSchema.inclusions = inclusions;
       }
-
-      // setConsultationData({});
+      
+      selectedAgreement?.cntRateCards?.map((objRates: any) => {
+        if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='increment' &&objRates?.appliedValue) {
+          lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
+        }
+        else  if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='decrement' &&objRates?.appliedValue) {
+          lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
+        }
+      })
 
       let rateCardInfo = {
         rateCardName: items?.rateCardName,

@@ -1,6 +1,6 @@
 import { it } from 'date-fns/locale'
 import React, { useEffect, useState } from 'react'
-import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType } from '../../models/MedexOrder'
+import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType, OrderType } from '../../models/MedexOrder'
 import creditNoteService from '../../services/creditNote.service'
 
 function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
@@ -202,7 +202,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
 
 
                     </div>) : null}
-                {localRefundToSponsor > 0 ? (
+                {localRefundToSponsor > 0 && apiData?.orderType===OrderType?.CORPORATE_AGREEMENT? (
                     <div className=" px-4 py-5 sm:p-6 flex justify-between">
                         <div >
                             <dt className="text-base font-normal text-gray-900">

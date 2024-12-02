@@ -206,25 +206,29 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
+    
     if (orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);
       allSkusFromRateCards(rateCardId);
-      // alert('Hello');
+      
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
         setRateCardIds(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
         setAllRateCardForFilter(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
         allSkusFromRateCards(scopesFromPreference?.[0]?.preferenceInfo?.rateCards);
+        // alert(`count - ${scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.length}`);
       }
     }
   };
 
   const collectRateCardId: any = [];
-  getRateCardIds?.map((rateCardIds: any) => {
-    collectRateCardId.push(rateCardIds.rateCardId);
-  });
+  if (getRateCardIds?.length) {
+    getRateCardIds?.map((rateCardIds: any) => {
+      collectRateCardId.push(rateCardIds.rateCardId);
+    });
+  }
 
   //all skus from  rate cards
   const allSkusFromRateCards = async (getRateCardIds: any) => {
@@ -652,7 +656,6 @@ const BillAddItem = ({
       return;
     }
     console.log(apiSchemaData, "onItemSelectedonItemSelectedonItemSelected");
-    // await onItemSelectionHadler(items, tableItemData, setParameters, setAttachementInfo, parameters, attachmentInfo, apiSchemaData, null);
 
     //#region 
 
@@ -663,7 +666,6 @@ const BillAddItem = ({
         items.rateCardId,
         items?.sku?.skuId
       );
-      // console.log(getSkuData, "getSkuData-123");
       items.sku = getSkuData?.data?.ratecardSku?.sku;
     }
     let itemStatus: boolean = false;
@@ -680,7 +682,7 @@ const BillAddItem = ({
       if (scm_item_ids?.length > 0)
         filters["item_variant_id"] = scm_item_ids.toString();
       filters["departmentId"] = items?.sku?.departmentInfo?.departmentId
-      
+
       try {
         await scmService.availableQuantity(filters);
       } catch (error) {
@@ -921,6 +923,17 @@ const BillAddItem = ({
         lineItemsSchema.itemId = consultationData?.sku?.skuId;
         lineItemsSchema.itemName = consultationData?.sku?.skuName;
       }
+
+      selectedAgreement?.rateCards?.map((objRates: any) => {
+        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'increment') {
+          lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
+        }
+        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'decrement') {
+          lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
+          lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
+        }
+      });
 
       if (items?.sku?.skuType === Sku_Type.PACKAGE || items?.sku?.skuType === Sku_Type?.PROHEALTH_PACKAGE) {
         let inclusions: any = [];

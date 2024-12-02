@@ -19,10 +19,10 @@ import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
 // import jwtDecode from "jwt-decode";
 
-const Invoicepdf = ({userSignature,objOrderData,
+const Invoicepdf = ({ userSignature, objOrderData,
   cancelledItemsFromOrders,
   invoiceData,
-  hasConsultation,
+  consultation,
   headerPref,
   footerContentPref, creditNote,
   creditNoteLineItemData,
@@ -44,7 +44,7 @@ const Invoicepdf = ({userSignature,objOrderData,
   // const [ordersData, setOrdersData] = useState<any>();
   // const [totalCreditAmt, setTotalCreditAmt] = useState<any>();
   // const [creditNote, setCreditNote] = useState<any>();
-  const [consultation, setConsultation] = useState();
+  // const [consultation, setConsultation] = useState();
   // const [creditNoteLineItemData, setCreditNoteLineItemData] = useState<any>();
   // const [userSignature, setUserSignature] = useState<any>();
   // const [cancelledItemsFromOrders, setCancelledItemsFromOrders] =
@@ -162,6 +162,8 @@ const Invoicepdf = ({userSignature,objOrderData,
       window.print();
     }
   };
+
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -1560,17 +1562,18 @@ const Invoicepdf = ({userSignature,objOrderData,
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
                                       )
                                     )
                                       ? Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
+                                        // invoiceData?.totalAmount -
+                                        // localTotalPaidAmount
                                       ).toFixed(2)
                                       : Number(
-                                        invoiceData?.totalAmount -
-                                        localTotalPaidAmount
+                                        objOrderData?.employerToPay
+                                        // invoiceData?.totalAmount -
+                                        // localTotalPaidAmount
                                       ) + ".00" || "0.00"}
                                   </div>
                                 ) : null}

@@ -106,7 +106,8 @@ const BillInfo = ({
       isRetailBillApplied: agreement?.isRetailBillApplied,
       cntRateCards: agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
-      rateCards: agreement?.rateCards
+      rateCards: agreement?.rateCards,
+      isdiscretionaryDiscount: agreement?.isDiscretionaryDiscount
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -122,6 +123,9 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive,
       isRetailBillApplied: agreement?.isRetailBillApplied,
+      cntRateCards: agreement?.cntRateCards,
+      discountPlans: agreement?.discountPlans,
+      rateCards: agreement?.rateCards
     };
 
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));

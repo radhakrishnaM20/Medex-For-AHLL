@@ -18,6 +18,7 @@ import {
   TransactionSource,
   DiscountType,
   DiscountStatus,
+  OrderType,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -159,6 +160,7 @@ const CorporateBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    setSelectedAgreement(() => { });
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
@@ -448,11 +450,6 @@ const CorporateBill = () => {
 
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
-        // console.log(
-        //   apiSchemaFormat,
-        //   apiSchemaData,
-        //   "apiSchemaFormat-apiSchemaData"
-        // );
       }
 
       if (router?.query?.leadId) {
@@ -1307,11 +1304,6 @@ const CorporateBill = () => {
         (instruction: any) => instruction.isDocumentRequired === true
       );
 
-      // console.log(
-      //   billInstructionsRequired,
-      //   apiSchemaData.supportedDocuments,
-      //   "validate1"
-      // );
       let validate: any = 0;
       if (
         billInstructionsRequired?.length > 0 &&
@@ -1945,8 +1937,7 @@ const CorporateBill = () => {
                       rateCardId={selectedAgreement?.rateCards}
                       setDiscountInfo={setDiscountInfo}
                       discountInfo={discountInfo}
-                      // onItemSelected={onItemSelected}
-                      orderType={apiSchemaData?.orderType}
+                      orderType={OrderType?.CORPORATE_AGREEMENT}
                       itemsFromRateCard={itemsFromRateCard}
                       setItemsFromRateCard={setItemsFromRateCard}
                       tableItemData={tableItemData}
@@ -1965,7 +1956,6 @@ const CorporateBill = () => {
                     rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                     setDiscountInfo={setDiscountInfo}
                     discountInfo={discountInfo}
-                    // onItemSelected={onItemSelected}
                     consultationData={consultationData}
                     orderType={apiSchemaData?.orderType}
                     ApiData={apiSchemaData}
@@ -2009,8 +1999,8 @@ const CorporateBill = () => {
               }
                 {
                   getDiscountStatus &&
-                    tableItemData?.length > 0 && tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length &&
-                    apiSchemaData?.totalAmount > 0 &&(Number(selectedAgreement?.sponsorshipPercent)<100 ||Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)<100) ? (
+                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length&&Number(selectedAgreement?.sponsorshipPercent)<100) &&
+                    apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}
                       setDiscountInfo={setDiscountInfo}
@@ -2030,6 +2020,7 @@ const CorporateBill = () => {
                       setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                       setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                       cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                      selectedAgreement={selectedAgreement}
                     />
                   ) : null
                 }
