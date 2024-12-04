@@ -202,7 +202,7 @@ export function lineItemsFormat(data: any) {
   return result;
 }
 
-export function convertIntoOrderObj(data: any, referredDoctor: any) {
+export function convertIntoOrderObj(data: any, referredDoctor?: any) {
   let obj = {
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",
@@ -266,7 +266,7 @@ export function convertIntoOrderObj(data: any, referredDoctor: any) {
     )),
     valueTransferInfo: {},
   };
-  if (referredDoctor) {
+  if (referredDoctor && Object.keys(referredDoctor).length > 0) {
     const docList: any = store.getState().pharmacyOrders.referralDoctors;
     let docData: any = Object.values(docList).find(
       (item: any) => item.referralName === referredDoctor.label

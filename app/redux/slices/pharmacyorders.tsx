@@ -21,9 +21,10 @@ interface InitialStateModel {
     referralDoctors: any[];
     activeOrder: any;
     activeDiscount: any;
+    referredDoctor: any
 }
 
-const initialState: InitialStateModel = { customerInfo: {}, approvalInfo: {}, products:[], cancelOrder: {}, productsInFacility: [], referralDoctors: [], selectedLineItems: [], activeOrder: {}, activeDiscount: {}};
+const initialState: InitialStateModel = { referredDoctor: {}, customerInfo: {}, approvalInfo: {}, products:[], cancelOrder: {}, productsInFacility: [], referralDoctors: [], selectedLineItems: [], activeOrder: {}, activeDiscount: {}};
 
 const pharmacyOrdersSlice = createSlice({
     name: 'Pharmacy orders',
@@ -31,6 +32,9 @@ const pharmacyOrdersSlice = createSlice({
     reducers: {
         tagUserToOrder(state, action: PayloadAction<any>) {
             state.customerInfo = action.payload;
+        },
+        tagDoctorToOrder(state, action: PayloadAction<any>) {
+            state.referredDoctor = action.payload;
         },
         addProductsToOrder(state, action: PayloadAction<any>) {
             state.products = [ ...action.payload ];
@@ -61,5 +65,5 @@ const pharmacyOrdersSlice = createSlice({
         }
     },
 });
-export const { tagUserToOrder, addDiscountToOrder, addApprovalInfoToOrder, addProductsToOrder, addActiveCancelOrder, addProductsAvailableInFacility, addSelectedLineItems, addActiveOrder, addReferralDoctorsList, clearSlice } = pharmacyOrdersSlice.actions;
+export const { tagDoctorToOrder, tagUserToOrder, addDiscountToOrder, addApprovalInfoToOrder, addProductsToOrder, addActiveCancelOrder, addProductsAvailableInFacility, addSelectedLineItems, addActiveOrder, addReferralDoctorsList, clearSlice } = pharmacyOrdersSlice.actions;
 export default pharmacyOrdersSlice.reducer;

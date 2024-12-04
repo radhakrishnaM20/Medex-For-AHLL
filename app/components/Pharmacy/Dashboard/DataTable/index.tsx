@@ -38,9 +38,14 @@ const filters = { dateRange: "", inputSearch: "", selectType: "All" };
 const selectOptions = [
   { label: "All", value: "All", color: "#fff" },
   { label: "Draft", value: "new", color: "#3b82f6" },
+  { label: "Credit Bill", value: "credit_bill", color: "#a855f7" },
   { label: "Partial", value: "partial_paid", color: "#eab308" },
   { label: "Success", value: "success", color: "#22c55e" },
-  { label: "Cancellation In Progress", value: MedexOrderStatus.CANCELLATION_IN_PROGRESS, color: "#fb923c" },
+  {
+    label: "Cancellation In Progress",
+    value: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+    color: "#fb923c",
+  },
   { label: "Returned", value: MedexOrderStatus.CANCELLED, color: "#ef4444" },
 ];
 const FilterModeForDataReducer = (state: any, action: any) => {
@@ -86,7 +91,9 @@ const DataTableComponent = () => {
   const { RangePicker } = DatePicker;
   const { Option } = Select;
   const pharmacyOrdersService = new PharmacyOrdersService();
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -100,7 +107,31 @@ const DataTableComponent = () => {
     paginationData
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
+
+
+  function checkToShowPrint(value: string, record: any): boolean {
+    console.log(record);
+    switch (value) {
+      case "discount":
+      case "credit_bill":
+      case "new":
+        return false;
+      case "partial_paid":
+      case "success":
+      case "closed":
+        return true;
+      case "cancelled":
+        let check = record.changelog.some(
+          (item: any) => item.status === "Cancelled_From_Draft"
+        );
+        return !check;
+      default:
+        return false;
+    }
+  }
+
 
   const columns: TableProps<SampleDataType>["columns"] = [
     {
@@ -160,10 +191,20 @@ const DataTableComponent = () => {
             return (
               <Badge
                 color="yellow"
-                text={ value === "partial_paid" ? "Partial Paid" : "Discount Approval Pending"}
-                className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${value === "partial_paid" ? "w-max" : "w-36"}`}
+                text={
+                  value === "partial_paid"
+                    ? "Partial Paid"
+                    : "Discount Approval Pending"
+                }
+                className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${
+                  value === "partial_paid" ? "w-max" : "w-36"
+                }`}
               />
             );
+          case "credit_bill":
+            return (
+              <Badge color="#a855f7" text={"Credit Bill"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
+            )
           case "Cancellation_In_Progress":
             return (
               <Badge
@@ -209,7 +250,12 @@ const DataTableComponent = () => {
       render(value: any) {
         return (
           <div className="flex items-center w-24">
-            <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
           </div>
         );
       },
@@ -219,45 +265,54 @@ const DataTableComponent = () => {
       dataIndex: "items",
       key: "items",
       render(value: any) {
-        return <div className="min-w-12">{value}</div>
-      }
+        return <div className="min-w-12">{value}</div>;
+      },
     },
     {
       title: "Action",
-      key: "action",
+      key: "payment",
+      dataIndex: "payment",
       render(value: any, record: any, index: number) {
-        function handleRouteChange(){ 
+        console.log(value);
+
+        function handleRouteChange() {
           if (record.payment === "new") {
-            router.push(`orders/create?orderId=${record.orderId}`)
+            router.push(`orders/create?orderId=${record.orderId}`);
           } else {
-            router.push(`orders/view/${record.orderId}`)
+            router.push(`orders/view/${record.orderId}`);
           }
         }
 
         function goToPrintPage() {
           let baseUrl = window.location.href.split("/pharmacy")[0];
-          let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${record.orderId}&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${decodedTokenInfo.facility.facilityId}`
-          window.open(url, "_blank"); 
-        };
+          let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${
+            record.orderId
+          }&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${
+            decodedTokenInfo.facility.facilityId
+          }`;
+          window.open(url, "_blank");
+        }
 
         return (
           <div className="w-16 flex justify-start gap-2 items-center">
             <Tooltip placement="bottom" title="View Order Info">
               <Button
                 className="flex justify-center items-center"
-                onClick={() =>  handleRouteChange()}
+                onClick={() => handleRouteChange()}
                 type="text"
                 icon={<Envelope width={20} height={20} />}
               ></Button>
             </Tooltip>
-            { (record.payment !== "new" && record.payment !== "Discount_Pending") && <Tooltip placement="bottom" title="Print Order">
-              <Button
-                className="flex justify-center items-center"
-                type="text"
-                onClick={() => goToPrintPage()}
-                icon={<PrinterIcon width={20} height={20} />}
-              ></Button>
-            </Tooltip>}
+            {checkToShowPrint(value, record) && (
+              <Tooltip placement="bottom" title="Print Order">
+                <Button
+                  className="flex justify-center items-center"
+                  type="text"
+                  onClick={() => goToPrintPage()}
+                  icon={<PrinterIcon width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            )}
           </div>
         );
       },
@@ -282,6 +337,7 @@ const DataTableComponent = () => {
         orderId: item.orderId,
         orderDisplayId: item.orderDisplayId,
         payment: item.status,
+        changelog: item.changelog,
         total: item.amountPaid,
       };
       return obj;
@@ -312,7 +368,7 @@ const DataTableComponent = () => {
         orderType: selectType,
       };
     } else {
-      payload = { skip: page -1, limit: pageSize };
+      payload = { skip: page - 1, limit: pageSize };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -332,7 +388,7 @@ const DataTableComponent = () => {
 
   function searchFilter(): void {
     const { dateRange, inputSearch, selectType } = filterState;
-    
+
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -343,8 +399,10 @@ const DataTableComponent = () => {
         orderType: selectType,
       };
     } else {
-      payload = { limit: paginationState.pageSize,
-        skip: paginationState.currentPage - 1, } 
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+      };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -421,9 +479,17 @@ const DataTableComponent = () => {
           className="rounded-md shadow-sm text-sm"
         >
           {selectOptions.map((item) => (
-            <Option label={item.label} value={item.value} key={item.label} className="flex items-center">
+            <Option
+              label={item.label}
+              value={item.value}
+              key={item.label}
+              className="flex items-center"
+            >
               <div className="flex items-center w-max space-x-2">
-                <span className={`h-2 w-2 rounded-md`} style={{ backgroundColor: item.color }}></span>
+                <span
+                  className={`h-2 w-2 rounded-md`}
+                  style={{ backgroundColor: item.color }}
+                ></span>
                 <span>{item.label}</span>
               </div>
             </Option>
@@ -457,7 +523,6 @@ const DataTableComponent = () => {
           ></Button>
         )}
       </div>
-      
     </div>
   );
 
@@ -476,7 +541,7 @@ const DataTableComponent = () => {
           showSizeChanger
         />
       </div>
-    )
+    );
   }
 
   return (

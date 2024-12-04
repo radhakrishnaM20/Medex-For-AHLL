@@ -22,37 +22,87 @@ class PharmacyUsersService {
       });
       return result.data;
     } catch (error: any) {
-      console.log(error);
+      console.error(error);
       return error;
     }
   }
 
-  async getAllProductsInFacility(): Promise<any> {
+  async getAllProductsInFacility(facilityId: string): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
-        url: `${this.#scmConfig.url}/get_item_masters_by_location/19/`,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_by_location}/${facilityId}/`,
         headers: {
           Authorization: "Token ahll_scm@2024",
         },
       });
       return result.data?.items_data;
     } catch (error: any) {
-      console.log(error);
+      console.error(error);
       return error;
     }
-  }
+  };
 
   async searchProductsInFacility(payload: { facility: string; search: string; type?: string;}): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
-        url: `${this.#scmConfig.url}/get_item_masters_by_loc_search/${payload.facility}/${payload.search}/`,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_search_by_location}/${payload.facility}/${payload.search}/`,
         headers: {
           Authorization: "Token ahll_scm@2024",
         },
       });
       return result.data;
     } catch (error: any) {
-      console.log(error);
+      console.error(error);
+      return error;
+    }
+  };
+
+  async getAvailableQtyForABatchInItem(payload: any) {
+    try {
+      let result: any = await axios({
+        method: HTTP_METHODS.POST,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_available_item_quantity}`,
+        data: payload,
+        headers: {
+          Authorization: "Token ahll_scm@2024"
+        }
+      });
+      return result?.data?.items_data[0]?.available_quantity;
+    } catch (error: any) {
+      console.error(error);
+    }
+  };
+
+  async consumeQtyForItem(payload: any): Promise<boolean> {
+    try {
+      const result = await axios({ method: HTTP_METHODS.POST,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_consumption}`,
+        data: payload,
+        headers: {
+          Authorization: "Token ahll_scm@2024",
+        }
+       });
+       if (result.data.message === "Consumption successful.") return true;
+       return false;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  };
+
+  async returnQtyForItem(payload: any) {
+    try {
+      const result: any = await axios({ method: HTTP_METHODS.POST,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_return}`,
+        data: payload,
+        headers: {
+          Authorization: "Token ahll_scm@2024"
+        }
+       });
+       if (result.data.message === "Consumption Return for item Qty Successful ") return true;
+       return false;
+    } catch (error: any) {
+      console.error(error);
       return error;
     }
   }
@@ -64,7 +114,7 @@ class PharmacyUsersService {
       });
       return result.data === "" ? [] : result.data;
     } catch (error: any) {
-      console.log(error);
+      console.error(error);
       return error;
     }
   }

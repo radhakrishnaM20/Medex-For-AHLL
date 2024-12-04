@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { Button, InputNumber, Modal, Table } from "antd";
+import { NextRouter, useRouter } from "next/router";
+import { Button, InputNumber, message, Modal, Table } from "antd";
 
-import { lineItemsFormat, roundToTwo } from "../../../../../utilities/commons";
-import { AppDispatch, RootState } from "../../../../../redux/store";
-import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
-import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
+import { convertIntoOrderObj, lineItemsFormat, roundToTwo } from "../../../../../utilities/commons";
+import PharmacyOrdersService from "../../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
+import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
+import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
+import { AppDispatch, RootState, store } from "../../../../../redux/store";
+import { TransactionSource } from "../../../../../models/MedexOrder";
 
 import "antd/dist/antd.css";
 
@@ -17,11 +20,13 @@ type ProductDataPropType = {
   setRefChange: any;
 };
 const ProductData = (props: ProductDataPropType) => {
+  const router: NextRouter = useRouter();
   const { productString, setRefChange, openProductModal, setOpenProductModal } =
     props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { products } = useAppSelector(
+  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { products, customerInfo, activeOrder, referredDoctor } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
   );
   // component variables
@@ -29,6 +34,7 @@ const ProductData = (props: ProductDataPropType) => {
   const [error, setError] = useState<any>({});
   const [availableproducts, setAvailableProducts] = useState<any>([]);
   const pharmacyService = new PharmacyUsersService();
+  const pharmacyOrdersService = new PharmacyOrdersService();
 
   const columns: any["columns"] = [
     {
@@ -167,28 +173,50 @@ const ProductData = (props: ProductDataPropType) => {
     if (productString !== "" && typeof productString !== "object") {
       (async () => {
         let result = await pharmacyService.searchProductsInFacility({
-          facility: "19",
+          facility: decodedTokenInfo.facility.facilityDisplayId,
           search: productString,
         });
         if (result && result.items_data) {
+          let finalProducts: any[] = [];
           let productsList = lineItemsFormat(result.items_data);
           let productQuantites: any = {};
-          productsList.forEach((item: any) => {
-            let existingProduct: any = products.find(
-              (product: any) => product.itemCode === item.itemCode
-            );
-            if (existingProduct) {
-              productQuantites[
-                `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
-              ] = existingProduct.quantity;
+          for (let i = 0; i < productsList.length; i++) {
+            let item: any = productsList[i];
+            let getAvailableQty: any =
+              await pharmacyService.getAvailableQtyForABatchInItem({
+                location_id: decodedTokenInfo.facility.facilityDisplayId,
+                item_id: item.itemId,
+                batch_no: item.batchInfo.batchNo,
+              });
+              let existingProduct: any = products.find((product: any) => product.itemCode === item.itemCode && product.batchInfo.batchNo === item.batchInfo.batchNo);
+              if (existingProduct) {
+                productQuantites[
+                  `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
+                ] = existingProduct.quantity;
+                item = {
+                  ...item,
+                  batchInfo: {
+                    ...item.batchInfo,
+                    availableQuantity: getAvailableQty + existingProduct.quantity,
+                  },
+                };
+              } else {
+                item = {
+                  ...item,
+                  batchInfo: {
+                    ...item.batchInfo,
+                    availableQuantity: getAvailableQty + item.quantity,
+                  },
+                };
             }
-          });
+            finalProducts.push(item);
+          }
           products.forEach((item: any) => {
             productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] =
               item.quantity;
           });
           setQuantities(productQuantites);
-          setAvailableProducts(productsList);
+          setAvailableProducts(finalProducts);
         } else {
           setAvailableProducts([]);
         }
@@ -203,138 +231,225 @@ const ProductData = (props: ProductDataPropType) => {
     setQuantities({});
   }
 
-  // add/update the line items based on the user selection
-  function addLineItemsToOrder(): void {
-    let productPayload: any[] = [...products];
-    Object.keys(quantities).forEach((item) => {
-      let [code, batch] = item.split("+");
-      let itemPresent: any = availableproducts.find(
-        (product: any) =>
-          product.itemCode === code && product.batchInfo.batchNo === batch
-      );
-      if (itemPresent && quantities[item] > 0) {
-        let findIndex: number = productPayload.findIndex(
-          (product: any) => product.itemName === itemPresent.itemName
-        );
-        if (findIndex === -1) {
-          let obj = {
-            ...itemPresent,
-            quantity: quantities[item],
-            netValue: roundToTwo(
-              itemPresent.unitPrice * quantities[item] +
-                (itemPresent.unitPrice *
-                  quantities[item] *
-                  Number(itemPresent.batchInfo.gstPer)) /
-                  100
-            ),
-            taxAmount: roundToTwo(
-              (itemPresent.unitPrice *
-                quantities[item] *
-                Number(itemPresent.batchInfo.gstPer)) /
-                100
-            ),
-            taxAfterDiscount: roundToTwo(
-              (itemPresent.unitPrice *
-                quantities[item] *
-                Number(itemPresent.batchInfo.gstPer)) /
-                100
-            ),
-            totalAfterDiscount: roundToTwo(
-              itemPresent.unitPrice * quantities[item] +
-                (itemPresent.unitPrice *
-                  quantities[item] *
-                  Number(itemPresent.batchInfo.gstPer)) /
-                  100
-            ),
-            price: roundToTwo(itemPresent.unitPrice * quantities[item]),
-            priceAfterDiscount: roundToTwo(itemPresent.unitPrice * quantities[item]),
+  async function consumeOrReturnQtysForItem(
+    type: string,
+    item: any,
+    quantity: number,
+  ): Promise<boolean> {
+    try {
+      let lineItem: any = { ...item };
+      switch (type) {
+        case "consume":
+          let consumePayload: any = {
+            location_id: decodedTokenInfo.facility.facilityDisplayId,
+            item_id: lineItem.itemId,
+            batch_no: lineItem.batchInfo.batchNo,
+            quantity: quantity,
+            expiry_date: lineItem.batchInfo.expiryDate,
+            ucp: lineItem.unitPrice,
+            mrp: lineItem.mrp,
           };
-          productPayload.push(obj);
-        } else {
-          productPayload[findIndex] = {
-            ...productPayload[findIndex],
-            quantity: quantities[item],
-            netValue: roundToTwo(
-              itemPresent.unitPrice * quantities[item] +
-                (itemPresent.unitPrice *
-                  quantities[item] *
-                  Number(itemPresent.batchInfo.gstPer)) /
-                  100
-            ),
-            taxAmount: roundToTwo(
-              (Number(itemPresent.unitPrice) *
-                quantities[item] *
-                Number(itemPresent.batchInfo.gstPer)) /
-                100
-            ),
-            taxAfterDiscount: roundToTwo(
-              (itemPresent.unitPrice *
-                quantities[item] *
-                Number(itemPresent.batchInfo.gstPer)) /
-                100
-            ),
-            totalAfterDiscount: roundToTwo(
-              (itemPresent.unitPrice * quantities[item]) +
-                (itemPresent.unitPrice *
-                  quantities[item] *
-                  Number(itemPresent.batchInfo.gstPer)) /
-                  100
-            ),
-            price: roundToTwo(itemPresent.unitPrice * quantities[item]),
-            priceAfterDiscount: roundToTwo(itemPresent.unitPrice * quantities[item]),
+          let result: boolean = await pharmacyService.consumeQtyForItem(
+            consumePayload
+          );
+          console.log(`consumed-${quantity}`);
+          return result;
+        case "return":
+          let returnPayload: any = {
+            location_id: decodedTokenInfo.facility.facilityDisplayId,
+            item_id: lineItem.itemId,
+            batch_no: lineItem.batchInfo.batchNo,
+            return_qty: quantity,
           };
+          let resultVal: boolean = await pharmacyService.returnQtyForItem(
+            returnPayload
+          );
+          console.log(`returned-${quantity}`);
+          return resultVal;
+        default:
+          return true;
+      }
+    } catch (error: any) {
+      console.error(error);
+      return false;
+    }
+  }
 
-          if (
-            productPayload[findIndex].discountInfo?.isDiscountApplicable &&
-            productPayload[findIndex].discountInfo.discountRule.length > 0
-          ) {
-            if (productPayload[findIndex].discountInfo.discountType === "PERCENTAGE") {
-              productPayload[findIndex] = {
-                ...productPayload[findIndex],
-                taxAfterDiscount: roundToTwo(
-                  (productPayload[findIndex].unitPrice * quantities[item] * Number(productPayload[findIndex].batchInfo.gstPer) / 100) *
-                ((100 - productPayload[findIndex].discountInfo.discount) / 100)
-                ),
-                totalAfterDiscount: roundToTwo(
-                  ((productPayload[findIndex].unitPrice * quantities[item]) +
-                (productPayload[findIndex].unitPrice * quantities[item] * Number(productPayload[findIndex].batchInfo.gstPer) / 100)) *
-                ((100 - productPayload[findIndex].discountInfo.discount) / 100)),
-                priceAfterDiscount: roundToTwo(
-                  (productPayload[findIndex].unitPrice * quantities[item]) - ((productPayload[findIndex].unitPrice * quantities[item]) * ((productPayload[findIndex].discountInfo.discount)/100)) 
-                ),
-              };
+  // Utility function to calculate pricing details
+  const calculatePricingDetails = (
+    unitPrice: number,
+    quantity: number,
+    gstPer: number,
+    discountInfo?: { discount: number; discountType: string }
+  ) => {
+    const taxAmount = ((unitPrice * quantity) * gstPer) / 100;
+    const totalBeforeDiscount = (unitPrice * quantity) + taxAmount;
+
+    let priceAfterDiscount = unitPrice * quantity;
+    let taxAfterDiscount = taxAmount;
+    let totalAfterDiscount = totalBeforeDiscount;
+
+    if (discountInfo) {
+      const discountMultiplier = (100 - discountInfo.discount) / 100;
+      priceAfterDiscount -= (priceAfterDiscount * discountInfo.discount) / 100;
+      taxAfterDiscount *= discountMultiplier;
+      totalAfterDiscount *= discountMultiplier;
+    }
+
+    return {
+      price: roundToTwo((unitPrice * quantity)),
+      netValue: roundToTwo(totalBeforeDiscount),
+      taxAmount: roundToTwo(taxAmount),
+      taxAfterDiscount: roundToTwo(taxAfterDiscount),
+      totalAfterDiscount: roundToTwo(totalAfterDiscount),
+      priceAfterDiscount: roundToTwo(priceAfterDiscount),
+    };
+  };
+
+  // Refactored async function to add/update line items in the order
+  async function addLineItemsToOrder(): Promise<void> {
+    try {
+      let productPayload: any[] = [...store.getState().pharmacyOrders.products];
+      const consumePromises = Object.keys(quantities).map(async (item) => {
+        const [code, batch] = item.split("+");
+        const itemPresent: any = availableproducts.find(
+          (product: any) =>
+            product.itemCode === code && product.batchInfo?.batchNo === batch
+        );
+
+        if (itemPresent && quantities[item] > 0) {
+          const findIndex = productPayload.findIndex(
+            (product: any) => product.itemCode === itemPresent.itemCode && product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
+          );
+
+          // Calculate pricing details
+          const pricingDetails = calculatePricingDetails(
+            itemPresent.unitPrice,
+            quantities[item],
+            Number(itemPresent.batchInfo?.gstPer),
+            itemPresent.discountInfo
+          );
+
+          // If item not found in productPayload, create and add new item
+          if (findIndex === -1) {
+            const newItem = {
+              ...itemPresent,
+              quantity: quantities[item],
+              ...pricingDetails,
+            };
+
+            const consume = await consumeOrReturnQtysForItem(
+              "consume",
+              newItem,
+              newItem.quantity
+            );
+            if (consume) {
+              productPayload.push(newItem);
             } else {
+              message.error(
+                `Error while consuming item quantity for item: ${item}`
+              );
+            }
+          } else {
+            let quantityToCheck: number = productPayload[findIndex].quantity - quantities[item];
+            if (quantityToCheck > 0) {
+              // If item exists, handle return and update with new quantity
+              const returnItem = await consumeOrReturnQtysForItem(
+                "return",
+                productPayload[findIndex], quantityToCheck
+              );
+              if (!returnItem) {
+                message.error(`Error while returning the item quantity - ${quantityToCheck}`);
+              }
+            } else if (quantityToCheck < 0) {
+              const consumeRemaining = await consumeOrReturnQtysForItem("consume", productPayload[findIndex], Math.abs(quantityToCheck));
+              if (!consumeRemaining) {
+                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`)
+              }
+            }
+            productPayload[findIndex] = {
+              ...productPayload[findIndex],
+              quantity: quantities[item],
+              ...pricingDetails,
+            };
+
+            // Handle discount logic if applicable
+            const discountInfo = productPayload[findIndex]?.discountInfo;
+            if (
+              discountInfo?.isDiscountApplicable &&
+              discountInfo.discountRule?.length > 0
+            ) {
+              const discountDetails = calculatePricingDetails(
+                productPayload[findIndex].unitPrice,
+                quantities[item],
+                productPayload[findIndex].batchInfo?.gstPer,
+                discountInfo
+              );
               productPayload[findIndex] = {
                 ...productPayload[findIndex],
-                taxAfterDiscount: roundToTwo(
-                  (productPayload[findIndex].unitPrice *
-                    quantities[item] *
-                    Number(productPayload[findIndex].batchInfo.gstPer)) /
-                    100 -
-                    productPayload[findIndex].discountInfo.discount
-                ),
-                totalAfterDiscount: roundToTwo(
-                  productPayload[findIndex].unitPrice * quantities[item] +
-                    (productPayload[findIndex].unitPrice *
-                      quantities[item] *
-                      Number(productPayload[findIndex].batchInfo.gstPer)) /
-                      100 -
-                    productPayload[findIndex].discountInfo.discount
-                ),
-                priceAfterDiscount: roundToTwo(
-                  (productPayload[findIndex].unitPrice * quantities[item]) - productPayload[findIndex].discountInfo.discount
-                ),
+                ...discountDetails,
               };
             }
           }
         }
+      });
+
+      // Wait for all async operations to complete
+      await Promise.all(consumePromises);
+
+      // After all operations, update the state
+      productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
+      dispatch(addProductsToOrder(productPayload));
+      let payload: any = {
+        clientId: decodedTokenInfo.azp,
+        facilityInfo: decodedTokenInfo.facility,
+        transactionSource: TransactionSource.PHARMACY,
+        orderRefId: "",
+        lineItems: productPayload,
+        successCallback: "",
+        failureCallback: "",
+        webhookUrl: pharmacyOrdersService.successCallback(),
+        customerInfo: {
+          customerId: customerInfo.phUserId,
+          name: customerInfo.fullName,
+          phoneNumber: customerInfo.phoneNumber,
+          userInfo: customerInfo.userInfo,
+        },
+        checkoutAmount: generateTotal(),
+        checkoutStatus: "Initiated",
+        isAllowPartialPayment: true,
+        totalDiscountAmount: 0,
+        totalGSTAmount: productPayload.reduce(
+          (acc: any, item: any) => acc + Number(item.taxAmount),
+          0
+        ),
+      };
+      if (activeOrder && activeOrder?.orderId?.length > 0) {
+        payload = { ...payload, ...activeOrder, lineItems: [...productPayload] };
       }
+      let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
+      let result = await pharmacyOrdersService.createOrder(resultForOrder);
+      if (router.query.orderId) {
+        
+      } else {
+        router.push(`/pharmacy/orders/create?orderId=${result}`)
+      }
+      // Reset UI and state
+      setRefChange("");
+      clearData();
+      setOpenProductModal(false);
+    } catch (error: any) {
+      console.error(error);
+      message.error(`An error occurred: ${error.message}`);
+    }
+  }
+
+  function generateTotal(): number {
+    let count = 0;
+    products.forEach((product: any) => {
+      count += product.totalAfterDiscount;
     });
-    productPayload = [...productPayload];
-    setRefChange("");
-    dispatch(addProductsToOrder(productPayload));
-    clearData();
-    setOpenProductModal(false);
+    return parseFloat(Number(count).toFixed(2));
   }
 
   // render custom footer component
@@ -353,7 +468,9 @@ const ProductData = (props: ProductDataPropType) => {
           Cancel
         </Button>
         <Button
-          className={`rounded-md bg-primary-500 text-white border-primary-500 ${Object.keys(error).length > 0 ? "opacity-50" : ""}`}
+          className={`rounded-md bg-primary-500 text-white border-primary-500 ${
+            Object.keys(error).length > 0 ? "opacity-50" : ""
+          }`}
           onClick={() => addLineItemsToOrder()}
           style={{ height: "36px" }}
           disabled={Object.keys(error).length > 0}

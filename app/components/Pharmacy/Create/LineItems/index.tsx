@@ -23,13 +23,15 @@ import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
 import "antd/dist/antd.css";
+import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
+import { convertIntoOrderObj } from "../../../../utilities/commons";
+import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 
 const LineItemsComponent = memo(() => {
   // state variables
   const router: NextRouter = useRouter();
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, activeOrder, activeDiscount } =
-    useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [openProductSearchModal, setOpenProductSearchModal] =
     useState<boolean>(false);
@@ -37,19 +39,35 @@ const LineItemsComponent = memo(() => {
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
   const [editProduct, setEditProduct] = useState<any>({});
-
-  function clearProduct(record: any) {
+  const pharmacyUsersService = new PharmacyUsersService();
+  const pharmacyOrdersService = new PharmacyOrdersService();
+  async function clearProduct(record: any) {
     let productList: any[] = store.getState().pharmacyOrders.products;
-    let filterProds = productList.filter((item: any) => {
-      if (
-        item.itemCode === record.itemCode &&
-        item.batchInfo.batchNo === record.batchInfo.batchNo
-      ) {
-        return false;
-      }
-      return true;
+    let returnRecordQty: boolean = await pharmacyUsersService.returnQtyForItem({
+      location_id: 19,
+      item_id: record.itemId,
+      batch_no: record.batchInfo.batchNo,
+      return_qty: record.quantity,
     });
-    dispatch(addProductsToOrder(filterProds));
+    if (returnRecordQty) {
+      console.log(`returned-${record.quantity}`);
+      let filterProds = productList.filter((item: any) => {
+        if (
+          item.itemCode === record.itemCode &&
+          item.batchInfo.batchNo === record.batchInfo.batchNo
+        ) {
+          return false;
+        }
+        return true;
+      });
+      let payload: any = {};
+      if (activeOrder && activeOrder?.orderId?.length > 0) {
+        payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
+      }
+      let resultForOrder: any = convertIntoOrderObj(payload, {});
+      let result = await pharmacyOrdersService.createOrder(resultForOrder);
+      dispatch(addProductsToOrder(filterProds));
+    }
   }
 
   const columns: TableColumnsType<any> = [
@@ -92,12 +110,20 @@ const LineItemsComponent = memo(() => {
       },
     },
     {
+      title: "Expiry Date",
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div className="w-28">{record.batchInfo.expiryDate}</div>;
+      },
+    },
+    {
       title: "Unit Price",
       dataIndex: "unitPrice",
       key: "unitPrice",
       render: (value: any, record: any) => {
         return (
-          <div className="w-32">
+          <div className="w-28">
             <Statistic
               prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
@@ -114,18 +140,18 @@ const LineItemsComponent = memo(() => {
       key: "discountInfo",
       render(value, record, index) {
         return (
-          <div className="w-32">
+          <div className="w-24">
             {record.discountInfo?.discountType === "RUPEE" ? (
               <Statistic
                 valueStyle={{ fontSize: "14px" }}
                 prefix={"₹"}
-                className="w-36"
+                className="w-24"
                 value={`${record?.discountInfo.discount}`}
               />
             ) : (
               <Statistic
                 valueStyle={{ fontSize: "14px" }}
-                className="w-36"
+                className="w-24"
                 value={`${record.discountInfo.discount}`}
                 suffix="%"
               />
@@ -140,17 +166,19 @@ const LineItemsComponent = memo(() => {
       key: "taxAmount",
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
-          return <div className="w-32">
-            <Statistic
-              prefix={"₹"}
-              valueStyle={{ fontSize: "14px" }}
-              value={record.taxAfterDiscount}
-              precision={2}
-            />
-            </div>;
+          return (
+            <div className="w-24">
+              <Statistic
+                prefix={"₹"}
+                valueStyle={{ fontSize: "14px" }}
+                value={record.taxAfterDiscount}
+                precision={2}
+              />
+            </div>
+          );
         }
         return (
-          <div className="w-32">
+          <div className="w-24">
             <Statistic
               prefix={"₹"}
               valueStyle={{ fontSize: "14px" }}
@@ -168,7 +196,7 @@ const LineItemsComponent = memo(() => {
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
           return (
-            <div className="w-32">
+            <div className="w-24">
               <Statistic
                 prefix={"₹"}
                 valueStyle={{ fontSize: "14px" }}
@@ -179,7 +207,7 @@ const LineItemsComponent = memo(() => {
           );
         }
         return (
-          <div className="w-32">
+          <div className="w-24">
             <Statistic
               valueStyle={{ fontSize: "14px" }}
               value={value}
@@ -207,9 +235,10 @@ const LineItemsComponent = memo(() => {
                   icon={<PencilIcon color="#000" width={20} height={20} />}
                 ></Button>
               </Tooltip>
-              <Tooltip placement="bottom" title="Remove Item">
+             <Tooltip placement="bottom" title="Remove Item">
                 <Button
                   onClick={() => clearProduct(record)}
+                  disabled={products.length === 1}
                   type="link"
                   icon={<XIcon color="#ef4444" width={20} height={20} />}
                 ></Button>
@@ -220,7 +249,6 @@ const LineItemsComponent = memo(() => {
       },
     },
   ];
-
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
 
   // side-effects
@@ -250,13 +278,13 @@ const LineItemsComponent = memo(() => {
       }
     }
 
-    if (activeDiscount && Object.keys(activeDiscount).length > 0) {
-      let res = [...columns];
-      res.pop();
-      setColumnVals(res);
-    } else {
-      setColumnVals(columns);
-    }
+    // if (activeDiscount && Object.keys(activeDiscount).length > 0) {
+    //   let res = [...columns];
+    //   res.pop();
+    //   setColumnVals(res);
+    // } else {
+    //   setColumnVals(columns);
+    // }
   }, [activeOrder, activeDiscount]);
 
   const renderEmpty = (componentName: any) => {
@@ -329,7 +357,7 @@ const LineItemsComponent = memo(() => {
           <Table
             loading={loading}
             scroll={{ x: "max-content", y: 240 }}
-            rowKey={(record: any) => record.itemCode}
+            rowKey={(record: any) => `${record.itemCode}-${record.batchInfo.batchNo}`}
             dataSource={productsAvailable}
             bordered
             locale={{
@@ -342,7 +370,7 @@ const LineItemsComponent = memo(() => {
             }}
             className="rounded-none"
             pagination={false}
-            columns={columnVals}
+            columns={columns}
           ></Table>
         </ConfigProvider>
         {products.length > 0 && <ApplyDiscountOnOrder lineItems={products} />}

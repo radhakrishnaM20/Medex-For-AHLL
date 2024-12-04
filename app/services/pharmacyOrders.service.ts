@@ -57,10 +57,21 @@ class PharmacyOrdersService {
     }
   }
 
-  // update order based on orderId
-  async updateOrder(payload: any, orderId: string) {
+  // create credit-bill
+  async createCreditBillOrder(orderId: string) {
     try {
-      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateOrder}/${orderId}`, data: payload });
+      let result: any = await axios({ method: HTTP_METHODS.POST, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.createCreditBill}/${orderId}`});
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
+  // update order based on orderId
+  async updateOrder(payload: any, orderId: string, changePayments?: boolean) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateOrder}/${orderId}/${changePayments}`, data: payload });
       return result.data;
     } catch (error: any) {
       console.error(error);

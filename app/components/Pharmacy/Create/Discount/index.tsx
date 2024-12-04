@@ -462,7 +462,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                 <div>
                   { discountState.discountPlans.activePlan && Object.keys(discountState.discountPlans.activePlan).length >
                   0 ? (
-                    <div className="p-2 font-semibold text-lg bg-background px-4 py-2 rounded-lg flex items-center">
+                    <div className="p-2 font-semibold text-lg bg-background rounded-lg flex items-center">
                       Discount Applied
                       <Popover
                         content={
@@ -521,7 +521,7 @@ const ApplyDiscountOnOrder = (props: any) => {
               ) : (
                 <div>
                   {discountState.discretionaryDiscount.approver !== null ? (
-                    <div className="p-2 font-semibold text-lg bg-background px-4 py-2 rounded-lg flex items-center">
+                    <div className="p-2 font-semibold text-lg bg-background rounded-lg flex items-center">
                     Discount Applied
                     <Popover
                       content={

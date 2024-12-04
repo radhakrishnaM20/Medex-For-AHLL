@@ -23,24 +23,23 @@ import {
 } from "@heroicons/react/outline";
 
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
-import { useAppSelector } from "../../../redux/hooks";
 import checkoutService from "../../../services/checkout.service";
 import { TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
-import { PharmacyOrdersObject } from "../../../types";
+import { roundToTwo } from "../../../utilities/commons";
+import { useAppSelector } from "../../../redux/hooks";
 import ReturnPopUpComponent from "./Return-Pop-Up";
 import { RootState } from "../../../redux/store";
+import InfoPopUp from "../Cancel/Info-Pop-Up";
 import LineItems from "./LineItems";
 
 import "antd/dist/antd.css";
-import InfoPopUp from "../Cancel/Info-Pop-Up";
-import { roundToTwo } from "../../../utilities/commons";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
-  const { decodedTokenInfo } = useAppSelector(
+  const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
   const { activeOrder, activeDiscount } = useAppSelector(
@@ -88,6 +87,14 @@ const OrderViewComponent = () => {
                   status="warning"
                   text="Cancellation In Progress"
                   className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md flex items-center"
+                />
+              );
+            case "credit_bill":
+              return (
+                <Badge
+                  color="#a855f7"
+                  text={"Credit Bill"}
+                  className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md"
                 />
               );
             case "closed":
@@ -154,49 +161,107 @@ const OrderViewComponent = () => {
     );
   };
 
+  function generateTotal(products: any): number {
+    let count = 0;
+    products.forEach((product: any) => {
+      count += product.totalAfterDiscount;
+    });
+    return parseFloat(Number(count).toFixed(2));
+  }
+
   async function checkoutPartialAmount() {
-          let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: orderInfo.checkoutId },
+    let payload: any = {
+      clientId: loggedInUser.decodedTokenInfo.azp,
+      facilityInfo: loggedInUser.decodedTokenInfo.facility,
+      transactionSource: TransactionSource.PHARMACY,
+      orderRefId: orderInfo.orderId,
+      lineItems: orderInfo.lineItems,
+      successCallback: "",
+      failureCallback: "",
+      webhookUrl: pharmacyOrdersService.successCallback(),
+      customerInfo: {
+        customerId: orderInfo?.customerInfo?.customerId,
+        name: orderInfo.customerInfo.name,
+        phoneNumber: orderInfo.customerInfo.phoneNumber,
+        userInfo: orderInfo.customerInfo.userInfo,
+      },
+      checkoutAmount: generateTotal(orderInfo.lineItems),
+      checkoutStatus: "Initiated",
+      isAllowPartialPayment: true,
+      totalDiscountAmount: 0,
+      totalGSTAmount: orderInfo.lineItems.reduce(
+        (acc: any, item: any) => acc + Number(item.taxAmount),
+        0
+      ),
+    };
+    payload.orderRefId = orderInfo.orderId;
+    payload.customerInfo = {
+      appUserDisplayId: orderInfo?.customerInfo?.customerId,
+      fullName: orderInfo.customerInfo.name,
+      customerId: orderInfo?.customerInfo?.customerId,
+      firstName: orderInfo.customerInfo.userInfo.firstName,
+      middleName: "",
+      lastName: orderInfo?.customerInfo.userInfo.lastName,
+      email: "",
+      age: 0,
+      gender: "",
+      address: "",
+      phoneNumber: orderInfo?.customerInfo?.phoneNumber,
+    };
+    payload.checkoutAmount = payload.checkoutAmount
+      ? payload.checkoutAmount * 100
+      : payload.totalAmount * 100;
+    payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
+    payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${orderInfo.orderId}`;
+    payload.checkoutId = orderInfo.checkoutId;
+    let response: any = await checkoutService.paymentCheckoutCreate(payload);
+    if (response) {
+      let updateOrder: any = await pharmacyOrdersService.updateOrder(
+        { checkoutId: response?.data?.checkoutId },
         orderInfo.orderId
       );
       if (updateOrder) {
         let link = await checkoutService.connectRazorpaygateway(
-          orderInfo.checkoutId,
-          orderInfo.customerInfo?.phoneNumber,
-          orderInfo.customerInfo?.userInfo?.email,
-          orderInfo.customerInfo?.phUserId,
-          orderInfo.customerInfo?.appUserId,
+          response?.data?.checkoutId,
+          orderInfo?.customerInfo?.phoneNumber,
+          orderInfo?.customerInfo?.userInfo?.email,
+          orderInfo?.customerInfo?.customerId,
+          orderInfo?.customerInfo?.customerId,
           "pharmacy"
         );
         router.push(link);
       }
+    }
   }
 
   function validateConditions(type: string): boolean {
     switch (type) {
       case "return":
-        let orderItem: any = { ...orderInfo };
-        if (orderItem.status === "success") {
-          return true;
-        } else if (orderInfo.status === "partial_paid") {
-          return true;
-        } else if (orderInfo.status === "cancelled" || orderInfo.status === "closed") {
-          let count = orderInfo.lineItems.reduce(
-            (accm: number, item: any) => accm + item.quantity,
-            0
-          );
-          let returnCount = orderInfo.lineItems.reduce(
-            (accm: number, item: any) =>
-              accm +
-              (item?.returnedQuantityInfo?.reduce(
-                (acc: number, child: any) => acc + child.refundQuantity || 0
-              ),
-              0),
-            0
-          );
-          return count !== returnCount && orderInfo.amountPaid > 0;
-        } else {
-          return false;
+        switch (orderInfo.status) {
+          case "partial_paid":
+          case "credit_bill":
+          case "success":
+            return true;
+
+          case "closed":
+          case "cancelled":
+            let orderItem: any = { ...orderInfo };
+            let count = orderInfo.lineItems.reduce(
+              (accm: number, item: any) => accm + item.quantity,
+              0
+            );
+            let returnCount = orderInfo.lineItems.reduce(
+              (accm: number, item: any) =>
+                accm +
+                (item?.returnedQuantityInfo?.reduce(
+                  (acc: number, child: any) => acc + child.refundQuantity || 0
+                ),
+                0),
+              0
+            );
+            return count !== returnCount && orderInfo.amountPaid > 0;
+          default:
+            return false;
         }
       case "print":
         if (
@@ -211,10 +276,22 @@ const OrderViewComponent = () => {
           return false;
         }
       case "checkout":
-        if (orderInfo.status === "new" || orderInfo.status === "partial_paid" || (orderInfo.status === "cancelled" && orderInfo.dueAmount > 0)) {
-          return true;
-        } else {
-          return false;
+        switch (orderInfo.status) {
+          case "new":
+          case "credit_bill":
+          case "partial_paid":
+            return true;
+          case "cancelled":
+            let check: any = orderInfo.changelog.some(
+              (item: any) => item.status === "Cancelled_From_Draft"
+            );
+            if (orderInfo.dueAmount > 0 && !check) {
+              return true;
+            } else {
+              return false;
+            }
+          default:
+            return false;
         }
       case "reset":
         return false;
@@ -225,16 +302,25 @@ const OrderViewComponent = () => {
 
   function goToPrintPage() {
     let baseUrl = window.location.href.split("/pharmacy")[0];
-    let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${orderInfo.orderId}&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${decodedTokenInfo.facility.facilityId}`
-    window.open(url, "_blank"); 
-  };
+    let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${
+      orderInfo.orderId
+    }&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${
+      loggedInUser.decodedTokenInfo.facility.facilityId
+    }`;
+    window.open(url, "_blank");
+  }
 
   function generateRefundAmount(amtType: string) {
     if (amtType === "remaining") {
-      if (orderInfo.dueAmount !== 0 || orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
+      if (
+        orderInfo.dueAmount !== 0 ||
+        orderInfo.amountPaid !== orderInfo.totalAfterDiscount
+      ) {
         return orderInfo.dueAmount;
       } else {
-        return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid).toFixed(2);
+        return roundToTwo(
+          orderInfo?.totalAfterDiscount - orderInfo?.amountPaid
+        ).toFixed(2);
       }
     } else {
       if (orderInfo.dueAmount !== 0) {
@@ -243,14 +329,23 @@ const OrderViewComponent = () => {
         if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
           return orderInfo.refundAmount;
         } else {
-          return roundToTwo(orderInfo?.lineItems.reduce((accm: number, item: any) => {
-            if (item?.returnedQuantityInfo) {
-              return accm += item.returnedQuantityInfo.reduce((acc: number, child: any) => child.status !== "rejected" ? acc + child.refundAmount : 0 , 0) || 0;
-            }
-            return accm += 0;
-          },0))
+          return roundToTwo(
+            orderInfo?.lineItems.reduce((accm: number, item: any) => {
+              if (item?.returnedQuantityInfo) {
+                return (accm +=
+                  item.returnedQuantityInfo.reduce(
+                    (acc: number, child: any) =>
+                      child.status !== "rejected"
+                        ? acc + child.refundAmount
+                        : 0,
+                    0
+                  ) || 0);
+              }
+              return (accm += 0);
+            }, 0)
+          );
         }
-      };
+      }
     }
   }
 
@@ -303,7 +398,7 @@ const OrderViewComponent = () => {
               )}
             </div>
             <div className="flex gap-2">
-              {validateConditions("reset") && (
+              {/* {validateConditions("reset") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
                   icon={<ArrowNarrowLeftIcon width={20} height={20} />}
@@ -312,7 +407,7 @@ const OrderViewComponent = () => {
                 >
                   Reset
                 </Button>
-              )}
+              )} */}
               {validateConditions("checkout") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
@@ -435,7 +530,9 @@ const OrderViewComponent = () => {
                   <span className="text-gray-900">
                     {activeDiscount.discountStatus === "Approved"
                       ? "Discount Approved"
-                      : ( activeDiscount.discountStatus === "Discount_Rejected" ? "Approval Rejected" :  "Approval Pending")}
+                      : activeDiscount.discountStatus === "Discount_Rejected"
+                      ? "Approval Rejected"
+                      : "Approval Pending"}
                   </span>
                 </div>
               </div>
@@ -485,23 +582,26 @@ const OrderViewComponent = () => {
                 />
               )}
             </Col>
-           {orderInfo.status === "partial_paid" && <>
-              <Divider className="h-16 bg-gray-200" type="vertical" />
-              <Col style={{ textAlign: "right" }}>
-                {loading ? (
-                  <Skeleton.Button active />
-                ) : (
-                  <Statistic
-                    prefix={<RupeeIcon width={16} height={16} />}
-                    title="Due Amount"
-                    value={generateRefundAmount("remaining")}
-                    precision={2}
-                  />
-                )}
-              </Col>
-            </>}
+            {orderInfo.status === "partial_paid" && (
+              <>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      title="Due Amount"
+                      value={generateRefundAmount("remaining")}
+                      precision={2}
+                    />
+                  )}
+                </Col>
+              </>
+            )}
             {orderInfo.status !== "new" &&
-              orderInfo.status !== "partial_paid" && orderInfo.status !== "success" && (
+              orderInfo.status !== "partial_paid" &&
+              orderInfo.status !== "success" && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>

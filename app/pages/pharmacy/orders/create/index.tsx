@@ -6,12 +6,13 @@ import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import CreateOrderComponent from "../../../../components/Pharmacy/Create";
 import referralService from "../../../../services/referrals.service";
-import { useAppDispatch } from "../../../../redux/hooks";
-import { AppDispatch } from "../../../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
 
 const CreateOrderPage = () => {
     const router: NextRouter = useRouter();
+    const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
     const dispatch: AppDispatch = useAppDispatch();
     const pharmacyUsersService = new PharmacyUsersService();
     const pharmacyOrdersService = new PharmacyOrdersService();
@@ -19,7 +20,7 @@ const CreateOrderPage = () => {
     // side-effects
     useEffect(() => {
         (async() => {
-            let result = await pharmacyUsersService.getAllProductsInFacility();
+            let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityDisplayId);
             if (result) {
                 result = result.map((item: any) => {
                   return { key: item.item_id, label: item.item_name, value: item.item_code }
@@ -60,7 +61,7 @@ const CreateOrderPage = () => {
             dispatch(addReferralDoctorsList([]));
             dispatch(addDiscountToOrder({}));
         }
-    },[]);
+    },[router]);
 
     return (
         <CreateOrderComponent />

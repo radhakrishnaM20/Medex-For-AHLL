@@ -41,6 +41,7 @@ export type SampleDataType = {
     items: number,
     orderDisplayId: string,
     payment: string,
+    changelog: any,
     total: string,
 }
 
