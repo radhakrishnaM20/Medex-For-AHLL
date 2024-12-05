@@ -198,30 +198,51 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       key: "returnQuantity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
-          if (record.status === "cancelled" && orderInfo.dueAmount > 0) {
-            let presentTotalQty = record.returnedQuantityInfo.reduce(
-              (accm: number, item: any) => {
-                return accm + item.refundQuantity;
-              },
-              0
-            );
-            if (newValue <= record.quantity - presentTotalQty) {
-              setQuantities((prev: any) => ({
-                ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
-              }));
-              let errObj = JSON.parse(JSON.stringify(error));
-              delete errObj[`${record.itemCode}+${record.batchNo}`];
-              setError(errObj);
+          if (record.status === "cancelled" || orderInfo.dueAmount > 0) {
+            if (record.returnedQuantityInfo) {
+              let presentTotalQty = record.returnedQuantityInfo.reduce(
+                (accm: number, item: any) => {
+                  return accm + item.refundQuantity;
+                },
+                0
+              );
+              if (newValue <= record.quantity - presentTotalQty) {
+                setQuantities((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: newValue,
+                }));
+                let errObj = JSON.parse(JSON.stringify(error));
+                delete errObj[`${record.itemCode}+${record.batchNo}`];
+                setError(errObj);
+              } else {
+                setQuantities((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: newValue,
+                }));
+                setError((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: true,
+                }));
+              }
             } else {
-              setQuantities((prev: any) => ({
-                ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
-              }));
-              setError((prev: any) => ({
-                ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: true,
-              }));
+              if (newValue <= record.quantity) {
+                setQuantities((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: newValue,
+                }));
+                let errObj = JSON.parse(JSON.stringify(error));
+                delete errObj[`${record.itemCode}+${record.batchNo}`];
+                setError(errObj);
+              } else {
+                setQuantities((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: newValue,
+                }));
+                setError((prev: any) => ({
+                  ...prev,
+                  [`${record.itemCode}+${record.batchNo}`]: true,
+                }));
+              }
             }
           } else {
             if (newValue <= record.quantity) {
@@ -255,19 +276,27 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 message: "Invalid",
                 validator: (_, value: any) => {
                   if (
-                    record.status === "cancelled" &&
+                    record.status === "cancelled" ||
                     orderInfo.dueAmount > 0
                   ) {
-                    let presentTotalQty = record.returnedQuantityInfo.reduce(
-                      (accm: number, item: any) => {
-                        return accm + item.refundQuantity;
-                      },
-                      0
-                    );
-                    if (value <= record.quantity - presentTotalQty) {
-                      return Promise.resolve();
+                    if (record.returnedQuantityInfo) {
+                      let presentTotalQty = record.returnedQuantityInfo.reduce(
+                        (accm: number, item: any) => {
+                          return accm + item.refundQuantity;
+                        },
+                        0
+                      );
+                      if (value <= record.quantity - presentTotalQty) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject("Some message here");
+                      }
                     } else {
-                      return Promise.reject("Some message here");
+                      if (value <= record.quantity) {
+                        return Promise.resolve();
+                      } else {
+                        return Promise.reject("Some message here");
+                      }
                     }
                   } else {
                     if (value <= record.quantity) {
@@ -395,7 +424,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     form.validateFields();
-    console.log(loggedInUser);
     let totalRefundAmount: number = 0;
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
     let lineitems: any[] = [];
@@ -448,13 +476,25 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       }
     }
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
+    if (values.refundMode === 1) {
+      payload.approvalLog.approvalType =
+        ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+      payload.approvalLog.sourceInfo.refundInfo = {
+        ...payload.approvalLog.sourceInfo.refundInfo,
+        accountName: values.accountName,
+        accountNo: values.accountNumber,
+        ifsc: values.ifscCode,
+        bankName: values.bankName,
+        accountType: values.accountType,
+      };
+    }
     payload.approvalLog.sourceInfo.status =
       MedexOrderStatus.CANCELLATION_IN_PROGRESS;
     payload.approvalLog.sourceInfo.refundInfo = {
       ...payload.approvalLog.sourceInfo.refundInfo,
       refundMode: refundModeOptions.find(
-        (item: any) => item.value === values.refundMode
-      ).label,
+        (item: any) => item.value === values?.refundMode
+      )?.label,
       documents: [
         ...fileList.map((item: any) => {
           return { ...item, documentName: item.name };
@@ -473,7 +513,77 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     payload.approvalLog.sourceInfo.refundableAmount =
       roundToTwo(totalRefundAmount);
     payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
-    if (orderInfo.status === "partial_paid") {
+    if (orderInfo.status === "credit_bill") {
+      // Assuming `lineitems` is an array of items and the service call is asynchronous
+      lineitems = await Promise.all(
+        lineitems.map(async (item: any) => {
+          if (item.status === "cancel_requested") {
+            const returnedInfo = item.returnedQuantityInfo;
+            const returnObj = await pharamcyUsersService.returnQtyForItem({
+              location_id:
+                loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
+              item_id: item.itemId,
+              batch_no: item.batchInfo.batchNo,
+              return_qty:
+                returnedInfo[returnedInfo.length - 1].refundQuantity,
+            });
+            // Update the status of the returned item
+            returnedInfo[returnedInfo.length - 1] = {
+              ...returnedInfo[returnedInfo.length - 1],
+              status: "approved",
+            };
+            // Return a new item with the updated status
+            return { ...item, returnedQuantityInfo: returnedInfo };
+          }
+          // For items that do not require processing, return them unchanged
+          return { ...item };
+        })
+      );
+      let updateOrderObj = {
+        dueAmount: roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount),
+        lineItems: [...lineitems],
+        refundableAmount: roundToTwo(totalRefundAmount),
+        customerToPay: roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount),
+        status: orderInfo.status,
+        refundAmount: roundToTwo(totalRefundAmount),
+        cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
+        refundInfo: payload.approvalLog.sourceInfo.refundInfo,
+        changelog: [
+          ...orderInfo.changelog,
+          {
+            status: "Cancelled",
+            updatedBy: loggedInUser.resourceId,
+            emailId: loggedInUser.email,
+            updatedAt: moment().unix(),
+          },
+        ],
+      };
+      let count = 0;
+      lineitems = lineitems.map((item: any) => {
+        if (item.returnedQuantityInfo) {
+          let totalreturnQty = item.returnedQuantityInfo.reduce((accm: number, child: any) => accm + child.refundQuantity, 0);
+          if (totalreturnQty === item.quantity) {
+            count++;
+            return { ...item, status: "cancelled" };
+          } else {
+            return { ...item };
+          }
+        }
+      });
+      if (count === lineitems.length) {
+        updateOrderObj = { ...updateOrderObj, status: MedexOrderStatus.CANCELLED };
+      }
+      let result: any = await pharamcyOrdersService.updateCreditBillOrder(
+        updateOrderObj,
+        orderInfo.orderId
+      );
+      if (result) {
+        success("Order Cancelled Successfully");
+        form.resetFields();
+        setShowReturnPopup(false);
+        router.reload();
+      }
+    } else {
       if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
         payload.approvalLog.sourceInfo.dueAmount = roundToTwo(
           orderInfo.dueAmount - roundToTwo(totalRefundAmount)
@@ -526,10 +636,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         };
         let result: any = await pharamcyOrdersService.updateOrder(
           updateOrderObj,
-          orderInfo.orderId,
+          orderInfo.orderId
         );
-        let checkout: any = await checkoutService.updateCheckOutByCheckoutId(orderInfo.checkoutId, { lineItems: lineitems });
         
+        let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
+          orderInfo.checkoutId,
+          { lineItems: lineitems }
+        );
+
         if (result) {
           success("Order Cancelled Successfully");
           form.resetFields();
@@ -582,7 +696,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   status: "approved",
                 };
                 // Return a new item with the updated status
-                return { ...item, status: "returned" };
+                return { ...item, status: "cancelled" };
               }
               // For items that do not require processing, return them unchanged
               return { ...item };
@@ -591,12 +705,20 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           payload.approvalLog.sourceInfo = {
             ...payload.approvalLog.sourceInfo,
             lineItems: lineitemsArr,
-            changelog: [...payload.approvalLog.sourceInfo.changelog, { status: "Cancelled", updatedBy: loggedInUser.resourceId, emailId: loggedInUser.email, updatedAt: moment().unix() }],
+            changelog: [
+              ...payload.approvalLog.sourceInfo.changelog,
+              {
+                status: "Cancelled",
+                updatedBy: loggedInUser.resourceId,
+                emailId: loggedInUser.email,
+                updatedAt: moment().unix(),
+              },
+            ],
             status: MedexOrderStatus.CANCELLED,
           };
           let result: any = await pharamcyOrdersService.updateOrder(
             payload.approvalLog.sourceInfo,
-            orderInfo.orderId,
+            orderInfo.orderId
           );
           if (result) {
             message.success("Order Cancelled Successfully.");
@@ -604,69 +726,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             setShowReturnPopup(false);
             router.reload();
           }
-        }
-      }
-    } else {
-      if (values.refundMode === 1) {
-        payload.approvalLog.approvalType =
-          ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-        payload.approvalLog.sourceInfo.refundInfo = {
-          ...payload.approvalLog.sourceInfo.refundInfo,
-          accountName: values.accountName,
-          accountNo: values.accountNumber,
-          ifsc: values.ifscCode,
-          bankName: values.bankName,
-          accountType: values.accountType,
-        };
-      }
-      let result = await ordersService.createApprovallog(payload);
-      if (result.data.approvalHierarchyLog.message !== "no approvals found") {
-        let message = result.data.approvalHierarchyLog.message;
-        success(message);
-        form.resetFields();
-        setShowReturnPopup(false);
-        router.reload();
-      } else {
-        let lineitemsArr = await Promise.all(
-          payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
-            if (item.status === "cancel_requested") {
-              const returnedInfo = item.returnedQuantityInfo;
-              const returnObj = await pharamcyUsersService.returnQtyForItem({
-                location_id:
-                  loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
-                item_id: item.itemId,
-                batch_no: item.batchInfo.batchNo,
-                return_qty:
-                  returnedInfo[returnedInfo.length - 1].refundQuantity,
-              });
-              // Update the status of the returned item
-              returnedInfo[returnedInfo.length - 1] = {
-                ...returnedInfo[returnedInfo.length - 1],
-                status: "approved",
-              };
-              // Return a new item with the updated status
-              return { ...item, status: "returned" };
-            }
-            // For items that do not require processing, return them unchanged
-            return { ...item };
-          })
-        );
-        payload.approvalLog.sourceInfo = {
-          ...payload.approvalLog.sourceInfo,
-          lineItems: lineitemsArr,
-          changelog: [...payload.approvalLog.sourceInfo.changelog, { status: "Cancelled", updatedBy: loggedInUser.resourceId, emailId: loggedInUser.email, updatedAt: moment().unix() }],
-          status: MedexOrderStatus.CANCELLED,
-        };
-        
-        let result: any = await pharamcyOrdersService.updateOrder(
-          payload.approvalLog.sourceInfo,
-          orderInfo.orderId,
-        );
-        if (result) {
-          message.success("Order Cancelled Successfully.");
-          form.resetFields();
-          setShowReturnPopup(false);
-          router.reload();
         }
       }
     }
@@ -724,7 +783,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     let checkRefundActive = all.find(
       (item: any) => item.name[0] === "refundMode"
     );
-    if (checkRefundActive.touched && checkRefundActive.value === 1) {
+    if (
+      checkRefundActive &&
+      checkRefundActive.touched &&
+      checkRefundActive.value === 1
+    ) {
       setShowBankDetails(true);
     } else {
       setShowBankDetails(false);
@@ -763,21 +826,29 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 key={`${refundItem.label}_${index}`}
                 className="flex flex-col gap-1"
               >
-                { (orderInfo.status === "credit_bill" && refundItem.label === "refundMode") ? <></> : <label className="flex items-center gap-1">
+                <label className="flex items-center gap-1">
                   {convertString(refundItem.label)}
                   {refundItem.required && (
                     <span className="text-red-500">*</span>
                   )}
-                </label>}
+                </label>
                 {(() => {
                   switch (refundItem.type) {
                     case "select":
                       return (
-                       <>{ (orderInfo.status === "credit_bill" && refundItem.label === "refundMode") ? <></> : <Form.Item
+                        <Form.Item
                           name={`${refundItem.label}`}
+                          required={orderInfo.status === "credit_bill" &&
+                            refundItem.label === "refundMode"
+                              ? false
+                              : true}
                           rules={[
                             {
-                              required: true,
+                              required:
+                                orderInfo.status === "credit_bill" &&
+                                refundItem.label === "refundMode"
+                                  ? false
+                                  : true,
                               message: `${convertString(
                                 refundItem.label
                               )} is required`,
@@ -786,14 +857,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                         >
                           <Select
                             options={refundItem.options}
+                            disabled={
+                              orderInfo.status === "credit_bill" &&
+                              refundItem.label === "refundMode"
+                            }
                             placeholder={`Select ${convertString(
                               refundItem.label
                             )}`}
-                            
                             className="flex items-center"
                             style={{ height: "32px" }}
                           />
-                        </Form.Item>}</>
+                        </Form.Item>
                       );
                     case "input":
                       return (
@@ -802,8 +876,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                           rules={[
                             {
                               required: true,
-                              message: `${convertString(
-                                refundItem.label
+                              message: `${convertString(refundItem.label
                               )} is required`,
                             },
                           ]}

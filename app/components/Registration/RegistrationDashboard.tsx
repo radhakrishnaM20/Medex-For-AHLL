@@ -850,7 +850,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
-    debugger;
     let toDayEpoch = moment().endOf("day").unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
       setAlertMessage("DOB should not allow future date");
@@ -2962,7 +2961,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDobValidation(() => false);
   }
   function calculateDOBFromAge(years: number | null, months: number | null, days: number | null): Date {
-    // debugger;
     if (years?.length || months?.length || days?.length) {
       setNewDateSelected(true);
       setAuthenticatedDOB(false);
@@ -3062,7 +3060,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
   console.log(dobValidation, dateValue, generalDetails, (moment(dateValue, "DD/MM/YYYY").valueOf()) / 1000, 'calculateDOBFromAgecalculateDOBFromAge');
   function validateBabyAge(years: number | null, months: number | null, days: number | null): string {
-    debugger;
     let objAlertMsg = "";
     if (Number(years) === 15) {
       if (Number(months) !== 0 || Number(days) !== 0) {

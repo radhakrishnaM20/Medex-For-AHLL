@@ -69,15 +69,25 @@ class PharmacyOrdersService {
   }
 
   // update order based on orderId
-  async updateOrder(payload: any, orderId: string, changePayments?: boolean) {
+  async updateOrder(payload: any, orderId: string) {
     try {
-      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateOrder}/${orderId}/${changePayments}`, data: payload });
+      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateOrder}/${orderId}`, data: payload });
       return result.data;
     } catch (error: any) {
       console.error(error);
       return error;
     }
   }
+
+  async updateCreditBillOrder(payload: any, orderId: string) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateCreditBill}/${orderId}`, data: payload });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  };
 
 };
 

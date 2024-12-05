@@ -486,9 +486,10 @@ class CONFIG {
         },
         pharmacyOrders: {
           getOrders: "pharmacyorders",
-          createCreditBill: "pharmacyorders/create/credit-bill",
           createOrder: "pharmacyorders/create",
-          updateOrder: "pharmacyorders/update"
+          updateOrder: "pharmacyorders/update",
+          createCreditBill: "pharmacyorders/create/credit-bill",
+          updateCreditBill: "pharmacyorders/update/credit-bill"
         },
         pharmacyOrderWebhook: {
           checkoutWebhook: "pharmacyorders-webhook/checkout"
