@@ -315,8 +315,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               style={{ width: "64px" }}
               min={1}
               className={`rounded-md border-gray-200 ${
-                error[`${record.itemCode}+${record.batchNo}`] &&
-                "border-red-500"
+                error[`${record.itemCode}+${record.batchNo}`] && "border-red-500"
               }`}
               value={
                 quantities[`${record.itemCode}+${record.batchNo}`] || value

@@ -82,7 +82,7 @@ const paginationReducerFn = (state: any, action: any) => {
     case "totalItems":
       return { ...state, totalItems: action.value };
     default:
-      break;
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
   }
 };
 
@@ -410,6 +410,7 @@ const DataTableComponent = () => {
 
   function clearFilters(): void {
     filterDispatch({});
+    paginationDispatch({});
     setLoading(true);
     debouncedFetchProducts({});
   }

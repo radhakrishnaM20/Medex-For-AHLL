@@ -581,13 +581,13 @@ const PharmacyInvoicepdf = ({
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {objOrderData?.orderDisplayId
-                                ? objOrderData?.orderDisplayId
+                              {objOrderData?.orderBillId
+                                ? objOrderData?.orderBillId
                                 : "--"}
                             </div>
 
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {moment(invoiceData?.createdAt).format("lll")}
+                              {moment(invoiceData?.createdAt).utc().format("lll")}
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {" "}
