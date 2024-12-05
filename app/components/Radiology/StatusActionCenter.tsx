@@ -73,12 +73,6 @@ function StatusActionCenter({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
 
-      // console.log(
-      //   userPreferences?.preferenceInfo?.radiologyActions?.config
-      //     ?.isRadiologyCancelTestEnable, events,
-      //   `userPreferencesradiology`
-      // );
-
       if (isPacs === "true") {
         if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
           events = events?.filter((status: any) => status === RadiologyStatus?.PATIENT_ARRIVED || status === RadiologyStatus?.CANCEL);

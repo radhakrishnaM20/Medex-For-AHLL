@@ -129,13 +129,17 @@ function ApplyDiscount({
     // console.log("discount type selected", e.target.value)
     if (e.target.value != "") {
       if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
-        if (selectedAgreement?.isdiscretionaryDiscount===true) {
-          setIsSelectedDiscretionaryDisocunt(true)
-        }
-        else {
-          setOpen(true);
-          setAlertMessage("It is not configured yet.Please check with administrator and try again...!!! ");
-          return;
+        if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          if (selectedAgreement?.isdiscretionaryDiscount === true) {
+            setIsSelectedDiscretionaryDisocunt(true);
+          }
+          else {
+            setOpen(true);
+            setAlertMessage("It is not configured yet.Please check with administrator and try again...!!! ");
+            return;
+          }
+        } else {
+          setIsSelectedDiscretionaryDisocunt(true);
         }
       }
       else {
@@ -149,7 +153,7 @@ function ApplyDiscount({
       setDiscountInfo({})
       setApiSchemaData(() => apiSchemaData)
       setSelectedDiscountType(() => e.target.value)
-      
+
     }
     else {
       setSelectedDiscountType("")

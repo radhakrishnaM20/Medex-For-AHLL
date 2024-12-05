@@ -80,10 +80,10 @@ const ItemsList = ({
                   ? taxAmount
                   : 0) + (data?.price ? data.price : 0)
             );
-            // console.log(netValue, taxAmount, taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
 
             data.netValue = Number(netValue?.toFixed(2));
             data.taxAmount = Number(taxAmount?.toFixed(2));
+            data.taxAfterDiscount = Number(taxAmount?.toFixed(2));
             data.priceAfterDiscount = Number(data?.price ? data.price : 0);
             data.totalAfterDiscount = Number(Number(netValue?.toFixed(2)));
 
@@ -112,7 +112,7 @@ const ItemsList = ({
 
                 data.priceAfterDiscount = Number((Number(data.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
                 data.totalAfterDiscount = Number(Number((Number(data.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
-               
+
               } else if (data?.discountInfo?.discountType === DiscountType?.RUPEE && data?.discountInfo?.discount > 0) {
                 data.taxAfterDiscount = Number((Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)) < 0 ? 0 : (Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)));
 
@@ -120,7 +120,7 @@ const ItemsList = ({
                 data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount) < 0 ? 0 : Number(Number(Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount))?.toFixed(2));
               }
             }
-            
+
             data.taxAmounts = taxAmounts;
             data.taxGroup = taxGroup;
 
@@ -159,6 +159,7 @@ const ItemsList = ({
     })();
   }, [tableItemData]);
 
+  console.log(tableItemData, "updateMappedItemsupdateMappedItemsupdateMappedItems");
   const updateMappedItems = useCallback(() => {
     // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);

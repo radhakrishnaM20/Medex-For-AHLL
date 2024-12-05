@@ -237,6 +237,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       setAlertMessageStatus(true)
       return
     }
+    if (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" || refundDetailsBank?.bankName === ""
+      || refundDetailsBank?.accountType === "" || refundDetailsBank?.ifsc === "" || refundDetailsBank?.refundRemarks === "") {
+      setAlertMessage('Please fill bank details');
+      setAlertMessageStatus(true)
+      return
+    }
     else {
       if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService

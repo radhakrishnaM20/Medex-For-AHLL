@@ -511,7 +511,7 @@ const BillAddItem = ({
           setAlertMessage(`${skuItem.skuName} is already present in an added package`);
           return true;
         } else if (skuItem.skuType === Sku_Type?.PACKAGE && skuItem?.inclusions?.some((inc: any) => inc.skuId === item?.itemId)) {
-          setAlertMessage(`${item.itemName} from the package is already present in the table`);
+          setAlertMessage(`${item?.itemName} from the package is already present in the table`);
           return true;
         }
         return false;

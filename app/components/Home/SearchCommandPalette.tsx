@@ -113,6 +113,7 @@ export const SearchCommandPalette = ({
   }, [searchedValue])
 
   const searchingHandler = async () => {
+    debugger;
     let phoneNumber = searchedValue;
     clearLocalStorage();
     setUserDataOnClick(() => { });
@@ -181,6 +182,9 @@ export const SearchCommandPalette = ({
 
     if (searchedValue?.length < 10) {
       setUsersData([]);
+      setAlertMessage("Please enter minimum 10 digits");
+      setAlertMessageStatus(true);
+      return;
     }
     setShowLoader(false);
   };

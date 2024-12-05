@@ -48,6 +48,7 @@ import dynamic from "next/dynamic";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
+import PrescribedDoctor from "./PrescribedDoctor";
 
 
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
@@ -1897,6 +1898,7 @@ const CorporateBill = () => {
             </>
             : null
           }
+          
           <div className="py-3 px-4 grid grid-cols-4 content-center">
             <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
               Remarks
@@ -1996,7 +1998,7 @@ const CorporateBill = () => {
               <>
                 {
                   getDiscountStatus &&
-                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length&&Number(selectedAgreement?.sponsorshipPercent)<100) &&
+                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length && Number(selectedAgreement?.sponsorshipPercent) < 100) &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

@@ -86,13 +86,14 @@ const BillAddDoctors = ({
   useEffect(() => {
     setSelectedDoctorDetails("");
     getConsultationRateCards();
-  }, [getScopes?.length]);
+  }, [getScopes?.length,selectedAgreement?.cntRateCards,ApiData?.agreementInfo?.cntRateCards]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
 
     if (ApiData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
-      // console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
+
+      console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
       const objCntRateCards = selectedAgreement?.cntRateCards ? [...selectedAgreement?.cntRateCards] : ApiData?.agreementInfo?.cntRateCards;
       if (objCntRateCards?.length > 0) {
         objCntRateCards?.map((id: any) => {

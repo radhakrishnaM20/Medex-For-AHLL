@@ -333,12 +333,7 @@ const DiscountApproval = () => {
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
         tempAllRateCards.push(preferenceScopes?.rateCardId);
       });
-      // navigation.map((allScopes:any) => {
-      //   scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
-      //       tempAllRateCards.push(preferenceScopes);
-      //   });
-      // });
-      // console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
+    
       callRateCardItems(tempAllRateCards);
     }
 
@@ -348,8 +343,7 @@ const DiscountApproval = () => {
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       tempAllRateCards
     );
-    const tempAllRateCardItems = []
-
+    const tempAllRateCardItems = [];
 
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {

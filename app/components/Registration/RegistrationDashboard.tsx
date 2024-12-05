@@ -3026,7 +3026,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const dob = new Date(today);
     dob.setFullYear(dob.getFullYear() - Number(years));
     dob.setMonth(dob.getMonth() - Number(months));
-    dob.setDate(dob.getDate() - Number(days));
+    dob.setDate(dob.getDate() - Number(days) + 1);
 
     if (!years && !months && !days) {
       dateValue = null;
