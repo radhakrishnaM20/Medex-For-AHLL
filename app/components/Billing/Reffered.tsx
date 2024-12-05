@@ -17,7 +17,7 @@ function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
-  // const [filteredData, setFilteredData] = useState([]);
+  
   const [searchedValue, setSearchedValue] = useState("");
   const [data, setData] = useState([]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
@@ -42,7 +42,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   }, [userPreferences]);
 
   useEffect(async () => {
-    if (ApiData?.referralInfo?.referralTypeId) {
+    if (ApiData?.referralInfo?.referralType) {
 
       let referrals = {
         referralId: null,
@@ -57,6 +57,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           referrals.referralName = objRef?.referralName;
           referralData.push({ ...referrals });
         })
+        // console.log(getRefferalsData?.data?.referrals,"getRefferalsData?.data?.referrals")
         setData(referralData);
         setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
       }
@@ -84,14 +85,15 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       setSearchKey(() => ApiData?.referralInfo?.referralName ? ApiData?.referralInfo?.referralName : "");
       setCursor(0);
     }
-  }, [ApiData?.referralInfo?.referralTypeId])
+    // alert('Hello');
+  }, [ApiData?.referralInfo?.referralName])
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
   };
-  //console.log("apidata1111111", ApiData)
+  console.log("apidata1111111",ApiData?.referralInfo?.referralName, ApiData)
 
   const onSearchItemKeyDownFunction = (event: any) => {
     const listItems = listRef?.current?.querySelectorAll(`tr`);
@@ -303,7 +305,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               onChange={(e) => {
                 getRefferdBy(e);
               }}
-              value={ApiData?.referralInfo?.referralTypeId}
+              value={ApiData?.referralInfo?.referralType}
               disabled={
                 (ApiData?.status === MedexOrderStatus.OPEN &&
                   ApiData?.orderType !== MedexOrderType.CUSTOM) ||
@@ -326,7 +328,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         </div>
         {loading ? <Loader loading={loading} /> : null}
-        {(ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "Others") ? (
+        {(ApiData?.referralInfo?.referralType?.length > 0 && ApiData?.referralInfo?.referralType !== "Self" && ApiData?.referralInfo?.referralType !== "Others") ? (
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
             <input
               type="text" id="txtreferralName" placeholder="Search by doctor/facility..."
@@ -389,7 +391,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               : null}
           </div>
         ) : null}
-        {ApiData?.referralInfo?.referralTypeId?.length > 0 && ApiData?.referralInfo?.referralTypeId === "Others" && (
+        {ApiData?.referralInfo?.referralType?.length > 0 && ApiData?.referralInfo?.referralType === "Others" && (
           <div className="sm:col-span-2">
             <div className="relative">
               <input
