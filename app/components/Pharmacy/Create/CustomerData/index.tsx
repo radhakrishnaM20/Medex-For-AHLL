@@ -59,6 +59,7 @@ const CustomerDataComponent = (props: any) => {
   // component variables
   const [openCustomerModal, setOpenCustomerModal] = useState<boolean>(false);
   const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
+  const [disableBtns, setDisableBtns] = useState<boolean>(false);
   const [disableUser, setDisableUser] = useState<boolean>(false);
   const [referredDoctor, setReferredDoctor] = useState<any>(null);
   const [doctorsList, setDoctorsList] = useState<any[]>([]);
@@ -331,7 +332,7 @@ const CustomerDataComponent = (props: any) => {
         if (heirarchy) {
           message.success(
             `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-            5
+            500
           );
           if (router.query.orderId) {
             router.reload();
@@ -344,7 +345,7 @@ const CustomerDataComponent = (props: any) => {
         }
         break;
       case "draft":
-        message.success("Order Saved as a Draft Successfully.", 5);
+        message.success("Order Saved as a Draft Successfully.", 500);
         if (router.query.orderId) {
           router.reload();
         } else {
@@ -401,7 +402,7 @@ const CustomerDataComponent = (props: any) => {
       payload.orderId
     );
     if (result) {
-      message.success("Order Cancelled Successfully", 5);
+      message.success("Order Cancelled Successfully", 500);
       router.push("/pharmacy/orders");
     }
   }
@@ -479,8 +480,8 @@ const CustomerDataComponent = (props: any) => {
                     menu={menuProps}
                     overlayClassName="shadow-md rounded-md"
                     overlayStyle={{ width: "128px" }}
-                    disabled={products.length === 0}
-                    onClick={() => CreateOrder("discount_approval")}
+                    disabled={products.length === 0 ? true : (disableBtns ? true : false)}
+                    onClick={() => { setDisableBtns(true); CreateOrder("discount_approval")}}
                   >
                     Proceed for Approval
                   </Dropdown.Button>

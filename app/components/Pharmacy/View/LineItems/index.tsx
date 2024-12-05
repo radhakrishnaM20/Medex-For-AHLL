@@ -43,7 +43,7 @@ const columns: TableColumnsType<any> = [
   { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : 0 }, 0) : "N/A") },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A") },
   { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
 
     switch (value) {

@@ -347,7 +347,7 @@ const ProductData = (props: ProductDataPropType) => {
               productPayload.push(newItem);
             } else {
               message.error(
-                `Error while consuming item quantity for item: ${item}`
+                `Error while consuming item quantity for item: ${item}`, 500
               );
             }
           } else {
@@ -359,12 +359,12 @@ const ProductData = (props: ProductDataPropType) => {
                 productPayload[findIndex], quantityToCheck
               );
               if (!returnItem) {
-                message.error(`Error while returning the item quantity - ${quantityToCheck}`);
+                message.error(`Error while returning the item quantity - ${quantityToCheck}`, 500);
               }
             } else if (quantityToCheck < 0) {
               const consumeRemaining = await consumeOrReturnQtysForItem("consume", productPayload[findIndex], Math.abs(quantityToCheck));
               if (!consumeRemaining) {
-                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`)
+                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`, 500)
               }
             }
             productPayload[findIndex] = {
@@ -440,7 +440,7 @@ const ProductData = (props: ProductDataPropType) => {
       setOpenProductModal(false);
     } catch (error: any) {
       console.error(error);
-      message.error(`An error occurred: ${error.message}`);
+      message.error(`An error occurred: ${error.message}`, 500);
     }
   }
 

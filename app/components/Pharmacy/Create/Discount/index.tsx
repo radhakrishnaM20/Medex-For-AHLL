@@ -295,7 +295,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       }
     });
     if (items.some((item: any) => item.priceAfterDiscount < 0)) {
-      message.error("Discount not applicable for items which has less price than discount");
+      message.error("Discount not applicable for items which has less price than discount", 500);
       discountDispatch({ type: "activePlan", value: null });
       dispatch(addDiscountToOrder({}));
     } else {
@@ -308,14 +308,14 @@ const ApplyDiscountOnOrder = (props: any) => {
   async function getDiscretionayDiscountCheck(data: any) {
     const getApproverList: any = await iamService.getApprovalAuthorityList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      ApprovalType.DISCRETIONARY_DISCOUNT,
+      ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL,
       parseFloat(data.target.value)
     );
     let tempApproverListWithCount = getApproverList?.data?.list?.hierarchyList;
     if (!tempApproverListWithCount?.length) {
       message.error(
         "No approver for added discount, please add another discount",
-        5
+        500
       );
       discountDispatch({ 
         type: "discretionaryApprovers",
@@ -351,7 +351,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           addDiscountToLineItems(result.data);
         } else {
           discountDispatch({ type: "activePlan", value: null });
-          message.error("Discount is not Applicable to Line Items");
+          message.error("Discount is not Applicable to Line Items", 500);
         }
         break;
       case "discretion":

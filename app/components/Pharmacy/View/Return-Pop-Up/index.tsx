@@ -202,7 +202,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (record.returnedQuantityInfo) {
               let presentTotalQty = record.returnedQuantityInfo.reduce(
                 (accm: number, item: any) => {
-                  return accm + item.refundQuantity;
+                  return  item.status !== "rejected" ?  accm + item.refundQuantity : accm + 0;
                 },
                 0
               );
@@ -282,7 +282,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                     if (record.returnedQuantityInfo) {
                       let presentTotalQty = record.returnedQuantityInfo.reduce(
                         (accm: number, item: any) => {
-                          return accm + item.refundQuantity;
+                          return item.status !== "rejected" ? accm + item.refundQuantity : accm + 0;
                         },
                         0
                       );
@@ -721,7 +721,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             orderInfo.orderId
           );
           if (result) {
-            message.success("Order Cancelled Successfully.");
+            message.success("Order Cancelled Successfully.", 500);
             form.resetFields();
             setShowReturnPopup(false);
             router.reload();
@@ -732,7 +732,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }
 
   const success = (text: any) => {
-    message.success(text, 10);
+    message.success(text, 500);
   };
 
   async function handleFileUpload(info: any) {

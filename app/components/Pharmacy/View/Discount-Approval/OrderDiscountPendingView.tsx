@@ -94,7 +94,7 @@ const OrderDiscountPendingView = () => {
                 ? result.data.approvalLog
                 : "Order Rejected Successfully"
             }`,
-            5
+            500
           );
           setTimeout(() => {
             router.push("/cancellation/cancellationDashboard");

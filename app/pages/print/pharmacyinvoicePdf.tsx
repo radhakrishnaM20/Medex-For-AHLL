@@ -41,8 +41,8 @@ export const getServerSideProps=async(context: any)=> {
   let cancelledItemsFromOrders = false;
   let invoiceData;
   let hasConsultation;
-  let headerPref;
-  let footerPref;
+  let headerPref: any = null;
+  let footerPref: any = null;
   let sum = 0;
   let creditNote;
   let creditNoteLineItemData;
@@ -73,8 +73,8 @@ export const getServerSideProps=async(context: any)=> {
     context.query?.authToken, context.query?.facilityId
   );
   // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
-  headerPref = getScopes?.preferenceInfo?.headerLogo;
-  footerPref = getScopes?.preferenceInfo?.footerLogo;
+  headerPref = getScopes?.preferenceInfo?.headerLogo || null;
+  footerPref = getScopes?.preferenceInfo?.footerLogo || null;
   await ordersService
     .getInvoiceByOrderIdwithToken(context.query?.orderId, context.query?.authToken)
     .then((response: any) => {

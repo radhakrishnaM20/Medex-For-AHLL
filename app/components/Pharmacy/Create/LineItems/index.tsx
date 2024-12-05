@@ -43,30 +43,32 @@ const LineItemsComponent = memo(() => {
   const pharmacyOrdersService = new PharmacyOrdersService();
   async function clearProduct(record: any) {
     let productList: any[] = store.getState().pharmacyOrders.products;
-    let returnRecordQty: boolean = await pharmacyUsersService.returnQtyForItem({
-      location_id: 19,
-      item_id: record.itemId,
-      batch_no: record.batchInfo.batchNo,
-      return_qty: record.quantity,
-    });
-    if (returnRecordQty) {
-      console.log(`returned-${record.quantity}`);
-      let filterProds = productList.filter((item: any) => {
-        if (
-          item.itemCode === record.itemCode &&
-          item.batchInfo.batchNo === record.batchInfo.batchNo
-        ) {
-          return false;
-        }
-        return true;
+    if (productList.length !== 1) {
+      let returnRecordQty: boolean = await pharmacyUsersService.returnQtyForItem({
+        location_id: 19,
+        item_id: record.itemId,
+        batch_no: record.batchInfo.batchNo,
+        return_qty: record.quantity,
       });
-      let payload: any = {};
-      if (activeOrder && activeOrder?.orderId?.length > 0) {
-        payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
+      if (returnRecordQty) {
+        console.log(`returned-${record.quantity}`);
+        let filterProds = productList.filter((item: any) => {
+          if (
+            item.itemCode === record.itemCode &&
+            item.batchInfo.batchNo === record.batchInfo.batchNo
+          ) {
+            return false;
+          }
+          return true;
+        });
+        let payload: any = {};
+        if (activeOrder && activeOrder?.orderId?.length > 0) {
+          payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
+        }
+        let resultForOrder: any = convertIntoOrderObj(payload, {});
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
+        dispatch(addProductsToOrder(filterProds));
       }
-      let resultForOrder: any = convertIntoOrderObj(payload, {});
-      let result = await pharmacyOrdersService.createOrder(resultForOrder);
-      dispatch(addProductsToOrder(filterProds));
     }
   }
 
@@ -231,6 +233,7 @@ const LineItemsComponent = memo(() => {
                     setEditProduct(record.itemId);
                     setOpenProductSearchModal(true);
                   }}
+                  disabled={record.discountInfo.discount > 0 ? true: false}
                   type="link"
                   icon={<PencilIcon color="#000" width={20} height={20} />}
                 ></Button>
@@ -249,6 +252,7 @@ const LineItemsComponent = memo(() => {
       },
     },
   ];
+
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
 
   // side-effects
@@ -278,13 +282,13 @@ const LineItemsComponent = memo(() => {
       }
     }
 
-    // if (activeDiscount && Object.keys(activeDiscount).length > 0) {
-    //   let res = [...columns];
-    //   res.pop();
-    //   setColumnVals(res);
-    // } else {
-    //   setColumnVals(columns);
-    // }
+    if (activeDiscount && Object.keys(activeDiscount).length > 0) {
+      let res = [...columns];
+      res.pop();
+      setColumnVals(res);
+    } else {
+      setColumnVals(columns);
+    }
   }, [activeOrder, activeDiscount]);
 
   const renderEmpty = (componentName: any) => {
@@ -370,7 +374,7 @@ const LineItemsComponent = memo(() => {
             }}
             className="rounded-none"
             pagination={false}
-            columns={columns}
+            columns={columnVals}
           ></Table>
         </ConfigProvider>
         {products.length > 0 && <ApplyDiscountOnOrder lineItems={products} />}
