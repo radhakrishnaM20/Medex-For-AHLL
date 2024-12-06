@@ -1211,8 +1211,7 @@ const BillAddItem = ({
   };
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-
-    // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+    console.log(discountPlanInfo, lineItems, "input data while applying disc plan");
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {

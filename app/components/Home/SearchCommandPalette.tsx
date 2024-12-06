@@ -113,7 +113,7 @@ export const SearchCommandPalette = ({
   }, [searchedValue])
 
   const searchingHandler = async () => {
-    debugger;
+    // debugger;
     let phoneNumber = searchedValue;
     clearLocalStorage();
     setUserDataOnClick(() => { });
