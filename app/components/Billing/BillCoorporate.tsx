@@ -5,13 +5,14 @@ import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus, MedexOrderType, DiscountStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexOrderType, DiscountStatus, DiscountType } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
 import moment from "moment";
+import iamService from "../../services/iam.service";
 
 const BillInfo = ({
   apiData,
@@ -25,7 +26,8 @@ const BillInfo = ({
   setDocumentsRequired,
   setBillInstructions,
   billInstructions,
-  setShown
+  setShown,
+  setDiscountInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -127,6 +129,41 @@ const BillInfo = ({
       discountPlans: agreement?.discountPlans,
       rateCards: agreement?.rateCards
     };
+    let tempDiscountInfo = {
+      discountInfo: {
+        discountType: DiscountType?.PERCENTAGE,
+        discount: 0
+      },
+      discountStatus: "",
+      isApprovalRequired: false,
+      isDocumentsRequired: false,
+      planId: "",
+      planName: "",
+      planCategory: "",
+    };
+    if (agreement?.discountPlans?.length === 1) {
+      const planInfo = await iamService.getDiscountPlanInfo(
+        agreement?.discountPlans?.[0]?.planId
+      );
+
+      tempDiscountInfo.isApprovalRequired =
+        planInfo?.data?.discountPlan?.isApprovalRequired;
+      tempDiscountInfo.isDocumentsRequired =
+        planInfo?.data?.discountPlan?.isDocumentsRequired;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+
+      if (tempDiscountInfo?.isApprovalRequired === true) {
+        tempDiscountInfo.discountStatus = DiscountStatus.pending;
+      } else {
+        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+      }
+
+      setApiSchemaData((apiData) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+      
+      setDiscountInfo({ ...planInfo?.data?.discountPlan });
+    }
 
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
