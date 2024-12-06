@@ -555,7 +555,10 @@ class CONFIG {
         consume_inventory: "individual_inv_consumption/",
         report_columns: "SupplyChainManagement/report_columns",
         report_data: "SupplyChainManagement/report_data",
-        emp_access_stores: "/SupplyChainManagement/emp_access_stores"
+        emp_access_stores: "/SupplyChainManagement/emp_access_stores",
+        emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
+        emp_sub_access_stores:"/SupplyChainManagement/emp_sub_access_stores"
+
       },
     };
   }

@@ -72,6 +72,8 @@ function OrdersReports() {
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
     const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
+    const [subStores, setSubStores] = useState<any>([]);
+
     const [dateFilters, setDateFilters] = useState<any>({
         from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
         to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
@@ -199,23 +201,7 @@ function OrdersReports() {
         fetchReportsData(selectedOption);
         facilityNameForUser(selectedOption);
         getFavListOnSelection(event.target.value);
-        // if (event.target.value === "Daily Summary") {
-
-        //     let body = {
-        //         from: dateFilters?.from,
-        //         to: dateFilters?.to
-        //     };
-        //     if (selectedFacilityId) {
-        //         body['facilityId'] = selectedFacilityId;
-        //     }
-        //     if (dateParamField) {
-        //         body['dateField'] = dateParamField;
-        //     }
-
-        //     // Fetch daily summary report data from API
-        //     let finalData = await ordersService.getDailySummaryReport(body);
-        //     setFacilityIDsForSummaryData(finalData?.data?.data);
-        // }
+        
 
     };
 
@@ -247,12 +233,15 @@ function OrdersReports() {
     };
     // console.log("datefiltereeeeeeee", dateFilters)
 
-    const handleFaciltySelection = (event: any) => {
+    const handleFaciltySelection = async(event: any) => {
         const selectedValue = event.target.value;
-        if (selectedValue === "all") {
+        console.log(`assignedFacilityNameToUser`, assignedFacilityNameToUser,reportInfo)
 
+        if (selectedValue === "all") {
             setSummaryFacilityName(() => assignedFacilityNameToUser)
+            
             setSelectedFacilityName(() => assignedFacilityNameToUser);
+           
             // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
@@ -261,11 +250,49 @@ function OrdersReports() {
             if (selectedFacility) {
                 setSelectedFacilityId(() => selectedFacility?.facilityId);
                 setSummaryFacilityName(() => selectedFacility?.facilityName)
+
+                // if(reportInfo?.reporttype === "scm"){
+                    
+                // }
             }
-        }
+                if(reportInfo?.reporttype === "scm"){ let body ={
+                    emp_email:loggedInUser?.email,
+                    main_store_name:[selectedValue] 
+               } 
+            let response = await scmService.scmEmpSubStoresData(body)
+    
+            setSubStores(response?.data?.[selectedValue])
+        console.log(`setSubStores?.facilityName `, response?.data?.[selectedValue], selectedValue )      
     }
 
+           
+        }
+        
+    }
+    const handleSubStoreSelection = async(event: any) => {
+        const selectedValue = event.target.value;
 
+        if (selectedValue === "all") {
+            setSummaryFacilityName(() => subStores)
+            
+            setSelectedFacilityName(() => subStores);
+           
+            // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
+        } else {
+            setSelectedFacilityName(() => selectedValue);
+
+            const selectedFacility = loggedInUser?.facilities?.find(facility => facility.facilityName === selectedValue);
+            if (selectedFacility) {
+                setSelectedFacilityId(() => selectedFacility?.facilityId);
+                setSummaryFacilityName(() => selectedFacility?.facilityName)
+
+                // if(reportInfo?.reporttype === "scm"){
+                    
+                // }
+            }
+        }  
+        
+    }
     const handleRemoveField = (fieldToRemove: any) => {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
         setAvailableFields([...availableFields, { name: fieldToRemove }]);
@@ -287,13 +314,7 @@ function OrdersReports() {
                         condition += `Center_Name: { _in: ${JSON.stringify(selectedFacilityName)} }`;
                     }
                     if (reportInfo?.reporttype === "scm") {
-                        // condition = `"Store": {`;
-
-                        // selectedFacilityName.forEach((res) => {
-                        //     condition += `"=": ${JSON.stringify(res)} ,`;
-                        // });
-
-                        // condition += '}';
+                        condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
                     }
                 } else {
                     // If selectedFacilityName is a single value
@@ -543,7 +564,7 @@ function OrdersReports() {
         }
         if (selectedOption?.reporttype === "scm") {
             let emp_email = loggedInUser?.email
-            const data = await scmService.scmEmpStoresData({ emp_email })
+            const data = await scmService.scmEmpMainStoresData({ emp_email })
             setAssignedFacilityNameToUser(data?.data)
             if (data?.data?.length === 1) {
                 setSelectedFacilityName(data?.[data?.length - 1]);
@@ -688,47 +709,50 @@ function OrdersReports() {
                             <div className="sm:col-span-1 pr-4">
                                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
 
-
                                 <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                     <option className='' value='' selected>Select Facility</option>
                                     {
-                                        reportInfo?.reporttype === "scm" || loggedInUser?.facilities?.length === 1 ? null
+                                        loggedInUser?.facilities?.length === 1 ? null
                                             :
                                             <option value="all">Select All</option>
 
                                     }
-                                    {/* {console.log(`assignedFacilityNameToUser`, loggedInUser)} */}
+                                    {/* {console.log(assignedFacilityNameToUser, loggedInUser)} */}
                                     {assignedFacilityNameToUser?.map((res, index) => (
                                         <option key={index} value={res}>{res}</option>
                                     ))}
                                 </select>
 
                             </div>
+
+
+
+
                             : null
 
                         }
-                        {reportSelected ? <div>
-                            <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
-                            <div className="relative w-64">
+                        {selectedFacilityName && reportInfo?.reporttype === "scm" ?
+                            <div className="sm:col-span-1 pr-4">
+                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Sub Stores</legend>
 
-                                <select
-                                    value={selectedFavList}
-                                    onChange={(e) => onSelectFavList(e)}
-                                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
-                                >
-                                    <option value="" selected disabled> Select your favs...</option>
-                                    {favouriteListArr?.length > 0 ? (
-                                        favouriteListArr?.map((item, idx) => (
-                                            <option key={idx} value={item.favReportName}>
-                                                {item.favReportName}
-                                            </option>
-                                        ))
-                                    ) : (
-                                        <option disabled>No results found</option>
-                                    )}
+                                <select  onChange={handleSubStoreSelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                    <option className='' value='' selected>Select Sub Store</option>
+                                    {
+                                        loggedInUser?.facilities?.length === 1 ? null
+                                            :
+                                            <option value="all">Select All</option>
+
+                                    }
+                                    {/* {console.log(assignedFacilityNameToUser, loggedInUser)} */}
+                                    {subStores?.map((res, index) => (
+                                        <option key={index} value={res}>{res}</option>
+                                    ))}
                                 </select>
+
                             </div>
-                        </div> : null}
+
+                            : null}
+                       
 
                     </div>
 
@@ -800,6 +824,29 @@ function OrdersReports() {
                                     />
                                 </div>
                             </> : null}
+
+                            {reportSelected ? <div>
+                            <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
+                            <div className="relative w-64">
+
+                                <select
+                                    value={selectedFavList}
+                                    onChange={(e) => onSelectFavList(e)}
+                                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
+                                >
+                                    <option value="" selected disabled> Select your favs...</option>
+                                    {favouriteListArr?.length > 0 ? (
+                                        favouriteListArr?.map((item, idx) => (
+                                            <option key={idx} value={item.favReportName}>
+                                                {item.favReportName}
+                                            </option>
+                                        ))
+                                    ) : (
+                                        <option disabled>No results found</option>
+                                    )}
+                                </select>
+                            </div>
+                        </div> : null}
                         <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                             <button
                                 onClick={clearFilter}
