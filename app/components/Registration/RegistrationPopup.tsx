@@ -21,6 +21,7 @@ const RegistrationPopup = (schemaData: any) => {
 
 
   function calculateAge(epoch: any) {
+    // debugger;
     // Convert the epoch timestamp to a Moment object in the local time zone
     const dob = moment.unix(epoch).local(); // Moment object in local time zone
 

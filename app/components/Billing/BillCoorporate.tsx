@@ -139,7 +139,6 @@ const BillInfo = ({
   };
 
   const packageSelectionhandler = async (selectedPackage: any) => {
-
     isCorporateNamesHandler(selectedPackage);
   };
 
@@ -199,7 +198,7 @@ const BillInfo = ({
   const isCorporateNamesHandler = (skuInclusion: any) => {
     // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
     setShown(() => false);
-    const item = tableItemData.find(
+    const item = tableItemData?.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
     if (item) {
@@ -326,7 +325,6 @@ const BillInfo = ({
     tableItemData.push({ ...lineItemsSchema });
 
     setTableItemData([...tableItemData]);
-    // setShown(()=>true);
   };
 
   const showSlider = (e) => {

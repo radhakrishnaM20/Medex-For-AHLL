@@ -3098,8 +3098,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGeneralDetails({
         ...generalDetails,
         dob: dateValue,
-        dobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
-        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
+        dobInEpoch: moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
+        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
       });
       setDobValidation(() => false);
     }
@@ -3108,6 +3114,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dobValidation,
     dateValue,
     generalDetails,
+    moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
     moment(dateValue, "DD/MM/YYYY").valueOf() / 1000,
     "calculateDOBFromAgecalculateDOBFromAge"
   );
