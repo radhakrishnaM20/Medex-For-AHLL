@@ -202,7 +202,7 @@ function ApplyDiscount({
 
   const onChangePercentageHandler = (event: any) => {
     // clearDiscount(false)
-    debugger;
+    // debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);

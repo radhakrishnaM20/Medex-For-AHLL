@@ -860,8 +860,11 @@ const CorporateItemsList = ({
                                   </p>
                                 </div>
                               ) 
-                              : 
-                              ('0%')
+                              :null 
+                              // (
+                                
+                              //   "N/A"
+                              // )
                               }
                               )
 

@@ -1921,6 +1921,7 @@ const CorporateBill = () => {
                 setBillInstructions={setBillInstructions}
                 billInstructions={billInstructions}
                 setShown={setShown}
+                setDiscountInfo={setDiscountInfo}
               />
             ) : null
           }
