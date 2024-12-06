@@ -156,7 +156,7 @@ const DataTableComponent = () => {
       title: "Mobile Number",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      render: (text) => <div className="min-w-32 w-32">{text}</div>,
+      render: (text) => <Button onClick={() => router.push(`/pharmacy/customers?mobileNumber=${text}`)} type="link">{text}</Button> ,
     },
     {
       title: "Date",
@@ -565,7 +565,7 @@ const DataTableComponent = () => {
           emptyText: (
             <Empty
               className="flex flex-col justify-center items-center"
-              description="No Data Found"
+              description="No Orders Found"
             ></Empty>
           ),
         }}

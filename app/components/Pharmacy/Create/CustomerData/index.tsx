@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { NextRouter, useRouter } from "next/router";
 import {
+  Badge,
   Breadcrumb,
   Button,
   Dropdown,
   Input,
   MenuProps,
   message,
+  Popover,
   Radio,
   RadioChangeEvent,
   Skeleton,
+  Tooltip,
 } from "antd";
 import moment from "moment";
 
@@ -39,6 +42,8 @@ import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
+import { BellIcon, ClockIcon } from "@heroicons/react/outline";
+import { ArrowRightIcon } from "@heroicons/react/solid";
 
 const CustomerDataComponent = (props: any) => {
   const { TextArea } = Input;
@@ -63,8 +68,10 @@ const CustomerDataComponent = (props: any) => {
   const [disableUser, setDisableUser] = useState<boolean>(false);
   const [referredDoctor, setReferredDoctor] = useState<any>(null);
   const [doctorsList, setDoctorsList] = useState<any[]>([]);
+  const [openPop, setOpenPop] = useState<boolean>(false);
   const [prescription, setPrescription] = useState<number>(2);
   const [template, setTemplate] = useState<string>("");
+  const [pendingDues, setPendingDues] = useState<any[]>([]);
   const pharmacyOrdersService = new PharmacyOrdersService();
   const pharmacyUsersService = new PharmacyUsersService();
   const [skeleton, setSkeleton] = useState<boolean>(true);
@@ -139,6 +146,7 @@ const CustomerDataComponent = (props: any) => {
   }, [referralDoctors]);
 
   useEffect(() => {
+    setSkeleton(true);
     setTemplate("");
     handleCustomerSelect(customerInfo);
     if (router.query?.orderId) {
@@ -157,10 +165,12 @@ const CustomerDataComponent = (props: any) => {
             label: doctor.referralName,
             value: doctor.referralDisplayId,
           });
-          dispatch(tagDoctorToOrder({
-            label: doctor.referralName,
-            value: doctor.referralDisplayId,
-          }))
+          dispatch(
+            tagDoctorToOrder({
+              label: doctor.referralName,
+              value: doctor.referralDisplayId,
+            })
+          );
         }
         setSkeleton(!skeletonChange);
         setDisableUser(true);
@@ -189,7 +199,20 @@ const CustomerDataComponent = (props: any) => {
     }
   }, [customerInfo, activeOrder, router.query, activeDiscount]);
 
-  const handleCustomerSelect = (customerData: any): void => {
+  const handleCustomerSelect = async (customerData: any): Promise<void> => {
+    if (Object.keys(customerInfo).length > 0) {
+      let check: any = await pharmacyOrdersService.getCustomerDueOrders(
+        customerInfo.phoneNumber
+      );
+      if (check.length > 0) {
+        if (activeOrder && Object.keys(activeOrder).length > 0) {
+          check = check.filter((item: any) => item.orderId !== activeOrder.orderId);
+        }
+        setPendingDues(check);
+      }
+    } else {
+      setPendingDues([]);
+    }
     if (Object.keys(customerData).length > 0) {
       // Format the address fields into a template string
       const templateVal = `Phone Number: ${
@@ -263,7 +286,15 @@ const CustomerDataComponent = (props: any) => {
     }
     if (orderType === "creditbill") {
       resultForOrder.status = "credit_bill";
-      resultForOrder.changelog = [...resultForOrder.changelog, { status: "Credit_Bill_Created", updatedBy: loggedInUser.email,emailId: loggedInUser.email,updatedAt: moment().unix() }]
+      resultForOrder.changelog = [
+        ...resultForOrder.changelog,
+        {
+          status: "Credit_Bill_Created",
+          updatedBy: loggedInUser.email,
+          emailId: loggedInUser.email,
+          updatedAt: moment().unix(),
+        },
+      ];
     }
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
     switch (orderType) {
@@ -332,7 +363,7 @@ const CustomerDataComponent = (props: any) => {
         if (heirarchy) {
           message.success(
             `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-            500
+            2
           );
           if (router.query.orderId) {
             router.reload();
@@ -345,7 +376,7 @@ const CustomerDataComponent = (props: any) => {
         }
         break;
       case "draft":
-        message.success("Order Saved as a Draft Successfully.", 500);
+        message.success("Order Saved as a Draft Successfully.", 2);
         if (router.query.orderId) {
           router.reload();
         } else {
@@ -356,8 +387,10 @@ const CustomerDataComponent = (props: any) => {
         }
         break;
       case "creditbill":
-        let final: any = await pharmacyOrdersService.createCreditBillOrder(result);
-        message.success("Order Created Successfully.", 500);
+        let final: any = await pharmacyOrdersService.createCreditBillOrder(
+          result
+        );
+        message.success("Order Created Successfully.", 2);
         router.push("/pharmacy/orders");
       default:
         break;
@@ -395,16 +428,41 @@ const CustomerDataComponent = (props: any) => {
       closedBy: loggedInUser.resourceId,
     };
     payload.changelog = [
-      ...payload.changelog, { status: "Cancelled_From_Draft", updatedBy: loggedInUser.email,emailId: loggedInUser.email,updatedAt: moment().unix() }
-    ]
+      ...payload.changelog,
+      {
+        status: "Cancelled_From_Draft",
+        updatedBy: loggedInUser.email,
+        emailId: loggedInUser.email,
+        updatedAt: moment().unix(),
+      },
+    ];
     let result: any = await pharmacyOrdersService.updateOrder(
       { ...payload },
       payload.orderId
     );
     if (result) {
-      message.success("Order Cancelled Successfully", 500);
+      message.success("Order Cancelled Successfully", 2);
       router.push("/pharmacy/orders");
     }
+  }
+
+  function handleRouteChange(item: any) {
+    if (item.status === "new") {
+      router.push(`/pharmacy/orders/create?orderId=${item.orderId}`);
+    } else {
+      router.push(`/pharmacy/orders/view/${item.orderId}`);
+    }
+  }
+
+  function renderDueContent() {
+    return (
+      <div className="flex flex-col">
+        {pendingDues.map((item: any) => (
+          <Button key={item.orderId} className="flex items-center gap-2 justify-start" onClick={() => handleRouteChange(item)} type="link">{item.orderDisplayId} <ArrowRightIcon width={18} height={18} /></Button>
+          // <div className="cursor-pointer" >{item.orderDisplayId}</div>
+        ))}
+      </div> 
+    )
   }
 
   return (
@@ -444,6 +502,19 @@ const CustomerDataComponent = (props: any) => {
             )}
           </Breadcrumb>
           <div className="flex items-center gap-4">
+            {pendingDues.length > 0 && (
+              <Popover placement="bottom" open={openPop} onOpenChange={(e: boolean) => setOpenPop(e)} trigger={"click"} title="Due Orders" content={renderDueContent}>
+                <Badge count={pendingDues.length}>
+                  <Tooltip placement="right" title="Due Orders">
+                    <Button
+                      type="text"
+                      className="flex items-center justify-center"
+                      icon={<BellIcon width={24} height={24} />}
+                    ></Button>
+                  </Tooltip>
+                </Badge>
+              </Popover>
+            )}
             {skeleton ? (
               <>
                 <Skeleton.Button
@@ -470,7 +541,7 @@ const CustomerDataComponent = (props: any) => {
                 ) : (
                   <Button
                     onClick={() => cancelOrderCreation()}
-                    className="rounded-md text-md h-8 border-gray-50 font-semibold bg-white text-black focus:border-white shadow-md"
+                    className="rounded-md text-md border-gray-50 border-2 font-semibold bg-white text-black focus:border-white shadow-md"
                   >
                     Cancel
                   </Button>
@@ -480,8 +551,13 @@ const CustomerDataComponent = (props: any) => {
                     menu={menuProps}
                     overlayClassName="shadow-md rounded-md"
                     overlayStyle={{ width: "128px" }}
-                    disabled={products.length === 0 ? true : (disableBtns ? true : false)}
-                    onClick={() => { setDisableBtns(true); CreateOrder("discount_approval")}}
+                    disabled={
+                      products.length === 0 ? true : disableBtns ? true : false
+                    }
+                    onClick={() => {
+                      setDisableBtns(true);
+                      CreateOrder("discount_approval");
+                    }}
                   >
                     Proceed for Approval
                   </Dropdown.Button>

@@ -599,9 +599,7 @@ const OrderViewComponent = () => {
                 </Col>
               </>
             )}
-            {orderInfo.status !== "new" &&
-              orderInfo.status !== "partial_paid" &&
-              orderInfo.status !== "success" && (
+            {orderInfo.refundAmount > 0 && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>

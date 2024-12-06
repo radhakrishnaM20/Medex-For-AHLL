@@ -263,11 +263,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                 ((100 - item.discountInfo.discount) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              (Number(item.unitPrice) * item.quantity +
-                (Number(item.unitPrice) *
-                  item.quantity *
-                  Number(item.batchInfo.gstPer)) /
-                  100) *
+              (Number(item.unitPrice) * item.quantity) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             priceAfterDiscount: roundToTwo(
@@ -284,8 +280,7 @@ const ApplyDiscountOnOrder = (props: any) => {
               (((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
             ),
             totalAfterDiscount: roundToTwo(
-              ((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) + 
-              (((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
+              ((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount)
             )
           };
           
@@ -295,7 +290,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       }
     });
     if (items.some((item: any) => item.priceAfterDiscount < 0)) {
-      message.error("Discount not applicable for items which has less price than discount", 500);
+      message.error("Discount not applicable for items which has less price than discount", 2);
       discountDispatch({ type: "activePlan", value: null });
       dispatch(addDiscountToOrder({}));
     } else {
@@ -315,7 +310,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     if (!tempApproverListWithCount?.length) {
       message.error(
         "No approver for added discount, please add another discount",
-        500
+        2
       );
       discountDispatch({ 
         type: "discretionaryApprovers",
@@ -351,7 +346,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           addDiscountToLineItems(result.data);
         } else {
           discountDispatch({ type: "activePlan", value: null });
-          message.error("Discount is not Applicable to Line Items", 500);
+          message.error("Discount is not Applicable to Line Items", 2);
         }
         break;
       case "discretion":
@@ -377,10 +372,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) / 100
         ),
         totalAfterDiscount: roundToTwo(
-          item.unitPrice * item.quantity +
-            (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) /
-              100
-        ),
+          item.unitPrice * item.quantity),
         priceAfterDiscount: roundToTwo(
           item.unitPrice * item.quantity),
       };
@@ -409,9 +401,7 @@ const ApplyDiscountOnOrder = (props: any) => {
             ((100 - discountInfo.discount) / 100)
         ),
         totalAfterDiscount: roundToTwo(
-          (item.unitPrice * item.quantity +
-            (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) /
-              100) *
+          (item.unitPrice * item.quantity) *
             ((100 - discountInfo.discount) / 100)
         ),
         priceAfterDiscount: roundToTwo(

@@ -382,7 +382,7 @@ export function convertApprovalHeirarchyObject(
       sourceInfo: {
         orderId: data.orderId,
         orderDisplayId: data.orderDisplayId,
-        orderBillId: "",
+        orderBillId: data.orderBillId,
         clientId: data.clientId,
         status: data.status || MedexOrderStatus.CANCELLATION_IN_PROGRESS,
         customerInfo: { ...data.customerInfo },
@@ -459,7 +459,7 @@ export function convertApprovalHeirarchyObject(
           awarenessSourceId: "",
         },
         isComingFromValueTransfer: false,
-        billType: "",
+        billType: data.billType,
         metaInfo: { ...data.metaInfo },
         capAppointmentId: "",
         totalPaidAmount: roundToTwo(data.amountPaid),

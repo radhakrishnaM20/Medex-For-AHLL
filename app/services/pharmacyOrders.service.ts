@@ -41,6 +41,26 @@ class PharmacyOrdersService {
     }
   }
 
+  async getCustomerDueOrders(mobile: string) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getDueOrders}/${mobile}` });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error);
+    }
+  };
+
+  async getCustomerOrderStatistics(mobile: string) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getStatistics}/${mobile}` });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error);
+    }
+  };
+
   // success callback for checkout
   successCallback() {
     return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrderWebhook.checkoutWebhook}`

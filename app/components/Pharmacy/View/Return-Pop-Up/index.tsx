@@ -198,51 +198,30 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       key: "returnQuantity",
       render(value: any, record: any, index: any) {
         const handleInputChange = (newValue: number) => {
-          if (record.status === "cancelled" || orderInfo.dueAmount > 0) {
-            if (record.returnedQuantityInfo) {
-              let presentTotalQty = record.returnedQuantityInfo.reduce(
-                (accm: number, item: any) => {
-                  return  item.status !== "rejected" ?  accm + item.refundQuantity : accm + 0;
-                },
-                0
-              );
-              if (newValue <= record.quantity - presentTotalQty) {
-                setQuantities((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: newValue,
-                }));
-                let errObj = JSON.parse(JSON.stringify(error));
-                delete errObj[`${record.itemCode}+${record.batchNo}`];
-                setError(errObj);
-              } else {
-                setQuantities((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: newValue,
-                }));
-                setError((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: true,
-                }));
-              }
+          if (record.returnedQuantityInfo) {
+            let presentTotalQty = record.returnedQuantityInfo.reduce(
+              (accm: number, item: any) => {
+                return  item.status !== "rejected" ?  accm + item.refundQuantity : accm + 0;
+              },
+              0
+            );
+            if (newValue <= record.quantity - presentTotalQty) {
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
+              let errObj = JSON.parse(JSON.stringify(error));
+              delete errObj[`${record.itemCode}+${record.batchNo}`];
+              setError(errObj);
             } else {
-              if (newValue <= record.quantity) {
-                setQuantities((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: newValue,
-                }));
-                let errObj = JSON.parse(JSON.stringify(error));
-                delete errObj[`${record.itemCode}+${record.batchNo}`];
-                setError(errObj);
-              } else {
-                setQuantities((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: newValue,
-                }));
-                setError((prev: any) => ({
-                  ...prev,
-                  [`${record.itemCode}+${record.batchNo}`]: true,
-                }));
-              }
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: newValue,
+              }));
+              setError((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}`]: true,
+              }));
             }
           } else {
             if (newValue <= record.quantity) {
@@ -263,7 +242,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 [`${record.itemCode}+${record.batchNo}`]: true,
               }));
             }
-          }
+          }          
         };
 
         return (
@@ -275,28 +254,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
-                  if (
-                    record.status === "cancelled" ||
-                    orderInfo.dueAmount > 0
-                  ) {
-                    if (record.returnedQuantityInfo) {
-                      let presentTotalQty = record.returnedQuantityInfo.reduce(
-                        (accm: number, item: any) => {
-                          return item.status !== "rejected" ? accm + item.refundQuantity : accm + 0;
-                        },
-                        0
-                      );
-                      if (value <= record.quantity - presentTotalQty) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject("Some message here");
-                      }
+                  if (record.returnedQuantityInfo) {
+                    let presentTotalQty = record.returnedQuantityInfo.reduce(
+                      (accm: number, item: any) => {
+                        return item.status !== "rejected" ? accm + item.refundQuantity : accm + 0;
+                      },
+                      0
+                    );
+                    if (value <= record.quantity - presentTotalQty) {
+                      return Promise.resolve();
                     } else {
-                      if (value <= record.quantity) {
-                        return Promise.resolve();
-                      } else {
-                        return Promise.reject("Some message here");
-                      }
+                      return Promise.reject("Some message here");
                     }
                   } else {
                     if (value <= record.quantity) {
@@ -305,6 +273,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       return Promise.reject("Some message here");
                     }
                   }
+                 
                 },
               },
             ]}
@@ -443,17 +412,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             totalRefundAmount += refundAmount;
           } else {
             totalRefundAmount +=
-              (amount + (Number(item.batchInfo.gstPer) / 100) * amount) *
+              (amount) *
               ((100 - item.discountInfo.discount) / 100);
             refundAmount =
-              (amount + (Number(item.batchInfo.gstPer) / 100) * amount) *
+              (amount) *
               ((100 - item.discountInfo.discount) / 100);
           }
         } else {
           totalRefundAmount +=
-            amount + (Number(item.batchInfo.gstPer) / 100) * amount;
+            amount;
           refundAmount =
-            amount + (Number(item.batchInfo.gstPer) / 100) * amount;
+            amount;
         }
         let returnedQuantityInfo = {
           refundQuantity: findQtyValue,
@@ -539,10 +508,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         })
       );
       let updateOrderObj = {
-        dueAmount: roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount),
+        dueAmount: roundToTwo(roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)),
         lineItems: [...lineitems],
         refundableAmount: roundToTwo(totalRefundAmount),
-        customerToPay: roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount),
+        customerToPay: roundToTwo(roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)),
         status: orderInfo.status,
         refundAmount: roundToTwo(totalRefundAmount),
         cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
@@ -637,7 +606,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           updateOrderObj,
           orderInfo.orderId
         );
-        
         let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
           orderInfo.checkoutId,
           { lineItems: lineitems }
@@ -720,7 +688,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             orderInfo.orderId
           );
           if (result) {
-            message.success("Order Cancelled Successfully.", 500);
+            message.success("Order Cancelled Successfully.", 2);
             form.resetFields();
             setShowReturnPopup(false);
             router.reload();
@@ -731,7 +699,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }
 
   const success = (text: any) => {
-    message.success(text, 500);
+    message.success(text, 2);
   };
 
   async function handleFileUpload(info: any) {

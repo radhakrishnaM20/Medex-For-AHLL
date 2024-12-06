@@ -120,7 +120,7 @@ const LineItemsComponent = memo(() => {
       },
     },
     {
-      title: "Unit Price",
+      title: "M.R.P.",
       dataIndex: "unitPrice",
       key: "unitPrice",
       render: (value: any, record: any) => {
@@ -257,6 +257,7 @@ const LineItemsComponent = memo(() => {
 
   // side-effects
   useEffect(() => {
+    setLoading(true);
     if (router.query?.orderId) {
       if (products.length > 0) {
         setProducts(products);
@@ -321,11 +322,7 @@ const LineItemsComponent = memo(() => {
               count += parseFloat(discountAmount);
             } else {
               let discountAmount =
-                (product.quantity * product.unitPrice +
-                  (product.quantity *
-                    product.unitPrice *
-                    product.batchInfo.gstPer) /
-                    100) *
+                (product.quantity * product.unitPrice) *
                 (product.discountInfo.discount / 100);
               count += discountAmount;
               return;

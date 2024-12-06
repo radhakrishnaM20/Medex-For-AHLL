@@ -143,14 +143,6 @@ const ProductData = (props: ProductDataPropType) => {
       },
     },
     {
-      title: "Unit Price",
-      dataIndex: "ucp",
-      key: "ucp",
-      render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.unitPrice}</div>;
-      },
-    },
-    {
       title: "GST",
       dataIndex: "gst_per",
       key: "gst_per",
@@ -159,13 +151,21 @@ const ProductData = (props: ProductDataPropType) => {
       },
     },
     {
-      title: "MRP",
-      dataIndex: "mrp",
-      key: "mrp",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      title: "M.R.P.",
+      dataIndex: "ucp",
+      key: "ucp",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.unitPrice}</div>;
       },
     },
+    // {
+    //   title: "MRP",
+    //   dataIndex: "mrp",
+    //   key: "mrp",
+    //   render: (value: any) => {
+    //     return <div style={{ width: "94px" }}>{value}</div>;
+    //   },
+    // },
   ];
 
   // side-effects
@@ -283,13 +283,12 @@ const ProductData = (props: ProductDataPropType) => {
     discountInfo?: { discount: number; discountType: string }
   ) => {
     const taxAmount = ((unitPrice * quantity) * gstPer) / 100;
-    const totalBeforeDiscount = (unitPrice * quantity) + taxAmount;
+    const totalBeforeDiscount = (unitPrice * quantity);
 
     let priceAfterDiscount = unitPrice * quantity;
     let taxAfterDiscount = taxAmount;
     let totalAfterDiscount = totalBeforeDiscount;
-
-    if (discountInfo) {
+    if (discountInfo && discountInfo?.discount > 0) {
       const discountMultiplier = (100 - discountInfo.discount) / 100;
       priceAfterDiscount -= (priceAfterDiscount * discountInfo.discount) / 100;
       taxAfterDiscount *= discountMultiplier;
@@ -297,7 +296,7 @@ const ProductData = (props: ProductDataPropType) => {
     }
 
     return {
-      price: roundToTwo((unitPrice * quantity)),
+      price: roundToTwo((unitPrice * quantity) - taxAmount),
       netValue: roundToTwo(totalBeforeDiscount),
       taxAmount: roundToTwo(taxAmount),
       taxAfterDiscount: roundToTwo(taxAfterDiscount),
@@ -347,7 +346,7 @@ const ProductData = (props: ProductDataPropType) => {
               productPayload.push(newItem);
             } else {
               message.error(
-                `Error while consuming item quantity for item: ${item}`, 500
+                `Error while consuming item quantity for item: ${item}`, 2
               );
             }
           } else {
@@ -359,12 +358,12 @@ const ProductData = (props: ProductDataPropType) => {
                 productPayload[findIndex], quantityToCheck
               );
               if (!returnItem) {
-                message.error(`Error while returning the item quantity - ${quantityToCheck}`, 500);
+                message.error(`Error while returning the item quantity - ${quantityToCheck}`, 2);
               }
             } else if (quantityToCheck < 0) {
               const consumeRemaining = await consumeOrReturnQtysForItem("consume", productPayload[findIndex], Math.abs(quantityToCheck));
               if (!consumeRemaining) {
-                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`, 500)
+                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`, 2)
               }
             }
             productPayload[findIndex] = {
@@ -399,7 +398,6 @@ const ProductData = (props: ProductDataPropType) => {
 
       // After all operations, update the state
       productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
-      dispatch(addProductsToOrder(productPayload));
       let payload: any = {
         clientId: decodedTokenInfo.azp,
         facilityInfo: decodedTokenInfo.facility,
@@ -429,18 +427,19 @@ const ProductData = (props: ProductDataPropType) => {
       }
       let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
       let result = await pharmacyOrdersService.createOrder(resultForOrder);
+      // Reset UI and state
+      setRefChange("");
+      clearData();
+      dispatch(addProductsToOrder(productPayload));
+      setOpenProductModal(false);
       if (router.query.orderId) {
         
       } else {
         router.push(`/pharmacy/orders/create?orderId=${result}`)
       }
-      // Reset UI and state
-      setRefChange("");
-      clearData();
-      setOpenProductModal(false);
     } catch (error: any) {
       console.error(error);
-      message.error(`An error occurred: ${error.message}`, 500);
+      message.error(`An error occurred: ${error.message}`, 2);
     }
   }
 
