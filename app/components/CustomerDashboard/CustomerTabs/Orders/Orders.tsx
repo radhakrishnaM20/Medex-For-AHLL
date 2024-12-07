@@ -20,33 +20,34 @@ const Orders = (props: any) => {
   };
 
   const columns: any[] = [
-    { key: "key", dataIndex: "key", title: "S.NO" },
-    { key: "date", dataIndex: "date", title: "Date", render(value: any) {
+    { key: "key", dataIndex: "key", title: "S.NO", fixed: "left",width: 100, render(value: any) { return <div className="w-12">{value}</div> } },
+    { key: "visitId", dataIndex: "visitId", title: "Visit Id", fixed: "left", width: 200 },
+    { key: "billNo", dataIndex: "billNo", title: "Bill No.", width: 200, render(value: any) { return <div className="w-36">{value && value.length > 0 ? value : "--"}</div> } },
+    { key: "date", dataIndex: "date", title: "Date", width: 200, render(value: any) {
         return (
-            <div>{convertEpochToFormattedDate(value)}</div>
+            <div className="w-44">{convertEpochToFormattedDate(value)}</div>
         )
     } },
-    { key: "visitId", dataIndex: "visitId", title: "Visit Id" },
-    { key: "billNo", dataIndex: "billNo", title: "Bill No." },
     {
       key: "totalAmount",
       dataIndex: "totalAmount",
       title: "Total Amount(Rs.)",
+      width: 160,
       render(value: any) {
-        return <Statistic className="tableClass" precision={2} value={value} />
+        return <Statistic className="tableClass w-32" precision={2} value={value} />
       }
     },
-    { key: "netAmount", dataIndex: "netAmount", title: "Net Amount(Rs.)", render(value: any) {
-      return <Statistic className="tableClass" precision={2} value={value} />
+    { key: "netAmount", dataIndex: "netAmount", title: "Net Amount(Rs.)", width: 160, render(value: any) {
+      return <Statistic className="tableClass w-32" precision={2} value={value} />
     } },
-    { key: "orderType", dataIndex: "orderType", title: "Order Type" },
-    { key: "status", dataIndex: "status", title: "Status", render(value: any) {
+    { key: "orderType", dataIndex: "orderType", title: "Order Type", width: 140, },
+    { key: "status", dataIndex: "status", title: "Status", width: 160, render(value: any) {
         return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
     } },
-    { key: "", dataIndex: "", title: "Actions", render() {
+    { key: "", dataIndex: "", title: "Actions",width: 100, render() {
       return (
         <Tooltip title="Open Order" placement="right">
-          <Button type="text" icon={<ArrowCircleRightIcon width={20} height={20} />}></Button>
+          <Button className="w-20" type="text" icon={<ArrowCircleRightIcon width={20} height={20} />}></Button>
         </Tooltip>
       )
     } },
@@ -86,7 +87,8 @@ const Orders = (props: any) => {
       <ConfigProvider>
         <Table
           pagination={false}
-          className="overflow-auto"
+          scroll={{ x: "max-content", y: 430 }}
+          virtual
           dataSource={tableData}
           loading={loading}
           bordered

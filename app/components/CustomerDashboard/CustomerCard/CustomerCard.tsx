@@ -18,12 +18,6 @@ const CustomerCard = (props: any) => {
   const { loading, customerInfo, customerRights } = props;
   const router: NextRouter = useRouter();
 
-  useEffect(() => {
-    debugger;
-
-    console.log(customerRights, customerInfo);
-  }, [customerRights]);
-
   return (
     <Badge.Ribbon
       text={

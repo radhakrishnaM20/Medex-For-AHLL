@@ -134,7 +134,6 @@ export function convertRegirstationDataToFormData(data: any): any {
     isConsentGiven: data?.appUserInfo?.isConsentGiven || false,
     profileUrl: data?.appUserInfo?.dp || "",
   };
-  debugger
   return userData;
 }
 

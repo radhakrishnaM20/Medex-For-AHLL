@@ -3,10 +3,16 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
 import ahllCustomerReports from "../../../../services/reports.service";
+import dayjs from "dayjs";
 
 const Reports = () => {
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
   const [loading, setLoading] = useState<boolean>(true);
+
+  function convertEpochToFormattedDate(epoch: any) {
+    return dayjs.unix(epoch).format("DD/MM/YYYY hh:mm:ss A"); // 'A' is for AM/PM
+  };
+
   const columns: TableColumnsType<any[]> = [
     { key: "key", dataIndex: "key", title: "S.NO" },
     {
@@ -16,7 +22,11 @@ const Reports = () => {
     },
     { key: "billNo", dataIndex: "billNo", title: "Bill No" },
     { key: "reportType", dataIndex: "reportType", title: "Report Type" },
-    { key: "createdAt", dataIndex: "createdAt", title: "Created At" },
+    { key: "createdAt", dataIndex: "createdAt", title: "Created At", render(value: any) {
+      return (
+          <div className="w-44">{convertEpochToFormattedDate(value)}</div>
+      )
+  }  },
     { key: "", dataIndex: "", title: "Actions" },
   ];
   const [tableData, setTableData] = useState<any[]>([]);

@@ -38,7 +38,6 @@ const CAPAppointments = () => {
             customerInfo?.appUserId,
             loggedInUser?.decodedTokenInfo?.authToken
         );
-        debugger
       setTableData(
         medexUser?.data?.capOrders?.sort(
           (a: any, b: any) => b?.appointmentDate - a?.appointmentDate

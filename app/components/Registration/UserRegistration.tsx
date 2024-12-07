@@ -45,7 +45,7 @@ const UserRegistration = () => {
   }, [formData]);
 
   function onSubmitForm(values: any) {
-    debugger
+    
     let payload: any = convertFormDataToPayloadObj(values);
 
   }

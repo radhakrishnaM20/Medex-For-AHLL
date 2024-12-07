@@ -117,6 +117,7 @@ const CustomerDetails = (props: any) => {
     );
     // console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
 
+    
     if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
       // alert('Hello...!!!');
       if (

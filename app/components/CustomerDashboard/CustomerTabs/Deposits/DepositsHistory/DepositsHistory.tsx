@@ -22,21 +22,23 @@ const DepositsHistory = () => {
   const [patientDepositInfo, setPatientDepositInfo] = useState<any>({});
   const { customerInfo } = useAppSelector((state: RootState) => state.customer);
   const columns: TableColumnsType<any[]> = [
-    { key: "key", dataIndex: "key", title: "S.NO", fixed: "left" },
+    { key: "key", dataIndex: "key", title: "S.NO", width: 100, fixed: "left" , render(value: any) { return <div>{value}</div> }},
     {
       key: "depositNo",
       dataIndex: "depositNo",
       title: "Bill/ Deposit No",
       fixed: "left",
+      width: 200,
       render(value, record, index) {
         return <div className="w-max">{value}</div>;
       },
     },
-    { key: "date", dataIndex: "date", title: "Date" },
+    { key: "date", dataIndex: "date", title: "Date", width: 140 },
     {
       key: "paymentMode",
       dataIndex: "paymentMode",
       title: "Payment Mode",
+      width: 200,
       render(value: any) {
         switch (value) {
           case "Cash":
@@ -73,6 +75,7 @@ const DepositsHistory = () => {
       key: "openBalance",
       dataIndex: "openBalance",
       title: "Open Balance",
+      width: 120,
       render(value, record, index) {
         return (
           <Statistic
@@ -88,6 +91,7 @@ const DepositsHistory = () => {
       key: "credit",
       dataIndex: "credit",
       title: "Credit",
+      width: 120,
       render(value, record, index) {
         return (
           <Statistic
@@ -102,6 +106,7 @@ const DepositsHistory = () => {
     {
       key: "debit",
       dataIndex: "debit",
+      width: 120,
       title: "Debit",
       render(value, record, index) {
         return (
@@ -117,6 +122,7 @@ const DepositsHistory = () => {
     {
       key: "balance",
       dataIndex: "balance",
+      width: 120,
       title: "Balance",
       render(value, record, index) {
         return (
@@ -129,11 +135,12 @@ const DepositsHistory = () => {
         );
       },
     },
-    { key: "remarks", dataIndex: "remarks", title: "Remarks" },
+    { key: "remarks", dataIndex: "remarks", title: "Remarks",width: 200 },
     {
       key: "",
       dataIndex: "",
       title: "Print",
+      width: 100,
       render(value: any, record: any) {
         if (record.paymentMode === "medex_patientDeposit") {
           return <></>;
@@ -212,7 +219,6 @@ const DepositsHistory = () => {
       );
     let data: any = patientDepositHistoryData.data.getHistory;
     data = convertRawDataToTableFormat(data);
-    debugger;
     setTableData(data);
     setTimeout(() => {
       setLoading(false);
@@ -224,14 +230,10 @@ const DepositsHistory = () => {
   }, []);
 
   function renderHeader() {
-    const options: any[] = [
-        { key: "1", label: "Credit", value: "credit" },
-        { key: "2", label: "Debit", value: "debit" }
-    ];
 
     return (
         <div className="flex items-center justify-between">
-            <Select allowClear placeholder={"Select Transaction Type"} >
+            <Select allowClear className="w-44" placeholder={"Select Transaction Type"} >
                 <Select.Option value={"credit"}><Badge text="Credit" status="success" /></Select.Option>
                 <Select.Option value={"debit"}><Badge text="Debit" status="error" /></Select.Option>
             </Select>
@@ -260,9 +262,10 @@ const DepositsHistory = () => {
             pagination={false}
             title={renderHeader}
             dataSource={tableData}
+            scroll={{ x: "max-content", y: 240 }}
+            virtual
             loading={loading}
             bordered
-            className="overflow-auto"
             columns={columns}
           ></Table>
         </ConfigProvider>
