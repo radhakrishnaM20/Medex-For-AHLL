@@ -647,8 +647,6 @@ function ApplyDiscount({
       discretionaryPercentage
     )
     tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
-    // console.log(tempApproverListWithCount, "apiSchemaData?.discountInfo-1113333")
-
 
     if (!tempApproverListWithCount?.length) {
       setAlertMessage(
@@ -707,7 +705,6 @@ function ApplyDiscount({
     let tempTotalAfterDiscount = 0
 
     for (let presentItem of lineItems) {
-
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
         const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
@@ -777,6 +774,7 @@ function ApplyDiscount({
       updatedTableItemData.push({ ...presentItem });
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
+   
     apiSchemaData.lineItems = updatedTableItemData
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({ ...tempApiData })
