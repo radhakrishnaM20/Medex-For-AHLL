@@ -7,6 +7,7 @@ import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
+import OrderChartsComponent from "./Charts";
 
 const DashboardHeader = () => {
     const dispatch: AppDispatch = useAppDispatch();
@@ -25,6 +26,7 @@ const DashboardHeader = () => {
           <Button onClick={() => handleCreateOrder()} className="bg-[#00897B] border-[#00897B] text-md text-white font-bold rounded-md shadow-md" style={{ height: "40px" }}>
             Create Order
           </Button>
+          {/* <OrderChartsComponent /> */}
         </div>
       </div>
     </div>

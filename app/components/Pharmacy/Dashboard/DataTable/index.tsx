@@ -110,7 +110,6 @@ const DataTableComponent = () => {
   const showTotal: PaginationProps["showTotal"] = (total: number) =>
     `Total ${total} items`;
 
-
   function checkToShowPrint(value: string, record: any): boolean {
     console.log(record);
     switch (value) {
@@ -132,7 +131,6 @@ const DataTableComponent = () => {
     }
   }
 
-
   const columns: TableProps<SampleDataType>["columns"] = [
     {
       title: "S.NO",
@@ -153,10 +151,28 @@ const DataTableComponent = () => {
       fixed: "left",
     },
     {
+      title: "Order Bill ID",
+      dataIndex: "billId",
+      key: "billId",
+      render: (value: any, record: any) => (
+        <div className="min-w-32 w-32">{record.billId.length > 0 ? record.billId : "--"}</div>
+      ),
+      fixed: "left",
+    },
+    {
       title: "Mobile Number",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      render: (text) => <Button onClick={() => router.push(`/pharmacy/customers?mobileNumber=${text}`)} type="link">{text}</Button> ,
+      render: (text) => (
+        <Button
+          onClick={() =>
+            router.push(`/pharmacy/customers?mobileNumber=${text}`)
+          }
+          type="link"
+        >
+          {text}
+        </Button>
+      ),
     },
     {
       title: "Date",
@@ -180,7 +196,7 @@ const DataTableComponent = () => {
       ),
     },
     {
-      title: "Payment",
+      title: "Status",
       dataIndex: "payment",
       className: "w-40",
       key: "payment",
@@ -203,8 +219,12 @@ const DataTableComponent = () => {
             );
           case "credit_bill":
             return (
-              <Badge color="#a855f7" text={"Credit Bill"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
-            )
+              <Badge
+                color="#a855f7"
+                text={"Credit Bill"}
+                className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md"
+              />
+            );
           case "Cancellation_In_Progress":
             return (
               <Badge
@@ -269,7 +289,7 @@ const DataTableComponent = () => {
       },
     },
     {
-      title: "Action",
+      title: "Actions",
       key: "payment",
       dataIndex: "payment",
       render(value: any, record: any, index: number) {
@@ -335,6 +355,7 @@ const DataTableComponent = () => {
         date: item.metaInfo.createdAt,
         items: item.lineItems.length,
         orderId: item.orderId,
+        billId: item.orderBillId,
         orderDisplayId: item.orderDisplayId,
         payment: item.status,
         changelog: item.changelog,
@@ -474,6 +495,7 @@ const DataTableComponent = () => {
           size="middle"
           defaultValue="All"
           value={filterState.selectType}
+          popupClassName="overflow-x-auto"
           placeholder="Select Type"
           onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
           style={{ width: "120px" }}
@@ -486,13 +508,15 @@ const DataTableComponent = () => {
               key={item.label}
               className="flex items-center"
             >
-              <div className="flex items-center w-max space-x-2">
-                <span
-                  className={`h-2 w-2 rounded-md`}
-                  style={{ backgroundColor: item.color }}
-                ></span>
-                <span>{item.label}</span>
-              </div>
+              <Tooltip title={item.label}>
+                <div className="flex items-center w-max space-x-2">
+                  <span
+                    className={`h-2 w-2 rounded-md`}
+                    style={{ backgroundColor: item.color }}
+                  ></span>
+                  <span>{item.label}</span>
+                </div>
+              </Tooltip>
             </Option>
           ))}
         </Select>

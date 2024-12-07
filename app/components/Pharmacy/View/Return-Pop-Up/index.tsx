@@ -28,15 +28,15 @@ import {
   MedexOrderStatus,
 } from "../../../../models/MedexOrder";
 import ordersService from "../../../../services/orders.service";
+import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
+import checkoutService from "../../../../services/checkout.service";
 import blobService from "../../../../services/blob.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
-import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
-import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
-import checkoutService from "../../../../services/checkout.service";
 
 type ReturnPopupProps = {
   showReturnPopup: boolean;

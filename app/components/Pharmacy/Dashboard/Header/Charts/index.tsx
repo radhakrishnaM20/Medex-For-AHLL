@@ -1,7 +1,13 @@
-import { Line } from "@ant-design/charts";
+import { Line, Pie } from "@ant-design/charts";
 
 const OrderChartsComponent = () => {
   const cards = Array.from({ length: 4 }, (_, index) => index + 1);
+
+  const config = {
+    data: [{ title: "Ben", value: 0 }],
+    angleField: 'value',
+    colorField: 'title',
+  };
 
   const data = [
     { year: "1991", value: 3 },
@@ -31,7 +37,8 @@ const OrderChartsComponent = () => {
           <div className="text-sm text-gray-700">Total Orders</div>
           <div className="text-4xl text-gray-900 font-bold">20</div>
           <div className="h-40">
-            <Line {...props} />
+            {/* <Line {...props} /> */}
+            {/* <Pie {...config} /> */}
           </div>
         </div>
       ))}

@@ -18,7 +18,7 @@
     "publish:ghcr:hub-live-ahll-one": "docker build -t medex-for-ahll-hub-live-ahll-one:$npm_package_version -f Dockerfile.hub.ahll.one .; docker tag medex-for-ahll-hub-live-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version"
   },
   "dependencies": {
-    "@ant-design/charts": "^2.2.1",
+    "@ant-design/charts": "^1.4.3",
     "@apollo/client": "^3.7.7",
     "@auth0/auth0-react": "^1.9.0",
     "@auth0/nextjs-auth0": "^1.7.0",

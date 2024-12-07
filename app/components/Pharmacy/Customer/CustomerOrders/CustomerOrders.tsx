@@ -35,8 +35,9 @@ const CustomerOrders = (props: any) => {
       key: "key",
       dataIndex: "key",
       title: "S.No",
+      fixed: "left",
       render(value: any) {
-        return <div className="max-w-12">{value}</div>;
+        return <div className="w-8">{value}</div>;
       },
     },
     {
@@ -44,16 +45,25 @@ const CustomerOrders = (props: any) => {
       dataIndex: "orderId",
       title: "Order Id",
       render(value: any) {
-        return <div className="w-30">{value}</div>;
+        return <div className="w-max">{value}</div>;
       },
     },
-    { key: "lineItems", dataIndex: "lineItems", title: "Line Items", render(value: any) { return <div className="w-30">{value}</div> }  },
+    {
+      key: "billId",
+      dataIndex: "billId",
+      title: "Order Bill Id",
+      render(value: any) {
+        return <div className="min-w-20 w-max">{value.length > 0 ? value : "--"}</div>;
+      },
+    },
+    { key: "lineItems", dataIndex: "lineItems", title: "Line Items", render(value: any) { return <div className="w-20">{value}</div> }  },
     { key: "status", dataIndex: "status", title: "Status", render(value: any) {
         switch (value) {
             case "new":
                 return <Badge text="Draft" status="processing" className="border-2 w-max border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md" />
+            case "Discount_Pending":
             case "partial_paid":
-                return <Badge text="Partial Paid" color="yellow" className="border-2 w-max border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md" />
+                return <Badge text={value === "partial_paid" ?"Partial Paid" : "Discount Approval Pending"} color="yellow" className={`border-2 ${value === "partial_paid" ? "w-max" : "w-36"} border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md`} />
             case "credit_bill":
                 return <Badge color="#a855f7" text={"Credit Bill"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
             default:
@@ -101,7 +111,7 @@ const CustomerOrders = (props: any) => {
     },
     { key: "", dataIndex: "", title: "Actions", render(value: any, record: any) {
 
-        return <Tooltip title={"View Order"}><Button onClick={() => handleRouteChange(record)} type="text" className="flex items-center justify-center" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip>
+        return <Tooltip title={"View Order"}><Button onClick={() => handleRouteChange(record)} type="text" className="flex items-center justify-center w-12" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip>
     } },
   ];
   const [tableData, setTableData] = useState<any[]>([]);
@@ -111,9 +121,11 @@ const CustomerOrders = (props: any) => {
   function convertDataToTable(data: any) {
     let result: any[] = [];
     data.forEach((item: any, index: number) => {
+      debugger
       let obj = {
         key: (index + 1).toString(),
         orderId: item.orderDisplayId,
+        billId: item.orderBillId,
         lineItems: item.lineItems.length,
         status: item.status,
         createdAt: item.metaInfo.createdAt,
@@ -166,7 +178,7 @@ const CustomerOrders = (props: any) => {
         loading={loading}
         pagination={false}
         dataSource={tableData}
-        scroll={{ y: 400 }}
+        scroll={{ y: 600, x: "max-content" }}
         locale={{
           emptyText: (
             <Empty

@@ -13,7 +13,6 @@ import {
   Statistic,
 } from "antd";
 import {
-  ArrowNarrowLeftIcon,
   HomeIcon,
   InformationCircleIcon,
   MailIcon,
@@ -608,7 +607,7 @@ const OrderViewComponent = () => {
                     ) : (
                       <Statistic
                         title="Refund Amount"
-                        prefix={<RupeeIcon width={20} height={20} />}
+                        prefix={<RupeeIcon width={16} height={16} />}
                         value={generateRefundAmount("refund")}
                         precision={2}
                       />
