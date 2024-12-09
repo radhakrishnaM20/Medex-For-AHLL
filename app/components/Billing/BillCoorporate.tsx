@@ -141,30 +141,7 @@ const BillInfo = ({
       planName: "",
       planCategory: "",
     };
-    if (agreement?.discountPlans?.length === 1) {
-      const planInfo = await iamService.getDiscountPlanInfo(
-        agreement?.discountPlans?.[0]?.planId
-      );
-
-      tempDiscountInfo.isApprovalRequired =
-        planInfo?.data?.discountPlan?.isApprovalRequired;
-      tempDiscountInfo.isDocumentsRequired =
-        planInfo?.data?.discountPlan?.isDocumentsRequired;
-      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
-      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
-      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-
-      if (tempDiscountInfo?.isApprovalRequired === true) {
-        tempDiscountInfo.discountStatus = DiscountStatus.pending;
-      } else {
-        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
-      }
-
-      setApiSchemaData((apiData) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-      
-      setDiscountInfo({ ...planInfo?.data?.discountPlan });
-    }
-
+    
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
