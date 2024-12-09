@@ -160,41 +160,6 @@ const VisitDetails = ({
       }
       setSelectedDoctorDetails(tempItem);
 
-      if (selectedAgreement?.discountPlans?.length === 1) {
-        const planInfo = await iamService.getDiscountPlanInfo(
-          selectedAgreement?.discountPlans?.[0]?.planId
-        );
-        let tempDiscountInfo = {
-          discountInfo: {
-            discountType: DiscountType?.PERCENTAGE,
-            discount: 0
-          },
-          discountStatus: "",
-          isApprovalRequired: false,
-          isDocumentsRequired: false,
-          planId: "",
-          planName: "",
-          planCategory: "",
-        };
-        tempDiscountInfo.isApprovalRequired =
-          planInfo?.data?.discountPlan?.isApprovalRequired;
-        tempDiscountInfo.isDocumentsRequired =
-          planInfo?.data?.discountPlan?.isDocumentsRequired;
-        tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
-        tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
-        tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-  
-        if (tempDiscountInfo?.isApprovalRequired === true) {
-          tempDiscountInfo.discountStatus = DiscountStatus.pending;
-        } else {
-          tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
-        }
-  
-        setApiSchemaData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-        
-        setDiscountInfo({ ...planInfo?.data?.discountPlan });
-      }
-
       onItemSelected(tempItem);
     }
     if (setVisitAction) {
