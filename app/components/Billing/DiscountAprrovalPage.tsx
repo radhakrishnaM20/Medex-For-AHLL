@@ -138,6 +138,7 @@ const DiscountApproval = () => {
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.orderRefId = objOrderId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
