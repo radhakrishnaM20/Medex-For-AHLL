@@ -381,10 +381,7 @@ function OrdersReports() {
         // change - get reports
         // response = await hasuraService.reports(data);
         response = await misReportsService.generateReport(payload);
-        if (response.length === 0) {
-          setAlertMessage("No Data to Generate Report");
-          setAlertMessageStatus(true);
-        } else {
+   
           const blob = new Blob([response], { type: "text/csv" });
           // Create a temporary anchor element for the download
           const link = document.createElement("a");
@@ -400,8 +397,8 @@ function OrdersReports() {
           // Clean up: remove the anchor from the DOM and revoke the object URL
           document.body.removeChild(link);
           URL.revokeObjectURL(url);
-        }
-      } else if (reportInfo?.reporttype === "scm") {
+        
+      }  if (reportInfo?.reporttype === "scm") {
         let whereClause = condition ? condition : "";
         whereClause = `{${whereClause}}`;
 
@@ -430,10 +427,12 @@ function OrdersReports() {
     } catch (error) {
       console.error("Error generating report:", error);
       // Handle error, show error message, etc.
-    }
-    setTimeout(() => {
-      setLoading(() => false);
-    }, 50000);
+    }finally{
+        setLoading(() => false); // Always set loading to false in finally
+      }
+    // setTimeout(() => {
+    //   setLoading(() => false);
+    // }, 50000);
   };
 
   const handleDragStart = (e, field) => {
