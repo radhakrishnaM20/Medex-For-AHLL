@@ -4,14 +4,18 @@ import { NextRouter, useRouter } from "next/router";
 import { addActiveOrder, addDiscountToOrder, addProductsToOrder, addSelectedLineItems } from "../../../../redux/slices/pharmacyorders";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import OrderViewComponent from "../../../../components/Pharmacy/View";
-import { useAppDispatch } from "../../../../redux/hooks";
-import { AppDispatch } from "../../../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../../../constants";
 
 const OrderViewPage = () => {
     const router: NextRouter = useRouter();
     const { orderId }: any = router.query;
+    // state variables
     const dispatch: AppDispatch = useAppDispatch();
+    const getScopes = useAppSelector((state: RootState) => state.preferences);
+    // component variables 
     const pharmacyOrdersService = new PharmacyOrdersService();
 
     useEffect(() => {
@@ -36,6 +40,20 @@ const OrderViewPage = () => {
             dispatch(addProductsToOrder([]));
         }
     },[]);
+
+    useEffect(() => {
+        if (getScopes) {
+            let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+            let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+            if (ordersEnabled) {
+                if (!ordersEnabled.createOrder.config.isPharmacyViewTransactionEnable) {
+                    router.back();
+                }
+            } else {
+                router.back();
+            }
+        }
+    },[getScopes]);
 
     return <OrderViewComponent />
 };

@@ -33,11 +33,13 @@ import InfoPopUp from "../Cancel/Info-Pop-Up";
 import LineItems from "./LineItems";
 
 import "antd/dist/antd.css";
+import { PREFERENCE_TYPES } from "../../../constants";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
@@ -49,6 +51,7 @@ const OrderViewComponent = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
+  const [showBtns, setShowBtns] = useState<any>({ print: false, return: false });
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
   const [selection, setSelection] = useState<string>("");
 
@@ -61,6 +64,14 @@ const OrderViewComponent = () => {
       }, 300);
     }
   }, [activeOrder, activeDiscount]);
+
+  useEffect(() => {
+    if (getScopes) {
+      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+      setShowBtns((prevState: any) => ({ ...prevState, return: ordersEnabled.cancelOrder.isCancelOrderEnable, print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable }));
+    }
+  }, [getScopes]);
 
   function renderOrderStatus() {
     return (
@@ -416,7 +427,7 @@ const OrderViewComponent = () => {
                   Checkout
                 </Button>
               )}
-              {validateConditions("return") && (
+              { showBtns.return && <>{validateConditions("return") && (
                 <Button
                   onClick={() => setShowReturnPopup(true)}
                   disabled={isLineItemSelected}
@@ -428,8 +439,8 @@ const OrderViewComponent = () => {
                 >
                   Return
                 </Button>
-              )}
-              {validateConditions("print") && (
+              )}</>}
+              { showBtns.print && <>{validateConditions("print") && (
                 <Button
                   className="flex items-center gap-2 rounded-md bg-blue-500 font-semibold text-white"
                   style={{ height: "36px" }}
@@ -438,7 +449,7 @@ const OrderViewComponent = () => {
                 >
                   Print
                 </Button>
-              )}
+              )}</>}
             </div>
           </div>
           <div className="p-4 customer-info">
@@ -599,22 +610,22 @@ const OrderViewComponent = () => {
               </>
             )}
             {orderInfo.refundAmount > 0 && (
-                <>
-                  <Divider className="h-16 bg-gray-200" type="vertical" />
-                  <Col style={{ textAlign: "right" }}>
-                    {loading ? (
-                      <Skeleton.Button active />
-                    ) : (
-                      <Statistic
-                        title="Refund Amount"
-                        prefix={<RupeeIcon width={16} height={16} />}
-                        value={generateRefundAmount("refund")}
-                        precision={2}
-                      />
-                    )}
-                  </Col>
-                </>
-              )}
+              <>
+                <Divider className="h-16 bg-gray-200" type="vertical" />
+                <Col style={{ textAlign: "right" }}>
+                  {loading ? (
+                    <Skeleton.Button active />
+                  ) : (
+                    <Statistic
+                      title="Refund Amount"
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      value={generateRefundAmount("refund")}
+                      precision={2}
+                    />
+                  )}
+                </Col>
+              </>
+            )}
           </Row>
         </div>
       </div>

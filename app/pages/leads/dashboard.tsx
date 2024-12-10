@@ -7,16 +7,19 @@ import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import CapDashboard from "../../components/Leads/CapDashboard";
 import AppointmentDashboard from "../../components/Appointments/appointmentDashBoard";
 import { useRouter } from "next/router";
+import PharmacyLeads from "../../components/Leads/PharmacyLeads";
 
 class TabNames {
   static LEADS = "Leads";
   static CAP_DASHBOARD = "CAP Appointments";
   static BOOK_DASHBOARD = "BOOK Appointments";
+  static PHARMACY_LEADS = 'Pharmacy Leads';
 }
 
 export default function createLeads() {
   const [tabs, setTabs] = useState([
     { name: TabNames.LEADS, href: "#", current: true },
+    { name: TabNames.PHARMACY_LEADS, href: "#", current: false },
     { name: TabNames.CAP_DASHBOARD, href: "#", current: false },
     { name: TabNames.BOOK_DASHBOARD, href: "#", current: false },
   ]);
@@ -72,6 +75,8 @@ export default function createLeads() {
         return <CapDashboard />;
       case TabNames.BOOK_DASHBOARD:
         return <AppointmentDashboard />;
+      case TabNames.PHARMACY_LEADS:
+        return <PharmacyLeads />;
     }
   };
 

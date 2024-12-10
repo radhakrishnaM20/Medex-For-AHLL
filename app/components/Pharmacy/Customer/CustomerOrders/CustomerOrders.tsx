@@ -121,7 +121,6 @@ const CustomerOrders = (props: any) => {
   function convertDataToTable(data: any) {
     let result: any[] = [];
     data.forEach((item: any, index: number) => {
-      debugger
       let obj = {
         key: (index + 1).toString(),
         orderId: item.orderDisplayId,
@@ -178,7 +177,7 @@ const CustomerOrders = (props: any) => {
         loading={loading}
         pagination={false}
         dataSource={tableData}
-        scroll={{ y: 600, x: "max-content" }}
+        scroll={{ y: 500, x: "max-content" }}
         locale={{
           emptyText: (
             <Empty

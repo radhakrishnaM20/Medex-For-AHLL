@@ -109,7 +109,7 @@ const navigation = [
   },
   {
     name: "Pharmacy",
-    href: "/pharmacy/orders",
+    href: "/pharmacy",
     icon: PharmacyIcon,
     current: false,
     value: "pharmacy"
@@ -405,9 +405,6 @@ function MedeXAppShell({
             scopesToDisplay.push(allScopes);
           }
         });
-        if (allScopes?.value === "pharmacy") {
-          scopesToDisplay.push(allScopes);
-        }
       });
       setSideNavBarFromScopes([...scopesToDisplay]);
     }

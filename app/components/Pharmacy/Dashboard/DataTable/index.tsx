@@ -3,15 +3,12 @@ import { NextRouter, useRouter } from "next/router";
 import {
   Badge,
   Button,
-  ConfigProvider,
   DatePicker,
-  Empty,
   Input,
   Pagination,
   PaginationProps,
   Select,
   Statistic,
-  Table,
   TableProps,
   Tooltip,
 } from "antd";
@@ -27,16 +24,17 @@ import {
 } from "../../../../utilities/commons";
 import useDebounce from "../../../../hooks/useDebounce";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
+import { MedexOrderStatus } from "../../../../models/MedexOrder";
+import { useAppSelector } from "../../../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../../../constants";
+import { RootState } from "../../../../redux/store";
 import { SampleDataType } from "../../../../types";
 
 import "antd/dist/antd.css";
-import { MedexOrderStatus } from "../../../../models/MedexOrder";
-import { useAppSelector } from "../../../../redux/hooks";
-import { RootState } from "../../../../redux/store";
 
-const filters = { dateRange: "", inputSearch: "", selectType: "All" };
+const filters = { dateRange: [moment().startOf("day"), moment().endOf("day")], inputSearch: "", selectType: null };
 const selectOptions = [
-  { label: "All", value: "All", color: "#fff" },
   { label: "Draft", value: "new", color: "#3b82f6" },
   { label: "Credit Bill", value: "credit_bill", color: "#a855f7" },
   { label: "Partial", value: "partial_paid", color: "#eab308" },
@@ -91,6 +89,8 @@ const DataTableComponent = () => {
   const { RangePicker } = DatePicker;
   const { Option } = Select;
   const pharmacyOrdersService = new PharmacyOrdersService();
+  // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
   const { decodedTokenInfo } = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
@@ -106,6 +106,7 @@ const DataTableComponent = () => {
     paginationReducerFn,
     paginationData
   );
+  const [showButtons, setShowButtons] = useState<any>({ view: false, print: false });
 
   const showTotal: PaginationProps["showTotal"] = (total: number) =>
     `Total ${total} items`;
@@ -137,7 +138,7 @@ const DataTableComponent = () => {
       dataIndex: "key",
       key: "key",
       render: (value: any, record: any, index: number) => (
-        <div className="min-w-12 w-12 max-w-12">{index + 1}</div>
+        <div className="w-12">{index + 1}</div>
       ),
       fixed: "left",
     },
@@ -146,7 +147,7 @@ const DataTableComponent = () => {
       dataIndex: "orderDisplayId",
       key: "orderDisplayId",
       render: (value: any, record: any) => (
-        <div className="min-w-32 w-32">{record.orderDisplayId}</div>
+        <div className="w-32">{record.orderDisplayId}</div>
       ),
       fixed: "left",
     },
@@ -155,7 +156,7 @@ const DataTableComponent = () => {
       dataIndex: "billId",
       key: "billId",
       render: (value: any, record: any) => (
-        <div className="min-w-32 w-32">{record.billId.length > 0 ? record.billId : "--"}</div>
+        <div className="w-32">{record.billId.length > 0 ? record.billId : "--"}</div>
       ),
       fixed: "left",
     },
@@ -315,15 +316,15 @@ const DataTableComponent = () => {
 
         return (
           <div className="w-16 flex justify-start gap-2 items-center">
-            <Tooltip placement="bottom" title="View Order Info">
+            { showButtons.view && <Tooltip placement="bottom" title="View Order Info">
               <Button
                 className="flex justify-center items-center"
                 onClick={() => handleRouteChange()}
                 type="text"
                 icon={<Envelope width={20} height={20} />}
               ></Button>
-            </Tooltip>
-            {checkToShowPrint(value, record) && (
+            </Tooltip>}
+            { showButtons.print && <>{checkToShowPrint(value, record) && (
               <Tooltip placement="bottom" title="Print Order">
                 <Button
                   className="flex justify-center items-center"
@@ -332,7 +333,7 @@ const DataTableComponent = () => {
                   icon={<PrinterIcon width={20} height={20} />}
                 ></Button>
               </Tooltip>
-            )}
+            )}</>}
           </div>
         );
       },
@@ -343,9 +344,17 @@ const DataTableComponent = () => {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      debouncedFetchProducts({});
+      debouncedFetchProducts({dates: filters.dateRange});
     })();
-  }, []);
+
+    if (getScopes) {
+      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+      if (ordersEnabled) {
+        setShowButtons((prevState: any) => ({ ...prevState, view: ordersEnabled.createOrder.config.isPharmacyViewTransactionEnable, print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable  }));
+      }
+    }
+  }, [getScopes]);
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any) => {
@@ -366,17 +375,6 @@ const DataTableComponent = () => {
     return tableData;
   }
 
-  const renderEmpty = (componentName: any) => {
-    if (componentName === "Table.filter") {
-      return (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No Filter(Custom)"
-        />
-      );
-    }
-  };
-
   const handleChange = (page: any, pageSize: any): void => {
     const { dateRange, inputSearch, selectType } = filterState;
     let payload: any = {};
@@ -389,7 +387,7 @@ const DataTableComponent = () => {
         orderType: selectType,
       };
     } else {
-      payload = { skip: page - 1, limit: pageSize };
+      payload = {  dates: filters.dateRange, skip: page - 1, limit: pageSize };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -409,7 +407,6 @@ const DataTableComponent = () => {
 
   function searchFilter(): void {
     const { dateRange, inputSearch, selectType } = filterState;
-
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -421,6 +418,7 @@ const DataTableComponent = () => {
       };
     } else {
       payload = {
+        dates: filters.dateRange,
         limit: paginationState.pageSize,
         skip: paginationState.currentPage - 1,
       };
@@ -433,7 +431,7 @@ const DataTableComponent = () => {
     filterDispatch({});
     paginationDispatch({});
     setLoading(true);
-    debouncedFetchProducts({});
+    debouncedFetchProducts({dates: filters.dateRange});
   }
 
   const title = () => (
@@ -491,14 +489,14 @@ const DataTableComponent = () => {
           }}
         />
         <Select
-          optionLabelProp=""
           size="middle"
-          defaultValue="All"
           value={filterState.selectType}
+          allowClear
           popupClassName="overflow-x-auto"
-          placeholder="Select Type"
+          placeholder="Select Status"
+          onChange={(e: any) => filterDispatch({ type: "selectType", value: e === undefined ? null : e })}
           onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
-          style={{ width: "120px" }}
+          style={{ width: "140px" }}
           className="rounded-md shadow-sm text-sm"
         >
           {selectOptions.map((item) => (
@@ -570,31 +568,20 @@ const DataTableComponent = () => {
   }
 
   return (
-    <ConfigProvider renderEmpty={renderEmpty}>
-      <Table
+    <div className="bg-white shadow-md rounded-md p-2">
+      <DataTable
         columns={columns}
         loading={loading}
-        rowKey={(record) => record.orderId}
-        showHeader={true}
+        rowKey={"orderId"}
         title={title}
         footer={footer}
-        bordered
-        scroll={{ x: "max-content", y: 500 }}
-        pagination={false}
+        scrollY={500}
         dataSource={tableData}
-        rowClassName={""}
-        style={{ height: "calc(100vh - 156px)" }}
+        styles={{ height: "calc(100vh - 156px)" }}
         className="rounded-md h-inherit"
-        locale={{
-          emptyText: (
-            <Empty
-              className="flex flex-col justify-center items-center"
-              description="No Orders Found"
-            ></Empty>
-          ),
-        }}
+        emptyText="No Orders Found"
       />
-    </ConfigProvider>
+    </div>
   );
 };
 

@@ -15,6 +15,8 @@ import {
   Skeleton,
   Tooltip,
 } from "antd";
+import { BellIcon } from "@heroicons/react/outline";
+import { ArrowRightIcon } from "@heroicons/react/solid";
 import moment from "moment";
 
 import {
@@ -35,22 +37,22 @@ import {
   MedexOrderStatus,
   TransactionSource,
 } from "../../../../models/MedexOrder";
+import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import ordersService from "../../../../services/orders.service";
 import DebounceSelect from "./DebounceVirtualSelect";
 import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
-import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
-import { BellIcon, ClockIcon } from "@heroicons/react/outline";
-import { ArrowRightIcon } from "@heroicons/react/solid";
+import { PREFERENCE_TYPES } from "../../../../constants";
 
-const CustomerDataComponent = (props: any) => {
+const CustomerDataComponent = () => {
   const { TextArea } = Input;
   const [messageApi, contextHolder] = message.useMessage();
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
   const {
     customerInfo,
     products,
@@ -75,6 +77,7 @@ const CustomerDataComponent = (props: any) => {
   const pharmacyOrdersService = new PharmacyOrdersService();
   const pharmacyUsersService = new PharmacyUsersService();
   const [skeleton, setSkeleton] = useState<boolean>(true);
+  const [allowBtns, setAllowBtns] = useState<any>({ allowDraft: false, allowCreditBill: false, allowCancel: false, allowPartial: false });
   const InputFields: any[] = [
     {
       id: 1,
@@ -112,12 +115,14 @@ const CustomerDataComponent = (props: any) => {
       key: "1",
       className:
         "text-blue-500 font-semibold flex justify-center items-center px-2",
+      disabled: !allowBtns.allowDraft
     },
     {
       label: "Credit Bill",
       key: "2",
       className:
         "text-indigo-500 font-semibold flex justify-center items-center px-2",
+        disabled: !allowBtns.allowCreditBill
     },
   ];
 
@@ -199,6 +204,17 @@ const CustomerDataComponent = (props: any) => {
     }
   }, [customerInfo, activeOrder, router.query, activeDiscount]);
 
+  useEffect(() => {
+    if (getScopes) {
+      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+      if (ordersEnabled) {
+        setAllowBtns((prevState: any) => ({ ...prevState, allowPartial: true, allowCancel: ordersEnabled.cancelOrder.isCancelOrderEnable, allowDraft: ordersEnabled.createOrder.config.isPharmacySaveAsDraftEnable, allowCreditBill: true }))
+      }
+    };
+  },[getScopes]);
+  
+  
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
@@ -270,7 +286,7 @@ const CustomerDataComponent = (props: any) => {
       },
       checkoutAmount: generateTotal(),
       checkoutStatus: "Initiated",
-      isAllowPartialPayment: true,
+      isAllowPartialPayment: allowBtns.allowPartial,
       totalDiscountAmount: 0,
       totalGSTAmount: products.reduce(
         (acc: any, item: any) => acc + Number(item.taxAmount),
@@ -456,10 +472,9 @@ const CustomerDataComponent = (props: any) => {
 
   function renderDueContent() {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col h-40 overflow-auto">
         {pendingDues.map((item: any) => (
           <Button key={item.orderId} className="flex items-center gap-2 justify-start" onClick={() => handleRouteChange(item)} type="link">{item.orderDisplayId} <ArrowRightIcon width={18} height={18} /></Button>
-          // <div className="cursor-pointer" >{item.orderDisplayId}</div>
         ))}
       </div> 
     )
@@ -531,13 +546,13 @@ const CustomerDataComponent = (props: any) => {
             ) : (
               <>
                 {activeOrder && activeOrder?.status === "new" ? (
-                  <Button
+                    <>{allowBtns.allowCancel && <Button
                     style={{ height: "36px", borderRadius: "6px" }}
                     onClick={() => cancelDraftOrder()}
                     className="border-none text-white bg-red-500"
                   >
                     Cancel Order
-                  </Button>
+                  </Button>}</>
                 ) : (
                   <Button
                     onClick={() => cancelOrderCreation()}

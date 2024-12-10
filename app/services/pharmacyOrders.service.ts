@@ -2,7 +2,6 @@ import axios from "axios";
 
 import configService from "../config";
 import { HTTP_METHODS } from "../constants";
-
 import { GetPharmacyOrdersPayload, PharmacyOrdersObject } from "../types";
 
 class PharmacyOrdersService {
@@ -39,8 +38,9 @@ class PharmacyOrdersService {
       console.error(error);
       return error;
     }
-  }
+  };
 
+  // get customer due orders list
   async getCustomerDueOrders(mobile: string) {
     try {
       let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getDueOrders}/${mobile}` });
@@ -51,6 +51,7 @@ class PharmacyOrdersService {
     }
   };
 
+  // get customer order statistics
   async getCustomerOrderStatistics(mobile: string) {
     try {
       let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getStatistics}/${mobile}` });
@@ -64,7 +65,7 @@ class PharmacyOrdersService {
   // success callback for checkout
   successCallback() {
     return `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrderWebhook.checkoutWebhook}`
-  }
+  };
 
   // create order
   async createOrder(payload: PharmacyOrdersObject) {
@@ -75,7 +76,7 @@ class PharmacyOrdersService {
       console.error(error);
       return error;
     }
-  }
+  };
 
   // create credit-bill
   async createCreditBillOrder(orderId: string) {
@@ -86,7 +87,7 @@ class PharmacyOrdersService {
       console.error(error);
       return error;
     }
-  }
+  };
 
   // update order based on orderId
   async updateOrder(payload: any, orderId: string) {
@@ -97,8 +98,9 @@ class PharmacyOrdersService {
       console.error(error);
       return error;
     }
-  }
+  };
 
+  // update credit-bill
   async updateCreditBillOrder(payload: any, orderId: string) {
     try {
       let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.updateCreditBill}/${orderId}`, data: payload });
@@ -109,6 +111,15 @@ class PharmacyOrdersService {
     }
   };
 
+  // get pharmacy-leads
+  async getPharmacyLeads() {
+    try {
+      
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error);
+    }
+  };
 };
 
 

@@ -9,11 +9,15 @@ import referralService from "../../../../services/referrals.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../../../constants";
 
 const CreateOrderPage = () => {
     const router: NextRouter = useRouter();
-    const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+    // state variables
     const dispatch: AppDispatch = useAppDispatch();
+    const getScopes = useAppSelector((state: RootState) => state.preferences);
+    const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+    // component variables 
     const pharmacyUsersService = new PharmacyUsersService();
     const pharmacyOrdersService = new PharmacyOrdersService();
 
@@ -62,6 +66,22 @@ const CreateOrderPage = () => {
             dispatch(addDiscountToOrder({}));
         }
     },[router]);
+
+    useEffect(() => {
+        if (getScopes) {
+            if (getScopes) {
+                let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+                let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+                if (ordersEnabled) {
+                    if (!ordersEnabled.createOrder.isCreateOrderEnable) {                    
+                        router.back();
+                    }
+                } else {
+                    router.back();
+                }
+            }
+        }
+    },[getScopes]);
 
     return (
         <CreateOrderComponent />

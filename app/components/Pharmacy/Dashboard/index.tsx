@@ -2,6 +2,8 @@ import DataTableComponent from "./DataTable";
 import DashboardHeader from "./Header/header";
 
 const DashboardComponent = () => {
+
+
   return (
     <div className="flex flex-col gap-4 bg-background overflow-auto">
       <DashboardHeader />
