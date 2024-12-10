@@ -566,7 +566,7 @@ function OrdersReports() {
         }
         if (selectedOption?.reporttype === "scm") {
             let emp_email = loggedInUser?.email
-            const data = await scmService.scmEmpMainStoresData({ emp_email })
+            const data = await scmService.scmEmpCareCenterData({ emp_email })
             setAssignedFacilityNameToUser(data?.data)
             if (data?.data?.length === 1) {
                 setSelectedFacilityName(data?.[data?.length - 1]);

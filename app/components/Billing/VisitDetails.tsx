@@ -51,7 +51,7 @@ const VisitDetails = ({
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
 
-  const selectReview = () => {
+  const selectReview = async() => {
     setDisableButton(() => true);
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
@@ -82,6 +82,42 @@ const VisitDetails = ({
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
       setSelectedDoctorDetails(tempItem);
+
+      if (selectedAgreement?.discountPlans?.length === 1) {
+        const planInfo = await iamService.getDiscountPlanInfo(
+          selectedAgreement?.discountPlans?.[0]?.planId
+        );
+        let tempDiscountInfo = {
+          discountInfo: {
+            discountType: DiscountType?.PERCENTAGE,
+            discount: 0
+          },
+          discountStatus: "",
+          isApprovalRequired: false,
+          isDocumentsRequired: false,
+          planId: "",
+          planName: "",
+          planCategory: "",
+        };
+        tempDiscountInfo.isApprovalRequired =
+          planInfo?.data?.discountPlan?.isApprovalRequired;
+        tempDiscountInfo.isDocumentsRequired =
+          planInfo?.data?.discountPlan?.isDocumentsRequired;
+        tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+        tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+        tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+  
+        if (tempDiscountInfo?.isApprovalRequired === true) {
+          tempDiscountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+  
+        setApiSchemaData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+        
+        setDiscountInfo({ ...planInfo?.data?.discountPlan });
+      }
+
       onItemSelected(tempItem);
     }
     if (setVisitAction) {
@@ -91,7 +127,7 @@ const VisitDetails = ({
 
   };
 
-  const selectNew = () => {
+  const selectNew = async() => {
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
@@ -123,6 +159,42 @@ const VisitDetails = ({
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
       setSelectedDoctorDetails(tempItem);
+
+      if (selectedAgreement?.discountPlans?.length === 1) {
+        const planInfo = await iamService.getDiscountPlanInfo(
+          selectedAgreement?.discountPlans?.[0]?.planId
+        );
+        let tempDiscountInfo = {
+          discountInfo: {
+            discountType: DiscountType?.PERCENTAGE,
+            discount: 0
+          },
+          discountStatus: "",
+          isApprovalRequired: false,
+          isDocumentsRequired: false,
+          planId: "",
+          planName: "",
+          planCategory: "",
+        };
+        tempDiscountInfo.isApprovalRequired =
+          planInfo?.data?.discountPlan?.isApprovalRequired;
+        tempDiscountInfo.isDocumentsRequired =
+          planInfo?.data?.discountPlan?.isDocumentsRequired;
+        tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+        tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+        tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+  
+        if (tempDiscountInfo?.isApprovalRequired === true) {
+          tempDiscountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+  
+        setApiSchemaData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+        
+        setDiscountInfo({ ...planInfo?.data?.discountPlan });
+      }
+
       onItemSelected(tempItem);
     }
     if (setVisitAction) {
@@ -189,7 +261,7 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-
+   
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable
