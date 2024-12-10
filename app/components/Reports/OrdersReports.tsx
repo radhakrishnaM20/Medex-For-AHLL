@@ -11,7 +11,7 @@ import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import Model from '../Billing/model';
 import ReportsPopUp from './reporstPopUp';
-import { DatePicker, Button } from "antd";
+import { DatePicker, Button, Select, Tooltip } from "antd";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import "antd/dist/antd.css";
 import GenerateReportPopup from './GenerateReportPopup';
@@ -66,8 +66,7 @@ function OrdersReports() {
     const [assignedFacilityNameToUser, setAssignedFacilityNameToUser] = useState<any>([])
     const [asignedFacilityIDsToUser, setAssignedFacilityIDsToUser] = useState<any>([])
     const [titleDataValue, setTitleDatavalue] = useState("");
-
-    const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
+   const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] = useState<any>([])
     const DailySUmmaryReport = "Daily Summary"
     const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
     const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
@@ -81,6 +80,10 @@ function OrdersReports() {
     // console.log("dateFiltersdateFilters1", dateFilters)
 
     const [query, setQuery] = useState('');
+    // const [selectedFacilities, setSelectedFacilities] = useState([]);
+    const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
+    const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
+    
 
 
     const loggedInUser: any = useAppSelector(
@@ -201,8 +204,8 @@ function OrdersReports() {
         fetchReportsData(selectedOption);
         facilityNameForUser(selectedOption);
         getFavListOnSelection(event.target.value);
-        
-
+        setFacilitySelected([]);
+        setSubStoreSelected([]);
     };
 
 
@@ -218,7 +221,8 @@ function OrdersReports() {
         setSelectedCategory(event?.target?.value);
         setReports(getScopes.filter((res) => res?.category === event?.target?.value));
         document.getElementById('reportName').value = "";
-
+        setFacilitySelected([]);
+        setSubStoreSelected([]);
     };
     const handleHandleParams = async (event: any) => {
         setSelectedDateRanges(DEFAULT_DATE_RANGE)
@@ -233,15 +237,13 @@ function OrdersReports() {
     };
     // console.log("datefiltereeeeeeee", dateFilters)
 
-    const handleFaciltySelection = async(event: any) => {
+    const handleFaciltySelection = async (event: any) => {
         const selectedValue = event.target.value;
-        console.log(`assignedFacilityNameToUser`, assignedFacilityNameToUser,reportInfo)
-
         if (selectedValue === "all") {
             setSummaryFacilityName(() => assignedFacilityNameToUser)
-            
+
             setSelectedFacilityName(() => assignedFacilityNameToUser);
-           
+
             // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
@@ -252,31 +254,31 @@ function OrdersReports() {
                 setSummaryFacilityName(() => selectedFacility?.facilityName)
 
                 // if(reportInfo?.reporttype === "scm"){
-                    
+
                 // }
             }
-                if(reportInfo?.reporttype === "scm"){ let body ={
-                    emp_email:loggedInUser?.email,
-                    main_store_name:[selectedValue] 
-               } 
-            let response = await scmService.scmEmpSubStoresData(body)
-    
-            setSubStores(response?.data?.[selectedValue])
-        console.log(`setSubStores?.facilityName `, response?.data?.[selectedValue], selectedValue )      
-    }
+            if (reportInfo?.reporttype === "scm") {
+                let body = {
+                    emp_email: loggedInUser?.email,
+                    main_store_name: [selectedValue]
+                }
+                let response = await scmService.scmEmpSubStoresData(body)
 
-           
+                setSubStores(response?.data?.[selectedValue])
+            }
+
+
         }
-        
+
     }
-    const handleSubStoreSelection = async(event: any) => {
+    const handleSubStoreSelection = async (event: any) => {
         const selectedValue = event.target.value;
 
         if (selectedValue === "all") {
             setSummaryFacilityName(() => subStores)
-            
+
             setSelectedFacilityName(() => subStores);
-           
+
             // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
         } else {
             setSelectedFacilityName(() => selectedValue);
@@ -287,11 +289,11 @@ function OrdersReports() {
                 setSummaryFacilityName(() => selectedFacility?.facilityName)
 
                 // if(reportInfo?.reporttype === "scm"){
-                    
+
                 // }
             }
-        }  
-        
+        }
+
     }
     const handleRemoveField = (fieldToRemove: any) => {
         setSelectedFields(selectedFields?.filter(field => field !== fieldToRemove));
@@ -654,9 +656,55 @@ function OrdersReports() {
         setSelectedDateRanges(
             DEFAULT_DATE_RANGE
         );
+        setFacilitySelected([]);
+        setSubStoreSelected([]);
     };
 
+    // Facility selection dropdown
+    const handleFacilityChange = async (value: string[]) => {
+        let facilityData;
+        if (value.length === assignedFacilityNameToUser.length) {
+            setFacilitySelected(value);
+            setSelectedFacilityName(assignedFacilityNameToUser);
+            facilityData = assignedFacilityNameToUser;
+        } else {
+            facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
+            setFacilitySelected(value);
+            setSelectedFacilityName(facilityData);
+        }
+        if (reportInfo?.reporttype === "scm") {
+            if (facilityData && facilityData.length > 0) {
+                let body = {
+                    emp_email: loggedInUser?.email,
+                    main_store_name: facilityData
+                }
+                let response = await scmService.scmEmpSubStoresData(body)
+                let scmSubStoreData = []
+                if (response && response?.data) {
+                    for (let key in response?.data) {
+                        scmSubStoreData.push(...response?.data[key])
+                    }
+                }
+                setSubStores(scmSubStoreData);
+            }else{
+                setSubStoreSelected([])
+            }
+            // setSubStores(response?.data?.[selectedValue])
+        }
+    };
 
+    // Substores selection dropdown
+    const handleSubStoreChange = (value: string[]) => {
+        if (value.length === subStores.length) {
+            setSubStoreSelected(value);
+            setSelectedFacilityName(subStores);
+        } else {
+            let data: any = subStores.filter((item: any, index: number) => value.includes(index + 1));
+            setSubStoreSelected(value);
+            // setSelectedFacilityName(data);
+        }
+    };
+    
     return (
         <div>
             <AlertMesseages
@@ -704,38 +752,27 @@ function OrdersReports() {
                             </select>
                         </div>
                         {reportSelected ?
-
-
-                            <div className="sm:col-span-1 pr-4">
-                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Facility</legend>
-
-                                <select onChange={handleFaciltySelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
-                                    <option className='' value='' selected>Select Facility</option>
-                                    {
-                                        loggedInUser?.facilities?.length === 1 ? null
-                                            :
-                                            <option value="all">Select All</option>
-
-                                    }
-                                    {/* {console.log(assignedFacilityNameToUser, loggedInUser)} */}
-                                    {assignedFacilityNameToUser?.map((res, index) => (
-                                        <option key={index} value={res}>{res}</option>
-                                    ))}
-                                </select>
-
-                            </div>
-
-
-
-
-                            : null
-
+                        
+                            <div className='flex flex-col mt-2 '>
+                                <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
+                                <Select
+                                    mode="multiple"
+                                    placeholder="Please select facility"
+                                    value={facilitySelected}
+                                    className='rounded-md relative pt-1 w-60'
+                                    onChange={handleFacilityChange}
+                                    maxTagCount='responsive'
+                                    options={assignedFacilityNameToUser?.map((user: string, index: number) => {
+                                        return { label: user, value: index + 1 }
+                                    })}
+                                />
+                            </div> : null
                         }
-                        {selectedFacilityName && reportInfo?.reporttype === "scm" ?
-                            <div className="sm:col-span-1 pr-4">
-                                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">Select Sub Stores</legend>
+                        {selectedFacilityName && selectedFacilityName.length > 0 && reportInfo?.reporttype === "scm" ?
+                            <div className="sm:col-span-1 mt-2 ml-4">
+                                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Sub Stores</legend>
 
-                                <select  onChange={handleSubStoreSelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
+                                {/* <select onChange={handleSubStoreSelection} className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700">
                                     <option className='' value='' selected>Select Sub Store</option>
                                     {
                                         loggedInUser?.facilities?.length === 1 ? null
@@ -744,15 +781,24 @@ function OrdersReports() {
 
                                     }
                                     {/* {console.log(assignedFacilityNameToUser, loggedInUser)} */}
-                                    {subStores?.map((res, index) => (
+                                {/* {subStores?.map((res, index) => (
                                         <option key={index} value={res}>{res}</option>
                                     ))}
-                                </select>
-
-                            </div>
-
-                            : null}
-                       
+                                </select> */}
+                                <Select
+                                    mode="multiple"
+                                    placeholder="Please select sub stores"
+                                    value={subStoreSelected}
+                                    className='rounded-md pt-1 w-60'
+                                    onChange={handleSubStoreChange}
+                                    maxTagCount='responsive'
+                                    options={subStores?.map((res: string, index: number) => {
+                                        return { label: res, value: index + 1 }
+                                    })}
+                                    autoAdjustOverflow={true} 
+                                />
+                            </div> : null
+                        }
 
                     </div>
 
@@ -825,7 +871,7 @@ function OrdersReports() {
                                 </div>
                             </> : null}
 
-                            {reportSelected ? <div>
+                        {reportSelected ? <div>
                             <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">Favorite List</legend>
                             <div className="relative w-64">
 
@@ -1000,7 +1046,7 @@ function OrdersReports() {
                 />
             </div>
 
-        </div>
+        </div >
 
     );
 };
