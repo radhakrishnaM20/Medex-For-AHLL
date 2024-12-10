@@ -257,9 +257,9 @@ function OrdersReports() {
             }
                 if(reportInfo?.reporttype === "scm"){ let body ={
                     emp_email:loggedInUser?.email,
-                    main_store_name:[selectedValue] 
+                    care_centername:[selectedValue] 
                } 
-            let response = await scmService.scmEmpSubStoresData(body)
+            let response = await scmService.scmEmpStoreData(body)
     
             setSubStores(response?.data?.[selectedValue])
         console.log(`setSubStores?.facilityName `, response?.data?.[selectedValue], selectedValue )      
@@ -564,7 +564,7 @@ function OrdersReports() {
         }
         if (selectedOption?.reporttype === "scm") {
             let emp_email = loggedInUser?.email
-            const data = await scmService.scmEmpMainStoresData({ emp_email })
+            const data = await scmService.scmEmpCareCenterData({ emp_email })
             setAssignedFacilityNameToUser(data?.data)
             if (data?.data?.length === 1) {
                 setSelectedFacilityName(data?.[data?.length - 1]);
