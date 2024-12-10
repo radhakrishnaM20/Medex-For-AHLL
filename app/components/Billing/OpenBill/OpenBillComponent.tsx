@@ -1,20 +1,34 @@
-import { SearchIcon } from "@heroicons/react/outline";
+import { useEffect, useReducer, useState } from "react";
 import {
   Badge,
   Button,
   Checkbox,
-  ConfigProvider,
   DatePicker,
+  Drawer,
   Input,
   Pagination,
+  PaginationProps,
   Select,
-  Table,
+  Statistic,
   TableColumnsType,
+  Timeline,
   TimeRangePickerProps,
   Tooltip,
 } from "antd";
+import {
+  ArrowCircleRightIcon,
+  MapIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
 import dayjs from "dayjs";
-import { useEffect, useState } from "react";
+
+import ordersService from "../../../services/orders.service";
+import DataTableComponent from "../../../common/DataTable/DataTable";
+import useDebounce from "../../../hooks/useDebounce";
+import { MedexOrderStatus } from "../../../models/MedexOrder";
+import OrderStatusBadge from "../../../common/OrderStatusBadge/OrderStatusBadge";
+import _ from "lodash";
 
 type PaginationDataType = {
   pageSize: number;
@@ -22,14 +36,13 @@ type PaginationDataType = {
   currentPage: number;
 };
 
-type FitlerDataType = {
-    dateRanges: any[];
-    orderType: string;
-    status: string;
-    searchString: string;
-    myOrders: boolean;
-
-}
+type FilterDataType = {
+  dateRanges: any[];
+  orderType: string | null;
+  status: string | null;
+  searchString: string | null;
+  myOrders: boolean;
+};
 
 const paginationData: PaginationDataType = {
   pageSize: 20,
@@ -37,24 +50,239 @@ const paginationData: PaginationDataType = {
   currentPage: 1,
 };
 
+const filterData: FilterDataType = {
+  dateRanges: [dayjs().startOf("day"), dayjs().endOf("day")],
+  status: null,
+  searchString: null,
+  orderType: null,
+  myOrders: true,
+};
+
+const FilterDataDispatchFunction = (state: any, action: any) => {
+  switch (action.type) {
+    case "orderType":
+    case "status":
+    case "searchString":
+    case "myOrders":
+    case "dateRanges":
+      return {
+        ...state,
+        [action.type]: action.value === undefined ? null : action.value,
+      };
+    default:
+      return { ...state, ...filterData };
+  }
+};
+
 const OpenBillComponent = () => {
   const { RangePicker } = DatePicker;
+  // component variables
+  const [loading, setLoading] = useState<boolean>(true);
+  const [drawerOpen, setDrawerOpen] = useState<any>({
+    activeOrder: "",
+    open: false,
+    loading: true,
+    list: [],
+  });
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [openCalender, setOpenCalender] = useState<boolean>(false);
+  const [filterDataState, filterDataDispatch] = useReducer(
+    FilterDataDispatchFunction,
+    filterData
+  );
   const [pagination, setPagination] =
     useState<PaginationDataType>(paginationData);
+
+  function convertEpochToFormattedDate(epoch: any) {
+    return dayjs.unix(epoch).format("DD/MM/YYYY"); // 'A' is for AM/PM
+  }
+  // columns data
   const columns: TableColumnsType<any[]> = [
-    { key: "key", dataIndex: "key", title: "S.NO" },
-    { key: "visitId", dataIndex: "visitId", title: "Visit Id" },
-    { key: "billNo", dataIndex: "billNo", title: "Bill No" },
-    { key: "billDate", dataIndex: "billDate", title: "Bill Date" },
-    { key: "uhid", dataIndex: "uhid", title: "UHID" },
-    { key: "customerName", dataIndex: "customerName", title: "Customer Name" },
-    { key: "mobileNo", dataIndex: "mobileNo", title: "Mobile No" },
-    { key: "amount", dataIndex: "amount", title: "Amount" },
-    { key: "orderType", dataIndex: "orderType", title: "Order Type" },
-    { key: "sponsorName", dataIndex: "sponsorName", title: "Sponsor Name" },
-    { key: "status", dataIndex: "status", title: "Status" },
-    { key: "", dataIndex: "", title: "Actions" },
+    {
+      key: "key",
+      dataIndex: "key",
+      title: "S.NO",
+      fixed: "left",
+      width: 80,
+      render(value, record, index) {
+        return <div>{index + 1}</div>;
+      },
+    },
+    {
+      key: "visitDisplayId",
+      dataIndex: "visitDisplayId",
+      title: "Visit Id",
+      fixed: "left",
+      width: 160,
+    },
+    {
+      key: "orderBillId",
+      dataIndex: "orderBillId",
+      fixed: "left",
+      title: "Bill No",
+      width: 160,
+      render(value, record, index) {
+        return <div>{value && value.length > 0 ? value : "--"}</div>;
+      },
+    },
+    {
+      key: "billDate",
+      dataIndex: "billDate",
+      title: "Bill Date",
+      width: 160,
+      render(value: any, record: any, index) {
+        return (
+          <div>{convertEpochToFormattedDate(record.metaInfo.createdAt)}</div>
+        );
+      },
+    },
+    {
+      key: "uhid",
+      dataIndex: "uhid",
+      fixed: "left",
+      title: "UHID",
+      width: 180,
+      render(value: any, record: any, index) {
+        return <div>{record.customerInfo.appUserDisplayId}</div>;
+      },
+    },
+    {
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "Customer Name",
+      width: 200,
+      render(value: any, record: any, index) {
+        return <div>{record.customerInfo.fullName}</div>;
+      },
+    },
+    {
+      key: "mobileNo",
+      dataIndex: "mobileNo",
+      title: "Mobile No",
+      width: 160,
+      render(value, record: any, index) {
+        return <div>{record.customerInfo.phone}</div>;
+      },
+    },
+    {
+      key: "totalAfterDiscount",
+      dataIndex: "totalAfterDiscount",
+      title: "Amount",
+      width: 160,
+      render(value, record, index) {
+        return (
+          <Statistic
+            value={value}
+            precision={2}
+            valueStyle={{ fontSize: "14px" }}
+          />
+        );
+      },
+    },
+    {
+      key: "orderType",
+      dataIndex: "orderType",
+      title: "Order Type",
+      width: 160,
+      render(value: string, record, index) {
+        switch (value) {
+          case "retail":
+            return <Badge text={"Retail"} color="#0A91B1" />;
+          case "corporate_agreement":
+            return <Badge text="Corporate" color="#FBBF24" />;
+          default:
+            return <></>;
+        }
+      },
+    },
+    {
+      key: "sponsorInfo",
+      dataIndex: "sponsorInfo",
+      title: "Sponsor Name",
+      width: 160,
+      render(value, record: any, index) {
+        return (
+          <div>
+            {value && Object.keys(value).length > 0
+              ? record?.employerInfo?.employerName
+              : "--"}
+          </div>
+        );
+      },
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "Status",
+      width: 160,
+      render(value: string, record, index) {
+        return <OrderStatusBadge status={value} />;
+      },
+    },
+    {
+      key: "orderId",
+      dataIndex: "orderId",
+      title: "Actions",
+      width: 100,
+      render(value, record, index) {
+        return (
+          <div>
+            <Tooltip title="Open Bill">
+              <Button
+                type="text"
+                icon={<ArrowCircleRightIcon width={24} height={24} />}
+              ></Button>
+            </Tooltip>
+            <Tooltip title="Track Approvals">
+              <Button
+                onClick={() => handleApprovalTrack(value)}
+                type="text"
+                icon={<MapIcon width={24} height={24} />}
+              ></Button>
+            </Tooltip>
+          </div>
+        );
+      },
+    },
   ];
+
+  async function handleApprovalTrack(value: string) {
+    setDrawerOpen((prevState: any) => ({
+      ...prevState,
+      open: true,
+    }));
+    let result: any = await ordersService.getApprovalLog(value);
+    let list = result.data.approvalList;
+    let childs: any = [];
+    if (list) {
+      childs.push({
+        children: `Approval requested on ${convertEpochToFormattedDate(
+          list.metaInfo.createdAt
+        )}`,
+      });
+      list.changeLog.forEach((item: any) => {
+        if (item.status === "Pending") {
+          childs.push({
+            children: `Approval pending from ${item.name} - ${item.role}`,
+          });
+        } else {
+        }
+      });
+    } else {
+      childs.push({ children: "No Approvals Found." });
+    }
+    setDrawerOpen((prevState: any) => ({
+      ...prevState,
+      activeOrder: result?.data?.approvalList || {},
+      list: childs,
+    }));
+    setTimeout(
+      () =>
+        setDrawerOpen((prevState: any) => ({ ...prevState, loading: false })),
+      500
+    );
+  }
+
   function tableHeader() {
     const rangePresets: TimeRangePickerProps["presets"] = [
       {
@@ -71,23 +299,74 @@ const OpenBillComponent = () => {
       },
     ];
 
+    const statusOptions: any = [
+      { key: "1", label: "Open", value: MedexOrderStatus.OPEN, color: "blue" },
+      {
+        key: "2",
+        label: "Pending",
+        value: MedexOrderStatus.PENDING,
+        color: "#f59e0b",
+      },
+      {
+        key: "3",
+        label: "Cancellation In Progress",
+        value: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+        color: "orange",
+      },
+      {
+        key: "4",
+        label: "EMI Approval",
+        value: MedexOrderStatus.EMI_APPROVAL,
+        color: "cyan",
+      },
+      {
+        key: "5",
+        label: "Cancelled with Value Transfer",
+        value: MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER,
+        color: "purple",
+      },
+      {
+        key: "6",
+        label: "Discount In Progress",
+        value: MedexOrderStatus.DISCOUNT_PENDING,
+        color: "yellow",
+      },
+      {
+        key: "7",
+        label: "Value Transfer In Progress",
+        value: MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING,
+        color: "#6366f1",
+      },
+      {
+        key: "8",
+        label: "Cancelled",
+        value: MedexOrderStatus.CANCELLED,
+        color: "red",
+      },
+      {
+        key: "9",
+        label: "Closed",
+        value: MedexOrderStatus.CLOSED,
+        color: "green",
+      },
+    ];
+
     return (
       <div className="flex items-center gap-4">
         <RangePicker
-          className="datepicker xl:w-64 flex"
+          className="xl:w-64 flex"
           presets={rangePresets}
+          value={filterDataState.dateRanges}
           placeholder={["Select Start Date", "Select End Date"]}
-          open={false}
-          onChange={(e: any) => console.log(e)}
+          open={openCalender}
+          onChange={(e: any) =>
+            filterDataDispatch({ type: "dateRanges", value: e })
+          }
           disabledDate={(current: any) => {
-            // Disable dates after today (future dates)
             return current && current.isAfter(dayjs(), "day");
           }}
-          onOpenChange={(value: boolean) => {
-            // console.log({ value });
-            value;
-          }}
-          // value={""}
+          allowClear
+          onOpenChange={(value: boolean) => value && setOpenCalender(true)}
           renderExtraFooter={() => {
             return (
               <>
@@ -95,7 +374,7 @@ const OpenBillComponent = () => {
                   type="primary"
                   size={"small"}
                   className="float-right my-2"
-                  onClick={(e: any) => console.log(e)}
+                  onClick={(e: any) => setOpenCalender(false)}
                 >
                   Ok
                 </Button>
@@ -103,7 +382,13 @@ const OpenBillComponent = () => {
                   type="default"
                   size={"small"}
                   className="float-right my-2 mr-2"
-                  onClick={(e: any) => console.log(e)}
+                  onClick={(e: any) => {
+                    setOpenCalender(false);
+                    filterDataDispatch({
+                      type: "dateRanges",
+                      value: [dayjs().startOf("day"), dayjs().endOf("day")],
+                    });
+                  }}
                 >
                   Cancel
                 </Button>
@@ -111,58 +396,240 @@ const OpenBillComponent = () => {
             );
           }}
         />
-        <Select placeholder="Select Order Type" className="w-40">
-          <Select.Option>
+        <Select
+          placeholder="Select Order Type"
+          value={filterDataState.orderType}
+          onChange={(e: any) =>
+            filterDataDispatch({ type: "orderType", value: e })
+          }
+          allowClear
+          className="w-40"
+        >
+          <Select.Option value="retail">
             <Badge text="Retail" color="#0A91B1" />
           </Select.Option>
-          <Select.Option>
+          <Select.Option value="corporate_agreement">
             <Badge text="Corporate" color="#FBBF24" />
           </Select.Option>
         </Select>
-        <Select placeholder="Select Status" className="w-36" />
+        <Select
+          value={filterDataState.status}
+          placeholder="Select Order Status"
+          allowClear
+          className="w-56"
+          labelRender={(value: any) => {
+            let option: any = statusOptions.find(
+              (item: any) => item.label === value.label
+            );
+            if (option) {
+              return (
+                <Badge
+                  color={option.color}
+                  status="success"
+                  text={option.label}
+                />
+              );
+            }
+          }}
+          options={statusOptions}
+          onChange={(e: any) =>
+            filterDataDispatch({ type: "status", value: e })
+          }
+          optionRender={(option: any) => (
+            <Badge
+              color={option.data.color}
+              status="success"
+              text={option.label}
+            />
+          )}
+        />
         <Input
           id="search-input"
+          value={filterDataState.searchString}
+          onChange={(e: any) =>
+            filterDataDispatch({ type: "searchString", value: e.target.value })
+          }
           className="h-8 rounded-md border-gray-200 w-60"
           placeholder="Search by Name, Phone No, Visit Id, Bill No"
         />
-        <Checkbox>My Orders</Checkbox>
+        <Checkbox
+          checked={filterDataState.myOrders}
+          onChange={(e: any) =>
+            filterDataDispatch({ type: "myOrders", value: e.target.checked })
+          }
+        >
+          My Orders
+        </Checkbox>
         <Tooltip title="Search">
-          <Button icon={<SearchIcon width={20} height={20} />}></Button>
+          <Button
+            onClick={() => handleSearch()}
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
         </Tooltip>
+        {!_.isEqual(filterData, filterDataState) && (
+          <Tooltip title="Reset Filters">
+            <Button
+              onClick={() => handleClear()}
+              icon={<XIcon width={20} height={20} />}
+            ></Button>
+          </Tooltip>
+        )}
       </div>
     );
   }
 
   function paginationContent() {
+    const onShowSizeChange: PaginationProps["onShowSizeChange"] = (
+      current,
+      pageSize
+    ) => {
+      setPagination((prevState: any) => ({
+        ...prevState,
+        pageSize: pageSize,
+        currentPage: current,
+      }));
+      let { dateRanges, orderType, status, searchString, myOrders } =
+        filterDataState;
+      let startDate = dateRanges[0].unix();
+      let endDate = dateRanges[1].unix();
+      DebouncedOrdersList({
+        startDate,
+        endDate,
+        myOrders,
+        orderType,
+        skip: current,
+        limit: pageSize,
+        status,
+        search: searchString,
+      });
+    };
+
     return (
       <Pagination
         align="center"
         total={pagination.total}
         className="bg-gray-200 p-2"
         showTotal={(total) => `Total ${total} items`}
-        defaultPageSize={10}
+        defaultPageSize={20}
         defaultCurrent={1}
+        showSizeChanger
         current={pagination.currentPage}
-        pageSizeOptions={[10, 20, 50]}
+        onChange={onShowSizeChange}
+        pageSizeOptions={[10, 20, 50, 100]}
+        onShowSizeChange={onShowSizeChange}
         pageSize={pagination.pageSize}
       />
     );
   }
 
-  useEffect(() => {}, []);
+  useEffect(() => {
+    let { dateRanges, orderType, status, searchString, myOrders } =
+      filterDataState;
+    let startDate = dateRanges[0].unix();
+    let endDate = dateRanges[1].unix();
+    DebouncedOrdersList({
+      startDate,
+      endDate,
+      myOrders,
+      orderType,
+      status,
+      search: searchString,
+    });
+  }, []);
+
+  const DebouncedOrdersList = useDebounce(ApplyFilter, 500);
+
+  async function ApplyFilter(data: any) {
+    setLoading(true);
+    let result: any = await ordersService.getOrderList({ ...data });
+    setTableData(result.orders.result);
+    setPagination((prevState: any) => ({
+      ...prevState,
+      total: result.orders.count,
+    }));
+    setTimeout(() => setLoading(false), 500);
+  }
+
+  function handleSearch() {
+    let { pageSize } = pagination;
+    let { dateRanges, orderType, status, searchString, myOrders } =
+      filterDataState;
+    let startDate = dateRanges[0].unix();
+    let endDate = dateRanges[1].unix();
+    DebouncedOrdersList({
+      startDate,
+      endDate,
+      myOrders,
+      orderType,
+      skip: 1,
+      limit: pageSize,
+      status,
+      search: searchString,
+    });
+  }
+
+  function handleClear() {
+    filterDataDispatch({ type: "", value: "" });
+    let { pageSize } = pagination;
+    let { dateRanges, orderType, status, searchString, myOrders } = filterData;
+    let startDate = dateRanges[0].unix();
+    let endDate = dateRanges[1].unix();
+    DebouncedOrdersList({
+      startDate,
+      endDate,
+      myOrders,
+      orderType,
+      skip: 1,
+      limit: pageSize,
+      status,
+      search: searchString,
+    });
+  }
 
   return (
     <div className="shadow-md m-4 rounded-md p-2 bg-white">
-      <ConfigProvider>
-        <Table
-          bordered
-          columns={columns}
-          className="tableClass"
-          pagination={false}
-          footer={paginationContent}
-          title={tableHeader}
-        ></Table>
-      </ConfigProvider>
+      <DataTableComponent
+        className={"tableClass"}
+        loading={loading}
+        scrollY={540}
+        rowKey={"orderId"}
+        emptyText="No Orders Found"
+        columns={columns}
+        title={tableHeader}
+        footer={paginationContent}
+        tableData={tableData}
+      />
+      {drawerOpen.open && (
+        <Drawer
+          closable
+          destroyOnClose
+          title={"Approvals Tracker"}
+          placement="right"
+          open={drawerOpen.open}
+          loading={drawerOpen.loading}
+          onClose={() =>
+            setDrawerOpen((prevState: any) => ({
+              ...prevState,
+              activeOrder: "",
+              open: false,
+              loading: true,
+              list: [],
+            }))
+          }
+        >
+          <Timeline
+            pending={
+              drawerOpen.activeOrder.status === "Pending" &&
+              drawerOpen.list[drawerOpen.list.length - 1].children
+            }
+            items={[
+              ...(drawerOpen.activeOrder.status === "Pending"
+                ? drawerOpen?.list.slice(0, -1) // Exclude last item if status is "Pending"
+                : drawerOpen?.list), // Use the full list otherwise
+            ]}
+          />
+        </Drawer>
+      )}
     </div>
   );
 };

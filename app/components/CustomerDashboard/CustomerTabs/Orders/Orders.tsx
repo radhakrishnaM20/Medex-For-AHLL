@@ -1,11 +1,12 @@
-import { Badge, Button, ConfigProvider, Statistic, Table, Tooltip } from "antd";
 import { useEffect, useState } from "react";
+import { Badge, Button, Statistic, Tooltip } from "antd";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
+import dayjs from "dayjs";
+
+import DataTableComponent from "../../../../common/DataTable/DataTable";
+import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
-import ordersService from "../../../../services/orders.service";
-import dayjs from "dayjs";
-import { render } from "nprogress";
-import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 
 const Orders = (props: any) => {
   const { customerInfo } = props;
@@ -47,7 +48,7 @@ const Orders = (props: any) => {
     { key: "", dataIndex: "", title: "Actions",width: 100, render() {
       return (
         <Tooltip title="Open Order" placement="right">
-          <Button className="w-20" type="text" icon={<ArrowCircleRightIcon width={20} height={20} />}></Button>
+          <Button className="flex items-center" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button>
         </Tooltip>
       )
     } },
@@ -84,17 +85,7 @@ const Orders = (props: any) => {
 
   return (
     <div className="mt-4">
-      <ConfigProvider>
-        <Table
-          pagination={false}
-          scroll={{ x: "max-content", y: 430 }}
-          virtual
-          dataSource={tableData}
-          loading={loading}
-          bordered
-          columns={columns}
-        ></Table>
-      </ConfigProvider>
+      <DataTableComponent isVirtual={true} scrollY={430} columns={columns} tableData={tableData} loading={loading} emptyText="No Orders Found" />
     </div>
   );
 };

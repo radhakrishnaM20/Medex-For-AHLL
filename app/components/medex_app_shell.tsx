@@ -6,8 +6,6 @@ import {
   MailIcon,
   OfficeBuildingIcon,
   SupportIcon,
-  UserCircleIcon,
-  UserIcon,
 } from "@heroicons/react/outline";
 import packageInfo from "../package.json";
 import { Dialog, Disclosure, Transition } from "@headlessui/react";
@@ -38,7 +36,7 @@ import {
   ClipboardListIcon,
   DocumentDuplicateIcon,
 } from "@heroicons/react/outline";
-import { SearchIcon, SelectorIcon } from "@heroicons/react/solid";
+import { SearchIcon, SelectorIcon, UserIcon, UsersIcon } from "@heroicons/react/solid";
 import { NextRouter, useRouter } from "next/router";
 import Image from "next/image";
 import Link from "next/link";
@@ -388,6 +386,7 @@ function MedeXAppShell({
   const [familyTag, setFamilyTag] = useState(false);
   const [show, setShow] = useState(false);
   const [openProfile, setOpenProfile] = useState<boolean>(false);
+  const [selectedNav, setSelectedNav] = useState<string>("1");
   const [sideNavBarFromScopes, setSideNavBarFromScopes] = useState<any[]>([
     {
       key: "1",
@@ -572,7 +571,18 @@ function MedeXAppShell({
     }
   };
 
+  useEffect(() => {
+    let path = router.pathname;
+    let find: any = sideNavBarFromScopes.find((item: any) => item.href.includes(path));
+    if (find) {
+      setSelectedNav(find.key);
+    } else {
+      setSelectedNav("0");
+    }
+  },[router, sideNavBarFromScopes]);
+
   function handleNavChange(e: any) {
+    setSelectedNav(e);
     let findItem: any = sideNavBarFromScopes.find(
       (item: any) => item.key === e
     );
@@ -658,6 +668,7 @@ function MedeXAppShell({
             <Menu
               className="bg-[#0A91B1] font-bold"
               id="sidebarMenu"
+              selectedKeys={[selectedNav]}
               onSelect={(e: any) => handleNavChange(e.key)}
               mode="inline"
               defaultSelectedKeys={["1"]}
@@ -675,19 +686,6 @@ function MedeXAppShell({
               <Card title="" hoverable className="rounded-none w-full h-[64px]">
                 <div className="flex justify-between items-center w-full px-2">
                   <div className="flex items-center gap-4 w-full">
-                    {/* <div className="text-base flex flex-col">
-                      Hello, {user.name}
-                      <div className="flex gap-2">
-                        <span className="text-sm flex items-center gap-2">
-                          <StoreIcon width={16} height={16} />
-                          {user.facilityName}
-                        </span>
-                        <span className="text-sm flex items-center gap-2">
-                          <RoleIcon width={16} height={16} />
-                          {user.role}
-                        </span>
-                      </div>
-                    </div> */}
                     <div className="relative w-1/2">
                       <Input
                         onClick={() => setShow(true)}
@@ -699,14 +697,13 @@ function MedeXAppShell({
                   </div>
 
                   <div className="flex gap-2">
-                    {/* <Avatar size={28} icon={<SupportIcon />} /> */}
                     <Popover
                       trigger="click"
                       open={openProfile}
                       content={renderProfileContent()}
                       onOpenChange={() => setOpenProfile(!openProfile)}
                     >
-                      <Avatar size={28} className="bg-[#0A91B1]" icon={<UserIcon />} />
+                      <Avatar size={30} className="bg-white flex border-2 border-gray-900" icon={<UserIcon width={22} height={22} color="#000" />} />
                     </Popover>
                   </div>
                 </div>

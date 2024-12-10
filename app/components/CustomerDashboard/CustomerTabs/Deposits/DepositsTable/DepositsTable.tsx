@@ -1,10 +1,12 @@
-import { Badge, Button, ConfigProvider, Statistic, Table, Tooltip } from "antd";
 import { useEffect, useState } from "react";
+import { Badge, Button, Statistic, Tooltip } from "antd";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
+import dayjs from "dayjs";
+
+import DataTableComponent from "../../../../../common/DataTable/DataTable";
 import depositservice from "../../../../../services/deposit.service";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
-import dayjs from "dayjs";
-import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 
 const DepositsTable = () => {
   function convertEpochToFormattedDate(epoch: any) {
@@ -106,17 +108,7 @@ const DepositsTable = () => {
   }, []);
 
   return (
-    <ConfigProvider>
-      <Table
-        pagination={false}
-        dataSource={tableData}
-        loading={loading}
-        bordered
-        scroll={{ x: "max-content", y: 380 }}
-        virtual
-        columns={columns}
-      ></Table>
-    </ConfigProvider>
+    <DataTableComponent columns={columns} loading={loading} tableData={tableData} scrollY={380} emptyText="No Deposits Found" isVirtual={true} />
   );
 };
 

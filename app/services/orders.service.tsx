@@ -126,13 +126,33 @@ class OrdersService {
     });
   }
 
-  getOrderList(facilityId: string, startDate: number, endDate: number) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      //ttps://orders.play.medeintegra.dev/orders/list?facilityId=medex_facility|b1963db5-d48a-4206-9b0c-3b584198edc2&startEpoch=1655424000&endEpoch=1655510400
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}?facilityId=${facilityId}&startEpoch=${startDate}&endEpoch=${endDate}`,
-    });
+  async getOrderList(payload: any) {
+    try {
+      const { limit, search, skip, orderType, startDate, endDate, status, myOrders } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (search) params.append("search", search);
+      if (skip) params.append("skip", skip);
+      if (orderType) params.append("orderType", orderType);
+      if (startDate) params.append("startDate", startDate);
+      if (endDate) params.append("endDate", endDate);
+      if (myOrders) params.append("myOrders", myOrders);
+      if (status) params.append("status", status);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrder}${queryString}` });
+      return result.data;
+    } catch (error) {
+        console.error(error);
+        return error;    
+    }
   }
+
+
   getOrderListForFDE(facilityId: string, startDate: number, endDate: number, userBy?: any) {
     return axios({
       method: HTTP_METHODS.GET,

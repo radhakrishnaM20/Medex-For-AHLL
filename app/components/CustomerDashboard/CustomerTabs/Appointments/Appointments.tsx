@@ -1,8 +1,10 @@
-import { ConfigProvider, Table, TableColumnsType } from "antd";
 import { useEffect, useState } from "react";
+import { TableColumnsType } from "antd";
+
+import appointmentScheduler from "../../../../services/appointmentScaduler.service";
+import DataTableComponent from "../../../../common/DataTable/DataTable";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
-import appointmentScheduler from "../../../../services/appointmentScaduler.service";
 
 const Appointments = () => {
     const { customerInfo } = useAppSelector((state: RootState) => state.customer);
@@ -38,9 +40,7 @@ const Appointments = () => {
 
   return (
     <div className="mt-4">
-      <ConfigProvider>
-        <Table pagination={false} loading={loading} dataSource={tableData} bordered columns={columns} />
-      </ConfigProvider>
+      <DataTableComponent isVirtual={true} loading={loading} tableData={tableData} columns={columns} scrollY={500} emptyText="No Appointments Found" />
     </div>
   );
 };

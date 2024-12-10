@@ -84,6 +84,7 @@ export class MedexOrderStatus {
   static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
   static CUSTOM_APPROVAL_IN_PROGRESS = "custom_approval_in_progress";
   static EMI_APPROVAL_IN_PROGRESS = "emi_approval_in_progress";
+  static EMI_APPROVAL = "emi_approval";
   static REJECTED = "rejected";
   static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
   static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";

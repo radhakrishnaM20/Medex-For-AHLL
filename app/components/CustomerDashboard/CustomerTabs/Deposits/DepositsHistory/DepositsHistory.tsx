@@ -1,20 +1,20 @@
+import { useEffect, useState } from "react";
 import {
   Badge,
   Button,
-  ConfigProvider,
   InputNumber,
   Select,
   Statistic,
-  Table,
   TableColumnsType,
   Tooltip,
 } from "antd";
-import { useEffect, useState } from "react";
-import patientDepositService from "../../../../../services/patientDeposit.service";
-import { useAppSelector } from "../../../../../redux/hooks";
-import { RootState } from "../../../../../redux/store";
 import { PrinterIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
+
+import patientDepositService from "../../../../../services/patientDeposit.service";
+import DataTableComponent from "../../../../../common/DataTable/DataTable";
+import { useAppSelector } from "../../../../../redux/hooks";
+import { RootState } from "../../../../../redux/store";
 
 const DepositsHistory = () => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -257,18 +257,7 @@ const DepositsHistory = () => {
         </div>
       </div>
       <div className="content">
-        <ConfigProvider>
-          <Table
-            pagination={false}
-            title={renderHeader}
-            dataSource={tableData}
-            scroll={{ x: "max-content", y: 240 }}
-            virtual
-            loading={loading}
-            bordered
-            columns={columns}
-          ></Table>
-        </ConfigProvider>
+        <DataTableComponent columns={columns} isVirtual={true} title={renderHeader} scrollY={240} tableData={tableData} loading={loading} emptyText="No History Found" />
       </div>
     </div>
   );
