@@ -92,7 +92,6 @@ const navigation = [
     label: "Home",
     href: "/home",
     icon: <HomeIcon width={20} height={20} />,
-    current: true,
     value: "home",
   },
   {
@@ -100,7 +99,6 @@ const navigation = [
     label: "Admin",
     href: config.getIamUrl(),
     icon: <AcademicCapIcon width={20} height={20} />,
-    current: false,
     value: "adminDashboard",
   },
   {
@@ -108,7 +106,6 @@ const navigation = [
     label: "Billing",
     href: "/billing/openBill",
     icon: <ShoppingCartIcon width={20} height={20} />,
-    current: false,
     value: "billing",
   },
   {
@@ -116,7 +113,6 @@ const navigation = [
     label: "Fulfillment",
     href: "/fulfillments/dashboard",
     icon: <CashIcon width={20} height={20} />,
-    current: false,
     value: "fullfillment",
   },
   {
@@ -124,7 +120,6 @@ const navigation = [
     label: "Emr Studio",
     href: config.getEmrStudioUrl(),
     icon: <CalendarIcon width={20} height={20} />,
-    current: false,
     value: "emr",
   },
   {
@@ -132,7 +127,6 @@ const navigation = [
     label: "Emr Strapi",
     href: config.getEmrStrapiUrl(),
     icon: <CalendarIcon width={20} height={20} />,
-    current: false,
     value: "emrStrapi",
   },
   {
@@ -140,7 +134,6 @@ const navigation = [
     label: "Scm",
     href: config.getScmUrl(),
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "scmDashBoard",
   },
 
@@ -149,7 +142,6 @@ const navigation = [
     label: "Pending Approvals",
     href: "/cancellation/cancellationDashboard",
     icon: <ExclamationCircleIcon width={20} height={20} />,
-    current: false,
     value: "approvals",
   },
 
@@ -158,7 +150,6 @@ const navigation = [
     label: "Approval Desk",
     href: "/commanApprovalDashboard/commanApproval",
     icon: <ExclamationCircleIcon width={20} height={20} />,
-    current: false,
     value: "approvals",
   },
   {
@@ -166,7 +157,6 @@ const navigation = [
     label: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
     icon: <CollectionOutline width={20} height={20} />,
-    current: false,
     value: "discount_plans",
   },
 
@@ -175,7 +165,6 @@ const navigation = [
     label: "Orders Charts",
     href: "/billing/OrdersStatusPage",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "ordersChart",
   },
   {
@@ -183,7 +172,6 @@ const navigation = [
     label: "Regenerate Invoice Dashboard",
     href: "/regenerateBill/regenerateBill",
     icon: <DocumentReportIcon width={20} height={20} />,
-    current: false,
     value: "regenerateInvoice",
   },
   {
@@ -191,7 +179,6 @@ const navigation = [
     label: "Order Cancel days",
     href: "/regenerateBill/updateCancelDay",
     icon: <DocumentReportIcon width={20} height={20} />,
-    current: false,
     value: "updateCancelDays",
   },
   {
@@ -199,7 +186,6 @@ const navigation = [
     label: "Regenerate Report(s) Dashboard",
     href: "/patientReports/signOffReports",
     icon: <DocumentDuplicateIcon width={20} height={20} />,
-    current: false,
     value: "regenerateReports",
   },
 
@@ -208,7 +194,6 @@ const navigation = [
     label: "Leads",
     href: "/leads/dashboard",
     icon: <UserGroupIcon width={20} height={20} />,
-    current: false,
     value: "leads",
   },
 
@@ -217,7 +202,6 @@ const navigation = [
     label: "Phlebo",
     href: "/phlebo/phleboDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "phlebo",
   },
   {
@@ -225,7 +209,6 @@ const navigation = [
     label: "Sample Transfer",
     href: "/phlebo/sampleTransfer",
     icon: <ShoppingCartIcon width={20} height={20} />,
-    current: false,
     value: "phlebo",
   },
   {
@@ -233,7 +216,6 @@ const navigation = [
     label: "Radiology Dashboard",
     href: "/Radiology/radilogyDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "radiologyDashBoard",
   },
   {
@@ -241,7 +223,6 @@ const navigation = [
     label: "Quick Enquiry",
     href: "/enquiry/quickEnquiry",
     icon: <ShoppingCartIcon width={20} height={20} />,
-    current: false,
     value: "quickEnquiry",
   },
   {
@@ -249,7 +230,6 @@ const navigation = [
     label: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "cardiologyDashBoard",
   },
   {
@@ -257,7 +237,6 @@ const navigation = [
     label: "Sub Group Configration",
     href: "/sku/skuSubgroup",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "skuGroupConfig",
   },
   {
@@ -265,7 +244,6 @@ const navigation = [
     label: "Reports Dashboard",
     href: "/reportDashboard/reportDashboard",
     icon: <DocumentReportIcon width={20} height={20} />,
-    current: false,
     value: "reportsDashboard",
   },
   {
@@ -273,7 +251,6 @@ const navigation = [
     label: "MIS Reports",
     href: "/reports/reportsExample",
     icon: <DocumentReportIcon width={20} height={20} />,
-    current: false,
     value: "misDashboard",
   },
 
@@ -282,7 +259,6 @@ const navigation = [
     label: "Refund Dashboard",
     href: "/refundDashboard/refundDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
-    current: false,
     value: "refundDashBoard",
   },
   {
@@ -290,7 +266,6 @@ const navigation = [
     label: "Deposits",
     href: "/Deposits/depositDashboard",
     icon: <CollectionOutline width={20} height={20} />,
-    current: false,
     value: "deposits",
   },
   {
@@ -298,7 +273,6 @@ const navigation = [
     label: "Templates Dashboard",
     href: "/specialityTemplates/templatesDashboard",
     icon: <ClipboardListIcon width={20} height={20} />,
-    current: false,
     value: "templates",
   },
   {
@@ -306,7 +280,6 @@ const navigation = [
     label: "Scm Dashboard",
     href: "/scm/scmDashboard",
     icon: <CubeIcon width={20} height={20} />,
-    current: false,
     value: "scmTemplate",
   },
 
@@ -315,7 +288,6 @@ const navigation = [
     label: "RateCard Approval",
     href: "/rateCardApprovalDashBoard/approvalDashboard",
     icon: <CollectionOutline width={20} height={20} />,
-    current: false,
     value: "ratecard_approvals",
   },
   {
@@ -323,8 +295,6 @@ const navigation = [
     icon: <ReceiptRefundIcon width={20} height={20} />,
     label: "Invoice DashBoard",
     href: "/invoiceDashBoard/invoiceDashBoard",
-    iconForeground: "text-purple-700",
-    iconBackground: "bg-purple-50",
     value: "invoiceDashboard",
   },
   {
@@ -332,8 +302,6 @@ const navigation = [
     icon: <ReceiptRefundIcon width={20} height={20} />,
     label: "Credit Note DashBoard",
     href: "/creditNoteDashBoard/creditNoteDashBoard",
-    iconForeground: "text-purple-700",
-    iconBackground: "bg-purple-50",
     value: "creditNoteDashBoard",
   },
   {
@@ -341,7 +309,6 @@ const navigation = [
     label: "Temporal",
     href: config.getTemporalInfo(),
     icon: <DocumentReportIcon width={20} height={20} />,
-    current: false,
     value: "temporal",
   },
 ];
@@ -393,7 +360,6 @@ function MedeXAppShell({
       label: "Home",
       href: "/home",
       icon: <HomeIcon width={20} height={20} />,
-      current: true,
       value: "home",
     },
   ]);
@@ -429,7 +395,6 @@ function MedeXAppShell({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
-      console.log(`userPreferences`, userPreferences);
       setOneHubUserPreferences(() => userPreferences);
       const scopesToDisplay: any = [];
       const navPreferences =

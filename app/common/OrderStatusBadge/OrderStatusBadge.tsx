@@ -1,12 +1,13 @@
 import { Badge } from "antd";
-import { MedexOrderStatus } from "../../models/MedexOrder";
+import { MedexFulfillmentStatus, MedexOrderStatus } from "../../models/MedexOrder";
 
 const OrderStatusBadge = (props: any) => {
     const { status } = props;
 
     switch (status) {
+        case MedexFulfillmentStatus.CREATED:
         case MedexOrderStatus.OPEN:
-            return <Badge text="Open" color="blue" className="bg-blue-50 border-blue-500 border-2 px-2 rounded-md" />;
+            return <Badge text={MedexOrderStatus.OPEN ? "Open" : "Created"} color="blue" className="bg-blue-50 border-blue-500 border-2 px-2 rounded-md" />;
         case MedexOrderStatus.PENDING:
             return <Badge text="Pending" color="#f59e0b" className="bg-amber-50 border-amber-500 border-2 px-2 rounded-md" />;
         case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
@@ -15,14 +16,16 @@ const OrderStatusBadge = (props: any) => {
             return <Badge text="EMI Approval" color="cyan" className="bg-cyan-50 border-cyan-500 border-2 px-2 rounded-md" />;
         case MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER:
             return <Badge text="Cancelled with Value Transfer"  color="purple" className="bg-purple-50 border-purple-900 border-2 px-2 rounded-md"  />;
+        case MedexFulfillmentStatus.INPROGRESS:
         case MedexOrderStatus.DISCOUNT_PENDING:
-            return <Badge text="Discount in Progress" color="yellow" className="bg-yellow-50 border-yellow-500 border-2 px-2 rounded-md" />;
+            return <Badge text={MedexOrderStatus.DISCOUNT_PENDING ? "Discount in Progress" : "In Progress"} color="yellow" className="bg-yellow-50 border-yellow-500 border-2 px-2 rounded-md" />;
         case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
             return <Badge text="Value Transfer in Progress" color="#6366f1" className="bg-indigo-100 border-indigo-500 border-2 px-2 rounded-md"  />
         case MedexOrderStatus.CANCELLED:
             return <Badge text="Cancelled" status="error" className="bg-red-50 border-red-500 border-2 px-2 rounded-md" />;
+        case MedexFulfillmentStatus.FULFILLED:
         case MedexOrderStatus.CLOSED:
-            return <Badge text="Closed" status="success" className="bg-green-50 border-green-500 border-2 px-2 rounded-md" />
+            return <Badge text={MedexOrderStatus.CLOSED ? "Closed" : "Fulfilled"} status="success" className="bg-green-50 border-green-500 border-2 px-2 rounded-md" />;
         default:
             return <Badge status="processing" text="None" />
     }

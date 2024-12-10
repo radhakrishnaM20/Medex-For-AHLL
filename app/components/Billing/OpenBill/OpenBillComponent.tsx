@@ -9,6 +9,7 @@ import {
   Pagination,
   PaginationProps,
   Select,
+  Spin,
   Statistic,
   TableColumnsType,
   Timeline,
@@ -29,6 +30,10 @@ import useDebounce from "../../../hooks/useDebounce";
 import { MedexOrderStatus } from "../../../models/MedexOrder";
 import OrderStatusBadge from "../../../common/OrderStatusBadge/OrderStatusBadge";
 import _ from "lodash";
+import { useAppSelector } from "../../../redux/hooks";
+import { RootState } from "../../../redux/store";
+import { PREFERENCE_TYPES } from "../../../constants";
+import NotAuthorized from "../../NotAuthorized/notAuthorized";
 
 type PaginationDataType = {
   pageSize: number;
@@ -76,8 +81,11 @@ const FilterDataDispatchFunction = (state: any, action: any) => {
 
 const OpenBillComponent = () => {
   const { RangePicker } = DatePicker;
+  // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [loading, setLoading] = useState<boolean>(true);
+  const [preferences, setPreferences] = useState<any>({});
   const [drawerOpen, setDrawerOpen] = useState<any>({
     activeOrder: "",
     open: false,
@@ -227,19 +235,25 @@ const OpenBillComponent = () => {
       render(value, record, index) {
         return (
           <div>
-            <Tooltip title="Open Bill">
-              <Button
-                type="text"
-                icon={<ArrowCircleRightIcon width={24} height={24} />}
-              ></Button>
-            </Tooltip>
-            <Tooltip title="Track Approvals">
-              <Button
-                onClick={() => handleApprovalTrack(value)}
-                type="text"
-                icon={<MapIcon width={24} height={24} />}
-              ></Button>
-            </Tooltip>
+            {preferences?.preferenceInfo?.billing?.billingDashboard?.config
+              ?.isOpenBillEnable && (
+              <Tooltip title="Open Bill">
+                <Button
+                  type="text"
+                  icon={<ArrowCircleRightIcon width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            )}
+            {preferences?.preferenceInfo?.billing?.billingDashboard?.config
+              ?.isTrackApprovalEnable && (
+              <Tooltip title="Track Approvals">
+                <Button
+                  onClick={() => handleApprovalTrack(value)}
+                  type="text"
+                  icon={<MapIcon width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            )}
           </div>
         );
       },
@@ -256,6 +270,7 @@ const OpenBillComponent = () => {
     let childs: any = [];
     if (list) {
       childs.push({
+        color: 'green',
         children: `Approval requested on ${convertEpochToFormattedDate(
           list.metaInfo.createdAt
         )}`,
@@ -265,7 +280,20 @@ const OpenBillComponent = () => {
           childs.push({
             children: `Approval pending from ${item.name} - ${item.role}`,
           });
+        } else if (item.status === "Approved") {
+          childs.push({
+            color: "green",
+            children: `Approved by ${item.name} - ${item.role} on ${convertEpochToFormattedDate(
+              item.updatedAt
+            )}`
+          })
         } else {
+          childs.push({
+            color: "red",
+            children: `Rejected due to ${item.remarks ? item.remarks : "--"} by ${item.name} (${item.role}) on ${convertEpochToFormattedDate(
+              item.updatedAt ? item.updatedAt : list.metaInfo.updatedAt
+            )}`
+          })
         }
       });
     } else {
@@ -537,6 +565,16 @@ const OpenBillComponent = () => {
     });
   }, []);
 
+  useEffect(() => {
+    if (Object.keys(getScopes).length > 0) {
+      let preferneces: any = getScopes?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setPreferences(preferneces);
+    }
+  }, [getScopes]);
+
   const DebouncedOrdersList = useDebounce(ApplyFilter, 500);
 
   async function ApplyFilter(data: any) {
@@ -587,50 +625,75 @@ const OpenBillComponent = () => {
   }
 
   return (
-    <div className="shadow-md m-4 rounded-md p-2 bg-white">
-      <DataTableComponent
-        className={"tableClass"}
-        loading={loading}
-        scrollY={540}
-        rowKey={"orderId"}
-        emptyText="No Orders Found"
-        columns={columns}
-        title={tableHeader}
-        footer={paginationContent}
-        tableData={tableData}
-      />
-      {drawerOpen.open && (
-        <Drawer
-          closable
-          destroyOnClose
-          title={"Approvals Tracker"}
-          placement="right"
-          open={drawerOpen.open}
-          loading={drawerOpen.loading}
-          onClose={() =>
-            setDrawerOpen((prevState: any) => ({
-              ...prevState,
-              activeOrder: "",
-              open: false,
-              loading: true,
-              list: [],
-            }))
-          }
+    <>
+      {Object.keys(preferences).length === 0 ? (
+        <Spin
+          style={{
+            height: "calc(100vh - 64px)",
+            display: "flex",
+            width: "100%",
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+          tip={"Loading..."}
+          size="large"
         >
-          <Timeline
-            pending={
-              drawerOpen.activeOrder.status === "Pending" &&
-              drawerOpen.list[drawerOpen.list.length - 1].children
-            }
-            items={[
-              ...(drawerOpen.activeOrder.status === "Pending"
-                ? drawerOpen?.list.slice(0, -1) // Exclude last item if status is "Pending"
-                : drawerOpen?.list), // Use the full list otherwise
-            ]}
-          />
-        </Drawer>
+          .
+        </Spin>
+      ) : (
+        <>
+          {preferences?.preferenceInfo?.billing?.billingDashboard
+            ?.isBillingDashboardEnable ? (
+            <div className="shadow-md m-4 rounded-md p-2 bg-white">
+              <DataTableComponent
+                className={"tableClass"}
+                loading={loading}
+                scrollY={540}
+                rowKey={"orderId"}
+                emptyText="No Orders Found"
+                columns={columns}
+                title={tableHeader}
+                footer={paginationContent}
+                tableData={tableData}
+              />
+              {drawerOpen.open && (
+                <Drawer
+                  closable
+                  destroyOnClose
+                  title={"Approvals Tracker"}
+                  placement="right"
+                  open={drawerOpen.open}
+                  loading={drawerOpen.loading}
+                  onClose={() =>
+                    setDrawerOpen((prevState: any) => ({
+                      ...prevState,
+                      activeOrder: "",
+                      open: false,
+                      loading: true,
+                      list: [],
+                    }))
+                  }
+                >
+                  <Timeline
+                    pending={
+                      (drawerOpen?.activeOrder?.currentApproverInfo?.status === "Pending" && drawerOpen?.activeOrder?.status === "Pending") &&
+                      drawerOpen.list[drawerOpen.list.length - 1].children
+                    }
+                    items={[
+                      ...((drawerOpen?.activeOrder?.currentApproverInfo?.status === "Pending" && drawerOpen?.activeOrder?.status === "Pending")
+                        ? drawerOpen?.list.slice(0, -1) // Exclude last item if status is "Pending"
+                        : drawerOpen?.list), // Use the full list otherwise
+                    ]}
+                  />
+                </Drawer>
+              )}
+            </div>
+          ) : (
+            <NotAuthorized />
+          )}
+        </>
       )}
-    </div>
+    </>
   );
 };
 

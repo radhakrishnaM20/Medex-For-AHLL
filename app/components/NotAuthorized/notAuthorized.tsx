@@ -9,7 +9,7 @@ const NotAuthorized = () => {
         <div>
           <div className="lock"></div>
           <h1 className={styles.message}>Not Authorized</h1>
-          <p className="text-xs pl-[5.7rem]">! you are not authorized to access this page.</p>
+          <p className="text-xs pl-[5.7rem]">you are not authorized to access this page.</p>
         </div>
         </div>
         

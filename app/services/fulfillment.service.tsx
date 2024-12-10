@@ -6,12 +6,33 @@ class FulfillmentService {
 
   constructor() {}
 
-  getFulfillments(params = {}) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.listFulfillments}`,
-      params,
-    });
+  async getFulfillments(payload: any) {
+    try {
+      const { limit, search, skip, orderType, startDate, endDate, status, myOrders } = payload;
+        // Create a new URLSearchParams object
+        const params: any = new URLSearchParams();
+        
+        // Append parameters only if they exist
+        if (limit) params.append("limit", limit);
+        if (search) params.append("search", search);
+        if (skip) params.append("skip", skip);
+        // if (orderType) params.append("orderType", orderType);
+        if (startDate) params.append("startDate", startDate);
+        if (endDate) params.append("endDate", endDate);
+        // if (myOrders) params.append("myOrders", myOrders);
+        if (status) params.append("status", status);
+  
+        // Build the request URL with query parameters
+        const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result: any = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.fulfillments.listFulfillments}${queryString}`,
+      }); 
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
   }
 
   updateFulfillmentStatus(fulfillmentId: string, data: any) {
