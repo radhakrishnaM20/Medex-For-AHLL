@@ -6,7 +6,7 @@ class MISReportsService {
 
     async generateReport(payload: any) {
         try {
-            let result: any = await axios.post(`http://localhost:3100/reports/tableData`, payload);
+            let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableData`, payload);
             return result.data;
         } catch (error: any) {
             console.log(error);
@@ -16,7 +16,7 @@ class MISReportsService {
 
     async getTableColumns(payload: any) {
         try {
-            let result: any = await axios.get(`http://localhost:3100/reports/tableColumns/${payload}`);
+            let result: any = await axios.get(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableColumns/${payload}`);
             return result.data;
         } catch (error: any) {
             console.log(error);
@@ -26,7 +26,7 @@ class MISReportsService {
 
     async getDateFilters(payload: any) {
         try {
-            let result:any = await axios.get(`http://localhost:3100/reports/dateFilters/${payload}`);
+            let result:any = await axios.get(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/dateFilters/${payload}`);
             return result.data;
         } catch (error: any) {
             console.log(error);
