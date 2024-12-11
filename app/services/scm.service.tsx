@@ -65,6 +65,29 @@ class ScmService {
       }
     });
   }
+  scmEmpCareCenterData(data: any) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.emp_carecenters_access}`,
+      data,
+      headers: {
+
+      }
+    });
+  }
+
+  scmEmpStoreData(data: any) {
+
+
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.scmConfig.url}/${this.scmConfig.path.emp_stores_access}`,
+      data,
+      headers: {
+
+      }
+    });
+  }
 
 
 }

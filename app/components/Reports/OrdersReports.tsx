@@ -11,7 +11,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Model from "../Billing/model";
 import ReportsPopUp from "./reporstPopUp";
-import { DatePicker, Button } from "antd";
+import { DatePicker, Button, Select } from "antd";
 import { paginateIndex } from "../Billing/ReUsableFunctions";
 import "antd/dist/antd.css";
 import GenerateReportPopup from "./GenerateReportPopup";
@@ -192,6 +192,11 @@ function OrdersReports() {
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
     useState(false);
+
+  const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
+  const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
+  const [subStores, setSubStores] = useState<any>([]);
+
   const handleReportChange = async (event: any) => {
     // console.log("event.target.value", event.target.value)
     setSelectedFacilityNameEnabled(true);
@@ -209,6 +214,8 @@ function OrdersReports() {
     fetchReportsData(selectedOption);
     facilityNameForUser(selectedOption);
     getFavListOnSelection(event.target.value);
+    setFacilitySelected([]);
+    setSubStoreSelected([]);
     // if (event.target.value === "Daily Summary") {
 
     //     let body = {
@@ -242,6 +249,8 @@ function OrdersReports() {
       getScopes.filter((res) => res?.category === event?.target?.value)
     );
     document.getElementById("reportName").value = "";
+    setFacilitySelected([]);
+    setSubStoreSelected([]);
   };
   const handleHandleParams = async (event: any) => {
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
@@ -335,26 +344,26 @@ function OrdersReports() {
         const dateCondition =
           reportInfo?.reporttype === "Financial"
             ? (() => {
-                const fromDate = epochToStartDate(dateFilters?.from);
-                const toDate = epochToDate(dateFilters?.to);
-                const fieldName = dateParamField.trim().replace(/\s+/g, " ");
-                filters = {
-                  ...filters,
-                  rangeFilters: [
-                    {
-                      field: fieldName,
-                      start: fromDate,
-                      end: toDate,
-                    },
-                  ],
-                };
-                return ``;
-              })()
+              const fromDate = epochToStartDate(dateFilters?.from);
+              const toDate = epochToDate(dateFilters?.to);
+              const fieldName = dateParamField.trim().replace(/\s+/g, " ");
+              filters = {
+                ...filters,
+                rangeFilters: [
+                  {
+                    field: fieldName,
+                    start: fromDate,
+                    end: toDate,
+                  },
+                ],
+              };
+              return ``;
+            })()
             : (() => {
-                const fromDate = epochToScmDate(dateFilters?.from);
-                const toDate = epochToScmDate(dateFilters?.to);
-                return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
-              })();
+              const fromDate = epochToScmDate(dateFilters?.from);
+              const toDate = epochToScmDate(dateFilters?.to);
+              return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
+            })();
 
         if (condition) {
           condition += ", ";
@@ -381,24 +390,24 @@ function OrdersReports() {
         // change - get reports
         // response = await hasuraService.reports(data);
         response = await misReportsService.generateReport(payload);
-   
-          const blob = new Blob([response], { type: "text/csv" });
-          // Create a temporary anchor element for the download
-          const link = document.createElement("a");
-          const url = URL.createObjectURL(blob);
-          // Set the download filename
-          link.href = url;
-          link.download = `${reportInfo?.view_name}_${new Date()
-            .toISOString()
-            .replace(/[:.]/g, "-")}.csv`;
-          // Append the anchor to the body and trigger a click to start the download
-          document.body.appendChild(link);
-          link.click();
-          // Clean up: remove the anchor from the DOM and revoke the object URL
-          document.body.removeChild(link);
-          URL.revokeObjectURL(url);
-        
-      }  if (reportInfo?.reporttype === "scm") {
+
+        const blob = new Blob([response], { type: "text/csv" });
+        // Create a temporary anchor element for the download
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        // Set the download filename
+        link.href = url;
+        link.download = `${reportInfo?.view_name}_${new Date()
+          .toISOString()
+          .replace(/[:.]/g, "-")}.csv`;
+        // Append the anchor to the body and trigger a click to start the download
+        document.body.appendChild(link);
+        link.click();
+        // Clean up: remove the anchor from the DOM and revoke the object URL
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+      } if (reportInfo?.reporttype === "scm") {
         let whereClause = condition ? condition : "";
         whereClause = `{${whereClause}}`;
 
@@ -427,9 +436,9 @@ function OrdersReports() {
     } catch (error) {
       console.error("Error generating report:", error);
       // Handle error, show error message, etc.
-    }finally{
-        setLoading(() => false); // Always set loading to false in finally
-      }
+    } finally {
+      setLoading(() => false); // Always set loading to false in finally
+    }
     // setTimeout(() => {
     //   setLoading(() => false);
     // }, 50000);
@@ -603,6 +612,12 @@ function OrdersReports() {
         ?.map((facility) => facility?.facilityName?.trim())
         .filter(Boolean) // Remove any null or undefined values
         .sort((a, b) => a.localeCompare(b)); // S
+
+      // for select all option adding in dropdown purpose
+      const isSelectAllExist = facilityNames.includes("Select All");
+      if (!isSelectAllExist) {
+        facilityNames.unshift("Select All")
+      }
       setAssignedFacilityNameToUser(facilityNames);
 
       let availableFacilitiesIds = loggedInUser?.facilities?.filter(
@@ -619,7 +634,11 @@ function OrdersReports() {
     }
     if (selectedOption?.reporttype === "scm") {
       let emp_email = loggedInUser?.email;
-      const data = await scmService.scmEmpStoresData({ emp_email });
+      const data = await scmService.scmEmpCareCenterData({ emp_email });
+      const isSelectAllExist = data.data.includes("Select All");
+      if (!isSelectAllExist) {
+        data.data.unshift("Select All")
+      }
       setAssignedFacilityNameToUser(data?.data);
       if (data?.data?.length === 1) {
         setSelectedFacilityName(data?.[data?.length - 1]);
@@ -706,6 +725,68 @@ function OrdersReports() {
         .unix(), //DEFA
     });
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
+    setFacilitySelected([]);
+    setSubStoreSelected([]);
+  };
+
+  // Facility selection dropdown
+  const handleFacilityChange = async (value: string[]) => {
+    let facilityData;
+    if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
+      setFacilitySelected(assignedFacilityNameToUser);
+      setSelectedFacilityName(assignedFacilityNameToUser);
+      facilityData = assignedFacilityNameToUser;
+    }
+    else if (value.length === assignedFacilityNameToUser.length) {
+      setFacilitySelected(value);
+      setSelectedFacilityName(assignedFacilityNameToUser);
+      facilityData = assignedFacilityNameToUser;
+    } else {
+      facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
+      if (facilityData && facilityData.length)
+        setFacilitySelected(value);
+      else
+        setFacilitySelected([])
+      setSelectedFacilityName(facilityData);
+    }
+    if (reportInfo?.reporttype === "scm") {
+      if (facilityData && facilityData.length > 0) {
+        let body = {
+          emp_email: loggedInUser?.email,
+          care_centername: facilityData
+        }
+        let response = await scmService.scmEmpStoreData(body)
+        let scmSubStoreData = ["Select All"]
+        if (response && response?.data) {
+          for (let key in response?.data) {
+            scmSubStoreData.push(...response?.data[key])
+          }
+        }
+        setSubStores(scmSubStoreData);
+      } else {
+        setSubStoreSelected([])
+      }
+      // setSubStores(response?.data?.[selectedValue])
+    }
+  };
+
+  // Substores selection dropdown
+  const handleSubStoreChange = (value: string[]) => {
+    if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
+      setSubStoreSelected(assignedFacilityNameToUser);
+      setSelectedFacilityName(subStores);
+    }
+    else if (value.length === subStores.length) {
+      setSubStoreSelected(value);
+      setSelectedFacilityName(subStores);
+    } else {
+      let data: any = subStores.filter((item: any, index: number) => value.includes(index + 1));
+      if (data && data.length)
+        setSubStoreSelected(value);
+      else
+        setSubStoreSelected([])
+      // setSelectedFacilityName(data);
+    }
   };
 
   return (
@@ -771,7 +852,7 @@ function OrdersReports() {
                   ))}
               </select>
             </div>
-            {reportSelected ? (
+            {/* {reportSelected ? (
               <div className="sm:col-span-1 pr-4">
                 <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">
                   Select Facility
@@ -787,44 +868,51 @@ function OrdersReports() {
                   {reportInfo?.reporttype === "scm" ||
                   loggedInUser?.facilities?.length === 1 ? null : (
                     <option value="all">Select All</option>
-                  )}
-                  {/* {console.log(`assignedFacilityNameToUser`, loggedInUser)} */}
-                  {assignedFacilityNameToUser?.map((res, index) => (
+                  )} */}
+            {/* {console.log(`assignedFacilityNameToUser`, loggedInUser)} */}
+            {/* {assignedFacilityNameToUser?.map((res, index) => (
                     <option key={index} value={res}>
                       {res}
                     </option>
                   ))}
                 </select>
               </div>
-            ) : null}
-            {reportSelected ? (
-              <div>
-                <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">
-                  Favorite List
-                </legend>
-                <div className="relative w-64">
-                  <select
-                    value={selectedFavList}
-                    onChange={(e) => onSelectFavList(e)}
-                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
-                  >
-                    <option value="" selected disabled>
-                      {" "}
-                      Select your favs...
-                    </option>
-                    {favouriteListArr?.length > 0 ? (
-                      favouriteListArr?.map((item, idx) => (
-                        <option key={idx} value={item.favReportName}>
-                          {item.favReportName}
-                        </option>
-                      ))
-                    ) : (
-                      <option disabled>No results found</option>
-                    )}
-                  </select>
-                </div>
-              </div>
-            ) : null}
+            ) : null} */}
+            {reportSelected ?
+              <div className='flex flex-col mt-2 '>
+                <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
+                <Select
+                  mode="multiple"
+                  placeholder="Please select facility"
+                  value={facilitySelected}
+                  className='rounded-md relative pt-1 w-60'
+                  onChange={handleFacilityChange}
+                  maxTagCount='responsive'
+                  options={assignedFacilityNameToUser?.map((user: string, index: number) => {
+                    return { label: user, value: index + 1 }
+                  })}
+                />
+              </div> : null
+            }
+            {selectedFacilityName && selectedFacilityName.length > 0 && reportInfo?.reporttype === "scm" ?
+              <div className="sm:col-span-1 mt-2 ml-4">
+                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Sub Stores</legend>
+                <Select
+                  mode="multiple"
+                  placeholder="Please select sub stores"
+                  value={subStoreSelected}
+                  className='rounded-md pt-1 w-60'
+                  onChange={handleSubStoreChange}
+                  maxTagCount='responsive'
+                  options={subStores?.map((res: string, index: number) => {
+                    return { label: res, value: index + 1 }
+                  })}
+                  autoAdjustOverflow={true}
+                />
+              </div> : null
+            }
+
+
           </div>
 
           <div className="flex justify-left">
@@ -919,6 +1007,36 @@ function OrdersReports() {
                 </div>
               </>
             ) : null}
+
+
+            {reportSelected ? (
+              <div>
+                <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">
+                  Favorite List
+                </legend>
+                <div className="relative w-64">
+                  <select
+                    value={selectedFavList}
+                    onChange={(e) => onSelectFavList(e)}
+                    className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
+                  >
+                    <option value="" selected disabled>
+                      {" "}
+                      Select your favs...
+                    </option>
+                    {favouriteListArr?.length > 0 ? (
+                      favouriteListArr?.map((item, idx) => (
+                        <option key={idx} value={item.favReportName}>
+                          {item.favReportName}
+                        </option>
+                      ))
+                    ) : (
+                      <option disabled>No results found</option>
+                    )}
+                  </select>
+                </div>
+              </div>
+            ) : null}
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
                 onClick={clearFilter}
@@ -943,7 +1061,7 @@ function OrdersReports() {
                 )
               ) : null}
               {reportName === DailySUmmaryReport &&
-              selectedFacilityName?.length > 0 ? (
+                selectedFacilityName?.length > 0 ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
