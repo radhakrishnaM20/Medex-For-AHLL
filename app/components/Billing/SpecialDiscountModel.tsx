@@ -110,28 +110,16 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       refundedToDeposit = ApischemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => acc + (item?.refundPatientDepositAmount || 0), 0)
     }
 
-
     let tempApiSchemaData = { ...ApischemaData }
 
-
-
-    // updateOpenOrder(tempApiSchemaData)
     getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
     setApiSchemaData({ ...tempApiSchemaData });
 
   }
 
-
-
-
-
   const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundedToDeposit: any) => {
 
-
     let tempApiData: any = { ...tempApiSchemaData }
-
-
-
 
     // const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
     let refundableAmount = 0
@@ -167,24 +155,14 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         setDiscountValue(() => 0);
         return
       }
-      // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
-      //   setAlertMessage('Select Discount Type');
-      //   setAlertMessageStatus(true);
-      //   return;
-      // }
-
+      
       tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
     }
 
-
-
-    // updateOpenOrder(tempApiData);
     await createApprovalLog(orderId, tempApiData)
   }
 
   const createApprovalLog = async (orderId: any, tempApiSchemaData: any) => {
-
-
 
     let approvalLog = {
       sourceId: orderId,
@@ -192,8 +170,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       facilityId: ApischemaData?.facilityInfo?.facilityId,
       sourceInfo: tempApiSchemaData
     };
-
-
 
     const res = await ordersService
       .createApprovallog({ approvalLog })
@@ -214,8 +190,6 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       documents: []
     })
 
-    // setOpen(false)
-    // setApiSchemaData({...tempApiSchemaData})
   }
 
 
@@ -234,6 +208,12 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     }
     if (refundDetailsBank?.refundMode === "") {
       setAlertMessage('Please select redund Mode')
+      setAlertMessageStatus(true)
+      return
+    }
+    if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === "" || refundDetailsBank?.bankName === ""
+      || refundDetailsBank?.accountType === "" || refundDetailsBank?.ifsc === "" || refundDetailsBank?.refundRemarks === "")) {
+      setAlertMessage('Please fill bank details');
       setAlertMessageStatus(true)
       return
     }
@@ -267,10 +247,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
           applyForClosedBillDiscount()
           setDisableSubmitButton(true);
         }
-
     }
-    // applyForClosedBillDiscount()
-    // setDisableSubmitButton(true);
   }
 
   return (

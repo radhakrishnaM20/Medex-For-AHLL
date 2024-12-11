@@ -138,6 +138,7 @@ const DiscountApproval = () => {
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.orderRefId = objOrderId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
@@ -333,12 +334,7 @@ const DiscountApproval = () => {
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
         tempAllRateCards.push(preferenceScopes?.rateCardId);
       });
-      // navigation.map((allScopes:any) => {
-      //   scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
-      //       tempAllRateCards.push(preferenceScopes);
-      //   });
-      // });
-      // console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
+    
       callRateCardItems(tempAllRateCards);
     }
 
@@ -348,8 +344,7 @@ const DiscountApproval = () => {
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       tempAllRateCards
     );
-    const tempAllRateCardItems = []
-
+    const tempAllRateCardItems = [];
 
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {

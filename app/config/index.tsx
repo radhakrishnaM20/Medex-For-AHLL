@@ -556,8 +556,12 @@ class CONFIG {
         report_columns: "SupplyChainManagement/report_columns",
         report_data: "SupplyChainManagement/report_data",
         emp_access_stores: "/SupplyChainManagement/emp_access_stores",
+        emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
+        emp_sub_access_stores:"/SupplyChainManagement/emp_sub_access_stores",
         emp_carecenters_access:"/SupplyChainManagement/emp_carecenters_access",
-        emp_stores_access:"/SupplyChainManagement/emp_stores_access"
+        emp_stores_access:"/SupplyChainManagement/emp_stores_access",
+
+
       },
     };
   }

@@ -48,6 +48,7 @@ import dynamic from "next/dynamic";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
+import PrescribedDoctor from "./PrescribedDoctor";
 
 
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
@@ -160,6 +161,7 @@ const CorporateBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    setSelectedAgreement(() => { });
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
@@ -449,11 +451,6 @@ const CorporateBill = () => {
 
         setTableItemData(() => []);
         setApiSchemaData({ ...apiSchemaFormat });
-        // console.log(
-        //   apiSchemaFormat,
-        //   apiSchemaData,
-        //   "apiSchemaFormat-apiSchemaData"
-        // );
       }
 
       if (router?.query?.leadId) {
@@ -1901,6 +1898,7 @@ const CorporateBill = () => {
             </>
             : null
           }
+          
           <div className="py-3 px-4 grid grid-cols-4 content-center">
             <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
               Remarks
@@ -1923,6 +1921,7 @@ const CorporateBill = () => {
                 setBillInstructions={setBillInstructions}
                 billInstructions={billInstructions}
                 setShown={setShown}
+                setDiscountInfo={setDiscountInfo}
               />
             ) : null
           }
@@ -1941,7 +1940,7 @@ const CorporateBill = () => {
                       rateCardId={selectedAgreement?.rateCards}
                       setDiscountInfo={setDiscountInfo}
                       discountInfo={discountInfo}
-                      orderType={OrderType?.corporate_agreement}
+                      orderType={OrderType?.CORPORATE_AGREEMENT}
                       itemsFromRateCard={itemsFromRateCard}
                       setItemsFromRateCard={setItemsFromRateCard}
                       tableItemData={tableItemData}
@@ -2000,7 +1999,7 @@ const CorporateBill = () => {
               <>
                 {
                   getDiscountStatus &&
-                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length&&Number(selectedAgreement?.sponsorshipPercent)<100) &&
+                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length && Number(selectedAgreement?.sponsorshipPercent) < 100) &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

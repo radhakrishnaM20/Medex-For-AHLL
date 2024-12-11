@@ -376,6 +376,5 @@ export const handleInputChange = (
         objLineItems.discountAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) - Number(objLineItems.totalAfterDiscount);
         objLineItems.sponsorshipAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) * (Number(apiSchemaData?.agreementInfo?.sponsorshipPercent));
       });
-
     }
   };

@@ -6,7 +6,7 @@ import RetailItemsList from "./ItemLists/RetailItemsList";
 import CustomItemsList from "./ItemLists/CustomItemsList";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
-import { Sku_Category } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 
 
 
@@ -34,7 +34,7 @@ const ItemsList = ({
   actionDisabled,
   applyDiscountPlan,
   discountInfo,
-  applyDiscountForDiscretionaryDiscount,
+  // applyDiscountForDiscretionaryDiscount,
   setCheckOutButtonDisbale,
   setLoading, setShown
 }: any) => {
@@ -80,16 +80,16 @@ const ItemsList = ({
                   ? taxAmount
                   : 0) + (data?.price ? data.price : 0)
             );
-            // console.log(netValue, taxAmount, taxAfterDiscount, data?.priceAfterDiscount, data?.price, data?.quantity, "data?.price * data?.quantity")
 
             data.netValue = Number(netValue?.toFixed(2));
             data.taxAmount = Number(taxAmount?.toFixed(2));
+            data.taxAfterDiscount = Number(taxAmount?.toFixed(2));
             data.priceAfterDiscount = Number(data?.price ? data.price : 0);
             data.totalAfterDiscount = Number(Number(netValue?.toFixed(2)));
 
             if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
-              localSponshipAmount = data?.sponsorshipInfo?.sponsorship
-                ? netValue * (data?.sponsorshipInfo?.sponsorship / 100)
+              localSponshipAmount = Number(data?.sponsorshipInfo?.sponsorship)
+                ? netValue * (Number(data?.sponsorshipInfo?.sponsorship) / 100)
                 : data?.employerToPay
                   ? data?.employerToPay
                   : 0;
@@ -107,20 +107,27 @@ const ItemsList = ({
             }
             // console.log(ApiData?.discountInfo?.planCategory,data?.discountInfo, "data.priceAfterDiscountdata.priceAfterDiscount");
             if ((data?.packageCategory !== Sku_Category?.CORPORATE_PACKAGE) && ((data?.discountInfo?.isDiscountApplicable === true && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) || (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected))) {
+              console.log(taxAmount, data?.sponsorTaxAmount, ApiData?.discountInfo, data, "ApiData?.discountInfo?.planCategory");
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
-                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount)) * (data?.discountInfo?.discount)) / 100)?.toFixed(2));
+                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount)) * (100-Number(data?.discountInfo?.discount))) / 100)?.toFixed(2));
 
                 data.priceAfterDiscount = Number((Number(data.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
                 data.totalAfterDiscount = Number(Number((Number(data.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
-               
+
               } else if (data?.discountInfo?.discountType === DiscountType?.RUPEE && data?.discountInfo?.discount > 0) {
-                data.taxAfterDiscount = Number((Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)) < 0 ? 0 : (Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)));
+                data.taxAfterDiscount = Number((Number(taxAmount) - Number(data?.discountInfo?.discount)) < 0 ? 0 : (Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)));
 
                 data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.discountInfo?.discount) < 0 ? 0 : Number((Number(data.priceAfterDiscount) - Number(data?.discountInfo?.discount))?.toFixed(2));
                 data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount) < 0 ? 0 : Number(Number(Number(data.totalAfterDiscount) - Number(data?.discountInfo?.discount))?.toFixed(2));
               }
+              else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected && data.itemType !== Sku_Type.REGISTRATION) {
+                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount ? data?.sponsorTaxAmount : 0)) * (100-Number(ApiData?.discountInfo?.discountInfo?.discountValue))) / 100)?.toFixed(2));
+
+                data.priceAfterDiscount = Number((Number(data.priceAfterDiscount) * Number((100 - ApiData?.discountInfo?.discountInfo?.discountValue) / 100))?.toFixed(2));
+                data.totalAfterDiscount = Number(Number((Number(data.totalAfterDiscount) * Number((100 - ApiData?.discountInfo?.discountInfo?.discountValue) / 100)))?.toFixed(2));
+              }
             }
-            
+
             data.taxAmounts = taxAmounts;
             data.taxGroup = taxGroup;
 
@@ -157,8 +164,9 @@ const ItemsList = ({
         setShown(() => true);
       }
     })();
-  }, [tableItemData]);
+  }, [tableItemData,ApiData?.discountInfo]);
 
+  console.log(tableItemData, "updateMappedItemsupdateMappedItemsupdateMappedItems");
   const updateMappedItems = useCallback(() => {
     // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);
@@ -251,7 +259,7 @@ const ItemsList = ({
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           applyDiscountPlan={applyDiscountPlan}
           discountInfo={discountInfo}
-          applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+          // applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           setLoading={setLoading}
         />

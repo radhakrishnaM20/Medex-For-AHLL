@@ -206,11 +206,12 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
+
     if (orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);
       allSkusFromRateCards(rateCardId);
-      // alert('Hello');
+
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
@@ -510,7 +511,7 @@ const BillAddItem = ({
           setAlertMessage(`${skuItem.skuName} is already present in an added package`);
           return true;
         } else if (skuItem.skuType === Sku_Type?.PACKAGE && skuItem?.inclusions?.some((inc: any) => inc.skuId === item?.itemId)) {
-          setAlertMessage(`${item.itemName} from the package is already present in the table`);
+          setAlertMessage(`${item?.itemName} from the package is already present in the table`);
           return true;
         }
         return false;
@@ -527,6 +528,7 @@ const BillAddItem = ({
     if (abortIfSameService) {
       return
     }
+
     // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
     onItemSelected(skuSchema);
 
@@ -540,7 +542,7 @@ const BillAddItem = ({
     setCursor(0)
   }
 
-
+  console.log(apiSchemaData, "Disocunt plan checking...!!!");
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
       collectRateCardId,
@@ -605,11 +607,46 @@ const BillAddItem = ({
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
-  const saerchingSkuFromSearchBar = (e: any) => {
+  const saerchingSkuFromSearchBar = async(e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
     setSearchKey(() => e.target.value)
+    if (selectedAgreement?.discountPlans?.length === 1) {
+
+      const planInfo = await iamService.getDiscountPlanInfo(
+        selectedAgreement?.discountPlans?.[0]?.planId
+      );
+      let tempDiscountInfo = {
+        discountInfo: {
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0
+        },
+        discountStatus: "",
+        isApprovalRequired: false,
+        isDocumentsRequired: false,
+        planId: "",
+        planName: "",
+        planCategory: "",
+      };
+      tempDiscountInfo.isApprovalRequired =
+        planInfo?.data?.discountPlan?.isApprovalRequired;
+      tempDiscountInfo.isDocumentsRequired =
+        planInfo?.data?.discountPlan?.isDocumentsRequired;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+
+      if (tempDiscountInfo?.isApprovalRequired === true) {
+        tempDiscountInfo.discountStatus = DiscountStatus.pending;
+      } else {
+        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+      }
+
+      setApiSchemaData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+
+      setDiscountInfo({ ...planInfo?.data?.discountPlan });
+    }
   }
 
   const hideItemDropDown = () => {
@@ -924,11 +961,11 @@ const BillAddItem = ({
       }
 
       selectedAgreement?.rateCards?.map((objRates: any) => {
-        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='increment') {
+        if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'increment') {
           lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
-        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType==='decrement') {
+        else if (objRates?.rateCardId === items?.rateCardId && objRates?.appliedType === 'decrement') {
           lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
@@ -1210,8 +1247,7 @@ const BillAddItem = ({
   };
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-
-    // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+    console.log(discountPlanInfo, lineItems, "input data while applying disc plan");
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {

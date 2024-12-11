@@ -19,7 +19,6 @@ import router, { useRouter } from "next/router";
 import { Sku_Category, Sku_Type } from "../../../models/MedexSku";
 import moment from "moment";
 import ChangeFacilitySlider from "../ChangeFacilitySlider";
-import { map } from "rxjs";
 
 let corpTaxAmountSum = 0;
 
@@ -92,6 +91,14 @@ const CorporateItemsList = ({
             }
           }
         });
+       // alert('heeeeyyy');
+      //  console.log(newTableItemData,"deleteItemsdeleteItemsdeleteItems");
+        if (newTableItemData?.filter((value: any) => value?.packageCategory !== Sku_Category?.CORPORATE_PACKAGE)?.length === 0) {
+          setApiSchemaData((objApi: any) => ({ ...objApi, discountInfo: {} }));
+          newTableItemData?.map((objItem: any) => {
+            objItem.discountInfo = {};
+          });
+        }
       }
       //#endregion
     } else {
@@ -617,7 +624,7 @@ const CorporateItemsList = ({
                                   contest?.itemName
                                 )}
                               </div>
-                              {contest?.itemType === Sku_Type?.PACKAGE ||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? (
+                              {contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? (
                                 <a title="Transfer Facility"
                                   onClick={() => facilityChangeHandler(contest)}
                                   className="underline text-grey-700 mt-2 mr-2 cursor-pointer capitalize"
@@ -648,7 +655,7 @@ const CorporateItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
-                              (contest?.itemType === Sku_Type?.PACKAGE  && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
+                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
                                 <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
                                 /></> : null
@@ -789,7 +796,7 @@ const CorporateItemsList = ({
                             </td>
                           )}
 
-                          <td className="px-2 py-3 whitespace-nowrap mt-2 text-sm text-gray-500 flex">
+                          <td className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                             {contest?.taxAfterDiscount
                               ? (isFloat(contest?.taxAfterDiscount)
                                 ? Number(contest?.taxAfterDiscount)?.toFixed(2)
@@ -840,7 +847,7 @@ const CorporateItemsList = ({
 
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
-                            <td scope="col" className="px-2 py-3 whitespace-nowrap text-sm text-gray-500 flex">
+                            <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                               {contest?.netValue
                                 ? isFloat(contest?.netValue - contest?.sponsorshipAmount)
                                   ? Number(contest?.netValue - contest?.sponsorshipAmount)?.toFixed(2)
@@ -859,9 +866,13 @@ const CorporateItemsList = ({
                                       DiscountType.RUPEE ?? "₹"}
                                   </p>
                                 </div>
-                              ) : (
-                                "N/A"
-                              )}
+                              )
+                                : null
+                                // (
+
+                                //   "N/A"
+                                // )
+                              }
                               )
 
 
@@ -897,7 +908,7 @@ const CorporateItemsList = ({
                               {
                                 ApiData?.status ===
                                   MedexOrderStatus.OPEN || ApiData?.status ===
-                                  MedexOrderStatus.NEW ? 
+                                  MedexOrderStatus.NEW ?
                                   (
                                     <button
                                       onClick={(e) =>
@@ -926,7 +937,7 @@ const CorporateItemsList = ({
                                         </svg>
                                       </a>
                                     </button>
-                                  ):null}
+                                  ) : null}
                             </td>
                           )}
 
@@ -1015,7 +1026,7 @@ const CorporateItemsList = ({
                             MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                             ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT &&
-                            contest?.status !== LineItemStatus.CANCELLED && (contest?.packageCategory===Sku_Category?.CORPORATE_PACKAGE ||contest?.itemType===Sku_Type?.PACKAGE||contest?.itemType===Sku_Type?.PROHEALTH_PACKAGE) &&
+                            contest?.status !== LineItemStatus.CANCELLED && (contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE || contest?.itemType === Sku_Type?.PACKAGE || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
                             !hidecancel && (!ApiData?.valueTransferedOrderCount || ApiData?.valueTransferedOrderCount < 2) ? (
                             <td className="w-8">
                               <input
@@ -1554,7 +1565,7 @@ const CorporateItemsList = ({
                                   {
                                     ApiData?.status ===
                                       MedexOrderStatus.OPEN || ApiData?.status ===
-                                      MedexOrderStatus.NEW ? 
+                                      MedexOrderStatus.NEW ?
                                       (
                                         <button
                                           onClick={(e) =>
@@ -1583,7 +1594,7 @@ const CorporateItemsList = ({
                                             </svg>
                                           </a>
                                         </button>
-                                      ):null }
+                                      ) : null}
                                 </td>
                               )}
 

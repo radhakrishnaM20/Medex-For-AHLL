@@ -128,6 +128,23 @@ function ApplyDiscount({
   const discountChangeHandler = (e) => {
     // console.log("discount type selected", e.target.value)
     if (e.target.value != "") {
+      if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
+        if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          if (selectedAgreement?.isdiscretionaryDiscount === true) {
+            setIsSelectedDiscretionaryDisocunt(true);
+          }
+          else {
+            setOpen(true);
+            setAlertMessage("It is not configured yet.Please check with administrator and try again...!!! ");
+            return;
+          }
+        } else {
+          setIsSelectedDiscretionaryDisocunt(true);
+        }
+      }
+      else {
+        setIsSelectedDiscretionaryDisocunt(false)
+      }
       clearDiscount(false)
       apiSchemaData.discountInfo = {}
       setDiscretionaryPercentage(0)
@@ -136,12 +153,7 @@ function ApplyDiscount({
       setDiscountInfo({})
       setApiSchemaData(() => apiSchemaData)
       setSelectedDiscountType(() => e.target.value)
-      if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
-        setIsSelectedDiscretionaryDisocunt(true)
-      }
-      else {
-        setIsSelectedDiscretionaryDisocunt(false)
-      }
+
     }
     else {
       setSelectedDiscountType("")
@@ -165,7 +177,7 @@ function ApplyDiscount({
   const callDiscountPlans = async () => {
     let discountPlans: any = [];
     if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
-      console.log(selectedAgreement,"selectedAgreementselectedAgreementselectedAgreement");
+      console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
       discountPlans = selectedAgreement?.discountPlans ? [...selectedAgreement?.discountPlans] : apiSchemaData?.agreementInfo?.discountPlans;
     } else {
       if (getScopes?.length > 0) {
@@ -190,7 +202,7 @@ function ApplyDiscount({
 
   const onChangePercentageHandler = (event: any) => {
     // clearDiscount(false)
-    debugger;
+    // debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
@@ -635,8 +647,6 @@ function ApplyDiscount({
       discretionaryPercentage
     )
     tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
-    // console.log(tempApproverListWithCount, "apiSchemaData?.discountInfo-1113333")
-
 
     if (!tempApproverListWithCount?.length) {
       setAlertMessage(
@@ -695,7 +705,6 @@ function ApplyDiscount({
     let tempTotalAfterDiscount = 0
 
     for (let presentItem of lineItems) {
-
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
         const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
@@ -765,6 +774,7 @@ function ApplyDiscount({
       updatedTableItemData.push({ ...presentItem });
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
+   
     apiSchemaData.lineItems = updatedTableItemData
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({ ...tempApiData })

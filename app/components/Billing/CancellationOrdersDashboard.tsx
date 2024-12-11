@@ -69,22 +69,33 @@ function CancellationOrdersDashboard() {
     try {
       const ordersApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.ORDERS_APPROVAL);
       const corporateApprovalResponse = await ordersService.pendingApprovalsList(loggedInUser.email, ApprovalType?.CORPORATE_APPROVAL);
-    
+
       const ordersApprovalList = ordersApprovalResponse?.data?.approvalList || [];
       const corporateApprovalList = corporateApprovalResponse?.data?.approvalList || [];
-    
-      approvals = [...ordersApprovalList, ...corporateApprovalList];
-    
-      const cancellationInProgress:any = approvals?.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
-    
-      setCancellationInProgress(cancellationInProgress);
-      setOrderDataByFilter(cancellationInProgress);
+
+      const approvals = [...ordersApprovalList, ...corporateApprovalList];  // Merging both lists
+
+      const cancellationInProgress = approvals?.filter((objOrder) => objOrder?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS);
+
+      const sortedCancellationInProgress: any = cancellationInProgress?.sort((a, b) => {
+        const cancelA = a?.cancelInfo?.cancelledReqestedAt;
+        const cancelB = b?.cancelInfo?.cancelledReqestedAt;
+
+        // console.log("Sorting values:", cancelA, cancelB, a?.cancelInfo?.cancelledReqestedAt, a?.status);
+
+        const validCancelA = typeof cancelA === 'number' ? cancelA : -Infinity;
+        const validCancelB = typeof cancelB === 'number' ? cancelB : -Infinity;
+
+        return validCancelB - validCancelA;
+      });
+
+      // console.log("Sorted Cancellation In Progress:", sortedCancellationInProgress);
+
+      setCancellationInProgress(()=>sortedCancellationInProgress);
+      setOrderDataByFilter(()=>sortedCancellationInProgress);
     } catch (error) {
       console.error("Error fetching approvals:", error);
     }
-
-    // setOrderDataByFilter(ordersToBeCancelled.data.ahllOrder);
-    // setCancellationInProgress(ordersToBeCancelled.data.ahllOrder);
     setLoading(false);
   };
 

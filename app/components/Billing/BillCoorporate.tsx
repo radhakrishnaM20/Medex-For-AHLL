@@ -5,13 +5,14 @@ import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus, MedexOrderType, DiscountStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexOrderType, DiscountStatus, DiscountType } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
 import moment from "moment";
+import iamService from "../../services/iam.service";
 
 const BillInfo = ({
   apiData,
@@ -25,7 +26,8 @@ const BillInfo = ({
   setDocumentsRequired,
   setBillInstructions,
   billInstructions,
-  setShown
+  setShown,
+  setDiscountInfo
 }: any) => {
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
@@ -106,7 +108,8 @@ const BillInfo = ({
       isRetailBillApplied: agreement?.isRetailBillApplied,
       cntRateCards: agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
-      rateCards: agreement?.rateCards
+      rateCards: agreement?.rateCards,
+      isdiscretionaryDiscount: agreement?.isDiscretionaryDiscount
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
       ? agreement?.billingInstructions
@@ -126,7 +129,19 @@ const BillInfo = ({
       discountPlans: agreement?.discountPlans,
       rateCards: agreement?.rateCards
     };
-
+    let tempDiscountInfo = {
+      discountInfo: {
+        discountType: DiscountType?.PERCENTAGE,
+        discount: 0
+      },
+      discountStatus: "",
+      isApprovalRequired: false,
+      isDocumentsRequired: false,
+      planId: "",
+      planName: "",
+      planCategory: "",
+    };
+    
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo }));
 
     const getPackages = await sponsorsService.getPackagesByAgreementId(
@@ -138,7 +153,6 @@ const BillInfo = ({
   };
 
   const packageSelectionhandler = async (selectedPackage: any) => {
-
     isCorporateNamesHandler(selectedPackage);
   };
 
@@ -198,7 +212,7 @@ const BillInfo = ({
   const isCorporateNamesHandler = (skuInclusion: any) => {
     // console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
     setShown(() => false);
-    const item = tableItemData.find(
+    const item = tableItemData?.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
     if (item) {
@@ -325,7 +339,6 @@ const BillInfo = ({
     tableItemData.push({ ...lineItemsSchema });
 
     setTableItemData([...tableItemData]);
-    // setShown(()=>true);
   };
 
   const showSlider = (e) => {

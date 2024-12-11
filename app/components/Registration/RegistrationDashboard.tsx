@@ -46,6 +46,7 @@ import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
 import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
 import Model from "../Billing/model";
+import { setMonth, setYear } from "date-fns";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -773,13 +774,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const ValidationsForDobFeilds = () => {
     const dobInEpoch =
       schemaData?.appUserInfo?.dobInEpoch || generalDetails?.dobInEpoch;
-// console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
-    if (
-      !dobInEpoch ||
-      ageYear < 0 ||
-      ageMonth < 0 ||
-      ageDay < 0
-    ) {
+    // console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
+    if (!dobInEpoch || ageYear < 0 || ageMonth < 0 || ageDay < 0) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -848,6 +844,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
+    // 
     let toDayEpoch = moment().endOf("day").unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
       setAlertMessage("DOB should not allow future date");
@@ -1006,8 +1003,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("");
       }
     }
+
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
-    if (!dobInEpoch || ageYear < 0 || ageMonth < 0 || ageDay < 0) {
+    console.log(
+      e.dobInEpoch,
+      generalDetails?.dobInEpoch,
+      ageYear,
+      ageMonth,
+      ageDay,
+      generalDetails,
+      schemaData,
+      "onSubmit in registration page"
+    );
+    if (
+      !dobInEpoch ||
+      dobInEpoch === null ||
+      dobInEpoch === undefined ||
+      (ageYear < 0 && ageMonth < 0 && ageDay < 0)
+    ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -1323,7 +1336,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData?.medexUID) {
       schemaPassing["medexUID"] = schemaData?.medexUID;
     }
-
     setSchemaData(schemaPassing);
     if (searchPincode?.length < 6) {
       setAlertMessage("Enter valid pin code");
@@ -1744,7 +1756,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(schemaData, "schemaDataschemaDataschemaDataschemaData");
   const getDetailsByUhid = async (uhid: any) => {
     let patient: any;
-
+    
     if (router?.query?.prismUHId && uhid) {
       patient = await usersService.getUserByUHID(uhid);
     } else {
@@ -1759,7 +1771,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         epochTimeInMilliseconds.toString().length > 10
           ? epochTimeInMilliseconds / 1000
           : epochTimeInMilliseconds;
-
+      
       const date_ofBirth = moment(epochTimeInSeconds * 1000).format(
         "DD/MM/YYYY"
       );
@@ -2192,6 +2204,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getRegisteredData = async (patient: any) => {
     // console.log("getRegisteredDatagetRegisteredData", patient);
     setLoading(false);
+    
     const schemaData = patient;
     if (router?.query?.capID) {
       capAppointmentDetails();
@@ -2715,58 +2728,59 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // }
   }
   // console.log(dateValue, "editStatus-dateValue");
-  useEffect(() => {
-    if (ageMonth == -1) {
-      setAgeMonth(11);
-    }
-  }, [ageMonth]);
+  // useEffect(() => {
+  //   if (ageMonth == -1) {
+  //     setAgeMonth(11);
+  //   }
+  // }, [ageMonth]);
 
-  const calculateAgeOfBaby = (dob: any) => {
-    const now = new Date();
-    const birthDate = moment.tz(dob, "DD/MM/YYYY", "Asia/Kolkata").toDate();
+  // const calculateAgeOfBaby = (dob: any) => {
+  //   const now = new Date();
+  //   const birthDate = moment.tz(dob, "DD/MM/YYYY", "Asia/Kolkata").toDate();
 
-    let monthsDiff = getDateDiffInMonths(birthDate, now);
-    let years = Math.floor(monthsDiff / 12);
-    let months = monthsDiff % 12;
+  //   let monthsDiff = getDateDiffInMonths(birthDate, now);
+  //   let years = Math.floor(monthsDiff / 12);
+  //   let months = monthsDiff % 12;
 
-    // Calculate total days directly for precise day calculation
-    const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
-    let days = totalDays % 30; // Remainder days after complete months
+  //   // Calculate total days directly for precise day calculation
+  //   const totalDays = Math.floor((now - birthDate) / (1000 * 60 * 60 * 24));
+  //   let days = totalDays % 30; // Remainder days after complete months
 
-    // Handle age calculation
-    switch (true) {
-      case monthsDiff < 1:
-        // Less than a month
-        days = totalDays; // Total days should be less than 30
-        months = 0;
-        break;
+  //   // Handle age calculation
+  //   switch (true) {
+  //     case monthsDiff < 1:
+  //       // Less than a month
+  //       days = totalDays; // Total days should be less than 30
+  //       months = 0;
+  //       break;
 
-      case monthsDiff === 1:
-        // Exactly one month
-        months = 1;
-        days = 0; // No additional days
-        break;
+  //     case monthsDiff === 1:
+  //       // Exactly one month
+  //       months = 1;
+  //       days = 0; // No additional days
+  //       break;
 
-      case monthsDiff > 1 && monthsDiff < 36:
-        // More than one month but less than three years
-        months = monthsDiff;
-        years = 0;
-        break;
+  //     case monthsDiff > 1 && monthsDiff < 36:
+  //       // More than one month but less than three years
+  //       months = monthsDiff;
+  //       years = 0;
+  //       break;
 
-      case monthsDiff >= 36:
-        // For babies older than 3 years, recalculate months and days
-        months = monthsDiff;
-        if (years > 3) {
-          // Additional logic for older children can be added here
-        }
-        break;
-    }
+  //     case monthsDiff >= 36:
+  //       // For babies older than 3 years, recalculate months and days
+  //       months = monthsDiff;
+  //       if (years > 3) {
+  //         // Additional logic for older children can be added here
+  //       }
+  //       break;
+  //   }
 
-    // Set the calculated age
-    setAgeYear(years);
-    setAgeMonth(months);
-    setAgeDay(days);
-  };
+  //   // Set the calculated age
+  //   setAgeYear(years);
+  //   setAgeMonth(months);
+  //   debugger
+  // setAgeDay(days);
+  // };
 
   function getDateDiffInMonths(date1, date2) {
     const monthsDiff =
@@ -2852,91 +2866,400 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  const getAge = (dob: any) => {
+  function calculateAge(dob: Date): string {
     if (dob == null || dob === "") {
       return;
-    } else {
-      // setDobValidation(false);
-      if (babyField) {
-        calculateAgeOfBaby(dob);
-      } else {
-        const now = new Date();
-        const birthDate = moment.tz(dob, "DD/MM/YYYY", "Asia/Kolkata").toDate();
+    }
+    // Convert the dob (native Date) into a Moment.js object
+    let dobMoment = moment(dob);
 
-        // Calculate years and months difference
-        let years = now.getFullYear() - birthDate.getFullYear();
-        let months = now.getMonth() - birthDate.getMonth();
-        let days = now.getDate() - birthDate.getDate();
+    let today = moment(); // Today's date as a Moment.js object
 
-        // Adjust for negative month or day differences
-        if (days < 0) {
-          months--; // Borrow a month
-          const daysInLastMonth = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            0
-          ).getDate();
-          days += daysInLastMonth; // Add days from the last month
+    let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
+    let years = duration.years();
+    let months = duration.months();
+    let days = duration.days();
+    // If dob is February 29th, and the current year is not a leap year, adjust
+    if (dobMoment.month() === 1 && dobMoment.date() === 29) {
+      // February 29th
+      if (!today.isLeapYear()) {
+        // If today is not a leap year and the date is February 29, move to February 28
+        if (days === 0) {
+          days = 28; // Adjust days to 28 for non-leap years
         }
-        if (months < 0) {
-          years--; // Borrow a year
-          months += 12; // Adjust months to be positive
-        }
-
-        // Set the calculated age
-        setAgeYear(years);
-        setAgeMonth(months);
-        setAgeDay(days);
       }
     }
 
-    if (dob !== null && dob !== "") {
-      setDobValidation(false);
+    if (months < 0) {
+      years--;
+      months += 12;
     }
-  };
 
-  const dobInEpochToAge = (dob: any) => {
-    // console.log(dob, "ageYearsFunctions");
-    let monthAge: any;
+    if (days < 0) {
+      months--;
+      const lastMonth = new Date(today?.getFullYear(), today?.getMonth(), 0);
+      days += lastMonth.getDate();
+    }
+    // console.log(years, months, days, 'calculateAgecalculateAge');
+    if (Number(years) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+      setAgeMonth(0);
+      
+      setAgeDay(0);
+      setAgeYear(0);
+      setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
+      dateValue = null;
 
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
+      setGeneralDetails({
+        ...generalDetails,
+        dob: null,
+        dobInEpoch: null,
+        ahllDobInEpoch: null,
+      });
+      setDobValidation(() => true);
+      return;
+    } else {
+      if (years > 125) {
+        setAgeMonth(0);
+        
+        setAgeDay(0);
+        setAgeYear(0);
+        setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
+        dateValue = null;
+
+        setGeneralDetails({
+          ...generalDetails,
+          dob: null,
+          dobInEpoch: null,
+          ahllDobInEpoch: null,
+        });
+        setDobValidation(() => true);
+        return;
+      }
+
+      if (years === 125) {
+        if (months > 0 || days > 0) {
+          setAgeMonth(0);
+          
+          setAgeDay(0);
+          setAgeYear(0);
+          setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
+          dateValue = null;
+
+          setGeneralDetails({
+            ...generalDetails,
+            dob: null,
+            dobInEpoch: null,
+            ahllDobInEpoch: null,
+          });
+          setDobValidation(() => true);
+          return;
+        }
+      }
+    }
+    setAgeYear(years);
+    setAgeMonth(months);
+    
+    setAgeDay(days);
+    today = moment(); // Get today's date as a Moment.js object
+
+    // Subtract years, months, and days using Moment.js methods
+    dobMoment = today
+      .clone() // Clone today to avoid mutating the original moment
+      .subtract(years, "years")
+      .subtract(months, "months")
+      .subtract(days, "days");
+
+    // Handle the case where the result should be February 29th (in a leap year)
+    if (
+      dobMoment.month() === 1 &&
+      dobMoment.date() === 28 &&
+      today.isLeapYear()
+    ) {
+      // If the result is February 28th but the current year is a leap year, adjust back to February 29
+      dobMoment.add(1, "day"); // Add one day to get to February 29
+    }
+
+    // Format the result into the desired format (DD/MM/YYYY)
+    let dateValue = dobMoment.format("DD/MM/YYYY");
+
+    // Set the state (or whatever action you're taking with the updated date)
+    setGeneralDetails({
+      ...generalDetails,
+      dob: dateValue,
+      dobInEpoch: dobMoment.unix(), // Convert to epoch (UNIX timestamp)
+      ahllDobInEpoch: dobMoment.unix(), // Convert to epoch (UNIX timestamp)
+    });
+    setDobValidation(() => false);
+  }
+  function calculateDOBFromAge(
+    years: number | null,
+    months: number | null,
+    days: number | null
+  ): Date {
+    if (years?.length || months?.length || days?.length) {
+      setNewDateSelected(true);
+      setAuthenticatedDOB(false);
+    } else {
+      setAuthenticatedDOB(true);
+    }
+    if (schemaData?.appUserInfo?.title === "Baby.") {
+      let objReturn = validateBabyAge(years, months, days);
+      if (objReturn !== "") {
+        return;
+      }
+    } else {
+      if (years > 125) {
+        setAgeMonth(0);
+        
+        setAgeDay(0);
+        setAgeYear(0);
+        setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
+        dateValue = null;
+
+        setGeneralDetails({
+          ...generalDetails,
+          dob: null,
+          dobInEpoch: null,
+          ahllDobInEpoch: null,
+        });
+        setDobValidation(() => true);
+        return;
+      }
+      if (years === 125) {
+        if (months > 0 || days > 0) {
+          setAgeMonth(0);
+          
+          setAgeDay(0);
+          setAgeYear(0);
+          setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
+          dateValue = null;
+
+          setGeneralDetails({
+            ...generalDetails,
+            dob: null,
+            dobInEpoch: null,
+            ahllDobInEpoch: null,
+          });
+          setDobValidation(() => true);
+          return;
+        }
+      }
+      if (years < 125) {
+        if (months > 11 || days > 30) {
+          setAgeMonth(0);
+          
+          setAgeDay(0);
+          setAgeYear(0);
+          setTitleDatavalue(
+            "Months are not allowed more then 11 or Days are not allowed more then 30 when Age is provided ."
+          ),
+            setOpen(true);
+          dateValue = null;
+
+          setGeneralDetails({
+            ...generalDetails,
+            dob: null,
+            dobInEpoch: null,
+            ahllDobInEpoch: null,
+          });
+          setDobValidation(() => true);
+          return;
+        }
+      }
+    }
+    setAgeYear(() => Number(years));
+    setAgeMonth(() => Number(months));
+    
+    setAgeDay(() => Number(days));
+    let dob = moment();
+    // Subtract the years, months, and days
+    dob = dob
+      .subtract(years, "years")
+      .subtract(months, "months")
+      .subtract(days, "days");
+
+    // Check if the resulting date is February 29th and if the year is a non-leap year
+    if (dob.date() === 29 && dob.month() === 1) {
+      // 1 is for February (0-based index)
+      dob = dob.subtract(1, "days"); // Adjust to February 28th in non-leap years
+    }
+
+    if (!years && !months && !days) {
+      dateValue = null;
+
+      setGeneralDetails({
+        ...generalDetails,
+        dob: null,
+        dobInEpoch: null,
+        ahllDobInEpoch: null,
+      });
+    } else {
+      dateValue = dob.format("DD/MM/YYYY");
+      setGeneralDetails({
+        ...generalDetails,
+        dob: dateValue,
+        dobInEpoch: moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
+        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
+      });
+      setDobValidation(() => false);
+    }
+  }
+  console.log(
+    dobValidation,
+    dateValue,
+    generalDetails,
+    moment(dateValue, "DD/MM/YYYY")
+        .add(5, 'hours')  // Add 5 hours
+        .add(30, 'minutes')  // Add 30 minutes
+        .unix(),
+    moment(dateValue, "DD/MM/YYYY").valueOf() / 1000,
+    "calculateDOBFromAgecalculateDOBFromAge"
+  );
+  function validateBabyAge(
+    years: number | null,
+    months: number | null,
+    days: number | null
+  ): string {
+    // 
+    let objAlertMsg = "";
+    if (Number(years) === 15) {
+      if (Number(months) !== 0 || Number(days) !== 0) {
+        objAlertMsg = "If you enter 15 years, months and days should be 0.";
+      }
+    }
+    if (Number(years) < 15 && Number(years) > 0 && Number(years) !== null) {
+      if (
+        Number(months) !== null &&
+        (Number(months) < 0 || Number(months) > 11)
+      ) {
+        objAlertMsg =
+          "Months should not be more than 11 when age is less than 15 years.";
+      }
+      if (Number(days) !== null && (Number(days) < 0 || Number(days) > 30)) {
+        objAlertMsg =
+          "Days should not be more than 30 when age is less than 15 years.";
+      }
+    }
+    if (years === null || years === 0) {
+      if (months !== null && (Number(months) < 0 || Number(months) > 36)) {
+        objAlertMsg =
+          "Months should not be more than 36 if years are not provided.";
+      }
+      if (
+        days !== null &&
+        Number(days) > 0 &&
+        Number(months) > 0 &&
+        Number(days) > 30
+      ) {
+        // if (days !== null && (Number(days) < 0 || Number(days) > 30))
+        objAlertMsg = "Days should not be allowed.";
+      }
+    }
+    if ((years === null || years === 0) && (months === null || months === 0)) {
+      if (days !== null && (Number(days) < 0 || Number(days) > 90)) {
+        objAlertMsg =
+          "Days should not be more than 90 if years and months are not provided.";
+      }
+    }
+    if (objAlertMsg != "") {
+      setAgeMonth(0);
+      
+      setAgeDay(0);
+      setAgeYear(0);
+      setTitleDatavalue(objAlertMsg), setOpen(true);
+      dateValue = null;
+
+      setGeneralDetails({
+        ...generalDetails,
+        dob: null,
+        dobInEpoch: null,
+        ahllDobInEpoch: null,
+      });
+      setDobValidation(() => true);
+    }
+    return objAlertMsg;
+  }
+  // const getAge = (dob: any) => {
+  //   if (dob == null || dob === "") {
+  //     return;
+  //   } else {
+  //     // setDobValidation(false);
+  //     if (babyField) {
+  //       calculateAgeOfBaby(dob);
+  //     } else {
+  //       const now = new Date();
+  //       const birthDate = moment.tz(dob, "DD/MM/YYYY", "Asia/Kolkata").toDate();
+
+  //       // Calculate years and months difference
+  //       let years = now.getFullYear() - birthDate.getFullYear();
+  //       let months = now.getMonth() - birthDate.getMonth();
+  //       let days = now.getDate() - birthDate.getDate();
+  //       
+  //       console.log(years, months, days, 'getAgegetAgegetAgegetAgegetAgegetAge');
+  //       // Adjust for negative month or day differences
+  //       if (days < -1) {
+  //         months--; // Borrow a month
+  //         const daysInLastMonth = new Date(
+  //           now.getFullYear(),
+  //           now.getMonth(),
+  //           0
+  //         ).getDate();
+  //         days += daysInLastMonth; // Add days from the last month
+  //       }
+  //       if (months < 0) {
+  //         years--; // Borrow a year
+  //         months += 12; // Adjust months to be positive
+  //       }
+  //       if (days === -1) {
+  //         days = 0;
+  //       }
+  //       // Set the calculated age
+  //       setAgeYear(years);
+  //       setAgeMonth(months);
+  //       debugger
+  // setAgeDay(days);
+  //     }
+  //   }
+
+  //   if (dob !== null && dob !== "") {
+  //     setDobValidation(false);
+  //   }
+  // };
+
+  const dobInEpochToAge = (dob) => {
+    if (!dob) {
       return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
-
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-      let yearAge = currentYear - diffYears;
-
-      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
-      }
-
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      setAgeYear(yearAge);
-      setAgeMonth(monthAge);
-      setAgeDay(dateAge);
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      return age;
     }
+
+    // Create a moment object from the dob in the local time zone
+    const dobMoment = moment(dob).local(); // dob in local timezone
+    const currentMoment = moment().local(); // current date in local timezone
+
+    // Calculate the duration between dob and the current date
+    const duration = moment.duration(currentMoment.diff(dobMoment));
+
+    // Extract years, months, and days from the duration
+    const years = duration.years();
+    const months = duration.months();
+    const days = duration.days();
+
+    // Format the result as a string
+    let age = `${years > 0 ? years + "Yrs" : ""} ${
+      months > 0 ? months + "Mths" : ""
+    } ${days > 0 ? days + "Days" : ""}`;
+
+    // Setting the values for age (if you want to update them in the state or elsewhere)
+    setAgeYear(years);
+    setAgeMonth(months);
+    setAgeDay(days);
+
+    return age;
   };
 
   const setGenderRadioButton = (e: any) => {
@@ -2976,6 +3299,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e?.target?.value == "Baby.") {
       setAgeYear(0);
       setAgeMonth(0);
+      
       setAgeDay(0);
       setGeneralDetails({
         ...generalDetails,
@@ -2986,6 +3310,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setAgeYear(ageYear);
       setAgeMonth(ageMonth);
+      
       setAgeDay(ageDay);
     }
     // if (!isComingFromEditAsBaby) {
@@ -3425,56 +3750,69 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     return;
   };
 
-  const calculateDOBByYear = async (e: any) => {
-    var todayDate = new Date();
-    let ageyear: any = todayDate.getFullYear();
-    if (e?.target?.value?.length > 0) {
-      ageyear = ageyear - e.target.value;
-      if (
-        Number(e.target.value) >= 15 &&
-        schemaData?.appUserInfo?.title === "Baby."
-      ) {
-        setAgeMonth(0);
-        setAgeDay(0);
-        setAgeYear(0);
-        setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
-      } else {
-        if (Number(e.target.value) > 125) {
-          setAgeMonth(0);
-          setAgeDay(0);
-          setTitleDatavalue("year(s) should not be more then 125"),
-            setOpen(true);
-        } else if (Number(e.target.value) === 125) {
-          setAgeMonth(0);
-          setAgeDay(0);
-        }
-      }
+  const DOBValidationHandler = async (objYear, objMonth, objDay) => {
+    // 
+    if (objYear || objMonth || objDay) {
+      setDobValidation(() => false);
+    } else {
+      setDobValidation(() => true);
     }
-    if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null, //moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch
-        ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : null; // moment(new Date())?.format("DD/MM/YYYY");
-      dateValue = date !== null ? date : null; //moment(date).format("DD/MM/YYYY")
-      // console.log(
-      //   ageMonth,
-      //   ageDay,
-      //   generalDetails?.ahllDobInEpoch,
-      //   generalDetails?.dobInEpoch,
-      //   date,
-      //   dateValue,
-      //   "date,dateValue"
-      // );
-      setDobValidation(() => (dateValue === null ? true : false));
-    }
+    calculateDOBFromAge(
+      objYear ? objYear : 0,
+      objMonth ? objMonth : 0,
+      objDay ? objDay : 0
+    );
   };
+  // const calculateDOBByYear = async (e: any) => {
+  //   // 
+  //   var todayDate = new Date();
+  //   let ageyear: any = todayDate.getFullYear();
+  //   if (e?.target?.value?.length > 0) {
+  //     ageyear = ageyear - e.target.value;
+  //     if (
+  //       Number(e.target.value) >= 15 &&
+  //       schemaData?.appUserInfo?.title === "Baby."
+  //     ) {
+  //       setAgeMonth(0);
+  //       debugger
+  // setAgeDay(0);
+  //       setAgeYear(0);
+  //       setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
+  //     } else {
+  //       if (Number(e.target.value) > 125) {
+  //         setAgeMonth(0);
+  //         debugger
+  // setAgeDay(0);
+  //         setTitleDatavalue("year(s) should not be more then 125"),
+  //           setOpen(true);
+  //       } else if (Number(e.target.value) === 125) {
+  //         setAgeMonth(0);
+  //         debugger
+  // setAgeDay(0);
+  //       }
+  //     }
+  //   }
+  //   else {
+  //     setAgeYear(0);
+  //   }
+  //   if (todayDate.getFullYear() === ageyear && !ageMonth && !ageDay) {
+  //     setGeneralDetails({
+  //       ...generalDetails,
+  //       dob: null, //moment(new Date()).format("DD/MM/YYYY"),
+  //       dobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //       ahllDobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //     });
+  //     const date = generalDetails?.ahllDobInEpoch
+  //       ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //       : generalDetails?.dobInEpoch
+  //         ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //         : null; // moment(new Date())?.format("DD/MM/YYYY");
+  //     dateValue = date !== null ? date : null; //moment(date).format("DD/MM/YYYY")
+
+  //     // setDobValidation(() => (dateValue === null ? true : false));
+  //   }
+  //   DOBValidationHandler(e.target?.value, ageMonth, ageDay);
+  // };
 
   const calculateDOBByMonth = async (e: any) => {
     var todayDate = new Date();
@@ -3549,62 +3887,71 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   }
   // }, [ageYear, ageMonth, ageDay]);
 
-  useEffect(() => {
-    if ((ageYear?.length || ageMonth?.length || ageDay?.length) && babyField) {
-      setNewDateSelected(true);
-      CalculateDOBForBaby(ageYear, ageMonth, ageDay);
-    } else if (ageYear?.length || ageMonth?.length || ageDay?.length) {
-      setNewDateSelected(true);
-      CalculateDOB();
-      setAuthenticatedDOB(false);
-    } else {
-      setAuthenticatedDOB(true);
-    }
-  }, [ageYear, ageMonth, ageDay]);
+  // useEffect(() => {
+  //   // if ((ageYear?.length || ageMonth?.length || ageDay?.length) && babyField) {
+  //   //   setNewDateSelected(true);
+  //   //   CalculateDOBForBaby(ageYear, ageMonth, ageDay);
+  //   // } else if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+  //   //   setNewDateSelected(true);
+  //   //   // CalculateDOB();
+  //   //   setAuthenticatedDOB(false);
+  //   // } else {
+  //   //   setAuthenticatedDOB(true);
+  //   // }
+  //   if (ageYear?.length || ageMonth?.length || ageDay?.length) {
+  //     setNewDateSelected(true);
+  //     // CalculateDOB();
+  //     setAuthenticatedDOB(false);
+  //   } else {
+  //     setAuthenticatedDOB(true);
+  //   }
+  // }, [ageYear, ageMonth, ageDay]);
 
-  const AgeValidationFun = (e: any) => {
-    e?.target?.value?.length >= 10
-      ? !ageYear
-        ? ""
-        : ageYear <= 124 && ageMonth <= 12 && ageDay <= 364
-        ? ageYear
-        : (setTitleDatavalue(
-            "Years should not be more then 125 or Future dates are not allowed"
-          ),
-          setOpen(true),
-          (e.target.value = ""),
-          setAgeYear(0),
-          setAgeMonth(0),
-          setAgeDay(0))
-      : "";
+  // const AgeValidationFun = (e: any) => {
+  //   e?.target?.value?.length >= 10
+  //     ? !ageYear
+  //       ? ""
+  //       : ageYear <= 124 && ageMonth <= 12 && ageDay <= 364
+  //         ? ageYear
+  //         : (setTitleDatavalue(
+  //           "Years should not be more then 125 or Future dates are not allowed"
+  //         ),
+  //           setOpen(true),
+  //           (e.target.value = ""),
+  //           setAgeYear(0),
+  //           setAgeMonth(0),
+  //           debugger
+  // setAgeDay(0)
+  //     : "";
 
-    if (babyField) {
-      e.target.value?.length >= 10
-        ? !ageYear
-          ? ""
-          : ageYear <= 14 && ageMonth <= 12 && ageDay <= 30
-          ? ageYear
-          : (setTitleDatavalue(
-              "Years should not be more then 15 or Future dates are not allowed"
-            ),
-            setOpen(true),
-            (e.target.value = ""),
-            setAgeYear(0),
-            setAgeMonth(0),
-            setAgeDay(0))
-        : "";
-    }
-    const date = generalDetails?.ahllDobInEpoch
-      ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-      : generalDetails?.dobInEpoch
-      ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-      : null; //moment(new Date())?.format("DD/MM/YYYY");
-    if (date === null) {
-      setDobValidation(() => true);
-    } else {
-      setDobValidation(() => false);
-    }
-  };
+  //   if (babyField) {
+  //     e.target.value?.length >= 10
+  //       ? !ageYear
+  //         ? ""
+  //         : ageYear <= 14 && ageMonth <= 12 && ageDay <= 30
+  //           ? ageYear
+  //           : (setTitleDatavalue(
+  //             "Years should not be more then 15 or Future dates are not allowed"
+  //           ),
+  //             setOpen(true),
+  //             (e.target.value = ""),
+  //             setAgeYear(0),
+  //             setAgeMonth(0),
+  //             debugger
+  // setAgeDay(0)
+  //       : "";
+  //   }
+  //   const date = generalDetails?.ahllDobInEpoch
+  //     ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //     : generalDetails?.dobInEpoch
+  //       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //       : null; //moment(new Date())?.format("DD/MM/YYYY");
+  //   if (date === null) {
+  //     setDobValidation(() => true);
+  //   } else {
+  //     setDobValidation(() => false);
+  //   }
+  // };
 
   const dateAuthentic = () => {
     setIsDateAuthentic(!isDateAuthentic);
@@ -3653,236 +4000,252 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
 
-  const AgeValidationFunForMonth = (e: any) => {
-    setOpen(false);
-    if (e?.target?.value <= 11 && e?.target?.value >= 0) {
-      setAgeMonth(e.target.value);
-      calculateDOBByMonth(e);
-      if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
-        ageYear <= 124 && e.target.value <= 12 && ageDay <= 31
-          ? ageMonth
-          : (setTitleDatavalue(
-              "All Combination of Year Month and Day should not excced 125 Year"
-            ),
-            setOpen(true));
-      } else if (ageYear >= 124 && e.target.value >= 12) {
-        // setAgeMonth(0)
-        setAgeDay(0);
-        setTitleDatavalue("You cannot enter days value");
-        setOpen(true);
-      } else if (ageYear <= 125 && ageDay >= 0) {
-        setAgeMonth(0);
-        setAgeDay(0);
-        setTitleDatavalue("You cannot enter day value");
-        setOpen(true);
-      }
-      if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
-        // setAgeMonth(e.target.value)
-        // setAgeDay(0)
-        setTitleDatavalue(
-          "All Combination of Year Month and Day should not excced 125 Year"
-        );
-        setOpen(true);
-      }
-    } else {
-      setTitleDatavalue("Months should not be more then 11 or less than 0"),
-        setOpen(true);
-    }
-    if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null, //moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch
-        ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : null; //dateValue = moment(date).format("DD/MM/YYYY");
-      dateValue = date !== null ? date : null;
-      setDobValidation(() => (date !== null ? false : true));
-    }
-  };
+  // const AgeValidationFunForMonth = (e: any) => {
+  //   setOpen(false);
+  //   if (e?.target?.value <= 11 && e?.target?.value >= 0) {
+  //     setAgeMonth(e.target.value);
+  //     calculateDOBByMonth(e);
+  //     if (ageYear <= 124 && e.target.value <= 12 && ageDay <= 31) {
+  //       ageYear <= 124 && e.target.value <= 12 && ageDay <= 31
+  //         ? ageMonth
+  //         : (setTitleDatavalue(
+  //           "All Combination of Year Month and Day should not excced 125 Year"
+  //         ),
+  //           setOpen(true));
+  //     } else if (ageYear >= 124 && e.target.value >= 12) {
+  //       // setAgeMonth(0)
+  //       debugger
+  // setAgeDay(0);
+  //       setTitleDatavalue("You cannot enter days value");
+  //       setOpen(true);
+  //     } else if (ageYear <= 125 && ageDay >= 0) {
+  //       setAgeMonth(0);
+  //       debugger
+  // setAgeDay(0);
+  //       setTitleDatavalue("You cannot enter day value");
+  //       setOpen(true);
+  //     }
+  //     if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
+  //       // setAgeMonth(e.target.value)
+  //       // debugger
+  // setAgeDay(0)
+  //       setTitleDatavalue(
+  //         "All Combination of Year Month and Day should not excced 125 Year"
+  //       );
+  //       setOpen(true);
+  //     }
+  //   } else {
+  //     setTitleDatavalue("Months should not be more then 11 or less than 0"),
+  //       setOpen(true);
+  //   }
+  //   if (!ageYear && e.target.value?.length <= 0 && !ageDay) {
+  //     const date = generalDetails?.ahllDobInEpoch
+  //       ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //       : generalDetails?.dobInEpoch
+  //         ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //         : null; //dateValue = moment(date).format("DD/MM/YYYY");
+  //     dateValue = date !== null ? date : null;
+  //     // setDobValidation(() => (date !== null ? false : true));
+  //   }
+  //   DOBValidationHandler(ageYear, e.target.value, ageDay);
+  // };
 
-  const AgeValidationFunForDay = (e: any) => {
-    setOpen(false);
+  // const AgeValidationFunForDay = (e: any) => {
+  //   setOpen(false);
 
-    if (e.target.value <= 31 && e?.target?.value >= 0) {
-      setAgeDay(e.target.value);
-      calculateDOBByDay(e);
-      if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
-        ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31
-          ? ageDay
-          : (setTitleDatavalue(
-              "All Combination of Year Month and Day should not excced 125 Year"
-            ),
-            setOpen(true),
-            setAgeDay(0));
-      } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
-        setAgeMonth(0);
-        setAgeDay(0);
-        setTitleDatavalue("You cannot enter day value");
-        setOpen(true);
-      } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
-        setTitleDatavalue(
-          "All Combination of Year month and days greater than or equal to 125 years"
-        );
-        setOpen(true);
-        setAgeDay(0);
-      }
-      //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
-      //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
-      //   setOpen(true)
-      //   setAgeDay(0)
+  //   if (e.target.value <= 31 && e?.target?.value >= 0) {
+  //     debugger
+  // setAgeDay(e.target.value);
+  //     calculateDOBByDay(e);
+  //     if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
+  //       ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31
+  //         ? ageDay
+  //         : (setTitleDatavalue(
+  //           "All Combination of Year Month and Day should not excced 125 Year"
+  //         ),
+  //           setOpen(true),
+  //           debugger
+  // setAgeDay(0)
+  //     } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
+  //       setAgeMonth(0);
+  //       debugger
+  // setAgeDay(0)
+  //       setTitleDatavalue("You cannot enter day value");
+  //       setOpen(true);
+  //     } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
+  //       setTitleDatavalue(
+  //         "All Combination of Year month and days greater than or equal to 125 years"
+  //       );
+  //       setOpen(true);
+  //       debugger
+  // setAgeDay(0)
+  //     }
+  //     //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
+  //     //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
+  //     //   setOpen(true)
+  //     //   debugger
+  // setAgeDay(0)
 
-      // }
-    } else {
-      setTitleDatavalue("Days should not be more then 31 or less than 0"),
-        setOpen(true);
-    }
-    if (!ageYear && !ageMonth && e.target.value.length <= 0) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null, //moment(new Date()).format("DD/MM/YYYY"),
-        ahllDobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch
-        ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : null;
-      dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
-      setDobValidation(() => (date !== null ? false : true));
-    }
-  };
+  //     // }
+  //   } else {
+  //     setTitleDatavalue("Days should not be more then 31 or less than 0"),
+  //       setOpen(true);
+  //   }
+  //   DOBValidationHandler(ageYear, ageMonth, e.target.value);
+  //   // if (!ageYear && !ageMonth && e.target.value.length <= 0) {
+  //   //   setGeneralDetails({
+  //   //     ...generalDetails,
+  //   //     dob: null, //moment(new Date()).format("DD/MM/YYYY"),
+  //   //     ahllDobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //   //     dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //   //   });
+  //   //   const date = generalDetails?.ahllDobInEpoch
+  //   //     ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //   //     : generalDetails?.dobInEpoch
+  //   //       ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //   //       : null;
+  //   //   dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
+  //   //   // setDobValidation(() => (date !== null ? false : true));
+  //   // }
 
-  const AgeValidationFunForBabyMonth = (e: any) => {
-    setOpen(false);
-    if (e?.target?.value <= 36 && e?.target?.value >= 0) {
-      if (ageDay > 31) {
-        setAgeDay(0);
-      }
-      if (ageYear > 0) {
-        if (
-          Number(ageYear) >= 15 &&
-          schemaData?.appUserInfo?.title === "Baby."
-        ) {
-          setAgeDay(0);
-          setAgeMonth(0);
-          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
-            setOpen(true);
-        } else {
-          if (e.target.value <= 11) {
-            setAgeMonth(e.target.value);
-            calculateDOBByMonth(e);
-            if (e.target.value <= 36 && ageDay <= 90) {
-              e.target.value <= 36 && ageDay <= 90
-                ? ageMonth
-                : (setTitleDatavalue(
-                    "All Combination of Month and Day should not exceed 3 year 3 month"
-                  ),
-                  setOpen(true));
-            }
-          } else {
-            setTitleDatavalue("month(s) should not be more then 11"),
-              setOpen(true);
-          }
-        }
-      } else {
-        setAgeMonth(e.target.value);
-        calculateDOBByMonth(e);
-        if (e.target.value <= 36 && ageDay <= 90) {
-          e.target.value <= 36 && ageDay <= 90
-            ? ageMonth
-            : (setTitleDatavalue(
-                "All Combination of Month and Day should not exceed 3 year 3 month"
-              ),
-              setOpen(true));
-        }
-      }
-    } else {
-      setTitleDatavalue("Months should not be more then 36 or less than 0"),
-        setOpen(true);
-    }
-    if (!ageYear && !ageDay && e.target.value.length <= 0) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null, //moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch
-        ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : null;
-      dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
-      setDobValidation(() => (date !== null ? false : true));
-    }
-  };
+  // };
 
-  const AgeValidationFunForBabyDay = (e: any) => {
-    setOpen(false);
-    if (e?.target?.value <= 90 && e?.target?.value >= 0) {
-      if (ageYear > 0 || ageMonth > 0) {
-        if (Number(ageYear) === 15) {
-          setAgeDay(0);
-          setAgeMonth(0);
-          setTitleDatavalue("Age should not be more then 15 Years for Baby"),
-            setOpen(true);
-        } else {
-          if (e.target.value <= 30) {
-            setAgeDay(e.target.value);
-            calculateDOBByDay(e);
-            if (ageMonth <= 36 && e.target.value <= 90) {
-              ageMonth <= 36 && e.target.value <= 90
-                ? ageDay
-                : (setTitleDatavalue(
-                    "All Combination of Month and Day should not exceed 3 year 3 month"
-                  ),
-                  setOpen(true),
-                  setAgeDay(0));
-            }
-          } else {
-            setTitleDatavalue("Day(s) should not be more then 30"),
-              setOpen(true);
-          }
-        }
-      } else {
-        setAgeDay(e.target.value);
-        calculateDOBByDay(e);
-        if (ageMonth <= 36 && e.target.value <= 90) {
-          ageMonth <= 36 && e.target.value <= 90
-            ? ageDay
-            : (setTitleDatavalue(
-                "All Combination of Month and Day should not exceed 3 year 3 month"
-              ),
-              setOpen(true),
-              setAgeDay(0));
-        }
-      }
-    } else {
-      setTitleDatavalue("Days should not be more then 90 or less than 0"),
-        setOpen(true);
-    }
-    if (!ageYear && !ageMonth && e.target.value.length <= 0) {
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null, // moment(new Date()).format("DD/MM/YYYY"),
-        dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-        ahllDobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
-      });
-      const date = generalDetails?.ahllDobInEpoch
-        ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
-        : generalDetails?.dobInEpoch
-        ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
-        : null;
-      dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
-      setDobValidation(() => (date !== null ? false : true));
-    }
-  };
+  // const AgeValidationFunForBabyMonth = (e: any) => {
+  //   setOpen(false);
+  //   if (e?.target?.value <= 36 && e?.target?.value >= 0) {
+  //     if (ageDay > 31) {
+  //       debugger
+  // setAgeDay(0);
+  //     }
+  //     if (ageYear > 0) {
+  //       if (
+  //         Number(ageYear) >= 15 &&
+  //         schemaData?.appUserInfo?.title === "Baby."
+  //       ) {
+  //         debugger
+  // setAgeDay(0);
+  //         setAgeMonth(0);
+  //         setTitleDatavalue("Age should not be more then 15 Years for Baby"),
+  //           setOpen(true);
+  //       } else {
+  //         if (e.target.value <= 11) {
+  //           setAgeMonth(e.target.value);
+  //           calculateDOBByMonth(e);
+  //           if (e.target.value <= 36 && ageDay <= 90) {
+  //             e.target.value <= 36 && ageDay <= 90
+  //               ? ageMonth
+  //               : (setTitleDatavalue(
+  //                 "All Combination of Month and Day should not exceed 3 year 3 month"
+  //               ),
+  //                 setOpen(true));
+  //           }
+  //         } else {
+  //           setTitleDatavalue("month(s) should not be more then 11"),
+  //             setOpen(true);
+  //         }
+  //       }
+  //     } else {
+  //       setAgeMonth(e.target.value);
+  //       calculateDOBByMonth(e);
+  //       if (e.target.value <= 36 && ageDay <= 90) {
+  //         e.target.value <= 36 && ageDay <= 90
+  //           ? ageMonth
+  //           : (setTitleDatavalue(
+  //             "All Combination of Month and Day should not exceed 3 year 3 month"
+  //           ),
+  //             setOpen(true));
+  //       }
+  //     }
+  //   } else {
+  //     setTitleDatavalue("Months should not be more then 36 or less than 0"),
+  //       setOpen(true);
+  //   }
+  //   if (!ageYear && !ageDay && e.target.value.length <= 0) {
+  //     setGeneralDetails({
+  //       ...generalDetails,
+  //       dob: null, //moment(new Date()).format("DD/MM/YYYY"),
+  //       dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //       ahllDobInEpoch: null, //moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //     });
+  //     const date = generalDetails?.ahllDobInEpoch
+  //       ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //       : generalDetails?.dobInEpoch
+  //         ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //         : null;
+  //     dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
+  //     // setDobValidation(() => (date !== null ? false : true));
+
+  //   }
+  //   DOBValidationHandler(ageYear, e.target.value, ageDay);
+  // };
+
+  // const AgeValidationFunForBabyDay = (e: any) => {
+  //   setOpen(false);
+  //   if (e?.target?.value <= 90 && e?.target?.value >= 0) {
+  //     if (ageYear > 0 || ageMonth > 0) {
+  //       if (Number(ageYear) === 15) {
+  //         debugger
+  // setAgeDay(0);
+  //         setAgeMonth(0);
+  //         setTitleDatavalue("Age should not be more then 15 Years for Baby"),
+  //           setOpen(true);
+  //       } else {
+  //         if (e.target.value <= 30) {
+  //           debugger
+  // setAgeDay(e.target.value);
+  //           calculateDOBByDay(e);
+  //           if (ageMonth <= 36 && e.target.value <= 90) {
+  //             ageMonth <= 36 && e.target.value <= 90
+  //               ? ageDay
+  //               : (setTitleDatavalue(
+  //                 "All Combination of Month and Day should not exceed 3 year 3 month"
+  //               ),
+  //                 setOpen(true),
+  //                 debugger
+  // setAgeDay(0);
+  //           }
+  //         } else {
+  //           setTitleDatavalue("Day(s) should not be more then 30"),
+  //             setOpen(true);
+  //         }
+  //       }
+  //     } else {
+  //       debugger
+  // setAgeDay(e.target.value);
+  //       calculateDOBByDay(e);
+  //       if (ageMonth <= 36 && e.target.value <= 90) {
+  //         ageMonth <= 36 && e.target.value <= 90
+  //           ? ageDay
+  //           : (setTitleDatavalue(
+  //             "All Combination of Month and Day should not exceed 3 year 3 month"
+  //           ),
+  //             setOpen(true),
+  //             debugger
+  // setAgeDay(0);
+  //       }
+  //     }
+  //   } else {
+  //     setTitleDatavalue("Days should not be more then 90 or less than 0"),
+  //       setOpen(true);
+  //   }
+  //   if (!ageYear && !ageMonth && e.target.value.length <= 0) {
+  //     setGeneralDetails({
+  //       ...generalDetails,
+  //       dob: null, // moment(new Date()).format("DD/MM/YYYY"),
+  //       dobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //       ahllDobInEpoch: null, // moment(moment(new Date()).format("DD/MM/YYYY")).unix(),
+  //     });
+  //     const date = generalDetails?.ahllDobInEpoch
+  //       ? moment(generalDetails?.ahllDobInEpoch * 1000).format("DD/MM/YYYY")
+  //       : generalDetails?.dobInEpoch
+  //         ? moment(generalDetails?.dobInEpoch * 1000).format("DD/MM/YYYY")
+  //         : null;
+  //     dateValue = date !== null ? date : null; //moment(new Date()).format("DD/MM/YYYY")
+  //     // setDobValidation(() => (date !== null ? false : true));
+
+  //   }
+  //   DOBValidationHandler(ageYear, ageMonth, e.target.value);
+  // };
 
   const MobileNumberValidation = (e: any) => {
     const regex = /^[0-9\b]+$/;
@@ -4789,8 +5152,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             : null
                                         }
                                         onChange={(e) => {
-                                          getAge(e);
                                           ValidateDobFunction();
+                                          calculateAge(e);
+                                          // getAge(e);
+
                                           setIsDateAuthentic(true);
                                           setGeneralDetails({
                                             ...generalDetails,
@@ -4798,7 +5163,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             dobInEpoch: moment(e).unix(),
                                           });
                                         }}
-                                        onBlur={(e) => AgeValidationFun(e)}
+                                        // onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                         showYearDropdown
                                         showMonthDropdown
@@ -4845,11 +5210,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 Date of Birth
                                 <span className="text-red-700 flex">*</span>
                               </label>
-                              {/* {console.log(
-                                dateValue,
-                                generalDetails?.dob,
-                                "rendering"
-                              )} */}
+
                               <Controller
                                 render={({ field }) =>
                                   dateValue !== "Invalid date" && (
@@ -4877,16 +5238,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         !router?.query?.comingFromPrism
                                       }
                                       onChange={(e) => {
-                                        getAge(e);
                                         ValidateDobFunction();
+                                        calculateAge(e);
+                                        // getAge(e);
                                         setIsDateAuthentic(true);
-                                        setGeneralDetails({
-                                          ...generalDetails,
-                                          dob: e,
-                                          dobInEpoch: moment(e).unix(),
-                                        });
+                                        // setGeneralDetails({
+                                        //   ...generalDetails,
+                                        //   dob: e,
+                                        //   dobInEpoch: moment(e).unix(),
+                                        // });
                                       }}
-                                      onBlur={(e) => AgeValidationFun(e)}
+                                      // onBlur={(e) => AgeValidationFun(e)}
                                       className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                       showYearDropdown
                                       showMonthDropdown
@@ -4962,7 +5324,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       e?.target?.value <= 15 &&
                                       e?.target?.value >= 0
                                         ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e),
+                                          DOBValidationHandler(
+                                            e.target.value,
+                                            ageMonth,
+                                            ageDay
+                                          ),
+                                          // calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
                                                 ? setAgeMonth(0)
@@ -4976,7 +5343,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           ),
                                           setOpen(true));
                                     }}
-                                    onBlur={(e) => AgeValidationFun(e)}
+                                    // onBlur={(e) => AgeValidationFun(e)}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                                     value={!ageYear ? "" : ageYear}
                                   />
@@ -5017,7 +5384,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           !router?.query?.comingFromPrism)
                                       }
                                       onChange={(e) => {
-                                        AgeValidationFunForBabyMonth(e);
+                                        DOBValidationHandler(
+                                          ageYear,
+                                          e.target.value,
+                                          ageDay
+                                        );
+                                        // AgeValidationFunForBabyMonth(e);
                                       }}
                                       id="age"
                                       className="block w-24	 placeholder:text-xs ml-2 border-gray-300 h-8 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5056,7 +5428,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       onChange={(e) => {
-                                        AgeValidationFunForBabyDay(e);
+                                        DOBValidationHandler(
+                                          ageYear,
+                                          ageMonth,
+                                          e.target.value
+                                        );
+                                        // AgeValidationFunForBabyDay(e);
                                       }}
                                       id="age"
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5084,12 +5461,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               >
                                 Years<span className="text-red-700">*</span>
                               </label>
-                              {/* {console.log(
-                                "renderingYearThree",
-                                ageYear,
-                                ageMonth,
-                                ageDay
-                              )} */}
+
                               <Controller
                                 render={({ field }) => (
                                   <input
@@ -5111,7 +5483,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       e?.target?.value <= 125 &&
                                       e?.target?.value >= 0
                                         ? (setAgeYear(e.target.value),
-                                          calculateDOBByYear(e),
+                                          DOBValidationHandler(
+                                            e.target.value,
+                                            ageMonth,
+                                            ageDay
+                                          ),
+                                          // calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
                                                 ? setAgeMonth(0)
@@ -5126,15 +5503,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           setOpen(true));
                                     }}
                                     className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                    // value={
-                                    //   ageYear >= 3 ? ageYear + " years" : 0
-                                    // }
-                                    // value={!ageYear ?'':ageYear <= 125?ageYear:(setTitleDatavalue("Years should not be more then 125"),
-                                    // setOpen(true))}
-                                    // value={!ageYear ? '' : ageYear}
                                     value={!ageYear ? "" : ageYear}
-                                    // onBlur={!ageYear ? '' : ageYear <= 125 ? ageYear : (setTitleDatavalue("Years should not be more then 125"),
-                                    //   setOpen(true))}
                                   />
                                 )}
                                 name="age"
@@ -5172,8 +5541,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //     calculateDOBByMonth(e);
                                       // }}
 
-                                      onChange={(e) =>
-                                        AgeValidationFunForMonth(e)
+                                      onChange={
+                                        (e) =>
+                                          DOBValidationHandler(
+                                            ageYear,
+                                            e.target.value,
+                                            ageDay
+                                          )
+                                        // AgeValidationFunForMonth(e)
                                       }
                                       id="age"
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5222,8 +5597,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) =>
-                                        AgeValidationFunForDay(e)
+                                      onChange={
+                                        (e) =>
+                                          DOBValidationHandler(
+                                            ageYear,
+                                            ageMonth,
+                                            e.target.value
+                                          )
+                                        //AgeValidationFunForDay(e)
                                       }
                                       id="age"
                                       className="block w-24	pl-3 placeholder:text-xs ml-2 h-8 border-gray-300 rounded-md p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"

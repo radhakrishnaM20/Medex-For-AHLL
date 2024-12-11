@@ -51,7 +51,7 @@ const VisitDetails = ({
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
 
-  const selectReview = () => {
+  const selectReview = async() => {
     setDisableButton(() => true);
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
@@ -65,7 +65,6 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-
       setConsultationDoctorData({ ...tempItem });
     }
     else {
@@ -82,8 +81,43 @@ const VisitDetails = ({
         departmentId: consultationData?.sku?.departmentInfo?.departmentId,
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
-
       setSelectedDoctorDetails(tempItem);
+
+      if (selectedAgreement?.discountPlans?.length === 1) {
+        const planInfo = await iamService.getDiscountPlanInfo(
+          selectedAgreement?.discountPlans?.[0]?.planId
+        );
+        let tempDiscountInfo = {
+          discountInfo: {
+            discountType: DiscountType?.PERCENTAGE,
+            discount: 0
+          },
+          discountStatus: "",
+          isApprovalRequired: false,
+          isDocumentsRequired: false,
+          planId: "",
+          planName: "",
+          planCategory: "",
+        };
+        tempDiscountInfo.isApprovalRequired =
+          planInfo?.data?.discountPlan?.isApprovalRequired;
+        tempDiscountInfo.isDocumentsRequired =
+          planInfo?.data?.discountPlan?.isDocumentsRequired;
+        tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+        tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+        tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+  
+        if (tempDiscountInfo?.isApprovalRequired === true) {
+          tempDiscountInfo.discountStatus = DiscountStatus.pending;
+        } else {
+          tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+        }
+  
+        setApiSchemaData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+        
+        setDiscountInfo({ ...planInfo?.data?.discountPlan });
+      }
+
       onItemSelected(tempItem);
     }
     if (setVisitAction) {
@@ -93,7 +127,7 @@ const VisitDetails = ({
 
   };
 
-  const selectNew = () => {
+  const selectNew = async() => {
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
@@ -106,9 +140,9 @@ const VisitDetails = ({
         departmentId: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityId,
         departmentName: bookAppointmentData?.doctorInfo?.specialityInfo?.specialityName
       }
-      
+
       setConsultationDoctorData({ ...tempItem });
-      
+
       setOpen(false);
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
@@ -125,12 +159,13 @@ const VisitDetails = ({
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
       setSelectedDoctorDetails(tempItem);
+
       onItemSelected(tempItem);
     }
     if (setVisitAction) {
       setVisitAction(() => true);
     }
-  
+
   };
 
   const loggedInUser: any = useAppSelector(
@@ -138,7 +173,7 @@ const VisitDetails = ({
   );
 
   const onItemSelected = async (items: any) => {
-    
+
     setCheckOutButtonDisbale(() => true)
     setShown(() => false);
     let serviceValidate = false;
@@ -191,7 +226,7 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-
+   
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable
@@ -499,13 +534,13 @@ const VisitDetails = ({
 
         lineItemsSchema.inclusions = inclusions;
       }
-      
+
       selectedAgreement?.cntRateCards?.map((objRates: any) => {
-        if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='increment' &&objRates?.appliedValue) {
+        if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType === 'increment' && objRates?.appliedValue) {
           lineItemsSchema.price = Number(lineItemsSchema?.price) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) + (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
-        else  if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType==='decrement' &&objRates?.appliedValue) {
+        else if (objRates?.doctorRateCardId === items?.rateCardId && objRates?.appliedType === 'decrement' && objRates?.appliedValue) {
           lineItemsSchema.price = Number(lineItemsSchema?.price) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.price));
           lineItemsSchema.unitPrice = Number(lineItemsSchema?.unitPrice) - (Number(objRates?.appliedValue) / 100 * Number(lineItemsSchema?.unitPrice));
         }
@@ -825,7 +860,7 @@ const VisitDetails = ({
       applyDiscountForDiscretionaryDiscount(discountPlanInfo, tempTableItemData);
     }
   }
-
+  console.log(selectedDoctorDetails, selectedAgreement, "selectedDoctorDetailsselectedDoctorDetails");
   return (
     <div>
       {visitData?.visitDetails?.length ? (
@@ -846,7 +881,6 @@ const VisitDetails = ({
                     <span className="text-sm font-semibold inline-block py-1 px-2  rounded text-zinc-900 bg-zinc-100 uppercase last:mr-0 mr-1">
                       {count == 1 ? "Consultation Visit" : "Review Visit"}
                     </span>
-                    {/* <span className="text-gray-800 ml-4"></span> */}
                   </div>
                 </div>
               );
@@ -882,6 +916,12 @@ const VisitDetails = ({
                   >
                     Review Tariff
                   </th>
+                  <th
+                    scope="col"
+                    className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                  >
+                    Applicable Tariff
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -900,6 +940,9 @@ const VisitDetails = ({
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                         ₹{consultationDoctorData[0]?.reviewVisitTariff}
                       </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        ₹{consultationDoctorData[0]?.reviewVisitTariff}
+                      </td>
                     </tr> :
                     <tr className="border-b">
                       <td className="px-6 py-4  whitespace-nowrap text-sm font-medium text-gray-900">
@@ -912,11 +955,27 @@ const VisitDetails = ({
                         {visitData?.reviewDaysLeft}
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                        ₹{selectedDoctorDetails?.reviewVisitTariff}
+                        ₹{(Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)}
+                      </td>
+                      <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                        ₹{
+                        selectedAgreement?.cntRateCards?.length > 0
+                        ? selectedAgreement?.cntRateCards?.map((objRates: any) => {
+                          
+                          if (objRates?.doctorRateCardId === selectedDoctorDetails?.rateCardId) {
+                            if (objRates?.appliedType === 'increment' && objRates?.appliedValue) {
+                              return (Number(selectedDoctorDetails?.reviewVisitTariff) + (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
+                            } else if (objRates?.appliedType === 'decrement' && objRates?.appliedValue) {
+                              return (Number(selectedDoctorDetails?.reviewVisitTariff) - (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
+                            }
+                          }
+                          return Number(selectedDoctorDetails?.reviewVisitTariff).toFixed(2);
+                        })[0]
+                        : (Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)
+                        }
                       </td>
                     </tr>
                 }
-
               </tbody>
             </table>
           </div>
@@ -974,6 +1033,12 @@ const VisitDetails = ({
                       >
                         New Tariff
                       </th>
+                      <th
+                        scope="col"
+                        className="text-sm font-medium text-gray-900 px-6 py-4 text-left"
+                      >
+                        Applicable Tariff
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -986,10 +1051,13 @@ const VisitDetails = ({
                           {consultationDoctorData?.[0]?.numberOfReviewsAllowed}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          ₹{consultationDoctorData?.[0]?.reviewVisitTariff}
+                          ₹{(Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)}
                         </td>
                         <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          ₹{consultationDoctorData?.[0]?.newVisitTariff}
+                          ₹{(Number(selectedDoctorDetails?.newVisitTariff) || 0).toFixed(2)}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{(Number(selectedDoctorDetails?.newVisitTariff) || 0).toFixed(2)}
                         </td>
                       </tr> :
                       <tr className="border-b">
@@ -1000,10 +1068,27 @@ const VisitDetails = ({
                           {selectedDoctorDetails?.numberOfReviewsAllowed}
                         </td>
                         <td className="text-sm text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          ₹{selectedDoctorDetails?.reviewVisitTariff}
+                          ₹{(Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)}
                         </td>
                         <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
-                          ₹{selectedDoctorDetails?.newVisitTariff}
+                          ₹{(Number(selectedDoctorDetails?.newVisitTariff) || 0).toFixed(2)}
+                        </td>
+                        <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
+                          ₹{
+                            selectedAgreement?.cntRateCards?.length > 0
+                              ? selectedAgreement?.cntRateCards?.map((objRates: any) => {
+                                
+                                if (objRates?.doctorRateCardId === selectedDoctorDetails?.rateCardId) {
+                                  if (objRates?.appliedType === 'increment' && objRates?.appliedValue) {
+                                    return (Number(selectedDoctorDetails?.newVisitTariff) + (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.newVisitTariff))).toFixed(2);
+                                  } else if (objRates?.appliedType === 'decrement' && objRates?.appliedValue) {
+                                    return (Number(selectedDoctorDetails?.newVisitTariff) - (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.newVisitTariff))).toFixed(2);
+                                  }
+                                }
+                                return Number(selectedDoctorDetails?.newVisitTariff).toFixed(2);
+                              })[0]
+                              : (Number(selectedDoctorDetails?.newVisitTariff) || 0).toFixed(2)
+                          }
                         </td>
                       </tr>
                     }

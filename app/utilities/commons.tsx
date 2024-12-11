@@ -14,40 +14,57 @@ export const dobInEpochToAge = (dob: any) => {
     return false;
   } else {
     var currentDate = new Date(dob);
-    var diffYears = currentDate.getFullYear();
-    var diffMonths = currentDate.getMonth();
-    var diffDays = currentDate.getDate();
+    // var diffYears = currentDate.getFullYear();
+    // var diffMonths = currentDate.getMonth();
+    // var diffDays = currentDate.getDate();
 
-    var now = new Date();
-    var currentYear = now.getFullYear();
-    var currentMonth = now.getMonth();
-    var currentDay = now.getDate();
+    // var now = new Date();
+    // var currentYear = now.getFullYear();
+    // var currentMonth = now.getMonth();
+    // var currentDay = now.getDate();
 
-    let yearAge = currentYear - diffYears;
+    // let yearAge = currentYear - diffYears;
 
-    let monthAge;
-    if (currentMonth >= diffMonths) {
-      monthAge = currentMonth - diffMonths;
-    } else {
+    // let monthAge;
+    // if (currentMonth >= diffMonths) {
+    //   monthAge = currentMonth - diffMonths;
+    // } else {
+    //   yearAge--;
+    //   monthAge = 12 + currentMonth - diffMonths;
+    // }
+
+    // let dateAge;
+    // if (currentDay >= diffDays) {
+    //   dateAge = currentDay - diffDays;
+    // } else {
+    //   monthAge--;
+    //   dateAge = 31 + currentDay - diffDays;
+
+    //   if (monthAge < 0) {
+    //     yearAge--;
+    //     monthAge = 11; // Set to 11 if borrowing a month
+    //   }
+    // }
+
+    let today = new Date();
+
+    let yearAge = today.getFullYear() - currentDate?.getFullYear();
+    let monthAge = today.getMonth() - currentDate?.getMonth();
+    let dateAge = today.getDate() - currentDate?.getDate();
+    // dateAge += 1;
+    if (monthAge < 0) {
       yearAge--;
-      monthAge = 12 + currentMonth - diffMonths;
+      monthAge += 12;
     }
 
-    let dateAge;
-    if (currentDay >= diffDays) {
-      dateAge = currentDay - diffDays;
-    } else {
+    if (dateAge < 0) {
       monthAge--;
-      dateAge = 31 + currentDay - diffDays;
-
-      if (monthAge < 0) {
-        yearAge--;
-        monthAge = 11; // Set to 11 if borrowing a month
-      }
+      const lastMonth = new Date(today?.getFullYear(), today?.getMonth(), 0);
+      dateAge += lastMonth.getDate();
     }
-
     // Constructing the age string
     let ageParts = [];
+    if(yearAge%4)
     if (yearAge > 0) {
       ageParts.push(`${yearAge}Yrs`);
     }
