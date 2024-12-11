@@ -41,8 +41,10 @@ export const getServerSideProps = async (context: any) => {
     footerContentPref = getScopes?.preferenceInfo?.footerLogo ? getScopes?.preferenceInfo?.footerLogo : null;
 
     let ResourceInfoFromEMRSchema: any = {};
+
+    let doctor 
     if (getData?.prescribedInfo?.doctorId) {
-      emrResourceInfoFromEMR = await iamService.getSignature(getData?.prescribedInfo?.doctorId,context?.query?.authToken).then((objDoc: any) => {
+      emrResourceInfoFromEMR = await iamService.getSignature(getData?.prescribedInfo?.doctorId, context?.query?.authToken).then((objDoc: any) => {
         if (objDoc?.data?.resource?.length > 0) {
           ResourceInfoFromEMRSchema = {
             qualification: objDoc?.data?.resource?.qualification,
@@ -57,24 +59,23 @@ export const getServerSideProps = async (context: any) => {
       if (!emrResourceInfoFromEMR?.qualification || !emrResourceInfoFromEMR?.registrationId) {
         emrResourceInfoFromEMR = await emrService.getEmrResourceInfo(getData?.prescribedInfo?.doctorId).then((res) => {
           if (res?.data?.data?.length > 0) {
-            res?.data?.data?.forEach((item: any) => {
-              if (getData?.prescribedInfo?.doctorId === item?.attributes?.providerId) {
-                ResourceInfoFromEMRSchema = {
-                  qualification: item?.attributes?.qualification,
-                  registrationId: item?.attributes?.registrationId,
-                  fullName: item?.attributes?.fullName
-                };
-              }
+            const data = res?.data?.data?.find((item: any) => {
+              item?.attributes?.providerId === getData?.prescribedInfo?.doctorId
             });
+            ResourceInfoFromEMRSchema = {
+              qualification: data?.attributes?.qualification,
+              registrationId: data?.attributes?.registrationId,
+              fullName: data?.attributes?.fullName
+            };
           }
           return ResourceInfoFromEMRSchema;
         });
       }
-    }
+    } 
 
     if (getData?.conductingDoctorInfo?.conductedById) {
       let ResourceInfoFromEMRSchema1: any = {};
-      emrDoctorInfoFromEMR = await iamService.getSignature(getData?.conductingDoctorInfo?.conductedById,context?.query?.authToken).then((objDoc: any) => {
+      emrDoctorInfoFromEMR = await iamService.getSignature(getData?.conductingDoctorInfo?.conductedById, context?.query?.authToken).then((objDoc: any) => {
         if (objDoc?.data?.resource?.length > 0) {
           ResourceInfoFromEMRSchema1 = {
             qualification: objDoc?.data?.resource?.qualification,
@@ -114,7 +115,7 @@ export const getServerSideProps = async (context: any) => {
     };
   } catch (error: any) {
     // console.log("cardiologyDataApi", error?.message);
-    
+
     // Ensure a return in case of an error
     return {
       props: {

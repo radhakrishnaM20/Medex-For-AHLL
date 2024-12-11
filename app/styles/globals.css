@@ -183,3 +183,9 @@
             height: 100%;
         }
 }
+
+.ant-select-selector {
+    border-radius: 6px !important;
+    border: 1px solid black !important; 
+    height: 38px !important;
+}
