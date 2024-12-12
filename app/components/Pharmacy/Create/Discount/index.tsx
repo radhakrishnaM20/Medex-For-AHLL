@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import { Button, InputNumber, message, Popover, Select } from "antd";
 
-import DebounceSelect from "../CustomerData/DebounceVirtualSelect";
+import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import { PREFERENCE_TYPES } from "../../../../constants";
@@ -19,6 +19,8 @@ import {
 } from "../../../../redux/slices/pharmacyorders";
 import { InformationCircleIcon } from "@heroicons/react/outline";
 import ordersService from "../../../../services/orders.service";
+
+import "antd/dist/antd.css";
 
 type InitialStateType = {
   discountType: string | null;

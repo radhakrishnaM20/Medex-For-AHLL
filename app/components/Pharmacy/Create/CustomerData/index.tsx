@@ -19,6 +19,7 @@ import { BellIcon } from "@heroicons/react/outline";
 import { ArrowRightIcon } from "@heroicons/react/solid";
 import moment from "moment";
 
+import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
 import {
   addProductsToOrder,
   tagDoctorToOrder,
@@ -40,11 +41,10 @@ import {
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import ordersService from "../../../../services/orders.service";
-import DebounceSelect from "./DebounceVirtualSelect";
+import { PREFERENCE_TYPES } from "../../../../constants";
 import CustomerModal from "./CustomerModal";
 
 import "antd/dist/antd.css";
-import { PREFERENCE_TYPES } from "../../../../constants";
 
 const CustomerDataComponent = () => {
   const { TextArea } = Input;
