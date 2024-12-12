@@ -34,6 +34,7 @@ import {
   UserIcon,
 } from "@heroicons/react/outline";
 import dayjs from "dayjs";
+import EmptyIcon from "../../public/images/no_data.svg";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -343,12 +344,11 @@ export const SearchCommandPalette = ({
     }
   };
   const setPatientJSONData = async (uhid: any) => {
-    // setOpen(true);
-    // setAlertForSelectRelation();
+    debugger
     const medexUser = await usersService.getUserByUHID(uhid);
-    // console.log(medexUser, "medexUsermedexUser")
     if (!familyTag) {
       if (medexUser) {
+        setShow(false);
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
         setSelectedUhid(uhid);
@@ -356,18 +356,14 @@ export const SearchCommandPalette = ({
       }
     } else {
       setFamilyMemberdata(() => medexUser);
-
       goBackToDashboard(() => medexUser);
       if (familyTag) {
-        // router.push({
-        //   pathname: `/customer/${primaryUser.medexUID}`,
-        //   // param: `${primaryUser.medexUID}`
-        // }, 'customer');
+        setShow(false);
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
     }
-    setShow(false);
   };
+
   const clearLocalStorage = useCallback(() => {
     localStorage.removeItem("userPhoneNumber");
     localStorage.removeItem("userUhid");
@@ -442,22 +438,6 @@ export const SearchCommandPalette = ({
       event.preventDefault();
       return () => clearTimeout(timeout);
     }
-    // if (showLoader === false) {
-    //   if (
-    //     ["Enter", "Tab"].includes(event.key) ||
-    //     [13, 9].includes(event.keyCode)
-    //   ) {
-    //     if (event.keyCode === 13) {
-
-    //     }
-    //     event.preventDefault();
-    //   } else if (
-    //     event.key === "Escape" ||
-    //     event.keyCode === 27
-    //   ) {
-    //     usersData.length && setUsersData([]);
-    //   }
-    // }
   };
 
   const relationMapping = async () => {
@@ -657,9 +637,6 @@ export const SearchCommandPalette = ({
             const objfamily = await iamService
               .postFamilyTags({ ...familySchema })
               .then(() => displayuserDetails());
-            // console.log("family tagging", objfamily);
-            // setAlertMessage("You Added Family Member Successfully"),
-            // setAlertMessageStatus(true);
           }
         }
       } else {
@@ -729,11 +706,26 @@ export const SearchCommandPalette = ({
   useEffect(() => {
     setUsersData(null);
     setSearchInput(null);
-  },[]);
+  }, [show]);
 
   function convertEpochToFormattedDate(epoch: any) {
     return dayjs.unix(epoch).format("DD/MM/YYYY"); // 'A' is for AM/PM
-  };
+  }
+
+  function renderFooter() {
+    return (
+      <>
+      { usersData && <div className="flex items-center justify-end gap-2">
+          <Button className="bg-[#FBBF24] text-white border-[#FBBF24]">Book New Appointment</Button>
+          <Button
+            className="bg-[#0A91B1] text-white border-[#0A91B1]"
+          >
+            Register New Customer
+          </Button>
+        </div>}
+      </>
+    );
+  }
 
   return (
     <Modal
@@ -742,12 +734,13 @@ export const SearchCommandPalette = ({
       onCancel={() => setShow(false)}
       onClose={() => setShow(false)}
       className="p-0 w-3/5"
-      footer=""
+      footer={renderFooter}
     >
       <Divider className="w-full mt-0 mb-4" />
       <Input
         allowClear
         suffix={<SearchIcon width={18} height={18} />}
+        value={searchInput}
         onChange={(e: any) => setSearchInput(e.target.value)}
         onPressEnter={() => handleSearch()}
         className="rounded-md border-gray-200 w-full h-8 text-sm"
@@ -773,49 +766,62 @@ export const SearchCommandPalette = ({
                     itemLayout="horizontal"
                     dataSource={usersData}
                     renderItem={(userInfo: any) => (
-                      <List.Item actions={[<a key="list-loadmore-edit">View Profile</a>, <a key="list-loadmore-more">Book</a>]} onClick={() => setActiveCustomer(userInfo)}>
+                      <List.Item
+                        actions={[
+                          <a className="text-blue-500" onClick={() => setPatientJSONData(userInfo.uhid)} key="list-loadmore-edit">View Profile</a>,
+                          <a className="text-[#FBBF24]"  key="list-loadmore-more">Book Appointment</a>,
+                        ]}
+                        onClick={() => setActiveCustomer(userInfo)}
+                      >
                         <List.Item.Meta
-                          avatar={ userInfo.dp && userInfo.dp.length > 0 ? (
-                            <Avatar
-                              size={32}
-                              className="bg-white border-slate-400 mt-2"
-                              src={userInfo.dp}
-                            />
-                          ) : (
-                            <Avatar
-                              size={28}
-                              className="bg-white border-slate-400 mt-2"
-                              icon={
-                                <UserIcon
-                                  width={22}
-                                  height={22}
-                                  color="#94a3b8"
-                                />
-                              }
-                            />)}
-                          title={<div className="text-base">
-                            {userInfo.fullName
-                              ? userInfo.fullName
-                              : userInfo.firstName + " " + userInfo.lastName}
-                          </div>}
-                          description={`${userInfo.uhid} | ${userInfo.gender} | ${userInfo.email ? userInfo.email: "--"} | ${userInfo.ahllDobInEpoch ? convertEpochToFormattedDate(userInfo.ahllDobInEpoch) : "--"}`}
+                          avatar={
+                            userInfo.dp && userInfo.dp.length > 0 ? (
+                              <Avatar
+                                size={32}
+                                className="bg-white border-slate-400 mt-2"
+                                src={userInfo.dp}
+                              />
+                            ) : (
+                              <Avatar
+                                size={28}
+                                className="bg-white border-slate-400 mt-2"
+                                icon={
+                                  <UserIcon
+                                    width={22}
+                                    height={22}
+                                    color="#94a3b8"
+                                  />
+                                }
+                              />
+                            )
+                          }
+                          title={
+                            <div className="text-base">
+                              {userInfo.fullName
+                                ? userInfo.fullName
+                                : userInfo.firstName + " " + userInfo.lastName}
+                            </div>
+                          }
+                          description={`${userInfo.uhid} | ${
+                            userInfo.gender
+                          } | ${userInfo.email ? userInfo.email : "--"} | ${
+                            userInfo.ahllDobInEpoch
+                              ? convertEpochToFormattedDate(
+                                  userInfo.ahllDobInEpoch
+                                )
+                              : "--"
+                          }`}
                         />
                       </List.Item>
                     )}
                   ></List>
-                  <div className="flex items-center justify-end gap-2">
-                    <Button
-                      className="bg-[#0A91B1]"
-                      icon={<PlusIcon width={16} height={16} />}
-                    >
-                      Register New Customer
-                    </Button>
-                    <Button>Book New Appointment</Button>
-                  </div>
                 </div>
               </div>
             ) : (
-              <div>No Users Found</div>
+              <div className="flex flex-col justify-center items-center">
+                <EmptyIcon />
+                <span>No Users Found</span>
+              </div>
             )
           ) : (
             <></>

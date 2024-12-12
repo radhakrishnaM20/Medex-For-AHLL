@@ -94,7 +94,7 @@ const BillingInfo = () => {
   return (
     <Row gutter={[16, 16]} justify="start">
       {/* First Card (70%) */}
-      <Col xs={24} sm={16} md={17} lg={17} span={17}>
+      <Col xs={24} sm={24} md={24} lg={17} span={17}>
         <Card id="datatableClass" className="h-max shadow-md">
           <DataTableComponent
             loading={loading}
@@ -110,7 +110,7 @@ const BillingInfo = () => {
       </Col>
 
       {/* Second Card (30%) */}
-      <Col xs={24} sm={8} md={7} lg={7} span={7}>
+      <Col xs={24} sm={24} md={24} lg={7} span={7}>
         <Card className="shadow-md" style={{ height: "336px", overflow: "scroll"}}>
           <Suspense fallback={<></>}>
             <LazyPieChart {...pieData} loading={loading} />

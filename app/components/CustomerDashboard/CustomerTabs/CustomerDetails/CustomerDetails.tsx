@@ -181,6 +181,7 @@ const CustomerDetails = (props: any) => {
                 />
                 <Statistic
                   title="Employee Id"
+                  formatter={(value: any) => <>{value}</>}
                   value={customerInfo?.employerInfo?.employeeId}
                 />
               </div>
