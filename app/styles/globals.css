@@ -320,3 +320,7 @@ a:hover #iconWrapper {
     /* background: white; */
     /* width: max-content !important; */
 }
+
+#pharmacyTable .ant-table-container .ant-table-body table .ant-table-tbody .ant-table-placeholder .ant-table-expanded-row-fixed .ant-empty {
+    height: calc(100vh - 402px);
+}

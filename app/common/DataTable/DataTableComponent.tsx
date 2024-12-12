@@ -2,10 +2,11 @@ import { ConfigProvider, Empty, Table, TableProps } from "antd";
 
 type DataTableProps = {
   loading: boolean;
+  id?: string
   columns: TableProps<any>["columns"];
   dataSource: any[];
-  title: any;
-  footer: any;
+  title?: any;
+  footer?: any;
   rowKey: any;
   scrollY: number;
   className?: string;
@@ -14,7 +15,7 @@ type DataTableProps = {
 };
 
 const DataTable = (props: DataTableProps) => {
-  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText } = props;
+  const { loading, columns, dataSource, title, footer, rowKey, scrollY, className, styles, emptyText, id } = props;
 
   const renderEmpty = (componentName: any) => {
     if (componentName === "Table.filter") {
@@ -27,8 +28,6 @@ const DataTable = (props: DataTableProps) => {
     }
   };
 
-  console.log(styles)
-
   return (
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
@@ -37,6 +36,7 @@ const DataTable = (props: DataTableProps) => {
         rowKey={rowKey}
         title={title}
         footer={footer}
+        id={id}
         bordered
         scroll={{ x: "max-content", y: scrollY }}
         pagination={false}

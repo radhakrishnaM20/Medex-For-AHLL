@@ -3,12 +3,10 @@ import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   Col,
-  ConfigProvider,
   Divider,
   Empty,
   Row,
   Statistic,
-  Table,
   TableColumnsType,
   Tooltip,
 } from "antd";
@@ -26,12 +24,14 @@ import "antd/dist/antd.css";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import { convertIntoOrderObj } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
 
 const LineItemsComponent = memo(() => {
   // state variables
   const router: NextRouter = useRouter();
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products, activeOrder, activeDiscount } =
+    useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [openProductSearchModal, setOpenProductSearchModal] =
     useState<boolean>(false);
@@ -44,12 +44,13 @@ const LineItemsComponent = memo(() => {
   async function clearProduct(record: any) {
     let productList: any[] = store.getState().pharmacyOrders.products;
     if (productList.length !== 1) {
-      let returnRecordQty: boolean = await pharmacyUsersService.returnQtyForItem({
-        location_id: 19,
-        item_id: record.itemId,
-        batch_no: record.batchInfo.batchNo,
-        return_qty: record.quantity,
-      });
+      let returnRecordQty: boolean =
+        await pharmacyUsersService.returnQtyForItem({
+          location_id: 19,
+          item_id: record.itemId,
+          batch_no: record.batchInfo.batchNo,
+          return_qty: record.quantity,
+        });
       if (returnRecordQty) {
         console.log(`returned-${record.quantity}`);
         let filterProds = productList.filter((item: any) => {
@@ -91,6 +92,7 @@ const LineItemsComponent = memo(() => {
       dataIndex: "itemName",
       key: "itemName",
       fixed: "left",
+      width: 200,
       render(value: any, record: any, index: any) {
         return <div style={{ width: "200px" }}>{value}</div>;
       },
@@ -233,12 +235,12 @@ const LineItemsComponent = memo(() => {
                     setEditProduct(record.itemId);
                     setOpenProductSearchModal(true);
                   }}
-                  disabled={record.discountInfo.discount > 0 ? true: false}
+                  disabled={record.discountInfo.discount > 0 ? true : false}
                   type="link"
                   icon={<PencilIcon color="#000" width={20} height={20} />}
                 ></Button>
               </Tooltip>
-             <Tooltip placement="bottom" title="Remove Item">
+              <Tooltip placement="bottom" title="Remove Item">
                 <Button
                   onClick={() => clearProduct(record)}
                   disabled={products.length === 1}
@@ -322,7 +324,8 @@ const LineItemsComponent = memo(() => {
               count += parseFloat(discountAmount);
             } else {
               let discountAmount =
-                (product.quantity * product.unitPrice) *
+                product.quantity *
+                product.unitPrice *
                 (product.discountInfo.discount / 100);
               count += discountAmount;
               return;
@@ -354,26 +357,17 @@ const LineItemsComponent = memo(() => {
             disabled={Object.keys(customerInfo).length === 0 || disable}
           />
         </div>
-        <ConfigProvider renderEmpty={renderEmpty}>
-          <Table
-            loading={loading}
-            scroll={{ x: "max-content", y: 240 }}
-            rowKey={(record: any) => `${record.itemCode}-${record.batchInfo.batchNo}`}
-            dataSource={productsAvailable}
-            bordered
-            locale={{
-              emptyText: (
-                <Empty
-                  className="h-max flex flex-col justify-center items-center"
-                  description="No Data Found"
-                ></Empty>
-              ),
-            }}
-            className="rounded-none"
-            pagination={false}
-            columns={columnVals}
-          ></Table>
-        </ConfigProvider>
+        <DataTable
+          loading={loading}
+          rowKey={(record: any) =>
+            `${record.itemCode}-${record.batchInfo.batchNo}`
+          }
+          dataSource={productsAvailable}
+          scrollY={240}
+          columns={columnVals}
+          className="rounded-none"
+          emptyText="No Line Items Found"
+        />
         {products.length > 0 && <ApplyDiscountOnOrder lineItems={products} />}
         <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">

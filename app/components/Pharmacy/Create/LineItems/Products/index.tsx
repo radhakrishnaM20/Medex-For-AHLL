@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, InputNumber, message, Modal, Table } from "antd";
+import { Button, InputNumber, message, Modal } from "antd";
 
-import { convertIntoOrderObj, lineItemsFormat, roundToTwo } from "../../../../../utilities/commons";
+import DataTable from "../../../../../common/DataTable/DataTableComponent";
+import {
+  convertIntoOrderObj,
+  lineItemsFormat,
+  roundToTwo,
+} from "../../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
 import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
@@ -25,10 +30,11 @@ const ProductData = (props: ProductDataPropType) => {
     props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
-  const { products, customerInfo, activeOrder, referredDoctor } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
   );
+  const { products, customerInfo, activeOrder, referredDoctor } =
+    useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [quantities, setQuantities] = useState<any>({});
   const [error, setError] = useState<any>({});
@@ -158,69 +164,72 @@ const ProductData = (props: ProductDataPropType) => {
         return <div style={{ width: "94px" }}>{record.unitPrice}</div>;
       },
     },
-    // {
-    //   title: "MRP",
-    //   dataIndex: "mrp",
-    //   key: "mrp",
-    //   render: (value: any) => {
-    //     return <div style={{ width: "94px" }}>{value}</div>;
-    //   },
-    // },
   ];
+
+  async function renderProductsView() {
+    try {
+      let result = await pharmacyService.searchProductsInFacility({
+        facility: decodedTokenInfo.facility.facilityDisplayId,
+        search: productString,
+      });
+      if (result && result.items_data) {
+        let finalProducts: any[] = [];
+        let productsList = lineItemsFormat(result.items_data);
+        let productQuantites: any = {};
+        for (let i = 0; i < productsList.length; i++) {
+          let item: any = productsList[i];
+          let getAvailableQty: any =
+            await pharmacyService.getAvailableQtyForABatchInItem({
+              location_id: decodedTokenInfo.facility.facilityDisplayId,
+              item_id: item.itemId,
+              batch_no: item.batchInfo.batchNo,
+            });
+          let existingProduct: any = products.find(
+            (product: any) =>
+              product.itemCode === item.itemCode &&
+              product.batchInfo.batchNo === item.batchInfo.batchNo
+          );
+          if (existingProduct) {
+            productQuantites[
+              `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
+            ] = existingProduct.quantity;
+            item = {
+              ...item,
+              batchInfo: {
+                ...item.batchInfo,
+                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + existingProduct.quantity,
+              },
+            };
+          } else {
+            item = {
+              ...item,
+              batchInfo: {
+                ...item.batchInfo,
+                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + item.quantity,
+              },
+            };
+          }
+          finalProducts.push(item);
+        }
+        products.forEach((item: any) => {
+          productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] =
+            item.quantity;
+        });
+        setQuantities(productQuantites);
+        setAvailableProducts(finalProducts);
+      } else {
+        setAvailableProducts([]);
+      }
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
 
   // side-effects
   useEffect(() => {
     if (productString !== "" && typeof productString !== "object") {
-      (async () => {
-        let result = await pharmacyService.searchProductsInFacility({
-          facility: decodedTokenInfo.facility.facilityDisplayId,
-          search: productString,
-        });
-        if (result && result.items_data) {
-          let finalProducts: any[] = [];
-          let productsList = lineItemsFormat(result.items_data);
-          let productQuantites: any = {};
-          for (let i = 0; i < productsList.length; i++) {
-            let item: any = productsList[i];
-            let getAvailableQty: any =
-              await pharmacyService.getAvailableQtyForABatchInItem({
-                location_id: decodedTokenInfo.facility.facilityDisplayId,
-                item_id: item.itemId,
-                batch_no: item.batchInfo.batchNo,
-              });
-              let existingProduct: any = products.find((product: any) => product.itemCode === item.itemCode && product.batchInfo.batchNo === item.batchInfo.batchNo);
-              if (existingProduct) {
-                productQuantites[
-                  `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
-                ] = existingProduct.quantity;
-                item = {
-                  ...item,
-                  batchInfo: {
-                    ...item.batchInfo,
-                    availableQuantity: getAvailableQty + existingProduct.quantity,
-                  },
-                };
-              } else {
-                item = {
-                  ...item,
-                  batchInfo: {
-                    ...item.batchInfo,
-                    availableQuantity: getAvailableQty + item.quantity,
-                  },
-                };
-            }
-            finalProducts.push(item);
-          }
-          products.forEach((item: any) => {
-            productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] =
-              item.quantity;
-          });
-          setQuantities(productQuantites);
-          setAvailableProducts(finalProducts);
-        } else {
-          setAvailableProducts([]);
-        }
-      })();
+      renderProductsView();
     }
   }, [productString]);
 
@@ -234,7 +243,7 @@ const ProductData = (props: ProductDataPropType) => {
   async function consumeOrReturnQtysForItem(
     type: string,
     item: any,
-    quantity: number,
+    quantity: number
   ): Promise<boolean> {
     try {
       let lineItem: any = { ...item };
@@ -282,8 +291,8 @@ const ProductData = (props: ProductDataPropType) => {
     gstPer: number,
     discountInfo?: { discount: number; discountType: string }
   ) => {
-    const taxAmount = ((unitPrice * quantity) * gstPer) / 100;
-    const totalBeforeDiscount = (unitPrice * quantity);
+    const taxAmount = (unitPrice * quantity * gstPer) / 100;
+    const totalBeforeDiscount = unitPrice * quantity;
 
     let priceAfterDiscount = unitPrice * quantity;
     let taxAfterDiscount = taxAmount;
@@ -296,7 +305,7 @@ const ProductData = (props: ProductDataPropType) => {
     }
 
     return {
-      price: roundToTwo((unitPrice * quantity) - taxAmount),
+      price: roundToTwo(unitPrice * quantity - taxAmount),
       netValue: roundToTwo(totalBeforeDiscount),
       taxAmount: roundToTwo(taxAmount),
       taxAfterDiscount: roundToTwo(taxAfterDiscount),
@@ -318,7 +327,9 @@ const ProductData = (props: ProductDataPropType) => {
 
         if (itemPresent && quantities[item] > 0) {
           const findIndex = productPayload.findIndex(
-            (product: any) => product.itemCode === itemPresent.itemCode && product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
+            (product: any) =>
+              product.itemCode === itemPresent.itemCode &&
+              product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
           );
 
           // Calculate pricing details
@@ -346,24 +357,39 @@ const ProductData = (props: ProductDataPropType) => {
               productPayload.push(newItem);
             } else {
               message.error(
-                `Error while consuming item quantity for item: ${item}`, 2
+                `Error while consuming item quantity for item: ${item}`,
+                2
               );
             }
           } else {
-            let quantityToCheck: number = productPayload[findIndex].quantity - quantities[item];
+            let quantityToCheck: number =
+              productPayload[findIndex].quantity - quantities[item];
             if (quantityToCheck > 0) {
               // If item exists, handle return and update with new quantity
               const returnItem = await consumeOrReturnQtysForItem(
                 "return",
-                productPayload[findIndex], quantityToCheck
+                productPayload[findIndex],
+                quantityToCheck
               );
               if (!returnItem) {
-                message.error(`Error while returning the item quantity - ${quantityToCheck}`, 2);
+                message.error(
+                  `Error while returning the item quantity - ${quantityToCheck}`,
+                  2
+                );
               }
             } else if (quantityToCheck < 0) {
-              const consumeRemaining = await consumeOrReturnQtysForItem("consume", productPayload[findIndex], Math.abs(quantityToCheck));
+              const consumeRemaining = await consumeOrReturnQtysForItem(
+                "consume",
+                productPayload[findIndex],
+                Math.abs(quantityToCheck)
+              );
               if (!consumeRemaining) {
-                message.error(`Error while consuming the item quantity - ${Math.abs(quantityToCheck)}`, 2)
+                message.error(
+                  `Error while consuming the item quantity - ${Math.abs(
+                    quantityToCheck
+                  )}`,
+                  2
+                );
               }
             }
             productPayload[findIndex] = {
@@ -423,7 +449,11 @@ const ProductData = (props: ProductDataPropType) => {
         ),
       };
       if (activeOrder && activeOrder?.orderId?.length > 0) {
-        payload = { ...payload, ...activeOrder, lineItems: [...productPayload] };
+        payload = {
+          ...payload,
+          ...activeOrder,
+          lineItems: [...productPayload],
+        };
       }
       let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
       let result = await pharmacyOrdersService.createOrder(resultForOrder);
@@ -433,9 +463,8 @@ const ProductData = (props: ProductDataPropType) => {
       dispatch(addProductsToOrder(productPayload));
       setOpenProductModal(false);
       if (router.query.orderId) {
-        
       } else {
-        router.push(`/pharmacy/orders/create?orderId=${result}`)
+        router.push(`/pharmacy/orders/create?orderId=${result}`);
       }
     } catch (error: any) {
       console.error(error);
@@ -522,21 +551,17 @@ const ProductData = (props: ProductDataPropType) => {
     >
       <div className="">
         <div className="" style={{ height: "480px" }}>
-          {availableproducts.length > 0 ? (
-            <Table
+            <DataTable
               className="rounded-md"
               rowKey={(record: any) =>
                 `${record.itemCode}+${record.batchInfo.batchNo}`
               }
-              scroll={{ x: "max-content", y: 420 }}
-              pagination={false}
-              bordered
+              emptyText="No Items Found"
+              loading={false}
+              scrollY={420}
               dataSource={availableproducts}
               columns={columns}
-            ></Table>
-          ) : (
-            <div>Search products</div>
-          )}
+             />
         </div>
       </div>
     </Modal>

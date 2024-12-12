@@ -156,7 +156,7 @@ const DataTableComponent = () => {
       dataIndex: "billId",
       key: "billId",
       render: (value: any, record: any) => (
-        <div className="w-32">{record.billId.length > 0 ? record.billId : "--"}</div>
+        <div className="min-w-32 w-44">{record.billId.length > 0 ? record.billId : "--"}</div>
       ),
       fixed: "left",
     },
@@ -165,14 +165,7 @@ const DataTableComponent = () => {
       dataIndex: "mobileNumber",
       key: "mobileNumber",
       render: (text) => (
-        <Button
-          onClick={() =>
-            router.push(`/pharmacy/customers?mobileNumber=${text}`)
-          }
-          type="link"
-        >
-          {text}
-        </Button>
+        <Button onClick={() => router.push(`/pharmacy/customers?mobileNumber=${text}`)} type="link">{text}</Button>
       ),
     },
     {
@@ -571,6 +564,7 @@ const DataTableComponent = () => {
     <div className="bg-white shadow-md rounded-md p-2">
       <DataTable
         columns={columns}
+        id={"pharmacyTable"}
         loading={loading}
         rowKey={"orderId"}
         title={title}

@@ -1,18 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { AutoComplete, Spin, List } from "antd";
-import InfiniteScroll from "react-infinite-scroll-component";
 
-import ProductData from "../Products";
-import useDebounce from "../../../../../hooks/useDebounce";
-import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
-
-import "antd/dist/antd.css";
+import DebounceSelect from "../../../../../common/DebounceSelect/DebounceSelect";
 import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
-import DebounceSelect from "../../CustomerData/DebounceVirtualSelect";
+import ProductData from "../Products";
+
+import "antd/dist/antd.css";
 
 const InfiniteScrollAutoComplete = (props: { disabled: boolean }) => {
-  const pharmacyService = new PharmacyUsersService();
   // state variables
   const { productsInFacility } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
