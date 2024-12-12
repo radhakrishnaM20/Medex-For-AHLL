@@ -28,6 +28,7 @@ import {
 import {
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
+  roundToTwo,
 } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
@@ -77,7 +78,13 @@ const CustomerDataComponent = () => {
   const pharmacyOrdersService = new PharmacyOrdersService();
   const pharmacyUsersService = new PharmacyUsersService();
   const [skeleton, setSkeleton] = useState<boolean>(true);
-  const [allowBtns, setAllowBtns] = useState<any>({ allowDraft: false, allowCreditBill: false, allowCancel: false, allowPartial: false });
+  const [allowBtns, setAllowBtns] = useState<any>({
+    allowDraft: false,
+    allowCreditBill: false,
+    allowCancel: false,
+    allowPartial: false,
+    creditLimit: 0
+  });
   const InputFields: any[] = [
     {
       id: 1,
@@ -115,14 +122,14 @@ const CustomerDataComponent = () => {
       key: "1",
       className:
         "text-blue-500 font-semibold flex justify-center items-center px-2",
-      disabled: !allowBtns.allowDraft
+      disabled: !allowBtns.allowDraft,
     },
     {
       label: "Credit Bill",
       key: "2",
       className:
         "text-indigo-500 font-semibold flex justify-center items-center px-2",
-        disabled: !allowBtns.allowCreditBill
+      disabled: !allowBtns.allowCreditBill,
     },
   ];
 
@@ -206,15 +213,31 @@ const CustomerDataComponent = () => {
 
   useEffect(() => {
     if (getScopes) {
-      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let pharmacyScopes = getScopes.filter(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
+      let credtiBillScopes = getScopes.filter(
+        (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_PACS_REQUIRED
+      );
+      let creditBillEnabled = credtiBillScopes[0].preferenceInfo;
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
       if (ordersEnabled) {
-        setAllowBtns((prevState: any) => ({ ...prevState, allowPartial: true, allowCancel: ordersEnabled.cancelOrder.isCancelOrderEnable, allowDraft: ordersEnabled.createOrder.config.isPharmacySaveAsDraftEnable, allowCreditBill: true }))
+        setAllowBtns((prevState: any) => ({
+          ...prevState,
+          allowPartial: true,
+          allowCancel: ordersEnabled.cancelOrder.isCancelOrderEnable,
+          allowDraft:
+            ordersEnabled.createOrder.config.isPharmacySaveAsDraftEnable,
+          allowCreditBill: creditBillEnabled
+            ? creditBillEnabled?.isPharmacyCreditRequired
+            : false,
+          creditLimit: Number(creditBillEnabled ? creditBillEnabled?.pharmacyDueAmountAllowed : 0)
+        }));
       }
-    };
-  },[getScopes]);
-  
-  
+    }
+  }, [getScopes]);
+
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
@@ -222,7 +245,9 @@ const CustomerDataComponent = () => {
       );
       if (check.length > 0) {
         if (activeOrder && Object.keys(activeOrder).length > 0) {
-          check = check.filter((item: any) => item.orderId !== activeOrder.orderId);
+          check = check.filter(
+            (item: any) => item.orderId !== activeOrder.orderId
+          );
         }
         setPendingDues(check);
       }
@@ -301,6 +326,12 @@ const CustomerDataComponent = () => {
       resultForOrder.status = DiscountStatus.pending;
     }
     if (orderType === "creditbill") {
+      let getTotalCreditAmt: any = await pharmacyOrdersService.getOrders({ search: customerInfo.phUserId, orderType: "credit_bill" });
+      let amt: any = roundToTwo(getTotalCreditAmt.list.reduce((accm: number, item: any) => ( accm + item.totalAfterDiscount ),0));
+      if (amt > allowBtns.creditLimit) {
+        message.error("Your Credit Bill limit is Reached. Clear the Old bills to continue.");
+        return;
+      }
       resultForOrder.status = "credit_bill";
       resultForOrder.changelog = [
         ...resultForOrder.changelog,
@@ -474,10 +505,17 @@ const CustomerDataComponent = () => {
     return (
       <div className="flex flex-col h-40 overflow-auto">
         {pendingDues.map((item: any) => (
-          <Button key={item.orderId} className="flex items-center gap-2 justify-start" onClick={() => handleRouteChange(item)} type="link">{item.orderDisplayId} <ArrowRightIcon width={18} height={18} /></Button>
+          <Button
+            key={item.orderId}
+            className="flex items-center gap-2 justify-start"
+            onClick={() => handleRouteChange(item)}
+            type="link"
+          >
+            {item.orderDisplayId} <ArrowRightIcon width={18} height={18} />
+          </Button>
         ))}
-      </div> 
-    )
+      </div>
+    );
   }
 
   return (
@@ -518,7 +556,14 @@ const CustomerDataComponent = () => {
           </Breadcrumb>
           <div className="flex items-center gap-4">
             {pendingDues.length > 0 && (
-              <Popover placement="bottom" open={openPop} onOpenChange={(e: boolean) => setOpenPop(e)} trigger={"click"} title="Due Orders" content={renderDueContent}>
+              <Popover
+                placement="bottom"
+                open={openPop}
+                onOpenChange={(e: boolean) => setOpenPop(e)}
+                trigger={"click"}
+                title="Due Orders"
+                content={renderDueContent}
+              >
                 <Badge count={pendingDues.length}>
                   <Tooltip placement="right" title="Due Orders">
                     <Button
@@ -546,13 +591,17 @@ const CustomerDataComponent = () => {
             ) : (
               <>
                 {activeOrder && activeOrder?.status === "new" ? (
-                    <>{allowBtns.allowCancel && <Button
-                    style={{ height: "36px", borderRadius: "6px" }}
-                    onClick={() => cancelDraftOrder()}
-                    className="border-none text-white bg-red-500"
-                  >
-                    Cancel Order
-                  </Button>}</>
+                  <>
+                    {allowBtns.allowCancel && (
+                      <Button
+                        style={{ height: "36px", borderRadius: "6px" }}
+                        onClick={() => cancelDraftOrder()}
+                        className="border-none text-white bg-red-500"
+                      >
+                        Cancel Order
+                      </Button>
+                    )}
+                  </>
                 ) : (
                   <Button
                     onClick={() => cancelOrderCreation()}
