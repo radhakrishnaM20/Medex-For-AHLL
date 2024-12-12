@@ -10,6 +10,7 @@ import styles from '../../styles/DownloadPopup.module.css';
 import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 const AllCashPdf = ({ download, setDownload, open }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -17,7 +18,7 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
   );
   const router = useRouter();
   const { orderId, authToken, paymentIdDup }: any = useRouter().query;
-
+  const pharmacyOrdersService = new PharmacyOrdersService();
   // const compareWithPaymentId = paymentId || paymentIdDup;
 
   const [invoiceData, setInvoiceData] = useState<any>({});
@@ -46,33 +47,52 @@ const AllCashPdf = ({ download, setDownload, open }: any) => {
   };
 
   const CashPdfData = () => {
+    
     const data = ordersService
-      .getOrderByOrderId(
-        orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        authToken
-      )
-      .then(async(response: any) => { 
-        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
-        const paymentlist = response?.data?.order?.payments?.find(
-          (paymentlist: any) => {
-            // return (
-            //   paymentlist?.gatewayReferenceNo === compareWithPaymentId ||
-            //   paymentlist?.gatewayReferenceNo === Number(compareWithPaymentId)
-            // );
+    .getOrderByOrderId(
+      orderId,
+      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+      authToken
+    )
+    .then(async(response: any) => { 
+        if (response?.data?.order) {
+          await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+          const paymentlist = response?.data?.order?.payments?.find(
+            (paymentlist: any) => {
+              
+            }
+          );
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy
+          if(resourceId){
+            const sig = iamService.getSignature(resourceId).then((res) => {
+              setUserSignature(res?.data?.resource)
+            }) 
+            .catch((err) => {
+              // console.log(err);
+            });
           }
-        );
-        let resourceId = response?.data?.order?.metaInfo?.updatedBy
-        if(resourceId){
-          const sig = iamService.getSignature(resourceId).then((res) => {
-            setUserSignature(res?.data?.resource)
-          }) 
-          .catch((err) => {
-            // console.log(err);
-          });
+          setPayment({ ...response?.data?.order, paymentlist });
+          setCashPdfData(response?.data?.order);
+        } else {
+          let result = await pharmacyOrdersService.getOrders({ orderId: orderId });
+          await HeaderFun(result?.facilityInfo?.facilityId);
+          const paymentlist = result?.payments?.find(
+            (paymentlist: any) => {
+              
+            }
+          );
+          let resourceId = result?.metaInfo?.updatedBy
+          if(resourceId){
+            const sig = iamService.getSignature(resourceId).then((res) => {
+              setUserSignature(res?.data?.resource)
+            }) 
+            .catch((err) => {
+              // console.log(err);
+            });
+          }
+          setPayment({ ...result, paymentlist });
+          setCashPdfData(result);
         }
-        setPayment({ ...response?.data?.order, paymentlist });
-        setCashPdfData(response?.data?.order);
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
         //sendWindowUrl()
       })
@@ -390,27 +410,21 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                                 {cashPdfData?.customerInfo?.fullName
                                   ? cashPdfData?.customerInfo?.fullName
-                                  : "--"}
+                                  : (cashPdfData?.customerInfo?.name ? cashPdfData?.customerInfo?.name : "--")}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
-                                {getAgeFromEpoch(
-                                  dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                                )
-                                  ? getAgeFromEpoch(
-                                      dateNew(
-                                        cashPdfData?.customerInfo?.dobInEpoch
-                                      )
-                                    )
-                                  : "--"}{" "}
+                                {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                  ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                  : (cashPdfData?.customerInfo?.userInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.userInfo?.dobInEpoch)) :  "--")}{" "}
                                 /{" "}
                                 {cashPdfData?.customerInfo?.gender
                                   ? cashPdfData?.customerInfo?.gender
-                                  : "--"}{" "}
+                                  : cashPdfData?.customerInfo?.userInfo?.gender ? cashPdfData?.customerInfo?.userInfo?.gender : "--"}{" "}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {cashPdfData?.customerInfo?.phone
                                   ? cashPdfData?.customerInfo?.phone
-                                  : "--"}
+                                  : cashPdfData?.customerInfo?.phoneNumber ? cashPdfData?.customerInfo?.phoneNumber : "--"}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                                 {" "}
@@ -424,7 +438,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   : "--"}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
-                                {"GENERAL"}
+                                { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
                               </div>
                               {/* <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {cashPdfData?.lineItems?.[0]?.rateCardInfo

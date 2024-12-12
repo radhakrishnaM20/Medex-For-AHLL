@@ -7,10 +7,12 @@ import {
   Button,
   Col,
   Divider,
+  message,
   Popover,
   Row,
   Skeleton,
   Statistic,
+  Tooltip,
 } from "antd";
 import {
   HomeIcon,
@@ -26,14 +28,20 @@ import checkoutService from "../../../services/checkout.service";
 import { TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
 import { roundToTwo } from "../../../utilities/commons";
+import { PREFERENCE_TYPES } from "../../../constants";
 import { useAppSelector } from "../../../redux/hooks";
 import ReturnPopUpComponent from "./Return-Pop-Up";
 import { RootState } from "../../../redux/store";
 import InfoPopUp from "../Cancel/Info-Pop-Up";
 import LineItems from "./LineItems";
+import TransactionsIcon from "../../../public/images/transactions.svg";
+import MissedTransactionIcon from "../../../public/images/pending-transactions.svg";
 
 import "antd/dist/antd.css";
-import { PREFERENCE_TYPES } from "../../../constants";
+import ordersService from "../../../services/orders.service";
+import CreditNoteModel from "../../Print/CreditNoteModel";
+import EachCreditNote from "../../Print/EachCreditNote";
+import creditNoteService from "../../../services/creditNote.service";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
@@ -48,16 +56,27 @@ const OrderViewComponent = () => {
   );
   // component variables
   const [orderInfo, setOrderInfo] = useState<any>({});
+  const [creditNoteModelPopup, setCreditNoteModelPopup] =
+    useState<boolean>(false);
+  const [creditNote, setCreditNote] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
-  const [showBtns, setShowBtns] = useState<any>({ print: false, return: false });
+  const [showBtns, setShowBtns] = useState<any>({
+    print: false,
+    return: false,
+  });
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
   const [selection, setSelection] = useState<string>("");
 
   useEffect(() => {
     console.log(activeDiscount);
     if (Object.keys(activeOrder).length > 0) {
+      (async() => {
+        let authToken: any = localStorage.getItem("exchangeToken");
+        const check = await creditNoteService.creditnoteByOrderId(activeOrder.orderId, authToken);
+        setCreditNote([...check?.data?.CreditNote]);
+      })();
       setTimeout(() => {
         setOrderInfo(activeOrder);
         setLoading(false);
@@ -67,9 +86,16 @@ const OrderViewComponent = () => {
 
   useEffect(() => {
     if (getScopes) {
-      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let pharmacyScopes = getScopes.filter(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
-      setShowBtns((prevState: any) => ({ ...prevState, return: ordersEnabled.cancelOrder.isCancelOrderEnable, print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable }));
+      setShowBtns((prevState: any) => ({
+        ...prevState,
+        return: ordersEnabled.cancelOrder.isCancelOrderEnable,
+        print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
+      }));
     }
   }, [getScopes]);
 
@@ -303,8 +329,9 @@ const OrderViewComponent = () => {
           default:
             return false;
         }
-      case "reset":
-        return false;
+      case "creditNotes":
+        
+        return creditNote.length > 0;
       default:
         return false;
     }
@@ -359,6 +386,42 @@ const OrderViewComponent = () => {
     }
   }
 
+  const getCheckoutTransactionsByCheckoutId = async () => {
+    setLoading(true);
+    const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(
+      orderInfo?.checkoutId
+    );
+    if (getAllTransactions?.data?.medexOrder?.transactions?.length > 0) {
+      const missedTrans =
+        getAllTransactions?.data?.medexOrder?.transactions?.filter(
+          (trans: any) =>
+            !orderInfo?.payments?.some(
+              (pays: any) => pays?.paymentDisplayId === trans?.paymentDisplayId
+            )
+        );
+      if (missedTrans?.length > 0) {
+        try {
+          const obj = await ordersService.getOrdersWebhookForMissedTransactions(
+            orderInfo?.checkoutId,
+            orderInfo?.facilityInfo?.facilityId
+          );
+
+          message.success("Updated Successfully", 2);
+        } catch (error: any) {}
+        router.reload();
+      } else {
+        message.error("There is no missed transaction yet.", 2);
+        setLoading(false);
+        return;
+      }
+    } else {
+      message.warning("No records found...! ", 2);
+      setLoading(false);
+      return;
+    }
+    setLoading(false);
+  };
+
   return (
     <>
       <ReturnPopUpComponent
@@ -366,6 +429,13 @@ const OrderViewComponent = () => {
         showReturnPopup={showReturnPopup}
         setShowReturnPopup={setShowReturnPopup}
       />
+      <CreditNoteModel
+        title="AddItem"
+        onClose={() => setCreditNoteModelPopup(false)}
+        show={creditNoteModelPopup}
+      >
+        <EachCreditNote creditNote={creditNote} />
+      </CreditNoteModel>
       <InfoPopUp
         orderInfo={orderInfo}
         showModal={showInfoPopup}
@@ -408,16 +478,6 @@ const OrderViewComponent = () => {
               )}
             </div>
             <div className="flex gap-2">
-              {/* {validateConditions("reset") && (
-                <Button
-                  onClick={() => checkoutPartialAmount()}
-                  icon={<ArrowNarrowLeftIcon width={20} height={20} />}
-                  style={{ height: "36px" }}
-                  className="bg-[#00897B] border-[#00897B] flex items-center gap-2 text-md text-white font-bold rounded-md shadow-md"
-                >
-                  Reset
-                </Button>
-              )} */}
               {validateConditions("checkout") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
@@ -427,29 +487,46 @@ const OrderViewComponent = () => {
                   Checkout
                 </Button>
               )}
-              { showBtns.return && <>{validateConditions("return") && (
+              {validateConditions("creditNotes") && (
                 <Button
-                  onClick={() => setShowReturnPopup(true)}
-                  disabled={isLineItemSelected}
-                  className={`flex items-center gap-2 rounded-md bg-red-500 font-semibold border-red-500 text-white ${
-                    isLineItemSelected && "opacity-50"
-                  }`}
                   style={{ height: "36px" }}
-                  icon={<ReceiptRefundIcon width={20} height={20} />}
+                  onClick={() => setCreditNoteModelPopup(true)}
+                  className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
                 >
-                  Return
+                  Credit Notes
                 </Button>
-              )}</>}
-              { showBtns.print && <>{validateConditions("print") && (
-                <Button
-                  className="flex items-center gap-2 rounded-md bg-blue-500 font-semibold text-white"
-                  style={{ height: "36px" }}
-                  icon={<PrinterIcon width={20} height={20} />}
-                  onClick={() => goToPrintPage()}
-                >
-                  Print
-                </Button>
-              )}</>}
+              )}
+              {showBtns.return && (
+                <>
+                  {validateConditions("return") && (
+                    <Button
+                      onClick={() => setShowReturnPopup(true)}
+                      disabled={isLineItemSelected}
+                      className={`flex items-center gap-2 rounded-md bg-red-500 font-semibold border-red-500 text-white ${
+                        isLineItemSelected && "opacity-50"
+                      }`}
+                      style={{ height: "36px" }}
+                      icon={<ReceiptRefundIcon width={20} height={20} />}
+                    >
+                      Return
+                    </Button>
+                  )}
+                </>
+              )}
+              {showBtns.print && (
+                <>
+                  {validateConditions("print") && (
+                    <Button
+                      className="flex items-center gap-2 rounded-md bg-blue-500 font-semibold text-white"
+                      style={{ height: "36px" }}
+                      icon={<PrinterIcon width={20} height={20} />}
+                      onClick={() => goToPrintPage()}
+                    >
+                      Print
+                    </Button>
+                  )}
+                </>
+              )}
             </div>
           </div>
           <div className="p-4 customer-info">
@@ -548,6 +625,42 @@ const OrderViewComponent = () => {
               </div>
             </div>
           )}
+          <div className="flex justify-end mr-4">
+            {orderInfo.status !== "new" &&
+              orderInfo.status !== "credit_bill" && (
+                <div className="flex items-center gap-2">
+                  <Tooltip title="View Transactions">
+                    <Button
+                      onClick={() => {
+                        setSelection("transactions");
+                        setShowInfoPopup(true);
+                      }}
+                      className="flex items-center justify-center bg-blue-500 border-blue-500 rounded-md"
+                      icon={
+                        <TransactionsIcon
+                          width={20}
+                          height={20}
+                          fill={"#fff"}
+                        />
+                      }
+                    ></Button>
+                  </Tooltip>
+                  <Tooltip title="Get Missed Transactions" placement="left">
+                    <Button
+                      onClick={() => getCheckoutTransactionsByCheckoutId()}
+                      className="flex items-center justify-center bg-red-500 border-red-500 rounded-md"
+                      icon={
+                        <MissedTransactionIcon
+                          width={20}
+                          height={20}
+                          fill={"#fff"}
+                        />
+                      }
+                    ></Button>
+                  </Tooltip>
+                </div>
+              )}
+          </div>
           <Row
             className="p-4 gap-4"
             gutter={[16, 0]}
@@ -584,12 +697,14 @@ const OrderViewComponent = () => {
               {loading ? (
                 <Skeleton.Button active />
               ) : (
-                <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Amount Paid"
-                  value={orderInfo?.amountPaid}
-                  precision={2}
-                />
+                <div className="flex flex-col items-end gap-2">
+                  <Statistic
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    title="Amount Paid"
+                    value={orderInfo?.amountPaid}
+                    precision={2}
+                  />
+                </div>
               )}
             </Col>
             {orderInfo.status === "partial_paid" && (

@@ -12,6 +12,7 @@ import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -22,7 +23,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     useRouter().query;
 
   const compareWithPaymentId = paymentId || paymentIdDup;
-
+  const pharmacyOrdersService = new PharmacyOrdersService();
 
   const [invoiceData, setInvoiceData] = useState<any>({});
   const [payment, setPayment] = useState<any>();
@@ -58,37 +59,68 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then(async(response: any) => {
-          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
-          const paymentlist = response?.data?.order?.payments?.filter(
-            (paymentlist: any) => {
-              return (
-                paymentlist?.paymentDisplayId === compareWithPaymentId ||
-                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
-              );
+        .then(async (response: any) => {
+          if (response?.data?.order) {
+            await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+            const paymentlist = response?.data?.order?.payments?.find(
+              (paymentlist: any) => {}
+            );
+            let resourceId = response?.data?.order?.metaInfo?.updatedBy;
+            if (resourceId) {
+              const sig = iamService
+                .getSignature(resourceId)
+                .then((res) => {
+                  setUserSignature(res?.data?.resource);
+                })
+                .catch((err) => {
+                  // console.log(err);
+                });
             }
-          );
-          let resourceId = response?.data?.order?.metaInfo?.updatedBy
-          if(resourceId){
-            const sig = iamService.getSignature(resourceId).then((res) => {
-              setUserSignature(res?.data?.resource)
-            }) 
-            .catch((err) => {
-              // console.log(err);
+            setPayment({ ...response?.data?.order, paymentlist });
+            setCashPdfData(response?.data?.order);
+            let date = paymentlist?.[0]?.paymentDate;
+
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            let unixdata = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+            paymentlist[0].paymentDate = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+
+            setPayment([...paymentlist]);
+          } else {
+            let result = await pharmacyOrdersService.getOrders({
+              orderId: orderId,
             });
+            await HeaderFun(result?.facilityInfo?.facilityId);
+            const paymentlist = result?.payments;
+            let resourceId = result?.metaInfo?.updatedBy;
+            if (resourceId) {
+              const sig = iamService
+                .getSignature(resourceId)
+                .then((res) => {
+                  setUserSignature(res?.data?.resource);
+                })
+                .catch((err) => {
+                  // console.log(err);
+                });
+            }
+            setPayment({ ...result, paymentlist });
+            setCashPdfData(result);
+            let date = paymentlist?.[0]?.paymentDate;
+
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            let unixdata = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+            paymentlist[0].paymentDate = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+
+            setPayment([...paymentlist]);
           }
-          setCashPdfData(response?.data?.order);
-          let date = paymentlist?.[0]?.paymentDate;
 
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixdata = new Date(dateString).setMinutes(
-            new Date(dateString).getMinutes() + 330
-          );
-          paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-            new Date(dateString).getMinutes() + 330
-          );
-
-          setPayment([...paymentlist]);
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -102,33 +134,67 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           authToken
         )
-        .then(async(response: any) => {
-          await HeaderFun(response?.data?.order?.facilityInf?.facilityId);
-          const paymentlist = response?.data?.order?.payments?.filter(
-            (paymentlist: any) => {
-              return (
-                paymentlist?.paymentDisplayId === compareWithPaymentId ||
-                paymentlist?.paymentDisplayId === Number(compareWithPaymentId)
-              );
+        .then(async (response: any) => {
+          if (response?.data?.order) {
+            await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+            const paymentlist = response?.data?.order?.payments?.find(
+              (paymentlist: any) => {}
+            );
+            let resourceId = response?.data?.order?.metaInfo?.updatedBy;
+            if (resourceId) {
+              const sig = iamService
+                .getSignature(resourceId)
+                .then((res) => {
+                  setUserSignature(res?.data?.resource);
+                })
+                .catch((err) => {
+                  // console.log(err);
+                });
             }
-          );
-          let resourceId = response?.data?.order?.metaInfo?.updatedBy
-          if(resourceId){
-            const sig = iamService.getSignature(resourceId).then((res) => {
-              setUserSignature(res?.data?.resource)
-            }) 
-            .catch((err) => {
-              // console.log(err);
+            setPayment({ ...response?.data?.order, paymentlist });
+            setCashPdfData(response?.data?.order);
+            let date = paymentlist?.[0]?.paymentDate;
+
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            let unixdata = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+            paymentlist[0].paymentDate = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+
+            setPayment([...paymentlist]);
+          } else {
+            let result = await pharmacyOrdersService.getOrders({
+              orderId: orderId,
             });
+            await HeaderFun(result?.facilityInfo?.facilityId);
+            const paymentlist = result?.payments;
+            let resourceId = result?.metaInfo?.updatedBy;
+            if (resourceId) {
+              const sig = iamService
+                .getSignature(resourceId)
+                .then((res) => {
+                  setUserSignature(res?.data?.resource);
+                })
+                .catch((err) => {
+                  // console.log(err);
+                });
+            }
+            setPayment({ ...result });
+            setCashPdfData(result);
+            let date = paymentlist?.[0]?.paymentDate;
+
+            var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+            let unixdata = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+            paymentlist[0].paymentDate = new Date(dateString).setMinutes(
+              new Date(dateString).getMinutes() + 330
+            );
+
+            setPayment([...paymentlist]);
           }
-          setCashPdfData(response?.data?.order);
-          let date = paymentlist?.[0]?.paymentDate;
-
-          var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-          let unixdata = new Date(dateString);
-          paymentlist[0].paymentDate = new Date(dateString);
-
-          setPayment([...paymentlist]);
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()
         })
@@ -138,11 +204,12 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
     }
   };
 
-  const HeaderFun = async (facilityId:any) => {
+  const HeaderFun = async (facilityId: any) => {
     // alert('Hi');
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken,facilityId
+      authToken,
+      facilityId
     );
     setHeadePref(getScopes?.preferenceInfo?.headerLogo);
     setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
@@ -159,7 +226,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const PrintFun = () => {
     if (router.query.authToken) {
       window.print();
-      
     }
   };
 
@@ -171,10 +237,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
         // HeaderFun(),
         // FooterFun()
       ]);
-      
+
       setTimeout(PrintFun, 3500);
     };
-    
+
     fetchData();
   }, []);
 
@@ -194,91 +260,105 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   //   })();
   // }, [download, cashPdfDownload, compareWithPaymentId, open]);
 
-  function number2text(value : any) {
-    var fraction = Math.round(frac(value)*100);
-    var f_text  = "";
+  function number2text(value: any) {
+    var fraction = Math.round(frac(value) * 100);
+    var f_text = "";
 
-    if(fraction > 0) {
-        f_text = "And "+convert_number(fraction)+" Paise";
+    if (fraction > 0) {
+      f_text = "And " + convert_number(fraction) + " Paise";
     }
 
-    return convert_number(value)+" Rupee "+f_text+" Only";
-}
+    return convert_number(value) + " Rupee " + f_text + " Only";
+  }
 
-function frac(f : any) {
+  function frac(f: any) {
     return f % 1;
-}
+  }
 
-function convert_number(number : any)
-{
-    if ((number < 0) || (number > 999999999)) 
-    { 
-        return "NUMBER OUT OF RANGE!";
+  function convert_number(number: any) {
+    if (number < 0 || number > 999999999) {
+      return "NUMBER OUT OF RANGE!";
     }
-    var Gn = Math.floor(number / 10000000);  /* Crore */ 
-    number -= Gn * 10000000; 
-    var kn = Math.floor(number / 100000);     /* lakhs */ 
-    number -= kn * 100000; 
-    var Hn = Math.floor(number / 1000);      /* thousand */ 
-    number -= Hn * 1000; 
-    var Dn = Math.floor(number / 100);       /* Tens (deca) */ 
-    number = number % 100;               /* Ones */ 
-    var tn= Math.floor(number / 10); 
-    var one=Math.floor(number % 10); 
-    var res = ""; 
+    var Gn = Math.floor(number / 10000000); /* Crore */
+    number -= Gn * 10000000;
+    var kn = Math.floor(number / 100000); /* lakhs */
+    number -= kn * 100000;
+    var Hn = Math.floor(number / 1000); /* thousand */
+    number -= Hn * 1000;
+    var Dn = Math.floor(number / 100); /* Tens (deca) */
+    number = number % 100; /* Ones */
+    var tn = Math.floor(number / 10);
+    var one = Math.floor(number % 10);
+    var res = "";
 
-    if (Gn>0) 
-    { 
-        res += (convert_number(Gn) + " Crore"); 
-    } 
-    if (kn>0) 
-    { 
-            res += (((res=="") ? "" : " ") + 
-            convert_number(kn) + " Lakh"); 
-    } 
-    if (Hn>0) 
-    { 
-        res += (((res=="") ? "" : " ") +
-            convert_number(Hn) + " Thousand"); 
-    } 
-
-    if (Dn) 
-    { 
-        res += (((res=="") ? "" : " ") + 
-            convert_number(Dn) + " Hundred"); 
-    } 
-
-
-    var ones = Array("", "One", "Two", "Three", "Four", "Five", "Six","Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen","Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen","Nineteen"); 
-var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy", "Eighty", "Ninety"); 
-
-    if (tn>0 || one>0) 
-    { 
-        if (!(res=="")) 
-        { 
-            res += " And "; 
-        } 
-        if (tn < 2) 
-        { 
-            res += ones[tn * 10 + one]; 
-        } 
-        else 
-        { 
-
-            res += tens[tn];
-            if (one>0) 
-            { 
-                res += ("-" + ones[one]); 
-            } 
-        } 
+    if (Gn > 0) {
+      res += convert_number(Gn) + " Crore";
+    }
+    if (kn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(kn) + " Lakh";
+    }
+    if (Hn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(Hn) + " Thousand";
     }
 
-    if (res=="")
-    { 
-        res = "zero"; 
-    } 
+    if (Dn) {
+      res += (res == "" ? "" : " ") + convert_number(Dn) + " Hundred";
+    }
+
+    var ones = Array(
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    );
+    var tens = Array(
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Fourty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    );
+
+    if (tn > 0 || one > 0) {
+      if (!(res == "")) {
+        res += " And ";
+      }
+      if (tn < 2) {
+        res += ones[tn * 10 + one];
+      } else {
+        res += tens[tn];
+        if (one > 0) {
+          res += "-" + ones[one];
+        }
+      }
+    }
+
+    if (res == "") {
+      res = "zero";
+    }
     return res;
-}
+  }
   const sendWindowUrl = () => {
     setLoading(true);
     let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${compareWithPaymentId}&cashPdfDownload=true`;
@@ -340,9 +420,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
       }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
-    return age;
+      return age;
     }
   };
 
@@ -370,10 +451,10 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
           <div className="flex flex-col  ">
             <div className="flex-col">
               <div className="  print:flex	print:-mt-[4rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
-                <Barcode 
+                <Barcode
                   height={80}
-                  value={cashPdfData?.customerInfo?.appUserDisplayId} 
-                  />
+                  value={cashPdfData?.customerInfo?.appUserDisplayId}
+                />
               </div>
             </div>
             <div className=" text-center ml-8">
@@ -439,27 +520,23 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
 
                   <div className="lg:ml-6 ">
                     <div className="lg:text-xs capitalize  print:text-[.6rem] break-all font-serif">
-                      {cashPdfData?.customerInfo?.fullName
-                        ? cashPdfData?.customerInfo?.fullName
-                        : "--"}
+                    {cashPdfData?.customerInfo?.fullName
+                                  ? cashPdfData?.customerInfo?.fullName
+                                  : (cashPdfData?.customerInfo?.name ? cashPdfData?.customerInfo?.name : "--")}
                     </div>
                     <div className="lg:text-xs  print:text-[.6rem] font-serif">
-                      {getAgeFromEpoch(
-                        dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                      )
-                        ? getAgeFromEpoch(
-                            dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                          )
-                        : "--"}
-                      /
-                      {cashPdfData?.customerInfo?.gender
-                        ? cashPdfData?.customerInfo?.gender
-                        : "--"}
+                    {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                  ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                  : (cashPdfData?.customerInfo?.userInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.userInfo?.dobInEpoch)) :  "--")}{" "}
+                                /{" "}
+                                {cashPdfData?.customerInfo?.gender
+                                  ? cashPdfData?.customerInfo?.gender
+                                  : cashPdfData?.customerInfo?.userInfo?.gender ? cashPdfData?.customerInfo?.userInfo?.gender : "--"}{" "}
                     </div>
                     <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {cashPdfData?.customerInfo?.phone
-                        ? cashPdfData?.customerInfo?.phone
-                        : "--"}
+                    {cashPdfData?.customerInfo?.phone
+                                  ? cashPdfData?.customerInfo?.phone
+                                  : cashPdfData?.customerInfo?.phoneNumber ? cashPdfData?.customerInfo?.phoneNumber : "--"}
                     </div>
                     <div className="lg:text-xs  print:text-[.6rem] capitalize font-serif">
                       {cashPdfData?.customerInfo?.address
@@ -477,7 +554,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     </div>
 
                     <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {"GENERAL"}
+                    { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
                       {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                       ? invoiceData?.lineItems?.departmentInfo?.departmentName
                       : "--"} */}
@@ -607,10 +684,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     Received Amount :
                   </div>
                   <div className="lg:text-xs  print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
-                  ₹{" "}
+                    ₹{" "}
                     {isFloat(Number(payment?.[0]?.paymentAmount) / 100)
                       ? (Number(payment?.[0]?.paymentAmount) / 100).toFixed(2)
-                      : Number(payment?.[0]?.paymentAmount) / 100 + ".00" || "0.00"}
+                      : Number(payment?.[0]?.paymentAmount) / 100 + ".00" ||
+                        "0.00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -626,7 +704,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                     Payment Mode :
                   </div>
                   <div className="lg:text-xs  print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
-                    {payment?.[0]?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod }
+                    {payment?.[0]?.paymentMethod === "medex_patientDeposit"
+                      ? "Deposit"
+                      : payment?.[0]?.paymentMethod}
                   </div>
                 </div>
                 <div className="flex">
@@ -636,8 +716,9 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   <div className="lg:text-xs  print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     {isFloat(Number(cashPdfData?.totalAfterDiscount))
                       ? "₹" + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
-                      : "₹ " + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
-                        "0.00"}
+                      : "₹ " +
+                          Number(cashPdfData?.totalAfterDiscount) +
+                          ".00" || "0.00"}
                   </div>
                 </div>
               </div>
@@ -698,7 +779,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                   (
                   {payment?.[0]?.fullName
                     ? payment?.[0]?.fullName
-                    : payment?.[0]?.userName}
+                    : payment?.[0]?.userName ? payment?.[0]?.userName : userSignature?.user_metadata?.fullName}
                   )
                 </span>
               </div>

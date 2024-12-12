@@ -24,7 +24,8 @@ export default function AllCashPdfPopup({ open, setOpen, download, setDownload }
     <Transition.Root show={open} as={Fragment}>
       <Dialog
         as="div"
-        className="relative z-10"
+        className="relative"
+        style={{zIndex: "9999" }}
         initialFocus={cancelButtonRef}
         onClose={setIsBrowser}
       >
@@ -40,7 +41,7 @@ export default function AllCashPdfPopup({ open, setOpen, download, setDownload }
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
         </Transition.Child>
 
-        <div className="fixed inset-0 z-10 overflow-y-auto">
+        <div className="fixed inset-0 overflow-y-auto" style={{zIndex: "9999" }}>
           <div className="flex min-h-full items-end justify-center p-4 text-center md:items-center md:p-0">
             <Transition.Child
               as={Fragment}
@@ -53,12 +54,6 @@ export default function AllCashPdfPopup({ open, setOpen, download, setDownload }
             >
               <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-white px-9 pt-5 pb-4 text-left shadow-xl transition-all w-8/12 h-3/4">
                 <div>
-                  {/* <CashPdf
-                  download={download}
-                  setDownload={setDownload}
-                  paymentId={paymentId}
-                  open={open}
-                  /> */}
                   <AllCashPdf
                   download={download}
                   setDownload={setDownload}
