@@ -5,7 +5,7 @@
 import { Fragment, useEffect, useState, useCallback } from "react";
 import { Router, useRouter } from "next/router";
 import { Combobox, Dialog, Transition } from "@headlessui/react";
-import { SearchIcon } from "@heroicons/react/solid";
+import { SearchIcon, UserCircleIcon } from "@heroicons/react/solid";
 import { ChevronRightIcon } from "@heroicons/react/solid";
 import usersService from "../../services/users.service";
 import iamService from "../../services/iam.service";
@@ -344,7 +344,6 @@ export const SearchCommandPalette = ({
     }
   };
   const setPatientJSONData = async (uhid: any) => {
-    debugger
     const medexUser = await usersService.getUserByUHID(uhid);
     if (!familyTag) {
       if (medexUser) {
@@ -705,6 +704,7 @@ export const SearchCommandPalette = ({
 
   useEffect(() => {
     setUsersData(null);
+    setNoUserDialog(false);
     setSearchInput(null);
   }, [show]);
 
@@ -715,14 +715,16 @@ export const SearchCommandPalette = ({
   function renderFooter() {
     return (
       <>
-      { usersData && <div className="flex items-center justify-end gap-2">
-          <Button className="bg-[#FBBF24] text-white border-[#FBBF24]">Book New Appointment</Button>
-          <Button
-            className="bg-[#0A91B1] text-white border-[#0A91B1]"
-          >
-            Register New Customer
-          </Button>
-        </div>}
+        {usersData && !noUserDialog && (
+          <div className="flex items-center justify-end gap-2">
+            <Button className="bg-[#FBBF24] font-semibold text-white border-[#FBBF24]">
+              Book New Appointment
+            </Button>
+            <Button className="bg-[#0A91B1] font-semibold text-white border-[#0A91B1]">
+              Register New Customer
+            </Button>
+          </div>
+        )}
       </>
     );
   }
@@ -747,84 +749,116 @@ export const SearchCommandPalette = ({
         placeholder="Search for Customer by UHID or Mobile Number"
         maxLength={10}
       />
-      {loading ? (
-        <Spin className="flex justify-center items-center mt-4" />
+      {noUserDialog ? (
+        <div className="flex flex-col justify-center items-center gap-2">
+          <EmptyIcon />
+          <div className="flex text-base flex-col">
+            <span className="text-gray-900 font-semibold">Patient Details Not Found</span>
+            <span className="text-sm text-gray-600">Patient is not registered in AHLL</span>
+          </div>
+          <Button className="bg-[#0A91B1] text-white border-[#0A91B1]">
+            Register New Customer
+          </Button>
+        </div>
       ) : (
         <>
-          {usersData ? (
-            usersData.length > 0 ? (
-              <div className="grid grid-cols-1 gap-4 mt-4">
-                <div className="flex flex-col gap-2">
-                  <List
-                    id="customersList"
-                    bordered
-                    style={{ height: 300, overflow: "auto" }}
-                    header={
-                      <div className="text-base font-semibold">Customers</div>
-                    }
-                    footer=""
-                    itemLayout="horizontal"
-                    dataSource={usersData}
-                    renderItem={(userInfo: any) => (
-                      <List.Item
-                        actions={[
-                          <a className="text-blue-500" onClick={() => setPatientJSONData(userInfo.uhid)} key="list-loadmore-edit">View Profile</a>,
-                          <a className="text-[#FBBF24]"  key="list-loadmore-more">Book Appointment</a>,
-                        ]}
-                        onClick={() => setActiveCustomer(userInfo)}
-                      >
-                        <List.Item.Meta
-                          avatar={
-                            userInfo.dp && userInfo.dp.length > 0 ? (
-                              <Avatar
-                                size={32}
-                                className="bg-white border-slate-400 mt-2"
-                                src={userInfo.dp}
-                              />
-                            ) : (
-                              <Avatar
-                                size={28}
-                                className="bg-white border-slate-400 mt-2"
-                                icon={
-                                  <UserIcon
-                                    width={22}
-                                    height={22}
-                                    color="#94a3b8"
-                                  />
-                                }
-                              />
-                            )
-                          }
-                          title={
-                            <div className="text-base">
-                              {userInfo.fullName
-                                ? userInfo.fullName
-                                : userInfo.firstName + " " + userInfo.lastName}
-                            </div>
-                          }
-                          description={`${userInfo.uhid} | ${
-                            userInfo.gender
-                          } | ${userInfo.email ? userInfo.email : "--"} | ${
-                            userInfo.ahllDobInEpoch
-                              ? convertEpochToFormattedDate(
-                                  userInfo.ahllDobInEpoch
-                                )
-                              : "--"
-                          }`}
-                        />
-                      </List.Item>
-                    )}
-                  ></List>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col justify-center items-center">
-                <EmptyIcon />
-                <span>No Users Found</span>
-              </div>
-            )
+          {loading ? (
+            <Spin className="flex justify-center items-center mt-4" />
           ) : (
-            <></>
+            <>
+              {usersData ? (
+                usersData.length > 0 ? (
+                  <div className="grid grid-cols-1 gap-4 mt-4">
+                    <div className="flex flex-col gap-2">
+                      <List
+                        id="customersList"
+                        bordered
+                        style={{ height: 300, overflow: "auto" }}
+                        header={
+                          <div className="text-base font-semibold">
+                            Customers
+                          </div>
+                        }
+                        footer=""
+                        itemLayout="horizontal"
+                        dataSource={usersData}
+                        renderItem={(userInfo: any) => (
+                          <List.Item
+                            actions={[
+                              <a
+                                className="text-blue-400"
+                                onClick={() =>
+                                  setPatientJSONData(userInfo.uhid)
+                                }
+                                key="list-loadmore-edit"
+                              >
+                                View Profile
+                              </a>,
+                              <a
+                                className="text-green-400"
+                                key="list-loadmore-more"
+                              >
+                                Book Appointment
+                              </a>,
+                            ]}
+                            onClick={() => setActiveCustomer(userInfo)}
+                          >
+                            <List.Item.Meta
+                              avatar={
+                                userInfo.dp && userInfo.dp.length > 0 ? (
+                                  <Avatar
+                                    size={48}
+                                    className="bg-white"
+                                    src={userInfo.dp}
+                                  />
+                                ) : (
+                                  <Avatar
+                                    size={48}
+                                    className="bg-white"
+                                    icon={
+                                      <UserCircleIcon
+                                        width={48}
+                                        height={48}
+                                        color="#111827"
+                                      />
+                                    }
+                                  />
+                                )
+                              }
+                              title={
+                                <div className="text-base">
+                                  {userInfo.fullName
+                                    ? userInfo.fullName
+                                    : userInfo.firstName +
+                                      " " +
+                                      userInfo.lastName}
+                                </div>
+                              }
+                              description={`${userInfo.uhid} | ${
+                                userInfo.gender
+                              } | ${userInfo.email ? userInfo.email : "--"} | ${
+                                userInfo.ahllDobInEpoch
+                                  ? convertEpochToFormattedDate(
+                                      userInfo.ahllDobInEpoch
+                                    )
+                                  : "--"
+                              }`}
+                            />
+                          </List.Item>
+                        )}
+                      ></List>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col justify-center items-center">
+                    <EmptyIcon />
+                    <span>No Users Found</span>
+                  </div>
+                )
+              ) : (
+                <></>
+              )}
+            </>
           )}
         </>
       )}
