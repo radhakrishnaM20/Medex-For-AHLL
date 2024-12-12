@@ -1,32 +1,24 @@
-import { useEffect, useState } from "react";
-import { Pie } from "@ant-design/charts";
-import { useAppSelector } from "../../../../redux/hooks";
-import { RootState } from "../../../../redux/store";
-import { PREFERENCE_TYPES } from "../../../../constants";
-import loyaltyPointsService from "../../../../services/loyaltyPoints.service";
-import {
-  Button,
-  Card,
-  Checkbox,
-  Col,
-  Divider,
-  Row,
-  Select,
-  Skeleton,
-  Statistic,
-  Tooltip,
-} from "antd";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Button, Card, Col, Row, Select, Statistic, Tooltip } from "antd";
 import { HomeIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
-import GreedyIcon from "../../../../public/images/greedy.svg"; // Import your SVGs as React components
-import ArrogantIcon from "../../../../public/images/arrogant.svg";
 import RichIcon from "../../../../public/images/rich.svg";
 import HappyIcon from "../../../../public/images/happy.svg";
+import GreedyIcon from "../../../../public/images/greedy.svg";
+import ArrogantIcon from "../../../../public/images/arrogant.svg";
+
+import { RootState } from "../../../../redux/store";
+import { PREFERENCE_TYPES } from "../../../../constants";
+import { useAppSelector } from "../../../../redux/hooks";
 import ordersService from "../../../../services/orders.service";
-import depositservice from "../../../../services/deposit.service";
+import loyaltyPointsService from "../../../../services/loyaltyPoints.service";
 import patientDepositService from "../../../../services/patientDeposit.service";
 
-const icons = [
+const LazyPieChart = lazy(() =>
+  import("@ant-design/charts").then((module) => ({ default: module.Pie }))
+);
+
+const icons: any[] = [
   {
     key: "greedy",
     label: "Greedy",
@@ -43,7 +35,7 @@ const icons = [
 
 const CustomerDetails = (props: any) => {
   const { loading, customerInfo } = props;
-  const [loyaltyPoints, setLoyaltyPoints] = useState<any>();
+  const [loyaltyPoints, setLoyaltyPoints] = useState<any>({});
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   const [pieData, setPieData] = useState<any>({
@@ -62,20 +54,20 @@ const CustomerDetails = (props: any) => {
     legend: {
       color: {
         title: false,
-        position: 'bottom',
+        position: "bottom",
         rowPadding: 5,
       },
     },
     annotations: [
       {
-        type: 'text',
+        type: "text",
         style: {
-          text: 'Orders',
-          x: '50%',
-          y: '50%',
-          textAlign: 'center',
+          text: "Orders",
+          x: "50%",
+          y: "50%",
+          textAlign: "center",
           fontSize: 40,
-          fontStyle: 'bold',
+          fontStyle: "bold",
         },
       },
     ],
@@ -88,12 +80,18 @@ const CustomerDetails = (props: any) => {
     try {
       const objLoyaltyPoints =
         await loyaltyPointsService.getLoyaltyPointsByMobileNo(schema);
-      const dataCharts: any = await ordersService.getCustomerOrderInfo(
-        customerInfo?.appUserInfo?.mobileNumber
-      );
-      const depositBalance = await patientDepositService.getPatientDepositByAppUserDisplayId(customerInfo?.appUserDisplayId);
-      let totalAmount = Number(parseFloat(depositBalance.data.singlePatientDepositData.totalBalance)/100).toFixed(2);
+      const dataCharts: any = await ordersService.getCustomerOrderInfo({
+        phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
+      });
       setPieData((prevData: any) => ({ ...prevData, data: dataCharts }));
+      const depositBalance =
+        await patientDepositService.getPatientDepositByAppUserDisplayId(
+          customerInfo?.appUserDisplayId
+        );
+      let totalAmount = Number(
+        parseFloat(depositBalance.data.singlePatientDepositData.totalBalance) /
+          100
+      ).toFixed(2);
       setLoyaltyPoints({
         ...loyaltyPoints,
         isActive: isActive,
@@ -117,7 +115,6 @@ const CustomerDetails = (props: any) => {
     );
     // console.log(oneApolloConfig, "oneApolloConfigoneApolloConfig");
 
-    
     if (oneApolloConfig?.[0]?.preferenceInfo?.isActive) {
       // alert('Hello...!!!');
       if (
@@ -154,7 +151,9 @@ const CustomerDetails = (props: any) => {
         <Col span={17} className="h-full">
           <Card title="General Info" bordered className="h-full mb-4">
             <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
-              <Pie {...pieData} />
+              <Suspense fallback={<></>}>
+                <LazyPieChart {...pieData} loading={loading} />
+              </Suspense>
               <div className="ml-4 flex flex-col gap-4">
                 <Statistic
                   title="Loyalty Points"
@@ -171,14 +170,22 @@ const CustomerDetails = (props: any) => {
                   }
                 />
               </div>
-            </div>            
-          </Card>
-          { customerInfo?.employerInfo?.employerName.length > 0 && <Card title="Sponsor Info">
-            <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
-              <Statistic title="Sponsor Name/ TPA Details" value={customerInfo?.employerInfo?.employerName} />
-              <Statistic title="Employee Id" value={customerInfo?.employerInfo?.employeeId} />
             </div>
-          </Card>}
+          </Card>
+          {customerInfo?.employerInfo?.employerName.length > 0 && (
+            <Card title="Sponsor Info">
+              <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
+                <Statistic
+                  title="Sponsor Name/ TPA Details"
+                  value={customerInfo?.employerInfo?.employerName}
+                />
+                <Statistic
+                  title="Employee Id"
+                  value={customerInfo?.employerInfo?.employeeId}
+                />
+              </div>
+            </Card>
+          )}
         </Col>
         <Col span={7} style={{ height: "100%" }}>
           <Card
@@ -187,7 +194,10 @@ const CustomerDetails = (props: any) => {
             className="mb-4"
             style={{ height: "33.3%" }}
           >
-            <div className="flex flex-col gap-2 overflow-x-auto scrollbar-hide" style={{ flex: 1 }}>
+            <div
+              className="flex flex-col gap-2 overflow-x-auto scrollbar-hide"
+              style={{ flex: 1 }}
+            >
               <Statistic
                 title="Contact Details"
                 prefix={<PhoneIcon width={18} height={18} />}
@@ -206,11 +216,13 @@ const CustomerDetails = (props: any) => {
               />
             </div>
           </Card>
-          <Card title="Family Info"
+          <Card
+            title="Family Info"
             bordered
             className="mb-4"
-            style={{ height: "33.3%" }}>
-              <div className="mb-2 w-[100%]">
+            style={{ height: "33.3%" }}
+          >
+            <div className="mb-2 w-[100%]">
               <label htmlFor="familyMembers">Family Members</label>
               <Select
                 id="familyMembers"

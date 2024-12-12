@@ -646,9 +646,21 @@ class OrdersService {
     });
   }
 
-  async getCustomerOrderInfo(phoneNumber: string) {
+  async getCustomerOrderInfo(payload: any) {
     try {
-      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersCharts}/${phoneNumber}` });
+      const { startDate, endDate, phoneNumber } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      
+      // Append parameters only if they exist
+      if (phoneNumber) params.append("phoneNumber", phoneNumber);
+      if (startDate) params.append("startDate", startDate);
+      if (endDate) params.append("endDate", endDate);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrdersCharts}/${queryString}` });
       return result.data;
     } catch (error: any) {
       console.error(error);

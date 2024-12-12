@@ -42,6 +42,7 @@ module.exports = {
         'sansVerdana': ['Verdana', 'sans-serif'],
       },
       colors: {
+        ...colors,
         primary: themePrimary,
         secondary: grayBackground,
         customColor: '#0e7490',

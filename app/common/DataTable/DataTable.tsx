@@ -12,6 +12,7 @@ type DataTableProps = {
   emptyText: string;
   isVirtual?: boolean;
   className?: string;
+  bordered?: boolean
 };
 
 const DataTableComponent = (props: DataTableProps) => {
@@ -26,6 +27,7 @@ const DataTableComponent = (props: DataTableProps) => {
     isVirtual = false,
     footer,
     className,
+    bordered = true
   } = props;
   const renderEmpty: GetProp<typeof ConfigProvider, "renderEmpty"> = (
     componentName
@@ -50,7 +52,7 @@ const DataTableComponent = (props: DataTableProps) => {
         scroll={{ x: "max-content", y: scrollY }}
         virtual={isVirtual}
         loading={loading}
-        bordered
+        bordered={bordered}
         columns={columns}
         // locale={{ emptyText: <Empty image={<NoData style={{ width: 100, height: 100, objectFit: 'contain' }} />} description={emptyText} imageStyle={{ backgroundSize: "cover", }}></Empty> }}
       />

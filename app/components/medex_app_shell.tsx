@@ -70,7 +70,7 @@ import ordersService from "../services/orders.service";
 import AlertMesseages from "./Billing/AlertMesseages";
 import emrService from "../services/emr.service";
 import WelcomePanelTwo from "./Home/WelcomePanelTwo";
-import { Avatar, Button, Card, Divider, Input, Layout, Menu, Popover } from "antd";
+import { Avatar, Button, Card, Divider, Input, Layout, Menu, Popover, Tooltip } from "antd";
 import RoleIcon from "../public/images/role_icon.svg";
 import StoreIcon from "../public/images/store_icon.svg";
 
@@ -648,7 +648,7 @@ function MedeXAppShell({
                 setSearchField={setSearchField}
                 setFamilyTag={setFamilyTag}
               />
-              <Card title="" hoverable className="rounded-none w-full h-[64px]">
+              <Card title="" className="rounded-none shadow-lg w-full h-[64px]">
                 <div className="flex justify-between items-center w-full px-2">
                   <div className="flex items-center gap-4 w-full">
                     <div className="relative w-1/2">
@@ -656,19 +656,23 @@ function MedeXAppShell({
                         onClick={() => setShow(true)}
                         className="h-8 cursor-pointer rounded-md w-full border-gray-300"
                         suffix={<SearchIcon width={20} height={20} />}
-                        placeholder="Search for Customer by Mobile Number Or UHID"
+                        placeholder="Search for Customer by UHID or Mobile Number"
                       />
                     </div>
                   </div>
 
                   <div className="flex gap-2">
+                    <Tooltip title="Notifications">
+                      <Avatar size={30} className="bg-white" icon={<BellIcon width={24} height={24} color="#94a3b8" />} />
+                    </Tooltip>
+                    <Divider type="vertical" className="h-8 bg-gray-300" />
                     <Popover
                       trigger="click"
                       open={openProfile}
                       content={renderProfileContent()}
                       onOpenChange={() => setOpenProfile(!openProfile)}
                     >
-                      <Avatar size={30} className="bg-white flex border-2 border-gray-900" icon={<UserIcon width={22} height={22} color="#000" />} />
+                      <Avatar size={30} className="bg-white flex border-2 border-sky-400" icon={<UserIcon width={22} height={22} color="#38bdf8" />} />
                     </Popover>
                   </div>
                 </div>
@@ -713,14 +717,3 @@ function PopoverWrapper() {
     </>
   );
 }
-
-// let intervalObject = setInterval(()=>{
-//   let logoElems =document.querySelectorAll('[href="https://novu.co?utm_source=in-app-widget"]'); // All with "property" set to "value" exactly.
-//   logoElems.forEach((ele)=>{
-//     let apolloImage = '<img src="https://delhi.apollohospitals.com/wp-content/themes/apollo/images/Indraprastha-Delhi_apollo-logo.jpg"/>'
-//     ele.innerHTML = apolloImage;
-//   })
-//   if(logoElems.length>0){
-//     clearInterval(intervalObject)
-//   }
-// },300)

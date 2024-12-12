@@ -217,6 +217,7 @@
 
 .ant-layout-sider-trigger {
   background: transparent !important;
+  width: max-content !important;
   .anticon.anticon-left {
     width: 30px;
     height: 30px;
@@ -271,13 +272,13 @@
   width: 100%;
 }
 
-.ant-statistic-content {
-  display: flex;
-  align-items: center;
-  .ant-statistic-content-value {
-    font-size: 18px;
-  }
-}
+// .ant-statistic-content {
+//   display: flex;
+//   align-items: center;
+//   .ant-statistic-content-value {
+//     font-size: 18px;
+//   }
+// }
 
 .tableClass {
   .ant-statistic-content {
@@ -292,4 +293,36 @@
 
 #search-input {
   font-size: 14px;
+}
+
+#datatableClass {
+  .ant-card-body {
+    padding: 0 !important;
+  }
+}
+
+#dashboardCard {
+  .ant-statistic {
+    .ant-statistic-title {
+      color: white;
+      font-weight: 500;
+    }
+  }
+}
+
+#customerView {
+  &:hover {
+    .customClass {
+      display: block !important;
+    }
+  }
+}
+
+#customersList {
+  .ant-list-header {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+    background: #fff;
+  }
 }
