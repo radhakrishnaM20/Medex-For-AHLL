@@ -27,7 +27,7 @@ import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import checkoutService from "../../../services/checkout.service";
 import { TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
-import { roundToTwo } from "../../../utilities/commons";
+import { formatUnixToDDMMYYYY, roundToTwo } from "../../../utilities/commons";
 import { PREFERENCE_TYPES } from "../../../constants";
 import { useAppSelector } from "../../../redux/hooks";
 import ReturnPopUpComponent from "./Return-Pop-Up";
@@ -65,6 +65,9 @@ const OrderViewComponent = () => {
   const [showBtns, setShowBtns] = useState<any>({
     print: false,
     return: false,
+    viewTransactions: false,
+    missedTransactions: false,
+    refundNotes: false,
   });
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
   const [selection, setSelection] = useState<string>("");
@@ -72,9 +75,12 @@ const OrderViewComponent = () => {
   useEffect(() => {
     console.log(activeDiscount);
     if (Object.keys(activeOrder).length > 0) {
-      (async() => {
+      (async () => {
         let authToken: any = localStorage.getItem("exchangeToken");
-        const check = await creditNoteService.creditnoteByOrderId(activeOrder.orderId, authToken);
+        const check = await creditNoteService.creditnoteByOrderId(
+          activeOrder.orderId,
+          authToken
+        );
         setCreditNote([...check?.data?.CreditNote]);
       })();
       setTimeout(() => {
@@ -91,11 +97,19 @@ const OrderViewComponent = () => {
           item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
       );
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
-      setShowBtns((prevState: any) => ({
-        ...prevState,
-        return: ordersEnabled.cancelOrder.isCancelOrderEnable,
-        print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
-      }));
+      if (ordersEnabled) {
+        setShowBtns((prevState: any) => ({
+          ...prevState,
+          return: ordersEnabled.cancelOrder.isCancelOrderEnable,
+          print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
+          viewTransactions:
+            ordersEnabled.createOrder.config.isPharmacyViewTransactionEnable,
+          missedTransactions:
+            ordersEnabled.createOrder.config.isPharmacyViewTransactionEnable,
+          refundNotes:
+            ordersEnabled.createOrder.config.isPharmacyRefundNotesEnable,
+        }));
+      }
     }
   }, [getScopes]);
 
@@ -330,8 +344,19 @@ const OrderViewComponent = () => {
             return false;
         }
       case "creditNotes":
-        
-        return creditNote.length > 0;
+        if (creditNote.length > 0) {
+          if (showBtns.refundNotes) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      case "viewTransactions":
+        return showBtns.viewTransactions;
+      case "missedTransactions":
+        return showBtns.missedTransactions;
       default:
         return false;
     }
@@ -530,25 +555,28 @@ const OrderViewComponent = () => {
             </div>
           </div>
           <div className="p-4 customer-info">
-            <div className="pb-2 flex items-center justify-end">
-              <Button
-                onClick={() => {
-                  setSelection("cancelInfo");
-                  setShowInfoPopup(true);
-                }}
-                type="link"
-              >
-                View Cancellation Details
-              </Button>
-              <Button
-                onClick={() => {
-                  setSelection("logInfo");
-                  setShowInfoPopup(true);
-                }}
-                type="link"
-              >
-                View Log Info
-              </Button>
+            <div className="pb-2 flex items-center justify-between">
+              {loading ? <Skeleton.Input active className="h-6" /> : <div className="text-gray-400">Visit Date: <span className="text-gray-900">{formatUnixToDDMMYYYY(orderInfo?.metaInfo?.createdAt)}</span></div>}
+              <div className="flex items-center">
+                <Button
+                  onClick={() => {
+                    setSelection("cancelInfo");
+                    setShowInfoPopup(true);
+                  }}
+                  type="link"
+                >
+                  View Cancellation Details
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSelection("logInfo");
+                    setShowInfoPopup(true);
+                  }}
+                  type="link"
+                >
+                  View Log Info
+                </Button>
+              </div>
             </div>
             <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
               <div className="flex flex-col">
@@ -629,35 +657,39 @@ const OrderViewComponent = () => {
             {orderInfo.status !== "new" &&
               orderInfo.status !== "credit_bill" && (
                 <div className="flex items-center gap-2">
-                  <Tooltip title="View Transactions">
-                    <Button
-                      onClick={() => {
-                        setSelection("transactions");
-                        setShowInfoPopup(true);
-                      }}
-                      className="flex items-center justify-center bg-blue-500 border-blue-500 rounded-md"
-                      icon={
-                        <TransactionsIcon
-                          width={20}
-                          height={20}
-                          fill={"#fff"}
-                        />
-                      }
-                    ></Button>
-                  </Tooltip>
-                  <Tooltip title="Get Missed Transactions" placement="left">
-                    <Button
-                      onClick={() => getCheckoutTransactionsByCheckoutId()}
-                      className="flex items-center justify-center bg-red-500 border-red-500 rounded-md"
-                      icon={
-                        <MissedTransactionIcon
-                          width={20}
-                          height={20}
-                          fill={"#fff"}
-                        />
-                      }
-                    ></Button>
-                  </Tooltip>
+                  {validateConditions("viewTransactions") && (
+                    <Tooltip title="View Transactions">
+                      <Button
+                        onClick={() => {
+                          setSelection("transactions");
+                          setShowInfoPopup(true);
+                        }}
+                        className="flex items-center justify-center bg-blue-500 border-blue-500 rounded-md"
+                        icon={
+                          <TransactionsIcon
+                            width={20}
+                            height={20}
+                            fill={"#fff"}
+                          />
+                        }
+                      ></Button>
+                    </Tooltip>
+                  )}
+                  {validateConditions("missedTransactions") && (
+                    <Tooltip title="Get Missed Transactions" placement="left">
+                      <Button
+                        onClick={() => getCheckoutTransactionsByCheckoutId()}
+                        className="flex items-center justify-center bg-red-500 border-red-500 rounded-md"
+                        icon={
+                          <MissedTransactionIcon
+                            width={20}
+                            height={20}
+                            fill={"#fff"}
+                          />
+                        }
+                      ></Button>
+                    </Tooltip>
+                  )}
                 </div>
               )}
           </div>

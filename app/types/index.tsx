@@ -8,10 +8,12 @@ export interface SelectMenuOption {
 export type AddCustomerProps = {
   phoneNumber: string;
   showUserModal: boolean;
-  dispatchFn: any;
-  setIsModalOpen: any;
+  mode?: string;
+  customerInfo?: any;
+  dispatchFn?: any;
+  setIsModalOpen?: any;
   setShowUserModal: any;
-  messageApi: any;
+  messageApi?: any;
 };
 
 export type pharmacyFormProps = {

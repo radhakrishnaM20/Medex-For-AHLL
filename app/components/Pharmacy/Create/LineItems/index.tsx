@@ -98,6 +98,15 @@ const LineItemsComponent = memo(() => {
       },
     },
     {
+      title: "Item Code",
+      dataIndex: "itemCode",
+      key: "itemCode",
+      width: 200,
+      render(value: any, record: any, index: any) {
+        return <div style={{ width: "200px" }}>{value}</div>;
+      },
+    },
+    {
       title: "Quantity",
       dataIndex: "quantity",
       key: "quantity",

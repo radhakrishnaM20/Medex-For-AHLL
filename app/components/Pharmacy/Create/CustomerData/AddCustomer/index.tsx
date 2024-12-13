@@ -1,5 +1,16 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Button, DatePicker, Form, Input, Modal, Radio, RadioChangeEvent, Select } from "antd";
+import { NextRouter, useRouter } from "next/router";
+import {
+  Button,
+  DatePicker,
+  Form,
+  Input,
+  message,
+  Modal,
+  Radio,
+  RadioChangeEvent,
+  Select,
+} from "antd";
 
 import {
   addressFields,
@@ -20,6 +31,7 @@ import { AppDispatch, RootState } from "../../../../../redux/store";
 import PinCodeComponent from "./PinCode";
 
 import "antd/dist/antd.css";
+import moment from "moment";
 
 const reducerFn = (state: any, action: any): any => {
   switch (action.type) {
@@ -34,12 +46,24 @@ const reducerFn = (state: any, action: any): any => {
   }
 };
 
-const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, setShowUserModal, messageApi }: AddCustomerProps) => {
+const AddCustomer = ({
+  phoneNumber,
+  showUserModal,
+  dispatchFn,
+  setIsModalOpen,
+  setShowUserModal,
+  messageApi,
+  mode = "create",
+  customerInfo = {},
+}: AddCustomerProps) => {
+  const router: NextRouter = useRouter();
   const [form] = Form.useForm();
   // state variables
   const appDispatch: AppDispatch = useAppDispatch();
   const getScopes = useAppSelector((state: RootState) => state?.preferences);
-  const customerInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const customerDataInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const pincodeRef = useRef<any>(null);
   const [salutionsTitles, setSalutionsTitles] = useState<any[]>([]);
@@ -52,6 +76,30 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
 
   useEffect(() => {
     form.setFieldValue("phoneNumber", phoneNumber);
+    if (mode === "edit") {
+      let fields: string[] = [
+        "salutation",
+        "gender",
+        "firstName",
+        "lastName",
+        "dateOfBirth",
+      ];
+      fields.forEach((field: string) => {
+        if (field === "dateOfBirth") {
+          let dob = customerInfo?.userInfo?.[field];
+          form.setFieldValue(
+            field,
+            dob === "Invalid Date" ? null : moment(dob, "DD/MM/YYYY")
+          );
+          dispatch({
+            type: "dob",
+            value: dob === "Invalid Date" ? null : moment(dob, "DD/MM/YYYY"),
+          });
+        } else {
+          form.setFieldValue(field, customerInfo?.userInfo?.[field]);
+        }
+      });
+    }
   }, [phoneNumber]);
 
   // functions
@@ -71,40 +119,52 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
   };
 
   async function onSubmit(data: any): Promise<void> {
-    let dateVals = convertStringToEpoch(radioState.dob);
-    let payload: any = {
-      salutation: data.salutation,
-      gender: data.gender,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      dob: dateVals.formattedDate,
-      dobEpoch: dateVals.epochTime,
-      phoneNumber: data.phoneNumber,
-      addressInfo: {
-        location: data.location,
-        pincode: data.pincode,
-        area: data.area,
-        city: data.city,
-        state: data.state,
-        country: data.country,
-      },
-      facilityInfo: {
-        ...customerInfo.decodedTokenInfo.facility,
-      },
-    };
-    let result = await new PharmacyUsersService().addNewUser(payload);
-    if (result) {
-      messageApi.open({
-        type: "success",
-        content: "Customer Added Successfully",
-      });
-      appDispatch(tagUserToOrder(result));
-      dispatch({ type: "reset" });
-      form.resetFields();
-      dispatchFn({ type: "input", value: "" });
-      pincodeRef.current.updateValue("");
-      setShowUserModal(false);
-      setIsModalOpen(false);
+    try {
+      form.validateFields();
+      let dateVals = convertStringToEpoch(radioState.dob);
+      let payload: any = {
+        salutation: data.salutation,
+        gender: data.gender,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        dob: dateVals.formattedDate,
+        dobEpoch: dateVals.epochTime,
+        phoneNumber: data.phoneNumber,
+        addressInfo: {
+          location: data.location,
+          pincode: data.pincode,
+          area: data.area,
+          city: data.city,
+          state: data.state,
+          country: data.country,
+        },
+        facilityInfo: {
+          ...customerDataInfo.decodedTokenInfo.facility,
+        },
+      };
+      let result = await new PharmacyUsersService().addNewUser(payload);
+      if (result) {
+        if (mode !== "edit") {
+          messageApi.open({
+            type: "success",
+            content: "Customer Added Successfully",
+          });
+          appDispatch(tagUserToOrder(result));
+          dispatch({ type: "reset" });
+          dispatchFn({ type: "input", value: "" });
+        } else {
+          message.success("Customer updated successfully.");
+          setTimeout(() => router.reload(), 200);
+          
+        }
+        form.resetFields();
+        pincodeRef.current.updateValue("");
+        setShowUserModal(false);
+        setIsModalOpen(false);
+      }
+    } catch (error: any) {
+      console.error(error);
+      return error;
     }
   }
 
@@ -116,30 +176,65 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
   }
 
   const titleTemplate = () => (
-    <div className="text-2xl pb-2">Create Customer</div>
+    <div className="text-lg font-semibold">
+      {mode === "create" ? "Create Customer" : "Edit Customer"}
+    </div>
   );
+
+  function renderFooter() {
+    return (
+      <div className="flex justify-end gap-2">
+        <Button
+          htmlType="reset"
+          onClick={() => {
+            dispatch({ type: "reset" });
+            form.resetFields();
+            setShowUserModal(false);
+          }}
+          className="rounded-md font-semibold bg-white text-black border-white focus:border-white shadow-md"
+        >
+          Cancel
+        </Button>
+        <Button
+          htmlType="submit"
+          onClick={() => form.submit()}
+          className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
+        >
+          Submit
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <Modal
       title={titleTemplate()}
       open={showUserModal}
       onCancel={() => setShowUserModal(false)}
-      footer=""
+      footer={renderFooter()}
       className="w-max"
     >
-      <Form form={form} name="customer-form" onFieldsChange={handleChanges} onFinish={onSubmit}>
+      <Form
+        form={form}
+        name="customer-form"
+        onFieldsChange={handleChanges}
+        onFinish={onSubmit}
+      >
         <div className="mb-2 text-lg border-b-2 border-gray-200">
           Basic Details
         </div>
         <div className="grid md:grid-cols-3 sm:grid-cols-1 gap-x-4">
           {inputFields.map(
-            (inputField: {
-              label: keyof pharmacyFormProps;
-              field: string;
-              type: string;
-              maxLength?: number;
-              required: boolean;
-            }, index: number) => (
+            (
+              inputField: {
+                label: keyof pharmacyFormProps;
+                field: string;
+                type: string;
+                maxLength?: number;
+                required: boolean;
+              },
+              index: number
+            ) => (
               <div key={`${inputField.label}_${index}`}>
                 <label>
                   {convertString(inputField.label)}
@@ -188,6 +283,10 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                           <Input
                             maxLength={inputField.maxLength}
                             className="rounded-md"
+                            disabled={
+                              inputField.label === "phoneNumber" &&
+                              mode === "edit"
+                            }
                             placeholder={`Enter ${convertString(
                               inputField.label
                             )}`}
@@ -197,7 +296,12 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                       );
                     case "radio":
                       return (
-                        <Form.Item name={`${inputField.label}`} rules={[{ required: true, message: "Gender is required" }]}>
+                        <Form.Item
+                          name={`${inputField.label}`}
+                          rules={[
+                            { required: true, message: "Gender is required" },
+                          ]}
+                        >
                           <Radio.Group
                             id={inputField.label}
                             value={radioState.gender}
@@ -242,15 +346,16 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
         </div>
         <div className="grid md:grid-cols-3 sm:grid-cols-1 gap-x-4">
           {addressFields.map(
-            (inputField: {
-              label: keyof pharmacyFormProps;
-              field: string;
-              maxLength?: number;
-              required: boolean;
-            }, index: number) => (
-              <div
-                key={`${inputField.label}_${index}`}
-              >
+            (
+              inputField: {
+                label: keyof pharmacyFormProps;
+                field: string;
+                maxLength?: number;
+                required: boolean;
+              },
+              index: number
+            ) => (
+              <div key={`${inputField.label}_${index}`}>
                 <label>
                   {convertString(inputField.label)}
                   {inputField.required && (
@@ -266,6 +371,8 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                             <Form.Item name={`${inputField.label}`}>
                               <PinCodeComponent
                                 ref={pincodeRef}
+                                customerInfo={customerInfo}
+                                mode="edit"
                                 setValue={form.setFieldValue}
                               />
                             </Form.Item>
@@ -283,34 +390,12 @@ const AddCustomer = ({ phoneNumber, showUserModal, dispatchFn, setIsModalOpen, s
                           )}
                         </>
                       );
-                    
                   }
                 })()}
               </div>
             )
           )}
         </div>
-        <Form.Item>
-          <div className="flex justify-end gap-2">
-            <Button
-              htmlType="reset"
-              onClick={() => {
-                dispatch({ type: "reset" });
-                form.resetFields();
-                setShowUserModal(false);
-              }}
-              className="rounded-md font-semibold bg-white text-black border-white focus:border-white shadow-md"
-            >
-              Cancel
-            </Button>
-            <Button
-              htmlType="submit"
-              className={`bg-emerald-700 rounded-md text-white font-semibold border-emerald-700 `}
-            >
-              Submit
-            </Button>
-          </div>
-        </Form.Item>
       </Form>
     </Modal>
   );

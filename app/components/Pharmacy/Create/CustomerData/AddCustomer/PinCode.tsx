@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { AutoComplete } from "antd";
 
 import iamService from "../../../../../services/iam.service";
@@ -11,7 +11,7 @@ type AddressFieldsType = {
 };
 
 const PinCodeComponent = forwardRef((props: any, ref: any) => {
-  const { setValue } = props;
+  const { setValue, mode, customerInfo } = props;
   // component variables
   const [pincode, setPincode] = useState<string>("");
   const [locationData, setLocationData] = useState<any[]>([]);
@@ -23,6 +23,17 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
     { label: "state", value: "state" },
     { label: "country", value: "country" },
   ];
+
+  useEffect(() => {
+    if (mode === "edit") {
+      addressFields.forEach((item: any) => {
+        if (item.label === "pincode") {
+          setPincode(customerInfo?.addressInfo?.[item.label] ? customerInfo?.addressInfo?.[item.label].toString() : null);
+        }
+        setValue(item.label, customerInfo?.addressInfo?.[item.label] ? customerInfo?.addressInfo?.[item.label].toString() : null)
+      })
+    }
+  },[mode]);
 
   // Expose the setValue function to the parent component
   useImperativeHandle(ref, () => ({
@@ -45,17 +56,21 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
 
   async function getAddressByPincode(e: any): Promise<void> {
     setPincode(e);
-    await iamService.getPostalLocations(e).then((response: any) => {
-      let data = response?.data?.postal_locations;
-      setPincodeData(data ?? []);
-      if (data.length > 0) {
-        data = data.map((item: any) => ({
-          label: `${item.localityName} - ${item.district}`,
-          value: `${item.localityName}`,
-        }));
-      }
-      setLocationData(data ?? []);
-    });
+    if (e.length > 3) {
+      await iamService.getPostalLocations(e).then((response: any) => {
+        let data = response?.data?.postal_locations;
+        setPincodeData(data ?? []);
+        if (data.length > 0) {
+          data = data.map((item: any) => ({
+            label: `${item.localityName} - ${item.district}`,
+            value: `${item.localityName}`,
+          }));
+        }
+        setLocationData(data ?? []);
+      });
+    } else {
+      setLocationData([]);
+    }
   }
 
   function handleClear() {
