@@ -216,6 +216,7 @@ function OrdersReports() {
     getFavListOnSelection(event.target.value);
     setFacilitySelected([]);
     setSubStoreSelected([]);
+    setSelectedFavList()
     // if (event.target.value === "Daily Summary") {
 
     //     let body = {
@@ -316,7 +317,8 @@ function OrdersReports() {
             };
           }
           if (reportInfo?.reporttype === "scm") {
-            // condition = `"Store": {`;
+            condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
+
             // selectedFacilityName.forEach((res) => {
             //     condition += `"=": ${JSON.stringify(res)} ,`;
             // });
@@ -335,7 +337,7 @@ function OrdersReports() {
             };
           }
           if (reportInfo?.reporttype === "scm") {
-            condition += `"Store": { "=" : "${selectedFacilityName}" }`;
+           condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
           }
         }
       }
@@ -575,20 +577,34 @@ function OrdersReports() {
   };
 
   const onSelectFavList = (e: any) => {
-    setSelectedFavList(e.target.value);
-    let selectedList = [];
-    selectedList = favouriteListArr?.find(
-      (list: any) => list?.favReportName === e.target.value
+    const selectedValue = e.target.value;
+    setSelectedFavList(selectedValue);
+  
+    // Find the selected list from the available favorite lists
+    const selectedList = favouriteListArr?.find(
+      (list: { favReportName: string; favReportColumns: string[] }) =>
+        list?.favReportName === selectedValue
     );
-    setSelectedFields(selectedList?.favReportColumns);
-
-    if (selectedList?.favReportColumns) {
-      const selectedColumns = selectedList?.favReportColumns;
-      const filteredFields = availableFields?.filter(
-        (field) => !selectedColumns.includes(field?.name)
-      );
-      setAvailableFields(filteredFields);
-    }
+  
+    const selectedColumns = selectedList?.favReportColumns || [];
+  
+    // Update `selectedFields` with only the selected columns
+    setSelectedFields(selectedColumns);
+  
+    // Move unselected columns back to `availableFields`
+    const updatedAvailableFields = [
+      ...(availableFields || []),
+      ...selectedFields.filter(
+        (field: { name: string }) => !selectedColumns.includes(field?.name)
+      ),
+    ];
+  
+    // Filter out fields already in `selectedColumns` to avoid duplication
+    const filteredFields = updatedAvailableFields.filter(
+      (field: { name: string }) => !selectedColumns.includes(field?.name)
+    );
+  
+    setAvailableFields(filteredFields);
   };
   let getScopes = useAppSelector((state: any) => state?.preferences)?.find(
     (AllScopes: any) =>
@@ -896,7 +912,7 @@ function OrdersReports() {
             }
             {selectedFacilityName && selectedFacilityName.length > 0 && reportInfo?.reporttype === "scm" ?
               <div className="sm:col-span-1 mt-2 ml-4">
-                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Sub Stores</legend>
+                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Stores</legend>
                 <Select
                   mode="multiple"
                   placeholder="Please select sub stores"
@@ -1020,7 +1036,7 @@ function OrdersReports() {
                     onChange={(e) => onSelectFavList(e)}
                     className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
                   >
-                    <option value="" selected disabled>
+                    <option value="" selected>
                       {" "}
                       Select your favs...
                     </option>
