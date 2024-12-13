@@ -64,8 +64,7 @@ export const getServerSideProps=async(context: any)=> {
             }
           });
         }
-      })
-        .catch((err) => {
+      }).catch((err) => {
           // console.log(err);
         });
     })
