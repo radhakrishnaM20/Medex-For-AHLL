@@ -16,6 +16,7 @@ import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
