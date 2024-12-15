@@ -196,7 +196,7 @@ const BillAddItem = ({
     // if (orderType === MedexOrderType?.RETAIL) {
 
     // }
-  }, [orderType, getScopes?.length]);
+  }, [orderType, getScopes?.length,rateCardId]);
   useEffect(() => {
     groupService();
   }, [getRateCardIds]);
@@ -206,7 +206,6 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
-
     if (orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);

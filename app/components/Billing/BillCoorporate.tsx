@@ -105,6 +105,20 @@ const BillInfo = ({
     setTableItemData(() => []);
     // setAgreementPackages([...[]]);
     setAgreementData({ ...agreement });
+    // here we are checking the facility configuration in the agreement
+    let objRateCardsByFacility: any = [];
+    let objCntRateCardsByFacility: any = [];
+    agreement?.rateCards?.map((objRate: any) => {
+      if (objRate?.appliedFacilities?.filter((objFac: any) => objFac?.facilityId === apiData?.facilityInfo?.facilityId)?.length > 0) {
+        objRateCardsByFacility.push(objRate);
+      }
+    })
+    agreement?.cntRateCards?.map((objRate: any) => {
+      if (objRate?.appliedFacilities?.filter((objFac: any) => objFac?.facilityId === apiData?.facilityInfo?.facilityId)?.length > 0) {
+        objCntRateCardsByFacility.push(objRate);
+      }
+    })
+    // upto here
     setSelectedAgreement({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
@@ -116,9 +130,9 @@ const BillInfo = ({
       instructionsForBilling: agreement?.instructionsForBilling,
       isActive: agreement?.isActive,
       isRetailBillApplied: agreement?.isRetailBillApplied,
-      cntRateCards: agreement?.cntRateCards,
+      cntRateCards: objCntRateCardsByFacility,//agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
-      rateCards: agreement?.rateCards,
+      rateCards: objRateCardsByFacility, //agreement?.rateCards,
       isdiscretionaryDiscount: agreement?.isDiscretionaryDiscount
     });
     setBillInstructions((billInstructions) => (agreement?.billingInstructions
@@ -135,9 +149,9 @@ const BillInfo = ({
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive,
       isRetailBillApplied: agreement?.isRetailBillApplied,
-      cntRateCards: agreement?.cntRateCards,
+      cntRateCards: objCntRateCardsByFacility,//agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
-      rateCards: agreement?.rateCards
+      rateCards:objRateCardsByFacility,// agreement?.rateCards
     };
     let tempDiscountInfo = {
       discountInfo: {
@@ -184,6 +198,7 @@ const BillInfo = ({
 
   };
 
+  console.log(apiData?.facilityInfo?.facilityId, selectedAgreement?.rateCards, "AAYUV TECHNOLOGIES EKNP10 EKPTA12 TO EKPTA25 HC CREDIT PAN INDIA OP AGREEMENT FY2425")
   const packageSelectionhandler = async (selectedPackage: any) => {
 
     // let targetFacilityInfo = {
@@ -397,7 +412,7 @@ const BillInfo = ({
       discountRules: selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountRules : []
     }
     tableItemData.push({ ...lineItemsSchema });
-    
+
     if (selectedAgreement?.discountPlans?.length === 1) {
       applyDiscountPlan(apiData?.discountInfo, tableItemData);
     } else {
