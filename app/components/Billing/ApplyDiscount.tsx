@@ -27,7 +27,7 @@ import { Combobox } from "@headlessui/react";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import discretionaryDiscountService from "../../services/discretionaryDiscount.service";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { useAppSelector } from "../../redux/hooks";
 import { ordersSchema } from "../../schemaFiles/orders";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
@@ -413,7 +413,7 @@ function ApplyDiscount({
           tableItems.taxAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems.taxAmount)) / 100 : Number(tableItems.taxAmount)
           tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)
         }
-        if (tableItems?.itemType == Sku_Type.REGISTRATION && tableItems?.isWaivedOff === true) {
+        if (tableItems?.itemType === Sku_Type.REGISTRATION && tableItems?.isWaivedOff === true) {
           tableItems.isDiscountApplicable = true;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
           tableItems.discountInfo.discount = 100;
@@ -423,29 +423,19 @@ function ApplyDiscount({
       });
     });
 
+    tempTableItemData?.map((tableItems: any) => {
+      if (tableItems?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) {
+        tableItems.discountInfo.discount = 0;
+        tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
+        tableItems.priceAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems?.unitPrice) * Number(tableItems?.quantity)) / 100 : Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
+        tableItems.taxAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems.taxAmount)) / 100 : Number(tableItems.taxAmount)
+        tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)
+      }
+    });
 
-    //doctor ratecares amount reset
 
 
-    // itemsFromRateCard?.map((rateCardItem) => {
-    //   tempTableItemData?.map((tableItems) => {
-    //     if (
-    //       rateCardItem?.sku?.skuId === tableItems?.itemId &&
-    //       rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
-    //     ) {
-    //       tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
-    //         ? rateCardItem?.sku?.discountPercent
-    //         : 0;
-    //       tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
-    //         ? rateCardItem?.sku?.skuPrice * rateCardItem?.sku?.skuQuantity -
-    //           (rateCardItem?.sku?.skuPrice *
-    //             rateCardItem?.sku?.skuQuantity *
-    //             rateCardItem?.sku?.discountPercent) /
-    //             100
-    //         : rateCardItem?.sku?.skuPrice;
-    //     }
-    //   });
-    // });
+
     setCheckOutButtonDisbale(() => false);
     // console.log("tempTableItemData33", tempTableItemData)
     setSelectedItem(() => "");
@@ -774,7 +764,7 @@ function ApplyDiscount({
       updatedTableItemData.push({ ...presentItem });
     }
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount + registrationFee;
-   
+
     apiSchemaData.lineItems = updatedTableItemData
     setTableItemData([...updatedTableItemData]);
     setApiSchemaData({ ...tempApiData })

@@ -1615,7 +1615,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             (
                             {userSignature?.user_metadata?.fullName
                               ? userSignature?.user_metadata?.fullName
-                              : objOrderData?.metaInfo?.user_metadata?.fullName?objOrderData?.metaInfo?.user_metadata?.fullName: "--"}
+                              : objOrderData?.metaInfo?.user_metadata?.fullName ? objOrderData?.metaInfo?.user_metadata?.fullName : "--"}
                             )
                           </span>
                         </div>

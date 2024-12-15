@@ -531,15 +531,23 @@ const BillAddItem = ({
 
     // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
     onItemSelected(skuSchema);
+    // const objReturnTableData: any = await onItemSelectionHadler(skuSchema, tableItemData, setParameters, parameters, setAttachementInfo, attachmentInfo, apiSchemaData,getScopes,itemsFromRateCard);
+    // console.log(objReturnTableData, "onItemSelectionHandler");
+    // setTableItemData(() => objReturnTableData);
+    setLoading(() => false);
+    setShown(() => true);
+    setSubFilterData([])
+    setFilterData([])
+    setSearchKey('')
+    setCursor(0)
+
+    // return objReturnTableData;
 
     // } 
     // else {
     //   onItemSelected(items)
     // }
-    setSubFilterData([])
-    setFilterData([])
-    setSearchKey('')
-    setCursor(0)
+
   }
 
   console.log(apiSchemaData, "Disocunt plan checking...!!!");
@@ -607,7 +615,7 @@ const BillAddItem = ({
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
 
-  const saerchingSkuFromSearchBar = async(e: any) => {
+  const saerchingSkuFromSearchBar = async (e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
@@ -1070,7 +1078,7 @@ const BillAddItem = ({
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
     }
-    else if ((discountInfo?.planId)) {
+    else if (discountInfo?.planId) {
       applyDiscountPlan(discountInfo, tableItemData)
     }
     //#endregion
@@ -1264,7 +1272,6 @@ const BillAddItem = ({
           lineItem.discountInfo.discount = discountValue ? discountValue : 0;
           lineItem.discountInfo.discountRule = discountRule
         }
-
       }
       let appliedDiscountRuleCount = 0
       tempTableItemData.forEach((item: any) => {
@@ -1284,10 +1291,6 @@ const BillAddItem = ({
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
-              // res.totalAfterDiscount =
-              //   res?.totalAfterDiscount -
-              //   (res?.totalAfterDiscount * res?.discountInfo?.discount) /
-              //   100;
             } else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
               let tempPriceAfterDiscount =
                 (res?.unitPrice * res?.quantity) - res?.discountInfo?.discount;
