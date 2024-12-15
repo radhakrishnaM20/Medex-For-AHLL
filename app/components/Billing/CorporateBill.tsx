@@ -165,6 +165,7 @@ const CorporateBill = () => {
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
+    
     try {
       if (router?.query?.orderId) {
         setShown(() => true);
@@ -1999,7 +2000,7 @@ const CorporateBill = () => {
               <>
                 {
                   getDiscountStatus &&
-                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length && Number(selectedAgreement?.sponsorshipPercent) < 100) &&
+                    tableItemData?.length > 0 &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

@@ -386,8 +386,7 @@ const RetailBill = () => {
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
-          )?.[0]?.preferenceInfo?.isDiscountEnabled &&
-          medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
         );
         setEmailConfiguration(
           getScopes?.filter(
