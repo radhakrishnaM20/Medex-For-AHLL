@@ -515,7 +515,7 @@ const BillInfo = ({
 
 
   const getDiscounntValue = (itemData: any, item: any) => {
-    debugger;
+    // debugger;
     // console.log("updating lineitem disc info acc to rules",itemData, item )
     const sortedDiscountRules = item?.discountRules?.sort(
       (a: any, b: any) => b?.priority - a?.priority
