@@ -50,7 +50,7 @@ export const getServerSideProps=async(context: any)=> {
   await ordersService.getOrderByOrderId(context.query?.orderId, context.query?.facilityId,
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       context.query?.authToken
-    ).then(async (response) => {
+    ).then(async (response:any) => {
       let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
       objOrderData = response?.data?.order;
       await iamService.getSignature(resourceId, context.query?.authToken).then((res) => {
@@ -98,12 +98,12 @@ export const getServerSideProps=async(context: any)=> {
         }
       }
     })
-    .catch((err) => {
+    .catch((err:any) => {
     });
 
   await creditNoteService
     .creditnoteByOrderId(context.query?.orderId, context.query?.authToken)
-    .then((response) => {
+    .then((response:any) => {
       creditNote = response?.data?.CreditNote;
       creditNoteLineItemData = response?.data?.CreditNote?.flatMap((item: any) => item.lineItems);
 
@@ -112,7 +112,7 @@ export const getServerSideProps=async(context: any)=> {
           Number(Amount?.creditAmount)
         ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
     })
-    .catch((err) => {
+    .catch((err:any) => {
       // console.log(err);
     });
 
