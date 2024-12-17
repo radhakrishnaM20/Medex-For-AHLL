@@ -24,7 +24,7 @@ export default function MedexUid() {
         };
       }
     })();
-  }, [router.query]);
+  }, []);
 
   return <CustomerDashboard />;
 }

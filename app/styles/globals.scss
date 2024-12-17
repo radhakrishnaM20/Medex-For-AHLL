@@ -272,6 +272,10 @@
   width: 100%;
 }
 
+.border-b-1 {
+  border-bottom: 1px solid;
+}
+
 // .ant-statistic-content {
 //   display: flex;
 //   align-items: center;
@@ -287,6 +291,9 @@
     }
   }
   .ant-table-footer {
+    padding: 0;
+  }
+  .ant-table-title {
     padding: 0;
   }
 }

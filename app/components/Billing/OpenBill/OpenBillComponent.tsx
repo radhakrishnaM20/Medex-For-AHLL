@@ -1,4 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
+import _ from "lodash";
 import {
   Badge,
   Button,
@@ -23,17 +25,22 @@ import {
   XIcon,
 } from "@heroicons/react/outline";
 import dayjs from "dayjs";
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
 import ordersService from "../../../services/orders.service";
 import DataTableComponent from "../../../common/DataTable/DataTable";
 import useDebounce from "../../../hooks/useDebounce";
 import { MedexOrderStatus } from "../../../models/MedexOrder";
 import OrderStatusBadge from "../../../common/OrderStatusBadge/OrderStatusBadge";
-import _ from "lodash";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
 import { PREFERENCE_TYPES } from "../../../constants";
 import NotAuthorized from "../../NotAuthorized/notAuthorized";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 type PaginationDataType = {
   pageSize: number;
@@ -56,12 +63,14 @@ const paginationData: PaginationDataType = {
 };
 
 const filterData: FilterDataType = {
-  dateRanges: [dayjs().startOf("day"), dayjs().endOf("day")],
+  dateRanges: [dayjs().tz(localTimeZone).startOf("day"), dayjs().tz(localTimeZone).endOf("day")],
   status: null,
   searchString: null,
   orderType: null,
   myOrders: true,
 };
+
+console.log(filterData.dateRanges);
 
 const FilterDataDispatchFunction = (state: any, action: any) => {
   switch (action.type) {
@@ -81,6 +90,7 @@ const FilterDataDispatchFunction = (state: any, action: any) => {
 
 const OpenBillComponent = () => {
   const { RangePicker } = DatePicker;
+  const router: NextRouter = useRouter();
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
@@ -102,8 +112,27 @@ const OpenBillComponent = () => {
     useState<PaginationDataType>(paginationData);
 
   function convertEpochToFormattedDate(epoch: any) {
+    console.log(epoch);
     return dayjs.unix(epoch).format("DD/MM/YYYY"); // 'A' is for AM/PM
   }
+
+  function handleBtnAction(data: any, btnType: string) {
+    switch (btnType) {
+      case "billNo":
+      case "visitId":
+        if (data.orderType === "corporate_agreement") {
+          router.push(`/billing/corporatebill?orderId=${data.orderId}`);
+        } else {
+          router.push(`/billing/retailBill?orderId=${data.orderId}`);
+        }
+        break;
+      case "uhid":
+        router.push(`/customer/${data.customerInfo.medexUID}`);
+      default:
+        break;
+    }
+  }
+
   // columns data
   const columns: TableColumnsType<any[]> = [
     {
@@ -122,6 +151,16 @@ const OpenBillComponent = () => {
       title: "Visit Id",
       fixed: "left",
       width: 160,
+      render(value, record, index) {
+        return (
+          <Button
+            onClick={() => handleBtnAction(record, "visitId")}
+            type="link"
+          >
+            {value && value.length > 0 ? value : "--"}
+          </Button>
+        );
+      },
     },
     {
       key: "orderBillId",
@@ -130,7 +169,11 @@ const OpenBillComponent = () => {
       title: "Bill No",
       width: 160,
       render(value, record, index) {
-        return <div>{value && value.length > 0 ? value : "--"}</div>;
+        return (
+          <Button onClick={() => handleBtnAction(record, "billNo")} type="link">
+            {value && value.length > 0 ? value : "--"}
+          </Button>
+        );
       },
     },
     {
@@ -151,7 +194,11 @@ const OpenBillComponent = () => {
       title: "UHID",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.customerInfo.appUserDisplayId}</div>;
+        return (
+          <Button type="link" onClick={() => handleBtnAction(record, "uhid")}>
+            {record.customerInfo.appUserDisplayId}
+          </Button>
+        );
       },
     },
     {
@@ -166,10 +213,14 @@ const OpenBillComponent = () => {
     {
       key: "mobileNo",
       dataIndex: "mobileNo",
-      title: "Mobile No",
+      title: "Mobile Number",
       width: 160,
       render(value, record: any, index) {
-        return <div>{record.customerInfo.phone}</div>;
+        return (
+          <Button type="link" onClick={() => handleBtnAction(record, "phone")}>
+            {record.customerInfo.phone}
+          </Button>
+        );
       },
     },
     {
@@ -180,6 +231,7 @@ const OpenBillComponent = () => {
       render(value, record, index) {
         return (
           <Statistic
+            prefix={<span>&#8377;</span>}
             value={value}
             precision={2}
             valueStyle={{ fontSize: "14px" }}
@@ -193,14 +245,7 @@ const OpenBillComponent = () => {
       title: "Order Type",
       width: 160,
       render(value: string, record, index) {
-        switch (value) {
-          case "retail":
-            return <Badge text={"Retail"} color="#0A91B1" />;
-          case "corporate_agreement":
-            return <Badge text="Corporate" color="#FBBF24" />;
-          default:
-            return <></>;
-        }
+        return <OrderStatusBadge status={value} />
       },
     },
     {
@@ -270,7 +315,7 @@ const OpenBillComponent = () => {
     let childs: any = [];
     if (list) {
       childs.push({
-        color: 'green',
+        color: "green",
         children: `Approval requested on ${convertEpochToFormattedDate(
           list.metaInfo.createdAt
         )}`,
@@ -283,17 +328,19 @@ const OpenBillComponent = () => {
         } else if (item.status === "Approved") {
           childs.push({
             color: "green",
-            children: `Approved by ${item.name} - ${item.role} on ${convertEpochToFormattedDate(
-              item.updatedAt
-            )}`
-          })
+            children: `Approved by ${item.name} - ${
+              item.role
+            } on ${convertEpochToFormattedDate(item.updatedAt)}`,
+          });
         } else {
           childs.push({
             color: "red",
-            children: `Rejected due to ${item.remarks ? item.remarks : "--"} by ${item.name} (${item.role}) on ${convertEpochToFormattedDate(
+            children: `Rejected due to ${
+              item.remarks ? item.remarks : "--"
+            } by ${item.name} (${item.role}) on ${convertEpochToFormattedDate(
               item.updatedAt ? item.updatedAt : list.metaInfo.updatedAt
-            )}`
-          })
+            )}`,
+          });
         }
       });
     } else {
@@ -380,7 +427,7 @@ const OpenBillComponent = () => {
     ];
 
     return (
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 bg-[#FAFAFA] px-2 py-4">
         <RangePicker
           className="xl:w-64 flex"
           presets={rangePresets}
@@ -536,7 +583,7 @@ const OpenBillComponent = () => {
       <Pagination
         align="center"
         total={pagination.total}
-        className="bg-gray-200 p-2"
+        className="bg-[#FAFAFA] p-2"
         showTotal={(total) => `Total ${total} items`}
         defaultPageSize={20}
         defaultCurrent={1}
@@ -555,6 +602,8 @@ const OpenBillComponent = () => {
       filterDataState;
     let startDate = dateRanges[0].unix();
     let endDate = dateRanges[1].unix();
+    console.log(startDate, endDate);
+    console.log(dayjs().startOf("day").unix())
     DebouncedOrdersList({
       startDate,
       endDate,
@@ -676,11 +725,15 @@ const OpenBillComponent = () => {
                 >
                   <Timeline
                     pending={
-                      (drawerOpen?.activeOrder?.currentApproverInfo?.status === "Pending" && drawerOpen?.activeOrder?.status === "Pending") &&
+                      drawerOpen?.activeOrder?.currentApproverInfo?.status ===
+                        "Pending" &&
+                      drawerOpen?.activeOrder?.status === "Pending" &&
                       drawerOpen.list[drawerOpen.list.length - 1].children
                     }
                     items={[
-                      ...((drawerOpen?.activeOrder?.currentApproverInfo?.status === "Pending" && drawerOpen?.activeOrder?.status === "Pending")
+                      ...(drawerOpen?.activeOrder?.currentApproverInfo
+                        ?.status === "Pending" &&
+                      drawerOpen?.activeOrder?.status === "Pending"
                         ? drawerOpen?.list.slice(0, -1) // Exclude last item if status is "Pending"
                         : drawerOpen?.list), // Use the full list otherwise
                     ]}

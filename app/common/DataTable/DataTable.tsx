@@ -1,5 +1,6 @@
-import { ConfigProvider, Empty, GetProp, Table, TableColumnsType } from "antd";
+import { ConfigProvider, Empty, GetProp, Table, TableColumnsType, TableProps } from "antd";
 import NoData from "../../public/images/no_data.svg";
+import { useState } from "react";
 
 type DataTableProps = {
   columns: TableColumnsType<any[]>;
@@ -12,7 +13,9 @@ type DataTableProps = {
   emptyText: string;
   isVirtual?: boolean;
   className?: string;
-  bordered?: boolean
+  rowSelection?: boolean;
+  handleRowSelection?: any;
+  bordered?: boolean;
 };
 
 const DataTableComponent = (props: DataTableProps) => {
@@ -27,8 +30,12 @@ const DataTableComponent = (props: DataTableProps) => {
     isVirtual = false,
     footer,
     className,
-    bordered = true
+    rowSelection = false,
+    handleRowSelection,
+    bordered = true,
   } = props;
+  const [selectionType, setSelectionType] = useState<'checkbox' | 'radio'>('checkbox');
+
   const renderEmpty: GetProp<typeof ConfigProvider, "renderEmpty"> = (
     componentName
   ) => {
@@ -40,9 +47,37 @@ const DataTableComponent = (props: DataTableProps) => {
     );
   };
 
+  // rowSelection object indicates the need for row selection
+  const rowSelectionVal: TableProps<any>["rowSelection"] = {
+    onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
+      handleRowSelection(selectedRowKeys, selectedRows);
+    },
+    getCheckboxProps: (record: any) => ({
+      disabled: record.name === "Disabled User", // Column configuration not to be checked
+      name: record.name,
+    }),
+  };
+
   return (
     <ConfigProvider renderEmpty={renderEmpty}>
-      <Table
+      {
+        rowSelection ? 
+        <Table
+          pagination={false}
+          rowKey={rowKey}
+          className={className}
+          title={title}
+          footer={footer}
+          dataSource={tableData}
+          scroll={{ x: "max-content", y: scrollY }}
+          virtual={isVirtual}
+          loading={loading}
+          rowSelection={{ type: selectionType, ...rowSelectionVal }}
+          bordered={bordered}
+          columns={columns}
+        />
+        :
+        <Table
         pagination={false}
         rowKey={rowKey}
         className={className}
@@ -54,8 +89,8 @@ const DataTableComponent = (props: DataTableProps) => {
         loading={loading}
         bordered={bordered}
         columns={columns}
-        // locale={{ emptyText: <Empty image={<NoData style={{ width: 100, height: 100, objectFit: 'contain' }} />} description={emptyText} imageStyle={{ backgroundSize: "cover", }}></Empty> }}
       />
+      }
     </ConfigProvider>
   );
 };

@@ -141,11 +141,18 @@ class IAM {
     });
   }
 
-  async getDoctorsList(facilityId: string) {
-    return await axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`,
-    });
+  async getDoctorsList(facilityId: string, name?: string) {
+    if (name) {
+      return await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor&name=${name}`,
+      });
+    } else {
+      return await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getDoctors}/${facilityId}?role=doctor`,
+      });
+    }
   }
   async getSpecialityBySpecialityId(specialityId: string) {
     return await axios({

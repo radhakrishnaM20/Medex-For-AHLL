@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, Button, Statistic, Tooltip } from "antd";
+import { Badge, Button, Statistic, TableColumnsType, Tooltip } from "antd";
 import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 import dayjs from "dayjs";
 
@@ -7,6 +7,7 @@ import DataTableComponent from "../../../../common/DataTable/DataTable";
 import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { RootState } from "../../../../redux/store";
+import OrderStatusBadge from "../../../../common/OrderStatusBadge/OrderStatusBadge";
 
 const Orders = (props: any) => {
   const { customerInfo } = props;
@@ -17,10 +18,10 @@ const Orders = (props: any) => {
   const [tableData, setTableData] = useState<any[]>([]);
 
   function convertEpochToFormattedDate(epoch: any) {
-    return dayjs.unix(epoch).format("DD/MM/YYYY hh:mm:ss A"); // 'A' is for AM/PM
+    return dayjs.unix(epoch).format("DD/MM/YYYY");
   };
 
-  const columns: any[] = [
+  const columns: TableColumnsType<any[]> = [
     { key: "key", dataIndex: "key", title: "S.NO", fixed: "left",width: 100, render(value: any) { return <div className="w-12">{value}</div> } },
     { key: "visitId", dataIndex: "visitId", title: "Visit Id", fixed: "left", width: 200 },
     { key: "billNo", dataIndex: "billNo", title: "Bill No.", width: 200, render(value: any) { return <div className="w-36">{value && value.length > 0 ? value : "--"}</div> } },
@@ -35,13 +36,15 @@ const Orders = (props: any) => {
       title: "Total Amount(Rs.)",
       width: 160,
       render(value: any) {
-        return <Statistic className="tableClass w-32" precision={2} value={value} />
+        return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
       }
     },
     { key: "netAmount", dataIndex: "netAmount", title: "Net Amount(Rs.)", width: 160, render(value: any) {
-      return <Statistic className="tableClass w-32" precision={2} value={value} />
+      return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
     } },
-    { key: "orderType", dataIndex: "orderType", title: "Order Type", width: 140, },
+    { key: "orderType", dataIndex: "orderType", title: "Order Type", width: 140, render(value, record, index) {
+      return <OrderStatusBadge status={value} />
+    }, },
     { key: "status", dataIndex: "status", title: "Status", width: 160, render(value: any) {
         return <Badge text="Pending" color="#eab308" className="bg-yellow-50 px-2 border-2 border-yellow-500 text-yellow-500 rounded-md" />
     } },

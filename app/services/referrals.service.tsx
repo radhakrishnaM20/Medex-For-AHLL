@@ -5,13 +5,13 @@ class ReferralService {
     ordersConfig = configService.iamMaster();
     iamConfig = configService.iam();
 
-    listReferrals() {
+    listReferrals(name?: string) {
         return axios({
             method: HTTP_METHODS.GET,
             headers: {
                 "Content-type": "application/json",
             },
-            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.listReferrals}`,
+            url: `${this.ordersConfig.url}/${this.ordersConfig.path.referrals.listReferrals}?name=${name}`,
         });
     }
 

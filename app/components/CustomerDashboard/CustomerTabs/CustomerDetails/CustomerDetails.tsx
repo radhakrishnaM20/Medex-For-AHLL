@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Button, Card, Col, Row, Select, Statistic, Tooltip } from "antd";
+import { Button, Card, Col, Row, Select, Spin, Statistic, Tooltip } from "antd";
 import { HomeIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
 import RichIcon from "../../../../public/images/rich.svg";
@@ -142,16 +142,15 @@ const CustomerDetails = (props: any) => {
     ) {
       getLoyaltyPoints();
     }
-  }, [customerInfo, getScopes]);
+  }, [customerInfo]);
 
   return (
     <div className="mt-4">
       <Row gutter={16} className="h-full">
-        {/* Card 1 (70% width, full height) */}
         <Col span={17} className="h-full">
           <Card title="General Info" bordered className="h-full mb-4">
             <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
-              <Suspense fallback={<></>}>
+              <Suspense fallback={<Spin />}>
                 <LazyPieChart {...pieData} loading={loading} />
               </Suspense>
               <div className="ml-4 flex flex-col gap-4">
@@ -177,11 +176,13 @@ const CustomerDetails = (props: any) => {
               <div className="p-2 grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4">
                 <Statistic
                   title="Sponsor Name/ TPA Details"
+                  valueStyle={{ fontSize: "16px" }}
                   value={customerInfo?.employerInfo?.employerName}
                 />
                 <Statistic
                   title="Employee Id"
                   formatter={(value: any) => <>{value}</>}
+                  valueStyle={{ fontSize: "16px" }}
                   value={customerInfo?.employerInfo?.employeeId}
                 />
               </div>
@@ -201,18 +202,21 @@ const CustomerDetails = (props: any) => {
             >
               <Statistic
                 title="Contact Details"
-                prefix={<PhoneIcon width={18} height={18} />}
+                prefix={<PhoneIcon width={16} height={16} />}
+                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
                 formatter={(value: any) => <>{value}</>}
                 value={customerInfo?.appUserInfo?.mobileNumber.toString()}
               />
               <Statistic
                 title=""
-                prefix={<MailIcon width={18} height={18} />}
+                prefix={<MailIcon width={16} height={16} />}
+                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
                 value={customerInfo?.appUserInfo?.email}
               />
               <Statistic
                 title=""
-                prefix={<HomeIcon width={18} height={18} />}
+                prefix={<HomeIcon width={16} height={16} />}
+                valueStyle={{ fontSize: "16px", display: "flex", alignItems: "center" }}
                 value={customerInfo?.appUserInfo?.temporaryAddress?.address}
               />
             </div>

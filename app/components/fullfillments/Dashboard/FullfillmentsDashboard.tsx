@@ -3,11 +3,13 @@ import {
   Badge,
   Button,
   DatePicker,
+  Drawer,
   Input,
   Pagination,
   PaginationProps,
   Select,
   TableColumnsType,
+  Timeline,
   TimeRangePickerProps,
   Tooltip,
 } from "antd";
@@ -29,6 +31,7 @@ import department from "../../../services/department.service";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
 import fulfillmentService from "../../../services/fulfillment.service";
+import { NextRouter, useRouter } from "next/router";
 
 type PaginationDataType = {
   pageSize: number;
@@ -76,6 +79,7 @@ const FilterDataDispatchFunction = (state: any, action: any) => {
 
 const FulfillmentsDashboard = () => {
   const { RangePicker } = DatePicker;
+  const router: NextRouter = useRouter();
   // state variables
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
@@ -85,6 +89,12 @@ const FulfillmentsDashboard = () => {
   const [tableData, setTableData] = useState<any[]>([]);
   const [openCalender, setOpenCalender] = useState<boolean>(false);
   const [departments, setDepartments] = useState<any[]>([]);
+  const [drawerOpen, setDrawerOpen] = useState<any>({
+    activeOrder: "",
+    open: false,
+    loading: true,
+    list: [],
+  });
   const [filterDataState, filterDataDispatch] = useReducer(
     FilterDataDispatchFunction,
     filterData
@@ -134,7 +144,7 @@ const FulfillmentsDashboard = () => {
       title: "Customer Name",
       width: 200,
       render(value: any, record: any, index) {
-        return <div>{record.customerInfo.fullName}</div>;
+        return <div>{record?.customerInfo?.fullName}</div>;
       },
     },
     {
@@ -144,7 +154,7 @@ const FulfillmentsDashboard = () => {
       title: "UHID",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.customerInfo.appUserDisplayId}</div>;
+        return <div>{record?.customerInfo?.appUserDisplayId}</div>;
       },
     },
     {
@@ -153,7 +163,7 @@ const FulfillmentsDashboard = () => {
       title: "Item Name",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.itemInfo.itemName}</div>;
+        return <div>{record?.itemInfo?.itemName}</div>;
       },
     },
     {
@@ -162,7 +172,7 @@ const FulfillmentsDashboard = () => {
       title: "Item Type",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.itemInfo.itemType}</div>;
+        return <div>{record?.itemInfo?.itemType}</div>;
       },
     },
     {
@@ -171,7 +181,7 @@ const FulfillmentsDashboard = () => {
       title: "Group",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.itemInfo.group.groupName}</div>;
+        return <div>{record?.itemInfo?.group?.groupName}</div>;
       },
     },
     {
@@ -180,7 +190,13 @@ const FulfillmentsDashboard = () => {
       title: "Department",
       width: 180,
       render(value: any, record: any, index) {
-        return <div>{record.itemInfo.departmentInfo.departmentName ? record.itemInfo.departmentInfo.departmentName : "--" }</div>;
+        return (
+          <div>
+            {record?.itemInfo?.departmentInfo?.departmentName
+              ? record?.itemInfo?.departmentInfo?.departmentName
+              : "--"}
+          </div>
+        );
       },
     },
     {
@@ -197,14 +213,19 @@ const FulfillmentsDashboard = () => {
       dataIndex: "orderId",
       title: "Actions",
       width: 100,
-      render(value, record, index) {
+      render(value: any, record: any, index) {
         return (
           <div>
             {/* {preferences?.preferenceInfo?.billing?.billingDashboard?.config */}
             {/* ?.isOpenBillEnable && ( */}
-            <Tooltip title="View Fulfillment" >
+            <Tooltip title="View Fulfillment">
               <Button
                 type="text"
+                onClick={() =>
+                  router.push(
+                    `/fulfillments/fulfillmentDetails?fulfillmentId=${record.fulfillmentId}`
+                  )
+                }
                 icon={<ArrowCircleRightIcon width={24} height={24} />}
               ></Button>
             </Tooltip>
@@ -213,7 +234,7 @@ const FulfillmentsDashboard = () => {
             {/* ?.isTrackApprovalEnable && ( */}
             <Tooltip title="Track Fulfillment">
               <Button
-                onClick={() => handleApprovalTrack(value)}
+                onClick={() => handleApprovalTrack(record)}
                 type="text"
                 icon={<MapIcon width={24} height={24} />}
               ></Button>
@@ -227,7 +248,10 @@ const FulfillmentsDashboard = () => {
 
   useEffect(() => {
     (async () => {
-      DebouncedOrdersList({ startDate: filterDataState.dates[0].unix(), endDate: filterDataState.dates[1].unix() });
+      DebouncedOrdersList({
+        startDate: filterDataState.dates[0].unix(),
+        endDate: filterDataState.dates[1].unix(),
+      });
       let objDepartments = await department.getDepartmentsByClinetId(
         loggedInUser?.clientId
       );
@@ -236,7 +260,86 @@ const FulfillmentsDashboard = () => {
     })();
   }, []);
 
-  function handleApprovalTrack(value: any) {}
+  function handleApprovalTrack(data: any) {
+    setDrawerOpen((prevState: any) => ({
+      ...prevState,
+      open: true,
+    }));
+    let timelines: any[] = [];
+    debugger;
+    data.statusLog.forEach((item: any) => {
+      switch (item.status) {
+        case MedexFulfillmentStatus.CREATED: {
+          let obj = {
+            color: "green",
+            children: `Item Created on ${convertEpochToFormattedDate(
+              item.updatedAt
+            )}`,
+          };
+          timelines.push(obj);
+          break;
+        }
+        case MedexFulfillmentStatus.INPROGRESS:
+          if (data.status === MedexFulfillmentStatus.INPROGRESS) {
+            let obj = {
+              color: "blue",
+              children: (
+                <>
+                  <p>{`Item is in Progress`}</p>
+                  <p>{`${item.subStatus} on ${convertEpochToFormattedDate(
+                    item.updatedAt
+                  )}`}</p>
+                </>
+              ),
+            };
+            timelines.push(obj);
+          }
+          break;
+        case MedexFulfillmentStatus.FULFILLED: {
+          let obj = {
+            color: "green",
+            children: (
+              <>
+                <p>{`Item Fulfilled on ${convertEpochToFormattedDate(
+                  item.updatedAt
+                )}`}</p>
+                <p>{`${item.subStatus} on ${convertEpochToFormattedDate(
+                  item.updatedAt
+                )}`}</p>
+              </>
+            ),
+          };
+          timelines.push(obj);
+          break;
+        }
+        case MedexFulfillmentStatus.CANCELLED: {
+          let obj = {
+            color: "red",
+            children: (
+              <>
+                <p>{`Item Cancelled on ${convertEpochToFormattedDate(item.updatedAt)}`}</p>
+                <p>{`Reason: ${item?.subStatus?.length > 0 ? item.subStatus : "--" }`}</p>
+              </>
+            )
+          }
+          timelines.push(obj);
+          break;
+        }
+        default:
+          break;
+      }
+    });
+    setDrawerOpen((prevState: any) => ({
+      ...prevState,
+      activeOrder: data || {},
+      list: timelines,
+    }));
+    setTimeout(
+      () =>
+        setDrawerOpen((prevState: any) => ({ ...prevState, loading: false })),
+      500
+    );
+  }
 
   function handleDepSelect(val: any) {
     filterDataDispatch({ type: "departmentSearch", value: val });
@@ -314,16 +417,14 @@ const FulfillmentsDashboard = () => {
     ];
 
     return (
-      <div className="flex items-center gap-4">
+      <div className="flex items-center px-2 py-4 bg-[#FAFAFA] gap-4">
         <RangePicker
           className="xl:w-64 flex"
           presets={rangePresets}
           value={filterDataState.dates}
           placeholder={["Select Start Date", "Select End Date"]}
           open={openCalender}
-          onChange={(e: any) =>
-            filterDataDispatch({ type: "dates", value: e })
-          }
+          onChange={(e: any) => filterDataDispatch({ type: "dates", value: e })}
           disabledDate={(current: any) => {
             return current && current.isAfter(dayjs(), "day");
           }}
@@ -428,8 +529,7 @@ const FulfillmentsDashboard = () => {
 
   function handleSearch() {
     let { pageSize } = pagination;
-    let { dates, status, searchString } =
-      filterDataState;
+    let { dates, status, searchString } = filterDataState;
     let startDate = dates[0].unix();
     let endDate = dates[1].unix();
     DebouncedOrdersList({
@@ -472,7 +572,7 @@ const FulfillmentsDashboard = () => {
       <Pagination
         align="center"
         total={pagination.total}
-        className="bg-gray-200 p-2"
+        className="bg-[#FAFAFA] p-2"
         showTotal={(total) => `Total ${total} items`}
         defaultPageSize={20}
         defaultCurrent={1}
@@ -511,6 +611,31 @@ const FulfillmentsDashboard = () => {
         className={"tableClass"}
         emptyText="No Fulfillments Found"
       />
+      {drawerOpen.open && (
+        <Drawer
+          closable
+          destroyOnClose
+          title={"Fulfillment Tracker"}
+          placement="right"
+          open={drawerOpen.open}
+          loading={drawerOpen.loading}
+          onClose={() =>
+            setDrawerOpen((prevState: any) => ({
+              ...prevState,
+              activeOrder: "",
+              open: false,
+              loading: true,
+              list: [],
+            }))
+          }
+        >
+          <Timeline
+            items={[
+              ...drawerOpen?.list, // Use the full list otherwise
+            ]}
+          />
+        </Drawer>
+      )}
     </div>
   );
 };

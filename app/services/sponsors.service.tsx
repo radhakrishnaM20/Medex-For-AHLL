@@ -21,7 +21,7 @@ class SponsorsService {
     getAgreementBySponsorId(employerId: string) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}?`,
             params: {
                 employerId
             }

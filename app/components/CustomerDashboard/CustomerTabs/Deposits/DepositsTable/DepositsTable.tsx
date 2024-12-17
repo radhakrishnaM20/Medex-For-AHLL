@@ -10,7 +10,7 @@ import { RootState } from "../../../../../redux/store";
 
 const DepositsTable = () => {
   function convertEpochToFormattedDate(epoch: any) {
-    return dayjs.unix(epoch).format("DD/MM/YYYY hh:mm:ss A"); // 'A' is for AM/PM
+    return dayjs.unix(epoch).format("DD/MM/YYYY"); // 'A' is for AM/PM
   };
 
   const columns: any[] = [
@@ -19,25 +19,25 @@ const DepositsTable = () => {
     { key: "serviceName", dataIndex: "serviceName", title: "Service Name", width: 200 },
     { key: "serviceType", dataIndex: "serviceType", title: "Service Type", width: 140 },
     { key: "customerName", dataIndex: "customerName", title: "Customer Name" , width: 200},
-    { key: "createdAt", dataIndex: "createdAt", title: "Created At", width: 200 , render(value: any) {
+    { key: "createdAt", dataIndex: "createdAt", title: "Created At", width: 120 , render(value: any) {
       return (
           <div className="w-44">{convertEpochToFormattedDate(value)}</div>
       )
   }},
     { key: "amount", dataIndex: "amount", title: "Amount", width: 100, render(value: any) {
-      return <Statistic className="tableClass w-32" precision={2} value={value} />
+      return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
     } },
     {
       key: "depositedAmount",
       dataIndex: "depositedAmount",
       title: "Deposited Amount",
-      width: 140,
+      width: 160,
       render(value: any) {
-        return <Statistic className="tableClass w-32" precision={2} value={value} />
+        return <Statistic prefix={<span>&#8377;</span>} className="w-32" precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
       }
     },
     { key: "quantity", dataIndex: "quantity", title: "Quantity", width: 100 },
-    { key: "servicesUsed", dataIndex: "servicesUsed", title: "Services Used", width: 100 },
+    { key: "servicesUsed", dataIndex: "servicesUsed", title: "Services Used", width: 140 },
     {
       key: "depositStatus",
       dataIndex: "depositStatus",
