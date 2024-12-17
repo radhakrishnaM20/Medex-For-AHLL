@@ -309,7 +309,7 @@ const CorporateItemsList = ({
   const showTrackApprovalsSlider = async (e: any) => {
     const getApprovalsList = await ordersService
       .getApprovalLog(ApiData?.orderId)
-      .then((res) => {
+      .then((res:any) => {
         setApprovalListOrders(res?.data?.approvalList);//changeLog
       });
     setShowApprovalsSlider(true);
@@ -844,14 +844,14 @@ const CorporateItemsList = ({
                               </span>
                             </td>
                           ) : null}
-
+{console.log(`corporate item list`,contest)}
                           {ApiData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                               {contest?.netValue
-                                ? isFloat(contest?.netValue* (100-Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0))/100)
-                                  ? Number(contest?.netValue * (100-Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0))/100)?.toFixed(2)
-                                  : parseFloat((Number(contest?.netValue) * (100-Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0))/100)?.toString()) + '.00'
+                                ? isFloat(contest?.netValue* (100-Number(contest?.discountInfo?.isDiscountApplicable ?contest?.discountInfo?.discount:0))/100)
+                                  ? Number(contest?.netValue * (100-Number(contest?.discountInfo?.isDiscountApplicable?contest?.discountInfo?.discount:0))/100)?.toFixed(2)
+                                  : parseFloat((Number(contest?.netValue) * (100-Number(contest?.discountInfo?.isDiscountApplicable?contest?.discountInfo?.discount:0))/100)?.toString()) + '.00'
                                 : "--"}(
                               {contest?.discountInfo?.isDiscountApplicable ||
                                 (contest?.discountInfo?.discount > 0 &&
@@ -863,7 +863,7 @@ const CorporateItemsList = ({
                                       DiscountType.PERCENTAGE
                                       ? "%"
                                       : contest?.discountInfo?.discountType ===
-                                      DiscountType.RUPEE ?? "₹"}
+                                      DiscountType.RUPEE ? "₹" : ""}
                                   </p>
                                 </div>
                               )
