@@ -911,7 +911,7 @@ function OrdersReports() {
                 />
               </div> : null
             }
-            {selectedFacilityName && selectedFacilityName.length > 0 && reportInfo?.reporttype === "scm" ?
+            {reportInfo?.reporttype === "scm" ?
               <div className="sm:col-span-1 mt-2 ml-4">
                 <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Stores</legend>
                 <Select
