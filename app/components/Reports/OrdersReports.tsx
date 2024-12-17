@@ -801,7 +801,7 @@ function OrdersReports() {
         setSubStoreSelected(value);
       else
         setSubStoreSelected([])
-      setSelectedFacilityName(data);
+      // setSelectedFacilityName(data);
     }
     console.log(`value`,value)
   };
