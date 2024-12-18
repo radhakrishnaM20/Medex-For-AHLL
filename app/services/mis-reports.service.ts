@@ -6,7 +6,9 @@ class MISReportsService {
 
     async generateReport(payload: any) {
         try {
-            let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableData`, payload);
+            let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableData`, payload,{
+                responseType: 'arraybuffer', // Ensure the response is treated as binary data
+            });
             return result.data;
         } catch (error: any) {
             console.log(error);
