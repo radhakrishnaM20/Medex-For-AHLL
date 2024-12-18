@@ -5,6 +5,7 @@ import {
   Col,
   Divider,
   Empty,
+  message,
   Row,
   Statistic,
   TableColumnsType,
@@ -12,35 +13,34 @@ import {
 } from "antd";
 import { XIcon, PencilIcon } from "@heroicons/react/outline";
 
+import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
+import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../redux/store";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
+import { convertIntoOrderObj } from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
 import "antd/dist/antd.css";
-import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
-import { convertIntoOrderObj } from "../../../../utilities/commons";
-import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
-import DataTable from "../../../../common/DataTable/DataTableComponent";
 
 const LineItemsComponent = memo(() => {
-  // state variables
   const router: NextRouter = useRouter();
+  // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, activeOrder, activeDiscount } =
-    useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
-  const [openProductSearchModal, setOpenProductSearchModal] =
-    useState<boolean>(false);
+  const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
   const [productsAvailable, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
   const [editProduct, setEditProduct] = useState<any>({});
   const pharmacyUsersService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
+
   async function clearProduct(record: any) {
     let productList: any[] = store.getState().pharmacyOrders.products;
     if (productList.length !== 1) {
@@ -70,6 +70,8 @@ const LineItemsComponent = memo(() => {
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         dispatch(addProductsToOrder(filterProds));
       }
+    } else {
+      message.error("One line item is required in the order; you cannot leave line items empty.", 5)
     }
   }
 
@@ -110,7 +112,7 @@ const LineItemsComponent = memo(() => {
       key: "hsnCode",
       dataIndex: "hsnCode",
       title: "HSN Code",
-      width: 200,
+      width: 140,
       render(value, record, index) {
         return <div>{value.length > 0 ? value : "--"}</div>
       },

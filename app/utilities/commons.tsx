@@ -128,6 +128,24 @@ export function formatDate(date: Date): string {
   return date.toLocaleDateString("en-GB", options);
 }
 
+export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
+  const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
+
+  const options: any = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true, // Use 12-hour format with AM/PM
+    timeZone: "Asia/Kolkata", // Specify the timezone
+    weekday: "long", // Full name of the weekday
+  };
+
+  return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+}
+
 export function formatUnixToDDMMYYYY(unixTimestamp: any) {
   const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
 

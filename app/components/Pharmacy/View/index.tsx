@@ -27,7 +27,7 @@ import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import checkoutService from "../../../services/checkout.service";
 import { TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
-import { formatUnixToDDMMYYYY, roundToTwo } from "../../../utilities/commons";
+import { formatUnixToDDMMYYYY, formatUnixToDDMMYYYYWithTime, roundToTwo } from "../../../utilities/commons";
 import { PREFERENCE_TYPES } from "../../../constants";
 import { useAppSelector } from "../../../redux/hooks";
 import ReturnPopUpComponent from "./Return-Pop-Up";
@@ -65,6 +65,7 @@ const OrderViewComponent = () => {
   const [showBtns, setShowBtns] = useState<any>({
     print: false,
     return: false,
+    allowPartial: false,
     viewTransactions: false,
     missedTransactions: false,
     refundNotes: false,
@@ -100,6 +101,7 @@ const OrderViewComponent = () => {
       if (ordersEnabled) {
         setShowBtns((prevState: any) => ({
           ...prevState,
+          allowPartial: ordersEnabled.createOrder.config.isPharmacyPartialPaymentEnable,
           return: ordersEnabled.cancelOrder.isCancelOrderEnable,
           print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
           viewTransactions:
@@ -237,7 +239,7 @@ const OrderViewComponent = () => {
       },
       checkoutAmount: generateTotal(orderInfo.lineItems),
       checkoutStatus: "Initiated",
-      isAllowPartialPayment: true,
+      isAllowPartialPayment: showBtns.allowPartial,
       totalDiscountAmount: 0,
       totalGSTAmount: orderInfo.lineItems.reduce(
         (acc: any, item: any) => acc + Number(item.taxAmount),
@@ -556,9 +558,9 @@ const OrderViewComponent = () => {
           </div>
           <div className="p-4 customer-info">
             <div className="pb-2 flex items-center justify-between">
-              {loading ? <Skeleton.Input active className="h-6" /> : <div className="text-gray-400">Visit Date: <span className="text-gray-900">{formatUnixToDDMMYYYY(orderInfo?.metaInfo?.createdAt)}</span></div>}
+              {loading ? <Skeleton.Input active className="h-6" /> : <div className="text-gray-500 font-semibold">Visited On: <span className="text-gray-900 font-normal">{formatUnixToDDMMYYYYWithTime(orderInfo?.metaInfo?.createdAt)}</span></div>}
               <div className="flex items-center">
-                <Button
+                { orderInfo?.cancelInfo && Object.keys(orderInfo?.cancelInfo).length > 0 && <Button
                   onClick={() => {
                     setSelection("cancelInfo");
                     setShowInfoPopup(true);
@@ -566,7 +568,7 @@ const OrderViewComponent = () => {
                   type="link"
                 >
                   View Cancellation Details
-                </Button>
+                </Button>}
                 <Button
                   onClick={() => {
                     setSelection("logInfo");

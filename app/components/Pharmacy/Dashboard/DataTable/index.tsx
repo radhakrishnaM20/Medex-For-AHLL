@@ -143,7 +143,7 @@ const DataTableComponent = () => {
       fixed: "left",
     },
     {
-      title: "Order ID",
+      title: "Order Id",
       dataIndex: "orderDisplayId",
       key: "orderDisplayId",
       render: (value: any, record: any) => (
@@ -152,7 +152,7 @@ const DataTableComponent = () => {
       fixed: "left",
     },
     {
-      title: "Order Bill ID",
+      title: "Bill Id",
       dataIndex: "billId",
       key: "billId",
       render: (value: any, record: any) => (

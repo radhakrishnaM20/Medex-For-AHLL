@@ -225,7 +225,7 @@ const CustomerDataComponent = () => {
       if (ordersEnabled) {
         setAllowBtns((prevState: any) => ({
           ...prevState,
-          allowPartial: true,
+          allowPartial: ordersEnabled?.createOrder.config.isPharmacyPartialPaymentEnable,
           allowCancel: ordersEnabled.cancelOrder.isCancelOrderEnable,
           allowDraft:
             ordersEnabled.createOrder.config.isPharmacySaveAsDraftEnable,
@@ -313,10 +313,7 @@ const CustomerDataComponent = () => {
       checkoutStatus: "Initiated",
       isAllowPartialPayment: allowBtns.allowPartial,
       totalDiscountAmount: 0,
-      totalGSTAmount: products.reduce(
-        (acc: any, item: any) => acc + Number(item.taxAmount),
-        0
-      ),
+      totalGSTAmount: products.reduce((acc: any, item: any) => acc + Number(item.taxAmount), 0),
     };
     if (activeOrder && activeOrder?.orderId?.length > 0) {
       payload = { ...payload, ...activeOrder, lineItems: [...products] };
