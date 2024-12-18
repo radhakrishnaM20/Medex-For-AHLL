@@ -653,7 +653,7 @@ const OrderViewComponent = () => {
               </div>
             </div>
           )}
-          <div className="flex justify-end mr-4">
+          <div className="flex justify-end mt-2 mr-4">
             {orderInfo.status !== "new" &&
               orderInfo.status !== "credit_bill" && (
                 <div className="flex items-center gap-2">

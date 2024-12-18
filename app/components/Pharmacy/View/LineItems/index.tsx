@@ -63,7 +63,23 @@ const columns: TableColumnsType<any> = [
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
     return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },
-  { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Tax Amount", render(value, record, index) {
+  {
+    title: "Tax",
+    dataIndex: "gst_per",
+    key: "gst_per",
+    children: [
+      { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+        return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+      }, },
+      { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+        return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+      }, },
+      { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+        return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+      }, },
+    ],
+  },
+  { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Total Tax Amount", render(value, record, index) {
     return <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
   }, },
   { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", render(value, record, index) {

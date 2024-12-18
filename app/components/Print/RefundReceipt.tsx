@@ -701,7 +701,7 @@ const RefundReceipt = ({
                     {/* {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                 */}
                     {creditNote?.[0]?.refundedMode
                       ? creditNote?.[0]?.refundedMode
-                      : " "}
+                      : creditNote?.[0]?.refundInfo?.refundMode ? creditNote?.[0]?.refundInfo?.refundMode : " "}
                   </div>
                 </div>
                 <div className="flex">

@@ -162,7 +162,10 @@ export function lineItemsFormat(data: any) {
     let obj = {
       batchInfo: {
         batchNo: item.batch_no,
-        gstPer: item.gst_per,
+        gstPer: Number(item.gst_per),
+        igst: item.igst,
+        sgst: item.sgst,
+        cgst: item.cgst,
         expiryDate: item.expiry_date,
         availableQuantity: item.available_quantity,
       },
@@ -177,9 +180,12 @@ export function lineItemsFormat(data: any) {
       group: {},
       inclusions: [],
       itemCode: item.item_code,
+      packSize: item.packSize,
+      saleUOM: item.uom,
       itemDescription: "",
       itemId: item.itemId,
       itemName: item.item_name,
+      hsnCode: item?.id_hsn_code || "",
       itemType: "pharmacy",
       netValue: 0, // price + tax
       price: 0,
@@ -212,16 +218,19 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
     clientId: data.clientId,
     closedInfo: data.closedInfo || {},
     customerInfo: data.customerInfo || {},
-    customerToPay: roundToTwo(data.lineItems.reduce(
-      (acc: any, item: any) => acc + item.totalAfterDiscount,
-      0
-    )),
-    discountInfo: data.discountInfo || {},
-    dueAmount:
-      roundToTwo(data.lineItems.reduce(
+    customerToPay: roundToTwo(
+      data.lineItems.reduce(
         (acc: any, item: any) => acc + item.totalAfterDiscount,
         0
-      ) - Number(data.amountPaid || 0)),
+      )
+    ),
+    discountInfo: data.discountInfo || {},
+    dueAmount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      ) - Number(data.amountPaid || 0)
+    ),
     facilityInfo: data.facilityInfo || 0,
     genericDocumentsUpload: [],
     invoiceBlobURL: "",
@@ -244,26 +253,30 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
     status: data.status || "new",
     sourceOfAwareness: data.sourceOfAwareness || {},
     supportedDocuments: [],
-    taxAfterDiscount: roundToTwo(data.lineItems.reduce(
-      (acc: any, item: any) => acc + item.taxAfterDiscount,
-      0
-    )),
-    priceAfterDiscount: roundToTwo(data.lineItems.reduce(
-      (acc: any, item: any) => acc + item.priceAfterDiscount,
-      0
-    )),
-    totalAfterDiscount: roundToTwo(data.lineItems.reduce(
-      (acc: any, item: any) => acc + item.totalAfterDiscount,
-      0
-    )),
-    totalAmount: roundToTwo(data.lineItems.reduce(
-      (acc: any, item: any) => acc + item.netValue,
-      0
-    )),
-    totalTaxAmounts: roundToTwo(data.lineItems.reduce(
-      (accm: any, item: any) => accm + item.taxAmount,
-      0
-    )),
+    taxAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.taxAfterDiscount,
+        0
+      )
+    ),
+    priceAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.priceAfterDiscount,
+        0
+      )
+    ),
+    totalAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      )
+    ),
+    totalAmount: roundToTwo(
+      data.lineItems.reduce((acc: any, item: any) => acc + item.netValue, 0)
+    ),
+    totalTaxAmounts: roundToTwo(
+      data.lineItems.reduce((accm: any, item: any) => accm + item.taxAmount, 0)
+    ),
     valueTransferInfo: {},
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {

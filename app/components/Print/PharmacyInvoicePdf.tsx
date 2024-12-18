@@ -252,50 +252,134 @@ const PharmacyInvoicepdf = ({
     return Number(n) === n && n % 1 !== 0;
   }
 
-  const caclculateCGSTAmt = (item: any) => {
-    let taxValue =
-      (item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
-      ].taxPercentage /
-        100) *
-      (item?.unitPrice * item?.quantity -
-        (item?.price -
-          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
-
-    if (isFloat(taxValue)) {
-      return Number(taxValue).toFixed(2);
-    } else {
-      return taxValue + ".00";
+  function renderTax(
+    textType: string,
+    item: any,
+    viewType?: string,
+    lineType?: string
+  ) {
+    switch (textType) {
+      case "tax":
+            if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (item.taxAmount *
+                  item.quantity *
+                  (100 - item.discountInfo.discount)) /
+                100
+              ).toFixed(2);
+            }
+          } else {
+            return item.taxAmount;
+          }
+      case "igst":
+      case "cgst":
+      case "sgst":
+        if (lineType === "refund") {
+          let refundedItem: any = item.returnedQuantityInfo.reverse().find((item: any) => item.status === "approved");
+          let refundQty = refundedItem?.refundQuantity || 0;
+          let taxPercent: any = item.batchInfo[textType];
+          if (taxPercent) {
+            let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
+            if (viewType === "amt") {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      refundQty *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return (taxVal * refundQty).toFixed(2);
+              }
+            } else {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return taxVal.toFixed(2);
+              }
+            }
+          } else {
+            return "0.00";
+          }
+        } else {
+          let taxPercent: any = item.batchInfo[textType];
+          if (taxPercent) {
+            let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
+            if (viewType === "amt") {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return (taxVal * item.quantity).toFixed(2);
+              }
+            } else {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return taxVal.toFixed(2);
+              }
+            }
+          } else {
+            return "0.00";
+          }
+        }
+      default:
+        return "0.00";
     }
-  };
+  }
 
   function renderDiscountedAmount(item: any, type: string) {
-    const refundQuantity = item?.returnedQuantityInfo?.length
-      ? item.returnedQuantityInfo[item.returnedQuantityInfo.length - 1]
-      : 0;
+    const refundItem = item?.returnedQuantityInfo.reverse().find((item: any) => item.status === "approved");
+    if (type === "qty") {
+      return refundItem?.refundQuantity
+    }
     const discount = Number(item?.discountInfo?.discount || 0);
-
-    const totalAmount = refundQuantity.refundAmount;
-
+    const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
     let finalAmount: any = 0;
     let taxAmount = 0;
-    
+    let discountAmt = 0;
+    if (type === "gross") {
+      return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
+    }
     if (item.discountInfo.discountType === "RUPEE") {
-      taxAmount =
-        item.taxAfterDiscount * (refundQuantity.refundQuantity / item.quantity);
-      finalAmount = Number(totalAmount) - taxAmount;
+      discountAmt = item.discountInfo.discount;
+      taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
+      finalAmount = Number(totalAmount) - discountAmt;
     } else {
-      finalAmount =
-        discount === 0
-          ? totalAmount.toFixed(2)
-          : (totalAmount - totalAmount * (discount / 100)).toFixed(2);
+      discountAmt = totalAmount * (discount / 100);
+      finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
       taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+    }
+    if (type === "discount") {
+      return Number(discountAmt).toFixed(2);
     }
 
     if (type === "total") {
       return Number(Number(finalAmount)).toFixed(2);
     }
-
     if (type === "tax") {
       return taxAmount.toFixed(2);
     }
@@ -303,24 +387,6 @@ const PharmacyInvoicepdf = ({
       return Number(finalAmount).toFixed(2);
     }
   }
-
-  const calculateSGSTAmt = (item: any) => {
-    let taxValue =
-      (item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length <= 2
-          ? item?.taxGroup?.taxes.length - 1
-          : item?.taxGroup?.taxes.length - 2
-      ].taxPercentage /
-        100) *
-      (item?.unitPrice * item?.quantity -
-        (item?.price -
-          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
-    if (isFloat(taxValue)) {
-      return Number(taxValue).toFixed(2);
-    } else {
-      return taxValue + ".00";
-    }
-  };
 
   const underscoreWordBreak = (e: any) => {
     let item = e.replaceAll("_", " ");
@@ -665,6 +731,12 @@ const PharmacyInvoicepdf = ({
                     </th>
                     ))} */}
                               <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                IGST Rate
+                              </th>
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                IGST Amt
+                              </th>
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 CGST Rate
                               </th>
                               <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
@@ -718,10 +790,11 @@ const PharmacyInvoicepdf = ({
                                     <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                       {isFloat(item?.unitPrice)
                                         ? Number(
-                                            (item?.unitPrice * item.quantity)
+                                            item?.unitPrice * item.quantity
                                           ).toFixed(2)
-                                        : ((item?.unitPrice * item.quantity).toFixed(2)) +
-                                            ".00" || "0.00"}
+                                        : (
+                                            item?.unitPrice * item.quantity
+                                          ).toFixed(2) + "" || ""}
                                     </td>
                                   }
                                   {objOrderData?.orderType ===
@@ -730,7 +803,8 @@ const PharmacyInvoicepdf = ({
                                       {item.discountInfo.discount === 0
                                         ? 0
                                         : Number(
-                                            item.price - item.priceAfterDiscount
+                                            item.netValue -
+                                              item.totalAfterDiscount
                                           ).toFixed(2)}
                                     </td>
                                   )}
@@ -750,127 +824,26 @@ const PharmacyInvoicepdf = ({
                                     </td>
                                   ) : null}
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {isFloat(
-                                      item?.taxAfterDiscount
-                                        ? item?.taxAfterDiscount
-                                        : item?.taxAmount
-                                    )
-                                      ? Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ).toFixed(2)
-                                      : Number(
-                                          item?.taxAfterDiscount
-                                            ? item?.taxAfterDiscount
-                                            : item?.taxAmount
-                                        ) + ".00" || "0.00"}
+                                    {renderTax("tax", item, "rate")}
                                   </td>
-                                  {item?.taxGroup?.taxes?.[
-                                    item?.taxGroup?.taxes.length -
-                                      item?.taxGroup?.taxes.length
-                                  ]?.taxPercentage ? (
-                                    item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length -
-                                        item?.taxGroup?.taxes.length
-                                    ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
-                                          ].taxPercentage
-                                        }
-                                        %
-                                      </td>
-                                    ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {"0.00"}
-                                      </td>
-                                    )
-                                  ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {"0.00"}
-                                    </td>
-                                  )}
-                                  {item?.taxGroup?.taxes?.[
-                                    item?.taxGroup?.taxes.length -
-                                      item?.taxGroup?.taxes.length
-                                  ]?.taxPercentage ? (
-                                    item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length -
-                                        item?.taxGroup?.taxes.length
-                                    ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {caclculateCGSTAmt(item)}
-                                      </td>
-                                    ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {"0.00"}
-                                      </td>
-                                    )
-                                  ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {"0.00"}
-                                    </td>
-                                  )}
-                                  {item?.taxGroup?.taxes?.[
-                                    item?.taxGroup?.taxes.length <= 2
-                                      ? item?.taxGroup?.taxes.length - 1
-                                      : item?.taxGroup?.taxes.length - 2
-                                  ]?.taxPercentage ? (
-                                    item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length <= 2
-                                        ? item?.taxGroup?.taxes.length - 1
-                                        : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {" "}
-                                        {
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length <= 2
-                                              ? item?.taxGroup?.taxes.length - 1
-                                              : item?.taxGroup?.taxes.length - 2
-                                          ].taxPercentage
-                                        }
-                                        %
-                                      </td>
-                                    ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {" "}
-                                        {"0.00"}
-                                      </td>
-                                    )
-                                  ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {"0.00"}
-                                    </td>
-                                  )}
-                                  {item?.taxGroup?.taxes?.[
-                                    item?.taxGroup?.taxes.length <= 2
-                                      ? item?.taxGroup?.taxes.length - 1
-                                      : item?.taxGroup?.taxes.length - 2
-                                  ]?.taxPercentage ? (
-                                    item?.taxGroup?.taxes[
-                                      item?.taxGroup?.taxes.length <= 2
-                                        ? item?.taxGroup?.taxes.length - 1
-                                        : item?.taxGroup?.taxes.length - 2
-                                    ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {" "}
-                                        {calculateSGSTAmt(item)}
-                                      </td>
-                                    ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                        {" "}
-                                        {"0.00"}
-                                      </td>
-                                    )
-                                  ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {"0.00"}
-                                    </td>
-                                  )}
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("igst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("igst", item, "amt")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("cgst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("cgst", item, "amt")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("sgst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("sgst", item, "amt")}
+                                  </td>
                                   <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
                                     {isFloat(Number(item?.totalAfterDiscount))
                                       ? Number(
@@ -878,23 +851,6 @@ const PharmacyInvoicepdf = ({
                                         ).toFixed(2)
                                       : Number(item?.totalAfterDiscount) +
                                           ".00" || "0.00"}
-                                    {/* {isFloat(
-                                      Number(
-                                        item?.totalAfterDiscount > 0
-                                          ? item?.totalAfterDiscount
-                                          : item?.netValue
-                                      )
-                                    )
-                                      ? Number(
-                                        item?.totalAfterDiscount > 0
-                                          ? item?.totalAfterDiscount
-                                          : item?.netValue
-                                      ).toFixed(2)
-                                      : Number(
-                                        item?.totalAfterDiscount > 0
-                                          ? item?.totalAfterDiscount
-                                          : item?.netValue
-                                      ) + ".00" || "0.00"} */}
                                   </td>
                                 </tr>
                               )
@@ -952,6 +908,12 @@ const PharmacyInvoicepdf = ({
                                   Tax
                                 </th>
                                 <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                  IGST Rate
+                                </th>
+                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                  IGST Amt
+                                </th>
+                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   CGST Rate
                                 </th>
                                 <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
@@ -978,19 +940,6 @@ const PharmacyInvoicepdf = ({
                                           {index + 1}
                                         </td>
                                         <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                          {/* {item?.itemDescription ===
-                                          "Registration"
-                                            ? "Registration" || item?.itemDescription
-                                            : item?.departmentInfo
-                                                ?.departmentName ||
-                                              item?.careProviderInfo
-                                                ?.specialityInfo
-                                                ?.specialityName ||
-                                              item?.inclusions?.[0]
-                                                ?.departmentInfo
-                                                ?.departmentName ||
-                                                 item?.itemDescription ||
-                                              "--"} */}
                                           {item?.chargeHeadInfo?.chargeHeadName
                                             ? item?.chargeHeadInfo
                                                 ?.chargeHeadName
@@ -1011,10 +960,7 @@ const PharmacyInvoicepdf = ({
                                         </td>
                                         <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
                                           {item?.returnedQuantityInfo
-                                            ? item?.returnedQuantityInfo[
-                                                item.returnedQuantityInfo
-                                                  .length - 1
-                                              ].refundQuantity
+                                            ? renderDiscountedAmount(item, "qty")
                                             : "--"}
                                         </td>
 
@@ -1029,35 +975,14 @@ const PharmacyInvoicepdf = ({
                                           <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
                                             {renderDiscountedAmount(
                                               item,
-                                              "total"
+                                              "gross"
                                             )}
                                           </td>
                                         }
                                         {objOrderData?.orderType ===
                                         MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                           <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {Number(
-                                              item.discountInfo.discountType ===
-                                                "RUPEE"
-                                                ? 0
-                                                : item.discountInfo.discount ===
-                                                  0
-                                                ? 0
-                                                : Number(
-                                                    Number(item?.unitPrice) *
-                                                      (item.returnedQuantityInfo
-                                                        ? item
-                                                            .returnedQuantityInfo[
-                                                            item
-                                                              .returnedQuantityInfo
-                                                              .length - 1
-                                                          ].refundQuantity
-                                                        : 0) *
-                                                      (item.discountInfo
-                                                        .discount /
-                                                        100)
-                                                  )
-                                            ).toFixed(2)}
+                                            {renderDiscountedAmount(item, "discount")}
                                           </td>
                                         )}
                                         {objOrderData?.orderType ===
@@ -1083,114 +1008,24 @@ const PharmacyInvoicepdf = ({
                                         <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderDiscountedAmount(item, "tax")}
                                         </td>
-                                        {item?.taxGroup?.taxes?.[
-                                          item?.taxGroup?.taxes.length -
-                                            item?.taxGroup?.taxes.length
-                                        ]?.taxPercentage ? (
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
-                                          ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {
-                                                item?.taxGroup?.taxes[
-                                                  item?.taxGroup?.taxes.length -
-                                                    item?.taxGroup?.taxes.length
-                                                ].taxPercentage
-                                              }
-                                              %
-                                            </td>
-                                          ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {"0.00"}
-                                            </td>
-                                          )
-                                        ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {"0.00"}
-                                          </td>
-                                        )}
-                                        {item?.taxGroup?.taxes?.[
-                                          item?.taxGroup?.taxes.length -
-                                            item?.taxGroup?.taxes.length
-                                        ]?.taxPercentage ? (
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length -
-                                              item?.taxGroup?.taxes.length
-                                          ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {caclculateCGSTAmt(item)}
-                                            </td>
-                                          ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {"0.00"}
-                                            </td>
-                                          )
-                                        ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {"0.00"}
-                                          </td>
-                                        )}
-                                        {item?.taxGroup?.taxes?.[
-                                          item?.taxGroup?.taxes.length <= 2
-                                            ? item?.taxGroup?.taxes.length - 1
-                                            : item?.taxGroup?.taxes.length - 2
-                                        ]?.taxPercentage ? (
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length <= 2
-                                              ? item?.taxGroup?.taxes.length - 1
-                                              : item?.taxGroup?.taxes.length - 2
-                                          ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {" "}
-                                              {
-                                                item?.taxGroup?.taxes[
-                                                  item?.taxGroup?.taxes
-                                                    .length <= 2
-                                                    ? item?.taxGroup?.taxes
-                                                        .length - 1
-                                                    : item?.taxGroup?.taxes
-                                                        .length - 2
-                                                ].taxPercentage
-                                              }
-                                              %
-                                            </td>
-                                          ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {" "}
-                                              {"0.00"}
-                                            </td>
-                                          )
-                                        ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {"0.00"}
-                                          </td>
-                                        )}
-                                        {item?.taxGroup?.taxes?.[
-                                          item?.taxGroup?.taxes.length <= 2
-                                            ? item?.taxGroup?.taxes.length - 1
-                                            : item?.taxGroup?.taxes.length - 2
-                                        ]?.taxPercentage ? (
-                                          item?.taxGroup?.taxes[
-                                            item?.taxGroup?.taxes.length <= 2
-                                              ? item?.taxGroup?.taxes.length - 1
-                                              : item?.taxGroup?.taxes.length - 2
-                                          ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {" "}
-                                              {calculateSGSTAmt(item)}
-                                            </td>
-                                          ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                              {" "}
-                                              {"0.00"}
-                                            </td>
-                                          )
-                                        ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {"0.00"}
-                                          </td>
-                                        )}
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("igst", item, "rate", "refund")}
+                                        </td>
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("igst", item, "amt", "refund")}
+                                        </td>
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("cgst", item, "rate", "refund")}
+                                        </td>
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("cgst", item, "amt", "refund")}
+                                        </td>
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("sgst", item, "rate", "refund")}
+                                        </td>
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          {renderTax("sgst", item, "amt", "refund")}
+                                        </td>
                                         <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
                                           {renderDiscountedAmount(
                                             item,
@@ -1278,7 +1113,9 @@ const PharmacyInvoicepdf = ({
                                 {objOrderData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                   <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    { objOrderData.dueAmount > 0 ?  "Due Amount" : "Total Discount"}
+                                    {objOrderData.dueAmount > 0
+                                      ? "Due Amount"
+                                      : "Total Discount"}
                                   </div>
                                 )}
                                 {objOrderData?.payments ||

@@ -101,9 +101,18 @@ const LineItemsComponent = memo(() => {
       title: "Item Code",
       dataIndex: "itemCode",
       key: "itemCode",
-      width: 200,
+      width: 140,
       render(value: any, record: any, index: any) {
-        return <div style={{ width: "200px" }}>{value}</div>;
+        return <div style={{ width: "140px" }}>{value}</div>;
+      },
+    },
+    {
+      key: "hsnCode",
+      dataIndex: "hsnCode",
+      title: "HSN Code",
+      width: 200,
+      render(value, record, index) {
+        return <div>{value.length > 0 ? value : "--"}</div>
       },
     },
     {
@@ -118,6 +127,7 @@ const LineItemsComponent = memo(() => {
       title: "Batch No",
       dataIndex: "batchInfo",
       key: "batchInfo",
+      width: 140,
       render: (value: any, record: any) => {
         return <div className="w-16">{record.batchInfo.batchNo}</div>;
       },
@@ -174,13 +184,48 @@ const LineItemsComponent = memo(() => {
       },
     },
     {
-      title: "Tax Amount",
+      key: "packSize",
+      dataIndex: "packSize",
+      title: "Pkg Size",
+      width: 100,
+      render(value, record, index) {
+        return <div>{value}</div>
+      },
+    },
+    {
+      key: "saleUOM",
+      dataIndex: "saleUOM",
+      title: "Sale UOM",
+      width: 100,
+      render(value, record, index) {
+        return <div>{value}</div>  
+      },
+    },
+    {
+      title: "Tax",
+      dataIndex: "gst_per",
+      key: "gst_per",
+      children: [
+        { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+        }, },
+        { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+        }, },
+        { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+        }, },
+      ],
+    },
+    {
+      title: "Total Tax Amount",
       dataIndex: "taxAmount",
       key: "taxAmount",
+      width: 160,
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
           return (
-            <div className="w-24">
+            <div className="">
               <Statistic
                 prefix={"₹"}
                 valueStyle={{ fontSize: "14px" }}
@@ -270,13 +315,15 @@ const LineItemsComponent = memo(() => {
   useEffect(() => {
     setLoading(true);
     if (router.query?.orderId) {
-      if (products.length > 0) {
+      let productList: any[] = store.getState().pharmacyOrders.products;
+      if (productList.length > 0) {
         setProducts(products);
         setLoading(false);
       }
     } else {
       if (products) {
         setProducts(products);
+        setLoading(false);
       }
       setLoading(false);
     }

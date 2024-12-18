@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, InputNumber, message, Modal } from "antd";
+import { Button, InputNumber, message, Modal, Statistic, TableColumnsType } from "antd";
 
 import DataTable from "../../../../../common/DataTable/DataTableComponent";
 import {
@@ -42,7 +42,7 @@ const ProductData = (props: ProductDataPropType) => {
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
 
-  const columns: any["columns"] = [
+  const columns: TableColumnsType<any> = [
     {
       title: "S.No",
       dataIndex: "key",
@@ -72,6 +72,15 @@ const ProductData = (props: ProductDataPropType) => {
       fixed: "left",
       render: (value: any) => {
         return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
+      },
+    },
+    {
+      key: "hsnCode",
+      dataIndex: "hsnCode",
+      title: "HSN Code",
+      width: 200,
+      render(value, record, index) {
+        return <div>{value.length > 0 ? value : "--"}</div>
       },
     },
     {
@@ -149,11 +158,46 @@ const ProductData = (props: ProductDataPropType) => {
       },
     },
     {
-      title: "GST",
+      key: "packSize",
+      dataIndex: "packSize",
+      title: "Pkg Size",
+      width: 100,
+      render(value, record, index) {
+        return <div>{value}</div>
+      },
+    },
+    {
+      key: "saleUOM",
+      dataIndex: "saleUOM",
+      title: "Sale UOM",
+      width: 100,
+      render(value, record, index) {
+        return <div>{value}</div>  
+      },
+    },
+    {
+      title: "Tax",
       dataIndex: "gst_per",
       key: "gst_per",
+      children: [
+        { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+        }, },
+        { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+        }, },
+        { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+          return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+        }, },
+      ],
+    },
+    {
+      key: "gst",
+      dataIndex:"gst",
+      title: "Total Tax (%)",
+      width: 100,
       render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.batchInfo.gstPer}</div>;
+        return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
       },
     },
     {
@@ -161,7 +205,7 @@ const ProductData = (props: ProductDataPropType) => {
       dataIndex: "ucp",
       key: "ucp",
       render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.unitPrice}</div>;
+        return <Statistic prefix={"₹"} value={record.unitPrice} valueStyle={{ fontSize: "14px" }} precision={2} />
       },
     },
   ];
@@ -197,7 +241,7 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + existingProduct.quantity,
+                availableQuantity: (getAvailableQty === undefined ? item.batchInfo.availableQuantity : getAvailableQty) + existingProduct.quantity,
               },
             };
           } else {
@@ -205,7 +249,7 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + item.quantity,
+                availableQuantity: (getAvailableQty === undefined ? item.batchInfo.availableQuantity : getAvailableQty) + item.quantity,
               },
             };
           }
@@ -421,7 +465,6 @@ const ProductData = (props: ProductDataPropType) => {
 
       // Wait for all async operations to complete
       await Promise.all(consumePromises);
-
       // After all operations, update the state
       productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
       let payload: any = {
