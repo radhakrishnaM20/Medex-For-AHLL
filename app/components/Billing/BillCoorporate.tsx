@@ -100,6 +100,8 @@ const BillInfo = ({
     // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
+    setDiscountInfo({ });
+
     // setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
     setTableItemData(() => []);
