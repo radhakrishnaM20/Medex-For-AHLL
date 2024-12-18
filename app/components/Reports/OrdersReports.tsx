@@ -25,6 +25,7 @@ import * as XLSX from "xlsx";
 import GenerateSummaryReportPopup from "./GenerateSummaryReportPopup";
 import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
+import { saveAs } from 'file-saver';  // Import FileSaver.js
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -337,7 +338,7 @@ function OrdersReports() {
             };
           }
           if (reportInfo?.reporttype === "scm") {
-           condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
+            condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
           }
         }
       }
@@ -391,23 +392,74 @@ function OrdersReports() {
         };
         // change - get reports
         // response = await hasuraService.reports(data);
-        response = await misReportsService.generateReport(payload);
+        // response = await misReportsService.generateReport(payload);
 
-        const blob = new Blob([response], { type: "text/csv" });
-        // Create a temporary anchor element for the download
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        // Set the download filename
-        link.href = url;
-        link.download = `${reportInfo?.view_name}_${new Date()
-          .toISOString()
-          .replace(/[:.]/g, "-")}.csv`;
-        // Append the anchor to the body and trigger a click to start the download
-        document.body.appendChild(link);
-        link.click();
-        // Clean up: remove the anchor from the DOM and revoke the object URL
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
+        // const blob = new Blob([response], { type: "text/csv" });
+        // // Create a temporary anchor element for the download
+        // const link = document.createElement("a");
+        // const url = URL.createObjectURL(blob);
+        // // Set the download filename
+        // link.href = url;
+        // link.download = `${reportInfo?.view_name}_${new Date()
+        //   .toISOString()
+        //   .replace(/[:.]/g, "-")}.csv`;
+        // // Append the anchor to the body and trigger a click to start the download
+        // document.body.appendChild(link);
+        // link.click();
+        // // Clean up: remove the anchor from the DOM and revoke the object URL
+        // document.body.removeChild(link);
+        // URL.revokeObjectURL(url);
+        try {
+          response = await misReportsService.generateReport(payload);
+          console.log('Response type:', typeof response);
+          if (typeof response === 'string') {
+            console.log('Response size (characters):', response.length);
+          }
+          if (typeof response === 'string') {
+            console.log('Response preview:', response.substring(0, 100)); // First 100 characters
+          } else if (Array.isArray(response)) {
+            console.log('Response preview:', response.slice(0, 5)); // First 5 items
+          }
+          // Ensure response contains valid data
+          // if (!response || response.length === 0) {
+          //   throw new Error('No data received from generateReport');
+          // }  
+
+          // Create a Blob from the response (if it's a large file)
+          // const csvData = Array.isArray(response) ? response.join("\n") : response; // Convert to CSV if it's not a string
+          // console.log('csvData size:', csvData.size);
+          // console.log('csvData preview:', csvData.substring(0, 100)); // Shows the first 100 characters
+          // const blob = new Blob([csvData], { type: "text/csv" });
+          //           // console.log('Blob size:', blob.size);
+          //           console.log('Response:', response);
+          // console.log('Response type:', typeof response);
+          // const blob = new Blob([response], { type: 'text/csv' });
+          // console.log('Blob size (bytes):', blob.size);
+          // const arrayBuffer = await response.arrayBuffer();
+          const fileName = `${reportInfo?.view_name || 'report'}_${new Date()
+            .toISOString()
+            .replace(/[:.]/g, "-")}.zip`;
+          // Create a Blob from the ArrayBuffer
+          const blob = new Blob([response], { type: 'application/zip' });
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = fileName; // The name of the downloaded file
+          link.click(); // T
+
+          // Save the file using FileSaver.js
+          // saveAs(blob, 'large_report.csv');
+
+          // Use FileSaver.js to save the file
+
+
+          // // Save the file using FileSaver.js
+          // saveAs(blob, fileName);
+        } catch (error) {
+          console.error('Error during download:', error);
+
+        }
+
+
 
       } if (reportInfo?.reporttype === "scm") {
         let whereClause = condition ? condition : "";
@@ -579,18 +631,18 @@ function OrdersReports() {
   const onSelectFavList = (e: any) => {
     const selectedValue = e.target.value;
     setSelectedFavList(selectedValue);
-  
+
     // Find the selected list from the available favorite lists
     const selectedList = favouriteListArr?.find(
       (list: { favReportName: string; favReportColumns: string[] }) =>
         list?.favReportName === selectedValue
     );
-  
+
     const selectedColumns = selectedList?.favReportColumns || [];
-  
+
     // Update `selectedFields` with only the selected columns
     setSelectedFields(selectedColumns);
-  
+
     // Move unselected columns back to `availableFields`
     const updatedAvailableFields = [
       ...(availableFields || []),
@@ -598,12 +650,12 @@ function OrdersReports() {
         (field: { name: string }) => !selectedColumns.includes(field?.name)
       ),
     ];
-  
+
     // Filter out fields already in `selectedColumns` to avoid duplication
     const filteredFields = updatedAvailableFields.filter(
       (field: { name: string }) => !selectedColumns.includes(field?.name)
     );
-  
+
     setAvailableFields(filteredFields);
   };
   let getScopes = useAppSelector((state: any) => state?.preferences)?.find(
@@ -803,7 +855,7 @@ function OrdersReports() {
         setSubStoreSelected([])
       setSelectedFacilityName(data);
     }
-    console.log(`value`,value)
+    console.log(`value`, value)
   };
 
   return (
