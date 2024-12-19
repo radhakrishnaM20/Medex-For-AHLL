@@ -18,7 +18,7 @@ const SelectedDoctotVisitDetailPopUp = ({
   setSelectedDoctorDetails,
   visitData,
   consultationData,
-  // onItemSelected,
+  onItemSelected,
   doctorSourcefrom,
   bookAppointmentData,
   setConsultationDoctorData,
@@ -81,7 +81,7 @@ const SelectedDoctotVisitDetailPopUp = ({
                         setSelectedDoctorDetails={setSelectedDoctorDetails}
                         setOpen={setOpen}
                         consultationData={consultationData}
-                        // onItemSelected={onItemSelected}
+                        onItemSelected={onItemSelected}
                         setConsultationDoctorData={setConsultationDoctorData}
                         consultationDoctorData={consultationDoctorData}
                         doctorSourcefrom={doctorSourcefrom}

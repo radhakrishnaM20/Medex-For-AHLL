@@ -2502,6 +2502,7 @@ console.log(apiSchemaData?.discountInfo,"ApiData?.discountInfo?.planCategory --1
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 // onItemSelected={onItemSelected}
                 consultationData={consultationData}
+                setConsultationData={setConsultationData}
                 orderType={apiSchemaData?.orderType}
                 ApiData={apiSchemaData}
                 itemsFromRateCard={itemsFromRateCard}
@@ -2514,6 +2515,7 @@ console.log(apiSchemaData?.discountInfo,"ApiData?.discountInfo?.planCategory --1
                 ApiData={apiSchemaData}
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
+                setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
               />
             ) : null}
           </div>
