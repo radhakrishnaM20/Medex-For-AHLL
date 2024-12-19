@@ -1493,7 +1493,7 @@ const BillTotal = ({
 
     // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
     // afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
-    let afterpostBill = Number(((activeLineItemsSum * postBillWisePercentage) / 100)?.toFixed(2));
+    let afterpostBill = Number((((activeLineItemsSum + Number(activeLineItemsRegSum)) * postBillWisePercentage) / 100)?.toFixed(2));
 
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
