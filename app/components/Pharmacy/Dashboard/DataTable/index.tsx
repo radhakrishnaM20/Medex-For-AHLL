@@ -122,11 +122,12 @@ const DataTableComponent = () => {
       case "success":
       case "closed":
         return true;
-      case "cancelled":
-        let check = record.changelog.some(
+      case "cancelled": {
+        let check: boolean = record.changelog.some(
           (item: any) => item.status === "Cancelled_From_Draft"
         );
         return !check;
+      }
       default:
         return false;
     }

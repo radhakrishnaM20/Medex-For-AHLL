@@ -4,7 +4,6 @@ import {
   Button,
   Col,
   Divider,
-  Empty,
   message,
   Row,
   Statistic,
@@ -34,7 +33,7 @@ const LineItemsComponent = memo(() => {
   const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
-  const [productsAvailable, setProducts] = useState<any[]>([]);
+  const [productsAvailable, setProductsAvailable] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
   const [editProduct, setEditProduct] = useState<any>({});
@@ -67,7 +66,7 @@ const LineItemsComponent = memo(() => {
           payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
         }
         let resultForOrder: any = convertIntoOrderObj(payload, {});
-        let result = await pharmacyOrdersService.createOrder(resultForOrder);
+        await pharmacyOrdersService.createOrder(resultForOrder);
         dispatch(addProductsToOrder(filterProds));
       }
     } else {
@@ -283,29 +282,27 @@ const LineItemsComponent = memo(() => {
       key: "",
       render(value: any, record: any, index: any) {
         return (
-          <>
-            <div className="flex gap-1 w-24 items-center">
-              <Tooltip title="Edit Item" placement="bottom">
-                <Button
-                  onClick={() => {
-                    setEditProduct(record.itemId);
-                    setOpenProductSearchModal(true);
-                  }}
-                  disabled={record.discountInfo.discount > 0 ? true : false}
-                  type="link"
-                  icon={<PencilIcon color="#000" width={20} height={20} />}
-                ></Button>
-              </Tooltip>
-              <Tooltip placement="bottom" title="Remove Item">
-                <Button
-                  onClick={() => clearProduct(record)}
-                  disabled={products.length === 1}
-                  type="link"
-                  icon={<XIcon color="#ef4444" width={20} height={20} />}
-                ></Button>
-              </Tooltip>
-            </div>
-          </>
+          <div className="flex gap-1 w-24 items-center">
+            <Tooltip title="Edit Item" placement="bottom">
+              <Button
+                onClick={() => {
+                  setEditProduct(record.itemId);
+                  setOpenProductSearchModal(true);
+                }}
+                disabled={record.discountInfo.discount > 0}
+                type="link"
+                icon={<PencilIcon color="#000" width={20} height={20} />}
+              ></Button>
+            </Tooltip>
+            <Tooltip placement="bottom" title="Remove Item">
+              <Button
+                onClick={() => clearProduct(record)}
+                disabled={products.length === 1}
+                type="link"
+                icon={<XIcon color="#ef4444" width={20} height={20} />}
+              ></Button>
+            </Tooltip>
+          </div>
         );
       },
     },
@@ -319,12 +316,12 @@ const LineItemsComponent = memo(() => {
     if (router.query?.orderId) {
       let productList: any[] = store.getState().pharmacyOrders.products;
       if (productList.length > 0) {
-        setProducts(products);
+        setProductsAvailable(products);
         setLoading(false);
       }
     } else {
       if (products) {
-        setProducts(products);
+        setProductsAvailable(products);
         setLoading(false);
       }
       setLoading(false);
@@ -352,24 +349,12 @@ const LineItemsComponent = memo(() => {
     }
   }, [activeOrder, activeDiscount]);
 
-  const renderEmpty = (componentName: any) => {
-    if (componentName === "Table.filter") {
-      return (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No Filter(Custom)"
-        />
-      );
-    }
-  };
-
   function generateAmount(type: string): string {
     let count = 0;
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
           count += parseFloat(product?.netValue);
-          return;
         });
         break;
       case "discount":
@@ -398,7 +383,6 @@ const LineItemsComponent = memo(() => {
             return;
           }
           count += parseFloat(product.netValue);
-          return;
         });
         break;
       default:

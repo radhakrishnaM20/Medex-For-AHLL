@@ -1,22 +1,22 @@
+import { useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
     Badge,
   Button,
   ConfigProvider,
   Empty,
-  Input,
   Statistic,
   Table,
   TableProps,
   Tooltip,
 } from "antd";
+import { ArrowCircleRightIcon } from "@heroicons/react/outline";
 
-import "antd/dist/antd.css";
-import { useEffect, useState } from "react";
 import useDebounce from "../../../../hooks/useDebounce";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { formatUnixToDDMMYYYY } from "../../../../utilities/commons";
-import { ArrowCircleRightIcon } from "@heroicons/react/outline";
-import { NextRouter, useRouter } from "next/router";
+
+import "antd/dist/antd.css";
 
 const CustomerOrders = (props: any) => {
   const { customerInfo } = props;

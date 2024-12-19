@@ -176,7 +176,7 @@ const PharmacyInvoicepdf = ({
   }
 
   if (invoiceData?.payments) {
-    localTotalPaidAmount = invoiceData?.payments?.reduce(
+    localTotalPaidAmount = objOrderData?.payments?.reduce(
       (accumulator: any, item: any) => {
         return Number(accumulator) + Number(item?.paymentAmount / 100);
       },
@@ -276,7 +276,8 @@ const PharmacyInvoicepdf = ({
       case "cgst":
       case "sgst":
         if (lineType === "refund") {
-          let refundedItem: any = item.returnedQuantityInfo.reverse().find((item: any) => item.status === "approved");
+          let itemToCheck = [...item.returnedQuantityInfo].reverse();
+          const refundedItem = itemToCheck.find((item: any) => item.status === "approved");
           let refundQty = refundedItem?.refundQuantity || 0;
           let taxPercent: any = item.batchInfo[textType];
           if (taxPercent) {
@@ -346,46 +347,55 @@ const PharmacyInvoicepdf = ({
             return "0.00";
           }
         }
+        break;
       default:
         return "0.00";
     }
   }
 
   function renderDiscountedAmount(item: any, type: string) {
-    const refundItem = item?.returnedQuantityInfo.reverse().find((item: any) => item.status === "approved");
-    if (type === "qty") {
-      return refundItem?.refundQuantity
-    }
-    const discount = Number(item?.discountInfo?.discount || 0);
-    const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
-    let finalAmount: any = 0;
-    let taxAmount = 0;
-    let discountAmt = 0;
-    if (type === "gross") {
-      return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
-    }
-    if (item.discountInfo.discountType === "RUPEE") {
-      discountAmt = item.discountInfo.discount;
-      taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
-      finalAmount = Number(totalAmount) - discountAmt;
+    if (type === "totalDiscount") {
+      let orderInfo = {...item};
+      return (orderInfo?.totalAmount - orderInfo?.totalAfterDiscount).toFixed(2);
     } else {
-      discountAmt = totalAmount * (discount / 100);
-      finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
-      taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
-    }
-    if (type === "discount") {
-      return Number(discountAmt).toFixed(2);
+      let itemToCheck = [...item.returnedQuantityInfo].reverse();
+      const refundItem = itemToCheck.find((item: any) => item.status === "approved");
+      if (type === "qty") {
+        console.log(refundItem?.refundQuantity);
+        return refundItem?.refundQuantity;
+      }
+      const discount = Number(item?.discountInfo?.discount || 0);
+      const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
+      let finalAmount: any = 0;
+      let taxAmount = 0;
+      let discountAmt = 0;
+      if (type === "gross") {
+        return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
+      }
+      if (item.discountInfo.discountType === "RUPEE") {
+        discountAmt = item.discountInfo.discount;
+        taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
+        finalAmount = Number(totalAmount) - discountAmt;
+      } else {
+        discountAmt = totalAmount * (discount / 100);
+        finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
+        taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+      }
+      if (type === "discount") {
+        return Number(discountAmt).toFixed(2);
+      }
+  
+      if (type === "total") {
+        return Number(Number(finalAmount)).toFixed(2);
+      }
+      if (type === "tax") {
+        return taxAmount.toFixed(2);
+      }
+      if (type === "netValue") {
+        return Number(finalAmount).toFixed(2);
+      }
     }
 
-    if (type === "total") {
-      return Number(Number(finalAmount)).toFixed(2);
-    }
-    if (type === "tax") {
-      return taxAmount.toFixed(2);
-    }
-    if (type === "netValue") {
-      return Number(finalAmount).toFixed(2);
-    }
   }
 
   const underscoreWordBreak = (e: any) => {
@@ -447,7 +457,7 @@ const PharmacyInvoicepdf = ({
             </div>
             <div className="border border-gray-900"></div>
           </div>
-          <table className="w-full">
+          <table aria-hidden="true" className="w-full">
             <thead>
               <tr>
                 <td>
@@ -725,11 +735,6 @@ const PharmacyInvoicepdf = ({
                               <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Tax
                               </th>
-                              {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
-                      <th className="pl-3 font-semibold text-s font-serif">
-                      {taxItem.taxType}
-                    </th>
-                    ))} */}
                               <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 IGST Rate
                               </th>
@@ -808,21 +813,6 @@ const PharmacyInvoicepdf = ({
                                           ).toFixed(2)}
                                     </td>
                                   )}
-                                  {objOrderData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {isFloat(item?.sponsorshipAmount)
-                                        ? Number(
-                                            item?.sponsorshipAmount
-                                          ).toFixed(2)
-                                        : item?.sponsorshipAmount > 0
-                                        ? item?.sponsorshipAmount + ".00"
-                                        : "0.00"}
-                                      <span>
-                                        ({item?.sponsorshipInfo?.sponsorship}%)
-                                      </span>
-                                    </td>
-                                  ) : null}
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {renderTax("tax", item, "rate")}
                                   </td>
@@ -959,9 +949,7 @@ const PharmacyInvoicepdf = ({
                                             : "--"}
                                         </td>
                                         <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
-                                          {item?.returnedQuantityInfo
-                                            ? renderDiscountedAmount(item, "qty")
-                                            : "--"}
+                                            {renderDiscountedAmount(item, "qty")}
                                         </td>
 
                                         <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
@@ -985,26 +973,6 @@ const PharmacyInvoicepdf = ({
                                             {renderDiscountedAmount(item, "discount")}
                                           </td>
                                         )}
-                                        {objOrderData?.orderType ===
-                                        MedexOrderType.CORPORATE_AGREEMENT ? (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {isFloat(item?.sponsorshipAmount)
-                                              ? Number(
-                                                  item?.sponsorshipAmount
-                                                ).toFixed(2)
-                                              : item?.sponsorshipAmount > 0
-                                              ? item?.sponsorshipAmount + ".00"
-                                              : "0.00"}
-                                            <span>
-                                              (
-                                              {
-                                                item?.sponsorshipInfo
-                                                  ?.sponsorship
-                                              }
-                                              %)
-                                            </span>
-                                          </td>
-                                        ) : null}
                                         <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderDiscountedAmount(item, "tax")}
                                         </td>
@@ -1061,12 +1029,12 @@ const PharmacyInvoicepdf = ({
                               </>
                             ) : null}
                           </div>
-                          {invoiceData?.payments?.length ? (
+                          {objOrderData?.payments?.length ? (
                             <>
                               <div className=" lg:text-xs print:text-[.5rem] font-serif font-semibold text-left">
                                 Settlement
                               </div>
-                              {invoiceData?.payments?.map(
+                              {objOrderData?.payments?.map(
                                 (data: any, idx: any) => (
                                   <div key={idx} className="flex mt-2">
                                     <div className=" lg:text-xs print:text-[.5rem] font-serif text-left">
@@ -1080,10 +1048,7 @@ const PharmacyInvoicepdf = ({
                                         : "--"}
                                     </div>
                                     <div className="lg:w-20 print:w-16  pl-4 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
-                                      {data?.paymentMethod ===
-                                      "medex_patientDeposit"
-                                        ? "Deposit"
-                                        : data?.paymentMethod || "--"}
+                                      {data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod || "--"}
                                     </div>
                                     <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.5rem] font-serif text-right">
                                       {isFloat(
@@ -1193,35 +1158,7 @@ const PharmacyInvoicepdf = ({
                                 (objOrderData?.payments ||
                                   invoiceData?.payments) ? (
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {creditNote?.length
-                                      ? isFloat(
-                                          Number(
-                                            objOrderData?.totalAmount -
-                                              objOrderData?.totalAfterDiscount
-                                          )
-                                        )
-                                        ? Number(
-                                            objOrderData?.totalAmount -
-                                              objOrderData?.totalAfterDiscount
-                                          ).toFixed(2)
-                                        : Number(
-                                            objOrderData?.totalAmount -
-                                              objOrderData?.totalAfterDiscount
-                                          ) + ".00" || "0.00"
-                                      : isFloat(
-                                          Number(
-                                            invoiceData?.totalAmount -
-                                              localTotalPaidAmount
-                                          )
-                                        )
-                                      ? Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ).toFixed(2)
-                                      : Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ) + ".00" || "0.00"}
+                                    { renderDiscountedAmount(objOrderData, "totalDiscount") }
                                   </div>
                                 ) : null}
 
@@ -1351,7 +1288,7 @@ const PharmacyInvoicepdf = ({
               </p>
             ) : null}
             <div className="flex print:max-h-[6rem] pb-4">
-              <img className="print:w-[49rem]" src={footerContentPref} />
+              <img className="print:w-[49rem]" src={footerContentPref} alt="no-footer" />
             </div>
           </div>
         </div>

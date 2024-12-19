@@ -205,7 +205,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               },
               0
             );
-            if (newValue <= record.quantity - presentTotalQty) {
+            if (newValue && newValue <= record.quantity - presentTotalQty) {
               setQuantities((prev: any) => ({
                 ...prev,
                 [`${record.itemCode}+${record.batchNo}`]: newValue,
@@ -224,7 +224,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               }));
             }
           } else {
-            if (newValue <= record.quantity) {
+            if (newValue && newValue <= record.quantity) {
               setQuantities((prev: any) => ({
                 ...prev,
                 [`${record.itemCode}+${record.batchNo}`]: newValue,
@@ -261,13 +261,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       },
                       0
                     );
-                    if (value <= record.quantity - presentTotalQty) {
+                    if (value && value <= record.quantity - presentTotalQty) {
                       return Promise.resolve();
                     } else {
                       return Promise.reject("Some message here");
                     }
                   } else {
-                    if (value <= record.quantity) {
+                    if (value && value <= record.quantity) {
                       return Promise.resolve();
                     } else {
                       return Promise.reject("Some message here");
@@ -395,8 +395,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     let totalRefundAmount: number = 0;
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
     let lineitems: any[] = [];
-    for (let i = 0; i < lineItemsList.length; i++) {
-      let item: any = { ...lineItemsList[i] };
+    for (let item of lineItemsList) {
       let key = `${item.itemCode}+${item.batchInfo.batchNo}`;
       let findQtyValue = values[key];
       if (findQtyValue) {

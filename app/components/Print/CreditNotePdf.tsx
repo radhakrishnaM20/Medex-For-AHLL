@@ -353,18 +353,19 @@ const CreditNotePdf = ({
   };
 
   function renderReturnQuantity(item: any, type: string) {
-    let returnItem = item.returnedQuantityInfo.reverse().find((child: any) => child.status === "approved" || child.status === "pending");
+    let itemsList = [...item.returnedQuantityInfo].reverse();
+    let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
     switch (type) {
-      case "price":
+      case "price": {
         let price = Number(item.unitPrice) * returnItem.refundQuantity;
-        return roundToTwo(price);
+        return roundToTwo(price).toFixed(2);
+      }
       case "tax": {
         let price = Number(item.unitPrice) * returnItem.refundQuantity;
         if (item.discountInfo.discount > 0) {
           if (item.discountInfo.discountType === "PERCENTAGE") {
             return (
-              (item.taxAmount *
-                returnItem.refundQuantity *
+              (Number(item.batchInfo.gstPer)/100 * price *
                 (100 - item.discountInfo.discount)) /
               100
             ).toFixed(2);
@@ -372,17 +373,15 @@ const CreditNotePdf = ({
             return (price - item.discountInfo.discount) * (Number(item.batchInfo.gstPer)/100);
           }
         } else {
-          return item.taxAmount;
+          return (Number(item.batchInfo.gstPer)/100 * price).toFixed(2);
         }
       }
       case "discount": {
-        let price = Number(item.unitPrice) * returnItem.refundQuantity;
+        let price = roundToTwo(Number(item.unitPrice) * returnItem.refundQuantity);
         if (item.discountInfo.discount > 0) {
           if (item.discountInfo.discountType === "PERCENTAGE") {
             return (
-              (price *
-                (item.discountInfo.discount)) /
-              100
+              (price * (item.discountInfo.discount/100))
             ).toFixed(2);
           } else {
             return (item.discountInfo.discount);
@@ -391,24 +390,21 @@ const CreditNotePdf = ({
           return "0.00";
         }
       }
-      case "total":
+      case "total": {
         let priceAmt = Number(item.unitPrice) * returnItem.refundQuantity;
-        let taxPercent: any = Number(item.batchInfo.gstPer);
-        let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
         if (item.discountInfo.discount > 0) {
           if (item.discountInfo.discountType === "PERCENTAGE") {
             return (
               (priceAmt *
-                returnItem.refundQuantity *
-                (100 - item.discountInfo.discount)) /
-              100
+                (100 - item.discountInfo.discount)/100)
             ).toFixed(2);
           } else {
             return (priceAmt - item.discountInfo.discount).toFixed(2);
           }
         } else {
-          return (taxVal * returnItem.refundQuantity).toFixed(2);
+          return (Number(item.unitPrice) * returnItem.refundQuantity).toFixed(2);
         }
+      }
       default:
         break;
     }
@@ -773,22 +769,7 @@ const CreditNotePdf = ({
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
                                       {ordersData?.orderType === "pharmacy" ? (
                                         <>
-                                          {isFloat(
-                                            item?.unitPrice -
-                                              item?.totalAfterDiscount
-                                          )
-                                            ? Number(
-                                                item?.unitPrice -
-                                                  item?.totalAfterDiscount
-                                              ).toFixed(2)
-                                            : item?.unitPrice -
-                                                item?.totalAfterDiscount >
-                                              0
-                                            ? Number(
-                                                item?.unitPrice -
-                                                  item?.totalAfterDiscount
-                                              ) + ".00"
-                                            : "0.00"}
+                                          { Number(item?.netValue - item?.totalAfterDiscount).toFixed(2)}
                                         </>
                                       ) : (
                                         <>
@@ -1196,13 +1177,18 @@ const CreditNotePdf = ({
                             </div>
                             <div className="">
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
+                              { ordersData?.orderType === "pharmacy" ? <>{(ordersData?.totalAmount).toFixed(2)}</> : <>
                                 {creditNote?.totalAmount
                                   ? isFloat(Number(creditNote?.totalAmount))
                                     ? Number(creditNote?.totalAmount).toFixed(2)
                                     : Number(creditNote?.totalAmount) + ".00"
                                   : "0.00"}
+                              </>}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
+                                {
+                                  ordersData?.orderType === "pharmacy" ? <>{(ordersData?.totalAfterDiscount).toFixed(2)}</> :
+                                <>
                                 {creditNote?.totalAfterDiscount
                                   ? isFloat(
                                       Number(creditNote?.totalAfterDiscount)
@@ -1213,6 +1199,8 @@ const CreditNotePdf = ({
                                     : Number(creditNote?.totalAfterDiscount) +
                                       ".00"
                                   : "0.00"}
+                              </>
+                                }
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
                                 {isFloat(Number(creditNote?.creditAmount))
