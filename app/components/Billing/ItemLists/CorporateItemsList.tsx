@@ -320,7 +320,7 @@ const CorporateItemsList = ({
   };
 
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
-    var regex = /^[0-9]*$/;
+    var regex = /^[a-zA-Z0-9 -]*$/;
     let isValid = regex.test(text?.target?.value);
     if (isValid === true) {
       const newMappedItems = [...mappedItems];
@@ -337,8 +337,8 @@ const CorporateItemsList = ({
       };
       setTableItemData(() => newTableItemData);
     }
-
   }
+
   const handleKeyDown = (event: any) => {
     const key = event.key;
 
