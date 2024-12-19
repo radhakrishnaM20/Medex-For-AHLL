@@ -10,7 +10,7 @@ import { useAppSelector } from "../../redux/hooks";
 const VisitDetails = ({
   open,
   setOpen,
-  // onItemSelected,
+  packageItemSelection,
   visitData,
   consultationData,
   selectedDoctorDetails,
@@ -27,10 +27,11 @@ const VisitDetails = ({
   setDiscountInfo,
   discountInfo, selectedAgreement
 }: any) => {
+  console.log(`apiSchemaData==>`,apiSchemaData)
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
   const [rateCardIds, setRateCardIds] = useState();
-  const [getDocsFromSearch, setGetDocsFromSearch] = useState([]);
+  const [addtoRetail, setAddToRetail] = useState(apiSchemaData?.orderType ? true : false);
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [disableButton, setDisableButton] = useState(false);
   const VisitType = { NEW_VISIT: "newVisit", REVIEW_VISIT: 'reviewVisit' }
@@ -159,8 +160,11 @@ const VisitDetails = ({
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
       setSelectedDoctorDetails(tempItem);
-
-      onItemSelected(tempItem);
+      if(addtoRetail){
+        onItemSelected(tempItem);
+      }else{
+        packageItemSelection(tempItem);
+      }
     }
     if (setVisitAction) {
       setVisitAction(() => true);

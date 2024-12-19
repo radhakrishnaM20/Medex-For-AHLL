@@ -38,6 +38,8 @@ const ConsultationForm = ({
   const [allDocsFromConsultation, setAllDocsFromConsultation] = useState([]);
   const [openVisit, setOpenVisit] = useState(false);
   const [visitData, setVisitData] = useState({});
+  const [apiSchemaData, setApiSchemaData] = useState({})
+  const [tableItemData, setTableItemData] = useState([])
   const [serviceType, setServiceType] = useState(consultationData?.sku?.serviceType)
   const [storeActiveDoctorTariffPlan, setStoreActiveDoctorTariffPlan] =
     useState([]);
@@ -327,7 +329,11 @@ const ConsultationForm = ({
                       setSelectedDoctorDetails={setSelectedDoctorDetails}
                       setOpen={setOpen}
                       consultationData={consultationData}
-                      onItemSelected={onItemSelected}
+                      setApiSchemaData={setApiSchemaData}
+                      tableItemData={tableItemData}
+                      setTableItemData={setTableItemData}
+                      apiSchemaData={apiSchemaData}
+                      packageItemSelection={onItemSelected}
                     /> :
                     <div className="flex justify-center mt-36">
                       Please Select Doctor
