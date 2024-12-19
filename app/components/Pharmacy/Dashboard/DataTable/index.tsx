@@ -287,6 +287,7 @@ const DataTableComponent = () => {
       title: "Actions",
       key: "payment",
       dataIndex: "payment",
+      fixed: "right",
       render(value: any, record: any, index: number) {
         console.log(value);
 

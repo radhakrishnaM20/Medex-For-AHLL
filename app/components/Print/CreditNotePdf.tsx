@@ -353,60 +353,62 @@ const CreditNotePdf = ({
   };
 
   function renderReturnQuantity(item: any, type: string) {
-    let itemsList = [...item.returnedQuantityInfo].reverse();
-    let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
-    switch (type) {
-      case "price": {
-        let price = Number(item.unitPrice) * returnItem.refundQuantity;
-        return roundToTwo(price).toFixed(2);
-      }
-      case "tax": {
-        let price = Number(item.unitPrice) * returnItem.refundQuantity;
-        if (item.discountInfo.discount > 0) {
-          if (item.discountInfo.discountType === "PERCENTAGE") {
-            return (
-              (Number(item.batchInfo.gstPer)/100 * price *
-                (100 - item.discountInfo.discount)) /
-              100
-            ).toFixed(2);
-          } else {
-            return (price - item.discountInfo.discount) * (Number(item.batchInfo.gstPer)/100);
-          }
-        } else {
-          return (Number(item.batchInfo.gstPer)/100 * price).toFixed(2);
+    if (ordersData.status !== "credit_bill") {
+      let itemsList = [...item.returnedQuantityInfo].reverse();
+      let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
+      switch (type) {
+        case "price": {
+          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          return roundToTwo(price).toFixed(2);
         }
-      }
-      case "discount": {
-        let price = roundToTwo(Number(item.unitPrice) * returnItem.refundQuantity);
-        if (item.discountInfo.discount > 0) {
-          if (item.discountInfo.discountType === "PERCENTAGE") {
-            return (
-              (price * (item.discountInfo.discount/100))
-            ).toFixed(2);
+        case "tax": {
+          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (Number(item.batchInfo.gstPer)/100 * price *
+                  (100 - item.discountInfo.discount)) /
+                100
+              ).toFixed(2);
+            } else {
+              return (price - item.discountInfo.discount) * (Number(item.batchInfo.gstPer)/100);
+            }
           } else {
-            return (item.discountInfo.discount);
+            return (Number(item.batchInfo.gstPer)/100 * price).toFixed(2);
           }
-        } else {
-          return "0.00";
         }
-      }
-      case "total": {
-        let priceAmt = Number(item.unitPrice) * returnItem.refundQuantity;
-        if (item.discountInfo.discount > 0) {
-          if (item.discountInfo.discountType === "PERCENTAGE") {
-            return (
-              (priceAmt *
-                (100 - item.discountInfo.discount)/100)
-            ).toFixed(2);
+        case "discount": {
+          let price = roundToTwo(Number(item.unitPrice) * returnItem.refundQuantity);
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (price * (item.discountInfo.discount/100))
+              ).toFixed(2);
+            } else {
+              return (item.discountInfo.discount);
+            }
           } else {
-            return (priceAmt - item.discountInfo.discount).toFixed(2);
+            return "0.00";
           }
-        } else {
-          return (Number(item.unitPrice) * returnItem.refundQuantity).toFixed(2);
         }
+        case "total": {
+          let priceAmt = Number(item.unitPrice) * returnItem.refundQuantity;
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (priceAmt *
+                  (100 - item.discountInfo.discount)/100)
+              ).toFixed(2);
+            } else {
+              return (priceAmt - item.discountInfo.discount).toFixed(2);
+            }
+          } else {
+            return (Number(item.unitPrice) * returnItem.refundQuantity).toFixed(2);
+          }
+        }
+        default:
+          break;
       }
-      default:
-        break;
     }
   }
 
@@ -499,7 +501,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       ) : ordersData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT ? (
+                        MedexOrderType.CORPORATE_AGREEMENT || ordersData?.status === "credit_bill" ? (
                         <div className="text-center ml-8">
                           <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
                             Credit Note
@@ -831,7 +833,7 @@ const CreditNotePdf = ({
                             )}
                           </tbody>
                         </table>
-                        <div className="pt-3">
+                        { ordersData?.status !== "credit_bill" && <div className="pt-3">
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -899,9 +901,9 @@ const CreditNotePdf = ({
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                       {ordersData?.orderType === "pharmacy"
-                                        ? item.returnedQuantityInfo[
+                                        ?  ordersData?.status === "credit_bill" ? item.quantity : (item.returnedQuantityInfo[
                                             item.returnedQuantityInfo.length - 1
-                                          ].refundQuantity
+                                          ].refundQuantity)
                                         : item?.quantity
                                         ? item?.quantity
                                         : "--"}
@@ -1002,7 +1004,7 @@ const CreditNotePdf = ({
                               )}
                             </tbody>
                           </table>
-                        </div>
+                        </div>}
                       </div>
                       <div className="flex justify-between lg:mt-6 print:pt-2 break-inside-avoid">
                         <div>
@@ -1084,7 +1086,7 @@ const CreditNotePdf = ({
                             </>
                           </div>
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
-                            Refund
+                            { ordersData?.status === "credit_bill" ? "Credit" : "Refund"}
                           </div>
                           {/* {console.log(refundedInfoState, "refundedInfoState")} */}
                           {refundedInfoState?.length ? (
