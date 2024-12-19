@@ -33,7 +33,7 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
         setValue(item.label, customerInfo?.addressInfo?.[item.label] ? customerInfo?.addressInfo?.[item.label].toString() : null)
       })
     }
-  },[mode]);
+  },[mode, customerInfo]);
 
   // Expose the setValue function to the parent component
   useImperativeHandle(ref, () => ({

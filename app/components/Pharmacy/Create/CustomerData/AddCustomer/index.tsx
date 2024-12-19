@@ -1,5 +1,4 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   DatePicker,
@@ -11,6 +10,7 @@ import {
   RadioChangeEvent,
   Select,
 } from "antd";
+import moment from "moment";
 
 import {
   addressFields,
@@ -31,7 +31,6 @@ import { AppDispatch, RootState } from "../../../../../redux/store";
 import PinCodeComponent from "./PinCode";
 
 import "antd/dist/antd.css";
-import moment from "moment";
 
 const reducerFn = (state: any, action: any): any => {
   switch (action.type) {
@@ -56,7 +55,6 @@ const AddCustomer = ({
   mode = "create",
   customerInfo = {},
 }: AddCustomerProps) => {
-  const router: NextRouter = useRouter();
   const [form] = Form.useForm();
   // state variables
   const appDispatch: AppDispatch = useAppDispatch();
@@ -100,7 +98,7 @@ const AddCustomer = ({
         }
       });
     }
-  }, [phoneNumber]);
+  }, [phoneNumber, showUserModal]);
 
   // functions
   const getSalutationsFromPreference = async (): Promise<void> => {
@@ -153,9 +151,8 @@ const AddCustomer = ({
           dispatch({ type: "reset" });
           dispatchFn({ type: "input", value: "" });
         } else {
+          appDispatch(tagUserToOrder(result));          
           message.success("Customer updated successfully.");
-          setTimeout(() => router.reload(), 200);
-          
         }
         form.resetFields();
         pincodeRef.current.updateValue("");

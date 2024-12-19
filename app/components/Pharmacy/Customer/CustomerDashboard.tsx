@@ -5,12 +5,12 @@ import { PencilIcon } from "@heroicons/react/solid";
 import { UserCircle } from "heroicons-react";
 
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
+import AddCustomer from "../Create/CustomerData/AddCustomer";
 import CustomerOrders from "./CustomerOrders/CustomerOrders";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
 
 import "antd/dist/antd.css";
-import AddCustomer from "../Create/CustomerData/AddCustomer";
 
 const CustomerDashboard = () => {
   const pharmacyOrdersService = new PharmacyOrdersService();
@@ -30,6 +30,7 @@ const CustomerDashboard = () => {
   // side-effects
   useEffect(() => {
     if (Object.keys(customerInfo).length > 0) {
+      setLoading(true);
       getCustomerStatistics();
     }
   }, [customerInfo]);
