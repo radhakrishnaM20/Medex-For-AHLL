@@ -363,7 +363,7 @@ function OrdersReports() {
               return ``;
             })()
             : (() => {
-              const fromDate = epochToScmDate(dateFilters?.from);
+              const fromDate = epochFromScmDate(dateFilters?.from);
               const toDate = epochToScmDate(dateFilters?.to);
               return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
             })();
@@ -571,7 +571,10 @@ function OrdersReports() {
     }
   };
   function epochToScmDate(epochTimestamp) {
-    return moment.unix(epochTimestamp).utc().format("DD-MM-YYYY");
+    return moment.unix(epochTimestamp).format("DD-MM-YYYY");
+  }
+  function epochFromScmDate(epochTimestamp) {
+    return moment.unix(epochTimestamp).utc().add(7, 'hours').format("DD-MM-YYYY");
   }
   function epochToDate(epochTimestamp) {
     const date = moment.unix(epochTimestamp);
