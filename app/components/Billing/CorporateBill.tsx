@@ -482,6 +482,7 @@ const CorporateBill = () => {
               discountType: "",
               isDiscountApplicable: "",
               discountStatus: "",
+              discountRules:[]
             },
             group: {
               groupId: "",

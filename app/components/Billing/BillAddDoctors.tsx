@@ -255,6 +255,7 @@ const BillAddDoctors = ({
         planId: "",
         planName: "",
         planCategory: "",
+        discountRules:[]
       };
       tempDiscountInfo.isApprovalRequired =
         planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -263,7 +264,7 @@ const BillAddDoctors = ({
       tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
       tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
       tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-
+      tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
       if (tempDiscountInfo?.isApprovalRequired === true) {
         tempDiscountInfo.discountStatus = DiscountStatus.pending;
       } else {

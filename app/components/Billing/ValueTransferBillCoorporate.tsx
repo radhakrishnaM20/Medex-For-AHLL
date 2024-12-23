@@ -778,7 +778,7 @@ const ValueTransferBillInfo = ({
   };
 
   const isCorporateNamesHandler = async (skuInclusion: any) => {
-    debugger;
+    // debugger;
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
@@ -1048,10 +1048,10 @@ const ValueTransferBillInfo = ({
   };
 
   const calculateDiscount = async (allItemsForValueTransfer: any) => {
-    debugger;
+    // debugger;
     allItemsForValueTransfer?.map((objItem: any) => {
       if (objItem?.discountInfo && objItem?.discountInfo?.isDiscountApplicable === true) {
-        debugger;
+        // debugger;
         objItem.priceAfterDiscount = Number(objItem?.price) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
         objItem.totalAfterDiscount = Number(objItem?.netValue) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
         objItem.sponsorshipAmount = Number(objItem?.sponsorshipAmount) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
@@ -1149,7 +1149,7 @@ const ValueTransferBillInfo = ({
 
 
   const getDiscounntValue = (itemData: any, item: any) => {
-    debugger;
+    // debugger;
     // console.log("updating lineitem disc info acc to rules",itemData, item )
     const sortedDiscountRules = item?.discountRules?.sort(
       (a: any, b: any) => b?.priority - a?.priority
@@ -1230,7 +1230,7 @@ const ValueTransferBillInfo = ({
   };
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-    debugger;
+    // debugger;
     console.log(discountPlanInfo, lineItems, selectedAgreement, "input data while applying disc plan");
     let tempTableItemData = [...lineItems];
     setModifiedTableItemData([...lineItems]);

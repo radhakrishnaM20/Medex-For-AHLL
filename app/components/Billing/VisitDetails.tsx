@@ -99,6 +99,7 @@ const VisitDetails = ({
           planId: "",
           planName: "",
           planCategory: "",
+          discountRules:[]
         };
         tempDiscountInfo.isApprovalRequired =
           planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -107,7 +108,7 @@ const VisitDetails = ({
         tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
         tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
         tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-  
+        tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
         if (tempDiscountInfo?.isApprovalRequired === true) {
           tempDiscountInfo.discountStatus = DiscountStatus.pending;
         } else {
@@ -831,6 +832,7 @@ const VisitDetails = ({
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
+            discountRules: discountPlanInfo?.discountRules,
           };
           if (discountPlanInfo?.isApprovalRequired === true) {
             tempDiscInfo.discountStatus = DiscountStatus.pending;
