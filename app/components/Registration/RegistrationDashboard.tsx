@@ -2980,7 +2980,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     // Format the result into the desired format (DD/MM/YYYY)
-    let dateValue = dobMoment.format("DD/MM/YYYY");
+    let dateValue = dobMoment.add(12,"hours").format("DD/MM/YYYY");
 
     // Set the state (or whatever action you're taking with the updated date)
     setGeneralDetails({
@@ -3115,7 +3115,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dateValue,
     generalDetails,
     moment(dateValue, "DD/MM/YYYY")
-        .add(5, 'hours')  // Add 5 hours
+        .add(8, 'hours')  // Add 5 hours
         .add(30, 'minutes')  // Add 30 minutes
         .unix(),
     moment(dateValue, "DD/MM/YYYY").valueOf() / 1000,
@@ -5143,12 +5143,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             ? moment(
                                                 generalDetails?.dob,
                                                 "DD/MM/YYYY"
-                                              ).toDate()
+                                              ).add(8,"hours").toDate()
                                             : dateValue
                                             ? moment(
                                                 dateValue,
                                                 "DD/MM/YYYY"
-                                              ).toDate()
+                                              ).add(8,"hours").toDate()
                                             : null
                                         }
                                         onChange={(e) => {
@@ -5160,7 +5160,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           setGeneralDetails({
                                             ...generalDetails,
                                             dob: e,
-                                            dobInEpoch: moment(e).unix(),
+                                            dobInEpoch: moment(e).add(8,"hours").unix(),
                                           });
                                         }}
                                         // onBlur={(e) => AgeValidationFun(e)}
@@ -5221,7 +5221,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           ? moment(
                                               generalDetails?.dob,
                                               "DD/MM/YYYY"
-                                            ).toDate()
+                                            ).add(8,"hours").toDate()
                                           : null
                                       }
                                       dateFormat="dd/MM/yyyy"
