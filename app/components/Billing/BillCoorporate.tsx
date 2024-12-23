@@ -100,7 +100,7 @@ const BillInfo = ({
     // console.log(agreement, "agreementInfoagreementInfo");
     setLoader(true)
     setDocumentsRequired(false);
-    setDiscountInfo({ });
+    setDiscountInfo({});
 
     // setAgreementData(agreementData => "");
     setBlobUrl(blobUrl => []);
@@ -153,7 +153,7 @@ const BillInfo = ({
       isRetailBillApplied: agreement?.isRetailBillApplied,
       cntRateCards: objCntRateCardsByFacility,//agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
-      rateCards:objRateCardsByFacility,// agreement?.rateCards
+      rateCards: objRateCardsByFacility,// agreement?.rateCards
     };
     let tempDiscountInfo = {
       discountInfo: {
@@ -377,7 +377,7 @@ const BillInfo = ({
       itemType: skuInclusion?.package?.skuType,
       serviceType: skuInclusion?.package?.serviceType,
       packageCategory: skuInclusion?.package?.packageCategory,
-      capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
+      capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId ? skuInclusion?.package?.capAppointmentPackageId : null,
       sponsorshipInfo: {
         sponsorship: agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : agreementData?.sponsorshipPercent,
       },
@@ -430,7 +430,7 @@ const BillInfo = ({
     setTableItemData([...tableItemData]);
   };
 
-
+  // console.log(tableItemData, "capAppontmentPackageChangeHandler");
   const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
     let tempApiData = { ...apiData };

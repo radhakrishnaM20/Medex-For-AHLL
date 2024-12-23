@@ -165,7 +165,7 @@ const CorporateBill = () => {
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
-    
+
     try {
       if (router?.query?.orderId) {
         setShown(() => true);
@@ -748,6 +748,7 @@ const CorporateBill = () => {
     for (const itemData of tableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
+    apiSchemaData.customerToPay = Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0);
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
     // console.log(apiSchemaData, "api schema in create order");
@@ -1471,19 +1472,19 @@ const CorporateBill = () => {
       }
     });
     // console.log(objDocData, objConsultingDoc, "objDocData11111")
-    await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
+    await iamService.getSignature(objConsultingDoc?.doctorId).then((res) => {
 
       // console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.data?.length > 0) {
+      if (res?.data?.resource?.length > 0) {
         let ResourceInfoFromEMRSchema: any = {};
-        res?.data?.data?.map(item => {
+        res?.data?.resource?.map(item => {
 
-          if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+          if (objConsultingDoc?.doctorId === item?.resourceId) {
             // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
             ResourceInfoFromEMRSchema = {
-              qualification: item?.attributes?.qualification,
-              registrationId: item?.attributes?.registrationId,
-              fullName: item?.attributes?.fullName
+              qualification: item?.qualification,
+              registrationId: item?.registrationId,
+              fullName: item?.user_metadata?.fullName
             }
             // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
             setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema })
@@ -1899,7 +1900,7 @@ const CorporateBill = () => {
             </>
             : null
           }
-          
+
           <div className="py-3 px-4 grid grid-cols-4 content-center">
             <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
               Remarks

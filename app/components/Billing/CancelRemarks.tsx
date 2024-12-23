@@ -117,6 +117,7 @@ const CancelRemarksDialogBox = ({
   };
 
   const handleValidation = async () => {
+   
     setOpenModal(() => true);
     let patientDepositExists = false
     if (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) {
