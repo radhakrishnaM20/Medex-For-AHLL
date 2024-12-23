@@ -1772,8 +1772,6 @@ const BillActionCenter = ({
         customerToPayInNextorder = Number(customerToPayInNextorder.toFixed(2));
       }
 
-      // console.log(customerToPayInNextorder, "tempValueTransferLineItem?.length");
-
       if (
         customerToPayInNextorder >
         (Number(apiSchemaData?.amountPaid) - Number(creditNoteFromValueTransfer))
@@ -1900,44 +1898,38 @@ const BillActionCenter = ({
             // data?.orderInfo?.lineItems.push(lineItemsData);
             ValueTransferRequestedAmount =
               Number(ValueTransferRequestedAmount.toFixed(2)) + Number(Number(lineItemsData?.customerToPay)?.toFixed(2))
-            // (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) -
-            //   Number((lineItemsData?.sponsorshipAmount).toFixed(2)));
+           
           }
         });
 
         tempApiData?.valueTransferInfo?.lineItems?.map(
           (lineItemsData: any, idx: any) => {
-            lineItemsData.customerToPay =
-              lineItemsData?.netValue -
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.customerToPay = Number(
-              (lineItemsData?.customerToPay).toFixed(2)
-            );
-            lineItemsData.sponsorshipAmount =
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.sponsorshipAmount = Number(
-              (lineItemsData?.sponsorshipAmount).toFixed(2)
-            );
-            lineItemsData.totalAfterDiscount =
-              Number((lineItemsData?.customerToPay).toFixed(2))
-            // +
-            // Number((lineItemsData?.sponsorshipAmount).toFixed(2));
-            // lineItemsData?.netValue -
-            // (lineItemsData?.netValue *
-            //   lineItemsData?.sponsorshipInfo?.sponsorship) /
-            // 100;
+            // lineItemsData.customerToPay =
+            //   lineItemsData?.netValue -
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.customerToPay = Number(
+            //   (lineItemsData?.customerToPay).toFixed(2)
+            // );
+            // lineItemsData.sponsorshipAmount =
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.sponsorshipAmount = Number(
+            //   (lineItemsData?.sponsorshipAmount).toFixed(2)
+            // );
+            // lineItemsData.totalAfterDiscount =
+            //   Number((lineItemsData?.customerToPay).toFixed(2))
+           
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
               Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.totalAfterDiscount).toFixed(2));
-            // (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) -
-            //   Number((lineItemsData?.sponsorshipAmount).toFixed(2)));
+           
           }
         );
+
       }
 
       let tempRefundableAmount =

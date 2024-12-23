@@ -379,9 +379,11 @@ const CorporateItemsList = ({
   return (
     <>
       <div className="flex flex-col border p-4">
-        {ApiData.status === MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
-          ApiData.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-          ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
+        {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
+          ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
+          ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
+          ApiData.status === MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ||
+          ApiData?.postBillDiscount?.discountStatus === DiscountStatus.pending ? (
           <div className="px-4 pb-2 flex justify-end">
             <button
               onClick={(e) => showTrackApprovalsSlider(e)}
@@ -1332,7 +1334,7 @@ const CorporateItemsList = ({
                                           ? "px-2 py-4 whitespace-nowrap text-md text-blue-600"
                                           : "px-2 py-4 whitespace-nowrap text-md text-gray-500"
                                   }
-                                // "px-2 py-4 whitespace-nowrap text-sm text-gray-500"
+                               
                                 >
                                   {contest?.status}
                                 </td>
@@ -1525,10 +1527,10 @@ const CorporateItemsList = ({
                               {ApiData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.netValue
-                                    ? (isFloat(contest?.netValue)
-                                      ? (Number(contest?.netValue)?.toFixed(2))
-                                      : contest?.netValue + '.00')
+                                  {contest?.customerToPay
+                                    ? (isFloat(contest?.customerToPay)
+                                      ? (Number(contest?.customerToPay)?.toFixed(2))
+                                      : contest?.customerToPay + '.00')
                                     : "---"}
                                 </td>
                               ) : (

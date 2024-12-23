@@ -250,8 +250,7 @@ function ValueTransferItemList({
                               : 0
                           )} */}
                         {(
-                          Number(contest?.netValue) -
-                          Number(contest?.sponsorshipAmount)
+                          Number(contest?.customerToPay)
                         ).toFixed(2)}
                       </td>
 

@@ -370,6 +370,7 @@ function ApplyDiscount({
   };
 
   const clearDiscount = (clearType: any) => {
+    debugger;
     setIsDiscountCleared(() => true);
     setIsSelectedDiscretionaryDisocunt(() => false);
     apiSchemaData.discountInfo = {};
@@ -382,26 +383,29 @@ function ApplyDiscount({
     setDiscountApprover()
     let tempTableItemData = [...tableItemData];
 
-    itemsFromRateCard?.map((rateCardItem) => {
-      tempTableItemData?.map((tableItems) => {
+    // itemsFromRateCard?.map((rateCardItem) => {
+    tempTableItemData?.map((tableItems) => {
+      // debugger;
+      const objItemsFromRC = itemsFromRateCard?.filter((rateCardItem) => rateCardItem?.sku?.skuId === tableItems?.itemId && rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId);
+      if (objItemsFromRC?.length > 0) {
         if (
-          rateCardItem?.sku?.skuId === tableItems?.itemId &&
-          rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId
+          objItemsFromRC?.[0]?.sku?.skuId === tableItems?.itemId &&
+          objItemsFromRC?.[0]?.rateCardId === tableItems?.rateCardInfo?.rateCardId
         ) {
           // console.log("rateCardItem4454", rateCardItem)
-          tableItems.discountInfo.isDiscountApplicable = rateCardItem?.sku?.isDiscountApplicable,
-            tableItems.discountInfo.discount = rateCardItem?.sku?.discountPercent
+          tableItems.discountInfo.isDiscountApplicable = objItemsFromRC?.[0]?.sku?.isDiscountApplicable,
+            tableItems.discountInfo.discount = objItemsFromRC?.[0]?.sku?.discountPercent
               ? rateCardItem?.sku?.discountPercent
               : 0;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
 
-          tableItems.priceAfterDiscount = rateCardItem?.sku?.discountPercent
-            ? rateCardItem?.sku?.skuPrice * tableItems?.quantity -
-            (rateCardItem?.sku?.skuPrice *
+          tableItems.priceAfterDiscount = objItemsFromRC?.[0]?.sku?.discountPercent
+            ? objItemsFromRC?.[0]?.sku?.skuPrice * tableItems?.quantity -
+            (objItemsFromRC?.[0]?.sku?.skuPrice *
               tableItems?.quantity *
-              rateCardItem?.sku?.discountPercent) /
+              objItemsFromRC?.[0]?.sku?.discountPercent) /
             100
-            : rateCardItem?.sku?.skuPrice ? (rateCardItem?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
+            : objItemsFromRC?.[0]?.sku?.skuPrice ? (objItemsFromRC?.[0]?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
 
         }
         if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION
@@ -420,8 +424,12 @@ function ApplyDiscount({
           tableItems.priceAfterDiscount = 0;
           tableItems.totalAfterDiscount = 0;
         }
-      });
+      }
+      if (tableItems?.itemType === Sku_Type?.CONSULTATION) {
+        tableItems.discountInfo = {}
+      }
     });
+    // });
 
     tempTableItemData?.map((tableItems: any) => {
       if (tableItems?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) {

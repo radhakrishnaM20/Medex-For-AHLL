@@ -10,10 +10,12 @@ export const safeArrayValue = (value: any) => value?.length && !!value;
 
 
 export const dobInEpochToAge = (dob: any) => {
+  
   if (dob == null || dob === "") {
     return false;
   } else {
     var currentDate = new Date(dob);
+    
     // var diffYears = currentDate.getFullYear();
     // var diffMonths = currentDate.getMonth();
     // var diffDays = currentDate.getDate();
@@ -56,7 +58,7 @@ export const dobInEpochToAge = (dob: any) => {
       yearAge--;
       monthAge += 12;
     }
-
+    
     if (dateAge < 0) {
       monthAge--;
       const lastMonth = new Date(today?.getFullYear(), today?.getMonth(), 0);
@@ -64,7 +66,7 @@ export const dobInEpochToAge = (dob: any) => {
     }
     // Constructing the age string
     let ageParts = [];
-    if(yearAge%4)
+    
     if (yearAge > 0) {
       ageParts.push(`${yearAge}Yrs`);
     }
@@ -74,7 +76,7 @@ export const dobInEpochToAge = (dob: any) => {
     if (dateAge >= 0) {
       ageParts.push(`${dateAge}Days`);
     }
-
+    
     // If ageParts is empty, it means the age is 0 days
     if (ageParts.length === 0) {
       return "0 Days";
