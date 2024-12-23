@@ -370,7 +370,7 @@ function ApplyDiscount({
   };
 
   const clearDiscount = (clearType: any) => {
-    debugger;
+    // debugger;
     setIsDiscountCleared(() => true);
     setIsSelectedDiscretionaryDisocunt(() => false);
     apiSchemaData.discountInfo = {};
@@ -492,7 +492,7 @@ function ApplyDiscount({
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-
+    tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;
     } else {

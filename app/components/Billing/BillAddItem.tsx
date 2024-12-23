@@ -196,7 +196,7 @@ const BillAddItem = ({
     // if (orderType === MedexOrderType?.RETAIL) {
 
     // }
-  }, [orderType, getScopes?.length,rateCardId]);
+  }, [orderType, getScopes?.length, rateCardId]);
   useEffect(() => {
     groupService();
   }, [getRateCardIds]);
@@ -613,47 +613,14 @@ const BillAddItem = ({
 
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
+  
+  
 
   const saerchingSkuFromSearchBar = async (e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
     setSearchKey(() => e.target.value)
-    if (selectedAgreement?.discountPlans?.length === 1) {
-
-      const planInfo = await iamService.getDiscountPlanInfo(
-        selectedAgreement?.discountPlans?.[0]?.planId
-      );
-      let tempDiscountInfo = {
-        discountInfo: {
-          discountType: DiscountType?.PERCENTAGE,
-          discount: 0
-        },
-        discountStatus: "",
-        isApprovalRequired: false,
-        isDocumentsRequired: false,
-        planId: "",
-        planName: "",
-        planCategory: "",
-      };
-      tempDiscountInfo.isApprovalRequired =
-        planInfo?.data?.discountPlan?.isApprovalRequired;
-      tempDiscountInfo.isDocumentsRequired =
-        planInfo?.data?.discountPlan?.isDocumentsRequired;
-      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
-      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
-      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-
-      if (tempDiscountInfo?.isApprovalRequired === true) {
-        tempDiscountInfo.discountStatus = DiscountStatus.pending;
-      } else {
-        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
-      }
-
-      setApiSchemaData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-
-      setDiscountInfo({ ...planInfo?.data?.discountPlan });
-    }
   }
 
   const hideItemDropDown = () => {
@@ -740,6 +707,16 @@ const BillAddItem = ({
       discountType: DiscountType.PERCENTAGE,
       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
     };
+
+    itemsFromRateCard?.map((objItems: any) => {
+      
+      if (objItems.sku?.skuId === items?.sku?.skuId && objItems?.rateCardId===items?.rateCardId) {
+        // debugger;
+        objItems.sku.discountPercent = items?.sku?.discountPercent ? items?.sku?.discountPercent : 0;
+        return;
+      }
+    });
+    setItemsFromRateCard(() => itemsFromRateCard);
 
     itemStatus = tableItemData?.some((obj: any) => obj?.itemId === items?.sku?.skuId && obj?.rateCardInfo?.rateCardId === items?.rateCardId);
 
@@ -1087,7 +1064,7 @@ const BillAddItem = ({
     setShown(() => true);
     return tableItemData;
   };
-
+// console.log(itemsFromRateCard,"itemsFromRateCarditemsFromRateCard");
   const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
     let tempApiData = { ...apiSchemaData };
@@ -1329,6 +1306,7 @@ const BillAddItem = ({
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
+            discountRules: discountPlanInfo?.discountRules,
           };
           if (discountPlanInfo?.isApprovalRequired === true) {
             tempDiscInfo.discountStatus = DiscountStatus.pending;

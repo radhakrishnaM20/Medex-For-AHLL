@@ -93,12 +93,12 @@ const CorporateItemsList = ({
         });
        // alert('heeeeyyy');
       //  console.log(newTableItemData,"deleteItemsdeleteItemsdeleteItems");
-        if (newTableItemData?.filter((value: any) => value?.packageCategory !== Sku_Category?.CORPORATE_PACKAGE)?.length === 0) {
-          setApiSchemaData((objApi: any) => ({ ...objApi, discountInfo: {} }));
-          newTableItemData?.map((objItem: any) => {
-            objItem.discountInfo = {};
-          });
-        }
+        // if (newTableItemData?.filter((value: any) => value?.packageCategory !== Sku_Category?.CORPORATE_PACKAGE)?.length === 0) {
+        //   setApiSchemaData((objApi: any) => ({ ...objApi, discountInfo: {} }));
+        //   newTableItemData?.map((objItem: any) => {
+        //     objItem.discountInfo = {};
+        //   });
+        // }
       }
       //#endregion
     } else {
