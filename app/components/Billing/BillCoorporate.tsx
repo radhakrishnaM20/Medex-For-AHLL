@@ -50,6 +50,9 @@ const BillInfo = ({
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
+
+    const [selectedDiscInfo,setSelectedDiscInfo]=useState();
+
   const getItemsOfRateCard = async (employerId: any) => {
     // setBillInstructions();
     setCorporateAgreements(agreementPackages => []);
@@ -167,12 +170,13 @@ const BillInfo = ({
       planName: "",
       planCategory: "",
     };
-
+    console.log(agreement?.discountPlans?.length, "agreementSelectionhandler");
     if (agreement?.discountPlans?.length === 1) {
       const planInfo = await iamService.getDiscountPlanInfo(
         agreement?.discountPlans?.[0]?.planId
       );
 
+      console.log(planInfo?.data, "agreementSelectionhandler");
       tempDiscountInfo.isApprovalRequired =
         planInfo?.data?.discountPlan?.isApprovalRequired;
       tempDiscountInfo.isDocumentsRequired =
@@ -188,6 +192,7 @@ const BillInfo = ({
       }
 
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
+      setSelectedDiscInfo({ ...planInfo?.data?.discountPlan });
     }
 
     setApiSchemaData((apiData) => ({ ...apiData, agreementInfo: agreementInfo, discountInfo: tempDiscountInfo }));
@@ -597,16 +602,18 @@ const BillInfo = ({
     }
   };
 
+  console.log(apiData?.discountInfo, "input data while applying disc plan");
+
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-    console.log(discountPlanInfo, lineItems, "input data while applying disc plan");
+   
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
-    if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (selectedDiscInfo?.planId !== undefined && selectedDiscInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
           const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
             lineItem,
-            selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountPlan : apiData?.discountInfo
+            apiData?.discountInfo ?apiData?.discountInfo: selectedAgreement?.discountPlans?.[0] 
           );
 
           lineItem.discountInfo.discountType = discountType

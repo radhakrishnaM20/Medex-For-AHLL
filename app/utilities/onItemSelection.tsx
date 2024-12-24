@@ -500,7 +500,7 @@ const ApplyRateCardWiseDicount = (itemsFromRateCard: any, lineItemsSchema: any) 
   });
 }
 const getDiscounntValue = (itemData: any, item: any) => {
-  debugger;
+  // debugger;
   const sortedDiscountRules = item?.discountRules?.sort(
     (a: any, b: any) => b?.priority - a?.priority
   );
@@ -584,7 +584,7 @@ const getDiscounntValue = (itemData: any, item: any) => {
 
 
 const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
-  debugger;
+  // debugger;
   let taxAmounts: any = []
   const taxGroup = taxGroups.find(
     (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
