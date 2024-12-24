@@ -2935,6 +2935,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
+  
+    if (years >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+      resetState("Year(s) should not be more than 15.");
+      return;
+    }
+  
+    // Set age and details in the state
     setAgeYear(years);
     setAgeMonth(months);
     setAgeDay(days);
@@ -2949,7 +2956,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     });
     setDobValidation(() => false);
   }
-
   function calculateDOBFromAge(
     years: number | null,
     months: number | null,
@@ -5073,12 +5079,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {/* {console.log(
-                                  dateValue,
-                                  generalDetails?.dob,
-                                  "rendering",
-                                  "dob to render"
-                                )} */}
+                                {console.log(
+                                    dateValue,
+                                    generalDetails?.dob,
+                                    "rendering",
+                                    "dob to render"
+                                  )}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (
