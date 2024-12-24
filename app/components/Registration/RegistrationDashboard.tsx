@@ -2866,130 +2866,68 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  function calculateAge(dob: Date): string {
-    if (dob == null || dob === "") {
+  function calculateAge(dob: Date): void {
+    if (!dob || isNaN(dob.getTime())) {
       return;
     }
-    // Convert the dob (native Date) into a Moment.js object
-    let dobMoment = moment(dob);
-
-    let today = moment(); // Today's date as a Moment.js object
-
-    let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
-    let years = duration.years();
-    let months = duration.months();
-    let days = duration.days();
-    // If dob is February 29th, and the current year is not a leap year, adjust
-    if (dobMoment.month() === 1 && dobMoment.date() === 29) {
-      // February 29th
-      if (!today.isLeapYear()) {
-        // If today is not a leap year and the date is February 29, move to February 28
-        if (days === 0) {
-          days = 28; // Adjust days to 28 for non-leap years
-        }
+    const dobMoment = moment(dob); // Date of birth as Moment object
+    const today = moment(); // Current date as Moment object
+  
+    let years = today.diff(dobMoment, "years"); // Get the difference in years
+    dobMoment.add(years, "years"); // Adjust DOB by the calculated years
+  
+    let months = today.diff(dobMoment, "months"); // Get the difference in months
+    dobMoment.add(months, "months"); // Adjust DOB by the calculated months
+  
+    let days = today.diff(dobMoment, "days"); // Get the remaining days
+  
+    if (dobMoment.month() === 1 && dobMoment.date() === 29 && !today.isLeapYear()) {
+      if (days === 0) {
+        days = 28; // Adjust days for non-leap year
       }
     }
-
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-
-    if (days < 0) {
-      months--;
-      const lastMonth = new Date(today?.getFullYear(), today?.getMonth(), 0);
-      days += lastMonth.getDate();
-    }
-    // console.log(years, months, days, 'calculateAgecalculateAge');
-    if (Number(years) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
-      setAgeMonth(0);
-      
-      setAgeDay(0);
-      setAgeYear(0);
-      setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
-      dateValue = null;
-
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null,
-        dobInEpoch: null,
-        ahllDobInEpoch: null,
-      });
-      setDobValidation(() => true);
+  
+    // Validate Age Constraints
+    if (years > 125 || (years === 125 && (months > 0 || days > 0))) {
+      resetState("Age cannot exceed 125 years.");
       return;
-    } else {
-      if (years > 125) {
-        setAgeMonth(0);
-        
-        setAgeDay(0);
-        setAgeYear(0);
-        setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-        dateValue = null;
-
-        setGeneralDetails({
-          ...generalDetails,
-          dob: null,
-          dobInEpoch: null,
-          ahllDobInEpoch: null,
-        });
-        setDobValidation(() => true);
-        return;
-      }
-
-      if (years === 125) {
-        if (months > 0 || days > 0) {
-          setAgeMonth(0);
-          
-          setAgeDay(0);
-          setAgeYear(0);
-          setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-          dateValue = null;
-
-          setGeneralDetails({
-            ...generalDetails,
-            dob: null,
-            dobInEpoch: null,
-            ahllDobInEpoch: null,
-          });
-          setDobValidation(() => true);
-          return;
-        }
-      }
     }
+  
+    if (years >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+      resetState("Year(s) should not be more than 15.");
+      return;
+    }
+  
+    // Set age and details in the state
     setAgeYear(years);
     setAgeMonth(months);
-    
     setAgeDay(days);
-    today = moment(); // Get today's date as a Moment.js object
-
-    // Subtract years, months, and days using Moment.js methods
-    dobMoment = today
-      .clone() // Clone today to avoid mutating the original moment
-      .subtract(years, "years")
-      .subtract(months, "months")
-      .subtract(days, "days");
-
-    // Handle the case where the result should be February 29th (in a leap year)
-    if (
-      dobMoment.month() === 1 &&
-      dobMoment.date() === 28 &&
-      today.isLeapYear()
-    ) {
-      // If the result is February 28th but the current year is a leap year, adjust back to February 29
-      dobMoment.add(1, "day"); // Add one day to get to February 29
-    }
-
-    // Format the result into the desired format (DD/MM/YYYY)
-    let dateValue = dobMoment.add(12,"hours").format("DD/MM/YYYY");
-
-    // Set the state (or whatever action you're taking with the updated date)
+  
+    const formattedDate = moment(dob)
+      .format("DD/MM/YYYY");
+  
     setGeneralDetails({
       ...generalDetails,
-      dob: dateValue,
-      dobInEpoch: dobMoment.unix(), // Convert to epoch (UNIX timestamp)
-      ahllDobInEpoch: dobMoment.unix(), // Convert to epoch (UNIX timestamp)
+      dob: formattedDate,
+      dobInEpoch: dobMoment.unix(), 
+      ahllDobInEpoch: dobMoment.unix(),
     });
     setDobValidation(() => false);
+  }
+  
+  function resetState(errorMessage: string): void {
+    setAgeYear(0);
+    setAgeMonth(0);
+    setAgeDay(0);
+    setTitleDatavalue(errorMessage);
+    setOpen(true);
+    setGeneralDetails({
+      ...generalDetails,
+      dob: null,
+      dobInEpoch: null,
+      ahllDobInEpoch: null,
+    });
+    setDobValidation(() => true);
   }
   function calculateDOBFromAge(
     years: number | null,
@@ -5115,12 +5053,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {/* {console.log(
-                                  dateValue,
-                                  generalDetails?.dob,
-                                  "rendering",
-                                  "dob to render"
-                                )} */}
+                                {console.log(
+                                    dateValue,
+                                    generalDetails?.dob,
+                                    "rendering",
+                                    "dob to render"
+                                  )}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (
