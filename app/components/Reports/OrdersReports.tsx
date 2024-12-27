@@ -26,6 +26,7 @@ import GenerateSummaryReportPopup from "./GenerateSummaryReportPopup";
 import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
 import { saveAs } from 'file-saver';  // Import FileSaver.js
+import reportsfilterData from "./reportsData.json";
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -109,7 +110,50 @@ function OrdersReports() {
       return { name: field };
     });
   };
+  
+const parseDateFilter = (filterString) => {
+  // Remove escaped quotes and split by commas to return an array
+  return filterString
+    .replace(/"/g, "") // Remove all quotes (escaped quotes)
+    .split(", ") // Split by comma and space
+    .map((date) => date.trim()); // Trim whitespace around each item
+};
 
+const getDateFilters = (reportName, filterKey = "datefilter1") => {
+  // Find the report by name
+  const report = reportsfilterData.find((item) => item.reportname === reportName);
+
+  if (!report) {
+    console.warn(`Report name "${reportName}" not found.`);
+    return [];
+  }
+
+  // Access the specified filter (this will be a string)
+  const filterValue = report[filterKey];
+
+  if (!filterValue) {
+    console.warn(`Filter "${filterKey}" not found.`);
+    return [];
+  }
+
+  // Parse the filter string into an array
+  return parseDateFilter(filterValue);
+};
+
+
+  const getTableColumns = (view_name) => {
+    console.log(  `reportName`,view_name,reportsData)
+    // Find the report by name
+    const report = reportsfilterData.find((item) => item.view_name == view_name);
+  
+    if (!report) {
+      console.warn(`Report name "${view_name}" not found.`);
+      return [];
+    }
+  
+    // Parse the datefilter field into an array
+    return report?.coloumns
+  };
   const fetchReportsData = async (queryData: any) => {
     // console.log(`queryData`, queryData)
     let dateArray: any[];
@@ -120,17 +164,19 @@ function OrdersReports() {
     try {
       if (queryData?.reporttype === "Financial") {
         // change - datefilters
-        let datefilters = await misReportsService.getDateFilters(
+        let datefilters =getDateFilters(
           queryData.reportname
         );
         // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
         // console.log("datefiltersdatefiltersdatefilters", datefilters)
+        console.log(  `datefilters`,datefilters)
 
         // dateArray = datefilters?.trim().split(",");
         dateArray = datefilters?.map((date) =>
           date.replace(/1$/, "").replace(/"/g, "")
         );
-        dateArray = dateArray[0].split(", ");
+        // console.log(`dateArray`,dateArray)
+        // dateArray = dateArray[0].split(", ");
         setDateParams(dateArray?.length ? dateArray : []);
 
         const data = {
@@ -147,7 +193,7 @@ function OrdersReports() {
         let payload = {
           table: queryData.view_name,
         };
-        let response = await misReportsService.getTableColumns(
+        let response = await getTableColumns(
           queryData.view_name
         );
         const toremove = dateArray.map((item) =>
@@ -193,6 +239,7 @@ function OrdersReports() {
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
     useState(false);
+    console.log(  `dateParams`,dateParams)
 
   const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
   const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
@@ -344,6 +391,7 @@ function OrdersReports() {
       }
 
       if (dateParamField) {
+        console.log(`dateParamField`,dateParamField)
         const dateCondition =
           reportInfo?.reporttype === "Financial"
             ? (() => {
@@ -354,7 +402,7 @@ function OrdersReports() {
                 ...filters,
                 rangeFilters: [
                   {
-                    field: fieldName,
+                    field: `${fieldName}1`,
                     start: fromDate,
                     end: toDate,
                   },
@@ -390,25 +438,7 @@ function OrdersReports() {
           fields: selectedFields,
           ...filters,
         };
-        // change - get reports
-        // response = await hasuraService.reports(data);
-        // response = await misReportsService.generateReport(payload);
-
-        // const blob = new Blob([response], { type: "text/csv" });
-        // // Create a temporary anchor element for the download
-        // const link = document.createElement("a");
-        // const url = URL.createObjectURL(blob);
-        // // Set the download filename
-        // link.href = url;
-        // link.download = `${reportInfo?.view_name}_${new Date()
-        //   .toISOString()
-        //   .replace(/[:.]/g, "-")}.csv`;
-        // // Append the anchor to the body and trigger a click to start the download
-        // document.body.appendChild(link);
-        // link.click();
-        // // Clean up: remove the anchor from the DOM and revoke the object URL
-        // document.body.removeChild(link);
-        // URL.revokeObjectURL(url);
+      
         try {
           response = await misReportsService.generateReport(payload);
           console.log('Response type:', typeof response);
@@ -420,22 +450,7 @@ function OrdersReports() {
           } else if (Array.isArray(response)) {
             console.log('Response preview:', response.slice(0, 5)); // First 5 items
           }
-          // Ensure response contains valid data
-          // if (!response || response.length === 0) {
-          //   throw new Error('No data received from generateReport');
-          // }  
-
-          // Create a Blob from the response (if it's a large file)
-          // const csvData = Array.isArray(response) ? response.join("\n") : response; // Convert to CSV if it's not a string
-          // console.log('csvData size:', csvData.size);
-          // console.log('csvData preview:', csvData.substring(0, 100)); // Shows the first 100 characters
-          // const blob = new Blob([csvData], { type: "text/csv" });
-          //           // console.log('Blob size:', blob.size);
-          //           console.log('Response:', response);
-          // console.log('Response type:', typeof response);
-          // const blob = new Blob([response], { type: 'text/csv' });
-          // console.log('Blob size (bytes):', blob.size);
-          // const arrayBuffer = await response.arrayBuffer();
+         
           const fileName = `${reportInfo?.view_name || 'report'}_${new Date()
             .toISOString()
             .replace(/[:.]/g, "-")}.zip`;
@@ -446,14 +461,7 @@ function OrdersReports() {
           link.download = fileName; // The name of the downloaded file
           link.click(); // T
 
-          // Save the file using FileSaver.js
-          // saveAs(blob, 'large_report.csv');
-
-          // Use FileSaver.js to save the file
-
-
-          // // Save the file using FileSaver.js
-          // saveAs(blob, fileName);
+          
         } catch (error) {
           console.error('Error during download:', error);
 
