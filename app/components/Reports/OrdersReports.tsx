@@ -110,21 +110,35 @@ function OrdersReports() {
       return { name: field };
     });
   };
-  const getDateFilters = (reportName) => {
-    // Find the report by name
-    const report = reportsfilterData.find((item) => item.reportname == reportName);
   
-    if (!report) {
-      console.warn(`Report name "${reportName}" not found.`);
-      return [];
-    }
-  console.log(`report===>`,report)
-    // Parse the datefilter field into an array
-    return report.datefilter1
-      ?.replace(/"/g, "") // Remove escaped quotes
-      .split(", ") // Split into an array
-      .map((date) => date.trim()); // Trim whitespace
-  };
+const parseDateFilter = (filterString) => {
+  // Remove escaped quotes and split by commas to return an array
+  return filterString
+    .replace(/"/g, "") // Remove all quotes (escaped quotes)
+    .split(", ") // Split by comma and space
+    .map((date) => date.trim()); // Trim whitespace around each item
+};
+
+const getDateFilters = (reportName, filterKey = "datefilter1") => {
+  // Find the report by name
+  const report = reportsfilterData.find((item) => item.reportname === reportName);
+
+  if (!report) {
+    console.warn(`Report name "${reportName}" not found.`);
+    return [];
+  }
+
+  // Access the specified filter (this will be a string)
+  const filterValue = report[filterKey];
+
+  if (!filterValue) {
+    console.warn(`Filter "${filterKey}" not found.`);
+    return [];
+  }
+
+  // Parse the filter string into an array
+  return parseDateFilter(filterValue);
+};
 
 
   const getTableColumns = (view_name) => {
@@ -161,8 +175,8 @@ function OrdersReports() {
         dateArray = datefilters?.map((date) =>
           date.replace(/1$/, "").replace(/"/g, "")
         );
-        console.log(`dateArray`,dateArray)
-        dateArray = dateArray[0].split(", ");
+        // console.log(`dateArray`,dateArray)
+        // dateArray = dateArray[0].split(", ");
         setDateParams(dateArray?.length ? dateArray : []);
 
         const data = {
@@ -225,6 +239,7 @@ function OrdersReports() {
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
     useState(false);
+    console.log(  `dateParams`,dateParams)
 
   const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
   const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
