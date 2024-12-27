@@ -51,7 +51,7 @@ const BillInfo = ({
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
 
-    const [selectedDiscInfo,setSelectedDiscInfo]=useState();
+  const [selectedDiscInfo, setSelectedDiscInfo] = useState();
 
   const getItemsOfRateCard = async (employerId: any) => {
     // setBillInstructions();
@@ -416,6 +416,7 @@ const BillInfo = ({
       taxGroupInfo: skuInclusion?.package?.taxGroup,
       discountInfo: discountApplicableInfo,
       customerAmount: 0,
+      isDiscountApplicable: skuInclusion?.package?.isDiscountApplicable,
       discountRules: selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountRules : []
     }
     tableItemData.push({ ...lineItemsSchema });
@@ -605,22 +606,23 @@ const BillInfo = ({
   console.log(apiData?.discountInfo, "input data while applying disc plan");
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-   
+
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (selectedDiscInfo?.planId !== undefined && selectedDiscInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
-      for (const lineItem of tempTableItemData) {
-        if (lineItem?.discountInfo?.isDiscountApplicable === true) {
-          const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
-            lineItem,
-            apiData?.discountInfo ?apiData?.discountInfo: selectedAgreement?.discountPlans?.[0] 
-          );
-
-          lineItem.discountInfo.discountType = discountType
-            ? discountType
-            : DiscountType?.PERCENTAGE;
-          lineItem.discountInfo.discount = discountValue ? discountValue : 0;
-          lineItem.discountInfo.discountRule = discountRule
+      if (apiData?.discountInfo && apiData?.discountInfo?.planName) {
+        for (const lineItem of tempTableItemData) {
+          if (lineItem?.discountInfo?.isDiscountApplicable === true) {
+            const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
+              lineItem,
+              apiData?.discountInfo ? apiData?.discountInfo : selectedAgreement?.discountPlans?.[0]
+            );
+            lineItem.discountInfo.discountType = discountType
+              ? discountType
+              : DiscountType?.PERCENTAGE;
+            lineItem.discountInfo.discount = discountValue ? discountValue : 0;
+            lineItem.discountInfo.discountRule = discountRule
+          }
         }
       }
       let appliedDiscountRuleCount = 0

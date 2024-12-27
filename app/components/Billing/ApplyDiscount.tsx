@@ -395,7 +395,7 @@ function ApplyDiscount({
           // console.log("rateCardItem4454", rateCardItem)
           tableItems.discountInfo.isDiscountApplicable = objItemsFromRC?.[0]?.sku?.isDiscountApplicable,
             tableItems.discountInfo.discount = objItemsFromRC?.[0]?.sku?.discountPercent
-              ? rateCardItem?.sku?.discountPercent
+              ? objItemsFromRC?.[0]?.discountPercent
               : 0;
           tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
 
@@ -426,7 +426,7 @@ function ApplyDiscount({
         }
       }
       if (tableItems?.itemType === Sku_Type?.CONSULTATION) {
-        tableItems.discountInfo = {}
+        tableItems.discountInfo.discount = 0;
       }
     });
     // });
@@ -463,6 +463,7 @@ function ApplyDiscount({
   };
 
   const getDiscountPlan = async (item: any) => {
+    // debugger;
     setCheckOutButtonDisbale(() => true);
     let tempDiscountInfo = {
       discountInfo: {
@@ -482,8 +483,6 @@ function ApplyDiscount({
     const planInfo = await iamService.getDiscountPlanInfo(
       item?.planId ? item?.planId : item?.id
     );
-
-    // console.log("plans deets", planInfo);
 
     tempDiscountInfo.isApprovalRequired =
       planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -505,6 +504,7 @@ function ApplyDiscount({
     // console.log(tableItemData, "tempTableItemData-123456");
 
     for (const lineItem of tableItemData) {
+      // debugger;
       if (lineItem?.discountInfo?.isDiscountApplicable === true) {
         const { discountType, discountValue, discountRule } =
           await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
@@ -705,29 +705,37 @@ function ApplyDiscount({
     for (let presentItem of lineItems) {
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-          presentItem?.rateCardInfo?.rateCardId,
-          presentItem?.itemId
-        );
 
-        const updatedItem = getSkuData?.data?.ratecardSku;
-
-        if (
-          updatedItem?.sku?.isDiscountApplicable &&
-          updatedItem?.sku?.discountPercent >= 0
-        ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              updatedItem.sku.discountPercent) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
-
+        if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
+          presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
         }
+        // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        //   presentItem?.rateCardInfo?.rateCardId,
+        //   presentItem?.itemId
+        // );
+
+        // const updatedItem = getSkuData?.data?.ratecardSku;
+
+        // if (
+        //   updatedItem?.sku?.isDiscountApplicable &&
+        //   updatedItem?.sku?.discountPercent >= 0
+        // ) {
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue; //updatedItem.sku.discountPercent;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+
+        // }
 
         tempTotalAfterDiscount =
           apiSchemaData?.totalAfterDiscount -
