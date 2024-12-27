@@ -2360,19 +2360,19 @@
         "datefilter": "\"Last Login Date and Time\"",
         "datefilter1": "\"Last Login Date and Time1\"",
         "coloumns":[
-            {"column_name":"User Full Name"},
-            {"column_name":"User Email ID"},
-            {"column_name":"User Phone Number"},
-            {"column_name":"User ID"},
-            {"column_name":"Last Login Date and Time"},
-            {"column_name":"facility"},
-            {"column_name":"User Role"},
-            {"column_name":"User Default Facility"},
-            {"column_name":"User Default Role"},
-            {"column_name":"User Status"},
-            {"column_name":"Doctor (Yes/No)"},
-            {"column_name":"Phone Number"},
-            {"column_name":"Last Login Date and Time1"}
-            ]
+{"column_name":"User Full Name"},
+{"column_name":"User Email ID"},
+{"column_name":"User Phone Number"},
+{"column_name":"User ID"},
+{"column_name":"Last Login Date and Time"},
+{"column_name":"facility"},
+{"column_name":"User Role"},
+{"column_name":"User Default Facility"},
+{"column_name":"User Default Role"},
+{"column_name":"User Status"},
+{"column_name":"Doctor (Yes/No)"},
+{"column_name":"Phone Number"},
+{"column_name":"Last Login Date and Time1"}
+]
     }
 ]
