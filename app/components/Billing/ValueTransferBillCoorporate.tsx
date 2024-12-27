@@ -1011,6 +1011,12 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.sponsorshipAmount)
       ).toFixed(2)
     );
+    lineItemsSchema.customerAmount = Number(
+      (
+        Number(lineItemsSchema?.netValue) -
+        Number(lineItemsSchema?.sponsorshipAmount)
+      ).toFixed(2)
+    );
 
     setModifiedTableItemData([]);
 
@@ -1055,7 +1061,8 @@ const ValueTransferBillInfo = ({
         objItem.priceAfterDiscount = Number(objItem?.price) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
         objItem.totalAfterDiscount = Number(objItem?.netValue) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
         objItem.sponsorshipAmount = Number(objItem?.sponsorshipAmount) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
-        objItem.customerToPay = (Number(objItem?.netValue) * (100 - Number(objItem?.sponsorshipInfo?.sponsorship)) / 100) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
+        objItem.customerToPay = (Number(objItem?.netValue) * (100 - Number(objItem?.sponsorshipInfo?.sponsorship)) / 100);
+        objItem.customerAmount = (Number(objItem?.netValue) * (100 - Number(objItem?.sponsorshipInfo?.sponsorship)) / 100) * (Number(100 - Number(objItem?.discountInfo?.discount)) / 100);
       }
     });
     setModifiedTableItemData([...allItemsForValueTransfer]);

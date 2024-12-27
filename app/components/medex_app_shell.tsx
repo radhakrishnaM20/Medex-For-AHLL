@@ -495,10 +495,9 @@ function MedeXAppShell({
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
-
-    const checkResource = await iamService.getSignature(loggedInUser?.resourceId);
+    const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
     // console.log(checkResource?.data?.data, "checkResourcecheckResource");
-    if (checkResource?.data?.resource?.some((objUser) => objUser?.resourceId === loggedInUser?.resourceId)) {
+    if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {
       window.open(`${href}`);
     }
     else {
