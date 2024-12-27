@@ -111,7 +111,6 @@ function OrdersReports() {
     });
   };
   const getDateFilters = (reportName) => {
-    console.log(  `reportName`,reportName,reportsData)
     // Find the report by name
     const report = reportsfilterData.find((item) => item.reportname == reportName);
   
@@ -119,7 +118,7 @@ function OrdersReports() {
       console.warn(`Report name "${reportName}" not found.`);
       return [];
     }
-  
+  console.log(`report===>`,report)
     // Parse the datefilter field into an array
     return report.datefilter1
       ?.replace(/"/g, "") // Remove escaped quotes
@@ -156,6 +155,7 @@ function OrdersReports() {
         );
         // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
         // console.log("datefiltersdatefiltersdatefilters", datefilters)
+        console.log(  `datefilters`,datefilters)
 
         // dateArray = datefilters?.trim().split(",");
         dateArray = datefilters?.map((date) =>
@@ -376,6 +376,7 @@ function OrdersReports() {
       }
 
       if (dateParamField) {
+        console.log(`dateParamField`,dateParamField)
         const dateCondition =
           reportInfo?.reporttype === "Financial"
             ? (() => {
@@ -386,7 +387,7 @@ function OrdersReports() {
                 ...filters,
                 rangeFilters: [
                   {
-                    field: fieldName,
+                    field: `${fieldName}1`,
                     start: fromDate,
                     end: toDate,
                   },
