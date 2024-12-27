@@ -386,7 +386,7 @@ function OrdersReports() {
                 ...filters,
                 rangeFilters: [
                   {
-                    field: fieldName,
+                    field: `${fieldName}1`,
                     start: fromDate,
                     end: toDate,
                   },
