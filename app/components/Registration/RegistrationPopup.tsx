@@ -38,7 +38,7 @@ const RegistrationPopup = (schemaData: any) => {
 
     // Return the age in the format: years, months, days
     return `${years}Yrs ${months}Mths ${days}Days`;
-}
+  }
 
   function epochToDate(epoch: any) {
     // Convert the epoch time to a JavaScript Date object

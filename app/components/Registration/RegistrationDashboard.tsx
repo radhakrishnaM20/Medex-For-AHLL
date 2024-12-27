@@ -2867,7 +2867,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   function calculateAge(dob: Date): string {
-    debugger;
+    // debugger;
     if (dob == null || dob === "") {
       return;
     }

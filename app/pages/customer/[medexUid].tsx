@@ -15,7 +15,7 @@ import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
-import { dobInEpochToAge } from "../../utilities/commons";
+import { dobInEpochToAge,calculateAge } from "../../utilities/commons";
 import { MedexUser, PatientTypeTags } from "../../models/medexUser";
 import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
@@ -625,7 +625,7 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} | {dobInEpochToAge(dateNew(Dob))}
+                      {Gender} | {calculateAge(Dob)}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -952,7 +952,7 @@ export default function MedexUid() {
                     Age | Gender
                   </dt>
                   <dd className="mt-1 text-sm text-onSurface capitalize">
-                    {dobInEpochToAge(dateNew(Dob))} | {Gender}
+                    {calculateAge(Dob)} | {Gender}
                   </dd>
                 </div>
               </div>
