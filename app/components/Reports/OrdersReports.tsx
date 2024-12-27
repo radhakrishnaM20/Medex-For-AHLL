@@ -121,7 +121,7 @@ function OrdersReports() {
     }
   
     // Parse the datefilter field into an array
-    return report.datefilter
+    return report.datefilter1
       ?.replace(/"/g, "") // Remove escaped quotes
       .split(", ") // Split into an array
       .map((date) => date.trim()); // Trim whitespace
