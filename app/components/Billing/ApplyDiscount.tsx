@@ -430,11 +430,13 @@ function ApplyDiscount({
       }
     });
     // });
-
+    let objDiscInfo = {
+      discount: 0,
+      discountType: DiscountType.PERCENTAGE
+    }
     tempTableItemData?.map((tableItems: any) => {
       if (tableItems?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) {
-        tableItems.discountInfo.discount = 0;
-        tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
+        tableItems.discountInfo = objDiscInfo;
         tableItems.priceAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems?.unitPrice) * Number(tableItems?.quantity)) / 100 : Number(tableItems?.unitPrice) * Number(tableItems?.quantity)
         tableItems.taxAfterDiscount = tableItems?.sponsorshipInfo?.sponsorship ? ((100 - Number(tableItems?.sponsorshipInfo?.sponsorship)) * Number(tableItems.taxAmount)) / 100 : Number(tableItems.taxAmount)
         tableItems.totalAfterDiscount = Number(tableItems.priceAfterDiscount) + Number(tableItems.taxAmount)

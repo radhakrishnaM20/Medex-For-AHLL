@@ -207,28 +207,37 @@ function QuickEnquiry() {
 
             if (presentItem.itemType !== Sku_Type.REGISTRATION) {
                 setIsSelectedDiscretionaryDisocunt(true);
-                const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-                    presentItem?.rateCardInfo?.rateCardId,
-                    presentItem?.itemId
-                );
 
-                const updatedItem = getSkuData?.data?.ratecardSku;
-
-                if (
-                    updatedItem?.sku?.isDiscountApplicable &&
-                    updatedItem?.sku?.discountPercent >= 0
-                ) {
-                    presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-                    presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
-                    presentItem.priceAfterDiscount =
-                        (presentItem.unitPrice * presentItem.quantity) -
-                        ((presentItem.unitPrice *
-                            presentItem.quantity *
-                            updatedItem.sku.discountPercent) /
-                            100);
-                    presentItem.totalAfterDiscount =
-                        presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+                if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
+                    presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+                    presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+                    presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+                    presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
+                    presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
                 }
+
+                // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+                //     presentItem?.rateCardInfo?.rateCardId,
+                //     presentItem?.itemId
+                // );
+
+                // const updatedItem = getSkuData?.data?.ratecardSku;
+
+                // if (
+                //     updatedItem?.sku?.isDiscountApplicable &&
+                //     updatedItem?.sku?.discountPercent >= 0
+                // ) {
+                presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+                presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+                presentItem.priceAfterDiscount =
+                    (presentItem.unitPrice * presentItem.quantity) -
+                    ((presentItem.unitPrice *
+                        presentItem.quantity *
+                        discount?.discountInfo?.discountValue) /
+                        100);
+                presentItem.totalAfterDiscount =
+                    presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+                // }
 
                 tempTotalAfterDiscount =
                     apiSchemaData?.totalAfterDiscount -
@@ -963,23 +972,23 @@ function QuickEnquiry() {
             sponsorshipPercent: agreement?.sponsershipPercentage,
             supportingDocuments: agreement?.documents,
             isActive: agreement?.isActive
-          };
-      
-          setApiSchemaData((apiData:any) => ({ ...apiData, agreementInfo: agreementInfo }));
+        };
+
+        setApiSchemaData((apiData: any) => ({ ...apiData, agreementInfo: agreementInfo }));
 
         setAgreementSubFilterData([...getPackages?.data?.agreement]);
 
         setLoader(false)
     };
-  
+
 
     const packageSelectionhandler = async (selectedPackage: any) => {
         isCorporateNamesHandler(selectedPackage);
     };
     const isCorporateNamesHandler = (skuInclusion: any) => {
-        console.log(skuInclusion, "skuInclusionskuInclusionskuInclusion");
+
         setShown(() => false);
-        const item = tableItemData.find(
+        const item = tableItemData?.find(
             (res: any) => res?.itemId === skuInclusion?.package?.skuId
         );
         if (item) {
@@ -999,8 +1008,8 @@ function QuickEnquiry() {
         }
 
         let agreementInfo = {
-            aggrementId: selectedAgreement?.agreementId,
-            aggrementName: selectedAgreement?.agreementName,
+            aggrementId: apiSchemaData?.agreementInfo.agreementId,
+            aggrementName: apiSchemaData?.agreementInfo.agreementName,
         };
 
 
@@ -1060,6 +1069,13 @@ function QuickEnquiry() {
             }
         }
 
+        let discountApplicableInfo = {
+            isDiscountApplicable: skuInclusion?.package?.isDiscountApplicable
+                ? skuInclusion?.package?.isDiscountApplicable : false,
+            discountType: DiscountType.PERCENTAGE,
+            discount: skuInclusion?.package?.discountPercent ? skuInclusion?.package?.discountPercent : 0,
+        };
+
         let lineItemsSchema = {
             agreementInfo: agreementInfo,
             itemId: skuInclusion?.package?.skuId,
@@ -1070,7 +1086,7 @@ function QuickEnquiry() {
             itemType: skuInclusion?.package?.skuType,
             serviceType: skuInclusion?.package?.serviceType,
             packageCategory: skuInclusion?.package?.packageCategory,
-            capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId,
+            capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId ? skuInclusion?.package?.capAppointmentPackageId : null,
             sponsorshipInfo: {
                 sponsorship: selectedAgreement?.sponsorshipPercent,
             },
@@ -1102,11 +1118,26 @@ function QuickEnquiry() {
                 : 1),
             targetFacilityInfo: targetFacilityInfo,
             taxGroupInfo: skuInclusion?.package?.taxGroup,
+            discountInfo: discountApplicableInfo,
+            customerAmount: 0,
+            isDiscountApplicable: skuInclusion?.package?.isDiscountApplicable,
+            discountRules: selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountRules : []
         }
         tableItemData.push({ ...lineItemsSchema });
 
-        setTableItemData([...tableItemData]);
+        if (selectedAgreement?.discountPlans?.length === 1) {
+            applyDiscountPlan(apiSchemaData?.discountInfo, tableItemData);
+        } else {
+            if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+                console.log("applying disc disc")
+                applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
+            }
+            else if (apiSchemaData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) {
+                applyDiscountPlan(apiSchemaData?.discountInfo, tableItemData)
+            }
+        }
 
+        setTableItemData([...tableItemData]);
     };
     const showSlider = (e: any) => {
         setShow(true);
@@ -1384,7 +1415,7 @@ function QuickEnquiry() {
                             itemsFromRateCard={itemsFromRateCard}
                             setItemsFromRateCard={setItemsFromRateCard}
                             setIsDiscountCleared={setIsDiscountCleared}
-                            applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+                            // applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
                             isSelectedDiscretionaryDiscount={isSelectedDiscretionaryDiscount}
                             setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
                             discountApprover={discountApprover}
@@ -1393,6 +1424,7 @@ function QuickEnquiry() {
                             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                             setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                             cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                            selectedAgreement={selectedAgreement}
                         />
                     }
                     {
