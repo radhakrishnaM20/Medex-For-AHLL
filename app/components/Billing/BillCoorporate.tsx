@@ -615,10 +615,10 @@ const BillInfo = ({
   console.log(apiData?.discountInfo, "input data while applying disc plan");
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-
+debugger;
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
-    if (selectedDiscInfo?.planId !== undefined && selectedDiscInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (apiData?.discountInfo?.planId !== undefined && apiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
       if (apiData?.discountInfo && apiData?.discountInfo?.planName) {
         for (const lineItem of tempTableItemData) {
           if (lineItem?.discountInfo?.isDiscountApplicable === true) {
