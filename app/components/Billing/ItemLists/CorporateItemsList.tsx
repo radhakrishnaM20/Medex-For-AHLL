@@ -19,7 +19,7 @@ import router, { useRouter } from "next/router";
 import { Sku_Category, Sku_Type } from "../../../models/MedexSku";
 import moment from "moment";
 import ChangeFacilitySlider from "../ChangeFacilitySlider";
-import { content } from "pdfkit/js/page";
+
 
 let corpTaxAmountSum = 0;
 
