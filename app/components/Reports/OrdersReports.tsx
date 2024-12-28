@@ -285,6 +285,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
   };
 
   const handleCategoryChange = async (event: any) => {
+    // clearFilter()
     setAssignedFacilityNameToUser(() => null);
     setSelectedFacilityName(() => "");
     setFavouriteListArr(() => []);
@@ -342,7 +343,12 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
     setLoading(() => true);
     try {
       setReportsData(() => []);
-
+      if (!dateFilters?.from || !dateFilters?.to) {
+        setAlertMessage("Please select both 'From' and 'To' dates.");
+        setAlertMessageStatus(true); // Assuming this shows the alert
+        setLoading(() => false);
+        return; // Stop execution if dates are missing
+      }
       const fieldName = `ahll_reports_${reportInfo?.view_name}`;
       let condition = "";
       let filters: any = {};
@@ -996,26 +1002,25 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
           </div>
 
           <div className="flex justify-left">
-            {dateParams?.length > 0 ? (
-              <div className="sm:col-span-1 pr-4 ml-5">
-                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">
-                  Select Date Field
-                </legend>
-                <select
-                  onChange={handleHandleParams}
-                  className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
-                >
-                  <option className="" value="">
-                    Select a Date Field
-                  </option>
-                  {dateParams?.map((res, index) => (
-                    <option key={index} value={res}>
-                      {modifyName(res)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
+          {dateParams?.length > 0 ? (
+      <div className="sm:col-span-1 pr-4 ml-5">
+        <legend className="text-left pt-2 text-sm font-lg text-gray-900 text-base font-bold leading-6">
+          Select Date Field
+        </legend>
+        <select
+          value={dateParamField} // Bind the selected value
+          onChange={handleHandleParams}
+          className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
+        >
+          <option value="">Select a Date Field</option>
+          {dateParams.map((res, index) => (
+            <option key={index} value={res}>
+              {modifyName(res)}
+            </option>
+          ))}
+        </select>
+      </div>
+    ) : null}
 
             {dateParamField?.length > 0 ? (
               <>
@@ -1120,11 +1125,11 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                className= "ml-3 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Reset Filters
               </button>
-              {selectedFields?.length > 0 && selectedFacilityName ? (
+              {selectedFields?.length > 0 && selectedFacilityName && dateParamField ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1132,7 +1137,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
                     <div className="ml-auto">
                       <button
                         onClick={generateReport}
-                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        className="ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
                         Generate Report
                       </button>
