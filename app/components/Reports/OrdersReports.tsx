@@ -154,87 +154,59 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
     // Parse the datefilter field into an array
     return report?.coloumns
   };
-  const fetchReportsData = async (queryData: any) => {
-    // console.log(`queryData`, queryData)
-    let dateArray: any[];
-    setReportInfo(queryData);
-    // setSelectedFavList('');
-    setFavouriteName("");
-    setLoading(true);
+  interface QueryData {
+    reporttype: string;
+    reportname: string;
+    view_name: string;
+  }
+  
+  const fetchReportsData = async (queryData: QueryData) => {
     try {
+      setReportInfo(queryData);
+      setFavouriteName("");
+      setLoading(true);
+  
+      const processDateFilters = (filters: string[]) =>
+        filters.map((date) => date.replace(/1$/, "").replace(/"/g, ""));
+  
+      let dateArray: string[] = [];
+      let availableFields: { name: string }[] = [];
+  
       if (queryData?.reporttype === "Financial") {
-        // change - datefilters
-        let datefilters =getDateFilters(
-          queryData.reportname
+        const datefilters = getDateFilters(queryData.reportname);
+        dateArray = processDateFilters(datefilters);
+  
+        setDateParams(dateArray);
+  
+        const response = await getTableColumns(queryData.view_name);
+        const toRemove = new Set(
+          dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
         );
-        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-        // console.log("datefiltersdatefiltersdatefilters", datefilters)
-        console.log(  `datefilters`,datefilters)
-
-        // dateArray = datefilters?.trim().split(",");
-        dateArray = datefilters?.map((date) =>
-          date.replace(/1$/, "").replace(/"/g, "")
-        );
-        // console.log(`dateArray`,dateArray)
-        // dateArray = dateArray[0].split(", ");
-        setDateParams(dateArray?.length ? dateArray : []);
-
-        const data = {
-          query: `query MyQuery {
-            __type(name: "ahll_reports_${queryData?.view_name}") {
-              fields {
-                name
-              }
-            }
-          }`,
-          variables: {},
-        };
-        // change - 1
-        let payload = {
-          table: queryData.view_name,
-        };
-        let response = await getTableColumns(
-          queryData.view_name
-        );
-        const toremove = dateArray.map((item) =>
-          item.trim().replace(/ /g, "_").toLowerCase()
-        );
-
-        let fieldsToKeep = response?.filter((field) => {
-          const fieldNameWithUnderscores = field.column_name
-            .replace(/ /g, "_")
-            .toLowerCase();
-          return !toremove.some((date) =>
-            fieldNameWithUnderscores.includes(date)
-          );
-        });
-        fieldsToKeep = fieldsToKeep.map((item: any) => {
-          return { name: item.column_name };
-        });
-        setAvailableFields(response ? fieldsToKeep : []);
+  
+        availableFields = response
+          .filter(
+            (field) =>
+              !Array.from(toRemove).some((date) =>
+                field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+              )
+          )
+          .map((item) => ({ name: item.column_name }));
       } else if (queryData?.reporttype === "scm") {
-        let datefilters = await misReportsService.getDateFilters(
-          queryData.reportname
-        );
-        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-        // console.log("datefiltersdatefiltersdatefilters", datefilters)
-
-        // dateArray = datefilters?.trim().split(",");
-        dateArray = datefilters?.map((date) =>
-          date.replace(/1$/, "").replace(/"/g, "")
-        );
-        dateArray = dateArray[0].split(", ");
-        setDateParams(dateArray?.length ? dateArray : []);
-        let name = {
-          view_name: queryData?.view_name,
-        };
-        let response = await scmService.scmReports(name);
-        setAvailableFields(response?.data?.map((field) => ({ name: field })));
+        const datefilters = await misReportsService.getDateFilters(queryData.reportname);
+        dateArray = processDateFilters(datefilters[0].split(", "));
+  
+        setDateParams(dateArray);
+  
+        const response = await scmService.scmReports({ view_name: queryData.view_name });
+        availableFields = response?.data?.map((field: string) => ({ name: field }));
       }
+  
+      setAvailableFields(availableFields);
     } catch (error) {
-      console.error("Error:", error);
+      console.error("Error fetching report data:", error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
@@ -247,7 +219,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
 
   const handleReportChange = async (event: any) => {
     // console.log("event.target.value", event.target.value)
-    setSelectedFacilityNameEnabled(true);
+    setSelectedFacilityNameEnabled(false);
     setDateParams([]);
     setDateParamField("");
     // setDateFilters({})
@@ -466,11 +438,13 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
           link.href = URL.createObjectURL(blob);
           link.download = fileName; // The name of the downloaded file
           link.click(); // T
-
+          console.log("Response headers:", response.headers);
+          console.log("Response content length:", response.length || response.size);
           
         } catch (error) {
           console.error('Error during download:', error);
-
+          setAlertMessage("Failed to generate report. Please try again.");
+          setAlertMessageStatus(true);
         }
 
 
@@ -1122,6 +1096,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
                 </div>
               </div>
             ) : null}
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
                 onClick={clearFilter}
@@ -1129,7 +1104,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
               >
                 Reset Filters
               </button>
-              {selectedFields?.length > 0 && selectedFacilityName && dateParamField ? (
+              {selectedFields?.length > 0 && facilitySelected?.length>0 && dateParamField ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
