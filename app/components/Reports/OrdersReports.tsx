@@ -121,7 +121,7 @@ const parseDateFilter = (filterString) => {
 
 const getDateFilters = (reportName, filterKey = "datefilter1") => {
   // Find the report by name
-  const report = reportsfilterData.find((item) => item.reportname === reportName);
+  const report = reportsfilterData?.find((item) => item?.reportname === reportName);
 
   if (!report) {
     console.warn(`Report name "${reportName}" not found.`);
@@ -144,7 +144,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
   const getTableColumns = (view_name) => {
     console.log(  `reportName`,view_name,reportsData)
     // Find the report by name
-    const report = reportsfilterData.find((item) => item.view_name == view_name);
+    const report = reportsfilterData?.find((item) => item?.view_name == view_name);
   
     if (!report) {
       console.warn(`Report name "${view_name}" not found.`);
@@ -165,7 +165,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
       if (queryData?.reporttype === "Financial") {
         // change - datefilters
         let datefilters =getDateFilters(
-          queryData.reportname
+          queryData?.reportname
         );
         // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
         // console.log("datefiltersdatefiltersdatefilters", datefilters)
@@ -196,12 +196,12 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
         let response = await getTableColumns(
           queryData.view_name
         );
-        const toremove = dateArray.map((item) =>
+        const toremove = dateArray?.map((item) =>
           item.trim().replace(/ /g, "_").toLowerCase()
         );
 
         let fieldsToKeep = response?.filter((field) => {
-          const fieldNameWithUnderscores = field.column_name
+          const fieldNameWithUnderscores = field?.column_name
             .replace(/ /g, "_")
             .toLowerCase();
           return !toremove.some((date) =>
@@ -209,7 +209,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
           );
         });
         fieldsToKeep = fieldsToKeep.map((item: any) => {
-          return { name: item.column_name };
+          return { name: item?.column_name };
         });
         setAvailableFields(response ? fieldsToKeep : []);
       } else if (queryData?.reporttype === "scm") {
@@ -255,8 +255,8 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
     setSelectedFields(() => []);
     setReportName(() => event.target.value);
     setReportSelected(true);
-    const selectedOption = reports.find(
-      (report) => report.reportname === event.target.value
+    const selectedOption = reports?.find(
+      (report:any) => report?.reportname === event?.target.value
     );
     setSelectAllClicked(false);
     fetchReportsData(selectedOption);
@@ -264,24 +264,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
     getFavListOnSelection(event.target.value);
     setFacilitySelected([]);
     setSubStoreSelected([]);
-    setSelectedFavList()
-    // if (event.target.value === "Daily Summary") {
-
-    //     let body = {
-    //         from: dateFilters?.from,
-    //         to: dateFilters?.to
-    //     };
-    //     if (selectedFacilityId) {
-    //         body['facilityId'] = selectedFacilityId;
-    //     }
-    //     if (dateParamField) {
-    //         body['dateField'] = dateParamField;
-    //     }
-
-    //     // Fetch daily summary report data from API
-    //     let finalData = await ordersService.getDailySummaryReport(body);
-    //     setFacilityIDsForSummaryData(finalData?.data?.data);
-    // }
+    setSelectedFavList();
   };
 
   const handleCategoryChange = async (event: any) => {

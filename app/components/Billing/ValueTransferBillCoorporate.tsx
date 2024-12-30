@@ -61,6 +61,8 @@ const ValueTransferBillInfo = ({
   const [loaderForPackage, setLoaderForPackage] = useState(false);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
     useState([]);
+    const [parameters, setParameters] = useState<any>([]);
+  const [attachmentInfo, setAttachementInfo] = useState<any>([]);
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
   const [filterData, setFilterData] = useState([]);
   const [subFilterData, setSubFilterData] = useState<any>([]);
@@ -255,6 +257,8 @@ const ValueTransferBillInfo = ({
 
     let skuItem = getSkuData?.data?.ratecardSku?.sku;
 
+    console.log(skuItem,"skuItemskuItemskuItemskuItemskuItem");
+
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
 
@@ -378,6 +382,81 @@ const ValueTransferBillInfo = ({
       inclusions.push({ ...objInclusionsSchema });
     }
 
+    if (items?.sku?.parameters?.length > 0) {
+      items?.sku?.parameters?.map((params: any) => {
+        let objparamsSchema: any = {
+          parameterType: params,
+          parameterValue: "",
+        };
+        parameters.push(objparamsSchema);
+        objparamsSchema = {
+          parameterType: "",
+          parameterValue: "",
+        };
+      });
+      setParameters(parameters);
+    }
+
+    if (items?.sku?.attachments?.length > 0) {
+      items?.sku?.attachments?.map((params: any) => {
+        let objAttachsSchema = {
+          documentType: params,
+          documentUrl: "",
+        };
+        attachmentInfo.push(objAttachsSchema);
+        objAttachsSchema = {
+          documentType: "",
+          documentUrl: "",
+        };
+      });
+      setAttachementInfo(attachmentInfo);
+    }
+
+    const group: any = {
+      groupId: items?.skuGroup?.skuGroupId
+        ? items?.skuGroup?.skuGroupId
+        : items?.sku?.skuGroup?.skuGroupId,
+      groupName: items?.skuGroup?.skuGroupName
+        ? items?.skuGroup?.skuGroupName
+        : items?.sku?.skuGroup?.skuGroupName
+          ? items?.sku?.skuGroup?.skuGroupName
+          : "Consultation",
+      sacNumber: items?.sku?.skuGroup?.sacNumber,
+    };
+
+    const subGroup = {
+      subGroupId: items?.skuSubGroup?.skuSubGroupId
+        ? items?.skuSubGroup?.skuSubGroupId
+        : items?.sku?.skuSubGroup?.skuSubGroupId,
+      subGroupName: items?.skuSubGroup?.skuSubGroupName
+        ? items?.skuSubGroup?.skuSubGroupName
+        : items?.sku?.skuSubGroup?.skuSubGroupName
+          ? items?.sku?.skuSubGroup?.skuSubGroupName
+          : items?.speciality,
+    };
+    let discountApplicableInfo = {
+      isDiscountApplicable: items?.sku?.isDiscountApplicable
+        ? items?.sku?.isDiscountApplicable
+        : items?.isDiscountApplicable ? items?.isDiscountApplicable : false,
+      discountType: DiscountType.PERCENTAGE,
+      discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
+    };
+    const chargeHeadInfo = {
+      chargeHeadId: skuItem?.chargeHeadInfo?.chargeHeadId ? skuItem?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
+      chargeHeadName: skuItem?.chargeHeadInfo?.chargeHeadName ? skuItem?.chargeHeadInfo?.chargeHeadName : items?.chargeHeadInfo?.chargeHeadName,
+    };
+    const careProviderInfo = {
+      careProviderId: items?.doctorId,
+      careProviderName: items?.doctorName,
+      careProviderDisplayId: items?.doctorDisplayId,
+      specialityInfo: {
+        specialityId: items?.specialityInfo?.specialityId,
+        specialityName: items?.specialityInfo?.specialityName
+          ? items?.specialityInfo?.specialityName
+          : items?.speciality,
+      },
+      visitType: items?.typeOfVisit,
+    };
     let lineItemsSchema: any = {
       agreementInfo: selectedAgreement,
       rateCardInfo: {
