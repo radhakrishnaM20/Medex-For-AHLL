@@ -106,10 +106,8 @@ function OrdersReports() {
 
 
     const fetchReportsData = async (queryData: any) => {
-        // console.log(`queryData`, queryData)
         let dateArray: any[];
-        setReportInfo(queryData)
-        // setSelectedFavList('');
+        setReportInfo(queryData);
         setFavouriteName('');
         setLoading(true);
         try {
@@ -196,7 +194,7 @@ function OrdersReports() {
         setSelectedFields(() => [])
         setReportName(() => event.target.value)
         setReportSelected(true);
-        const selectedOption = reports.find(report => report.reportname === event.target.value);
+        const selectedOption = reports?.find(report => report?.reportname === event.target.value);
         setSelectAllClicked(false)
         fetchReportsData(selectedOption);
         facilityNameForUser(selectedOption);
