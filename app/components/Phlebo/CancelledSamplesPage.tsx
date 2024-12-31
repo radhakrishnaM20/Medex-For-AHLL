@@ -17,7 +17,7 @@ import iamService from "../../services/iam.service";
 import ordersService from "../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import moment from "moment";
-import { dobInEpochToAge } from "../../utilities/commons";
+// import { dobInEpochToAge } from "../../utilities/commons";
 import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 // import { dateNew } from "../Billing/ReUsableFunctions";
