@@ -19,6 +19,7 @@ import Loader from "../Billing/Loader";
 import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { CreditFor, MedexOrderType } from "../../models/MedexOrder";
+import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
 
 const CreditNotePdf = ({
   downloadCreditNote,
@@ -100,8 +101,8 @@ const CreditNotePdf = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         authToken
       )
-      .then(async(response) => {
-       await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+      .then(async (response) => {
+        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
         setOrdersData(response?.data?.order);
       })
       .catch((err) => {
@@ -109,7 +110,7 @@ const CreditNotePdf = ({
       });
   };
 
-  const HeaderFun = async (facilityId:any) => {
+  const HeaderFun = async (facilityId: any) => {
     const getScopes = await iamService.getPreferenceByPreferenceType(
       PREFERENCE_TYPES.PRINT_LOGOS,
       authToken
@@ -123,7 +124,7 @@ const CreditNotePdf = ({
   //     PREFERENCE_TYPES.PRINT_LOGOS,
   //     authToken
   //   );
-    
+
   // };
 
   const PrintFun = () => {
@@ -468,13 +469,9 @@ const CreditNotePdf = ({
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
-                              {getAgeFromEpoch(
-                                dateNew(ordersData?.customerInfo?.dobInEpoch)
-                              )
-                                ? getAgeFromEpoch(
-                                  dateNew(
-                                    ordersData?.customerInfo?.dobInEpoch
-                                  )
+                              {calculateAge(ordersData?.customerInfo?.dobInEpoch)
+                                ? calculateAge(
+                                  ordersData?.customerInfo?.dobInEpoch
                                 )
                                 : "0"}{" "}
                               /{" "}
@@ -944,7 +941,7 @@ const CreditNotePdf = ({
                                     : " "}
                                 </div>
                                 <div className="print:pl-7 lg:pl-10 w-24 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
-                              {context?.paymentGateway === "medex_patientDeposit" ? "Deposit" : context?.paymentGateway}
+                                  {context?.paymentGateway === "medex_patientDeposit" ? "Deposit" : context?.paymentGateway}
                                 </div>
                                 <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
                                   {isFloat(Number(context?.refundedAmount))
