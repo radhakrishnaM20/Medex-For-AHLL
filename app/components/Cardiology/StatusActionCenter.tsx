@@ -15,6 +15,7 @@ import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
 import GoBackPopUp from "../GoBackUp";
+import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
 
 function StatusActionCenter({
   cardiologyData,
@@ -451,9 +452,8 @@ function StatusActionCenter({
                     ? cardiologyData?.customerInfo?.fullName
                     : "--"}{" "}
                   (
-                  {getAgeFromEpoch(
-                    dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                  )}{" "}
+                  {calculateAge(cardiologyData?.customerInfo?.dobInEpoch)
+                  }{" "}
                   |{" "}
                   {cardiologyData?.customerInfo?.gender
                     ? cardiologyData?.customerInfo?.gender
