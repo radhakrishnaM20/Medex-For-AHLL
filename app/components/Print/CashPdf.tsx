@@ -12,6 +12,7 @@ import styles from "../../styles/DownloadPopup.module.css";
 import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
+import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -444,13 +445,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         : "--"}
                     </div>
                     <div className="lg:text-xs  print:text-[.6rem] font-serif">
-                      {getAgeFromEpoch(
-                        dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                      )
-                        ? getAgeFromEpoch(
-                            dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                          )
-                        : "--"}
+                      {calculateAge(cashPdfData?.customerInfo?.dobInEpoch)? calculateAge(cashPdfData?.customerInfo?.dobInEpoch): "--"}
                       /
                       {cashPdfData?.customerInfo?.gender
                         ? cashPdfData?.customerInfo?.gender

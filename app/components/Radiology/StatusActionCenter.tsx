@@ -12,6 +12,7 @@ import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
 import GoBackPopUp from "../GoBackUp";
+import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 
 function StatusActionCenter({
   radiologyData,
@@ -460,9 +461,8 @@ function StatusActionCenter({
                       ? radiologyData?.customerInfo?.fullName
                       : "--"}{" "}
                     (
-                    {getAgeFromEpoch(
-                      dateNew(radiologyData?.customerInfo?.dobInEpoch)
-                    )}{" "}
+                    {calculateAge(radiologyData?.customerInfo?.dobInEpoch)
+                    }{" "}
                     |{" "}
                     {radiologyData?.customerInfo?.gender
                       ? radiologyData?.customerInfo?.gender

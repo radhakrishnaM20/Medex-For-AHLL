@@ -18,7 +18,7 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-
+import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 
 const RefundModel = ({
 
@@ -715,9 +715,8 @@ const RefundModel = ({
                 <dt className="text-sm font-medium text-secondary-500">Customer</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.fullName} (
-                  {getAgeFromEpoch(
-                    dateNew(customerDetails?.dobInEpoch)
-                  )}{" "}
+                  {calculateAge(customerDetails?.dobInEpoch)
+                  }{" "}
                   | {customerDetails?.customerInfo?.gender})
                 </dd>
 

@@ -46,7 +46,7 @@ export const getServerSideProps = async (context: any) => {
     if (getDataPromise?.data?.data?.prescribedInfo?.doctorId) {
       try {
         emrResourceInfoFromEMR = await iamService.getSignature(getDataPromise?.data?.data?.prescribedInfo?.doctorId, context?.query?.authToken).then((objDoc: any) => {
-          if (objDoc?.data?.resource?.length > 0) {
+          if (objDoc?.data?.resource) {
             ResourceInfoFromEMRSchema = {
               qualification: objDoc?.data?.resource?.qualification,
               registrationId: objDoc?.data?.resource?.registrationId,
@@ -62,7 +62,7 @@ export const getServerSideProps = async (context: any) => {
     if (getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById) {
       try {
         emrDoctorInfoFromEMR = await iamService.getSignature(getDataPromise?.data?.data?.conductingDoctorInfo?.conductedById, context?.query?.authToken).then((objDoc: any) => {
-          if (objDoc?.data?.resource?.length > 0) {
+          if (objDoc?.data?.resource) {
             ResourceInfoFromEMRSchema1 = {
               qualification: objDoc?.data?.resource?.qualification,
               registrationId: objDoc?.data?.resource?.registrationId,
@@ -75,6 +75,7 @@ export const getServerSideProps = async (context: any) => {
 
       }
     }
+    
     return {
       props: {
         getData,

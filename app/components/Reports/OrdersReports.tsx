@@ -110,136 +110,121 @@ function OrdersReports() {
       return { name: field };
     });
   };
-  
-const parseDateFilter = (filterString) => {
-  // Remove escaped quotes and split by commas to return an array
-  return filterString
-    .replace(/"/g, "") // Remove all quotes (escaped quotes)
-    .split(", ") // Split by comma and space
-    .map((date) => date.trim()); // Trim whitespace around each item
-};
 
-const getDateFilters = (reportName, filterKey = "datefilter1") => {
-  // Find the report by name
-  const report = reportsfilterData?.find((item) => item?.reportname === reportName);
+  const parseDateFilter = (filterString) => {
+    // Remove escaped quotes and split by commas to return an array
+    return filterString
+      .replace(/"/g, "") // Remove all quotes (escaped quotes)
+      .split(", ") // Split by comma and space
+      .map((date) => date.trim()); // Trim whitespace around each item
+  };
 
-  if (!report) {
-    console.warn(`Report name "${reportName}" not found.`);
-    return [];
-  }
+  const getDateFilters = (reportName, filterKey = "datefilter1") => {
+    // Find the report by name
+    const report = reportsfilterData.find((item) => item.reportname === reportName);
 
-  // Access the specified filter (this will be a string)
-  const filterValue = report[filterKey];
+    if (!report) {
+      console.warn(`Report name "${reportName}" not found.`);
+      return [];
+    }
 
-  if (!filterValue) {
-    console.warn(`Filter "${filterKey}" not found.`);
-    return [];
-  }
+    // Access the specified filter (this will be a string)
+    const filterValue = report[filterKey];
 
-  // Parse the filter string into an array
-  return parseDateFilter(filterValue);
-};
+    if (!filterValue) {
+      console.warn(`Filter "${filterKey}" not found.`);
+      return [];
+    }
+
+    // Parse the filter string into an array
+    return parseDateFilter(filterValue);
+  };
 
 
   const getTableColumns = (view_name) => {
-    console.log(  `reportName`,view_name,reportsData)
+    console.log(`reportName`, view_name, reportsData)
     // Find the report by name
-    const report = reportsfilterData?.find((item) => item?.view_name == view_name);
-  
+    const report = reportsfilterData.find((item) => item.view_name == view_name);
+
     if (!report) {
       console.warn(`Report name "${view_name}" not found.`);
       return [];
     }
-  
+
     // Parse the datefilter field into an array
     return report?.coloumns
   };
-  const fetchReportsData = async (queryData: any) => {
-    // console.log(`queryData`, queryData)
-    let dateArray: any[];
-    setReportInfo(queryData);
-    // setSelectedFavList('');
-    setFavouriteName("");
-    setLoading(true);
+  interface QueryData {
+    reporttype: string;
+    reportname: string;
+    view_name: string;
+  }
+
+  const fetchReportsData = async (queryData: QueryData) => {
     try {
+      setReportInfo(queryData);
+      setFavouriteName("");
+      setLoading(true);
+
+      const processDateFilters = (filters: string[]) =>
+        filters.map((date) => date.replace(/1$/, "").replace(/"/g, ""));
+
+      let dateArray: string[] = [];
+      let availableFields: { name: string }[] = [];
+
       if (queryData?.reporttype === "Financial") {
-        // change - datefilters
-        let datefilters =getDateFilters(
-          queryData?.reportname
-        );
-        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-        // console.log("datefiltersdatefiltersdatefilters", datefilters)
-        console.log(  `datefilters`,datefilters)
+        const datefilters = getDateFilters(queryData.reportname);
+        dateArray = processDateFilters(datefilters);
 
-        // dateArray = datefilters?.trim().split(",");
-        dateArray = datefilters?.map((date) =>
-          date.replace(/1$/, "").replace(/"/g, "")
-        );
-        // console.log(`dateArray`,dateArray)
-        // dateArray = dateArray[0].split(", ");
-        setDateParams(dateArray?.length ? dateArray : []);
+        setDateParams(dateArray);
 
-        const data = {
-          query: `query MyQuery {
-            __type(name: "ahll_reports_${queryData?.view_name}") {
-              fields {
-                name
-              }
-            }
-          }`,
-          variables: {},
-        };
-        // change - 1
-        let payload = {
-          table: queryData.view_name,
-        };
-        let response = await getTableColumns(
-          queryData.view_name
-        );
-        const toremove = dateArray?.map((item) =>
-          item.trim().replace(/ /g, "_").toLowerCase()
+        const response = await getTableColumns(queryData.view_name);
+        const toRemove = new Set(
+          dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
         );
 
-        let fieldsToKeep = response?.filter((field) => {
-          const fieldNameWithUnderscores = field?.column_name
-            .replace(/ /g, "_")
-            .toLowerCase();
-          return !toremove.some((date) =>
-            fieldNameWithUnderscores.includes(date)
-          );
-        });
-        fieldsToKeep = fieldsToKeep.map((item: any) => {
-          return { name: item?.column_name };
-        });
-        setAvailableFields(response ? fieldsToKeep : []);
+        availableFields = response
+          .filter(
+            (field) =>
+              !Array.from(toRemove).some((date) =>
+                field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+              )
+          )
+          .map((item) => ({ name: item.column_name }));
       } else if (queryData?.reporttype === "scm") {
-        let datefilters = await misReportsService.getDateFilters(
-          queryData.reportname
-        );
-        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-        // console.log("datefiltersdatefiltersdatefilters", datefilters)
-
-        // dateArray = datefilters?.trim().split(",");
-        dateArray = datefilters?.map((date) =>
-          date.replace(/1$/, "").replace(/"/g, "")
-        );
-        dateArray = dateArray[0].split(", ");
-        setDateParams(dateArray?.length ? dateArray : []);
-        let name = {
-          view_name: queryData?.view_name,
-        };
-        let response = await scmService.scmReports(name);
-        setAvailableFields(response?.data?.map((field) => ({ name: field })));
+        const dateQuery = {
+          query: `query MyQuery {
+              ahll_reports_ahll_reports {
+                datefilter
+                reportname
+              }
+            }`
       }
+      let datefilters = await hasuraService.reports(dateQuery)
+
+      // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+      // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
+      const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
+      // console.log(`dateFields`, dateFields)
+      dateArray = dateFields?.datefilter?.trim().split(',');
+      dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+      setDateParams(dateArray?.length ? dateArray : [])
+
+        const response = await scmService.scmReports({ view_name: queryData.view_name });
+        availableFields = response?.data?.map((field: string) => ({ name: field }));
+      }
+
+      setAvailableFields(availableFields);
     } catch (error) {
-      console.error("Error:", error);
+      console.error("Error fetching report data:", error);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
     useState(false);
-    console.log(  `dateParams`,dateParams)
+  console.log(`dateParams`, dateParams)
 
   const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
   const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
@@ -247,7 +232,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
 
   const handleReportChange = async (event: any) => {
     // console.log("event.target.value", event.target.value)
-    setSelectedFacilityNameEnabled(true);
+    setSelectedFacilityNameEnabled(false);
     setDateParams([]);
     setDateParamField("");
     // setDateFilters({})
@@ -268,6 +253,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
   };
 
   const handleCategoryChange = async (event: any) => {
+    // clearFilter()
     setAssignedFacilityNameToUser(() => null);
     setSelectedFacilityName(() => "");
     setFavouriteListArr(() => []);
@@ -321,11 +307,27 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
     setAvailableFields([...availableFields, { name: fieldToRemove }]);
   };
 
+  const retryRequest = async (fn, retries = 3, delay = 1000) => {
+    for (let i = 0; i < retries; i++) {
+      try {
+        return await fn();
+      } catch (err) {
+        if (i === retries - 1) throw err; // If last retry fails, throw the error
+        await new Promise(resolve => setTimeout(resolve, delay)); // Exponential backoff
+      }
+    }
+  };
+
   const generateReport = async () => {
     setLoading(() => true);
     try {
       setReportsData(() => []);
-
+      if (!dateFilters?.from || !dateFilters?.to) {
+        setAlertMessage("Please select both 'From' and 'To' dates.");
+        setAlertMessageStatus(true); // Assuming this shows the alert
+        setLoading(() => false);
+        return; // Stop execution if dates are missing
+      }
       const fieldName = `ahll_reports_${reportInfo?.view_name}`;
       let condition = "";
       let filters: any = {};
@@ -374,7 +376,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
       }
 
       if (dateParamField) {
-        console.log(`dateParamField`,dateParamField)
+        console.log(`dateParamField`, dateParamField)
         const dateCondition =
           reportInfo?.reporttype === "Financial"
             ? (() => {
@@ -421,33 +423,40 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
           fields: selectedFields,
           ...filters,
         };
-      
+
         try {
-          response = await misReportsService.generateReport(payload);
+          response = await retryRequest(() => misReportsService.generateReport(payload));
+
           console.log('Response type:', typeof response);
+
+          // Check if response is a string (for text-based responses like errors)
           if (typeof response === 'string') {
             console.log('Response size (characters):', response.length);
-          }
-          if (typeof response === 'string') {
             console.log('Response preview:', response.substring(0, 100)); // First 100 characters
-          } else if (Array.isArray(response)) {
-            console.log('Response preview:', response.slice(0, 5)); // First 5 items
+            setAlertMessage("Failed to generate report. Please try again.");
+            setAlertMessageStatus(true);
+            return;
           }
-         
-          const fileName = `${reportInfo?.view_name || 'report'}_${new Date()
-            .toISOString()
-            .replace(/[:.]/g, "-")}.zip`;
-          // Create a Blob from the ArrayBuffer
+          const fileName = `${reportInfo?.view_name || 'report'}_${new Date().toISOString().replace(/[:.]/g, "-")}.zip`;
           const blob = new Blob([response], { type: 'application/zip' });
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
           link.download = fileName; // The name of the downloaded file
           link.click(); // T
-
+          // Check if response is a valid Blob (binary data, such as a ZIP file)
+          // if (response instanceof Blob) {
           
-        } catch (error) {
-          console.error('Error during download:', error);
+          // } else if (Array.isArray(response)) {
+          //   console.log('Response preview:', response.slice(0, 5)); // Preview first 5 items
+          // } else {
+          //   setAlertMessage("Unexpected response format.");
+          //   setAlertMessageStatus(true);
+          // }
 
+        } catch (error) {
+          console.error('Error during report generation:', error);
+          setAlertMessage("Failed to generate report. Please try again.");
+          setAlertMessageStatus(true);
         }
 
 
@@ -981,17 +990,16 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
           <div className="flex justify-left">
             {dateParams?.length > 0 ? (
               <div className="sm:col-span-1 pr-4 ml-5">
-                <legend className="text-left pt-2 text-sm font-lg text-gray-900  text-base font-bold leading-6">
+                <legend className="text-left pt-2 text-sm font-lg text-gray-900 text-base font-bold leading-6">
                   Select Date Field
                 </legend>
                 <select
+                  value={dateParamField} // Bind the selected value
                   onChange={handleHandleParams}
                   className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                 >
-                  <option className="" value="">
-                    Select a Date Field
-                  </option>
-                  {dateParams?.map((res, index) => (
+                  <option value="">Select a Date Field</option>
+                  {dateParams.map((res, index) => (
                     <option key={index} value={res}>
                       {modifyName(res)}
                     </option>
@@ -1100,14 +1108,15 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
                 </div>
               </div>
             ) : null}
+
             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
               <button
                 onClick={clearFilter}
-                className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                className="ml-3 bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
               >
                 Reset Filters
               </button>
-              {selectedFields?.length > 0 && selectedFacilityName ? (
+              {selectedFields?.length > 0 && facilitySelected?.length > 0 && dateParamField ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1115,7 +1124,7 @@ const getDateFilters = (reportName, filterKey = "datefilter1") => {
                     <div className="ml-auto">
                       <button
                         onClick={generateReport}
-                        className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                        className="ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
                         Generate Report
                       </button>
