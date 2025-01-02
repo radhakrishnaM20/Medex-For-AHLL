@@ -1925,7 +1925,7 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
-              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerAmount).toFixed(2));
+              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerToPay).toFixed(2));
           }
         );
 

@@ -61,7 +61,7 @@ const ValueTransferBillInfo = ({
   const [loaderForPackage, setLoaderForPackage] = useState(false);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
     useState([]);
-    const [parameters, setParameters] = useState<any>([]);
+  const [parameters, setParameters] = useState<any>([]);
   const [attachmentInfo, setAttachementInfo] = useState<any>([]);
   const [viewAllItems, setViewAllItems] = useState<any[]>([]);
   const [filterData, setFilterData] = useState([]);
@@ -257,7 +257,7 @@ const ValueTransferBillInfo = ({
 
     let skuItem = getSkuData?.data?.ratecardSku?.sku;
 
-    console.log(skuItem,"skuItemskuItemskuItemskuItemskuItem");
+    console.log(skuItem, items, "skuItemskuItemskuItemskuItemskuItem");
 
     let isAddingSamePackage = false;
     let itemsAllowedForValueTransfer = 0;
@@ -382,8 +382,8 @@ const ValueTransferBillInfo = ({
       inclusions.push({ ...objInclusionsSchema });
     }
 
-    if (items?.sku?.parameters?.length > 0) {
-      items?.sku?.parameters?.map((params: any) => {
+    if (skuItem?.parameters?.length > 0) {
+      skuItem?.parameters?.map((params: any) => {
         let objparamsSchema: any = {
           parameterType: params,
           parameterValue: "",
@@ -397,8 +397,8 @@ const ValueTransferBillInfo = ({
       setParameters(parameters);
     }
 
-    if (items?.sku?.attachments?.length > 0) {
-      items?.sku?.attachments?.map((params: any) => {
+    if (skuItem?.attachments?.length > 0) {
+      skuItem?.attachments?.map((params: any) => {
         let objAttachsSchema = {
           documentType: params,
           documentUrl: "",
@@ -415,31 +415,30 @@ const ValueTransferBillInfo = ({
     const group: any = {
       groupId: items?.skuGroup?.skuGroupId
         ? items?.skuGroup?.skuGroupId
-        : items?.sku?.skuGroup?.skuGroupId,
+        : skuItem?.skuGroup?.skuGroupId,
       groupName: items?.skuGroup?.skuGroupName
         ? items?.skuGroup?.skuGroupName
-        : items?.sku?.skuGroup?.skuGroupName
-          ? items?.sku?.skuGroup?.skuGroupName
+        : skuItem?.skuGroup?.skuGroupName
+          ? skuItem?.skuGroup?.skuGroupName
           : "Consultation",
-      sacNumber: items?.sku?.skuGroup?.sacNumber,
+      sacNumber: skuItem?.skuGroup?.sacNumber,
     };
 
     const subGroup = {
       subGroupId: items?.skuSubGroup?.skuSubGroupId
         ? items?.skuSubGroup?.skuSubGroupId
-        : items?.sku?.skuSubGroup?.skuSubGroupId,
+        : skuItem?.skuSubGroup?.skuSubGroupId,
       subGroupName: items?.skuSubGroup?.skuSubGroupName
         ? items?.skuSubGroup?.skuSubGroupName
-        : items?.sku?.skuSubGroup?.skuSubGroupName
-          ? items?.sku?.skuSubGroup?.skuSubGroupName
+        : skuItem?.skuSubGroup?.skuSubGroupName
+          ? skuItem?.skuSubGroup?.skuSubGroupName
           : items?.speciality,
     };
     let discountApplicableInfo = {
-      isDiscountApplicable: items?.sku?.isDiscountApplicable
-        ? items?.sku?.isDiscountApplicable
-        : items?.isDiscountApplicable ? items?.isDiscountApplicable : false,
+      isDiscountApplicable: skuItem?.isDiscountApplicable
+        ? skuItem?.isDiscountApplicable : false,
       discountType: DiscountType.PERCENTAGE,
-      discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
+      discount: skuItem?.discountPercent ? skuItem?.discountPercent : 0,
     };
     const chargeHeadInfo = {
       chargeHeadId: skuItem?.chargeHeadInfo?.chargeHeadId ? skuItem?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
@@ -476,44 +475,44 @@ const ValueTransferBillInfo = ({
           : items?.doctorName,
       itemCode: items?.skuCode ? items?.skuCode : items?.sku?.skuCode,
       itemDisplayId: items?.doctorDisplayId ? items?.doctorDisplayId : items?.skuDisplayId ? items?.skuDisplayId : items?.sku?.skuDisplayId,
-      isIncrementAllowed: items?.isIncrementAllowed
-        ? items?.isIncrementAllowed
-        : items?.sku?.isIncrementAllowed,
-      isDecrementAllowed: items?.isDecrementAllowed
-        ? items?.isDecrementAllowed
-        : items?.sku?.isDecrementAllowed,
-      consumptionItems: items?.sku?.consumptionItems,
-      itemDescription: items?.skuDescription
-        ? items?.skuDescription
+      isIncrementAllowed: skuItem?.isIncrementAllowed
+        ? skuItem?.isIncrementAllowed
+        : skuItem?.sku?.isIncrementAllowed,
+      isDecrementAllowed: skuItem?.isDecrementAllowed
+        ? skuItem?.isDecrementAllowed
+        : skuItem?.sku?.isDecrementAllowed,
+      consumptionItems: skuItem?.consumptionItems,
+      itemDescription: skuItem?.skuDescription
+        ? skuItem?.skuDescription
         : items?.sku?.skuDescription,
-      itemType: items?.sku?.skuType ? items?.sku?.skuType : items?.skuType,
-      serviceType: items?.sku?.serviceType
-        ? items?.sku?.serviceType
-        : items?.serviceType,
+      itemType: skuItem?.skuType ? skuItem?.skuType : items?.sku?.skuType,
+      serviceType: skuItem?.serviceType
+        ? skuItem?.serviceType
+        : items?.sku?.serviceType,
       chargeHeadInfo: chargeHeadInfo,
       sampleTypeInfo: {
         sampleTypeId: items?.sku?.sampleTypeInfo?.sampleTypeId
           ? items?.sku?.sampleTypeInfo?.sampleTypeId
-          : items?.sampleTypeInfo?.sampleTypeId,
+          : skuItem?.sampleTypeInfo?.sampleTypeId,
         sampleTypeName: items?.sku?.sampleTypeInfo?.sampleTypeName
           ? items?.sku?.sampleTypeInfo?.sampleTypeName
-          : items?.sampleTypeInfo?.sampleTypeName,
+          : skuItem?.sampleTypeInfo?.sampleTypeName,
       },
       departmentInfo: {
         departmentId: items?.sku?.departmentInfo?.departmentId
           ? items?.sku?.departmentInfo?.departmentId
-          : items?.departmentInfo?.departmentId,
+          : skuItem?.departmentInfo?.departmentId,
         departmentName: items?.sku?.departmentInfo?.departmentName
           ? items?.sku?.departmentInfo?.departmentName
-          : items?.departmentInfo?.departmentName,
+          : skuItem?.departmentInfo?.departmentName,
       },
-      contrast: items?.sku?.contrast,
-      requiredFilms: items?.sku?.requiredFilms,
-      suggestedScmItems: items?.sku?.suggestedScmItems,
-      filmsUsed: items?.sku?.filmsUsed,
-      isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable,
-      isConsentRequired: items?.sku?.isConsentRequired,
-      isCombinedTest: items?.sku?.isCombinedTest,
+      contrast: items?.sku?.contrast ? items?.sku?.contrast : skuItem?.contrast,
+      requiredFilms: items?.sku?.requiredFilms ? items?.sku?.requiredFilms : skuItem?.requiredFilms,
+      suggestedScmItems: items?.sku?.suggestedScmItems ? items?.sku?.suggestedScmItems : skuItem?.suggestedScmItems,
+      filmsUsed: items?.sku?.filmsUsed ? items?.sku?.filmsUsed : skuItem?.filmsUsed,
+      isHomeCollectionApplicable: items?.sku?.isHomeCollectionApplicable ? items?.sku?.isHomeCollectionApplicable : skuItem?.isHomeCollectionApplicable,
+      isConsentRequired: items?.sku?.isConsentRequired ? items?.sku?.isConsentRequired : skuItem?.isConsentRequired,
+      isCombinedTest: items?.sku?.isCombinedTest ? items?.sku?.isCombinedTest : skuItem?.isCombinedTest,
       careProviderInfo: careProviderInfo,
       status: LineItemStatus.CREATED,
       cancelRequestRaised: false,
@@ -521,51 +520,36 @@ const ValueTransferBillInfo = ({
       attachments: attachmentInfo,
       inclusions: items?.sku?.inclusions
         ? items?.sku?.inclusions
-        : items?.inclusions
-          ? items?.inclusions
+        : skuItem?.inclusions
+          ? skuItem?.inclusions
           : [],
 
       unitPrice:
-        items?.sku?.skuPrice ||
-          (items?.newVisitTariff &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-            items?.visitCharge &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-          ? items?.sku?.skuPrice
-            ? items?.sku?.skuPrice
-            : items?.visitCharge
-          : items?.skuPrice,
-      quantity: items?.skuQuantity ? items?.sku?.itemQuantity : 1,
+        items?.sku?.skuPrice ? items?.sku?.skuPrice : skuItem?.skuPrice,
+      quantity: skuItem?.skuQuantity ? skuItem?.itemQuantity : 1,
       price:
-        items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-          ? items?.skuPrice * (items?.quantity ? items?.quantity : 1)
-          : items?.sku?.skuPrice
-            ? items?.sku?.skuPrice *
-            (items?.sku?.quantity ? items?.sku?.quantity : 1)
-            : items?.visitCharge * 1
-              ? items?.visitCharge * 1
-              : items?.skuPrice,
+        skuItem?.skuPrice * (skuItem?.quantity ? skuItem?.quantity : 1),
       group: group,
       subGroup: subGroup,
       taxGroupInfo: {
-        taxGroupId: items?.sku?.taxGroup?.taxGroupId
-          ? items?.sku?.taxGroup?.taxGroupId
-          : items?.taxGroup?.taxGroupId,
+        taxGroupId: skuItem?.taxGroup?.taxGroupId
+          ? skuItem?.taxGroup?.taxGroupId
+          : items?.sku?.taxGroup?.taxGroupId,
         taxGroupName: items?.sku?.taxGroup?.taxGroupName
           ? items?.sku?.taxGroup?.taxGroupName
-          : items?.taxGroup?.taxGroupName,
+          : skuItem?.taxGroup?.taxGroupName,
       },
       priceAfterDiscount:
-        items?.sku?.isDiscountApplicable &&
-          items?.sku?.discountPercent &&
+        skuItem?.isDiscountApplicable &&
+          skuItem?.discountPercent &&
           !apiSchemaData?.discountInfo?.planId
-          ? items?.sku?.skuPrice * items?.sku?.skuQuantity -
-          (items?.sku?.skuPrice *
-            items?.sku?.skuQuantity *
-            items?.sku?.discountPercent) /
+          ? skuItem?.skuPrice * skuItem?.skuQuantity -
+          (skuItem?.skuPrice *
+            skuItem?.skuQuantity *
+            skuItem?.discountPercent) /
           100
-          : items?.sku?.skuPrice
-            ? items?.sku?.skuPrice
+          : skuItem?.skuPrice
+            ? skuItem?.skuPrice
             : items?.visitCharge,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: targetFacilityInfo,
@@ -574,22 +558,15 @@ const ValueTransferBillInfo = ({
       taxAmount: 0,
       taxAfterDiscount: 0,
       sponsorshipAmount: 0,
-      baseUnitPrice:
-        items?.sku?.skuPrice ||
-          (items?.newVisitTariff &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM &&
-            items?.visitCharge &&
-            apiSchemaData?.orderType !== MedexOrderType.CUSTOM)
-          ? items?.sku?.skuPrice
-            ? items?.sku?.skuPrice
-            : items?.visitCharge
-          : items?.skuPrice,
+      baseUnitPrice: skuItem?.skuPrice,
       discountAmount: 0,
       sponsorshipInfo: {
         sponsorship: selectedAgreement?.sponsershipPercentage ? selectedAgreement?.sponsershipPercentage : selectedAgreement?.sponsorshipPercent,
       },
-      packageCategory: items?.sku?.packageCategory,
-      isZenApplicable: items?.sku?.isZenApplicable
+      packageCategory: skuItem?.packageCategory,
+      isZenApplicable: skuItem?.isZenApplicable,
+      netValue:
+        Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity): 1),
     };
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
@@ -1040,7 +1017,7 @@ const ValueTransferBillInfo = ({
       customerAmount: 0,
       // discountRules: selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountRules : []
     };
-
+    
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
 
@@ -1159,7 +1136,7 @@ const ValueTransferBillInfo = ({
 
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-        
+
         if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
           presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
           presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
@@ -1167,7 +1144,7 @@ const ValueTransferBillInfo = ({
           presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
           presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
         }
-        
+
         // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
         //   presentItem?.rateCardInfo?.rateCardId,
         //   presentItem?.itemId
@@ -1179,16 +1156,16 @@ const ValueTransferBillInfo = ({
         //   updatedItem?.sku?.isDiscountApplicable &&
         //   updatedItem?.sku?.discountPercent >= 0
         // ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              discount?.discountInfo?.discountValue) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
         // }
 
