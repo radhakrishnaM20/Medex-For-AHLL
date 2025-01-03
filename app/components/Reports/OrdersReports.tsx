@@ -464,7 +464,12 @@ function OrdersReports() {
               setAlertMessageStatus(true);
               return;
             }
-            await downloadFile(response);
+            if (response.url.length > 0) {
+              await downloadFile(response);
+            } else {
+              setAlertMessage("No Data found to generate report.");
+              setAlertMessageStatus(true);
+            }
           }
 
         } catch (error) {
