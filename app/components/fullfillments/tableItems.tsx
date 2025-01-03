@@ -125,7 +125,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
     setStatusesArray(statusesObj);
   };
   const onItemSelected = async (items: any) => {
-
+    debugger;
     let careProviderInfo = {
       careProviderName: items?.doctorName,
       careProviderId: items?.doctorId,
@@ -166,7 +166,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       await ordersService.updateCareProvider(
         consultationData?.orderInfo?.orderId,
         consultationData?.lineItemInfo?.lineItemId,
-        consultationData?.lineItemInfo?.lineItemType !== Sku_Type?.CONSULTATION ? consultationData?.itemInfo?.itemId : null,
+        (consultationData?.lineItemInfo?.lineItemType !== Sku_Type?.CONSULTATION && consultationData?.lineItemInfo?.lineItemType !== Sku_Type?.PROCEDURE) ? consultationData?.itemInfo?.itemId : null,
         consultationData?.fulfillmentId,
         careProviderInfo,
         configuration,
@@ -310,7 +310,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                 </td>
                                 <td className="px-2 py-4 break-words w-96 text-sm text-gray-500">
                                   {res?.itemName}
-                                  {res?.itemType === Sku_Type?.CONSULTATION ? (
+                                  {(res?.itemType === Sku_Type?.CONSULTATION || res?.itemType === Sku_Type?.PROCEDURE) ? (
                                     <div>
                                       <button
                                         onClick={(e) => {
@@ -388,11 +388,8 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                   </div>
                                 )}
                               {(items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION &&
-                                (items?.orderInfo?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ||
-                                  items?.orderInfo?.orderType ===
-                                  MedexOrderType.RETAIL)) ? (
+                                Sku_Type.CONSULTATION || items?.itemInfo?.itemType ===
+                                Sku_Type.PROCEDURE) ? (
                                 <div>
 
                                   {items?.itemInfo?.careProviderInfo
@@ -429,11 +426,8 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                   }
                                 </div>
                               ) : (items?.itemInfo?.itemType ===
-                                Sku_Type.CONSULTATION &&
-                                (items?.orderInfo?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ||
-                                  items?.orderInfo?.orderType ===
-                                  MedexOrderType.RETAIL)) ? (
+                                Sku_Type.CONSULTATION || items?.itemInfo?.itemType ===
+                                Sku_Type.PROCEDURE) ? (
                                 <div>
                                   Doctor{" "}
                                   <span>
