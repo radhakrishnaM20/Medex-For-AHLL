@@ -452,7 +452,7 @@ function StatusActionCenter({
                     ? cardiologyData?.customerInfo?.fullName
                     : "--"}{" "}
                   (
-                  {calculateAge(cardiologyData?.customerInfo?.dobInEpoch)
+                  {calculateAge(cardiologyData?.customerInfo?.appUserInfo?.ageDay,cardiologyData?.customerInfo?.appUserInfo?.ageMonth,cardiologyData?.customerInfo?.appUserInfo?.ageYear)
                   }{" "}
                   |{" "}
                   {cardiologyData?.customerInfo?.gender

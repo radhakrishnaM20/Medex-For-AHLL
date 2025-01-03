@@ -461,7 +461,7 @@ function StatusActionCenter({
                       ? radiologyData?.customerInfo?.fullName
                       : "--"}{" "}
                     (
-                    {calculateAge(radiologyData?.customerInfo?.dobInEpoch)
+                    {calculateAge(radiologyData?.customerInfo?.appUserInfo?.ageDay,radiologyData?.customerInfo?.appUserInfo?.ageMonth,radiologyData?.customerInfo?.appUserInfo?.ageYear)
                     }{" "}
                     |{" "}
                     {radiologyData?.customerInfo?.gender

@@ -63,7 +63,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             <dt className="text-sm font-medium text-secondary-500">Customer</dt>
             <dd className="mt-1 text-sm text-secondary-900">
               {customerDetails?.customerInfo?.fullName} (
-              {calculateAge(customerDetails?.customerInfo?.dobInEpoch)}{" "}
+              {calculateAge(customerDetails?.customerInfo?.appUserInfo?.ageDay,customerDetails?.customerInfo?.appUserInfo?.ageMonth,customerDetails?.customerInfo?.appUserInfo?.ageYear)}{" "}
               | {customerDetails?.customerInfo?.gender})
             </dd>
             <div className="relative flex items-start grid grid-cols-9 ml-2">

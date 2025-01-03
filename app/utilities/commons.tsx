@@ -7,32 +7,17 @@ export const safeArrayValue = (value: any) => value?.length && !!value;
 //     const today = moment();
 //     return today.diff(moment(epoch * 1000), "year");
 // }
-
-export const calculateAge = (epoch: any) => {
-  // debugger;
-  // Convert the epoch timestamp to a Moment object in the local time zone
-  const dob = moment.unix(epoch).local(); // Moment object in local time zone
-
-  // Get today's date in the local time zone
-  const today = moment().local(); // Current date in local time zone
-
-  // Calculate the difference using moment.duration()
-  const duration = moment.duration(today.diff(dob));
-
-  // Get the years, months, and days
-  const years = duration.years();
-  const months = duration.months();
-  const days = duration.days();
-
+export const calculateAge = (days:any,months:any,years:any) => {
+  debugger;
   let ageParts = [];
 
   if (years > 0) {
     ageParts.push(`${years}Yrs`);
   }
-  if (months >= 0) {
+  if (months > 0 || (years > 0 && months >= 0)) {
     ageParts.push(`${months}Mths`);
   }
-  if (days >= 0) {
+  if (days > 0 || (months > 0 && days >= 0)) {
     ageParts.push(`${days}Days`);
   }
 

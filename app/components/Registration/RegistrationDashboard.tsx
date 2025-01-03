@@ -1003,7 +1003,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("");
       }
     }
-
+    debugger;
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
     console.log(
       e.dobInEpoch,
@@ -1047,7 +1047,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (generalDetails?.dob) {
-      const givenDate = new Date(generalDetails?.dob);
+      const [day, month, year] = generalDetails?.dob.split("/");
+      const givenDate = new Date(`${year}-${month}-${day}`);
+      // const givenDate = new Date(generalDetails?.dob);
       const today = new Date();
 
       const yearDifference = today.getFullYear() - givenDate.getFullYear();
@@ -2879,7 +2881,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let years = duration.years();
     let months = duration.months();
     let days = Number(duration.days());
-    
+
     if (Number(years) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
 
@@ -2935,32 +2937,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
-  
+
     if (years >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       resetState("Year(s) should not be more than 15.");
       return;
     }
-  
+
     // Set age and details in the state
     setAgeYear(years);
     setAgeMonth(months);
     setAgeDay(days);
-   
+
     let dateValue = dobMoment.format("DD/MM/YYYY"); //.add(12, "hours")
 
     setGeneralDetails({
       ...generalDetails,
       dob: dateValue,
-      dobInEpoch: dobMoment.unix(), 
+      dobInEpoch: dobMoment.unix(),
       ahllDobInEpoch: dobMoment.unix(),
     });
     setDobValidation(() => false);
   }
+
   function calculateDOBFromAge(
     years: number | null,
     months: number | null,
     days: number | null
   ): Date {
+    // debugger;
     if (years?.length || months?.length || days?.length) {
       setNewDateSelected(true);
       setAuthenticatedDOB(false);
@@ -3043,12 +3047,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .subtract(months, "months")
       .subtract(days, "days");
 
-    // Check if the resulting date is February 29th and if the year is a non-leap year
-    if (dob.date() === 29 && dob.month() === 1) {
-      // 1 is for February (0-based index)
-      dob = dob.subtract(1, "days"); // Adjust to February 28th in non-leap years
-    }
-
+    // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
       dateValue = null;
 
@@ -3059,6 +3058,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: null,
       });
     } else {
+      if (years && months) {
+        dob = dob.subtract(1, "days");
+      }
       dateValue = dob.format("DD/MM/YYYY");
       setGeneralDetails({
         ...generalDetails,
@@ -3075,17 +3077,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(() => false);
     }
   }
-  // console.log(
-  //   dobValidation,
-  //   dateValue,
-  //   generalDetails,
-  //   moment(dateValue, "DD/MM/YYYY")
-  //     .add(8, 'hours')  // Add 5 hours
-  //     .add(30, 'minutes')  // Add 30 minutes
-  //     .unix(),
-  //   moment(dateValue, "DD/MM/YYYY").valueOf() / 1000,
-  //   "calculateDOBFromAgecalculateDOBFromAge"
-  // );
+
   function validateBabyAge(
     years: number | null,
     months: number | null,
@@ -5080,11 +5072,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <span className="text-red-700 flex">*</span>
                                 </label>
                                 {console.log(
-                                    dateValue,
-                                    generalDetails?.dob,
-                                    "rendering",
-                                    "dob to render"
-                                  )}
+                                  dateValue,
+                                  generalDetails?.dob,
+                                  "rendering",
+                                  "dob to render"
+                                )}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (

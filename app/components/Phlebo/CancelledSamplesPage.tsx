@@ -1694,7 +1694,7 @@ position:absolute;
                 <div className="info-row " style={{ fontFamily: 'Bahnschrift, sans-serif' }}>
                     {contest?.customerInfo?.fullName}
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{calculateAge(contest?.customerInfo?.dobInEpoch)}
+                    {contest?.customerInfo?.gender === "Male" ? "M" : (contest?.customerInfo?.gender === "Female" ? "F" : "O")}/{calculateAge(contest?.customerInfo?.appUserInfo?.ageDay,contest?.customerInfo?.appUserInfo?.ageMonth,contest?.customerInfo?.appUserInfo?.ageYear)}
                   </div>
                 <div className="barcode-wrapper">
                   <Barcode

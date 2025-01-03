@@ -20,7 +20,29 @@ const RegistrationPopup = (schemaData: any) => {
   // }
 
 
-  function calculateAge(epoch: any) {
+  function calculateAge(days:any,months:any,years:any): string {
+   
+    let ageParts = [];
+
+    if (years > 0) {
+      ageParts.push(`${years}Yrs`);
+    }
+    if (months > 0 || (years > 0 && months >= 0)) {
+      ageParts.push(`${months}Mths`);
+    }
+    if (days > 0 || (months > 0 && days >= 0)) {
+      ageParts.push(`${days}Days`);
+    }
+
+    // If ageParts is empty, it means the age is 0 days
+    if (ageParts.length === 0) {
+      return "0 Days";
+    }
+
+    return ageParts.join(" ");
+  }
+
+  function calculateAge1(epoch: any) {
     // debugger;
     // Convert the epoch timestamp to a Moment object in the local time zone
     const dob = moment.unix(epoch).local(); // Moment object in local time zone
@@ -36,8 +58,24 @@ const RegistrationPopup = (schemaData: any) => {
     const months = duration.months();
     const days = duration.days();
 
-    // Return the age in the format: years, months, days
-    return `${years}Yrs ${months}Mths ${days}Days`;
+    let ageParts = [];
+
+    if (years > 0) {
+      ageParts.push(`${years}Yrs`);
+    }
+    if (months >= 0) {
+      ageParts.push(`${months}Mths`);
+    }
+    if (days >= 0) {
+      ageParts.push(`${days}Days`);
+    }
+
+    // If ageParts is empty, it means the age is 0 days
+    if (ageParts.length === 0) {
+      return "0 Days";
+    }
+
+    return ageParts.join(" ");
   }
 
   function epochToDate(epoch: any) {
@@ -96,7 +134,7 @@ const RegistrationPopup = (schemaData: any) => {
         <div className="text-start text-md font-medium text-gray-500">Age:</div>
         <div className="text-start text-md text-gray-900 underline inline-flex">
           {
-            calculateAge(schemaData?.schemaData?.appUserInfo?.dobInEpoch)
+            calculateAge(schemaData?.schemaData?.appUserInfo?.ageDay,schemaData?.schemaData?.appUserInfo?.ageMonth,schemaData?.schemaData?.appUserInfo?.ageYear)
           }
         </div>
         <div className="text-start text-md font-medium text-gray-500">

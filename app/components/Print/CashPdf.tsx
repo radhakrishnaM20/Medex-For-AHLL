@@ -445,7 +445,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                         : "--"}
                     </div>
                     <div className="lg:text-xs  print:text-[.6rem] font-serif">
-                      {calculateAge(cashPdfData?.customerInfo?.dobInEpoch)? calculateAge(cashPdfData?.customerInfo?.dobInEpoch): "--"}
+                      {calculateAge(cashPdfData?.customerInfo?.appUserInfo?.ageDay,cashPdfData?.customerInfo?.appUserInfo?.ageMonth,cashPdfData?.customerInfo?.appUserInfo?.ageYear)? calculateAge(cashPdfData?.customerInfo?.appUserInfo?.ageDay,cashPdfData?.customerInfo?.appUserInfo?.ageMonth,cashPdfData?.customerInfo?.appUserInfo?.ageYear): "--"}
                       /
                       {cashPdfData?.customerInfo?.gender
                         ? cashPdfData?.customerInfo?.gender

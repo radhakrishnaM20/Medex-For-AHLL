@@ -469,9 +469,9 @@ const CreditNotePdf = ({
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
-                              {calculateAge(ordersData?.customerInfo?.dobInEpoch)
+                              {calculateAge(ordersData?.customerInfo?.appUserInfo?.ageDay,ordersData?.customerInfo?.appUserInfo?.ageMonth,ordersData?.customerInfo?.appUserInfo?.ageYear)
                                 ? calculateAge(
-                                  ordersData?.customerInfo?.dobInEpoch
+                                  ordersData?.customerInfo?.appUserInfo?.ageDay,ordersData?.customerInfo?.appUserInfo?.ageMonth,ordersData?.customerInfo?.appUserInfo?.ageYear
                                 )
                                 : "0"}{" "}
                               /{" "}
