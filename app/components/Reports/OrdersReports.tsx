@@ -27,6 +27,7 @@ import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
 import { saveAs } from 'file-saver';  // Import FileSaver.js
 import reportsfilterData from "./reportsData.json";
+import blobService from "../../services/blob.service";
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -318,6 +319,17 @@ function OrdersReports() {
     }
   };
 
+  async function downloadFile(response: any) {
+    let fileName: any = response.url.split("medeblobcontainer/")[1];
+    const link = document.createElement('a');
+    link.href = response.url;
+    link.download = fileName; // The name of the downloaded file
+    link.click(); // T
+    setTimeout(async () => {
+      let result: any = await blobService.deleteURL({ container: "medeblobcontainer", blob: fileName });
+    },15000)
+  }
+
   const generateReport = async () => {
     setLoading(() => true);
     try {
@@ -426,32 +438,17 @@ function OrdersReports() {
 
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
-
-          console.log('Response type:', typeof response);
-
-          // Check if response is a string (for text-based responses like errors)
-          if (typeof response === 'string') {
-            console.log('Response size (characters):', response.length);
-            console.log('Response preview:', response.substring(0, 100)); // First 100 characters
-            setAlertMessage("Failed to generate report. Please try again.");
-            setAlertMessageStatus(true);
-            return;
+          if (response) {
+            // Check if response is a string (for text-based responses like errors)
+            if (typeof response === 'string') {
+              console.log('Response size (characters):', response.length);
+              console.log('Response preview:', response.substring(0, 100)); // First 100 characters
+              setAlertMessage("Failed to generate report. Please try again.");
+              setAlertMessageStatus(true);
+              return;
+            }
+            await downloadFile(response);
           }
-          const fileName = `${reportInfo?.view_name || 'report'}_${new Date().toISOString().replace(/[:.]/g, "-")}.zip`;
-          const blob = new Blob([response], { type: 'application/zip' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = fileName; // The name of the downloaded file
-          link.click(); // T
-          // Check if response is a valid Blob (binary data, such as a ZIP file)
-          // if (response instanceof Blob) {
-          
-          // } else if (Array.isArray(response)) {
-          //   console.log('Response preview:', response.slice(0, 5)); // Preview first 5 items
-          // } else {
-          //   setAlertMessage("Unexpected response format.");
-          //   setAlertMessageStatus(true);
-          // }
 
         } catch (error) {
           console.error('Error during report generation:', error);
