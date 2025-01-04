@@ -7,8 +7,8 @@ export const safeArrayValue = (value: any) => value?.length && !!value;
 //     const today = moment();
 //     return today.diff(moment(epoch * 1000), "year");
 // }
-export const calculateAge = (days:any,months:any,years:any) => {
-  debugger;
+export const calculateAge = (days: any, months: any, years: any) => {
+  // debugger;
   let ageParts = [];
 
   if (years > 0) {
@@ -21,13 +21,60 @@ export const calculateAge = (days:any,months:any,years:any) => {
     ageParts.push(`${days}Days`);
   }
 
-  // If ageParts is empty, it means the age is 0 days
   if (ageParts.length === 0) {
     return "0 Days";
   }
 
   return ageParts.join(" ");
 }
+
+export const calculateAgeByDOB = (dob: any) => {
+  // console.log("calculateAgeByDOB", moment(dob)?.format('DD/MM/YYYY'));
+  if (dob == null || dob === undefined) {
+    return;
+  }
+  let dobString: any
+  if (dob?.includes("/")) {
+    dobString = dob;
+  } else {
+    dobString = moment(dob)?.format('DD/MM/YYYY');
+  }
+
+  const [day, months, years]: any = dobString?.split("/");
+
+  const dobDate = new Date(years, months - 1, day);
+  // debugger;
+  let monthAge: any;
+  let yearAge: any;
+  let dateAge: any;
+
+  let dobMoment = moment(dobDate);
+
+  let today = moment(); // Today's date as a Moment.js object
+
+  let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
+  yearAge = duration.years();
+  monthAge = duration.months();
+  dateAge = Number(duration.days());
+
+  let ageParts = [];
+  if (yearAge > 0) {
+    ageParts.push(`${yearAge}Yrs`);
+  }
+  if (monthAge > 0 || (years > 0 && monthAge >= 0)) {
+    ageParts.push(`${monthAge}Mths`);
+  }
+  if (dateAge > 0 || (monthAge > 0 && dateAge >= 0)) {
+    ageParts.push(`${dateAge}Days`);
+  }
+
+  if (ageParts?.length === 0) {
+    return "0 Days";
+  }
+  return ageParts.join(" ");
+
+}
+
 
 export const dobInEpochToAge = (dob: any) => {
 

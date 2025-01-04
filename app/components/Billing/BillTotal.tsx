@@ -173,6 +173,7 @@ const BillTotal = ({
   };
   let localTotalBillAmount = 0;
   let localSponshipAmount = 0;
+  let localCustomerToPayAmount = 0;
   let localTotalPaidAmount = 0;
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
@@ -1135,6 +1136,17 @@ const BillTotal = ({
     localTotalBillAmount = tableItemData?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.netValue) || 0;
       return accumulator + total;
+    }, 0);
+  }
+  // console.log(localSponshipAmount, "localSponshipAmount");
+  const getTotalCustomerToPayAmount = () => {
+    localCustomerToPayAmount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.sponsorshipAmount) || 0;
+      if (item?.sponsorshipInfo?.sponsorship > 0) {
+        return accumulator + total;
+      } else {
+        return accumulator;
+      }
     }, 0);
   }
   // console.log(localSponshipAmount, "localSponshipAmount");

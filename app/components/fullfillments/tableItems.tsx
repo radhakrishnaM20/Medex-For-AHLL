@@ -125,7 +125,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
     setStatusesArray(statusesObj);
   };
   const onItemSelected = async (items: any) => {
-    debugger;
+    // debugger;
     let careProviderInfo = {
       careProviderName: items?.doctorName,
       careProviderId: items?.doctorId,

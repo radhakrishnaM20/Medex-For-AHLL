@@ -51,6 +51,7 @@ const CancelRemarksDialogBox = ({
     refundMode: "",
     documents: [],
   });
+  const [controlDisbale, setControlDisbale] = useState(false);
 
   let getScopes: any = [];
 
@@ -85,6 +86,7 @@ const CancelRemarksDialogBox = ({
     });
   };
 
+  console.log(disabled, "disbaleddisbaleddisbaleddisbaleddisbaled");
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -97,7 +99,7 @@ const CancelRemarksDialogBox = ({
     }
     let lineItemLength: any = 0;
     lineItemLength = ApiData?.lineItems?.length
-    if (disabled === true) {
+    if (controlDisbale === true) {
       setRefBillNo(() => ApiData?.cancelRefBillNo);
       getOrderdetailsByBillNo(ApiData?.cancelRefBillNo);
     }
@@ -117,7 +119,7 @@ const CancelRemarksDialogBox = ({
   };
 
   const handleValidation = async () => {
-   
+
     setOpenModal(() => true);
     let patientDepositExists = false
     if (Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 || ApiData?.dueAmount > 0) {
@@ -136,6 +138,7 @@ const CancelRemarksDialogBox = ({
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
+        setOpenModal(() => false);
       }
       else if (
         (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE &&
@@ -148,6 +151,7 @@ const CancelRemarksDialogBox = ({
       ) {
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
+        setOpenModal(() => false);
         return;
       } else if (
         reason?.length == 0 ||
@@ -157,6 +161,7 @@ const CancelRemarksDialogBox = ({
       ) {
         setAlertMessage("Please Select Reason For Cancellation");
         setAlertMessageStatus(true);
+        setOpenModal(() => false);
         return;
       }
       else if (
@@ -168,6 +173,7 @@ const CancelRemarksDialogBox = ({
       ) {
         setAlertMessage("Please Enter New Bill.No");
         setAlertMessageStatus(true);
+        setOpenModal(() => false);
         return;
       } else {
         ApiData.refundInfo = refundDetailsBank;
@@ -193,7 +199,7 @@ const CancelRemarksDialogBox = ({
           setAlertMessageStatus(true);
         }
       } else {
-        if (disabled === false) {
+        if (controlDisbale === false) {
           setAlertMessage("Please enter bill no");
           setAlertMessageStatus(true);
         }
@@ -206,7 +212,13 @@ const CancelRemarksDialogBox = ({
   }
   const close = () => {
     setOpenCancelRemarks(false);
+    setOpenModal(() => false);
   };
+  useEffect(() => {
+    console.log("Disabled State Updated:", disabled);
+    setControlDisbale(() => disabled);
+  }, [disabled, ApiData]);
+
   return (
     <>
       <div>
@@ -241,7 +253,7 @@ const CancelRemarksDialogBox = ({
 
                   <div className="absolute top-0 right-0 m-3 flex items-center">
                     <button
-                      type="button" 
+                      type="button"
                       className="btn-close box-content w-6 h-7 text-gray-900 border-none rounded-none opacity-50 focus:shadow-none focus:outline-none focus:opacity-100 hover:text-black hover:opacity-75 hover:no-underline"
                       onClick={() => close()}
                     >
@@ -279,7 +291,7 @@ const CancelRemarksDialogBox = ({
                                       id="reason"
                                       name="reason"
                                       required
-                                      disabled={disabled}
+                                      disabled={controlDisbale}
                                       value={reason}
                                       className="w-full mt-1 p-2 border rounded-md"
                                       placeholder="Please select reason"
@@ -316,7 +328,7 @@ const CancelRemarksDialogBox = ({
                               <select
                                 id="refundMode"
                                 name="refundMode"
-                                disabled={disabled}
+                                disabled={controlDisbale}
                                 value={refundDetailsBank?.refundMode ? refundDetailsBank?.refundMode : ApiData?.refundInfo?.refundMode}
                                 onChange={(e) => getBankDetails(e)}
                                 className="w-full mt-1 p-2 border rounded-md"
@@ -346,7 +358,7 @@ const CancelRemarksDialogBox = ({
                                       id="reason"
                                       name="reason"
                                       required
-                                      disabled={disabled}
+                                      disabled={controlDisbale}
                                       value={reason}
                                       className="w-full mt-1 p-2 border rounded-md"
                                       placeholder="Please select reason"
@@ -380,7 +392,7 @@ const CancelRemarksDialogBox = ({
                                 name="txtRefBillNo"
                                 maxLength={20}
                                 id="txtRefBillNo"
-                                disabled={disabled}
+                                disabled={controlDisbale}
                                 className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                                 value={refBillNo}
                                 onChange={(e: any) => {
@@ -391,7 +403,7 @@ const CancelRemarksDialogBox = ({
                             </div>
                             <div className="col-span-1">
                               {
-                                disabled === false && refBillNo ? (<button
+                                controlDisbale === false && refBillNo ? (<button
                                   type="button"
 
                                   onClick={() => getOrderdetailsByBillNo(refBillNo)}
@@ -463,13 +475,12 @@ const CancelRemarksDialogBox = ({
                             </div> : ApiData?.status === MedexOrderStatus?.CANCELLATION_IN_PROGRESS && refBillNo && !refBillDetail ? 'Bill No is not validated' : null
                           }
 
-
                           <Message
                             ApiData={ApiData}
                             refundDetailsBank={refundDetailsBank}
                             setRefundDetailsBank={setRefundDetailsBank}
                             getBankDetails={getBankDetails}
-                            disabled={disabled}
+                            disabled={controlDisbale}
                           />
 
                         </>
@@ -489,7 +500,7 @@ const CancelRemarksDialogBox = ({
                   </div>
                   <div className="flex justify-center">
                     {
-                      disabled === false ? (
+                      controlDisbale === false ? (
                         disableSubmitButton === false ?
                           <button
                             type="button"

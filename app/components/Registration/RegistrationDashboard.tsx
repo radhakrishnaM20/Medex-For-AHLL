@@ -1003,7 +1003,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("");
       }
     }
-    debugger;
+    // debugger;
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
     console.log(
       e.dobInEpoch,
@@ -1047,7 +1047,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (generalDetails?.dob) {
-      const [day, month, year] = generalDetails?.dob.split("/");
+      const [day, month, year] = moment(generalDetails?.dob)?.format('DD/MM/YYYY')?.split("/");
       const givenDate = new Date(`${year}-${month}-${day}`);
       // const givenDate = new Date(generalDetails?.dob);
       const today = new Date();
@@ -2215,7 +2215,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
-      dobInEpochToAge(dob);
+      calculateAge(patient?.appUserInfo?.dob);
+      // dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -2868,21 +2869,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  function calculateAge(dob: Date): string {
+  function calculateAge(dob: any) {
     // debugger;
-    if (dob == null || dob === "") {
+    if (dob == null || dob === undefined) {
       return;
     }
-    let dobMoment = moment(dob);
+    
+    let dobString: any
+    if (typeof dob === "string" && dob?.includes("/")) {
+      dobString = dob;
+    } else {
+      dobString = moment(dob)?.format('DD/MM/YYYY');
+    }
+    console.log(dobString,"calculateAgecalculateAge");
+    const [day, months, years]: any = dobString?.split("/");
+
+    const dobDate = new Date(years, months - 1, day);
+    // debugger;
+    let monthAge: any;
+    let yearAge: any;
+    let dateAge: any;
+    
+    let dobMoment = moment(dobDate);
 
     let today = moment(); // Today's date as a Moment.js object
+   
 
-    let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
-    let years = duration.years();
-    let months = duration.months();
-    let days = Number(duration.days());
-
-    if (Number(years) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+    let duration = moment.duration(today.diff(dobMoment));
+    yearAge = duration.years();
+    monthAge = duration.months();
+    dateAge = Number(duration.days());
+    if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
 
       setAgeDay(0);
@@ -2899,7 +2916,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(() => true);
       return;
     } else {
-      if (years > 125) {
+      if (yearAge > 125) {
         setAgeMonth(0);
 
         setAgeDay(0);
@@ -2917,8 +2934,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
 
-      if (years === 125) {
-        if (months > 0 || days > 0) {
+      if (yearAge === 125) {
+        if (monthAge > 0 || dateAge > 0) {
           setAgeMonth(0);
 
           setAgeDay(0);
@@ -2938,17 +2955,17 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    if (years >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+    if (yearAge >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       resetState("Year(s) should not be more than 15.");
       return;
     }
 
     // Set age and details in the state
-    setAgeYear(years);
-    setAgeMonth(months);
-    setAgeDay(days);
+    setAgeYear(yearAge);
+    setAgeMonth(monthAge);
+    setAgeDay(dateAge);
 
-    let dateValue = dobMoment.format("DD/MM/YYYY"); //.add(12, "hours")
+    let dateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
 
     setGeneralDetails({
       ...generalDetails,
