@@ -344,7 +344,7 @@ function OrdersReports() {
     link.click(); // T
     setTimeout(async () => {
       let result: any = await blobService.deleteURL({ container: "medeblobcontainer", blob: fileName });
-    },15000)
+    },60000);
   }
 
   const generateReport = async () => {
