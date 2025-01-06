@@ -1085,6 +1085,7 @@ const BillTotal = ({
     calculatRefundedSponsorAmount();
     calculatAmountDue();
     postBillDiscountAmount();
+    getTotalCustomerToPayAmount();
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -1115,7 +1116,7 @@ const BillTotal = ({
     setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
 
     setApiSchemaData((apiSchemaData: any) => ({
-      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
+      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localCustomerToPayAmount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
       refundableAmount: localTotalRefundableAmount,
     }));
   }, [totalBillAmount,
@@ -1141,12 +1142,8 @@ const BillTotal = ({
   // console.log(localSponshipAmount, "localSponshipAmount");
   const getTotalCustomerToPayAmount = () => {
     localCustomerToPayAmount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(item?.sponsorshipAmount) || 0;
-      if (item?.sponsorshipInfo?.sponsorship > 0) {
-        return accumulator + total;
-      } else {
-        return accumulator;
-      }
+      const total = Number(item?.customerAmount) || 0;
+      return accumulator + total;
     }, 0);
   }
   // console.log(localSponshipAmount, "localSponshipAmount");
