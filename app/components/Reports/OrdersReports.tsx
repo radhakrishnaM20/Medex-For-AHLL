@@ -327,7 +327,7 @@ function OrdersReports() {
     link.click(); // T
     setTimeout(async () => {
       let result: any = await blobService.deleteURL({ container: "medeblobcontainer", blob: fileName });
-    },15000)
+    },60000);
   }
 
   const generateReport = async () => {
@@ -447,7 +447,12 @@ function OrdersReports() {
               setAlertMessageStatus(true);
               return;
             }
-            await downloadFile(response);
+            if (response.url.length > 0) {
+              await downloadFile(response);
+            } else {
+              setAlertMessage("No Data found to generate report.");
+              setAlertMessageStatus(true);
+            }
           }
 
         } catch (error) {
