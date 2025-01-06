@@ -241,8 +241,8 @@ function OrdersReports() {
     setSelectedFields(() => []);
     setReportName(() => event.target.value);
     setReportSelected(true);
-    const selectedOption = reports.find(
-      (report) => report.reportname === event.target.value
+    const selectedOption = reports?.find(
+      (report:any) => report?.reportname === event?.target.value
     );
     setSelectAllClicked(false);
     fetchReportsData(selectedOption);
@@ -250,24 +250,7 @@ function OrdersReports() {
     getFavListOnSelection(event.target.value);
     setFacilitySelected([]);
     setSubStoreSelected([]);
-    setSelectedFavList()
-    // if (event.target.value === "Daily Summary") {
-
-    //     let body = {
-    //         from: dateFilters?.from,
-    //         to: dateFilters?.to
-    //     };
-    //     if (selectedFacilityId) {
-    //         body['facilityId'] = selectedFacilityId;
-    //     }
-    //     if (dateParamField) {
-    //         body['dateField'] = dateParamField;
-    //     }
-
-    //     // Fetch daily summary report data from API
-    //     let finalData = await ordersService.getDailySummaryReport(body);
-    //     setFacilityIDsForSummaryData(finalData?.data?.data);
-    // }
+    setSelectedFavList();
   };
 
   const handleCategoryChange = async (event: any) => {
@@ -342,9 +325,6 @@ function OrdersReports() {
     link.href = response.url;
     link.download = fileName; // The name of the downloaded file
     link.click(); // T
-    setTimeout(async () => {
-      let result: any = await blobService.deleteURL({ container: "medeblobcontainer", blob: fileName });
-    },60000);
   }
 
   const generateReport = async () => {
@@ -369,7 +349,7 @@ function OrdersReports() {
             // )} }`;
             filters = {
               filters: {
-                "Center Name": [
+                [`${reportInfo?.view_name === "patientDetailsReport" ? "Current Patient Category" : "Center Name"}`]: [
                   {
                     operator: "_in",
                     value: JSON.stringify(selectedFacilityName),

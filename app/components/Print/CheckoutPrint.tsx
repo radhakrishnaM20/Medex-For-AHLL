@@ -341,10 +341,10 @@ const CheckoutPrint = ({ }: any) => {
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {calculateAge(
-                                  paymentsData?.customerInfo?.dobInEpoch
+                                  paymentsData?.customerInfo?.appUserInfo?.ageDay,paymentsData?.customerInfo?.appUserInfo?.ageMonth,paymentsData?.customerInfo?.appUserInfo?.ageYear
                                 )
                                   ? calculateAge(
-                                    paymentsData?.customerInfo?.dobInEpoch
+                                    paymentsData?.customerInfo?.appUserInfo?.ageDay,paymentsData?.customerInfo?.appUserInfo?.ageMonth,paymentsData?.customerInfo?.appUserInfo?.ageYear
                                   )
                                   : "--"}{" "}
                                 /{" "}

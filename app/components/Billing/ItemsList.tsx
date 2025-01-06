@@ -115,12 +115,12 @@ const ItemsList = ({
              
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
                 console.log(taxAmount, data?.sponsorTaxAmount, ApiData, data, "ApiData?.discountInfo?.planCategory");
-                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount ? data?.sponsorTaxAmount : 0)) * (100 - Number(data?.discountInfo?.discount))) / 100)?.toFixed(2));
-                data.sponsorTaxAmount = Number(Number((taxAfterDiscount * (data?.sponsorshipInfo?.sponsorship)||0) / 100))?.toFixed(2);
-                data.priceAfterDiscount = Number((Number(data.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
-                data.totalAfterDiscount = Number(Number((Number(data.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
-                data.sponsorshipAmount = Number(Number((Number(data.totalAfterDiscount) * Number((data?.sponsorshipInfo?.sponsorship||0) / 100)))?.toFixed(2));
-                data.customerAmount = Number((Number(data.totalAfterDiscount) - Number(data?.sponsorshipAmount))?.toFixed(2));
+                data.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100)?.toFixed(2));
+                data.sponsorTaxAmount = Number(Number((data?.sponsorTaxAmount * (data?.sponsorshipInfo?.sponsorship)||0) / 100)*((100 - Number(data?.discountInfo?.discount))/100))?.toFixed(2);
+                data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
+                data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
+                data.sponsorshipAmount = Number(Number((Number(data?.totalAfterDiscount) * Number((data?.sponsorshipInfo?.sponsorship||0) / 100)))?.toFixed(2));
+                data.customerAmount = Number((Number(data?.totalAfterDiscount) - Number(data?.sponsorshipAmount))?.toFixed(2));
 
               } else if (data?.discountInfo?.discountType === DiscountType?.RUPEE && data?.discountInfo?.discount > 0) {
                 data.taxAfterDiscount = Number((Number(taxAmount) - Number(data?.discountInfo?.discount)) < 0 ? 0 : (Number(taxAfterDiscount) - Number(data?.discountInfo?.discount)));
