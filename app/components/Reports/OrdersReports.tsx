@@ -325,9 +325,6 @@ function OrdersReports() {
     link.href = response.url;
     link.download = fileName; // The name of the downloaded file
     link.click(); // T
-    setTimeout(async () => {
-      let result: any = await blobService.deleteURL({ container: "medeblobcontainer", blob: fileName });
-    },60000);
   }
 
   const generateReport = async () => {
@@ -352,7 +349,7 @@ function OrdersReports() {
             // )} }`;
             filters = {
               filters: {
-                "Center Name": [
+                [`${reportInfo?.view_name === "patientDetailsReport" ? "Current Patient Category" : "Center Name"}`]: [
                   {
                     operator: "_in",
                     value: JSON.stringify(selectedFacilityName),
