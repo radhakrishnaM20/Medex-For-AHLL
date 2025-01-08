@@ -180,9 +180,10 @@ function OrdersReports() {
         setDateParams(dateArray);
 
         const response = await getTableColumns(queryData.view_name);
-        const toRemove = new Set(
-          dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-        );
+        const toRemove = [];
+        // new Set(
+        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
+        // );
 
         availableFields = response
           .filter(
