@@ -420,9 +420,6 @@
                 "column_name": "refappointmentid"
             },
             {
-                "column_name": "CAPApp Package Id"
-            },
-            {
                 "column_name": "Region Name"
             },
             {
@@ -451,12 +448,6 @@
             },
             {
                 "column_name": "Pri. Plan Validity Start1"
-            },
-            {
-                "column_name": "id"
-            },
-            {
-                "column_name": "updateddate"
             }
         ]
     },
