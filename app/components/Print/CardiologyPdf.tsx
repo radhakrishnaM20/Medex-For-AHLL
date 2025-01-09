@@ -2,7 +2,7 @@ import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import cardiologyService from "../../services/cardiology.service";
 import { useAppSelector } from "../../redux/hooks";
-import { dobInEpochToAge } from "../../utilities/commons";
+import { dobInEpochToAge,calculateAge } from "../../utilities/commons";
 import emrService from "../../services/emr.service";
 
 import { saveAs } from "file-saver";
@@ -315,7 +315,7 @@ const CardiologyPdf = ({ cardiologyData,
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                                                {dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}
+                                                                {calculateAge(cardiologyData?.customerInfo?.appUserInfo?.ageDay,cardiologyData?.customerInfo?.appUserInfo?.ageMonth,cardiologyData?.customerInfo?.appUserInfo?.ageYear)}
                                                             </td>
                                                         </tr>
                                                         <tr>

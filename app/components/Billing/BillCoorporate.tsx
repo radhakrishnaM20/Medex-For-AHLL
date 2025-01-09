@@ -615,7 +615,7 @@ const BillInfo = ({
   console.log(apiData?.discountInfo, "input data while applying disc plan");
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-debugger;
+// debugger;
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (apiData?.discountInfo?.planId !== undefined && apiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {

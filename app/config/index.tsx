@@ -520,7 +520,9 @@ class CONFIG {
       path: {
         uploadBlob: "blob/upload",
         linkToPdf: "reports/linkToPdf",
-        urlToBlobLink: "reports/urlToBlobLink"
+        urlToBlobLink: "reports/urlToBlobLink",
+        deleteBlob: "files",
+
       },
     };
   }

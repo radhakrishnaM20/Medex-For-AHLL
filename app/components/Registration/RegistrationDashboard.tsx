@@ -1003,7 +1003,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("");
       }
     }
-
+    // debugger;
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
     console.log(
       e.dobInEpoch,
@@ -1047,7 +1047,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (generalDetails?.dob) {
-      const givenDate = new Date(generalDetails?.dob);
+      const [day, month, year] = moment(generalDetails?.dob)?.format('DD/MM/YYYY')?.split("/");
+      const givenDate = new Date(`${year}-${month}-${day}`);
+      // const givenDate = new Date(generalDetails?.dob);
       const today = new Date();
 
       const yearDifference = today.getFullYear() - givenDate.getFullYear();
@@ -2213,7 +2215,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
-      dobInEpochToAge(dob);
+      calculateAge(patient?.appUserInfo?.dob);
+      // dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -2866,21 +2869,37 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  function calculateAge(dob: Date): string {
-    debugger;
-    if (dob == null || dob === "") {
+  function calculateAge(dob: any) {
+    // debugger;
+    if (dob == null || dob === undefined) {
       return;
     }
-    let dobMoment = moment(dob);
+    
+    let dobString: any
+    if (typeof dob === "string" && dob?.includes("/")) {
+      dobString = dob;
+    } else {
+      dobString = moment(dob)?.format('DD/MM/YYYY');
+    }
+    console.log(dobString,"calculateAgecalculateAge");
+    const [day, months, years]: any = dobString?.split("/");
+
+    const dobDate = new Date(years, months - 1, day);
+    // debugger;
+    let monthAge: any;
+    let yearAge: any;
+    let dateAge: any;
+    
+    let dobMoment = moment(dobDate);
 
     let today = moment(); // Today's date as a Moment.js object
+   
 
-    let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
-    let years = duration.years();
-    let months = duration.months();
-    let days = Number(duration.days());
-    
-    if (Number(years) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+    let duration = moment.duration(today.diff(dobMoment));
+    yearAge = duration.years();
+    monthAge = duration.months();
+    dateAge = Number(duration.days());
+    if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
 
       setAgeDay(0);
@@ -2897,7 +2916,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(() => true);
       return;
     } else {
-      if (years > 125) {
+      if (yearAge > 125) {
         setAgeMonth(0);
 
         setAgeDay(0);
@@ -2915,8 +2934,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
 
-      if (years === 125) {
-        if (months > 0 || days > 0) {
+      if (yearAge === 125) {
+        if (monthAge > 0 || dateAge > 0) {
           setAgeMonth(0);
 
           setAgeDay(0);
@@ -2935,32 +2954,34 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
-  
-    if (years >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+
+    if (yearAge >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       resetState("Year(s) should not be more than 15.");
       return;
     }
-  
+
     // Set age and details in the state
-    setAgeYear(years);
-    setAgeMonth(months);
-    setAgeDay(days);
-   
-    let dateValue = dobMoment.format("DD/MM/YYYY"); //.add(12, "hours")
+    setAgeYear(yearAge);
+    setAgeMonth(monthAge);
+    setAgeDay(dateAge);
+
+    let dateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
 
     setGeneralDetails({
       ...generalDetails,
       dob: dateValue,
-      dobInEpoch: dobMoment.unix(), 
+      dobInEpoch: dobMoment.unix(),
       ahllDobInEpoch: dobMoment.unix(),
     });
     setDobValidation(() => false);
   }
+
   function calculateDOBFromAge(
     years: number | null,
     months: number | null,
     days: number | null
   ): Date {
+    // debugger;
     if (years?.length || months?.length || days?.length) {
       setNewDateSelected(true);
       setAuthenticatedDOB(false);
@@ -3043,12 +3064,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       .subtract(months, "months")
       .subtract(days, "days");
 
-    // Check if the resulting date is February 29th and if the year is a non-leap year
-    if (dob.date() === 29 && dob.month() === 1) {
-      // 1 is for February (0-based index)
-      dob = dob.subtract(1, "days"); // Adjust to February 28th in non-leap years
-    }
-
+    // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
       dateValue = null;
 
@@ -3059,6 +3075,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: null,
       });
     } else {
+      if (years && months) {
+        dob = dob.subtract(1, "days");
+      }
       dateValue = dob.format("DD/MM/YYYY");
       setGeneralDetails({
         ...generalDetails,
@@ -3075,17 +3094,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(() => false);
     }
   }
-  // console.log(
-  //   dobValidation,
-  //   dateValue,
-  //   generalDetails,
-  //   moment(dateValue, "DD/MM/YYYY")
-  //     .add(8, 'hours')  // Add 5 hours
-  //     .add(30, 'minutes')  // Add 30 minutes
-  //     .unix(),
-  //   moment(dateValue, "DD/MM/YYYY").valueOf() / 1000,
-  //   "calculateDOBFromAgecalculateDOBFromAge"
-  // );
+
   function validateBabyAge(
     years: number | null,
     months: number | null,
@@ -5080,11 +5089,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   <span className="text-red-700 flex">*</span>
                                 </label>
                                 {console.log(
-                                    dateValue,
-                                    generalDetails?.dob,
-                                    "rendering",
-                                    "dob to render"
-                                  )}
+                                  dateValue,
+                                  generalDetails?.dob,
+                                  "rendering",
+                                  "dob to render"
+                                )}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (

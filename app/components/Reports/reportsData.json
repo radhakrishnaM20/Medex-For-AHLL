@@ -1212,256 +1212,121 @@
         "datefilter1": "\"Receipt Date1\", \"Bill Open Date1\", \"Receipt Date Time1\"",
         "coloumns": [
             {
-                "column_name": "MR No."
+                "column_name": "Receipt Date"
             },
             {
-                "column_name": "Patient Full Name"
+                "column_name": "Receipt No."
             },
             {
-                "column_name": "Bill No"
+                "column_name": "Type"
             },
             {
-                "column_name": "cash"
+                "column_name": "Visit/OP Type"
             },
             {
-                "column_name": "gpay"
+                "column_name": "Bill No."
             },
             {
-                "column_name": "phonepe"
+                "column_name": "Patient Name"
             },
             {
-                "column_name": "paytm"
-            },
-            {
-                "column_name": "neft"
-            },
-            {
-                "column_name": "upi"
-            },
-            {
-                "column_name": "Credit Card"
-            },
-            {
-                "column_name": "Debit Card"
-            },
-            {
-                "column_name": "Bajaj Fin"
-            },
-            {
-                "column_name": "Early Fin"
-            },
-            {
-                "column_name": "online"
-            },
-            {
-                "column_name": "Deposit Service Amount"
-            },
-            {
-                "column_name": "Loyalty Points"
-            },
-            {
-                "column_name": "razorpay"
-            },
-            {
-                "column_name": "pinelabs"
-            },
-            {
-                "column_name": "Patient Finance"
-            },
-            {
-                "column_name": "medex patientDeposit"
-            },
-            {
-                "column_name": "Payment GateWay"
-            },
-            {
-                "column_name": "Bill Amount"
-            },
-            {
-                "column_name": "discount"
-            },
-            {
-                "column_name": "Net Amt w/ Taxes"
-            },
-            {
-                "column_name": "Net Amt w/o Taxes"
-            },
-            {
-                "column_name": "Patient Amount"
-            },
-            {
-                "column_name": "Patient Payments"
-            },
-            {
-                "column_name": "Sponsor Amount"
-            },
-            {
-                "column_name": "Refunded Amount"
-            },
-            {
-                "column_name": "Admitting Doctor"
-            },
-            {
-                "column_name": "age"
-            },
-            {
-                "column_name": "Bill CGST Amount"
-            },
-            {
-                "column_name": "Bill Remarks"
-            },
-            {
-                "column_name": "Bill SGST Amount"
-            },
-            {
-                "column_name": "Bill Status"
-            },
-            {
-                "column_name": "Patient Type"
-            },
-            {
-                "column_name": "Cancel Date"
-            },
-            {
-                "column_name": "card_emi"
-            },
-            {
-                "column_name": "careprovider"
-            },
-            {
-                "column_name": "Center Name"
-            },
-            {
-                "column_name": "cheque"
-            },
-            {
-                "column_name": "Claim Total Amount"
-            },
-            {
-                "column_name": "Closed By"
-            },
-            {
-                "column_name": "Bill Closed Date"
-            },
-            {
-                "column_name": "coupon"
-            },
-            {
-                "column_name": "Demand Draft"
-            },
-            {
-                "column_name": "Deposit Set Off"
-            },
-            {
-                "column_name": "Discount Authorizer"
-            },
-            {
-                "column_name": "Discount Plan"
-            },
-            {
-                "column_name": "Discount Plan Description"
-            },
-            {
-                "column_name": "Email Id"
-            },
-            {
-                "column_name": "Bill Finalized Date"
-            },
-            {
-                "column_name": "Fund Transfer"
-            },
-            {
-                "column_name": "gender"
-            },
-            {
-                "column_name": "Home Collection"
-            },
-            {
-                "column_name": "Home Collection Receipt No"
-            },
-            {
-                "column_name": "Insurance Bill"
-            },
-            {
-                "column_name": "mobile"
-            },
-            {
-                "column_name": "OneApollo membership account"
-            },
-            {
-                "column_name": "Opened by"
-            },
-            {
-                "column_name": "Bill Open Date"
-            },
-            {
-                "column_name": "Open Date and Time"
-            },
-            {
-                "column_name": "otp"
-            },
-            {
-                "column_name": "Patient Due"
-            },
-            {
-                "column_name": "Patient Finance (PF)"
+                "column_name": "Counter"
             },
             {
                 "column_name": "Payment Mode"
             },
             {
-                "column_name": "Pine Labs EDC"
+                "column_name": "Card Type"
             },
             {
-                "column_name": "Plan Name"
+                "column_name": "Receipt Amount"
             },
             {
-                "column_name": "Ref Number"
+                "column_name": "Bank Batch No."
             },
             {
-                "column_name": "Reg Date"
+                "column_name": "Bank Name"
             },
             {
-                "column_name": "Sample Collection Center"
+                "column_name": "Bill Open Date"
             },
             {
-                "column_name": "SBI Rewards"
+                "column_name": "Card Auth Code"
             },
             {
-                "column_name": "Sponsor Due"
+                "column_name": "Card Exp. Date"
             },
             {
-                "column_name": "Sponsor Name"
+                "column_name": "Card Holder Name"
             },
             {
-                "column_name": "Sponsor Pay"
+                "column_name": "Card Numbe"
             },
             {
-                "column_name": "Visit Id"
+                "column_name": "Center Name"
             },
             {
-                "column_name": "Visit Type"
+                "column_name": "Collection Counter"
+            },
+            {
+                "column_name": "Counter Type"
+            },
+            {
+                "column_name": "Currency Amt"
+            },
+            {
+                "column_name": "EDC Machine Name"
+            },
+            {
+                "column_name": "Exchange Date"
+            },
+            {
+                "column_name": "Exchange Rate"
+            },
+            {
+                "column_name": "Foreign Currency"
+            },
+            {
+                "column_name": "MR No."
+            },
+            {
+                "column_name": "Patient Category"
+            },
+            {
+                "column_name": "Patient Name W/O Title"
+            },
+            {
+                "column_name": "Patient Title"
+            },
+            {
+                "column_name": "Patient Type"
+            },
+            {
+                "column_name": "Receipt Date Time"
+            },
+            {
+                "column_name": "Ref No."
+            },
+            {
+                "column_name": "Sponsor Type"
+            },
+            {
+                "column_name": "TDS"
+            },
+            {
+                "column_name": "User"
             },
             {
                 "column_name": "Region Name"
             },
             {
-                "column_name": "Cancel Date1"
-            },
-            {
-                "column_name": "Bill Closed Date1"
-            },
-            {
-                "column_name": "Bill Finalized Date1"
+                "column_name": "Receipt Date1"
             },
             {
                 "column_name": "Bill Open Date1"
             },
             {
-                "column_name": "Open Date and Time1"
-            },
-            {
-                "column_name": "Reg Date1"
+                "column_name": "Receipt Date Time1"
             }
         ]
     },

@@ -15,7 +15,7 @@ import Openorders from "../registration/Openorders";
 import { useAppSelector } from "../../redux/hooks";
 import DepositPanel from "../../components/Deposits/DepositPanel";
 import CustomerWalletHistory from "../../components/Billing/CustomerWalletHistory";
-import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
+import { dobInEpochToAge, calculateAge, calculateAgeByDOB } from "../../utilities/commons";
 import { MedexUser, PatientTypeTags } from "../../models/medexUser";
 import ordersService from "../../services/orders.service";
 import usersService from "../../services/users.service";
@@ -344,7 +344,7 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-    
+
     if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
@@ -375,7 +375,7 @@ export default function MedexUid() {
       }
       return;
     }
-    
+
     let flowName = e.value;
     let employerInfo: any = null;
     if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -390,12 +390,12 @@ export default function MedexUid() {
     let selectedItemData: any
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.USER_REGISTRATION_FEE)
-      
+
       selectedItemData =
         // await skuservice.viewSkudata(list?.data?.skus?.[0]?.skuId);
         await skuservice.getRegistrationFeeInfo(preferneces?.preferenceInfo?.skuDisplayId)
     }
-   
+
     let billingObject = {
       patientId: AppUserId,
       patientDetails: [
@@ -440,7 +440,7 @@ export default function MedexUid() {
         )
       }
     })
-    
+
     if (flowName === MedexOrderType.LEADS) {
       router.push({
         pathname: "/leads/createLead",
@@ -625,7 +625,7 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} | {calculateAge(Dob)}
+                      {Gender} | {calculateAgeByDOB(medexUser?.appUserInfo?.dob)}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -952,7 +952,7 @@ export default function MedexUid() {
                     Age | Gender
                   </dt>
                   <dd className="mt-1 text-sm text-onSurface capitalize">
-                    {calculateAge(Dob)} | {Gender}
+                    {calculateAgeByDOB(medexUser?.appUserInfo?.dob)} | {Gender}
                   </dd>
                 </div>
               </div>

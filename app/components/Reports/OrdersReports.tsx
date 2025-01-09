@@ -27,6 +27,7 @@ import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
 import { saveAs } from 'file-saver';  // Import FileSaver.js
 import reportsfilterData from "./reportsData.json";
+import blobService from "../../services/blob.service";
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -179,9 +180,10 @@ function OrdersReports() {
         setDateParams(dateArray);
 
         const response = await getTableColumns(queryData.view_name);
-        const toRemove = new Set(
-          dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-        );
+        const toRemove = [];
+        // new Set(
+        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
+        // );
 
         availableFields = response
           .filter(
@@ -240,8 +242,8 @@ function OrdersReports() {
     setSelectedFields(() => []);
     setReportName(() => event.target.value);
     setReportSelected(true);
-    const selectedOption = reports.find(
-      (report) => report.reportname === event.target.value
+    const selectedOption = reports?.find(
+      (report:any) => report?.reportname === event?.target.value
     );
     setSelectAllClicked(false);
     fetchReportsData(selectedOption);
@@ -249,24 +251,7 @@ function OrdersReports() {
     getFavListOnSelection(event.target.value);
     setFacilitySelected([]);
     setSubStoreSelected([]);
-    setSelectedFavList()
-    // if (event.target.value === "Daily Summary") {
-
-    //     let body = {
-    //         from: dateFilters?.from,
-    //         to: dateFilters?.to
-    //     };
-    //     if (selectedFacilityId) {
-    //         body['facilityId'] = selectedFacilityId;
-    //     }
-    //     if (dateParamField) {
-    //         body['dateField'] = dateParamField;
-    //     }
-
-    //     // Fetch daily summary report data from API
-    //     let finalData = await ordersService.getDailySummaryReport(body);
-    //     setFacilityIDsForSummaryData(finalData?.data?.data);
-    // }
+    setSelectedFavList();
   };
 
   const handleCategoryChange = async (event: any) => {
@@ -335,6 +320,14 @@ function OrdersReports() {
     }
   };
 
+  async function downloadFile(response: any) {
+    let fileName: any = response.url.split("medeblobcontainer/")[1];
+    const link = document.createElement('a');
+    link.href = response.url;
+    link.download = fileName; // The name of the downloaded file
+    link.click(); // T
+  }
+
   const generateReport = async () => {
     setLoading(() => true);
     try {
@@ -357,7 +350,7 @@ function OrdersReports() {
             // )} }`;
             filters = {
               filters: {
-                "Center Name": [
+                [`${reportInfo?.view_name === "patientDetailsReport" ? "Current Patient Category" : "Center Name"}`]: [
                   {
                     operator: "_in",
                     value: JSON.stringify(selectedFacilityName),
@@ -443,32 +436,22 @@ function OrdersReports() {
 
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
-
-          console.log('Response type:', typeof response);
-
-          // Check if response is a string (for text-based responses like errors)
-          if (typeof response === 'string') {
-            console.log('Response size (characters):', response.length);
-            console.log('Response preview:', response.substring(0, 100)); // First 100 characters
-            setAlertMessage("Failed to generate report. Please try again.");
-            setAlertMessageStatus(true);
-            return;
+          if (response) {
+            // Check if response is a string (for text-based responses like errors)
+            if (typeof response === 'string') {
+              console.log('Response size (characters):', response.length);
+              console.log('Response preview:', response.substring(0, 100)); // First 100 characters
+              setAlertMessage("Failed to generate report. Please try again.");
+              setAlertMessageStatus(true);
+              return;
+            }
+            if (response.url.length > 0) {
+              await downloadFile(response);
+            } else {
+              setAlertMessage("No Data found to generate report.");
+              setAlertMessageStatus(true);
+            }
           }
-          const fileName = `${reportInfo?.view_name || 'report'}_${new Date().toISOString().replace(/[:.]/g, "-")}.zip`;
-          const blob = new Blob([response], { type: 'application/zip' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = fileName; // The name of the downloaded file
-          link.click(); // T
-          // Check if response is a valid Blob (binary data, such as a ZIP file)
-          // if (response instanceof Blob) {
-          
-          // } else if (Array.isArray(response)) {
-          //   console.log('Response preview:', response.slice(0, 5)); // Preview first 5 items
-          // } else {
-          //   setAlertMessage("Unexpected response format.");
-          //   setAlertMessageStatus(true);
-          // }
 
         } catch (error) {
           console.error('Error during report generation:', error);

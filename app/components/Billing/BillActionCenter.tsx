@@ -183,6 +183,7 @@ const BillActionCenter = ({
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
+  
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -380,6 +381,7 @@ const BillActionCenter = ({
       setOpenModal(() => false);
       return;
     }
+    setOpenModal(() => false);
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -1925,7 +1927,7 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
-              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerAmount).toFixed(2));
+              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerToPay).toFixed(2));
           }
         );
 
