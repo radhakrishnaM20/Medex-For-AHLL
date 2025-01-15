@@ -844,6 +844,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
+    // alert("onSubmit");
+    console.log(generalDetails?.dob,moment(
+      generalDetails?.dob,
+      "DD/MM/YYYY"
+    )?.format("DD/MM/YYYY"), e?.dob, "onSubmitonSubmitonSubmit");
     // 
     let toDayEpoch = moment().endOf("day").unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
@@ -1217,7 +1222,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           : e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: generalDetails?.dob ? generalDetails?.dob : e.dob,
+      dob: generalDetails?.dob ? moment(
+        generalDetails?.dob,
+        "DD/MM/YYYY"
+      )?.format("DD/MM/YYYY") : e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -2869,19 +2877,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
+  // console.log(generalDetails?.dob,dateValue, "calculateAgecalculateAge-123456");
+
   function calculateAge(dob: any) {
     // debugger;
     if (dob == null || dob === undefined) {
       return;
     }
-    
+
     let dobString: any
     if (typeof dob === "string" && dob?.includes("/")) {
       dobString = dob;
     } else {
       dobString = moment(dob)?.format('DD/MM/YYYY');
     }
-    console.log(dobString,"calculateAgecalculateAge");
+    console.log(dobString, "calculateAgecalculateAge");
     const [day, months, years]: any = dobString?.split("/");
 
     const dobDate = new Date(years, months - 1, day);
@@ -2889,11 +2899,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let monthAge: any;
     let yearAge: any;
     let dateAge: any;
-    
+
     let dobMoment = moment(dobDate);
 
     let today = moment(); // Today's date as a Moment.js object
-   
+
 
     let duration = moment.duration(today.diff(dobMoment));
     yearAge = duration.years();
@@ -5116,12 +5126,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             ? moment(
                                               generalDetails?.dob,
                                               "DD/MM/YYYY"
-                                            ).add(8, "hours").toDate()
+                                            ).toDate() //.add(8, "hours")
                                             : dateValue
                                               ? moment(
                                                 dateValue,
                                                 "DD/MM/YYYY"
-                                              ).add(8, "hours").toDate()
+                                              ).toDate()//.add(8, "hours")
                                               : null
                                         }
                                         onChange={(e) => {
@@ -5194,7 +5204,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           ? moment(
                                             generalDetails?.dob,
                                             "DD/MM/YYYY"
-                                          ).add(8, "hours").toDate()
+                                          ).toDate()//.add(8, "hours")
                                           : null
                                       }
                                       dateFormat="dd/MM/yyyy"
