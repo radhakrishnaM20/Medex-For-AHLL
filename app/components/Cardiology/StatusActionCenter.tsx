@@ -50,13 +50,15 @@ function StatusActionCenter({
 
   const getNextPossibleEvents = async () => {
     let events = [];
-    try {
-      const getNextEvents: any = await cardiologyService.nextEvents(
-        cardiologyData?.status
-      );
-      events = getNextEvents?.data?.nextEvents;
-    } catch (error) {
-      // console.log(error);
+    if(cardiologyData?.status!==undefined &&cardiologyData?.status!==null ){
+      try {
+        const getNextEvents: any = await cardiologyService.nextEvents(
+          cardiologyData?.status
+        );
+        events = getNextEvents?.data?.nextEvents;
+      } catch (error) {
+        // console.log(error);
+      }
     }
 
 
@@ -108,7 +110,7 @@ function StatusActionCenter({
 
     getNextPossibleEvents();
     getReportAccess();
-  }, [cardiologyData, isPacs]);
+  }, [cardiologyData, isPacs,access]);
 
 
   useEffect(() => {
