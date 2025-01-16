@@ -12,7 +12,7 @@ import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
 import GoBackPopUp from "../GoBackUp";
-import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
+import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
 
 function StatusActionCenter({
   radiologyData,
@@ -59,13 +59,15 @@ function StatusActionCenter({
 
   const getNextPossibleEvents = async () => {
     let events = [];
-    try {
-      const getNextEvents: any = await radiologyService.nextEvents(
-        radiologyData?.status
-      );
-      events = getNextEvents?.data?.nextEvents;
-    } catch (error) {
-      // console.log(error);
+    if (radiologyData?.status !== undefined && radiologyData?.status !== null) {
+      try {
+        const getNextEvents: any = await radiologyService.nextEvents(
+          radiologyData?.status
+        );
+        events = getNextEvents?.data?.nextEvents;
+      } catch (error) {
+        // console.log(error);
+      }
     }
 
     if (getScopes?.length > 0) {
@@ -101,7 +103,7 @@ function StatusActionCenter({
     if (radiologyData?.status !== null && radiologyData?.status !== undefined) {
       getReportAccess();
     }
-  }, [radiologyData, isPacs]);
+  }, [radiologyData, isPacs, access]);
 
   useEffect(() => {
     setNextPossibleEvents([])
@@ -461,7 +463,7 @@ function StatusActionCenter({
                       ? radiologyData?.customerInfo?.fullName
                       : "--"}{" "}
                     (
-                    {calculateAge(radiologyData?.customerInfo?.appUserInfo?.ageDay,radiologyData?.customerInfo?.appUserInfo?.ageMonth,radiologyData?.customerInfo?.appUserInfo?.ageYear)
+                    {calculateAge(radiologyData?.customerInfo?.appUserInfo?.ageDay, radiologyData?.customerInfo?.appUserInfo?.ageMonth, radiologyData?.customerInfo?.appUserInfo?.ageYear)
                     }{" "}
                     |{" "}
                     {radiologyData?.customerInfo?.gender
