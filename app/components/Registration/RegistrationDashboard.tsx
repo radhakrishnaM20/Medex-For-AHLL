@@ -2891,7 +2891,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       dobString = moment(dob)?.format('DD/MM/YYYY');
     }
-    console.log(dobString, "calculateAgecalculateAge");
+    // console.log(dobString, "calculateAgecalculateAge");
     const [day, months, years]: any = dobString?.split("/");
 
     const dobDate = new Date(years, months - 1, day);
@@ -2975,14 +2975,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeMonth(monthAge);
     setAgeDay(dateAge);
 
-    let dateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
-
+    let objDateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
+      // console.log(objDateValue,"calculateAgecalculateAge-1234567");
     setGeneralDetails({
       ...generalDetails,
-      dob: dateValue,
+      dob: objDateValue,
       dobInEpoch: dobMoment.unix(),
       ahllDobInEpoch: dobMoment.unix(),
     });
+
     setDobValidation(() => false);
   }
 
@@ -3085,9 +3086,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: null,
       });
     } else {
-      if (years && months) {
-        dob = dob.subtract(1, "days");
-      }
+      // if (years && months) {
+      //   dob = dob.subtract(1, "days");
+      // }
       dateValue = dob.format("DD/MM/YYYY");
       setGeneralDetails({
         ...generalDetails,
@@ -5098,12 +5099,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   Date of Birth
                                   <span className="text-red-700 flex">*</span>
                                 </label>
-                                {console.log(
+                                {/* {console.log(
                                   dateValue,
                                   generalDetails?.dob,
                                   "rendering",
                                   "dob to render"
-                                )}
+                                )} */}
                                 <Controller
                                   render={({ field }) =>
                                     dateValue !== "Invalid date" && (
@@ -5137,14 +5138,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         onChange={(e) => {
                                           ValidateDobFunction();
                                           calculateAge(e);
-                                          // getAge(e);
-
                                           setIsDateAuthentic(true);
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e,
-                                            dobInEpoch: moment(e).add(8, "hours").unix(),
-                                          });
                                         }}
                                         // onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5223,13 +5217,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       onChange={(e) => {
                                         ValidateDobFunction();
                                         calculateAge(e);
-                                        // getAge(e);
                                         setIsDateAuthentic(true);
-                                        // setGeneralDetails({
-                                        //   ...generalDetails,
-                                        //   dob: e,
-                                        //   dobInEpoch: moment(e).unix(),
-                                        // });
                                       }}
                                       // onBlur={(e) => AgeValidationFun(e)}
                                       className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
