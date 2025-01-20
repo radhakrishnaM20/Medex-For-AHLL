@@ -26,18 +26,18 @@ export const calculateAge = (days: any, months: any, years: any) => {
   }
 
   return ageParts.join(" ");
-}
+};
 
 export const calculateAgeByDOB = (dob: any) => {
   // console.log("calculateAgeByDOB", moment(dob)?.format('DD/MM/YYYY'));
   if (dob == null || dob === undefined) {
     return;
   }
-  let dobString: any
+  let dobString: any;
   if (dob?.includes("/")) {
     dobString = dob;
   } else {
-    dobString = moment(dob)?.format('DD/MM/YYYY');
+    dobString = moment(dob)?.format("DD/MM/YYYY");
   }
 
   const [day, months, years]: any = dobString?.split("/");
@@ -72,12 +72,9 @@ export const calculateAgeByDOB = (dob: any) => {
     return "0 Days";
   }
   return ageParts.join(" ");
-
-}
-
+};
 
 export const dobInEpochToAge = (dob: any) => {
-
   if (dob == null || dob === "") {
     return false;
   } else {
@@ -152,3 +149,45 @@ export const dobInEpochToAge = (dob: any) => {
     return ageParts.join(" ");
   }
 };
+
+export function snakeToCamelWithSpaces(snakeStr: string): string {
+  return snakeStr
+    .split("_") // Split the string by underscores
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize the first letter
+    .join(" "); // Join the words with a space
+}
+
+export function returnPaymentType(payment: string) {
+  switch (payment) {
+    case "cash":
+      return "Cash";
+    case "google_pay":
+      return "G pay";
+    case "phonepe":
+      return "Phonepe";
+    case "paytm":
+      return "Paytm";
+    case "neft":
+      return "NEFT";
+    case "upi":
+      return "UPI Payment";
+    case "credit_card":
+      return "Credit Card";
+    case "debit_card":
+      return "Debit Card";
+    case "payment_gateway":
+      return "Payment Gateway";
+    case "patient_deposit":
+      return "Patient Deposit";
+    case "patient_finance":
+      return "Patient Finance";
+    case "bajaj_finance":
+      return "Bajaj Fin";
+    case "early_finance":
+      return "Early Fin";
+    case "one_apollo":
+      return "One Apollo";
+    default:
+      return "";
+  }
+}
