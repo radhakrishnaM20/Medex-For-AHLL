@@ -2,7 +2,7 @@ name: 'Build & Deploy On PR Merge PLAY'
 on:
   pull_request:
     branches:
-      - main
+      - Mis-Reports_Data_issue
     types: [closed]
 
 jobs:
