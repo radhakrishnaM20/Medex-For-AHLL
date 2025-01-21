@@ -12,223 +12,7 @@
                 "column_name": "facilityname"
             },
             {
-                "column_name": "opendate"
-            },
-            {
-                "column_name": "address"
-            },
-            {
-                "column_name": "Adm Reg Date"
-            },
-            {
-                "column_name": "age"
-            },
-            {
-                "column_name": "Bill Closed Date"
-            },
-            {
-                "column_name": "Bill Finalized Date"
-            },
-            {
-                "column_name": "Bill No."
-            },
-            {
-                "column_name": "Bill Cancellation Reason"
-            },
-            {
-                "column_name": "Bill Open Date"
-            },
-            {
-                "column_name": "Bill Remarks"
-            },
-            {
-                "column_name": "Bill Status"
-            },
-            {
-                "column_name": "Center City"
-            },
-            {
-                "column_name": "Center Country"
-            },
-            {
-                "column_name": "Center Name"
-            },
-            {
-                "column_name": "Center Region"
-            },
-            {
-                "column_name": "Center State"
-            },
-            {
-                "column_name": "Center Tin No."
-            },
-            {
-                "column_name": "Charge Account Group"
-            },
-            {
-                "column_name": "Charge Claim Status"
-            },
-            {
-                "column_name": "Charge Group"
-            },
-            {
-                "column_name": "Charge ID"
-            },
-            {
-                "column_name": "Charge Head"
-            },
-            {
-                "column_name": "city"
-            },
-            {
-                "column_name": "Closed by"
-            },
-            {
-                "column_name": "Collection Center"
-            },
-            {
-                "column_name": "Conducting Doctor"
-            },
-            {
-                "column_name": "country"
-            },
-            {
-                "column_name": "Date of Birth"
-            },
-            {
-                "column_name": "department"
-            },
-            {
-                "column_name": "Discount Amt"
-            },
-            {
-                "column_name": "Discount Authorizer"
-            },
-            {
-                "column_name": "Discount Plan Name"
-            },
-            {
-                "column_name": "Doc Adbhutam ID"
-            },
-            {
-                "column_name": "Doc Doctor Category"
-            },
-            {
-                "column_name": "Doc PAN No"
-            },
-            {
-                "column_name": "Doctor Discount Amt"
-            },
-            {
-                "column_name": "Doctor Net Amount"
-            },
-            {
-                "column_name": "Doctor Payment Amt"
-            },
-            {
-                "column_name": "Email Id"
-            },
-            {
-                "column_name": "EMP ID/AUTH CODE/TPA CODE"
-            },
-            {
-                "column_name": "First Name"
-            },
-            {
-                "column_name": "First Visit Date"
-            },
-            {
-                "column_name": "gender"
-            },
-            {
-                "column_name": "Gross Billed Amount"
-            },
-            {
-                "column_name": "Hospital Discount Amt"
-            },
-            {
-                "column_name": "Identification Type"
-            },
-            {
-                "column_name": "Identification Number"
-            },
-            {
-                "column_name": "Ins. Bill"
-            },
-            {
-                "column_name": "MLC Status"
-            },
-            {
-                "column_name": "Mobile No."
-            },
-            {
                 "column_name": "MR No."
-            },
-            {
-                "column_name": "MRD Case File No."
-            },
-            {
-                "column_name": "nationality"
-            },
-            {
-                "column_name": "Net Amount w/o Taxes"
-            },
-            {
-                "column_name": "Net Amt w/ Taxes"
-            },
-            {
-                "column_name": "Next of Kin Relation"
-            },
-            {
-                "column_name": "OP Type"
-            },
-            {
-                "column_name": "OP-IP Visit`"
-            },
-            {
-                "column_name": "Opened by"
-            },
-            {
-                "column_name": "opened"
-            },
-            {
-                "column_name": "Order Number"
-            },
-            {
-                "column_name": "Original Amount"
-            },
-            {
-                "column_name": "Original Rate"
-            },
-            {
-                "column_name": "Other Corporate Name"
-            },
-            {
-                "column_name": "Overall Discount Authorizer"
-            },
-            {
-                "column_name": "PAN CARD / FORM 60 Number"
-            },
-            {
-                "column_name": "Patient Amt w/o Taxes"
-            },
-            {
-                "column_name": "Patient Amt with Taxes"
-            },
-            {
-                "column_name": "Patient CGST Tax Amt"
-            },
-            {
-                "column_name": "Patient Consumables Tax Amt"
-            },
-            {
-                "column_name": "Patient Employer Type"
-            },
-            {
-                "column_name": "Patient GST Tax Amt"
-            },
-            {
-                "column_name": "Patient i-GST Tax Amt"
             },
             {
                 "column_name": "Patient Id"
@@ -237,178 +21,22 @@
                 "column_name": "Patient Name"
             },
             {
-                "column_name": "Patient Name W/O Title"
+                "column_name": "Bill No."
             },
             {
-                "column_name": "Patient Payment Status"
+                "column_name": "Bill Closed Date"
             },
             {
-                "column_name": "Patient Phone 2"
+                "column_name": "Bill Status"
             },
             {
-                "column_name": "Patient Remarks"
+                "column_name": "Closed by"
             },
             {
-                "column_name": "Patient SGST Tax Amt"
+                "column_name": "department"
             },
             {
-                "column_name": "Patient Status"
-            },
-            {
-                "column_name": "Patient Title"
-            },
-            {
-                "column_name": "Patient Type"
-            },
-            {
-                "column_name": "Payment Mode"
-            },
-            {
-                "column_name": "PIN CODE"
-            },
-            {
-                "column_name": "Points Redeemed"
-            },
-            {
-                "column_name": "Pres. Doctor"
-            },
-            {
-                "column_name": "Pri. Plan Name"
-            },
-            {
-                "column_name": "Pri. Plan Type"
-            },
-            {
-                "column_name": "Pri. Plan Validity End"
-            },
-            {
-                "column_name": "Pri. Plan Validity Start"
-            },
-            {
-                "column_name": "Pri. Sponsor"
-            },
-            {
-                "column_name": "Pri. Sponsor Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Amt w/o Taxes"
-            },
-            {
-                "column_name": "Pri. Sponsor Approval Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor CGST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Consumables Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Due Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor GST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor i-GST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Paid Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor SGST Tax Amt"
-            },
-            {
-                "column_name": "Pri. TPA/Sponsor Tin No."
-            },
-            {
-                "column_name": "Primary Bill"
-            },
-            {
-                "column_name": "Primary Bill Sponsor"
-            },
-            {
-                "column_name": "Primary Sponsor Type"
-            },
-            {
-                "column_name": "Pri. Member ID"
-            },
-            {
-                "column_name": "Procedure"
-            },
-            {
-                "column_name": "qty"
-            },
-            {
-                "column_name": "rate"
-            },
-            {
-                "column_name": "Rate Plan"
-            },
-            {
-                "column_name": "Rate Plan Code"
-            },
-            {
-                "column_name": "Rate Variation"
-            },
-            {
-                "column_name": "Referral Doctor"
-            },
-            {
-                "column_name": "Referral Doctor Area"
-            },
-            {
-                "column_name": "Referral Doctor City"
-            },
-            {
-                "column_name": "Referral Doctor Country"
-            },
-            {
-                "column_name": "Referral Doctor District"
-            },
-            {
-                "column_name": "Referral Doctor Payment Amt"
-            },
-            {
-                "column_name": "Referral Doctor State"
-            },
-            {
-                "column_name": "Referral Dr. Discount"
-            },
-            {
-                "column_name": "Relation Cont. No."
-            },
-            {
-                "column_name": "remarks"
-            },
-            {
-                "column_name": "Refunded Amount"
-            },
-            {
-                "column_name": "status"
-            },
-            {
-                "column_name": "Item Description"
-            },
-            {
-                "column_name": "Unit Price"
-            },
-            {
-                "column_name": "quantity"
-            },
-            {
-                "column_name": "Item Amount w/o Taxes"
-            },
-            {
-                "column_name": "Gross Amount"
-            },
-            {
-                "column_name": "Home Collection"
-            },
-            {
-                "column_name": "Item CGST Tax Amt"
-            },
-            {
-                "column_name": "Item SGST Tax Amt"
+                "column_name": "Charge Account Group"
             },
             {
                 "column_name": "Service Group"
@@ -417,37 +45,109 @@
                 "column_name": "Service SubGroup"
             },
             {
-                "column_name": "refappointmentid"
+                "column_name": "Item Description"
             },
             {
-                "column_name": "Region Name"
+                "column_name": "quantity"
             },
             {
-                "column_name": "Documents Uploaded"
+                "column_name": "Unit Price"
             },
             {
-                "column_name": "opendate1"
+                "column_name": "Gross Amount"
             },
             {
-                "column_name": "Adm Reg Date1"
+                "column_name": "Discount Amt"
             },
             {
-                "column_name": "Bill Closed Date1"
+                "column_name": "Refunded Amount"
             },
             {
-                "column_name": "Bill Finalized Date1"
+                "column_name": "Net Amount w/o Taxes"
             },
             {
-                "column_name": "Bill Open Date1"
+                "column_name": "Patient GST Tax Amt"
             },
             {
-                "column_name": "Date of Birth1"
+                "column_name": "Pri. Sponsor GST Tax Amt"
             },
             {
-                "column_name": "Pri. Plan Validity End1"
+                "column_name": "Net Amt w/ Taxes"
             },
             {
-                "column_name": "Pri. Plan Validity Start1"
+                "column_name": "Pri. Sponsor Amt"
+            },
+            {
+                "column_name": "Patient Type"
+            },
+            {
+                "column_name": "Pri. Plan Name"
+            },
+            {
+                "column_name": "Pri. Sponsor"
+            },
+            {
+                "column_name": "Patient Payment Status"
+            },
+            {
+                "column_name": "Payment Mode"
+            },
+            {
+                "column_name": "Points Redeemed"
+            },
+            {
+                "column_name": "Rate Plan"
+            },
+            {
+                "column_name": "Discount Plan Name"
+            },
+            {
+                "column_name": "Discount Authorizer"
+            },
+            {
+                "column_name": "Pres. Doctor"
+            },
+            {
+                "column_name": "Conducting Doctor"
+            },
+            {
+                "column_name": "Referral Doctor"
+            },
+            {
+                "column_name": "CAPApp.Package Id"
+            },
+            {
+                "column_name": "EMP ID/AUTH CODE/TPA CODE"
+            },
+            {
+                "column_name": "Bill Remarks"
+            },
+            {
+                "column_name": "Bill Cancellation Reason"
+            },
+            {
+                "column_name": "Home Collection"
+            },
+            {
+                "column_name": "Collection Center"
+            },
+            {
+                "column_name": "age"
+            },
+            {
+                "column_name": "gender"
+            },
+            {
+                "column_name": "Mobile No."
+            },
+            {
+                "column_name": "remarks"
+            },
+            {
+                "column_name": "First Visit Date"
+            },
+            {
+                "column_name": "OP-IP Visit`"
             }
         ]
     },
@@ -464,223 +164,7 @@
                 "column_name": "facilityname"
             },
             {
-                "column_name": "opendate"
-            },
-            {
-                "column_name": "address"
-            },
-            {
-                "column_name": "Adm Reg Date"
-            },
-            {
-                "column_name": "age"
-            },
-            {
-                "column_name": "Bill Closed Date"
-            },
-            {
-                "column_name": "Bill Finalized Date"
-            },
-            {
-                "column_name": "Bill No."
-            },
-            {
-                "column_name": "Bill Cancellation Reason"
-            },
-            {
-                "column_name": "Bill Open Date"
-            },
-            {
-                "column_name": "Bill Remarks"
-            },
-            {
-                "column_name": "Bill Status"
-            },
-            {
-                "column_name": "Center City"
-            },
-            {
-                "column_name": "Center Country"
-            },
-            {
-                "column_name": "Center Name"
-            },
-            {
-                "column_name": "Center Region"
-            },
-            {
-                "column_name": "Center State"
-            },
-            {
-                "column_name": "Center Tin No."
-            },
-            {
-                "column_name": "Charge Account Group"
-            },
-            {
-                "column_name": "Charge Claim Status"
-            },
-            {
-                "column_name": "Charge Group"
-            },
-            {
-                "column_name": "Charge ID"
-            },
-            {
-                "column_name": "Charge Head"
-            },
-            {
-                "column_name": "city"
-            },
-            {
-                "column_name": "Closed by"
-            },
-            {
-                "column_name": "Collection Center"
-            },
-            {
-                "column_name": "Conducting Doctor"
-            },
-            {
-                "column_name": "country"
-            },
-            {
-                "column_name": "Date of Birth"
-            },
-            {
-                "column_name": "department"
-            },
-            {
-                "column_name": "Discount Amt"
-            },
-            {
-                "column_name": "Discount Authorizer"
-            },
-            {
-                "column_name": "Discount Plan Name"
-            },
-            {
-                "column_name": "Doc Adbhutam ID"
-            },
-            {
-                "column_name": "Doc Doctor Category"
-            },
-            {
-                "column_name": "Doc PAN No"
-            },
-            {
-                "column_name": "Doctor Discount Amt"
-            },
-            {
-                "column_name": "Doctor Net Amount"
-            },
-            {
-                "column_name": "Doctor Payment Amt"
-            },
-            {
-                "column_name": "Email Id"
-            },
-            {
-                "column_name": "EMP ID/AUTH CODE/TPA CODE"
-            },
-            {
-                "column_name": "First Name"
-            },
-            {
-                "column_name": "First Visit Date"
-            },
-            {
-                "column_name": "gender"
-            },
-            {
-                "column_name": "Gross Billed Amount"
-            },
-            {
-                "column_name": "Hospital Discount Amt"
-            },
-            {
-                "column_name": "Identification Type"
-            },
-            {
-                "column_name": "Identification Number"
-            },
-            {
-                "column_name": "Ins. Bill"
-            },
-            {
-                "column_name": "MLC Status"
-            },
-            {
-                "column_name": "Mobile No."
-            },
-            {
                 "column_name": "MR No."
-            },
-            {
-                "column_name": "MRD Case File No."
-            },
-            {
-                "column_name": "nationality"
-            },
-            {
-                "column_name": "Net Amount w/o Taxes"
-            },
-            {
-                "column_name": "Net Amt w/ Taxes"
-            },
-            {
-                "column_name": "Next of Kin Relation"
-            },
-            {
-                "column_name": "OP Type"
-            },
-            {
-                "column_name": "OP-IP Visit`"
-            },
-            {
-                "column_name": "Opened by"
-            },
-            {
-                "column_name": "opened"
-            },
-            {
-                "column_name": "Order Number"
-            },
-            {
-                "column_name": "Original Amount"
-            },
-            {
-                "column_name": "Original Rate"
-            },
-            {
-                "column_name": "Other Corporate Name"
-            },
-            {
-                "column_name": "Overall Discount Authorizer"
-            },
-            {
-                "column_name": "PAN CARD / FORM 60 Number"
-            },
-            {
-                "column_name": "Patient Amt w/o Taxes"
-            },
-            {
-                "column_name": "Patient Amt with Taxes"
-            },
-            {
-                "column_name": "Patient CGST Tax Amt"
-            },
-            {
-                "column_name": "Patient Consumables Tax Amt"
-            },
-            {
-                "column_name": "Patient Employer Type"
-            },
-            {
-                "column_name": "Patient GST Tax Amt"
-            },
-            {
-                "column_name": "Patient i-GST Tax Amt"
             },
             {
                 "column_name": "Patient Id"
@@ -689,178 +173,22 @@
                 "column_name": "Patient Name"
             },
             {
-                "column_name": "Patient Name W/O Title"
+                "column_name": "Bill No."
             },
             {
-                "column_name": "Patient Payment Status"
+                "column_name": "Bill Closed Date"
             },
             {
-                "column_name": "Patient Phone 2"
+                "column_name": "Bill Status"
             },
             {
-                "column_name": "Patient Remarks"
+                "column_name": "Closed by"
             },
             {
-                "column_name": "Patient SGST Tax Amt"
+                "column_name": "department"
             },
             {
-                "column_name": "Patient Status"
-            },
-            {
-                "column_name": "Patient Title"
-            },
-            {
-                "column_name": "Patient Type"
-            },
-            {
-                "column_name": "Payment Mode"
-            },
-            {
-                "column_name": "PIN CODE"
-            },
-            {
-                "column_name": "Points Redeemed"
-            },
-            {
-                "column_name": "Pres. Doctor"
-            },
-            {
-                "column_name": "Pri. Plan Name"
-            },
-            {
-                "column_name": "Pri. Plan Type"
-            },
-            {
-                "column_name": "Pri. Plan Validity End"
-            },
-            {
-                "column_name": "Pri. Plan Validity Start"
-            },
-            {
-                "column_name": "Pri. Sponsor"
-            },
-            {
-                "column_name": "Pri. Sponsor Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Amt w/o Taxes"
-            },
-            {
-                "column_name": "Pri. Sponsor Approval Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor CGST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Consumables Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Due Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor GST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor i-GST Tax Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor Paid Amt"
-            },
-            {
-                "column_name": "Pri. Sponsor SGST Tax Amt"
-            },
-            {
-                "column_name": "Pri. TPA/Sponsor Tin No."
-            },
-            {
-                "column_name": "Primary Bill"
-            },
-            {
-                "column_name": "Primary Bill Sponsor"
-            },
-            {
-                "column_name": "Primary Sponsor Type"
-            },
-            {
-                "column_name": "Pri. Member ID"
-            },
-            {
-                "column_name": "Procedure"
-            },
-            {
-                "column_name": "qty"
-            },
-            {
-                "column_name": "rate"
-            },
-            {
-                "column_name": "Rate Plan"
-            },
-            {
-                "column_name": "Rate Plan Code"
-            },
-            {
-                "column_name": "Rate Variation"
-            },
-            {
-                "column_name": "Referral Doctor"
-            },
-            {
-                "column_name": "Referral Doctor Area"
-            },
-            {
-                "column_name": "Referral Doctor City"
-            },
-            {
-                "column_name": "Referral Doctor Country"
-            },
-            {
-                "column_name": "Referral Doctor District"
-            },
-            {
-                "column_name": "Referral Doctor Payment Amt"
-            },
-            {
-                "column_name": "Referral Doctor State"
-            },
-            {
-                "column_name": "Referral Dr. Discount"
-            },
-            {
-                "column_name": "Relation Cont. No."
-            },
-            {
-                "column_name": "remarks"
-            },
-            {
-                "column_name": "Refunded Amount"
-            },
-            {
-                "column_name": "status"
-            },
-            {
-                "column_name": "Item Description"
-            },
-            {
-                "column_name": "Unit Price"
-            },
-            {
-                "column_name": "quantity"
-            },
-            {
-                "column_name": "Item Amount w/o Taxes"
-            },
-            {
-                "column_name": "Gross Amount"
-            },
-            {
-                "column_name": "Home Collection"
-            },
-            {
-                "column_name": "Item CGST Tax Amt"
-            },
-            {
-                "column_name": "Item SGST Tax Amt"
+                "column_name": "Charge Account Group"
             },
             {
                 "column_name": "Service Group"
@@ -869,37 +197,109 @@
                 "column_name": "Service SubGroup"
             },
             {
-                "column_name": "refappointmentid"
+                "column_name": "Item Description"
             },
             {
-                "column_name": "Region Name"
+                "column_name": "quantity"
             },
             {
-                "column_name": "Documents Uploaded"
+                "column_name": "Unit Price"
             },
             {
-                "column_name": "opendate1"
+                "column_name": "Gross Amount"
             },
             {
-                "column_name": "Adm Reg Date1"
+                "column_name": "Discount Amt"
             },
             {
-                "column_name": "Bill Closed Date1"
+                "column_name": "Refunded Amount"
             },
             {
-                "column_name": "Bill Finalized Date1"
+                "column_name": "Net Amount w/o Taxes"
             },
             {
-                "column_name": "Bill Open Date1"
+                "column_name": "Patient GST Tax Amt"
             },
             {
-                "column_name": "Date of Birth1"
+                "column_name": "Pri. Sponsor GST Tax Amt"
             },
             {
-                "column_name": "Pri. Plan Validity End1"
+                "column_name": "Net Amt w/ Taxes"
             },
             {
-                "column_name": "Pri. Plan Validity Start1"
+                "column_name": "Pri. Sponsor Amt"
+            },
+            {
+                "column_name": "Patient Type"
+            },
+            {
+                "column_name": "Pri. Plan Name"
+            },
+            {
+                "column_name": "Pri. Sponsor"
+            },
+            {
+                "column_name": "Patient Payment Status"
+            },
+            {
+                "column_name": "Payment Mode"
+            },
+            {
+                "column_name": "Points Redeemed"
+            },
+            {
+                "column_name": "Rate Plan"
+            },
+            {
+                "column_name": "Discount Plan Name"
+            },
+            {
+                "column_name": "Discount Authorizer"
+            },
+            {
+                "column_name": "Pres. Doctor"
+            },
+            {
+                "column_name": "Conducting Doctor"
+            },
+            {
+                "column_name": "Referral Doctor"
+            },
+            {
+                "column_name": "CAPApp.Package Id"
+            },
+            {
+                "column_name": "EMP ID/AUTH CODE/TPA CODE"
+            },
+            {
+                "column_name": "Bill Remarks"
+            },
+            {
+                "column_name": "Bill Cancellation Reason"
+            },
+            {
+                "column_name": "Home Collection"
+            },
+            {
+                "column_name": "Collection Center"
+            },
+            {
+                "column_name": "age"
+            },
+            {
+                "column_name": "gender"
+            },
+            {
+                "column_name": "Mobile No."
+            },
+            {
+                "column_name": "remarks"
+            },
+            {
+                "column_name": "First Visit Date"
+            },
+            {
+                "column_name": "OP-IP Visit`"
             }
         ]
     },
@@ -931,67 +331,19 @@
         "datefilter1": "\"Bill Closed Date1\", \"Bill Finalized Date1\", \"Bill Open Date1\", \"Cancel Date1\", \"Open Date and Time1\", \"Reg Date1\"",
         "coloumns": [
             {
+                "column_name": "Center Name"
+            },
+            {
                 "column_name": "MR No."
             },
             {
                 "column_name": "Patient Full Name"
             },
             {
+                "column_name": "Bill Finalized Date"
+            },
+            {
                 "column_name": "Bill No"
-            },
-            {
-                "column_name": "cash"
-            },
-            {
-                "column_name": "gpay"
-            },
-            {
-                "column_name": "phonepe"
-            },
-            {
-                "column_name": "paytm"
-            },
-            {
-                "column_name": "neft"
-            },
-            {
-                "column_name": "upi"
-            },
-            {
-                "column_name": "Credit Card"
-            },
-            {
-                "column_name": "Debit Card"
-            },
-            {
-                "column_name": "Bajaj Fin"
-            },
-            {
-                "column_name": "Early Fin"
-            },
-            {
-                "column_name": "online"
-            },
-            {
-                "column_name": "Deposit Service Amount"
-            },
-            {
-                "column_name": "Loyalty Points"
-            },
-            {
-                "column_name": "razorpay"
-            },
-            {
-                "column_name": "pinelabs"
-            },
-            {
-                "column_name": "Patient Finance"
-            },
-            {
-                "column_name": "medex patientDeposit"
-            },
-            {
-                "column_name": "Payment GateWay"
             },
             {
                 "column_name": "Bill Amount"
@@ -1000,10 +352,10 @@
                 "column_name": "discount"
             },
             {
-                "column_name": "Net Amt w/ Taxes"
+                "column_name": "Net Amt w/o Taxes"
             },
             {
-                "column_name": "Net Amt w/o Taxes"
+                "column_name": "Net Amt w/ Taxes"
             },
             {
                 "column_name": "Patient Amount"
@@ -1016,108 +368,6 @@
             },
             {
                 "column_name": "Refunded Amount"
-            },
-            {
-                "column_name": "Admitting Doctor"
-            },
-            {
-                "column_name": "age"
-            },
-            {
-                "column_name": "Bill CGST Amount"
-            },
-            {
-                "column_name": "Bill Remarks"
-            },
-            {
-                "column_name": "Bill SGST Amount"
-            },
-            {
-                "column_name": "Bill Status"
-            },
-            {
-                "column_name": "Patient Type"
-            },
-            {
-                "column_name": "Cancel Date"
-            },
-            {
-                "column_name": "card_emi"
-            },
-            {
-                "column_name": "careprovider"
-            },
-            {
-                "column_name": "Center Name"
-            },
-            {
-                "column_name": "cheque"
-            },
-            {
-                "column_name": "Claim Total Amount"
-            },
-            {
-                "column_name": "Closed By"
-            },
-            {
-                "column_name": "Bill Closed Date"
-            },
-            {
-                "column_name": "coupon"
-            },
-            {
-                "column_name": "Demand Draft"
-            },
-            {
-                "column_name": "Deposit Set Off"
-            },
-            {
-                "column_name": "Discount Authorizer"
-            },
-            {
-                "column_name": "Discount Plan"
-            },
-            {
-                "column_name": "Discount Plan Description"
-            },
-            {
-                "column_name": "Email Id"
-            },
-            {
-                "column_name": "Bill Finalized Date"
-            },
-            {
-                "column_name": "Fund Transfer"
-            },
-            {
-                "column_name": "gender"
-            },
-            {
-                "column_name": "Home Collection"
-            },
-            {
-                "column_name": "Home Collection Receipt No"
-            },
-            {
-                "column_name": "Insurance Bill"
-            },
-            {
-                "column_name": "mobile"
-            },
-            {
-                "column_name": "OneApollo membership account"
-            },
-            {
-                "column_name": "Opened by"
-            },
-            {
-                "column_name": "Bill Open Date"
-            },
-            {
-                "column_name": "Open Date and Time"
-            },
-            {
-                "column_name": "otp"
             },
             {
                 "column_name": "Patient Due"
@@ -1165,22 +415,106 @@
                 "column_name": "Region Name"
             },
             {
-                "column_name": "Cancel Date1"
+                "column_name": "cash"
             },
             {
-                "column_name": "Bill Closed Date1"
+                "column_name": "gpay"
             },
             {
-                "column_name": "Bill Finalized Date1"
+                "column_name": "phonepe"
             },
             {
-                "column_name": "Bill Open Date1"
+                "column_name": "paytm"
             },
             {
-                "column_name": "Open Date and Time1"
+                "column_name": "neft"
             },
             {
-                "column_name": "Reg Date1"
+                "column_name": "Credit Card"
+            },
+            {
+                "column_name": "Debit Card"
+            },
+            {
+                "column_name": "Deposit Service Amount"
+            },
+            {
+                "column_name": "Loyalty Points"
+            },
+            {
+                "column_name": "razorpay"
+            },
+            {
+                "column_name": "pinelabs"
+            },
+            {
+                "column_name": "coupon"
+            },
+            {
+                "column_name": "Demand Draft"
+            },
+            {
+                "column_name": "Deposit Set Off"
+            },
+            {
+                "column_name": "Patient Finance"
+            },
+            {
+                "column_name": "medex patientDeposit"
+            },
+            {
+                "column_name": "Payment GateWay"
+            },
+            {
+                "column_name": "cheque"
+            },
+            {
+                "column_name": "age"
+            },
+            {
+                "column_name": "Bill CGST Amount"
+            },
+            {
+                "column_name": "Bill SGST Amount"
+            },
+            {
+                "column_name": "Bill Status"
+            },
+            {
+                "column_name": "Bill Remarks"
+            },
+            {
+                "column_name": "Patient Type"
+            },
+            {
+                "column_name": "gender"
+            },
+            {
+                "column_name": "mobile"
+            },
+            {
+                "column_name": "Cancel Date"
+            },
+            {
+                "column_name": "Closed By"
+            },
+            {
+                "column_name": "card_emi"
+            },
+            {
+                "column_name": "careprovider"
+            },
+            {
+                "column_name": "Discount Authorizer"
+            },
+            {
+                "column_name": "Discount Plan"
+            },
+            {
+                "column_name": "Discount Plan Description"
+            },
+            {
+                "column_name": "Insurance Bill"
             }
         ]
     },
@@ -3888,43 +3222,16 @@
         "datefilter1": "\"Receipt Dt1\", \"Bill Closed Dt1\", \"Bill Finalized Dt1\", \"Bill Opened Dt1\", \"Transaction Dt1\"",
         "coloumns": [
             {
-                "column_name": "Payment Mode"
-            },
-            {
-                "column_name": "Payment Type(Detailed)"
-            },
-            {
-                "column_name": "Receipt Dt"
-            },
-            {
-                "column_name": "counter"
-            },
-            {
-                "column_name": "remarks"
-            },
-            {
-                "column_name": "amount"
-            },
-            {
-                "column_name": "Account Group"
-            },
-            {
-                "column_name": "Admitting Department"
-            },
-            {
-                "column_name": "Admitting Doctor"
-            },
-            {
-                "column_name": "Bank Batch No."
-            },
-            {
-                "column_name": "Bank Name"
-            },
-            {
                 "column_name": "Bill Center"
             },
             {
-                "column_name": "Bill Closed Dt"
+                "column_name": "MR No."
+            },
+            {
+                "column_name": "Patient Name"
+            },
+            {
+                "column_name": "Visit ID"
             },
             {
                 "column_name": "Bill Finalized Dt"
@@ -3933,61 +3240,31 @@
                 "column_name": "Bill No."
             },
             {
-                "column_name": "Bill Opened Dt"
+                "column_name": "Receipt Dt"
             },
             {
-                "column_name": "Bill Type"
+                "column_name": "Receipt No."
             },
             {
-                "column_name": "Bill Usage Type"
+                "column_name": "amount"
             },
             {
-                "column_name": "Card Auth Code"
-            },
-            {
-                "column_name": "Card Exp. Date"
-            },
-            {
-                "column_name": "Card Holder Name"
-            },
-            {
-                "column_name": "card Type"
+                "column_name": "Payment Mode"
             },
             {
                 "column_name": "card Number"
             },
             {
-                "column_name": "Center Name"
+                "column_name": "card Type"
             },
             {
-                "column_name": "Collection Counter"
+                "column_name": "user"
             },
             {
-                "column_name": "Commission Percentage"
+                "column_name": "Sponsor Type"
             },
             {
-                "column_name": "Counter Type"
-            },
-            {
-                "column_name": "Currency Amt"
-            },
-            {
-                "column_name": "Exchange Date"
-            },
-            {
-                "column_name": "Foreign Currency"
-            },
-            {
-                "column_name": "Incmg. Hosptl. Name"
-            },
-            {
-                "column_name": "MR No."
-            },
-            {
-                "column_name": "Patient Category"
-            },
-            {
-                "column_name": "Patient Name"
+                "column_name": "Bill Type"
             },
             {
                 "column_name": "Patient Type"
@@ -3996,46 +3273,7 @@
                 "column_name": "Payment Type"
             },
             {
-                "column_name": "Receipt No."
-            },
-            {
-                "column_name": "Reference No."
-            },
-            {
-                "column_name": "Sponsor Type"
-            },
-            {
-                "column_name": "Sub-Type"
-            },
-            {
-                "column_name": "Transaction Dt"
-            },
-            {
-                "column_name": "user"
-            },
-            {
-                "column_name": "Visit ID"
-            },
-            {
-                "column_name": "Visit/OP Type"
-            },
-            {
-                "column_name": "Region Name"
-            },
-            {
-                "column_name": "Receipt Dt1"
-            },
-            {
-                "column_name": "Bill Closed Dt1"
-            },
-            {
-                "column_name": "Bill Finalized Dt1"
-            },
-            {
-                "column_name": "Bill Opened Dt1"
-            },
-            {
-                "column_name": "Transaction Dt1"
+                "column_name": "remarks"
             }
         ]
     },
