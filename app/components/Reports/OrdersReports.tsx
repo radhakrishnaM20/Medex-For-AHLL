@@ -578,7 +578,7 @@ function OrdersReports() {
   }
   function epochToDate(epochTimestamp) {
     const date = moment.unix(epochTimestamp);
-    date.set({ hour: 12, minute: 59, second: 0, millisecond: 0 });
+    date.set({ hour: 23, minute: 59, second: 59, millisecond: 0 });
     return date.format("YYYY-MM-DD h:mm A");
   }
   function epochToStartDate(epochTimestamp) {
