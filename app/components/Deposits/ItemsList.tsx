@@ -200,7 +200,7 @@ const ItemsList = ({
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
     for (var j = 0; j < tableItemData?.length; j++) {
-      if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE) {
+      if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE && tableItemData?.[j]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
           tableItemData?.some(
             (itemData: any) => items?.itemId === itemData?.itemId
@@ -314,7 +314,7 @@ const ItemsList = ({
 
           selectedOrderItems.push(lineItemSchemaFormat);
         }
-      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
+      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[j]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
           tableItemData?.some(
             (itemData: any) => items?.itemId === itemData?.skuId
@@ -1009,7 +1009,7 @@ const ItemsList = ({
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
-                                    (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
+                                    ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
                                         disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel === true) ? true : false}

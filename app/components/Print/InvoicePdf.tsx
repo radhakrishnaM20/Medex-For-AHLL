@@ -17,6 +17,7 @@ import {
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
+import { calculateAgeByDOB } from "../../utilities/commons";
 // import jwtDecode from "jwt-decode";
 
 const Invoicepdf = ({ userSignature, objOrderData,
@@ -552,15 +553,11 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.5rem]  font-serif">
-                              {getAgeFromEpoch(
-                                dateNew(invoiceData?.customerInfo?.dobInEpoch)
-                              )
-                                ? getAgeFromEpoch(
-                                  dateNew(
-                                    invoiceData?.customerInfo?.dobInEpoch
-                                  )
+                              {invoiceData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(invoiceData?.customerInfo?.appUserInfo?.dob) :
+                                invoiceData?.customerInfo?.dobInEpoch ? getAgeFromEpoch(
+                                  dateNew(invoiceData?.customerInfo?.dobInEpoch)
                                 )
-                                : "0"}{" "}
+                                  : "0"}{" "}
                               /{" "}
                               {invoiceData?.customerInfo?.gender
                                 ? invoiceData?.customerInfo?.gender
