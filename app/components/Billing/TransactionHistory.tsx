@@ -156,7 +156,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           >
                             Print
                           </a>
-                          <Tooltip title="Edit Payment Mode">
+                          { !apiSchemaData.status.toLowerCase().includes("progress") && <Tooltip title="Edit Payment Mode">
                             <Button
                               className="pt-2 pl-2"
                               onClick={() => setOpenEditPaymentMode({
@@ -166,7 +166,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                               type="text"
                               icon={<PencilIcon width={24} height={24} />}
                             ></Button>
-                          </Tooltip>
+                          </Tooltip>}
                         </td>
                       </tr>
                     ))

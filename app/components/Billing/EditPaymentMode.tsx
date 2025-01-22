@@ -7,8 +7,11 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
 import ordersService from "../../services/orders.service";
 import { v4 as uuidv4 } from "uuid";
+import moment from "moment";
+import { NextRouter, useRouter } from "next/router";
 
 const EditPaymentModeComponent = (props: any) => {
+  const router: NextRouter = useRouter();
   const { isOpen, setIsOpen, apiSchemaData } = props;
   // state variables
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
@@ -68,24 +71,23 @@ const EditPaymentModeComponent = (props: any) => {
       let paymentsInfo: any[] = [ ...data.payments ];
       paymentsInfo = paymentsInfo.map((item: any) => {
         if (item.paymentId === isOpen.activePayment.paymentId) {
-          changeLogText = `Payment mode for ${item.paymentId} changed from ${item.paymentMode} to ${returnPaymentType(inputVals.paymentMode)}`;
+          changeLogText = `Payment mode for ${item.paymentId} changed from ${item.paymentGateway} to ${returnPaymentType(inputVals.paymentMode)}`;
           return { ...item, paymentGateway: returnPaymentType(inputVals.paymentMode), paymentMethod: returnPaymentType(inputVals.paymentMode), gatewayReferenceNo: inputVals.referenceNo === null ? uuidv4() : inputVals.referenceNo };
         } else {
           return { ...item };
         }
       });
       data = {
-        ...data,
-        changelog: [...data.changelog, { status: "Payment mode updated", updatedAt: "", updatedBy: decodedTokenInfo.sub, emailId: decodedTokenInfo.email, remarks: changeLogText }],
+        changelog: [...data.changelog, { status: "Payment mode updated", updatedAt: moment().unix(), updatedBy: decodedTokenInfo.sub, emailId: decodedTokenInfo.email, remarks: changeLogText }],
         payments: [...paymentsInfo]
       };
-      debugger
-      let result: any = await ordersService.updateOrdersData(data, orderId);
+      let result: any = await ordersService.updatePaymentMode(orderId, {order: data});
       if (result) {
         setIsOpen({
           isOpen: false,
           activePayment: {}
         });
+        router.reload();
       }
     } catch (error: any) {
       console.error(error);
@@ -181,6 +183,8 @@ const EditPaymentModeComponent = (props: any) => {
                 </label>
                 <input
                   maxLength={40}
+                  type="text"
+                  pattern="/^[0-9]+$/"
                   value={inputVals.referenceNo}
                   name="referenceNo"
                   onChange={(e: any) => handleInputVal(e)}

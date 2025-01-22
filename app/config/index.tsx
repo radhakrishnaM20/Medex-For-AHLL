@@ -269,6 +269,7 @@ class CONFIG {
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",
+          updatePaymentMode: "orders/updatepaymentmode",
           getOrder: "orders/list",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
