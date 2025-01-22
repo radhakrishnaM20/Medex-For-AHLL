@@ -24,7 +24,6 @@ import creditNoteService from "../../services/creditNote.service";
 import jwtDecode from "jwt-decode";
 import radiologyService from "../../services/radiology.service";
 
-
 const CardiologyPdf = ({ cardiologyData,
     headerPref,
     footerContentPref,
