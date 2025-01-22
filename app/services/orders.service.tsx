@@ -16,6 +16,14 @@ class OrdersService {
     });
   }
 
+  async updatePaymentMode(orderId: string, data: any) {
+    return axios({
+      method: HTTP_METHODS.PUT,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updatePaymentMode}/${orderId}`,
+      data
+    });
+  }
+
   uploadGenericDocument(data: any, orderId: any) {
     return axios({
       method: HTTP_METHODS.PATCH,

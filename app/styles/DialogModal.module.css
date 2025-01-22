@@ -15,8 +15,8 @@
   .modal-content {
     position: relative; /* Add position relative */
     background-color: white;
-    padding: 40px;
-    width: 500px; /* Set desired width */
+    padding: 16px 24px;
+    width: max-content; /* Set desired width */
     height: 300px; /* Set desired height */
     border-radius: 8px;
   }
