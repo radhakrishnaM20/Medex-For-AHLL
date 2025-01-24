@@ -78,7 +78,24 @@ const Message = ({
         <div className="grid grid-cols-2 gap-4 items-center">
           {refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE ? (
             <>
-              {refundDetailsBank?.paymentMode === "neft" ? (
+              {refundDetailsBank?.paymentMode && refundDetailsBank?.paymentMode !== "neft" ? (
+                <div className="flex flex-col">
+                <label htmlFor="referenceNo" className="font-bold">
+                  Reference No <span className="text-red-500">*</span>
+                </label>
+                <input
+                  name="referenceNo"
+                  id="referenceNo"
+                  maxLength={40}
+                  disabled={disabled}
+                  value={refundDetailsBank?.referenceNo}
+                  onChange={(e) => getBankDetails(e)}
+                  placeholder="Enter Reference No. for Payment"
+                  className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+                
+              ) : (
                 <>
                   <div className="col-span-1">
                     <label className="text-sm ml-1 font-bold">
@@ -170,22 +187,6 @@ const Message = ({
                     </select>
                   </div>
                 </>
-              ) : (
-                <div className="flex flex-col">
-                  <label htmlFor="referenceNo" className="font-bold">
-                    Reference No <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    name="referenceNo"
-                    id="referenceNo"
-                    maxLength={40}
-                    disabled={disabled}
-                    value={refundDetailsBank?.referenceNo}
-                    onChange={(e) => getBankDetails(e)}
-                    placeholder="Enter Reference No. for Payment"
-                    className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                  />
-                </div>
               )}
             </>
           ) : null}
