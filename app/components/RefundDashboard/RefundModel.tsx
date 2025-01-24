@@ -249,9 +249,9 @@ const RefundModel = ({
         "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
       }
 
-      let updatedFundAmount = await patientDepositService.createPatientDeposit(
-        patientDepositUpdatedSchema
-      );
+      // let updatedFundAmount = await patientDepositService.createPatientDeposit(
+      //   patientDepositUpdatedSchema
+      // );
     }
 
     if (Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount) >= 0) {
