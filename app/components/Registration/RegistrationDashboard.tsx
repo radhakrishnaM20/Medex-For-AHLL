@@ -2904,7 +2904,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     let today = moment(); // Today's date as a Moment.js object
 
-
     yearAge = today.diff(dobMoment, "years"); // Get years difference
     dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
 
@@ -2912,7 +2911,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
 
     dateAge = today.diff(dobMoment, "days");
-
 
     if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
@@ -2980,13 +2978,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeMonth(monthAge);
     setAgeDay(dateAge);
 
-    let objDateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
+    let objDateValue = moment(dobDate)?.format("DD/MM/YYYY"); //.add(12, "hours")
     // console.log(objDateValue,"calculateAgecalculateAge-1234567");
     setGeneralDetails({
       ...generalDetails,
       dob: objDateValue,
-      dobInEpoch: dobMoment.unix(),
-      ahllDobInEpoch: dobMoment.unix(),
+      dobInEpoch: moment(dobDate).unix(),
+      ahllDobInEpoch: moment(dobDate).unix(),
     });
 
     setDobValidation(() => false);
