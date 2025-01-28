@@ -86,17 +86,17 @@ const CancelRemarksDialogBox = ({
         );
         let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
           (item: any) => {
-            return item.paymentGateway;
+            return item?.paymentGateway;
           }
         );
-        let selectedVal = availableModes.find((item: any) => paymentModesList.includes(
-          returnPaymentType(item.gatewayName)
+        let selectedVal = availableModes?.find((item: any) => paymentModesList.includes(
+          returnPaymentType(item?.gatewayName)
         ));
         setPaymentModes(availableModes);
         setSelectedPaymentMode(selectedVal);
         setRefundDetailsBank({
-          ...refundDetailsBank,
-          paymentMode: selectedVal.gatewayName,
+          ...ApiData?.refundInfo,
+          paymentMode: selectedVal?.gatewayName || "neft",
         });
       })();
     }
@@ -452,7 +452,7 @@ const CancelRemarksDialogBox = ({
                                 ) : null}
                               </select>
                             </div>
-                            {refundDetailsBank?.refundMode === "refundable" && (
+                            {refundDetailsBank?.refundMode === "refundable" ? (
                               <div className="flex flex-col gap-1">
                                 <label htmlFor="paymentMode">
                                   Payment Mode{" "}
@@ -462,7 +462,8 @@ const CancelRemarksDialogBox = ({
                                   onChange={(e: any) =>
                                     handlePaymentModeChange(e)
                                   }
-                                  value={selectedPaymentMode.gatewayName}
+                                  value={selectedPaymentMode?.gatewayName || "neft"}
+                                  disabled={controlDisbale}
                                   name="paymentMode"
                                   placeholder="Select Payment Mode"
                                   className="w-full p-2 border rounded-md"
@@ -479,7 +480,7 @@ const CancelRemarksDialogBox = ({
                                   ))}
                                 </select>
                               </div>
-                            )}
+                            ) : (<div></div>)}
                           </div>
                           {/* Reason for Cancellation */}
                           <div className="col-span-1">
