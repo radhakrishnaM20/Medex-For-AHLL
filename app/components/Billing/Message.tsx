@@ -63,7 +63,7 @@ const Message = ({
 
   useEffect(() => {
     if (ApiData?.refundInfo) {
-      setRefundDetailsBank(ApiData?.refundInfo);
+      setRefundDetailsBank({...ApiData?.refundInfo, paymentMode: refundDetailsBank.paymentMode});
       return;
     }
   }, [ApiData]);

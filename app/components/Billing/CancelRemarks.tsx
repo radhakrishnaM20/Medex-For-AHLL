@@ -14,7 +14,7 @@ import Loader from "./Loader";
 import Model from "./model";
 import "antd/dist/antd.css";
 import { RootState } from "../../redux/store";
-import { snakeToCamelWithSpaces } from "../../utilities/commons";
+import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -54,6 +54,7 @@ const CancelRemarksDialogBox = ({
     refundRemarks: "",
     accountType: "",
     refundMode: "",
+    paymentMode: "neft",
     documents: [],
   });
   const [controlDisbale, setControlDisbale] = useState(false);
@@ -80,9 +81,9 @@ const CancelRemarksDialogBox = ({
             preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
         );
         let availableModes: any[] =
-          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-            (item: any) => item.isEnabled
-          );
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
+        );
         let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
           (item: any) => {
             return item.paymentGateway;
@@ -93,7 +94,7 @@ const CancelRemarksDialogBox = ({
             return true;
           }
           return paymentModesList.includes(
-            snakeToCamelWithSpaces(item.gatewayName)
+            returnPaymentType(item.gatewayName)
           );
         });
         setPaymentModes(availableModes);

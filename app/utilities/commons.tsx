@@ -29,6 +29,7 @@ export const calculateAge = (days: any, months: any, years: any) => {
 };
 
 export const calculateAgeByDOB = (dob: any) => {
+  // debugger;
   // console.log("calculateAgeByDOB", moment(dob)?.format('DD/MM/YYYY'));
   if (dob == null || dob === undefined) {
     return;
@@ -48,14 +49,17 @@ export const calculateAgeByDOB = (dob: any) => {
   let yearAge: any;
   let dateAge: any;
 
-  let dobMoment = moment(dobDate);
+  let dobMoment = moment(dobDate, "YYYY-MM-DD");
 
   let today = moment(); // Today's date as a Moment.js object
 
-  let duration = moment.duration(today.diff(dobMoment)); // Calculate duration between today and dob
-  yearAge = duration.years();
-  monthAge = duration.months();
-  dateAge = Number(duration.days());
+  yearAge = today.diff(dobMoment, "years"); // Get years difference
+  dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
+
+  monthAge = today.diff(dobMoment, "months"); // Get remaining months difference
+  dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
+
+  dateAge = today.diff(dobMoment, "days");
 
   let ageParts = [];
   if (yearAge > 0) {
