@@ -96,7 +96,7 @@ export default function SpecialDiscountModel({
         setSelectedPaymentMode(selectedVal);
         setRefundDetailsBank({
           ...ApischemaData?.refundInfo,
-          paymentMode: selectedVal.gatewayName,
+          paymentMode: selectedVal?.gatewayName || "neft",
         });
       })();
     }

@@ -86,17 +86,17 @@ const CancelRemarksDialogBox = ({
         );
         let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
           (item: any) => {
-            return item.paymentGateway;
+            return item?.paymentGateway;
           }
         );
-        let selectedVal = availableModes.find((item: any) => paymentModesList.includes(
-          returnPaymentType(item.gatewayName)
+        let selectedVal = availableModes?.find((item: any) => paymentModesList.includes(
+          returnPaymentType(item?.gatewayName)
         ));
         setPaymentModes(availableModes);
         setSelectedPaymentMode(selectedVal);
         setRefundDetailsBank({
           ...ApiData?.refundInfo,
-          paymentMode: selectedVal.gatewayName,
+          paymentMode: selectedVal?.gatewayName || "neft",
         });
       })();
     }
