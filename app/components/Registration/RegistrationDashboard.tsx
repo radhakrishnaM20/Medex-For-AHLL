@@ -845,7 +845,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const onSubmit = async (e: any) => {
     // alert("onSubmit");
-    console.log(generalDetails?.dob,moment(
+    console.log(generalDetails?.dob, moment(
       generalDetails?.dob,
       "DD/MM/YYYY"
     )?.format("DD/MM/YYYY"), e?.dob, "onSubmitonSubmitonSubmit");
@@ -2880,7 +2880,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(generalDetails?.dob,dateValue, "calculateAgecalculateAge-123456");
 
   function calculateAge(dob: any) {
-    // debugger;
+    debugger;
     if (dob == null || dob === undefined) {
       return;
     }
@@ -2905,10 +2905,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let today = moment(); // Today's date as a Moment.js object
 
 
-    let duration = moment.duration(today.diff(dobMoment));
-    yearAge = duration.years();
-    monthAge = duration.months();
-    dateAge = Number(duration.days());
+    yearAge = today.diff(dobMoment, "years"); // Get years difference
+    dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
+
+    monthAge = today.diff(dobMoment, "months"); // Get remaining months difference
+    dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
+
+    dateAge = today.diff(dobMoment, "days");
+
+
     if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
 
@@ -2976,7 +2981,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeDay(dateAge);
 
     let objDateValue = dobMoment?.format("DD/MM/YYYY"); //.add(12, "hours")
-      // console.log(objDateValue,"calculateAgecalculateAge-1234567");
+    // console.log(objDateValue,"calculateAgecalculateAge-1234567");
     setGeneralDetails({
       ...generalDetails,
       dob: objDateValue,
