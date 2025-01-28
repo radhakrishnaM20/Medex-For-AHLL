@@ -89,19 +89,14 @@ const CancelRemarksDialogBox = ({
             return item.paymentGateway;
           }
         );
-        availableModes = availableModes.filter((item: any) => {
-          if (item.gatewayName === "neft") {
-            return true;
-          }
-          return paymentModesList.includes(
-            returnPaymentType(item.gatewayName)
-          );
-        });
+        let selectedVal = availableModes.find((item: any) => paymentModesList.includes(
+          returnPaymentType(item.gatewayName)
+        ));
         setPaymentModes(availableModes);
-        setSelectedPaymentMode(availableModes[0]);
+        setSelectedPaymentMode(selectedVal);
         setRefundDetailsBank({
           ...refundDetailsBank,
-          paymentMode: availableModes[0].gatewayName,
+          paymentMode: selectedVal.gatewayName,
         });
       })();
     }
