@@ -93,10 +93,10 @@ export default function SpecialDiscountModel({
           paymentModesList.includes(returnPaymentType(item?.gatewayName))
         );
         setPaymentModes(availableModes);
-        setSelectedPaymentMode(selectedVal || { gatewayName: ApischemaData?.refundInfo?.paymentMode });
+        setSelectedPaymentMode({ gatewayName: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
         setRefundDetailsBank({
           ...ApischemaData?.refundInfo,
-          paymentMode: selectedVal?.gatewayName || ApischemaData?.refundInfo?.paymentMode,
+          paymentMode: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
         });
       })();
     }
@@ -131,7 +131,7 @@ export default function SpecialDiscountModel({
     } else {
       setRefundDetailsBank({
         ...refundDetailsBank,
-        paymentMode: paymentModes[0]?.gatewayName || refundDetailsBank?.paymentMode,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
         [name]: newValue,
       });
     }
