@@ -93,10 +93,10 @@ export default function SpecialDiscountModel({
           paymentModesList.includes(returnPaymentType(item?.gatewayName))
         );
         setPaymentModes(availableModes);
-        setSelectedPaymentMode(selectedVal);
+        setSelectedPaymentMode(selectedVal || { gatewayName: ApischemaData?.refundInfo?.paymentMode });
         setRefundDetailsBank({
           ...ApischemaData?.refundInfo,
-          paymentMode: selectedVal?.gatewayName || "neft",
+          paymentMode: selectedVal?.gatewayName || ApischemaData?.refundInfo?.paymentMode,
         });
       })();
     }
@@ -131,7 +131,7 @@ export default function SpecialDiscountModel({
     } else {
       setRefundDetailsBank({
         ...refundDetailsBank,
-        paymentMode: paymentModes[0]?.gatewayName,
+        paymentMode: paymentModes[0]?.gatewayName || refundDetailsBank?.paymentMode,
         [name]: newValue,
       });
     }

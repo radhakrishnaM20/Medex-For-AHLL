@@ -68,7 +68,7 @@ const Message = ({
     if (ApiData?.refundInfo) {
       setRefundDetailsBank({
         ...ApiData?.refundInfo,
-        paymentMode: refundDetailsBank.paymentMode,
+        paymentMode: ApiData?.refundInfo?.paymentMode || refundDetailsBank?.paymentMode,
       });
       return;
     }
@@ -127,7 +127,7 @@ const Message = ({
                         <label htmlFor="cardNo" className="font-semibold">
                           Card No. <span className="text-red-500">*</span>
                         </label>
-                        <input value={refundDetailsBank?.cardNo} onChange={(e: any) => handleCardNo(e)} id="cardNo" maxLength={4} type="text" placeholder="Enter last 4 digits" className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+                        <input value={refundDetailsBank?.cardNo} disabled={disabled} onChange={(e: any) => handleCardNo(e)} id="cardNo" maxLength={4} type="text" placeholder="Enter last 4 digits" className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
                       </div>
                     </div>
                   )}
@@ -135,7 +135,7 @@ const Message = ({
                     refundDetailsBank?.paymentMode.includes("upi") && (
                       <div className="flex flex-col">
                         <label className="font-semibold" htmlFor="selectBank">Select Bank <span className="text-red-500">*</span></label>
-                        <select name="selectBank" value={refundDetailsBank?.selectBank || null}
+                        <select name="selectBank" disabled={disabled} value={refundDetailsBank?.selectBank || null}
                           onChange={(e) => getBankDetails(e)} id="selectBank" className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                           <option value={""}>Select Bank Name</option>
                           {

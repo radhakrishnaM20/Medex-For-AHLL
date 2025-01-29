@@ -96,10 +96,10 @@ const CancelRemarksDialogBox = ({
           paymentModesList.includes(returnPaymentType(item?.gatewayName))
         );
         setPaymentModes(availableModes);
-        setSelectedPaymentMode(selectedVal);
+        setSelectedPaymentMode(selectedVal || { gatewayName: ApiData?.refundInfo?.paymentMode });
         setRefundDetailsBank({
           ...ApiData?.refundInfo,
-          paymentMode: selectedVal?.gatewayName || "neft",
+          paymentMode: selectedVal?.gatewayName || ApiData?.refundInfo?.paymentMode,
         });
       })();
     }
@@ -133,7 +133,7 @@ const CancelRemarksDialogBox = ({
     } else {
       setRefundDetailsBank({
         ...refundDetailsBank,
-        paymentMode: paymentModes[0]?.gatewayName || "neft",
+        paymentMode: paymentModes[0]?.gatewayName || refundDetailsBank?.paymentMode,
         [name]: newValue,
       });
     }
