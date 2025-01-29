@@ -133,7 +133,7 @@ const CancelRemarksDialogBox = ({
     } else {
       setRefundDetailsBank({
         ...refundDetailsBank,
-        paymentMode: paymentModes[0].gatewayName,
+        paymentMode: paymentModes[0]?.gatewayName || "neft",
         [name]: newValue,
       });
     }
@@ -318,7 +318,7 @@ const CancelRemarksDialogBox = ({
   function handlePaymentModeChange(e: any): void {
     let val: string = e.target.value;
     let selectedVal = paymentModes.find(
-      (item: any) => item.gatewayName === val
+      (item: any) => item?.gatewayName === val
     );
     setSelectedPaymentMode(selectedVal);
     getBankDetails(e);
@@ -499,10 +499,10 @@ const CancelRemarksDialogBox = ({
                                   <option value="">Select Payment Mode</option>
                                   {paymentModes.map((item: any) => (
                                     <option
-                                      key={`${item.gatewayName}`}
-                                      value={item.gatewayName}
+                                      key={`${item?.gatewayName}`}
+                                      value={item?.gatewayName}
                                     >
-                                      {snakeToCamelWithSpaces(item.gatewayName)}
+                                      {snakeToCamelWithSpaces(item?.gatewayName)}
                                     </option>
                                   ))}
                                 </select>

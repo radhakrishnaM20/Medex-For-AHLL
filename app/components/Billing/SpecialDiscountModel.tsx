@@ -90,7 +90,7 @@ export default function SpecialDiscountModel({
           }
         );
         let selectedVal = availableModes.find((item: any) =>
-          paymentModesList.includes(returnPaymentType(item.gatewayName))
+          paymentModesList.includes(returnPaymentType(item?.gatewayName))
         );
         setPaymentModes(availableModes);
         setSelectedPaymentMode(selectedVal);
@@ -131,7 +131,7 @@ export default function SpecialDiscountModel({
     } else {
       setRefundDetailsBank({
         ...refundDetailsBank,
-        paymentMode: paymentModes[0].gatewayName,
+        paymentMode: paymentModes[0]?.gatewayName,
         [name]: newValue,
       });
     }
@@ -410,7 +410,7 @@ export default function SpecialDiscountModel({
   function handlePaymentModeChange(e: any): void {
     let val: string = e.target.value;
     let selectedVal = paymentModes.find(
-      (item: any) => item.gatewayName === val
+      (item: any) => item?.gatewayName === val
     );
     setSelectedPaymentMode(selectedVal);
     getBankDetails(e);
@@ -527,10 +527,10 @@ export default function SpecialDiscountModel({
                         <option value="">Select Payment Mode</option>
                         {paymentModes.map((item: any) => (
                           <option
-                            key={`${item.gatewayName}`}
-                            value={item.gatewayName}
+                            key={`${item?.gatewayName}`}
+                            value={item?.gatewayName}
                           >
-                            {snakeToCamelWithSpaces(item.gatewayName)}
+                            {snakeToCamelWithSpaces(item?.gatewayName)}
                           </option>
                         ))}
                       </select>
