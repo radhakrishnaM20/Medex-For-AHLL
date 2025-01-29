@@ -46,7 +46,7 @@ const EditPaymentModeComponent = (props: any) => {
       availableModes = availableModes.filter(
         (item: any) =>
           !isOpen?.activePayment?.paymentMethod?.includes(
-            snakeToCamelWithSpaces(item.gatewayName)
+            snakeToCamelWithSpaces(item?.gatewayName)
           )
       );
       setOptions(availableModes);
@@ -170,8 +170,8 @@ const EditPaymentModeComponent = (props: any) => {
                 >
                   <option value={""}>Select New Payment Mode</option>
                   {options.map((item: any) => (
-                    <option key={item.gatewayName} value={item.gatewayName}>
-                      {snakeToCamelWithSpaces(item.gatewayName)}
+                    <option key={item?.gatewayName} value={item?.gatewayName}>
+                      {snakeToCamelWithSpaces(item?.gatewayName)}
                     </option>
                   ))}
                 </select>
