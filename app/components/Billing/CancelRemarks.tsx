@@ -14,7 +14,10 @@ import Loader from "./Loader";
 import Model from "./model";
 import "antd/dist/antd.css";
 import { RootState } from "../../redux/store";
-import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
+import {
+  returnPaymentType,
+  snakeToCamelWithSpaces,
+} from "../../utilities/commons";
 
 const CancelRemarksDialogBox = ({
   openCancelRemarks,
@@ -81,17 +84,17 @@ const CancelRemarksDialogBox = ({
             preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
         );
         let availableModes: any[] =
-        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-          (item: any) => item.isEnabled
-        );
+          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+            (item: any) => item.isEnabled
+          );
         let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
           (item: any) => {
             return item?.paymentGateway;
           }
         );
-        let selectedVal = availableModes?.find((item: any) => paymentModesList.includes(
-          returnPaymentType(item?.gatewayName)
-        ));
+        let selectedVal = availableModes?.find((item: any) =>
+          paymentModesList.includes(returnPaymentType(item?.gatewayName))
+        );
         setPaymentModes(availableModes);
         setSelectedPaymentMode(selectedVal);
         setRefundDetailsBank({
@@ -209,6 +212,28 @@ const CancelRemarksDialogBox = ({
           setAlertMessageStatus(true);
           setOpenModal(() => false);
           return;
+        } else if (
+          refundDetailsBank?.paymentMode.includes("card") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.cardNo === "" ||
+            refundDetailsBank?.cardNo === undefined) ||
+          (refundDetailsBank?.cardType === "" ||
+            refundDetailsBank?.cardType === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          setOpenModal(() => false);
+        } else if (
+          refundDetailsBank?.paymentMode.includes("upi") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.selectBank === "" ||
+            refundDetailsBank?.selectBank === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          setOpenModal(() => false);
         } else if (
           refundDetailsBank?.paymentMode !== "neft" &&
           (refundDetailsBank?.referenceNo === "" ||
@@ -462,7 +487,9 @@ const CancelRemarksDialogBox = ({
                                   onChange={(e: any) =>
                                     handlePaymentModeChange(e)
                                   }
-                                  value={selectedPaymentMode?.gatewayName || "neft"}
+                                  value={
+                                    selectedPaymentMode?.gatewayName || "neft"
+                                  }
                                   disabled={controlDisbale}
                                   name="paymentMode"
                                   placeholder="Select Payment Mode"
@@ -480,7 +507,9 @@ const CancelRemarksDialogBox = ({
                                   ))}
                                 </select>
                               </div>
-                            ) : (<div></div>)}
+                            ) : (
+                              <div></div>
+                            )}
                           </div>
                           {/* Reason for Cancellation */}
                           <div className="col-span-1">
