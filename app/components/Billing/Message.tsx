@@ -21,6 +21,9 @@ const Message = ({
     (state: any) => state.preferences
   );
 
+  const cardTypeOptions: string[] = ["VISA", "MASTER", "RUPAY"];
+  const bankNamesList: string[] = ["SBI", "ICICI", "HDFC", "IDFC", "PAYMENT GATEWAY", "OTHERS"];
+
   const fileHandler = async (event: any) => {
     setLoading(true);
     const file = event.target.files;
@@ -63,10 +66,25 @@ const Message = ({
 
   useEffect(() => {
     if (ApiData?.refundInfo) {
-      setRefundDetailsBank({...ApiData?.refundInfo, paymentMode: refundDetailsBank.paymentMode});
+      setRefundDetailsBank({
+        ...ApiData?.refundInfo,
+        paymentMode: refundDetailsBank.paymentMode,
+      });
       return;
     }
   }, [ApiData]);
+
+  function handleCardNo(e: any) {
+    // Remove non-numeric characters from the input value
+    const numericValue = e.target.value.replace(/\D/g, '');
+    // Update the state only if the resulting value is numeric
+    if (/^[0-9]*$/.test(numericValue)) {
+      setRefundDetailsBank((prevVal: any) => ({
+        ...prevVal,
+        cardNo: numericValue
+      }));
+    }
+  }
 
   return (
     <div className="bg-onPrimary pt-5">
@@ -78,23 +96,73 @@ const Message = ({
         <div className="grid grid-cols-2 gap-4 items-center">
           {refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE ? (
             <>
-              {refundDetailsBank?.paymentMode && refundDetailsBank?.paymentMode !== "neft" ? (
-                <div className="flex flex-col">
-                <label htmlFor="referenceNo" className="font-bold">
-                  Reference No <span className="text-red-500">*</span>
-                </label>
-                <input
-                  name="referenceNo"
-                  id="referenceNo"
-                  maxLength={40}
-                  disabled={disabled}
-                  value={refundDetailsBank?.referenceNo}
-                  onChange={(e) => getBankDetails(e)}
-                  placeholder="Enter Reference No. for Payment"
-                  className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                />
-              </div>
-                
+              {refundDetailsBank?.paymentMode &&
+              refundDetailsBank?.paymentMode !== "neft" ? (
+                <div>
+                  {refundDetailsBank?.paymentMode.includes("card") && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col">
+                        <label htmlFor="cardType" className="font-semibold">
+                          Card Type <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                          name="cardType"
+                          id="cardType"
+                          maxLength={40}
+                          disabled={disabled}
+                          value={refundDetailsBank?.cardType || null}
+                          onChange={(e) => getBankDetails(e)}
+                          options={cardTypeOptions}
+                          className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                          <option value={""}>Select Card Type</option>
+                          {cardTypeOptions.map((item: any, index: number) => (
+                            <option key={`${item}__${index}`} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex flex-col">
+                        <label htmlFor="cardNo" className="font-semibold">
+                          Card No. <span className="text-red-500">*</span>
+                        </label>
+                        <input value={refundDetailsBank?.cardNo} onChange={(e: any) => handleCardNo(e)} id="cardNo" maxLength={4} type="text" placeholder="Enter last 4 digits" className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+                      </div>
+                    </div>
+                  )}
+                  {
+                    refundDetailsBank?.paymentMode.includes("upi") && (
+                      <div className="flex flex-col">
+                        <label className="font-semibold" htmlFor="selectBank">Select Bank <span className="text-red-500">*</span></label>
+                        <select name="selectBank" value={refundDetailsBank?.selectBank || null}
+                          onChange={(e) => getBankDetails(e)} id="selectBank" className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                          <option value={""}>Select Bank Name</option>
+                          {
+                            bankNamesList.map((item: string, index: number) => (
+                              <option key={`${index}__${item}_${index}`} value={item}>{item}</option>
+                            ))
+                          }
+                        </select>
+                      </div>
+                    )
+                  }
+                  <div className="flex flex-col">
+                    <label htmlFor="referenceNo" className="font-bold">
+                      Reference No <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      name="referenceNo"
+                      id="referenceNo"
+                      maxLength={40}
+                      disabled={disabled}
+                      value={refundDetailsBank?.referenceNo}
+                      onChange={(e) => getBankDetails(e)}
+                      placeholder="Enter Reference No. for Payment"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
               ) : (
                 <>
                   <div className="col-span-1">

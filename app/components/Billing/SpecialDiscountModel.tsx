@@ -313,7 +313,6 @@ export default function SpecialDiscountModel({
   };
 
   const handleValidation = async () => {
-    
     let patientDepositExists = false;
     if (applyingDiscountInfo?.discountType === "") {
       setAlertMessage("Select Discount Type");
@@ -344,6 +343,27 @@ export default function SpecialDiscountModel({
       setAlertMessageStatus(true);
       return;
       } else if (
+        refundDetailsBank?.paymentMode.includes("card") &&
+       ( (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined) ||
+        (refundDetailsBank?.cardNo === "" ||
+          refundDetailsBank?.cardNo === undefined) ||
+        (refundDetailsBank?.cardType === "" ||
+          refundDetailsBank?.cardType === undefined))
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode.includes("upi") &&
+        ((refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined) ||
+        (refundDetailsBank?.selectBank === "" ||
+          refundDetailsBank?.selectBank === undefined))
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      }
+      else if (
         refundDetailsBank?.paymentMode !== "neft" &&
         (refundDetailsBank?.referenceNo === "" ||
           refundDetailsBank?.referenceNo === undefined)
