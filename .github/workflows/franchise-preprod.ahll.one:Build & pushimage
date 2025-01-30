@@ -1,4 +1,4 @@
-name: 'hub.franchise.preprod.ahll.one: Build & Push Image'
+name: 'hub.franchise.pre.ahll.one: Build & Push Image'
 on:
   workflow_dispatch:
     inputs:
@@ -32,4 +32,4 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run-script publish:ghcr:hub-franchise-ahll-one
+          npm run-script publish:ghcr:hub-franchise-pre-ahll-one
