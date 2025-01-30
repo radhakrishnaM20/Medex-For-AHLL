@@ -32,4 +32,4 @@ jobs:
       - name: "Publish to GHCR"
         run: |
           cd app
-          npm run-script publish:ghcr:hub-franchise-pre-ahll-one
+          npm run-script publish:ghcr:hub-franchise-preprod-ahll-one
