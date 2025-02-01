@@ -64,16 +64,19 @@ const ItemsList = ({
       if (tableItemData?.length > 0) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
+       
         for (const data of tableItemData) {
           if (data) {
             let taxTypes = getScopes?.find(
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
             )?.preferenceInfo?.taxTypes;
-            // console.log("taxTypes", taxTypes)
+            console.log("taxTypes", taxTypes);
+            let objtaxAmounts = { taxAmount: 0, taxGroup: {}, taxAfterDiscount: 0, taxAmounts: [] }
+            
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
-            // console.log(data, "data-ItemList");
+
             const netValue = Number(
               (
                 taxAmount
@@ -112,14 +115,14 @@ const ItemsList = ({
             data.customerAmount = data?.totalAfterDiscount - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
             console.log(data.totalAfterDiscount, data.sponsorTaxAmount, "data.priceAfterDiscountdata.priceAfterDiscount");
             if (((data?.discountInfo?.isDiscountApplicable === true && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) || (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected))) {
-             
+
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
                 console.log(taxAmount, data?.sponsorTaxAmount, ApiData, data, "ApiData?.discountInfo?.planCategory");
                 data.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100)?.toFixed(2));
-                data.sponsorTaxAmount = Number(Number((data?.sponsorTaxAmount * (data?.sponsorshipInfo?.sponsorship)||0) / 100)*((100 - Number(data?.discountInfo?.discount))/100))?.toFixed(2);
+                data.sponsorTaxAmount = Number(Number((data?.sponsorTaxAmount * (data?.sponsorshipInfo?.sponsorship) || 0) / 100) * ((100 - Number(data?.discountInfo?.discount)) / 100))?.toFixed(2);
                 data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100))?.toFixed(2));
                 data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(2));
-                data.sponsorshipAmount = Number(Number((Number(data?.totalAfterDiscount) * Number((data?.sponsorshipInfo?.sponsorship||0) / 100)))?.toFixed(2));
+                data.sponsorshipAmount = Number(Number((Number(data?.totalAfterDiscount) * Number((data?.sponsorshipInfo?.sponsorship || 0) / 100)))?.toFixed(2));
                 data.customerAmount = Number((Number(data?.totalAfterDiscount) - Number(data?.sponsorshipAmount))?.toFixed(2));
 
               } else if (data?.discountInfo?.discountType === DiscountType?.RUPEE && data?.discountInfo?.discount > 0) {
@@ -203,12 +206,21 @@ const ItemsList = ({
     setMappedItems([...tableItemData]);
   }, [tableItemData]);
 
-  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any): Promise<any> => {
+    
     let taxAmounts: any = []
-    const taxGroup = taxGroups.find(
+    const taxGroup = taxGroups?.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
     // console.log("taxGroup", taxGroup, taxTypes)
+    if (taxTypes === null || taxTypes === undefined) {
+      return {
+        taxAfterDiscount: 0,
+        taxAmount: 0,
+        taxGroup,
+        taxAmounts
+      }
+    }
     for (const taxType of taxTypes) {
       let taxAmountSchema = {
         taxType: "",
