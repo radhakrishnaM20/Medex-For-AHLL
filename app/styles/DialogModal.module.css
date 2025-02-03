@@ -17,7 +17,7 @@
     background-color: white;
     padding: 16px 24px;
     width: max-content; /* Set desired width */
-    height: 300px; /* Set desired height */
+    height: max-content;
     border-radius: 8px;
   }
   
