@@ -18,7 +18,7 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
+import { dobInEpochToAge ,calculateAge, returnPaymentType} from "../../utilities/commons";
 
 const RefundModel = ({
 
@@ -533,13 +533,13 @@ const RefundModel = ({
       }
       else {
         refundAmontArray = {
-          "refundedMode": PAYMENT_MODES?.NEFT,
+          "refundedMode":  returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES?.NEFT,
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode,
-          "paymentGateway": PAYMENT_MODES_RESPONSE?.NEFT,
+          "paymentGateway": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES_RESPONSE?.NEFT,
           "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
@@ -1262,7 +1262,7 @@ const RefundModel = ({
                                     type="text"
                                     name="paymentMode"
                                     id="paymentMode"
-                                    value="NEFT"
+                                    value={returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || "NEFT"}
                                     disabled={true}
                                     className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
                                     // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
