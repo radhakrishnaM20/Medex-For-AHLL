@@ -213,7 +213,6 @@ export default function SpecialDiscountModel({
     refundedToDeposit: any
   ) => {
     let tempApiData: any = { ...tempApiSchemaData };
-    debugger
     // const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
     let refundableAmount = 0;
     // let cancelledItemsBeforePostBill=0

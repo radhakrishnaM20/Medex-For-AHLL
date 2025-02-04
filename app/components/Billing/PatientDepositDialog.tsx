@@ -89,18 +89,52 @@ const PatientDepositDialog = ({
 
   const handleValidation = () => {
    
-    if (
-      (refundDetailsBank?.refundMode === "refundable" &&
-        (refundDetailsBank?.accountName === "" ||
-          refundDetailsBank?.accountNo === "" ||
-          refundDetailsBank?.ifsc === "" ||
-          refundDetailsBank?.bankName === "" ||
-          refundDetailsBank?.accountType === "")) ||
-      refundDetailsBank?.refundMode === ""
-    ) {
-      setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true);
-      return;
+    if (refundDetailsBank?.refundMode === "refundable") {
+      if (
+        (refundDetailsBank?.paymentMode === "neft" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } else if (
+        refundDetailsBank?.paymentMode.includes("card") &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined ||
+          refundDetailsBank?.cardNo === "" ||
+          refundDetailsBank?.cardNo === undefined ||
+          refundDetailsBank?.cardType === "" ||
+          refundDetailsBank?.cardType === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode.includes("upi") &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined ||
+          refundDetailsBank?.selectBank === "" ||
+          refundDetailsBank?.selectBank === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode !== "neft" &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } else {
+        patientDepositData.refundInfo = refundDetailsBank;
+        setPatientDepositData(() => patientDepositData);
+        refundHandler();
+      }
     } else if (
       reason?.length == 0 ||
       reason === undefined ||
