@@ -21,6 +21,9 @@ import Message from "../Billing/Message";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { Sku_Type } from "../../models/MedexSku";
+import { Router, useRouter } from "next/router";
+import ordersService from "../../services/orders.service";
+import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
 
 function RetailValueTransferBillInfo({
   tableItemData,
@@ -32,6 +35,7 @@ function RetailValueTransferBillInfo({
   collectRefundDetails,
   setCollectRefundDetails,
 }: any) {
+  const router: Router = useRouter();
   const [allSku, setAllSku] = useState([]);
   const [selectedItemForValueTransfer, setSelectedItemForValueTransfer] =
     useState([]);
@@ -39,7 +43,8 @@ function RetailValueTransferBillInfo({
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [modifiedTableItemData, setModifiedTableItemData] = useState([]);
   const [loaderForPackage, setLoaderForPackage] = useState(true);
-
+  const [paymentModes, setPaymentModes] = useState<any[]>([]);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -68,29 +73,71 @@ function RetailValueTransferBillInfo({
     };
   };
 
+  useEffect(() => {
+    if (router.query.orderId) {
+      (async () => {
+        let getOrderInfo: any = await ordersService.getOrderByOrderId(
+          router.query.orderId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        );
+        let paymentPreferences: any[] = getScopes.filter(
+          (preferences: any) =>
+            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+        );
+        let availableModes: any[] =
+          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+            (item: any) => item.isEnabled
+          );
+        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+          (item: any) => {
+            return item?.paymentGateway;
+          }
+        );
+        let selectedVal = availableModes?.find((item: any) =>
+          paymentModesList.includes(returnPaymentType(item?.gatewayName))
+        );
+        setPaymentModes(availableModes);
+        setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+        setRefundDetailsBank({
+          ...apiData?.refundInfo,
+          paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+        });
+      })();
+    }
+  }, [router.query]);
+
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
-
     // Adding validations for each field
     let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    switch (name) {
+      case "bankName":
+      case "accountName":
+        newValue = value.replace(/[^a-zA-Z\s]/g, ""); // Allow only alphabets and spaces
+        break;
+      case "accountNo":
+        newValue = value.replace(/\D/g, ""); // Allow only numbers
+        break;
+      case "ifsc":
+      case "referenceNo":
+        newValue = value.replace(/[^a-zA-Z0-9]/g, ""); // Allow only alphanumeric characters
+        break;
+      default:
+        break;
     }
 
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
+    if (refundDetailsBank.paymentMode) {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        [name]: newValue,
+      });
+    } else {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
+        [name]: newValue,
+      });
+    }
   };
 
   const getModifiedTableItemData = async () => {
@@ -105,12 +152,12 @@ function RetailValueTransferBillInfo({
         obj.taxAmount = Number(taxAmount.toFixed(2));
         obj.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
 
-        obj.netValue = Number(obj?.price) +
-          (Number(taxAfterDiscount) ? Number(taxAfterDiscount) :
-            Number(taxAmount));
-        obj.netValue = Number(
-          Number(obj?.netValue).toFixed(2)
-        );
+        obj.netValue =
+          Number(obj?.price) +
+          (Number(taxAfterDiscount)
+            ? Number(taxAfterDiscount)
+            : Number(taxAmount));
+        obj.netValue = Number(Number(obj?.netValue).toFixed(2));
         obj.totalAfterDiscount =
           Number(obj?.priceAfterDiscount) + Number(taxAfterDiscount);
         obj.totalAfterDiscount = Number(
@@ -122,9 +169,8 @@ function RetailValueTransferBillInfo({
 
     // console.log("valueTransferTableData7878",modifiedTableItemData)
 
-
     setModifiedTableItemData(() => [...modifiedTableItemData]);
-  }
+  };
 
   const getItems = async () => {
     const collectRateCardId: any = [];
@@ -146,7 +192,11 @@ function RetailValueTransferBillInfo({
     const newSkuSchema = skuFromRateCards?.data?.rateCards?.flatMap(
       (item: any) =>
         item?.skus
-          ?.filter((sku: any) => sku.skuType === Sku_Type?.PACKAGE || sku.skuType === Sku_Type?.PROHEALTH_PACKAGE)
+          ?.filter(
+            (sku: any) =>
+              sku.skuType === Sku_Type?.PACKAGE ||
+              sku.skuType === Sku_Type?.PROHEALTH_PACKAGE
+          )
           .map((sku: any) => ({
             clientId: item?.clientId,
             clientName: item?.clientName,
@@ -227,9 +277,9 @@ function RetailValueTransferBillInfo({
     for (let j = 0; j < discObject?.length; j++) {
       if (
         discObject?.[j]?.applicableType ===
-        DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
+          DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
         itemData?.chargeHeadInfo?.chargeHeadId ===
-        discObject?.[j]?.applicableToId
+          discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
@@ -238,7 +288,7 @@ function RetailValueTransferBillInfo({
         // console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
-        DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
+          DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
         itemData?.group?.groupId === discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
@@ -246,10 +296,9 @@ function RetailValueTransferBillInfo({
         discountRule = discObject?.[j];
 
         // console.log("item-SkuGroup", discObject?.[j]);
-      }
-      else if (
+      } else if (
         discObject?.[j]?.applicableType ===
-        DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+          DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
         itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
@@ -294,7 +343,7 @@ function RetailValueTransferBillInfo({
     if (
       discountPlanInfo?.planId !== undefined &&
       discountPlanInfo?.planCategory !==
-      DiscountApplyingAs?.DiscretionaryDiscount
+        DiscountApplyingAs?.DiscretionaryDiscount
     ) {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
@@ -324,14 +373,23 @@ function RetailValueTransferBillInfo({
               res.priceAfterDiscount =
                 res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                100;
+                  100;
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
-              res.totalAfterDiscount = res?.unitPrice * res?.quantity -
+              res.totalAfterDiscount =
+                res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                100;
-              res.totalAfterDiscount = Number(res.totalAfterDiscount) + Number(res?.taxAfterDiscount ? res?.taxAfterDiscount : res?.taxAmount ? res?.taxAmount : 0)
+                  100;
+              res.totalAfterDiscount =
+                Number(res.totalAfterDiscount) +
+                Number(
+                  res?.taxAfterDiscount
+                    ? res?.taxAfterDiscount
+                    : res?.taxAmount
+                    ? res?.taxAmount
+                    : 0
+                );
               res.totalAfterDiscount = returnNumberInDecimal(
                 res?.totalAfterDiscount
               );
@@ -348,8 +406,17 @@ function RetailValueTransferBillInfo({
               let tempPriceAfterDiscount =
                 res.unitPrice * res.quantity - res?.discountInfo?.discount;
 
-              res.totalAfterDiscount = res?.unitPrice * res?.quantity - res?.discountInfo?.discount;
-              res.totalAfterDiscount = Number(res.totalAfterDiscount) + Number(res?.taxAfterDiscount ? res?.taxAfterDiscount : res?.taxAmount ? res?.taxAmount : 0)
+              res.totalAfterDiscount =
+                res?.unitPrice * res?.quantity - res?.discountInfo?.discount;
+              res.totalAfterDiscount =
+                Number(res.totalAfterDiscount) +
+                Number(
+                  res?.taxAfterDiscount
+                    ? res?.taxAfterDiscount
+                    : res?.taxAmount
+                    ? res?.taxAmount
+                    : 0
+                );
               res.totalAfterDiscount = returnNumberInDecimal(
                 res?.totalAfterDiscount
               );
@@ -365,11 +432,11 @@ function RetailValueTransferBillInfo({
                     res.discountInfo.discountType = DiscountType.PERCENTAGE;
                     res.priceAfterDiscount = rateCardItem?.sku?.discountPercent
                       ? rateCardItem?.sku?.skuPrice *
-                      rateCardItem?.sku?.skuQuantity -
-                      (rateCardItem?.sku?.skuPrice *
-                        rateCardItem?.sku?.skuQuantity *
-                        rateCardItem?.sku?.discountPercent) /
-                      100
+                          rateCardItem?.sku?.skuQuantity -
+                        (rateCardItem?.sku?.skuPrice *
+                          rateCardItem?.sku?.skuQuantity *
+                          rateCardItem?.sku?.discountPercent) /
+                          100
                       : rateCardItem?.sku?.skuPrice;
                     res.priceAfterDiscount = returnNumberInDecimal(
                       res?.priceAfterDiscount
@@ -386,8 +453,7 @@ function RetailValueTransferBillInfo({
 
         // console.log("priceOfItemLessThanDiscount", priceOfItemLessThanDiscount);
         if (!priceOfItemLessThanDiscount) {
-
-          //#region 
+          //#region
           // let tempDiscInfo = {
           //   planId: discountPlanInfo?.planId,
           //   planCategory: discountPlanInfo?.planCategory,
@@ -404,7 +470,7 @@ function RetailValueTransferBillInfo({
           //#endregion
 
           // console.log("tempTableItemData999", tempTableItemData, apiData);
-          apiData.valueTransferInfo.lineItems = tempTableItemData
+          apiData.valueTransferInfo.lineItems = tempTableItemData;
           // setTableItemData([...tempTableItemData]);
           setApiData(apiData);
         } else if (priceOfItemLessThanDiscount) {
@@ -429,8 +495,7 @@ function RetailValueTransferBillInfo({
     // console.log("tempTableItemData", tempTableItemData);
 
     setModifiedTableItemData(() => [...tempTableItemData]);
-    return (tempTableItemData)
-
+    return tempTableItemData;
   };
 
   // console.log("tempTableItemData123", modifiedTableItemData);
@@ -611,23 +676,23 @@ function RetailValueTransferBillInfo({
 
       netValue:
         Number(skuItem?.sku?.skuPrice) *
-        (Number(skuItem?.sku?.skuQuantity)
-          ? Number(skuItem?.sku?.skuQuantity)
-          : 1) +
+          (Number(skuItem?.sku?.skuQuantity)
+            ? Number(skuItem?.sku?.skuQuantity)
+            : 1) +
         0,
       totalAmount:
         Number(skuItem?.sku?.skuPrice) *
-        (Number(skuItem?.sku?.skuQuantity)
-          ? Number(skuItem?.sku?.skuQuantity)
-          : 1) +
+          (Number(skuItem?.sku?.skuQuantity)
+            ? Number(skuItem?.sku?.skuQuantity)
+            : 1) +
         0,
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-              Number(skuItem?.sku?.skuQuantity) *
-              (100 - Number(discountApplicableInfo?.discount))) /
-            100
+                Number(skuItem?.sku?.skuQuantity) *
+                (100 - Number(discountApplicableInfo?.discount))) /
+              100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // skuItem?.sku?.isDiscountApplicable === true &&
@@ -643,19 +708,21 @@ function RetailValueTransferBillInfo({
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-              Number(skuItem?.sku?.skuQuantity) *
-              (100 - Number(discountApplicableInfo?.discount))) /
-            100
+                Number(skuItem?.sku?.skuQuantity) *
+                (100 - Number(discountApplicableInfo?.discount))) /
+              100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
-     
+
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable
         ? skuItem?.sku?.isDiscountApplicable
         : false,
       discountInfo: discountApplicableInfo,
       targetFacilityInfo: skuItem?.fulfillFacilityInfo,
       remarks: "",
-      isZenApplicable: skuItem?.sku?.isZenApplicable ? skuItem?.sku?.isZenApplicable : false,
+      isZenApplicable: skuItem?.sku?.isZenApplicable
+        ? skuItem?.sku?.isZenApplicable
+        : false,
       packageCategory: skuItem?.sku?.packageCategory,
     };
 
@@ -733,7 +800,14 @@ function RetailValueTransferBillInfo({
     return;
   };
 
-
+  function handlePaymentModeChange(e: any): void {
+    let val: string = e.target.value;
+    let selectedVal = paymentModes.find(
+      (item: any) => item?.gatewayName === val
+    );
+    setSelectedPaymentMode(selectedVal);
+    getBankDetails(e);
+  }
 
   useEffect(() => {
     getItems();
@@ -794,7 +868,33 @@ function RetailValueTransferBillInfo({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-
+            {refundDetailsBank?.refundMode === "refundable" ? (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="paymentMode">
+                  Payment Mode <span className="text-red-500">*</span>
+                </label>
+                <select
+                  onChange={(e: any) => handlePaymentModeChange(e)}
+                  value={selectedPaymentMode?.gatewayName || "neft"}
+                  name="paymentMode"
+                  placeholder="Select Payment Mode"
+                  className="w-full p-2 border rounded-md"
+                  id="paymentMode"
+                >
+                  <option value="">Select Payment Mode</option>
+                  {paymentModes.map((item: any) => (
+                    <option
+                      key={`${item?.gatewayName}`}
+                      value={item?.gatewayName}
+                    >
+                      {snakeToCamelWithSpaces(item?.gatewayName)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div></div>
+            )}
             <Message
               ApiData={apiData}
               refundDetailsBank={refundDetailsBank}

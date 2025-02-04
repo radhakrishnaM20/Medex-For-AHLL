@@ -103,27 +103,36 @@ const CancelRemarksDialogBox = ({
   };
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
-
     // Adding validations for each field
     let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    switch (name) {
+      case "bankName":
+      case "accountName":
+        newValue = value.replace(/[^a-zA-Z\s]/g, ""); // Allow only alphabets and spaces
+        break;
+      case "accountNo":
+        newValue = value.replace(/\D/g, ""); // Allow only numbers
+        break;
+      case "ifsc":
+      case "referenceNo":
+        newValue = value.replace(/[^a-zA-Z0-9]/g, ""); // Allow only alphanumeric characters
+        break;
+      default:
+        break;
     }
 
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
+    if (refundDetailsBank.paymentMode) {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        [name]: newValue,
+      });
+    } else {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
+        [name]: newValue,
+      });
+    }
   };
 
   function handlePaymentModeChange(e: any): void {

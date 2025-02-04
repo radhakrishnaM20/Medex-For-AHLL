@@ -213,7 +213,7 @@ export default function SpecialDiscountModel({
     refundedToDeposit: any
   ) => {
     let tempApiData: any = { ...tempApiSchemaData };
-
+    debugger
     // const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
     let refundableAmount = 0;
     // let cancelledItemsBeforePostBill=0
@@ -256,7 +256,7 @@ export default function SpecialDiscountModel({
         0
       );
       refundableAmount =
-        tempApiData?.postBillDiscount?.discountInfo?.discountValue;
+        Number(tempApiData?.postBillDiscount?.discountInfo?.discountValue);
       if (
         tempApiData?.postBillDiscount?.discountInfo?.discountValue >
         tempPassLocalPaidAmount -
