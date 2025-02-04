@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-import { useRouter } from "next/router";
+import { Router, useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
@@ -21,6 +21,10 @@ import { Sku_Type } from "../../models/MedexSku";
 import ratecardService from "../../services/ratecards.service";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
+import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
+import ordersService from "../../services/orders.service";
+import { RootState } from "../../redux/store";
+import { PREFERENCE_TYPES } from "../../constants";
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -48,6 +52,13 @@ const ValueTransferBillInfo = ({
   itemsFromRateCard,
   setItemsFromRateCard
 }: any) => {
+  const router: Router = useRouter();
+  const { decodedTokenInfo } = useAppSelector(
+      (state: RootState) => state.loggedInUserInfo
+    );
+    let getScopes: any = [];
+
+    getScopes = useAppSelector((state: any) => state?.preferences);
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [corporateAgreements, setCorporateAgreements] = useState();
@@ -78,6 +89,8 @@ const ValueTransferBillInfo = ({
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
+    const [paymentModes, setPaymentModes] = useState<any[]>([]);
+    const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -101,6 +114,38 @@ const ValueTransferBillInfo = ({
     }
   };
 
+  useEffect(() => {
+    if (router.query.orderId) {
+      (async () => {
+        let getOrderInfo: any = await ordersService.getOrderByOrderId(
+          router.query.orderId,
+          decodedTokenInfo?.facility?.facilityId
+        );
+        let paymentPreferences: any[] = getScopes.filter(
+          (preferences: any) =>
+            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+        );
+        let availableModes: any[] =
+          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+            (item: any) => item.isEnabled
+          );
+        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+          (item: any) => {
+            return item?.paymentGateway;
+          }
+        );
+        let selectedVal = availableModes?.find((item: any) =>
+          paymentModesList.includes(returnPaymentType(item?.gatewayName))
+        );
+        setPaymentModes(availableModes);
+        setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+        setRefundDetailsBank({
+          ...apiData?.refundInfo,
+          paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+        });
+      })();
+    }
+  }, [router.query]);
 
   const allSkusFromRateCards = async (getRateCardIds: any) => {
     const collectRateCardId: any = [];
@@ -736,23 +781,34 @@ const ValueTransferBillInfo = ({
     const { name, value } = e.target;
     // Adding validations for each field
     let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    switch (name) {
+      case "bankName":
+      case "accountName":
+        newValue = value.replace(/[^a-zA-Z\s]/g, ""); // Allow only alphabets and spaces
+        break;
+      case "accountNo":
+        newValue = value.replace(/\D/g, ""); // Allow only numbers
+        break;
+      case "ifsc":
+      case "referenceNo":
+        newValue = value.replace(/[^a-zA-Z0-9]/g, ""); // Allow only alphanumeric characters
+        break;
+      default:
+        break;
     }
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
+
+    if (refundDetailsBank.paymentMode) {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        [name]: newValue,
+      });
+    } else {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
+        [name]: newValue,
+      });
+    }
   };
 
   const agreementSelectionhandler = async (agreement: any) => {
@@ -1435,6 +1491,15 @@ const ValueTransferBillInfo = ({
     apiData.supportedDocuments = blobUrl;
   };
 
+  function handlePaymentModeChange(e: any): void {
+    let val: string = e.target.value;
+    let selectedVal = paymentModes.find(
+      (item: any) => item?.gatewayName === val
+    );
+    setSelectedPaymentMode(selectedVal);
+    getBankDetails(e);
+  }
+
   return (
     <>
       <div className="w-full py-6">
@@ -1712,7 +1777,33 @@ const ValueTransferBillInfo = ({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-
+            {refundDetailsBank?.refundMode === "refundable" ? (
+                          <div className="flex flex-col gap-1">
+                            <label htmlFor="paymentMode">
+                              Payment Mode <span className="text-red-500">*</span>
+                            </label>
+                            <select
+                              onChange={(e: any) => handlePaymentModeChange(e)}
+                              value={selectedPaymentMode?.gatewayName || "neft"}
+                              name="paymentMode"
+                              placeholder="Select Payment Mode"
+                              className="w-full p-2 border rounded-md"
+                              id="paymentMode"
+                            >
+                              <option value="">Select Payment Mode</option>
+                              {paymentModes.map((item: any) => (
+                                <option
+                                  key={`${item?.gatewayName}`}
+                                  value={item?.gatewayName}
+                                >
+                                  {snakeToCamelWithSpaces(item?.gatewayName)}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        ) : (
+                          <div></div>
+                        )}
             <Message
               ApiData={apiData}
               refundDetailsBank={refundDetailsBank}
