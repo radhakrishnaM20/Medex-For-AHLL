@@ -1043,6 +1043,9 @@
                 "column_name": "Refund Remarks"
             },
             {
+                "column_name": "New Bill No"
+            },
+            {
                 "column_name": "Attachment URL"
             },
             {
