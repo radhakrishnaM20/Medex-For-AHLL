@@ -955,6 +955,12 @@ function OrdersReports() {
                 <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
                 <Select
                   mode="multiple"
+                  showSearch
+                  optionFilterProp="children"
+                  filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
+                  filterSort={(optionA, optionB) =>
+                    (optionA?.label ?? '').toLowerCase().localeCompare((optionB?.label ?? '').toLowerCase())
+                  }
                   placeholder="Please select facility"
                   value={facilitySelected}
                   className='rounded-md relative pt-1 w-60'
