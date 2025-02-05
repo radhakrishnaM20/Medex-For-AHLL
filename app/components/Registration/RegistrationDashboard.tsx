@@ -47,6 +47,7 @@ import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
 import Model from "../Billing/model";
 import { setMonth, setYear } from "date-fns";
+import { Radio } from "antd";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -182,6 +183,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCommunicationMobile, setIsCommunicationMobile] = useState(false);
   const [isCommunicationAlterMobile, setIsCommunicationAlterMobile] =
     useState(false);
+  const [communicationMobileType, setCommunicationMobileType] = useState<string>("primary");
 
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
@@ -923,6 +925,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
 
+    if (communicationMobileType === "alternate" && e.altMobileNumber === undefined) {
+      setAlertMessage("Please enter alternate mobile number");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setIsPhoneNumberAvailable(() => false);
+      return;
+    }
+
     // console.log(e, "thisEmail");
     const emailValidationText = e?.emailId?.toLowerCase();
     const emailRegex =
@@ -1333,6 +1343,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         permanentAddress: permanentAddress,
         fdeFeedback: fdeFeedback,
         consentFormUrl: consentFormBloburl,
+        communicationMobileType: communicationMobileType || "primary",
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -1942,6 +1953,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               emailId: tempPatient[0]?.email,
               isEmailVerified: false,
             },
+            communicationMobileType: tempPatient[0]?.communicationMobileType || "primary"
           },
         };
       }
@@ -2240,6 +2252,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchArea(selectedAddress?.localityName);
       setSearchPermanentArea(selectedPermanentAddress?.localityName);
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
+      setCommunicationMobileType(schemaData?.appUserInfo?.communicationMobileType || "primary");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setIsPhoneNumberAvailable(
         schemaData?.appUserInfo?.mobileNumber ? true : false
@@ -5882,6 +5895,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                           Email Address is required
                         </p>
                       )}
+                    </div>
+                    <div className="flex flex-col gap-1 w-max">
+                      <label className="flex">Communication Mobile Type<span className="text-red-500">*</span></label>
+                      <Radio.Group className="flex" block options={[{label:"Primary", value: "primary"}, { label: "Alternate", value: "alternate" }]} value={communicationMobileType} onChange={(e: any) => {
+                        setGeneralDetails((prevVal: any) => ({
+                          ...prevVal,
+                          communicationMobileType: e.target.value
+                        }));
+                        setCommunicationMobileType(e.target.value);
+                      }} />
                     </div>
                   </div>
                 </div>
