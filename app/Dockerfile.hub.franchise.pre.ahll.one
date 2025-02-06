@@ -28,7 +28,7 @@ RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://franchise.preprod.ahll.one >> .env.l
 # App URLs
 RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.franchise.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.franchise.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.franchise.uat.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://ahll-admin-franchise-uat.web.app >> .env.local 
 RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
 
@@ -41,7 +41,7 @@ RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.franchise.ahll.one/communica
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.franchise.ahll.one/checkout >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.preprod.ahll.one/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emrstudio.franchise.uat.ahll.one/admin/auth/login >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
@@ -49,13 +49,13 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.preprod.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emrstudio.franchise.uat.ahll.one/api >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://35.154.164.144:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
-RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=aa02564742acb7e1dbdc4434632b8598bbddd51834d0b3f361e575e84247116473e023785f9ba2d7b86607e61a62c1b90eddcefed60c784bd04cd8f94c3925633877e9fe4b103b07ef27d76e884d5b3a138c88558ec7e8718a7818430a29132f40ea530eabe9d3412a23e07cd2abd67fbed876d4885a067750d005418b98c396>> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=afca93789749c75f976a2eaafb6535650aab14bfa52e122186be5b95dfcd944cb9a7a7ed7308cc4da577fdef9ca1ec284eaa8711108a38239728ca7a8bd8b16f6520cd07072befe5c4deb56e531da35ef498d23673f591a3650312a8ae185bafc49ce5f0316cc6ee44506bc8c74619cf12549439982643e8225cafb322a801ae>> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.ahll.one >> .env.local
 

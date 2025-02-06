@@ -573,7 +573,7 @@ export default function CreateDeposit() {
   // console.log(isProcessingPayment, isRedirecting, "isProcessingPayment");
 
   const updateDepositToOrder = async (idx: any) => {
-    debugger;
+    // debugger;
     setIsProcessingPayment(() => false);
     setIsRedirecting(() => false);
     let convertDepositToOrder = null;
