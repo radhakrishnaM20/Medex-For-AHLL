@@ -1,10 +1,16 @@
-
-
 /* This example requires Tailwind CSS v2.0+ */
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useRouter } from "next/router";
-import { ApprovalStatus, ApprovalType, DiscountApplyingAs, DiscountType, LineItemStatus, MedexOrderStatus, RefundTypes } from "../../models/MedexOrder";
+import {
+  ApprovalStatus,
+  ApprovalType,
+  DiscountApplyingAs,
+  DiscountType,
+  LineItemStatus,
+  MedexOrderStatus,
+  RefundTypes,
+} from "../../models/MedexOrder";
 import { DiscountStatus } from "../../models/MedexOrder";
 import AlertMesseages from "./AlertMesseages";
 import ordersService from "../../services/orders.service";
@@ -15,20 +21,33 @@ import DailogBox from "./DailogBox";
 import creditNoteService from "../../services/creditNote.service";
 import Message from "./Message";
 import patientDepositService from "../../services/patientDeposit.service";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
+import { returnPaymentType, snakeToCamelWithSpaces } from "../../utilities/commons";
 
-export default function SpecialDiscountModel({ open, setOpen, ApischemaData, setApiSchemaData, updateHandler, tableItemData }: any) {
+export default function SpecialDiscountModel({
+  open,
+  setOpen,
+  ApischemaData,
+  setApiSchemaData,
+  updateHandler,
+  tableItemData,
+}: any) {
   const cancelButtonRef = useRef(null);
-  const [applyingDiscountInfo, setApplyingDiscountInfo] = useState({ discountType: '', discountValue: 0 })
-  const [alertMessage, setAlertMessage] = useState('')
-  const [alertMessageStatus, setAlertMessageStatus] = useState(false)
-  const [invoiceData, setInvoiceData] = useState<any>()
+  const [applyingDiscountInfo, setApplyingDiscountInfo] = useState({
+    discountType: "",
+    discountValue: 0,
+  });
+  const [alertMessage, setAlertMessage] = useState("");
+  const [alertMessageStatus, setAlertMessageStatus] = useState(false);
+  const [invoiceData, setInvoiceData] = useState<any>();
   const [titleDataValue, setTitleDataValue] = useState("");
-  const [openDailog, setOpenDailog] = useState(false)
+  const [openDailog, setOpenDailog] = useState(false);
   const router = useRouter();
   const { authToken }: any = useRouter().query;
-  const [discountValue, setDiscountValue] = useState(0)
-  const [reundedAmount, setRefundedAmount] = useState(0)
-  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+  const [discountValue, setDiscountValue] = useState(0);
+  const [reundedAmount, setRefundedAmount] = useState(0);
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false);
 
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -38,171 +57,248 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
     refundRemarks: "",
     accountType: "",
     refundMode: "",
-    documents: []
-  })
+    paymentMode: "neft",
+    documents: [],
+  });
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  let getScopes: any = [];
 
+  getScopes = useAppSelector((state: any) => state?.preferences);
+  const [paymentModes, setPaymentModes] = useState<any[]>([]);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
+
+  useEffect(() => {
+    if (router.query.orderId) {
+      (async () => {
+        let getOrderInfo: any = await ordersService.getOrderByOrderId(
+          router.query.orderId,
+          decodedTokenInfo?.facility?.facilityId
+        );
+        let paymentPreferences: any[] = getScopes.filter(
+          (preferences: any) =>
+            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+        );
+        let availableModes: any[] =
+          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+            (item: any) => item.isEnabled
+          );
+        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+          (item: any) => {
+            return item.paymentGateway;
+          }
+        );
+        let selectedVal = availableModes.find((item: any) =>
+          paymentModesList.includes(returnPaymentType(item?.gatewayName))
+        );
+        setPaymentModes(availableModes);
+        setSelectedPaymentMode({ gatewayName: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+        setRefundDetailsBank({
+          ...ApischemaData?.refundInfo,
+          paymentMode: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+        });
+      })();
+    }
+  }, [router.query]);
 
   const getBankDetails = (e: any) => {
-    // console.log("refundDetailsBank", refundDetailsBank)
-    // if(refundDetailsBank?.refundMode?.length===0){
-    //   setAlertMessage('Enter valid discount');
-    //   setAlertMessageStatus(true)
-    //   return;
-    // }
-    const { name, value } = e.target;
 
+    const { name, value } = e.target;
     // Adding validations for each field
     let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters 
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    switch (name) {
+      case "bankName":
+      case "accountName":
+        newValue = value.replace(/[^a-zA-Z\s]/g, ""); // Allow only alphabets and spaces
+        break;
+      case "accountNo":
+        newValue = value.replace(/\D/g, ""); // Allow only numbers
+        break;
+      case "ifsc":
+      case "referenceNo":
+        newValue = value.replace(/[^a-zA-Z0-9]/g, ""); // Allow only alphanumeric characters
+        break;
+      default:
+        break;
     }
 
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
+    if (refundDetailsBank.paymentMode) {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        [name]: newValue,
+      });
+    } else {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
+        [name]: newValue,
+      });
+    }
   };
 
   const getDiscountType = (e: any) => {
-    setDiscountValue(0)
-    applyingDiscountInfo.discountType = e.target.value
-    setApplyingDiscountInfo(applyingDiscountInfo)
-  }
+    setDiscountValue(0);
+    applyingDiscountInfo.discountType = e.target.value;
+    setApplyingDiscountInfo(applyingDiscountInfo);
+  };
 
   const getDiscountValue = async (e: any) => {
-    if (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE && e.target.value > 100 || e.target.value < 0) {
-      e.target.value = 0
-      setAlertMessage('Enter valid discount')
-      setAlertMessageStatus(true)
+    if (
+      (applyingDiscountInfo.discountType === DiscountType.PERCENTAGE &&
+        e.target.value > 100) ||
+      e.target.value < 0
+    ) {
+      e.target.value = 0;
+      setAlertMessage("Enter valid discount");
+      setAlertMessageStatus(true);
       setDiscountValue(() => 0);
-      return
-    } else if (applyingDiscountInfo.discountType === DiscountType.RUPEE && e.target.value > (ApischemaData?.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))) {
-      e.target.value = 0
-      setAlertMessage(`You can't apply for more than paid amount discount-${Number(ApischemaData?.totalPaidAmount - (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) - ((ApischemaData?.valueTransferRefundedAmount ? ApischemaData?.valueTransferRefundedAmount : 0)))?.toFixed(2)}`)
-      setAlertMessageStatus(true)
+      return;
+    } else if (
+      applyingDiscountInfo.discountType === DiscountType.RUPEE &&
+      e.target.value >
+        ApischemaData?.totalPaidAmount -
+          (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
+          (ApischemaData?.valueTransferRefundedAmount
+            ? ApischemaData?.valueTransferRefundedAmount
+            : 0)
+    ) {
+      e.target.value = 0;
+      setAlertMessage(
+        `You can't apply for more than paid amount discount-${Number(
+          ApischemaData?.totalPaidAmount -
+            (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
+            (ApischemaData?.valueTransferRefundedAmount
+              ? ApischemaData?.valueTransferRefundedAmount
+              : 0)
+        )?.toFixed(2)}`
+      );
+      setAlertMessageStatus(true);
       setDiscountValue(() => 0);
-      return
+      return;
+    } else {
+      applyingDiscountInfo.discountValue = e.target.value;
+      setDiscountValue(e.target.value);
+      setApplyingDiscountInfo(applyingDiscountInfo);
     }
-    else {
-      applyingDiscountInfo.discountValue = e.target.value
-      setDiscountValue(e.target.value)
-      setApplyingDiscountInfo(applyingDiscountInfo)
-    }
-  }
+  };
 
   const applyForClosedBillDiscount = async () => {
+    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
+      ApischemaData?.orderId
+    );
 
-    const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(ApischemaData?.orderId)
-
-    let refundedToDeposit = 0
+    let refundedToDeposit = 0;
 
     if (ApischemaData?.refundPatientDepositInfo?.length) {
-      refundedToDeposit = ApischemaData?.refundPatientDepositInfo?.reduce((acc: any, item: any) => acc + (item?.refundPatientDepositAmount || 0), 0)
+      refundedToDeposit = ApischemaData?.refundPatientDepositInfo?.reduce(
+        (acc: any, item: any) => acc + (item?.refundPatientDepositAmount || 0),
+        0
+      );
     }
 
+    let tempApiSchemaData = { ...ApischemaData };
 
-    let tempApiSchemaData = { ...ApischemaData }
-
-
-
-    // updateOpenOrder(tempApiSchemaData)
-    getApprovalAuthorityForDiscount(ApischemaData.orderId, tempApiSchemaData, refundedToDeposit)
+    getApprovalAuthorityForDiscount(
+      ApischemaData.orderId,
+      tempApiSchemaData,
+      refundedToDeposit
+    );
     setApiSchemaData({ ...tempApiSchemaData });
+  };
 
-  }
-
-
-
-
-
-  const getApprovalAuthorityForDiscount = async (orderId: any, tempApiSchemaData: any, refundedToDeposit: any) => {
-
-
-    let tempApiData: any = { ...tempApiSchemaData }
-
-
-
-
+  const getApprovalAuthorityForDiscount = async (
+    orderId: any,
+    tempApiSchemaData: any,
+    refundedToDeposit: any
+  ) => {
+    let tempApiData: any = { ...tempApiSchemaData };
     // const refundedAmountFromCancel = creditNoteArray?.reduce((acc: any, item: any) => item?.creditFor!=='cancel'?( acc + item?.creditAmount):acc, 0)
-    let refundableAmount = 0
+    let refundableAmount = 0;
     // let cancelledItemsBeforePostBill=0
-    tempApiData.status = MedexOrderStatus?.DISCOUNT_PENDING
+    tempApiData.status = MedexOrderStatus?.DISCOUNT_PENDING;
     tempApiData.postBillDiscount = {
       discountInfo: {
         discountType: applyingDiscountInfo?.discountType,
-        discountValue: applyingDiscountInfo?.discountValue
+        discountValue: applyingDiscountInfo?.discountValue,
       },
-      planName: 'Post Bill Discount',
+      planName: "Post Bill Discount",
       isApprovalRequired: true,
       discountStatus: DiscountStatus?.pending,
       refundOnPostBill: refundableAmount,
-      discountRejectReason: ''
+      discountRejectReason: "",
+    };
 
-    }
+    if (
+      tempApiData?.postBillDiscount?.discountInfo?.discountType ===
+      DiscountType?.PERCENTAGE
+    ) {
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce(
+        (acc: any, item: any) => acc + item?.paymentAmount / 100,
+        0
+      );
 
-    if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
-      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
-
-
-      refundableAmount = (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) * (tempPassLocalPaidAmount - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0) - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
-      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
-
-    } else if (tempApiData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
-
-      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce((acc: any, item: any) => acc + (item?.paymentAmount / 100), 0)
-      refundableAmount = tempApiData?.postBillDiscount?.discountInfo?.discountValue
-      if (tempApiData?.postBillDiscount?.discountInfo?.discountValue > (tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))) {
-        setAlertMessage(`Maximum refund can be ${Math.round(tempPassLocalPaidAmount - (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) - (tempApiData?.valueTransferRefundedAmount ? tempApiData?.valueTransferRefundedAmount : 0))}`)
-        setAlertMessageStatus(true)
+      refundableAmount =
+        (tempApiData?.postBillDiscount?.discountInfo?.discountValue / 100) *
+        (tempPassLocalPaidAmount -
+          (tempApiData?.valueTransferRefundedAmount
+            ? tempApiData?.valueTransferRefundedAmount
+            : 0) -
+          (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0));
+      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount;
+    } else if (
+      tempApiData?.postBillDiscount?.discountInfo?.discountType ===
+      DiscountType?.RUPEE
+    ) {
+      let tempPassLocalPaidAmount = ApischemaData?.payments?.reduce(
+        (acc: any, item: any) => acc + item?.paymentAmount / 100,
+        0
+      );
+      refundableAmount =
+        Number(tempApiData?.postBillDiscount?.discountInfo?.discountValue);
+      if (
+        tempApiData?.postBillDiscount?.discountInfo?.discountValue >
+        tempPassLocalPaidAmount -
+          (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
+          (tempApiData?.valueTransferRefundedAmount
+            ? tempApiData?.valueTransferRefundedAmount
+            : 0)
+      ) {
+        setAlertMessage(
+          `Maximum refund can be ${Math.round(
+            tempPassLocalPaidAmount -
+              (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
+              (tempApiData?.valueTransferRefundedAmount
+                ? tempApiData?.valueTransferRefundedAmount
+                : 0)
+          )}`
+        );
+        setAlertMessageStatus(true);
         setDiscountValue(() => 0);
-        return
+        return;
       }
-      // if(tempApiData?.postBillDiscount?.discountInfo?.discountType === ""){
-      //   setAlertMessage('Select Discount Type');
-      //   setAlertMessageStatus(true);
-      //   return;
-      // }
 
-      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount
+      tempApiData.postBillDiscount.refundOnPostBill = refundableAmount;
     }
 
-
-
-    // updateOpenOrder(tempApiData);
-    await createApprovalLog(orderId, tempApiData)
-  }
+    await createApprovalLog(orderId, tempApiData);
+  };
 
   const createApprovalLog = async (orderId: any, tempApiSchemaData: any) => {
-
-
-
     let approvalLog = {
       sourceId: orderId,
       approvalType: ApprovalType?.POSTBILL_DISCOUNT,
       facilityId: ApischemaData?.facilityInfo?.facilityId,
-      sourceInfo: tempApiSchemaData
+      sourceInfo: tempApiSchemaData,
     };
 
-
-
-    const res = await ordersService
-      .createApprovallog({ approvalLog })
+    const res = await ordersService.createApprovallog({ approvalLog });
 
     setTitleDataValue(res?.data?.approvalHierarchyLog?.message);
     setOpenDailog(true);
-    setDisableSubmitButton(false)
+    setDisableSubmitButton(false);
     setDiscountValue(0);
-    setApplyingDiscountInfo({ discountType: '', discountValue: 0 })
+    setApplyingDiscountInfo({ discountType: "", discountValue: 0 });
     setRefundDetailsBank({
       accountName: "",
       accountNo: "",
@@ -211,71 +307,116 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
       refundRemarks: "",
       accountType: "",
       refundMode: "",
-      documents: []
-    })
-
-    // setOpen(false)
-    // setApiSchemaData({...tempApiSchemaData})
-  }
-
+      documents: [],
+    });
+  };
 
   const handleValidation = async () => {
-
-    let patientDepositExists = false
+    let patientDepositExists = false;
     if (applyingDiscountInfo?.discountType === "") {
-      setAlertMessage('Select Discount Type')
-      setAlertMessageStatus(true)
+      setAlertMessage("Select Discount Type");
+      setAlertMessageStatus(true);
       return;
     }
     if (discountValue <= 0) {
-      setAlertMessage('Discount cannot be zero')
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage("Discount cannot be zero");
+      setAlertMessageStatus(true);
+      return;
     }
     if (refundDetailsBank?.refundMode === "") {
-      setAlertMessage('Please select redund Mode')
-      setAlertMessageStatus(true)
-      return
+      setAlertMessage("Please select redund Mode");
+      setAlertMessageStatus(true);
+      return;
     }
-    else {
+    if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE) {
+      if (
+        (refundDetailsBank?.paymentMode === "neft" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) { 
+        setAlertMessage("Please fill bank details");
+      setAlertMessageStatus(true);
+      return;
+      } else if (
+        refundDetailsBank?.paymentMode.includes("card") &&
+       ( (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined) ||
+        (refundDetailsBank?.cardNo === "" ||
+          refundDetailsBank?.cardNo === undefined) ||
+        (refundDetailsBank?.cardType === "" ||
+          refundDetailsBank?.cardType === undefined))
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode.includes("upi") &&
+        ((refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined) ||
+        (refundDetailsBank?.selectBank === "" ||
+          refundDetailsBank?.selectBank === undefined))
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      }
+      else if (
+        refundDetailsBank?.paymentMode !== "neft" &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+    } else {
+      ApischemaData.refundInfo = refundDetailsBank;
+      // alert(1)
+      setApiSchemaData(() => ApischemaData);
+      applyForClosedBillDiscount();
+      setDisableSubmitButton(true);
+    }
+  } else {
       if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
           .then((res) => {
-            res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+            res?.data?.singlePatientDepositData === null
+              ? (patientDepositExists = false)
+              : (patientDepositExists = true);
           });
       }
 
-      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists) {
+      if (
+        refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE &&
+        !patientDepositExists
+      ) {
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
+      } else {
+        ApischemaData.refundInfo = refundDetailsBank;
+        // alert(1)
+        setApiSchemaData(() => ApischemaData);
+        applyForClosedBillDiscount();
+        setDisableSubmitButton(true);
       }
-      else
-        if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE && (refundDetailsBank?.accountName === "" || refundDetailsBank?.accountNo === ""
-          || refundDetailsBank?.ifsc === "" || refundDetailsBank?.bankName === "" || refundDetailsBank?.accountType === "")
-          || refundDetailsBank?.refundMode === "") {
-          setAlertMessage("Please enter all details accordingly...");
-          setAlertMessageStatus(true)
-          return
-        }
-        else {
-          ApischemaData.refundInfo = refundDetailsBank
-          // alert(1)
-          setApiSchemaData(() => ApischemaData)
-          applyForClosedBillDiscount()
-          setDisableSubmitButton(true);
-        }
-
     }
-    // applyForClosedBillDiscount()
-    // setDisableSubmitButton(true);
+  };
+
+  function handlePaymentModeChange(e: any): void {
+    let val: string = e.target.value;
+    let selectedVal = paymentModes.find(
+      (item: any) => item?.gatewayName === val
+    );
+    setSelectedPaymentMode(selectedVal);
+    getBankDetails(e);
   }
 
   return (
     <div>
-
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
@@ -354,7 +495,7 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       />
                     </div>
                   </div>
-
+                  <div className="flex gap-4">
                   <div className="text-left px-5">
                     <label className="text-sm">
                       Refund Mode <span className="text-red-600 pr-2">*</span>
@@ -370,7 +511,33 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
                       <option value="nonRefundable">Non-Refundable</option>
                     </select>
                   </div>
-
+                  {refundDetailsBank?.refundMode === "refundable" ? (
+                    <div className="text-left px-5">
+                      <label htmlFor="paymentMode">
+                        Payment Mode <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        onChange={(e: any) => handlePaymentModeChange(e)}
+                        value={selectedPaymentMode?.gatewayName || "neft"}
+                        name="paymentMode"
+                        placeholder="Select Payment Mode"
+                        id="paymentMode"
+                      >
+                        <option value="">Select Payment Mode</option>
+                        {paymentModes.map((item: any) => (
+                          <option
+                            key={`${item?.gatewayName}`}
+                            value={item?.gatewayName}
+                          >
+                            {snakeToCamelWithSpaces(item?.gatewayName)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div></div>
+                  )}
+                  </div>
                   <Message
                     ApiData={ApischemaData}
                     refundDetailsBank={refundDetailsBank}
@@ -396,21 +563,18 @@ export default function SpecialDiscountModel({ open, setOpen, ApischemaData, set
         </Dialog>
       </Transition.Root>
 
-
-      <AlertMesseages open={alertMessageStatus} setOpen={setAlertMessageStatus} message={alertMessage} />
-      {openDailog ?
-
+      <AlertMesseages
+        open={alertMessageStatus}
+        setOpen={setAlertMessageStatus}
+        message={alertMessage}
+      />
+      {openDailog ? (
         <DailogBox
           open={openDailog}
           setOpen={setOpenDailog}
           titleDataValue={titleDataValue}
         />
-        : null
-
-      }
-
-
+      ) : null}
     </div>
   );
 }
-

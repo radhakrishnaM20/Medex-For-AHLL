@@ -503,7 +503,6 @@ function MedeXAppShell({
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
-
     const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
     // console.log(checkResource?.data?.data, "checkResourcecheckResource");
     if (checkResource?.data?.data?.some((objUser) => objUser?.attributes?.providerId === loggedInUser?.resourceId)) {

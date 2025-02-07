@@ -15,6 +15,7 @@ import Router from "next/router";
 import Loader from "./Loader";
 import AlertMesseages from "../Billing/AlertMesseages";
 import GoBackPopUp from "../GoBackUp";
+import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
 
 function StatusActionCenter({
   cardiologyData,
@@ -49,13 +50,15 @@ function StatusActionCenter({
 
   const getNextPossibleEvents = async () => {
     let events = [];
-    try {
-      const getNextEvents: any = await cardiologyService.nextEvents(
-        cardiologyData?.status
-      );
-      events = getNextEvents?.data?.nextEvents;
-    } catch (error) {
-      // console.log(error);
+    if(cardiologyData?.status!==undefined &&cardiologyData?.status!==null ){
+      try {
+        const getNextEvents: any = await cardiologyService.nextEvents(
+          cardiologyData?.status
+        );
+        events = getNextEvents?.data?.nextEvents;
+      } catch (error) {
+        // console.log(error);
+      }
     }
 
 
@@ -107,7 +110,7 @@ function StatusActionCenter({
 
     getNextPossibleEvents();
     getReportAccess();
-  }, [cardiologyData, isPacs]);
+  }, [cardiologyData, isPacs,access]);
 
 
   useEffect(() => {
@@ -451,9 +454,8 @@ function StatusActionCenter({
                     ? cardiologyData?.customerInfo?.fullName
                     : "--"}{" "}
                   (
-                  {getAgeFromEpoch(
-                    dateNew(cardiologyData?.customerInfo?.dobInEpoch)
-                  )}{" "}
+                  {calculateAge(cardiologyData?.customerInfo?.appUserInfo?.ageDay,cardiologyData?.customerInfo?.appUserInfo?.ageMonth,cardiologyData?.customerInfo?.appUserInfo?.ageYear)
+                  }{" "}
                   |{" "}
                   {cardiologyData?.customerInfo?.gender
                     ? cardiologyData?.customerInfo?.gender

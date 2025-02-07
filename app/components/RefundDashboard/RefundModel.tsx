@@ -18,7 +18,7 @@ import blobService from "../../services/blob.service";
 import { PaperClipIcon } from "@heroicons/react/outline";
 import { PAYMENT_MODES, PAYMENT_MODES_RESPONSE } from "../../constants";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-
+import { dobInEpochToAge ,calculateAge, returnPaymentType} from "../../utilities/commons";
 
 const RefundModel = ({
 
@@ -249,9 +249,9 @@ const RefundModel = ({
         "holdFunds": (Number(patientDepositData?.holdFunds) - Number(data?.creditAmount)) > 0 ? patientDepositData?.holdFunds - creditNoteAPIData?.creditAmount : 0
       }
 
-      let updatedFundAmount = await patientDepositService.createPatientDeposit(
-        patientDepositUpdatedSchema
-      );
+      // let updatedFundAmount = await patientDepositService.createPatientDeposit(
+      //   patientDepositUpdatedSchema
+      // );
     }
 
     if (Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount) >= 0) {
@@ -533,13 +533,13 @@ const RefundModel = ({
       }
       else {
         refundAmontArray = {
-          "refundedMode": PAYMENT_MODES?.NEFT,
+          "refundedMode":  returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES?.NEFT,
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode,
-          "paymentGateway": PAYMENT_MODES_RESPONSE?.NEFT,
+          "paymentGateway": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES_RESPONSE?.NEFT,
           "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
@@ -715,9 +715,8 @@ const RefundModel = ({
                 <dt className="text-sm font-medium text-secondary-500">Customer</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.fullName} (
-                  {getAgeFromEpoch(
-                    dateNew(customerDetails?.dobInEpoch)
-                  )}{" "}
+                  {calculateAge(customerDetails?.appUserInfo?.ageDay,customerDetails?.appUserInfo?.ageMonth,customerDetails?.appUserInfo?.ageYear)
+                  }{" "}
                   | {customerDetails?.customerInfo?.gender})
                 </dd>
 
@@ -1263,7 +1262,7 @@ const RefundModel = ({
                                     type="text"
                                     name="paymentMode"
                                     id="paymentMode"
-                                    value="NEFT"
+                                    value={returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || "NEFT"}
                                     disabled={true}
                                     className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
                                     // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"

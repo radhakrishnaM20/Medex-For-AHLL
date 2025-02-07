@@ -6,7 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderStatus, MedexOrderType, OrderType } from "../../models/MedexOrder";
+import { DiscountStatus, DiscountType, MedexOrderStatus, MedexOrderType, OrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
@@ -16,6 +16,7 @@ import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -86,13 +87,14 @@ const BillAddDoctors = ({
   useEffect(() => {
     setSelectedDoctorDetails("");
     getConsultationRateCards();
-  }, [getScopes?.length]);
+  }, [getScopes?.length,selectedAgreement?.cntRateCards,ApiData?.agreementInfo?.cntRateCards]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
 
     if (ApiData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
-      // console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
+
+      console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
       const objCntRateCards = selectedAgreement?.cntRateCards ? [...selectedAgreement?.cntRateCards] : ApiData?.agreementInfo?.cntRateCards;
       if (objCntRateCards?.length > 0) {
         objCntRateCards?.map((id: any) => {
@@ -238,7 +240,41 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewsAllowed
     );
     setVisitData(visitData?.data?.visitData);
+    if (selectedAgreement?.discountPlans?.length === 1) {
+      const planInfo = await iamService.getDiscountPlanInfo(
+        selectedAgreement?.discountPlans?.[0]?.planId
+      );
+      let tempDiscountInfo = {
+        discountInfo: {
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0
+        },
+        discountStatus: "",
+        isApprovalRequired: false,
+        isDocumentsRequired: false,
+        planId: "",
+        planName: "",
+        planCategory: "",
+        discountRules:[]
+      };
+      tempDiscountInfo.isApprovalRequired =
+        planInfo?.data?.discountPlan?.isApprovalRequired;
+      tempDiscountInfo.isDocumentsRequired =
+        planInfo?.data?.discountPlan?.isDocumentsRequired;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+      tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
+      if (tempDiscountInfo?.isApprovalRequired === true) {
+        tempDiscountInfo.discountStatus = DiscountStatus.pending;
+      } else {
+        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+      }
 
+      setApiData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+      
+      setDiscountInfo({ ...planInfo?.data?.discountPlan });
+    }
   };
 
 

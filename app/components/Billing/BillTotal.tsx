@@ -173,6 +173,7 @@ const BillTotal = ({
   };
   let localTotalBillAmount = 0;
   let localSponshipAmount = 0;
+  let localCustomerToPayAmount = 0;
   let localTotalPaidAmount = 0;
   let localTotalDueAmount = 0;
   let localTotalRefundableAmount = 0;
@@ -1084,6 +1085,7 @@ const BillTotal = ({
     calculatRefundedSponsorAmount();
     calculatAmountDue();
     postBillDiscountAmount();
+    getTotalCustomerToPayAmount();
   }, [
     apiSchemaData,
     totalBillAmount,
@@ -1114,7 +1116,7 @@ const BillTotal = ({
     setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
 
     setApiSchemaData((apiSchemaData: any) => ({
-      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localTotalAfterDiscount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
+      ...apiSchemaData, totalAmount: localTotalBillAmount, customerToPay: Number(Number(Number(localCustomerToPayAmount))?.toFixed(2)), employerToPay: Number(localSponshipAmount?.toFixed(2)), totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)), dueAmount: localTotalDueAmount, totalPaidAmount: localTotalPaidAmount / 100,
       refundableAmount: localTotalRefundableAmount,
     }));
   }, [totalBillAmount,
@@ -1138,6 +1140,13 @@ const BillTotal = ({
     }, 0);
   }
   // console.log(localSponshipAmount, "localSponshipAmount");
+  const getTotalCustomerToPayAmount = () => {
+    localCustomerToPayAmount = tableItemData?.reduce((accumulator: any, item: any) => {
+      const total = Number(item?.customerAmount) || 0;
+      return accumulator + total;
+    }, 0);
+  }
+  // console.log(localSponshipAmount, "localSponshipAmount");
   const getTotalSponsorShipAmount = () => {
     localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.sponsorshipAmount) || 0;
@@ -1156,14 +1165,14 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
 
-    if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
-      if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
-        localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
-      }
-      else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.RUPEE) {
-        localTotalAfterDiscount = Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue) < 0 ? 0 : Number((Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue))?.toFixed(2))
-      }
-    }
+    // if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+    //   if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+    //     localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
+    //   }
+    //   else if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.RUPEE) {
+    //     localTotalAfterDiscount = Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue) < 0 ? 0 : Number((Number(localTotalAfterDiscount) - Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue))?.toFixed(2))
+    //   }
+    // }
     // setTotalAfterDiscount(() => localTotalAfterDiscount);
     // setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)) }));
   }
@@ -1450,7 +1459,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.customerAmount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1461,7 +1470,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.customerAmount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1488,11 +1497,11 @@ const BillTotal = ({
     },
       0);
 
-    let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
+    // let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
     let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
 
-    let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
-    afterDiscretionary = Number(afterDiscretionary) + Number(activeLineItemsRegSum);
+    // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
+    let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);

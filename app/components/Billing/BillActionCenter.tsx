@@ -47,7 +47,7 @@ import EachRefundReceipt from "../Print/EachRefundReceipt";
 import RetailValueTransferModal from "./RetialVallueTransferModal";
 import RetailValueTransferBillInfo from "./RetailValueTransferBillInfo";
 import Model from "./model";
-import { Sku_Type } from "../../models/MedexSku";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { Status } from "../../constants/orders.constants";
 import phleboservice from "../../services/phlebo.service";
 import Loader from "./Loader";
@@ -183,6 +183,7 @@ const BillActionCenter = ({
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
+  
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -380,6 +381,7 @@ const BillActionCenter = ({
       setOpenModal(() => false);
       return;
     }
+    setOpenModal(() => false);
   };
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -683,8 +685,7 @@ const BillActionCenter = ({
       else if (ApiData?.refundInfo?.refundMode === RefundTypes?.CANCEL_WITH_OUT_REFUNDABLE) {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_CANCEL_WITH_OUT_REFUNDABLE;
       }
-      else
-      {
+      else {
         orderApprovalType = ApprovalFlowTypes?.CORPORATE_ZERO_REFUND
       }
     }
@@ -1561,17 +1562,17 @@ const BillActionCenter = ({
         return;
       }
     }
-    // console.log(ApiData?.discountInfo, "ApiData?.discountInfoApiData?.discountInfo");
+    console.log(ApiData?.discountInfo, "ApiData?.discountInfoApiData?.discountInfo");
     let validateOrder = false;
     if (tableItemData?.length > 0) {
       if ((tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.REGISTRATION && objitem?.isWaivedOff === false) || tableItemData?.some((objitem: any) => objitem?.itemType === Sku_Type?.CONSULTATION && objitem?.careProviderInfo?.visitType === visitTypes?.REVIEW && objitem?.totalAfterDiscount > 0)) && tableItemData?.length === 1) {
         validateOrder = true;
-      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION && objitem?.totalAfterDiscount > 0)) {
+      } else if (tableItemData?.some((objitem: any) => objitem?.itemType !== Sku_Type?.REGISTRATION && (Number(objitem?.totalAfterDiscount) || Number(ApiData?.customerToPay) > 0))) {
         validateOrder = true;
         // alert('hello')
       }
     }
-    if (validateOrder === true && ((ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined) || ((ApiData?.discountInfo?.discountInfo?.discount !== 100 || ApiData?.discountInfo?.discountInfo?.discountValue !== 100) && ApiData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE))) {
+    if (validateOrder === true && ((ApiData?.agreementInfo?.sponsorshipPercent === "" || ApiData?.agreementInfo?.sponsorshipPercent === " " || ApiData?.agreementInfo?.sponsorshipPercent === null || ApiData?.agreementInfo?.sponsorshipPercent === undefined))) {
       setAlertMessageStatus(true);
       setAlertMessage("Please make payment before proceeding....!");
       setLoading(false);
@@ -1651,7 +1652,7 @@ const BillActionCenter = ({
     }
 
     let isApproverAvailable = true;
-
+    // debugger;
     await iamService
       .getApprovalAuthorityList(
         ApiData?.facilityInfo?.facilityId,
@@ -1724,7 +1725,7 @@ const BillActionCenter = ({
       ApiData?.supportedDocuments?.length
     ) {
       let openDate = moment(new Date()).unix();
-
+      // debugger;
       let employerToPay = 0;
       let totalAmount = 0;
       let customerToPayInNextorder = 0;
@@ -1765,15 +1766,13 @@ const BillActionCenter = ({
         totalAmount = Number(totalAmount) + Number(tempValueTransferLineItem?.[i]?.netValue);
         totalAmount = Number(totalAmount.toFixed(2));
         customerToPayInNextorder =
-          Number(customerToPayInNextorder) + Number(tempValueTransferLineItem?.[i]?.totalAfterDiscount)
+          Number(customerToPayInNextorder) + Number(tempValueTransferLineItem?.[i]?.customerAmount)
         // (tempValueTransferLineItem[i]?.netValue -
         //   (tempValueTransferLineItem[i]?.netValue *
         //     tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
         //   100);
         customerToPayInNextorder = Number(customerToPayInNextorder.toFixed(2));
       }
-
-      // console.log(customerToPayInNextorder, "tempValueTransferLineItem?.length");
 
       if (
         customerToPayInNextorder >
@@ -1792,7 +1791,7 @@ const BillActionCenter = ({
           creditNoteFromValueTransfer -
           customerToPayInNextorder;
         refundableAmountForNextOrder = Number(
-          refundableAmountForNextOrder.toFixed
+          refundableAmountForNextOrder?.toFixed(2)
         );
       }
 
@@ -1900,45 +1899,38 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.lineItems.push(lineItemsData);
             ValueTransferRequestedAmount =
-              Number(ValueTransferRequestedAmount.toFixed(2)) + Number(Number(lineItemsData?.customerToPay)?.toFixed(2))
-            // (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) -
-            //   Number((lineItemsData?.sponsorshipAmount).toFixed(2)));
+              Number(ValueTransferRequestedAmount.toFixed(2)) + Number(Number(lineItemsData?.customerAmount)?.toFixed(2))
+
           }
         });
 
         tempApiData?.valueTransferInfo?.lineItems?.map(
           (lineItemsData: any, idx: any) => {
-            lineItemsData.customerToPay =
-              lineItemsData?.netValue -
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.customerToPay = Number(
-              (lineItemsData?.customerToPay).toFixed(2)
-            );
-            lineItemsData.sponsorshipAmount =
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.sponsorshipAmount = Number(
-              (lineItemsData?.sponsorshipAmount).toFixed(2)
-            );
-            lineItemsData.totalAfterDiscount =
-              Number((lineItemsData?.customerToPay).toFixed(2))
-            // +
-            // Number((lineItemsData?.sponsorshipAmount).toFixed(2));
-            // lineItemsData?.netValue -
-            // (lineItemsData?.netValue *
-            //   lineItemsData?.sponsorshipInfo?.sponsorship) /
-            // 100;
+            // lineItemsData.customerToPay =
+            //   lineItemsData?.netValue -
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.customerToPay = Number(
+            //   (lineItemsData?.customerToPay).toFixed(2)
+            // );
+            // lineItemsData.sponsorshipAmount =
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.sponsorshipAmount = Number(
+            //   (lineItemsData?.sponsorshipAmount).toFixed(2)
+            // );
+            // lineItemsData.totalAfterDiscount =
+            //   Number((lineItemsData?.customerToPay).toFixed(2))
+
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
-              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.totalAfterDiscount).toFixed(2));
-            // (Number((lineItemsData?.totalAfterDiscount).toFixed(2)) -
-            //   Number((lineItemsData?.sponsorshipAmount).toFixed(2)));
+              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerToPay).toFixed(2));
           }
         );
+
       }
 
       let tempRefundableAmount =
@@ -1993,6 +1985,7 @@ const BillActionCenter = ({
 
       setValueTransferModal(false);
     } else if (reqDocCount === 0) {
+      // debugger;
       let openDate = moment(new Date()).unix();
       (tempApiData.openInfo.openedAt = openDate),
         (tempApiData.status =
@@ -2134,21 +2127,21 @@ const BillActionCenter = ({
         });
         tempApiData?.valueTransferInfo?.lineItems?.map(
           (lineItemsData: any, idx: any) => {
-            lineItemsData.customerToPay =
-              lineItemsData?.netValue -
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.customerToPay = Number(
-              (lineItemsData?.customerToPay).toFixed(2)
-            );
-            lineItemsData.sponsorshipAmount =
-              (lineItemsData?.netValue *
-                lineItemsData?.sponsorshipInfo?.sponsorship) /
-              100;
-            lineItemsData.sponsorshipAmount = Number(
-              (lineItemsData?.sponsorshipAmount).toFixed(2)
-            );
+            // lineItemsData.customerToPay =
+            //   lineItemsData?.netValue -
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.customerToPay = Number(
+            //   (lineItemsData?.customerToPay).toFixed(2)
+            // );
+            // lineItemsData.sponsorshipAmount =
+            //   (lineItemsData?.netValue *
+            //     lineItemsData?.sponsorshipInfo?.sponsorship) /
+            //   100;
+            // lineItemsData.sponsorshipAmount = Number(
+            //   (lineItemsData?.sponsorshipAmount).toFixed(2)
+            // );
             // lineItemsData.totalAfterDiscount =
             // lineItemsData?.netValue -
             // (lineItemsData?.netValue *

@@ -58,20 +58,54 @@ const ValueTransferModal = ({
         );
         setAlertMessageStatus(true);
       }
-      else if (
-        (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE &&
-          (refundDetailsBank?.accountName === "" ||
-            refundDetailsBank?.accountNo === "" ||
-            refundDetailsBank?.ifsc === "" ||
-            refundDetailsBank?.bankName === "" ||
-            refundDetailsBank?.accountType === "")) ||
-        refundDetailsBank?.refundMode === ""
-      ) {
-        setAlertMessage("Please enter all details accordingly...");
-        setAlertMessageStatus(true);
-        return;
-      } 
-      else {
+      else if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE) {
+        if (
+          (refundDetailsBank?.paymentMode === "neft" &&
+            (refundDetailsBank?.accountName === "" ||
+              refundDetailsBank?.accountNo === "" ||
+              refundDetailsBank?.ifsc === "" ||
+              refundDetailsBank?.bankName === "" ||
+              refundDetailsBank?.accountType === "")) ||
+          refundDetailsBank?.refundMode === ""
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          return;
+        } else if (
+          refundDetailsBank?.paymentMode.includes("card") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.cardNo === "" ||
+            refundDetailsBank?.cardNo === undefined) ||
+          (refundDetailsBank?.cardType === "" ||
+            refundDetailsBank?.cardType === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+        } else if (
+          refundDetailsBank?.paymentMode.includes("upi") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.selectBank === "" ||
+            refundDetailsBank?.selectBank === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+        } else if (
+          refundDetailsBank?.paymentMode !== "neft" &&
+          (refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined)
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          return;
+        } else {
+          apiData.refundInfo = refundDetailsBank;
+          // console.log("refundDetailsBank", refundDetailsBank, apiData)
+          setApiSchemaData({...apiData});
+          valueTransferItem();
+        }
+      } else {
         apiData.refundInfo = refundDetailsBank;
         // console.log("refundDetailsBank", refundDetailsBank, apiData)
         setApiSchemaData({...apiData});

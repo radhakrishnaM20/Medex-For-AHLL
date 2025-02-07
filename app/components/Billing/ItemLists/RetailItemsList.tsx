@@ -58,7 +58,7 @@ const RetailItemsList = ({
   actionDisabled,
   applyDiscountPlan,
   discountInfo,
-  applyDiscountForDiscretionaryDiscount,
+  // applyDiscountForDiscretionaryDiscount,
   setCheckOutButtonDisbale,
   setLoading
 }: any) => {
@@ -158,7 +158,7 @@ const RetailItemsList = ({
       setTableItemData([...newTableItemData]);
       if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
         // console.log("applying disc disc")
-        applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
+        // applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
       }
       else if (discountInfo?.planId) {
         // console.log("applying line item wise disc")
@@ -1073,7 +1073,7 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
-                            {contest?.taxAfterDiscount >= 0
+                            {contest?.taxAfterDiscount > 0
                               ? Number(contest?.taxAfterDiscount).toFixed(2)
                               : Number(contest?.taxAmount).toFixed(2)
                                 ? Number(contest?.taxAmount).toFixed(2)

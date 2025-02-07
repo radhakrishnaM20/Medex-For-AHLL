@@ -3,6 +3,7 @@ import Router from "next/router";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { useState } from "react";
 import { PatientTypeTags } from "../../models/medexUser";
+import { dobInEpochToAge ,calculateAge,calculateAgeByDOB} from "../../utilities/commons";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
   // identificationDetail
@@ -62,9 +63,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
             <dt className="text-sm font-medium text-secondary-500">Customer</dt>
             <dd className="mt-1 text-sm text-secondary-900">
               {customerDetails?.customerInfo?.fullName} (
-              {getAgeFromEpoch(
-                dateNew(customerDetails?.customerInfo?.dobInEpoch)
-              )}{" "}
+              {calculateAgeByDOB(customerDetails?.customerInfo?.appUserInfo?.dob)}{" "}
               | {customerDetails?.customerInfo?.gender})
             </dd>
             <div className="relative flex items-start grid grid-cols-9 ml-2">

@@ -1,9 +1,10 @@
 import Router from "next/router";
 import { useEffect } from "react";
 
-import { dobInEpochToAge } from "../../utilities/commons";
+// import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import moment from "moment";
+import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 
 const patientInfo = ({ patientDetails }: any) => {
 
@@ -73,7 +74,7 @@ const patientInfo = ({ patientDetails }: any) => {
         <div className="text-start text-sm font-medium text-gray-500">Date Of Birth:</div>
         <div className="text-start text-sm text-gray-900">{(patientDetails?.customerInfo?.dobInEpoch) ? new Date(patientDetails.customerInfo.dobInEpoch * 1000).toLocaleDateString()  :'--'}</div>
         <div className="text-start text-sm font-medium text-gray-500">Age:</div>
-        <div className="text-start text-sm text-gray-900">{getAgeFromEpoch(dateNew(patientDetails.customerInfo.dobInEpoch))}</div>
+        <div className="text-start text-sm text-gray-900">{calculateAge(patientDetails.customerInfo?.appUserInfo?.ageDay,patientDetails.customerInfo?.appUserInfo?.ageMonth,patientDetails.customerInfo?.appUserInfo?.ageYear)}</div>
       </div>
     </div>
   );

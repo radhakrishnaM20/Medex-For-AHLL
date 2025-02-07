@@ -48,6 +48,7 @@ import dynamic from "next/dynamic";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
+import PrescribedDoctor from "./PrescribedDoctor";
 
 
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
@@ -164,6 +165,7 @@ const CorporateBill = () => {
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
+
     try {
       if (router?.query?.orderId) {
         setShown(() => true);
@@ -480,6 +482,7 @@ const CorporateBill = () => {
               discountType: "",
               isDiscountApplicable: "",
               discountStatus: "",
+              discountRules: []
             },
             group: {
               groupId: "",
@@ -746,6 +749,7 @@ const CorporateBill = () => {
     for (const itemData of tableItemData) {
       apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
     }
+    apiSchemaData.customerToPay = Number(apiSchemaData?.totalAmount) - Number(apiSchemaData?.employerToPay ? apiSchemaData?.employerToPay : 0);
     setApiSchemaData(apiSchemaData => apiSchemaData);
 
     // console.log(apiSchemaData, "api schema in create order");
@@ -1457,37 +1461,33 @@ const CorporateBill = () => {
     }
     let objDocData: any
     apiSchemaData?.lineItems?.map((objItems: any) => {
-      if (objItems?.itemType === Sku_Type?.PACKAGE) {
-        objDocData = objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
+      if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
+        objDocData = objItems?.inclusions?.filter((objInclusns: any) => (objInclusns?.itemType === Sku_Type?.CONSULTATION || objInclusns?.itemType === Sku_Type?.PROCEDURE) && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.filter((objIncs: any) => objIncs?.careProviderInfo?.careProviderId === optionsData[1]);
         // console.log("objDocDataobjDocData", objDocData)
         objConsultingDoc.departmentName = objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
         objConsultingDoc.careProviderId = objDocData?.[0]?.careProviderInfo?.careProviderId;
-      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && objItems?.itemType !== Sku_Type?.PROHEALTH_PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION || objItems?.itemType === Sku_Type?.PROCEDURE)) {
         objDocData = objItems;
         objConsultingDoc.departmentName = objDocData?.careProviderInfo?.specialityInfo?.specialityName;
         objConsultingDoc.careProviderId = objDocData?.careProviderInfo?.careProviderId;
       }
     });
     // console.log(objDocData, objConsultingDoc, "objDocData11111")
-    await emrService.getEmrResourceInfo(objConsultingDoc?.doctorId).then((res) => {
 
+    await iamService.getSignature(objConsultingDoc?.doctorId).then((res) => {
       // console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.data?.length > 0) {
+      if (res?.data?.resource) {
         let ResourceInfoFromEMRSchema: any = {};
-        res?.data?.data?.map(item => {
-
-          if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-            // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
-            ResourceInfoFromEMRSchema = {
-              qualification: item?.attributes?.qualification,
-              registrationId: item?.attributes?.registrationId,
-              fullName: item?.attributes?.fullName
-            }
-            // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
-            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema })
+        if (objConsultingDoc?.doctorId === res?.data?.resource?.resourceId) {
+          ResourceInfoFromEMRSchema = {
+            qualification: res?.data?.resource?.qualification,
+            registrationId: res?.data?.resource?.registrationId,
+            fullName: res?.data?.resource?.user_metadata?.fullName
           }
+          // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
+          setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema })
         }
-        )
+
       } else {
         setEmrResourceInfoFromEMR({})
       }
@@ -1854,7 +1854,7 @@ const CorporateBill = () => {
                   {
                     apiSchemaData?.lineItems?.map((objItems: any) => {
                       if (objItems?.itemType === Sku_Type?.PACKAGE || objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
-                        return objItems?.inclusions?.filter((objInclusns: any) => objInclusns?.itemType === Sku_Type?.CONSULTATION && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
+                        return objItems?.inclusions?.filter((objInclusns: any) => (objInclusns?.itemType === Sku_Type?.CONSULTATION || objInclusns?.itemType === Sku_Type?.PROCEDURE) && objInclusns?.careProviderInfo?.careProviderId?.length > 0)?.map((objIncs: any) => (
                           <option
                             className="mt-1 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
                             key={objIncs?.careProviderInfo?.careProviderId}
@@ -1863,14 +1863,14 @@ const CorporateBill = () => {
                             {objIncs?.careProviderInfo?.careProviderName}
                           </option>
                         ));
-                      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION)) {
+                      } else if (objItems?.itemType !== Sku_Type?.PACKAGE && (objItems?.itemType === Sku_Type?.CONSULTATION || objItems?.itemType === Sku_Type?.PROCEDURE)) {
                         return (
                           <option
                             className=" mt-1 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                            key={objItems?.itemId}
-                            value={objItems?.itemId}
+                            key={objItems?.careProviderInfo?.careProviderIdd}
+                            value={objItems?.careProviderInfo?.careProviderId}
                           >
-                            {objItems?.itemName}
+                            {objItems?.careProviderInfo?.careProviderName}
                           </option>
                         );
                       }
@@ -1897,6 +1897,7 @@ const CorporateBill = () => {
             </>
             : null
           }
+
           <div className="py-3 px-4 grid grid-cols-4 content-center">
             <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
               Remarks
@@ -1919,6 +1920,7 @@ const CorporateBill = () => {
                 setBillInstructions={setBillInstructions}
                 billInstructions={billInstructions}
                 setShown={setShown}
+                setDiscountInfo={setDiscountInfo}
               />
             ) : null
           }
@@ -1999,7 +2001,7 @@ const CorporateBill = () => {
               }
                 {
                   getDiscountStatus &&
-                    tableItemData?.length > 0 && (tableItemData?.length !== tableItemData?.filter((objData: any) => objData?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)?.length&&Number(selectedAgreement?.sponsorshipPercent)<100) &&
+                    tableItemData?.length > 0 &&
                     apiSchemaData?.totalAmount > 0 ? (
                     <ApplyDiscount
                       discountInfo={discountInfo}

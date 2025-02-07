@@ -760,8 +760,8 @@ function OpenBill() {
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.totalAfterDiscount)
-                              ? Number(contest?.totalAfterDiscount).toFixed(2)
+                            {isFloat(contest?.totalAmount)
+                              ? Number(contest?.totalAmount).toFixed(2)
                               : contest?.totalAmount + '.00'}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
@@ -801,26 +801,7 @@ function OpenBill() {
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex">
-                              {/* <div
-                                onClick={() => {
-                                  routeHandler(contest);
-                                }}
-                               >
-                                <a
-                                  href="#"
-                                  className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out" title="Open Bill"
-                                >
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-6 w-6 hover:fill-slate-300 "
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                  </svg>
-                                </a>
-                              </div> */}
+                             
                               {oneHubUserPreferences?.preferenceInfo?.billing?.billingDashboard?.config?.isOpenBillEnable ?
                                 <div
                                   className="space-x-3 space-y-3"

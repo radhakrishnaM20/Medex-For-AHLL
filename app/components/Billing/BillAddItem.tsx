@@ -196,7 +196,7 @@ const BillAddItem = ({
     // if (orderType === MedexOrderType?.RETAIL) {
 
     // }
-  }, [orderType, getScopes?.length]);
+  }, [orderType, getScopes?.length, rateCardId]);
   useEffect(() => {
     groupService();
   }, [getRateCardIds]);
@@ -206,12 +206,11 @@ const BillAddItem = ({
   //===================================getting rate card list ===================================
 
   const gettingRateCardList = async () => {
-    
     if (orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
       setRateCardIds(rateCardId);
       setAllRateCardForFilter(rateCardId);
       allSkusFromRateCards(rateCardId);
-      
+
     } else {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.RATE_CARDS);
@@ -511,7 +510,7 @@ const BillAddItem = ({
           setAlertMessage(`${skuItem.skuName} is already present in an added package`);
           return true;
         } else if (skuItem.skuType === Sku_Type?.PACKAGE && skuItem?.inclusions?.some((inc: any) => inc.skuId === item?.itemId)) {
-          setAlertMessage(`${item.itemName} from the package is already present in the table`);
+          setAlertMessage(`${item?.itemName} from the package is already present in the table`);
           return true;
         }
         return false;
@@ -528,20 +527,29 @@ const BillAddItem = ({
     if (abortIfSameService) {
       return
     }
+
     // const getSkuData=await iamService.getSkuDetailsFromSkuIdAndRateCardId(items.rateCardId,items?.sku?.skuId,)
     onItemSelected(skuSchema);
+    // const objReturnTableData: any = await onItemSelectionHadler(skuSchema, tableItemData, setParameters, parameters, setAttachementInfo, attachmentInfo, apiSchemaData,getScopes,itemsFromRateCard);
+    // console.log(objReturnTableData, "onItemSelectionHandler");
+    // setTableItemData(() => objReturnTableData);
+    setLoading(() => false);
+    setShown(() => true);
+    setSubFilterData([])
+    setFilterData([])
+    setSearchKey('')
+    setCursor(0)
+
+    // return objReturnTableData;
 
     // } 
     // else {
     //   onItemSelected(items)
     // }
-    setSubFilterData([])
-    setFilterData([])
-    setSearchKey('')
-    setCursor(0)
+
   }
 
-
+  console.log(apiSchemaData, "Disocunt plan checking...!!!");
   const settingAllRateCard = async () => {
     const getRateCardSku = await ratecardService.rateCardSkuByText(
       collectRateCardId,
@@ -605,8 +613,10 @@ const BillAddItem = ({
 
     setTempId({ ...tempId, tempIndex: tempId?.tempIndex + (limit ? limit : 20) });
   };
+  
+  
 
-  const saerchingSkuFromSearchBar = (e: any) => {
+  const saerchingSkuFromSearchBar = async (e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
     }
@@ -697,6 +707,16 @@ const BillAddItem = ({
       discountType: DiscountType.PERCENTAGE,
       discount: items?.sku?.discountPercent ? items?.sku?.discountPercent : 0,
     };
+
+    itemsFromRateCard?.map((objItems: any) => {
+      
+      if (objItems.sku?.skuId === items?.sku?.skuId && objItems?.rateCardId===items?.rateCardId) {
+        // debugger;
+        objItems.sku.discountPercent = items?.sku?.discountPercent ? items?.sku?.discountPercent : 0;
+        return;
+      }
+    });
+    setItemsFromRateCard(() => itemsFromRateCard);
 
     itemStatus = tableItemData?.some((obj: any) => obj?.itemId === items?.sku?.skuId && obj?.rateCardInfo?.rateCardId === items?.rateCardId);
 
@@ -1034,7 +1054,7 @@ const BillAddItem = ({
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
     }
-    else if ((discountInfo?.planId)) {
+    else if (discountInfo?.planId) {
       applyDiscountPlan(discountInfo, tableItemData)
     }
     //#endregion
@@ -1044,7 +1064,7 @@ const BillAddItem = ({
     setShown(() => true);
     return tableItemData;
   };
-
+// console.log(itemsFromRateCard,"itemsFromRateCarditemsFromRateCard");
   const applyDiscountForDiscretionaryDiscount = async (discount: any, lineItems: any) => {
 
     let tempApiData = { ...apiSchemaData };
@@ -1056,29 +1076,37 @@ const BillAddItem = ({
 
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-          presentItem?.rateCardInfo?.rateCardId,
-          presentItem?.itemId
-        );
 
-        const updatedItem = getSkuData?.data?.ratecardSku;
+        if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
+          presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+        }
+        // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        //   presentItem?.rateCardInfo?.rateCardId,
+        //   presentItem?.itemId
+        // );
 
-        if (
-          updatedItem?.sku?.isDiscountApplicable &&
-          updatedItem?.sku?.discountPercent >= 0
-        ) {
+        // const updatedItem = getSkuData?.data?.ratecardSku;
+
+        // if (
+        //   updatedItem?.sku?.isDiscountApplicable &&
+        //   updatedItem?.sku?.discountPercent >= 0
+        // ) {
           presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+          presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
           presentItem.priceAfterDiscount =
             (presentItem.unitPrice * presentItem.quantity) -
             ((presentItem.unitPrice *
               presentItem.quantity *
-              updatedItem.sku.discountPercent) /
+              discount?.discountInfo?.discountValue) /
               100);
           presentItem.totalAfterDiscount =
             presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
-        }
+        // }
 
         tempTotalAfterDiscount =
           apiSchemaData?.totalAfterDiscount -
@@ -1211,8 +1239,7 @@ const BillAddItem = ({
   };
 
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-
-    // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
+    console.log(discountPlanInfo, lineItems, "input data while applying disc plan");
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
@@ -1229,7 +1256,6 @@ const BillAddItem = ({
           lineItem.discountInfo.discount = discountValue ? discountValue : 0;
           lineItem.discountInfo.discountRule = discountRule
         }
-
       }
       let appliedDiscountRuleCount = 0
       tempTableItemData.forEach((item: any) => {
@@ -1249,10 +1275,6 @@ const BillAddItem = ({
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
-              // res.totalAfterDiscount =
-              //   res?.totalAfterDiscount -
-              //   (res?.totalAfterDiscount * res?.discountInfo?.discount) /
-              //   100;
             } else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
               let tempPriceAfterDiscount =
                 (res?.unitPrice * res?.quantity) - res?.discountInfo?.discount;
@@ -1292,6 +1314,7 @@ const BillAddItem = ({
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
+            discountRules: discountPlanInfo?.discountRules,
           };
           if (discountPlanInfo?.isApprovalRequired === true) {
             tempDiscInfo.discountStatus = DiscountStatus.pending;

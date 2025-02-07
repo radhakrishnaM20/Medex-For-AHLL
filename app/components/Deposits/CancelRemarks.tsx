@@ -8,6 +8,11 @@ import { useForm, Controller } from "react-hook-form";
 import AlertMesseages from "../Billing/AlertMesseages";
 import patientDepositService from "../../services/patientDeposit.service";
 import { DepositStatus } from "../../models/MedexOrder";
+import depositservice from "../../services/deposit.service";
+import {
+  returnPaymentType,
+  snakeToCamelWithSpaces,
+} from "../../utilities/commons";
 
 const CancelRemarksDialogBox = ({
   setHideCancel,
@@ -19,7 +24,7 @@ const CancelRemarksDialogBox = ({
   cancelPackage,
   reason,
   setReason,
-  depositStatusValue
+  depositStatusValue,
 }: any) => {
   const router = useRouter();
   const {
@@ -31,7 +36,7 @@ const CancelRemarksDialogBox = ({
   } = useForm();
   const [reasonList, setReasonList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
-  const [disableSubmitButton, setDisableSubmitButton] = useState(false)
+  const [disableSubmitButton, setDisableSubmitButton] = useState(false);
   const [alertMessageStatus, setAlertMessageStatus] = useState(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
@@ -43,6 +48,8 @@ const CancelRemarksDialogBox = ({
     refundMode: "",
     documents: [],
   });
+  const [paymentModes, setPaymentModes] = useState<any[]>([]);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
 
   let getScopes: any = [];
 
@@ -52,13 +59,32 @@ const CancelRemarksDialogBox = ({
     setOpenCancelRemarks(false);
   };
 
-
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
       );
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
+        );
+      let selectedVal = availableModes[0];
+      setPaymentModes(availableModes);
+      setSelectedPaymentMode({
+        gatewayName:
+          ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+      });
+      setRefundDetailsBank((prevVal: any) => ({
+        ...prevVal,
+        ...ApiData?.refundInfo,
+        paymentMode:
+          ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+      }));
       setReasonList(
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
       );
@@ -77,58 +103,114 @@ const CancelRemarksDialogBox = ({
   };
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
-
     // Adding validations for each field
     let newValue = value;
-    if (name === "accountName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
-    } else if (name === "accountNo") {
-      // Allow only numbers
-      newValue = value.replace(/\D/g, "");
-    } else if (name === "ifsc") {
-      // Allow only alphanumeric characters
-      newValue = value.replace(/[^a-zA-Z0-9]/g, "");
-    } else if (name === "bankName") {
-      // Allow only alphabets and spaces
-      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    switch (name) {
+      case "bankName":
+      case "accountName":
+        newValue = value.replace(/[^a-zA-Z\s]/g, ""); // Allow only alphabets and spaces
+        break;
+      case "accountNo":
+        newValue = value.replace(/\D/g, ""); // Allow only numbers
+        break;
+      case "ifsc":
+      case "referenceNo":
+        newValue = value.replace(/[^a-zA-Z0-9]/g, ""); // Allow only alphanumeric characters
+        break;
+      default:
+        break;
     }
 
-    setRefundDetailsBank({
-      ...refundDetailsBank,
-      [name]: newValue,
-    });
+    if (refundDetailsBank.paymentMode) {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        [name]: newValue,
+      });
+    } else {
+      setRefundDetailsBank({
+        ...refundDetailsBank,
+        paymentMode: refundDetailsBank?.paymentMode || paymentModes[0]?.gatewayName,
+        [name]: newValue,
+      });
+    }
   };
 
+  function handlePaymentModeChange(e: any): void {
+    let val: string = e.target.value;
+    let selectedVal = paymentModes.find(
+      (item: any) => item?.gatewayName === val
+    );
+    setSelectedPaymentMode(selectedVal);
+    getBankDetails(e);
+  }
+
   const handleValidation = async () => {
-    
-    let patientDepositExists = false
+    let patientDepositExists = false;
     if (refundDetailsBank?.refundMode === "nonRefundable") {
       await patientDepositService
         .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
         .then((res) => {
-          res?.data?.singlePatientDepositData === null ? patientDepositExists = false : patientDepositExists = true
+          res?.data?.singlePatientDepositData === null
+            ? (patientDepositExists = false)
+            : (patientDepositExists = true);
         });
-    } 
+    }
 
-    if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+    if (
+      refundDetailsBank?.refundMode === "nonRefundable" &&
+      !patientDepositExists
+    ) {
       setAlertMessage(
         "Please Create Patient Deposit or Choose Another Refund Mode"
       );
       setAlertMessageStatus(true);
-    }
-    else if (
-      (refundDetailsBank?.refundMode === "refundable" &&
-        (refundDetailsBank?.accountName === "" ||
-          refundDetailsBank?.accountNo === "" ||
-          refundDetailsBank?.ifsc === "" ||
-          refundDetailsBank?.bankName === "" ||
-          refundDetailsBank?.accountType === "")) ||
-      refundDetailsBank?.refundMode === ""
-    ) {
-      setAlertMessage("Please enter all details accordingly...");
-      setAlertMessageStatus(true);
-      return;
+    } else if (refundDetailsBank?.refundMode === "refundable") {
+      if (
+        (refundDetailsBank?.paymentMode === "neft" &&
+          (refundDetailsBank?.accountName === "" ||
+            refundDetailsBank?.accountNo === "" ||
+            refundDetailsBank?.ifsc === "" ||
+            refundDetailsBank?.bankName === "" ||
+            refundDetailsBank?.accountType === "")) ||
+        refundDetailsBank?.refundMode === ""
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } else if (
+        refundDetailsBank?.paymentMode.includes("card") &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined ||
+          refundDetailsBank?.cardNo === "" ||
+          refundDetailsBank?.cardNo === undefined ||
+          refundDetailsBank?.cardType === "" ||
+          refundDetailsBank?.cardType === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode.includes("upi") &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined ||
+          refundDetailsBank?.selectBank === "" ||
+          refundDetailsBank?.selectBank === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+      } else if (
+        refundDetailsBank?.paymentMode !== "neft" &&
+        (refundDetailsBank?.referenceNo === "" ||
+          refundDetailsBank?.referenceNo === undefined)
+      ) {
+        setAlertMessage("Please enter all details accordingly...");
+        setAlertMessageStatus(true);
+        return;
+      } else {
+        ApiData.refundInfo = refundDetailsBank;
+        setApiSchemaData(() => ApiData);
+        cancelPackage();
+        setDisableSubmitButton(true);
+      }
     } else if (
       reason?.length == 0 ||
       reason === undefined ||
@@ -145,7 +227,7 @@ const CancelRemarksDialogBox = ({
       setDisableSubmitButton(true);
     }
 
-  setHideCancel(false); 
+    setHideCancel(false);
   };
 
   return (
@@ -189,9 +271,40 @@ const CancelRemarksDialogBox = ({
                       <option value=""> Select </option>
                       <option value="refundable">Refundable</option>
                       <option value="nonRefundable">Non-Refundable</option>
-                     { ApiData?.depositStatus === DepositStatus?.DEPOSITED ?  <option value="cancelWithoutRefundable">Cancel-Without-Refund</option> :  null    } 
+                      {ApiData?.depositStatus === DepositStatus?.DEPOSITED ? (
+                        <option value="cancelWithoutRefundable">
+                          Cancel-Without-Refund
+                        </option>
+                      ) : null}
                     </select>
                   </div>
+                  {refundDetailsBank?.refundMode === "refundable" ? (
+                    <div className="flex flex-col gap-1">
+                      <label htmlFor="paymentMode">
+                        Payment Mode <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        onChange={(e: any) => handlePaymentModeChange(e)}
+                        value={selectedPaymentMode?.gatewayName || "neft"}
+                        name="paymentMode"
+                        placeholder="Select Payment Mode"
+                        className="w-full p-2 border rounded-md"
+                        id="paymentMode"
+                      >
+                        <option value="">Select Payment Mode</option>
+                        {paymentModes.map((item: any) => (
+                          <option
+                            key={`${item?.gatewayName}`}
+                            value={item?.gatewayName}
+                          >
+                            {snakeToCamelWithSpaces(item?.gatewayName)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div></div>
+                  )}
                   <Message
                     ApiData={ApiData}
                     refundDetailsBank={refundDetailsBank}
@@ -258,21 +371,21 @@ const CancelRemarksDialogBox = ({
                   </div>
                 </div>
                 <div className="flex justify-center">
-                {
-                    disableSubmitButton === false ?
-                  <button
-                    type="button"
-                    // disabled= { reason.length > 0 ? disabled : false }
-                    onClick={handleValidation}
-                    className={
-                      reason === undefined || reason === null || reason === ""
-                        ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
-                        : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    }
-                    //  onClickCapture={}
-                  >
-                    Submit
-                  </button> : null}
+                  {disableSubmitButton === false ? (
+                    <button
+                      type="button"
+                      // disabled= { reason.length > 0 ? disabled : false }
+                      onClick={handleValidation}
+                      className={
+                        reason === undefined || reason === null || reason === ""
+                          ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
+                          : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      }
+                      //  onClickCapture={}
+                    >
+                      Submit
+                    </button>
+                  ) : null}
                 </div>
               </Dialog.Panel>
             </Transition.Child>

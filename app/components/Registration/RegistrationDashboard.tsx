@@ -47,6 +47,8 @@ import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
 import Model from "../Billing/model";
 
+import { setMonth, setYear } from "date-fns";
+import { Radio } from "antd";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -183,7 +185,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [isCommunicationMobile, setIsCommunicationMobile] = useState(false);
   const [isCommunicationAlterMobile, setIsCommunicationAlterMobile] =
     useState(false);
-  const [ commMobileNum, setCommMobileNum ] = useState<string>("primary");
+  const [communicationMobileType, setCommunicationMobileType] = useState<string>("primary");
+
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let getScopes: any = [];
@@ -776,12 +779,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     const dobInEpoch =
       schemaData?.appUserInfo?.dobInEpoch || generalDetails?.dobInEpoch;
     // console.log(schemaData?.appUserInfo?.dobInEpoch,"ValidationsForDobFeilds");
-    if (
-      !dobInEpoch ||
-      ageYear < 0 ||
-      ageMonth < 0 ||
-      ageDay < 0
-    ) {
+    if (!dobInEpoch || ageYear < 0 || ageMonth < 0 || ageDay < 0) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -850,6 +848,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
+    // alert("onSubmit");
+    console.log(generalDetails?.dob, moment(
+      generalDetails?.dob,
+      "DD/MM/YYYY"
+    )?.format("DD/MM/YYYY"), e?.dob, "onSubmitonSubmitonSubmit");
+    // 
     let toDayEpoch = moment().endOf("day").unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
       setAlertMessage("DOB should not allow future date");
@@ -924,6 +928,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (!phoneNumber || phoneNumber?.length > 10) {
       setAlertMessage("Please enter currect mobile number");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setIsPhoneNumberAvailable(() => false);
+      return;
+    }
+
+    if (communicationMobileType === "alternate" && e.altMobileNumber === undefined) {
+      setAlertMessage("Please enter alternate mobile number");
       setAlertMessageStatus(true);
       setLoading(false);
       setIsPhoneNumberAvailable(() => false);
@@ -1015,10 +1027,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setGenderField("");
       }
     }
-
+    // debugger;
     const dobInEpoch = e.dobInEpoch || generalDetails?.dobInEpoch;
-    console.log(e.dobInEpoch, generalDetails?.dobInEpoch, ageYear, ageMonth, ageDay, generalDetails, schemaData, "onSubmit in registration page");
-    if ((!dobInEpoch || dobInEpoch === null || dobInEpoch === undefined) || (ageYear < 0 && ageMonth < 0 && ageDay < 0)) {
+    console.log(
+      e.dobInEpoch,
+      generalDetails?.dobInEpoch,
+      ageYear,
+      ageMonth,
+      ageDay,
+      generalDetails,
+      schemaData,
+      "onSubmit in registration page"
+    );
+    if (
+      !dobInEpoch ||
+      dobInEpoch === null ||
+      dobInEpoch === undefined ||
+      (ageYear < 0 && ageMonth < 0 && ageDay < 0)
+    ) {
       setDobValidation(true);
       setAlertMessage("Please fill the mandatory fields");
       setAlertMessageStatus(true);
@@ -1045,7 +1071,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       return;
     }
     if (generalDetails?.dob) {
-      const givenDate = new Date(generalDetails?.dob);
+      const [day, month, year] = moment(generalDetails?.dob)?.format('DD/MM/YYYY')?.split("/");
+      const givenDate = new Date(`${year}-${month}-${day}`);
+      // const givenDate = new Date(generalDetails?.dob);
       const today = new Date();
 
       const yearDifference = today.getFullYear() - givenDate.getFullYear();
@@ -1213,7 +1241,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
           : e.dobInEpoch,
       gender: userGender,
       email: e.emailId,
-      dob: generalDetails?.dob ? generalDetails?.dob : e.dob,
+      dob: generalDetails?.dob ? moment(
+        generalDetails?.dob,
+        "DD/MM/YYYY"
+      )?.format("DD/MM/YYYY") : e.dob,
       bloodGroup: e.bloodGroup,
       WorkSector: e.WorkSector,
       citizenship: "Indian",
@@ -1321,7 +1352,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         permanentAddress: permanentAddress,
         fdeFeedback: fdeFeedback,
         consentFormUrl: consentFormBloburl,
-        communicationMobileType: commMobileNum,
+        communicationMobileType: communicationMobileType || "primary",
       },
       employerInfo: schemaEmployerInfo,
       registrationInfo: registrationInfo,
@@ -1335,7 +1366,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (schemaData?.medexUID) {
       schemaPassing["medexUID"] = schemaData?.medexUID;
     }
-
     setSchemaData(schemaPassing);
     if (searchPincode?.length < 6) {
       setAlertMessage("Enter valid pin code");
@@ -1932,6 +1962,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
               emailId: tempPatient[0]?.email,
               isEmailVerified: false,
             },
+            communicationMobileType: tempPatient[0]?.communicationMobileType || "primary"
           },
         };
       }
@@ -2204,6 +2235,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const getRegisteredData = async (patient: any) => {
     // console.log("getRegisteredDatagetRegisteredData", patient);
     setLoading(false);
+
     const schemaData = patient;
     if (router?.query?.capID) {
       capAppointmentDetails();
@@ -2214,7 +2246,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setValue("communicationMobileType", schemaData?.appUserInfo?.communicationMobileType)
       setCommMobileNum(schemaData?.appUserInfo?.communicationMobileType);
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
-      dobInEpochToAge(dob);
+      calculateAge(patient?.appUserInfo?.dob);
+      // dobInEpochToAge(dob);
       const pincode = schemaData?.appUserInfo?.temporaryAddress?.pincode;
       selectedAddress.pincode = pincode;
       setSearchPincode(selectedAddress.pincode);
@@ -2230,6 +2263,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setSearchArea(selectedAddress?.localityName);
       setSearchPermanentArea(selectedPermanentAddress?.localityName);
       setSearchPermanentPincode(selectedPermanentAddress.pincode);
+      setCommunicationMobileType(schemaData?.appUserInfo?.communicationMobileType || "primary");
       setPhoneNumber(schemaData?.appUserInfo?.mobileNumber);
       setIsPhoneNumberAvailable(
         schemaData?.appUserInfo?.mobileNumber ? true : false
@@ -2779,7 +2813,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   // Set the calculated age
   //   setAgeYear(years);
   //   setAgeMonth(months);
-  //   setAgeDay(days);
+  //   debugger
+  // setAgeDay(days);
   // };
 
   function getDateDiffInMonths(date1, date2) {
@@ -2866,35 +2901,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   }
 
-  function calculateAge(dob: Date): string {
-    if (dob == null || dob === "") {
+  // console.log(generalDetails?.dob,dateValue, "calculateAgecalculateAge-123456");
+
+  function calculateAge(dob: any) {
+    // debugger;
+    if (dob == null || dob === undefined) {
       return;
     }
-    let today = new Date();
 
-    let years = today.getFullYear() - dob?.getFullYear();
-    let months = today.getMonth() - dob?.getMonth();
-    let days = today.getDate() - dob?.getDate();
-
-    if (months < 0) {
-      years--;
-      months += 12;
+    let dobString: any
+    if (typeof dob === "string" && dob?.includes("/")) {
+      dobString = dob;
+    } else {
+      dobString = moment(dob)?.format('DD/MM/YYYY');
     }
+    // console.log(dobString, "calculateAgecalculateAge");
+    const [day, months, years]: any = dobString?.split("/");
 
-    if (days < 0) {
-      months--;
-      const lastMonth = new Date(today?.getFullYear(), today?.getMonth(), 0);
-      days += lastMonth.getDate();
-    }
-    // console.log(years, months, days, 'calculateAgecalculateAge');
-    if (
-      Number(years) >= 15 &&
-      schemaData?.appUserInfo?.title === "Baby."
-    ) {
+    const dobDate = new Date(years, months - 1, day);
+    // debugger;
+    let monthAge: any;
+    let yearAge: any;
+    let dateAge: any;
+
+    let dobMoment = moment(dobDate);
+
+    let today = moment(); // Today's date as a Moment.js object
+
+    yearAge = today.diff(dobMoment, "years"); // Get years difference
+    dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
+
+    monthAge = today.diff(dobMoment, "months"); // Get remaining months difference
+    dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
+
+    dateAge = today.diff(dobMoment, "days");
+
+    if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
+
       setAgeDay(0);
       setAgeYear(0);
-      setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
+      setTitleDatavalue("Baby age should not be more then 15 year(s)"), setOpen(true);
       dateValue = null;
 
       setGeneralDetails({
@@ -2906,8 +2953,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setDobValidation(() => true);
       return;
     } else {
-      if (years > 125) {
+      if (yearAge > 125) {
         setAgeMonth(0);
+
         setAgeDay(0);
         setAgeYear(0);
         setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
@@ -2923,9 +2971,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
 
-      if (years === 125) {
-        if (months > 0 || days > 0) {
+      if (yearAge === 125) {
+        if (monthAge > 0 || dateAge > 0) {
           setAgeMonth(0);
+
           setAgeDay(0);
           setAgeYear(0);
           setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
@@ -2942,34 +2991,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         }
       }
     }
-    setAgeYear(years);
-    setAgeMonth(months);
-    setAgeDay(days);
-    today = new Date();
-    const objDob = new Date(today);
-    objDob.setFullYear(objDob.getFullYear() - years);
-    objDob.setMonth(objDob.getMonth() - months);
-    objDob.setDate(objDob.getDate() - days);
-    dateValue = moment(dob).format("DD/MM/YYYY");
 
+    if (yearAge >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
+      resetState("Year(s) should not be more than 15.");
+      return;
+    }
+
+    // Set age and details in the state
+    setAgeYear(yearAge);
+    setAgeMonth(monthAge);
+    setAgeDay(dateAge);
+
+    let objDateValue = moment(dobDate)?.format("DD/MM/YYYY"); //.add(12, "hours")
+    // console.log(objDateValue,"calculateAgecalculateAge-1234567");
     setGeneralDetails({
       ...generalDetails,
-      dob: dateValue,
-      dobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
-      ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
+      dob: objDateValue,
+      dobInEpoch: moment(dobDate).unix(),
+      ahllDobInEpoch: moment(dobDate).unix(),
     });
+
     setDobValidation(() => false);
   }
-  function calculateDOBFromAge(years: number | null, months: number | null, days: number | null): Date {
+
+  function calculateDOBFromAge(
+    years: number | null,
+    months: number | null,
+    days: number | null
+  ): Date {
+    // debugger;
     if (years?.length || months?.length || days?.length) {
       setNewDateSelected(true);
       setAuthenticatedDOB(false);
     } else {
       setAuthenticatedDOB(true);
     }
-    if (
-      schemaData?.appUserInfo?.title === "Baby."
-    ) {
+    if (schemaData?.appUserInfo?.title === "Baby.") {
       let objReturn = validateBabyAge(years, months, days);
       if (objReturn !== "") {
         return;
@@ -2977,6 +3034,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       if (years > 125) {
         setAgeMonth(0);
+
         setAgeDay(0);
         setAgeYear(0);
         setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
@@ -2994,6 +3052,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (years === 125) {
         if (months > 0 || days > 0) {
           setAgeMonth(0);
+
           setAgeDay(0);
           setAgeYear(0);
           setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
@@ -3012,9 +3071,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       if (years < 125) {
         if (months > 11 || days > 30) {
           setAgeMonth(0);
+
           setAgeDay(0);
           setAgeYear(0);
-          setTitleDatavalue("Months are not allowed more then 11 or Days are not allowed more then 30 when Age is provided ."), setOpen(true);
+          setTitleDatavalue(
+            "Months are not allowed more then 11 or Days are not allowed more then 30 when Age is provided ."
+          ),
+            setOpen(true);
           dateValue = null;
 
           setGeneralDetails({
@@ -3030,13 +3093,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     setAgeYear(() => Number(years));
     setAgeMonth(() => Number(months));
-    setAgeDay(() => Number(days));
-    const today = new Date();
-    const dob = new Date(today);
-    dob.setFullYear(dob.getFullYear() - Number(years));
-    dob.setMonth(dob.getMonth() - Number(months));
-    dob.setDate(dob.getDate() - Number(days));
 
+    setAgeDay(() => Number(days));
+    let dob = moment();
+    // Subtract the years, months, and days
+    dob = dob
+      .subtract(years, "years")
+      .subtract(months, "months")
+      .subtract(days, "days");
+
+    // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
       dateValue = null;
 
@@ -3047,19 +3113,32 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         ahllDobInEpoch: null,
       });
     } else {
-      dateValue = moment(dob).format("DD/MM/YYYY");
-
+      // if (years && months) {
+      //   dob = dob.subtract(1, "days");
+      // }
+      dateValue = dob.format("DD/MM/YYYY");
       setGeneralDetails({
         ...generalDetails,
         dob: dateValue,
-        dobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
-        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY").unix(),
+        dobInEpoch: moment(dateValue, "DD/MM/YYYY")
+          .add(5, 'hours')  // Add 5 hours
+          .add(30, 'minutes')  // Add 30 minutes
+          .unix(),
+        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY")
+          .add(5, 'hours')  // Add 5 hours
+          .add(30, 'minutes')  // Add 30 minutes
+          .unix(),
       });
       setDobValidation(() => false);
     }
   }
-  console.log(dobValidation, dateValue, generalDetails, (moment(dateValue, "DD/MM/YYYY").valueOf()) / 1000, 'calculateDOBFromAgecalculateDOBFromAge');
-  function validateBabyAge(years: number | null, months: number | null, days: number | null): string {
+
+  function validateBabyAge(
+    years: number | null,
+    months: number | null,
+    days: number | null
+  ): string {
+    // 
     let objAlertMsg = "";
     if (Number(years) === 15) {
       if (Number(months) !== 0 || Number(days) !== 0) {
@@ -3067,28 +3146,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
     if (Number(years) < 15 && Number(years) > 0 && Number(years) !== null) {
-      if (Number(months) !== null && (Number(months) < 0 || Number(months) > 11)) {
-        objAlertMsg = "Months should not be more than 11 when age is less than 15 years.";
+      if (
+        Number(months) !== null &&
+        (Number(months) < 0 || Number(months) > 11)
+      ) {
+        objAlertMsg =
+          "Months should not be more than 11 when age is less than 15 years.";
       }
       if (Number(days) !== null && (Number(days) < 0 || Number(days) > 30)) {
-        objAlertMsg = "Days should not be more than 30 when age is less than 15 years.";
+        objAlertMsg =
+          "Days should not be more than 30 when age is less than 15 years.";
       }
     }
     if (years === null || years === 0) {
       if (months !== null && (Number(months) < 0 || Number(months) > 36)) {
-        objAlertMsg = "Months should not be more than 36 if years are not provided.";
+        objAlertMsg =
+          "Months should not be more than 36 if years are not provided.";
       }
-      if (days !== null && Number(days) > 0 && Number(months) > 0 && Number(days) > 30) {  // if (days !== null && (Number(days) < 0 || Number(days) > 30))
+      if (
+        days !== null &&
+        Number(days) > 0 &&
+        Number(months) > 0 &&
+        Number(days) > 30
+      ) {
+        // if (days !== null && (Number(days) < 0 || Number(days) > 30))
         objAlertMsg = "Days should not be allowed.";
       }
     }
     if ((years === null || years === 0) && (months === null || months === 0)) {
       if (days !== null && (Number(days) < 0 || Number(days) > 90)) {
-        objAlertMsg = "Days should not be more than 90 if years and months are not provided.";
+        objAlertMsg =
+          "Days should not be more than 90 if years and months are not provided.";
       }
     }
     if (objAlertMsg != "") {
       setAgeMonth(0);
+
       setAgeDay(0);
       setAgeYear(0);
       setTitleDatavalue(objAlertMsg), setOpen(true);
@@ -3102,7 +3195,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
       setDobValidation(() => true);
     }
-    return objAlertMsg
+    return objAlertMsg;
   }
   // const getAge = (dob: any) => {
   //   if (dob == null || dob === "") {
@@ -3119,7 +3212,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //       let years = now.getFullYear() - birthDate.getFullYear();
   //       let months = now.getMonth() - birthDate.getMonth();
   //       let days = now.getDate() - birthDate.getDate();
-  //       debugger;
+  //       
   //       console.log(years, months, days, 'getAgegetAgegetAgegetAgegetAgegetAge');
   //       // Adjust for negative month or day differences
   //       if (days < -1) {
@@ -3141,7 +3234,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //       // Set the calculated age
   //       setAgeYear(years);
   //       setAgeMonth(months);
-  //       setAgeDay(days);
+  //       debugger
+  // setAgeDay(days);
   //     }
   //   }
 
@@ -3150,47 +3244,33 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   }
   // };
 
-  const dobInEpochToAge = (dob: any) => {
-    // console.log(dob, "ageYearsFunctions");
-    let monthAge: any;
-
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
+  const dobInEpochToAge = (dob) => {
+    if (!dob) {
       return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
-
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
-
-      let yearAge = currentYear - diffYears;
-
-      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
-      }
-
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      setAgeYear(yearAge);
-      setAgeMonth(monthAge);
-      setAgeDay(dateAge);
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
-        }Maths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
-      return age;
     }
+
+    // Create a moment object from the dob in the local time zone
+    const dobMoment = moment(dob).local(); // dob in local timezone
+    const currentMoment = moment().local(); // current date in local timezone
+
+    // Calculate the duration between dob and the current date
+    const duration = moment.duration(currentMoment.diff(dobMoment));
+
+    // Extract years, months, and days from the duration
+    const years = duration.years();
+    const months = duration.months();
+    const days = duration.days();
+
+    // Format the result as a string
+    let age = `${years > 0 ? years + "Yrs" : ""} ${months > 0 ? months + "Mths" : ""
+      } ${days > 0 ? days + "Days" : ""}`;
+
+    // Setting the values for age (if you want to update them in the state or elsewhere)
+    setAgeYear(years);
+    setAgeMonth(months);
+    setAgeDay(days);
+
+    return age;
   };
 
   const setGenderRadioButton = (e: any) => {
@@ -3230,6 +3310,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (e?.target?.value == "Baby.") {
       setAgeYear(0);
       setAgeMonth(0);
+
       setAgeDay(0);
       setGeneralDetails({
         ...generalDetails,
@@ -3240,6 +3321,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     } else {
       setAgeYear(ageYear);
       setAgeMonth(ageMonth);
+
       setAgeDay(ageDay);
     }
     // if (!isComingFromEditAsBaby) {
@@ -3680,17 +3762,20 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   };
 
   const DOBValidationHandler = async (objYear, objMonth, objDay) => {
-    // debugger;
+    // 
     if (objYear || objMonth || objDay) {
       setDobValidation(() => false);
-    }
-    else {
+    } else {
       setDobValidation(() => true);
     }
-    calculateDOBFromAge(objYear ? objYear : 0, objMonth ? objMonth : 0, objDay ? objDay : 0);
-  }
+    calculateDOBFromAge(
+      objYear ? objYear : 0,
+      objMonth ? objMonth : 0,
+      objDay ? objDay : 0
+    );
+  };
   // const calculateDOBByYear = async (e: any) => {
-  //   // debugger;
+  //   // 
   //   var todayDate = new Date();
   //   let ageyear: any = todayDate.getFullYear();
   //   if (e?.target?.value?.length > 0) {
@@ -3700,18 +3785,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //       schemaData?.appUserInfo?.title === "Baby."
   //     ) {
   //       setAgeMonth(0);
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0);
   //       setAgeYear(0);
   //       setTitleDatavalue("year(s) should not be more then 15"), setOpen(true);
   //     } else {
   //       if (Number(e.target.value) > 125) {
   //         setAgeMonth(0);
-  //         setAgeDay(0);
+  //         debugger
+  // setAgeDay(0);
   //         setTitleDatavalue("year(s) should not be more then 125"),
   //           setOpen(true);
   //       } else if (Number(e.target.value) === 125) {
   //         setAgeMonth(0);
-  //         setAgeDay(0);
+  //         debugger
+  // setAgeDay(0);
   //       }
   //     }
   //   }
@@ -3843,7 +3931,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //           (e.target.value = ""),
   //           setAgeYear(0),
   //           setAgeMonth(0),
-  //           setAgeDay(0))
+  //           debugger
+  // setAgeDay(0)
   //     : "";
 
   //   if (babyField) {
@@ -3859,7 +3948,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //             (e.target.value = ""),
   //             setAgeYear(0),
   //             setAgeMonth(0),
-  //             setAgeDay(0))
+  //             debugger
+  // setAgeDay(0)
   //       : "";
   //   }
   //   const date = generalDetails?.ahllDobInEpoch
@@ -3935,18 +4025,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //           setOpen(true));
   //     } else if (ageYear >= 124 && e.target.value >= 12) {
   //       // setAgeMonth(0)
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0);
   //       setTitleDatavalue("You cannot enter days value");
   //       setOpen(true);
   //     } else if (ageYear <= 125 && ageDay >= 0) {
   //       setAgeMonth(0);
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0);
   //       setTitleDatavalue("You cannot enter day value");
   //       setOpen(true);
   //     }
   //     if (ageYear <= 124 && ageDay >= 31 && e.target.value >= 11) {
   //       // setAgeMonth(e.target.value)
-  //       // setAgeDay(0)
+  //       // debugger
+  // setAgeDay(0)
   //       setTitleDatavalue(
   //         "All Combination of Year Month and Day should not excced 125 Year"
   //       );
@@ -3972,7 +4065,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   setOpen(false);
 
   //   if (e.target.value <= 31 && e?.target?.value >= 0) {
-  //     setAgeDay(e.target.value);
+  //     debugger
+  // setAgeDay(e.target.value);
   //     calculateDOBByDay(e);
   //     if (ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31) {
   //       ageYear <= 124 && ageMonth <= 11 && e.target.value <= 31
@@ -3981,10 +4075,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //           "All Combination of Year Month and Day should not excced 125 Year"
   //         ),
   //           setOpen(true),
-  //           setAgeDay(0));
+  //           debugger
+  // setAgeDay(0)
   //     } else if (ageYear <= 124 && ageMonth <= 12 && e.target.value >= 0) {
   //       setAgeMonth(0);
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0)
   //       setTitleDatavalue("You cannot enter day value");
   //       setOpen(true);
   //     } else if (ageYear >= 125 && ageMonth >= 0 && e.target.value >= 0) {
@@ -3992,12 +4088,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //         "All Combination of Year month and days greater than or equal to 125 years"
   //       );
   //       setOpen(true);
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0)
   //     }
   //     //  if (ageYear <= 124 && ageMonth >= 11 && e.target.value >= 31) {
   //     //   setTitleDatavalue("All Combination of Year month and days greater than or equal to 125 years")
   //     //   setOpen(true)
-  //     //   setAgeDay(0)
+  //     //   debugger
+  // setAgeDay(0)
 
   //     // }
   //   } else {
@@ -4027,14 +4125,16 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   setOpen(false);
   //   if (e?.target?.value <= 36 && e?.target?.value >= 0) {
   //     if (ageDay > 31) {
-  //       setAgeDay(0);
+  //       debugger
+  // setAgeDay(0);
   //     }
   //     if (ageYear > 0) {
   //       if (
   //         Number(ageYear) >= 15 &&
   //         schemaData?.appUserInfo?.title === "Baby."
   //       ) {
-  //         setAgeDay(0);
+  //         debugger
+  // setAgeDay(0);
   //         setAgeMonth(0);
   //         setTitleDatavalue("Age should not be more then 15 Years for Baby"),
   //           setOpen(true);
@@ -4095,13 +4195,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //   if (e?.target?.value <= 90 && e?.target?.value >= 0) {
   //     if (ageYear > 0 || ageMonth > 0) {
   //       if (Number(ageYear) === 15) {
-  //         setAgeDay(0);
+  //         debugger
+  // setAgeDay(0);
   //         setAgeMonth(0);
   //         setTitleDatavalue("Age should not be more then 15 Years for Baby"),
   //           setOpen(true);
   //       } else {
   //         if (e.target.value <= 30) {
-  //           setAgeDay(e.target.value);
+  //           debugger
+  // setAgeDay(e.target.value);
   //           calculateDOBByDay(e);
   //           if (ageMonth <= 36 && e.target.value <= 90) {
   //             ageMonth <= 36 && e.target.value <= 90
@@ -4110,7 +4212,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //                 "All Combination of Month and Day should not exceed 3 year 3 month"
   //               ),
   //                 setOpen(true),
-  //                 setAgeDay(0));
+  //                 debugger
+  // setAgeDay(0);
   //           }
   //         } else {
   //           setTitleDatavalue("Day(s) should not be more then 30"),
@@ -4118,7 +4221,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //         }
   //       }
   //     } else {
-  //       setAgeDay(e.target.value);
+  //       debugger
+  // setAgeDay(e.target.value);
   //       calculateDOBByDay(e);
   //       if (ageMonth <= 36 && e.target.value <= 90) {
   //         ageMonth <= 36 && e.target.value <= 90
@@ -4127,7 +4231,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   //             "All Combination of Month and Day should not exceed 3 year 3 month"
   //           ),
   //             setOpen(true),
-  //             setAgeDay(0));
+  //             debugger
+  // setAgeDay(0);
   //       }
   //     }
   //   } else {
@@ -5049,25 +5154,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                             ? moment(
                                               generalDetails?.dob,
                                               "DD/MM/YYYY"
-                                            ).toDate()
+                                            ).toDate() //.add(8, "hours")
                                             : dateValue
                                               ? moment(
                                                 dateValue,
                                                 "DD/MM/YYYY"
-                                              ).toDate()
+                                              ).toDate()//.add(8, "hours")
                                               : null
                                         }
                                         onChange={(e) => {
                                           ValidateDobFunction();
                                           calculateAge(e);
-                                          // getAge(e);
-
                                           setIsDateAuthentic(true);
-                                          setGeneralDetails({
-                                            ...generalDetails,
-                                            dob: e,
-                                            dobInEpoch: moment(e).unix(),
-                                          });
                                         }}
                                         // onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5127,7 +5225,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           ? moment(
                                             generalDetails?.dob,
                                             "DD/MM/YYYY"
-                                          ).toDate()
+                                          ).toDate()//.add(8, "hours")
                                           : null
                                       }
                                       dateFormat="dd/MM/yyyy"
@@ -5146,13 +5244,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       onChange={(e) => {
                                         ValidateDobFunction();
                                         calculateAge(e);
-                                        // getAge(e);
                                         setIsDateAuthentic(true);
-                                        // setGeneralDetails({
-                                        //   ...generalDetails,
-                                        //   dob: e,
-                                        //   dobInEpoch: moment(e).unix(),
-                                        // });
                                       }}
                                       // onBlur={(e) => AgeValidationFun(e)}
                                       className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5230,7 +5322,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       e?.target?.value <= 15 &&
                                         e?.target?.value >= 0
                                         ? (setAgeYear(e.target.value),
-                                          DOBValidationHandler(e.target.value, ageMonth, ageDay),
+                                          DOBValidationHandler(
+                                            e.target.value,
+                                            ageMonth,
+                                            ageDay
+                                          ),
                                           // calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
@@ -5286,7 +5382,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                           !router?.query?.comingFromPrism)
                                       }
                                       onChange={(e) => {
-                                        DOBValidationHandler(ageYear, e.target.value, ageDay)
+                                        DOBValidationHandler(
+                                          ageYear,
+                                          e.target.value,
+                                          ageDay
+                                        );
                                         // AgeValidationFunForBabyMonth(e);
                                       }}
                                       id="age"
@@ -5326,7 +5426,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       maxLength={2}
                                       placeholder="Age in Days"
                                       onChange={(e) => {
-                                        DOBValidationHandler(ageYear, ageMonth, e.target.value)
+                                        DOBValidationHandler(
+                                          ageYear,
+                                          ageMonth,
+                                          e.target.value
+                                        );
                                         // AgeValidationFunForBabyDay(e);
                                       }}
                                       id="age"
@@ -5377,7 +5481,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       e?.target?.value <= 125 &&
                                         e?.target?.value >= 0
                                         ? (setAgeYear(e.target.value),
-                                          DOBValidationHandler(e.target.value, ageMonth, ageDay),
+                                          DOBValidationHandler(
+                                            e.target.value,
+                                            ageMonth,
+                                            ageDay
+                                          ),
                                           // calculateDOBByYear(e),
                                           e.target.value > 0
                                             ? (ageMonth > 11
@@ -5431,8 +5539,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //     calculateDOBByMonth(e);
                                       // }}
 
-                                      onChange={(e) =>
-                                        DOBValidationHandler(ageYear, e.target.value, ageDay)
+                                      onChange={
+                                        (e) =>
+                                          DOBValidationHandler(
+                                            ageYear,
+                                            e.target.value,
+                                            ageDay
+                                          )
                                         // AgeValidationFunForMonth(e)
                                       }
                                       id="age"
@@ -5482,8 +5595,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       //   setAgeDay(e.target.value),
                                       //     calculateDOBByDay(e);
                                       // }}
-                                      onChange={(e) =>
-                                        DOBValidationHandler(ageYear, ageMonth, e.target.value)
+                                      onChange={
+                                        (e) =>
+                                          DOBValidationHandler(
+                                            ageYear,
+                                            ageMonth,
+                                            e.target.value
+                                          )
                                         //AgeValidationFunForDay(e)
                                       }
                                       id="age"
@@ -5789,47 +5907,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </p>
                       )}
                     </div>
-
-                    <div className="col-span-6 sm:col-span-3 -mt-2">
-                      <label className="flex mb-2">Communication Mobile Number</label>
-                      <Controller
-                        render={({ field }) => (
-                          <div className="flex items-center gap-2">
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                {...field}
-                                value="primary"
-                                className="pl-2"
-                                checked={commMobileNum === "primary"} // Check if value matches 'primary'
-                                onChange={(e) => {
-                                  const value = e.target.value;
-                                  setValue("communicationMobileType", value); // Update form state
-                                  setCommMobileNum(value); // Optionally update external state
-                                }}
-                              />
-                              Primary Number
-                            </label>
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="radio"
-                                {...field}
-                                value="alternate"
-                                checked={commMobileNum === "alternate"} // Check if value matches 'alternate'
-                                onChange={(e) => {
-                                  const value = e.target.value;
-                                  setValue("communicationMobileType", value); // Update form state
-                                  setCommMobileNum(value); // Optionally update external state
-                                }}
-                              />
-                              Alternate Number
-                            </label>
-                          </div>
-                        )}
-                        name="communicationMobileType"
-                        control={control}
-                        rules={{ required: false }}
-                      />
+                    <div className="flex flex-col gap-1 w-max">
+                      <label className="flex">Communication Mobile Type<span className="text-red-500">*</span></label>
+                      <Radio.Group className="flex" block options={[{label:"Primary", value: "primary"}, { label: "Alternate", value: "alternate" }]} value={communicationMobileType} onChange={(e: any) => {
+                        setGeneralDetails((prevVal: any) => ({
+                          ...prevVal,
+                          communicationMobileType: e.target.value
+                        }));
+                        setCommunicationMobileType(e.target.value);
+                      }} />
                     </div>
                   </div>
                 </div>

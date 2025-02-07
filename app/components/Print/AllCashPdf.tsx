@@ -11,6 +11,7 @@ import Barcode from "react-barcode";
 import { MedexOrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import { dobInEpochToAge ,calculateAge} from "../../utilities/commons";
 
 const AllCashPdf = ({ download, setDownload, open }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -413,9 +414,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   : (cashPdfData?.customerInfo?.appUserInfo?.fullName ? cashPdfData?.customerInfo?.appUserInfo?.fullName : "--")}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
-                                {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
-                                  ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
-                                  : (cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch)) :  "--")}{" "}
+                                {calculateAge(cashPdfData?.customerInfo?.appUserInfo?.ageDay,cashPdfData?.customerInfo?.appUserInfo?.ageMonth,cashPdfData?.customerInfo?.appUserInfo?.ageYear)
+                                  ? calculateAge(
+                                    cashPdfData?.customerInfo?.appUserInfo?.ageDay,cashPdfData?.customerInfo?.appUserInfo?.ageMonth,cashPdfData?.customerInfo?.appUserInfo?.ageYear
+                                      )
+                                  : "--"}{" "}
                                 /{" "}
                                 {cashPdfData?.customerInfo?.gender
                                   ? cashPdfData?.customerInfo?.gender

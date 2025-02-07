@@ -138,6 +138,7 @@ const DiscountApproval = () => {
         apiSchemaFormat.checkoutId = medexOrder?.checkoutId;
         apiSchemaFormat.orderRefId = objOrderId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         (apiSchemaFormat.orderDisplayId = medexOrder?.orderDisplayId),
           (apiSchemaFormat.orderId = medexOrder?.orderId);
         apiSchemaFormat.status = medexOrder?.status;
@@ -333,12 +334,7 @@ const DiscountApproval = () => {
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
         tempAllRateCards.push(preferenceScopes?.rateCardId);
       });
-      // navigation.map((allScopes:any) => {
-      //   scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
-      //       tempAllRateCards.push(preferenceScopes);
-      //   });
-      // });
-      // console.log(tempAllRateCards, scopesFromPreference, "scopesFromPreference");
+    
       callRateCardItems(tempAllRateCards);
     }
 
@@ -348,8 +344,7 @@ const DiscountApproval = () => {
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       tempAllRateCards
     );
-    const tempAllRateCardItems = []
-
+    const tempAllRateCardItems = [];
 
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
@@ -1012,29 +1007,38 @@ const DiscountApproval = () => {
 
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-          presentItem?.rateCardInfo?.rateCardId,
-          presentItem?.itemId
-        );
 
-        const updatedItem = getSkuData?.data?.ratecardSku;
+        if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
+          presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+        }
 
-        if (
-          updatedItem?.sku?.isDiscountApplicable &&
-          updatedItem?.sku?.discountPercent >= 0
-        ) {
+        // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        //   presentItem?.rateCardInfo?.rateCardId,
+        //   presentItem?.itemId
+        // );
+
+        // const updatedItem = getSkuData?.data?.ratecardSku;
+
+        // if (
+        //   updatedItem?.sku?.isDiscountApplicable &&
+        //   updatedItem?.sku?.discountPercent >= 0
+        // ) {
           presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
+          presentItem.discountInfo.discount =  discount?.discountInfo?.discountValue;
           presentItem.priceAfterDiscount =
             (presentItem.unitPrice * presentItem.quantity) -
             ((presentItem.unitPrice *
               presentItem.quantity *
-              updatedItem.sku.discountPercent) /
+              discount?.discountInfo?.discountValue) /
               100);
           presentItem.totalAfterDiscount =
             presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
-        }
+        // }
 
         tempTotalAfterDiscount =
           apiSchemaData?.totalAfterDiscount -

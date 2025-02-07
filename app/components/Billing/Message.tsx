@@ -8,20 +8,21 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 import { RefundTypes } from "../../models/MedexOrder";
 
-const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDetails, disabled }: any) => {
+const Message = ({
+  ApiData,
+  refundDetailsBank,
+  setRefundDetailsBank,
+  getBankDetails,
+  disabled,
+}: any) => {
   const [showDocuments, setShowDocuments] = useState(false);
   const [loading, setLoading] = useState(false);
   const loggedInUserPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
 
-  //   const getBankDetails = (e: any) => {
-  //   const { name, value } = e.target;
-  //   setRefundDetailsBank({
-  //     ...refundDetailsBank,
-  //     [name]: value,
-  //   });
-  // };
+  const cardTypeOptions: string[] = ["VISA", "MASTER", "RUPAY"];
+  const bankNamesList: string[] = ["SBI", "ICICI", "HDFC", "IDFC", "PAYMENT GATEWAY", "OTHERS"];
 
   const fileHandler = async (event: any) => {
     setLoading(true);
@@ -65,10 +66,25 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
 
   useEffect(() => {
     if (ApiData?.refundInfo) {
-      setRefundDetailsBank(ApiData?.refundInfo);
+      setRefundDetailsBank({
+        ...ApiData?.refundInfo,
+        paymentMode: ApiData?.refundInfo?.paymentMode || refundDetailsBank?.paymentMode,
+      });
       return;
     }
   }, [ApiData]);
+
+  function handleCardNo(e: any) {
+    // Remove non-numeric characters from the input value
+    const numericValue = e.target.value.replace(/\D/g, '');
+    // Update the state only if the resulting value is numeric
+    if (/^[0-9]*$/.test(numericValue)) {
+      setRefundDetailsBank((prevVal: any) => ({
+        ...prevVal,
+        cardNo: numericValue
+      }));
+    }
+  }
 
   return (
     <div className="bg-onPrimary pt-5">
@@ -80,96 +96,166 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
         <div className="grid grid-cols-2 gap-4 items-center">
           {refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE ? (
             <>
-              {/* Account Holder Name */}
-              <div className="col-span-1">
-                <label className="text-sm ml-1 font-bold">
-                  Account Holder Name<span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="accountName"
-                  id="accountName"
-                  disabled={disabled}
-                  value={refundDetailsBank?.accountName}
-                  maxLength={40}
-                  onChange={(e) => getBankDetails(e)}
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
-                  placeholder="Account Holder Name"
-                />
-              </div>
+              {refundDetailsBank?.paymentMode &&
+              refundDetailsBank?.paymentMode !== "neft" ? (
+                <div>
+                  {refundDetailsBank?.paymentMode.includes("card") && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="flex flex-col">
+                        <label htmlFor="cardType" className="font-semibold">
+                          Card Type <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                          name="cardType"
+                          id="cardType"
+                          maxLength={40}
+                          disabled={disabled}
+                          value={refundDetailsBank?.cardType || null}
+                          onChange={(e) => getBankDetails(e)}
+                          options={cardTypeOptions}
+                          className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                          <option value={""}>Select Card Type</option>
+                          {cardTypeOptions.map((item: any, index: number) => (
+                            <option key={`${item}__${index}`} value={item}>
+                              {item}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex flex-col">
+                        <label htmlFor="cardNo" className="font-semibold">
+                          Card No. <span className="text-red-500">*</span>
+                        </label>
+                        <input value={refundDetailsBank?.cardNo} disabled={disabled} onChange={(e: any) => handleCardNo(e)} id="cardNo" maxLength={4} type="text" placeholder="Enter last 4 digits" className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+                      </div>
+                    </div>
+                  )}
+                  {
+                    refundDetailsBank?.paymentMode.includes("upi") && (
+                      <div className="flex flex-col">
+                        <label className="font-semibold" htmlFor="selectBank">Select Bank <span className="text-red-500">*</span></label>
+                        <select name="selectBank" disabled={disabled} value={refundDetailsBank?.selectBank || null}
+                          onChange={(e) => getBankDetails(e)} id="selectBank" className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                          <option value={""}>Select Bank Name</option>
+                          {
+                            bankNamesList.map((item: string, index: number) => (
+                              <option key={`${index}__${item}_${index}`} value={item}>{item}</option>
+                            ))
+                          }
+                        </select>
+                      </div>
+                    )
+                  }
+                  <div className="flex flex-col">
+                    <label htmlFor="referenceNo" className="font-bold">
+                      Reference No <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      name="referenceNo"
+                      id="referenceNo"
+                      maxLength={40}
+                      disabled={disabled}
+                      value={refundDetailsBank?.referenceNo}
+                      onChange={(e) => getBankDetails(e)}
+                      placeholder="Enter Reference No. for Payment"
+                      className="w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="col-span-1">
+                    <label className="text-sm ml-1 font-bold">
+                      Account Holder Name<span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="accountName"
+                      id="accountName"
+                      disabled={disabled}
+                      value={refundDetailsBank?.accountName}
+                      maxLength={40}
+                      onChange={(e) => getBankDetails(e)}
+                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
+                      placeholder="Account Holder Name"
+                    />
+                  </div>
 
-              {/* Account Number */}
-              <div className="col-span-1">
-                <label className="text-sm ml-1 font-bold">
-                  Account Number<span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="accountNo"
-                  maxLength={18}
-                  disabled={disabled}
-                  onChange={(e) => getBankDetails(e)}
-                  value={refundDetailsBank?.accountNo}
-                  id="accountNo"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
-                  placeholder="Account No"
-                />
-              </div>
+                  {/* Account Number */}
+                  <div className="col-span-1">
+                    <label className="text-sm ml-1 font-bold">
+                      Account Number<span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="accountNo"
+                      maxLength={18}
+                      disabled={disabled}
+                      onChange={(e) => getBankDetails(e)}
+                      value={refundDetailsBank?.accountNo}
+                      id="accountNo"
+                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
+                      placeholder="Account No"
+                    />
+                  </div>
 
-              {/* IFSC */}
-              <div className="col-span-1">
-                <label className="text-sm ml-1 font-bold">
-                  IFSC<span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="ifsc"
-                  maxLength={11}
-                  disabled={disabled}
-                  onChange={(e) => getBankDetails(e)}
-                  value={refundDetailsBank?.ifsc}
-                  id="ifsc"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
-                  placeholder="IFSC"
-                />
-              </div>
+                  {/* IFSC */}
+                  <div className="col-span-1">
+                    <label className="text-sm ml-1 font-bold">
+                      IFSC<span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="ifsc"
+                      maxLength={11}
+                      disabled={disabled}
+                      onChange={(e) => getBankDetails(e)}
+                      value={refundDetailsBank?.ifsc}
+                      id="ifsc"
+                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
+                      placeholder="IFSC"
+                    />
+                  </div>
 
-              {/* Bank Name */}
-              <div className="col-span-1">
-                <label className="text-sm ml-1 font-bold">
-                  Bank Name<span className="text-red-600">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="bankName"
-                  maxLength={30}
-                  disabled={disabled}
-                  onChange={(e) => getBankDetails(e)}
-                  value={refundDetailsBank?.bankName}
-                  id="bankName"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
-                  placeholder="Bank Name"
-                />
-              </div>
+                  {/* Bank Name */}
+                  <div className="col-span-1">
+                    <label className="text-sm ml-1 font-bold">
+                      Bank Name<span className="text-red-600">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="bankName"
+                      maxLength={30}
+                      disabled={disabled}
+                      onChange={(e) => getBankDetails(e)}
+                      value={refundDetailsBank?.bankName}
+                      id="bankName"
+                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 "
+                      placeholder="Bank Name"
+                    />
+                  </div>
 
-              {/* Select Account Type */}
-              <div className="col-span-1">
-                <label className="text-sm font-bold">
-                  Select Account Type<span className="text-red-600">*</span>
-                </label>
-                <select
-                  id="accountType"
-                  name="accountType"
-                  disabled={disabled}
-                  value={refundDetailsBank?.accountType}
-                  onChange={(e) => getBankDetails(e)}
-                  className="w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300"
-                >
-                  <option value=""> Select Account </option>
-                  <option value="savings">Savings Account</option>
-                  <option value="current">Current Account</option>
-                </select>
-              </div>
+                  {/* Select Account Type */}
+                  <div className="col-span-1">
+                    <label className="text-sm font-bold">
+                      Select Account Type<span className="text-red-600">*</span>
+                    </label>
+                    <select
+                      id="accountType"
+                      name="accountType"
+                      disabled={disabled}
+                      value={refundDetailsBank?.accountType}
+                      onChange={(e) => getBankDetails(e)}
+                      className="w-full shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300"
+                    >
+                      <option value=""> Select Account </option>
+                      <option value="savings">Savings Account</option>
+                      <option value="current">Current Account</option>
+                    </select>
+                  </div>
+                </>
+              )}
             </>
           ) : null}
 
@@ -190,42 +276,37 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
           </div>
 
           {/* Upload Documents */}
-          {
-            disabled === false ? (
-              <div
-                className="sm:col-span-1 mt-3 w-44 text-left"
-                onMouseEnter={() => setShowDocuments(true)}
-                onMouseLeave={() => setShowDocuments(false)}
-              >
-                <p className="text-sm font-bold text-gray-500 -mt-3 text-sm ml-1">
-                  Upload Documents.
-                </p>
-                <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                  <label className="w-44 flex flex-col items-center bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer">
-                    <svg
-                      className="w-6 h-6"
-                      fill="currentColor"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
-                    </svg>
-                    <span className="mt-2 text-sm">Select a file</span>
-                    <input
-                      type="file"
-                      className="hidden"
+          {disabled === false ? (
+            <div
+              className="sm:col-span-1 mt-3 w-44 text-left"
+              onMouseEnter={() => setShowDocuments(true)}
+              onMouseLeave={() => setShowDocuments(false)}
+            >
+              <p className="text-sm font-bold text-gray-500 -mt-3 text-sm ml-1">
+                Upload Documents.
+              </p>
+              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
+                <label className="w-44 flex flex-col items-center bg-white text-blue shadow-sm tracking-wide uppercase border border-blue cursor-pointer">
+                  <svg
+                    className="w-6 h-6"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                  >
+                    <path d="M16.88 9.1A4 4 0 0 1 16 17H5a5 5 0 0 1-1-9.9V7a3 3 0 0 1 4.52-2.59A4.98 4.98 0 0 1 17 8c0 .38-.04.74-.12 1.1zM11 11h3l-4-4-4 4h3v3h2v-3z" />
+                  </svg>
+                  <span className="mt-2 text-sm">Select a file</span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    onChange={(e) => fileHandler(e)}
+                  />
+                </label>
+              </dd>
+            </div>
+          ) : null}
 
-                      onChange={(e) => fileHandler(e)}
-                    />
-                  </label>
-                </dd>
-              </div>
-            ) : null
-          }
-
-          {
-            loading ? <Loader loading={loading} /> : null
-          }
+          {loading ? <Loader loading={loading} /> : null}
           {/* Display uploaded documents */}
           {refundDetailsBank?.documents?.length > 0 && (
             <div className="col-span-2 mt-4">
@@ -243,14 +324,19 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
                         <th scope="col" className="px-6 py-3">
                           Action(s)
                         </th>
-
                       </tr>
                     </thead>
-                    <tbody >
+                    <tbody>
                       {refundDetailsBank?.documents?.map((uploadedFile: any) =>
                         uploadedFile?.documentName ? (
-                          <tr key={uploadedFile?.documentName} class="bg-white border-b dark:bg-orange-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
-                            <td scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                          <tr
+                            key={uploadedFile?.documentName}
+                            class="bg-white border-b dark:bg-orange-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
+                          >
+                            <td
+                              scope="row"
+                              className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                            >
                               <div className="flex">
                                 <PaperClipIcon
                                   className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
@@ -261,10 +347,12 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
                                 </a>
                               </div>
                             </td>
-                            <td scope="row" className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white">
-
-                              {
-                                disabled === false ? (<button
+                            <td
+                              scope="row"
+                              className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
+                            >
+                              {disabled === false ? (
+                                <button
                                   onClick={(e) => deleteDocs(uploadedFile)}
                                   className="text-red-600"
                                 >
@@ -279,9 +367,8 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
                                       clipRule="evenodd"
                                     />
                                   </svg>
-                                </button>) : null
-                              }
-
+                                </button>
+                              ) : null}
                             </td>
                           </tr>
                         ) : null
@@ -289,15 +376,12 @@ const Message = ({ ApiData, refundDetailsBank, setRefundDetailsBank, getBankDeta
                     </tbody>
                   </table>
                 </div>
-
-
               </div>
             </div>
           )}
         </div>
       </div>
     </div>
-
   );
 };
 export default Message;

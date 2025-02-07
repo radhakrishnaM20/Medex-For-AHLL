@@ -28,7 +28,7 @@ import { DatePicker, Button } from "antd";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
-// import { content } from "pdfkit/js/page";
+
 import 'moment-timezone';
 
 const { RangePicker } = DatePicker;
@@ -256,7 +256,7 @@ function CommanDepositApprovalDashboard() {
         let SerchValue = e.target.value
         setPatientName(() => SerchValue);
         let tempOrderData = [...storeAllData];
-        ;
+        // debugger;
         // console.log(storeAllData, "storeAllData");
         if (SerchValue?.length > 0) {
             tempOrderData = tempOrderData?.filter(order => (order?.customerInfo?.fullName?.toLowerCase().includes(SerchValue?.toLowerCase())

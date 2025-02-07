@@ -2,7 +2,7 @@
 
 import { useState, Suspense } from "react";
 import ItemsList from "./ItemsList";
-import BillTotal from "./BillTotal";
+// import BillTotal from "./BillTotal";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import ordersService from "../../services/orders.service";
@@ -64,8 +64,13 @@ import skuservice from "../../services/sku.service";
 import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
 
+const BillTotal = dynamic(() => import('./BillTotal'), {
+  loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) }
+});
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
-  loading: () => { return (<p className="text-red-400">Action buttons are loading.Please wait...</p>) }
+  loading: () => {return setTimeout(() => {
+     (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
+  }, 5000);  }
 });
 const RetailBill = () => {
   const router = useRouter();
@@ -381,8 +386,7 @@ const RetailBill = () => {
           getScopes?.filter(
             (AllScopes: any) =>
               AllScopes?.preferenceType === PREFERENCE_TYPES?.BILLING
-          )?.[0]?.preferenceInfo?.isDiscountEnabled &&
-          medexOrder?.orderType !== MedexOrderType.CORPORATE_AGREEMENT
+          )?.[0]?.preferenceInfo?.isDiscountEnabled
         );
         setEmailConfiguration(
           getScopes?.filter(
@@ -2021,17 +2025,18 @@ const RetailBill = () => {
   const canceRefund = () => {
     setCreditNoteModelPopup(true);
   };
-
+console.log(apiSchemaData?.discountInfo,"ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
     getData();
     // partialAmountChange();
-
   }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    orderId,
+    // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+    // orderId,
     router?.query?.leadId,
+    router?.query?.orderId,
     queryId,
     getScopes?.length,
+    
   ]);
 
   useEffect(() => {

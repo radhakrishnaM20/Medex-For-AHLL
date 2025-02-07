@@ -207,10 +207,7 @@ function LabSampleCollection() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
-  // const filteredArr = currentPostInPage.reduce((acc, current) => {
-  //   return acc.find(item => item.sampleId === current.sampleId);
-  // })
-
+ 
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
@@ -2038,7 +2035,7 @@ position:absolute;
                                   name="substatus"
                                   id="substatus"
                                   // value={updatedSampleTestName}
-                                  disabled={contest.status === "cancelled"}
+                                  disabled={contest.status === "cancelled"||contest.status === "sample transferred"}
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>
