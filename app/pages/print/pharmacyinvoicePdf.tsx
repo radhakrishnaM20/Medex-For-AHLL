@@ -39,8 +39,8 @@ export const getServerSideProps=async(context: any)=> {
   let usersignature;
   let objOrderData;
   let cancelledItemsFromOrders = false;
-  let invoiceData;
-  let hasConsultation;
+  let invoiceData = {};
+  let hasConsultation = {};
   let headerPref: any = null;
   let footerPref: any = null;
   let sum = 0;

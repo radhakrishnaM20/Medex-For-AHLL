@@ -51,7 +51,7 @@ const CustomerOrders = (props: any) => {
     {
       key: "billId",
       dataIndex: "billId",
-      title: "Order Bill Id",
+      title: "Invoice Id",
       render(value: any) {
         return <div className="min-w-20 w-max">{value.length > 0 ? value : "--"}</div>;
       },
@@ -140,7 +140,7 @@ const CustomerOrders = (props: any) => {
   async function fetchProducts() {
     try {
       let result: any = await pharmacyOrdersService.getCustomerDueOrders(
-        customerInfo.phoneNumber
+        customerInfo.appUserInfo.mobileNumber
       );
       let data: any[] = convertDataToTable(result);
       setTableData(data);

@@ -140,7 +140,6 @@ const ApplyDiscountOnOrder = (props: any) => {
     discountReducerFn,
     initialState
   );
-  const [options, setOptions] = useState<any>([]);
 
   useEffect(() => {
     (async () => {
@@ -186,6 +185,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         discountDispatch({ type: "approval", value: false });
       }
     }
+    debugger
   }, [activeDiscount, activeOrder]);
 
   const handleChange = (e: any): any => {
@@ -341,7 +341,7 @@ const ApplyDiscountOnOrder = (props: any) => {
 
   async function handleDiscountChange(e: any, type: string) {
     switch (type) {
-      case "plans":
+      case "plans": {
         let result: any = await getDiscountPlanData(e);
         if (result.isValid) {
           discountDispatch({ type: "activePlan", value: e });
@@ -351,6 +351,7 @@ const ApplyDiscountOnOrder = (props: any) => {
           message.error("Discount is not Applicable to Line Items", 2);
         }
         break;
+      }
       case "discretion":
         let checkAction: any = await getDiscretionayDiscountCheck(e);
         break;
@@ -445,9 +446,8 @@ const ApplyDiscountOnOrder = (props: any) => {
           }
           options={discountOptions}
         ></Select>
-        <>
           {discountState.discountType === null ? (
-            <></>
+            <span></span>
           ) : (
             <>
               {discountState.discountType === "discount_plans" ? (
@@ -468,9 +468,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                             <span className="pl-2 text-base font-normal text-gray-600">
                               Status:{" "}
                               <span className="text-gray-900">
-                                {discountState.isApproverReqd
-                                  ? (activeDiscount.discountStatus === "Approved" ? "Discount Approved" : (activeDiscount.discountStatus === "Discount_Rejected" ? "Discount Rejected" : "Discount Applied"))
-                                  : (activeDiscount.discountStatus === "Approved" ? "Discount Approved" : (activeDiscount.discountStatus === "Discount_Rejected" ? "Discount Rejected" : "Discount Applied"))}
+                                {(activeDiscount.discountStatus === "Approved" ? "Discount Approved" : (activeDiscount.discountStatus === "Discount_Rejected" ? "Discount Rejected" : "Discount Applied"))}
                               </span>
                             </span>
                           </div>
@@ -503,7 +501,6 @@ const ApplyDiscountOnOrder = (props: any) => {
                         handleDiscountChange(newValue, "plans")
                       }
                       onClear={() => {
-                        setOptions([...discountState.discountPlans.plansList]);
                         discountDispatch({ type: "activePlan", value: null });
                       }}
                       className="w-72"
@@ -616,7 +613,6 @@ const ApplyDiscountOnOrder = (props: any) => {
               )}
             </>
           )}
-        </>
         {discountState.discountType !== null && (
             <Button
               className="rounded-md bg-red-500 text-white border-none"

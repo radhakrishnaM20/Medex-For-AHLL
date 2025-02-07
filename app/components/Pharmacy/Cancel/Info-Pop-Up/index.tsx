@@ -1,10 +1,35 @@
-import { Button, Modal, Statistic } from "antd";
-import { formatUnixToDDMMYYYY, roundToTwo } from "../../../../utilities/commons";
+import { Modal } from "antd";
+
+import { formatUnixToDDMMYYYY } from "../../../../utilities/commons";
 import TransactionHistory from "../../../Billing/TransactionHistory";
+import { ApprovalStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 
 const InfoPopUp = (props: any) => {
   const { orderInfo, showModal, setShowModal, selection, setSelection } = props;
 
+
+  function renderStatus(status: string): string {
+    switch (status) {
+      case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+        return "Return In Progress";
+      case MedexOrderStatus.CANCELLED:
+      case MedexOrderStatus.CLOSED:
+      case "Cancelled":
+        return "Returned";
+      case MedexOrderStatus.DISCOUNT_PENDING:
+        return "Discount In Progress";
+      case ApprovalStatus.APPROVED:
+        return "Approved";
+      case ApprovalStatus.REJECTED:
+        return "Rejected";
+      case "Credit_Bill_Created":
+        return "Credit Bill Created";
+      case "Cancellation Rejected":
+        return "Return Rejected";
+      default:
+        return status;
+    }
+  }
 
   function renderContent() {
     switch (selection) {
@@ -13,11 +38,11 @@ const InfoPopUp = (props: any) => {
           <div>
                 <div className="grid grid-cols-3 gap-4 font-semibold border-b pb-2 mb-2">
               <div>Refund Mode</div>
-              <div>Cancellation Reason</div>
+              <div>Return Reason</div>
               <div>Refund Remarks</div>
             </div>
               <div className="grid grid-cols-3 gap-4 py-2 border-b">
-                <div>{orderInfo?.refundInfo.refundMode}</div>
+                <div>{orderInfo?.refundInfo.refundMode.includes("Cancel") ? "Return-Without-Refund" : orderInfo?.refundInfo.refundMode}</div>
                 <div>{orderInfo?.cancelInfo.cancelReason}</div>
                 <div>{orderInfo?.refundInfo.refundRemarks}</div>
               </div>
@@ -26,24 +51,6 @@ const InfoPopUp = (props: any) => {
       case "transactions":
         return (
           <div className="">
-            {/* <div className="grid grid-cols-6 gap-4 font-semibold border-b pb-2 mb-2">
-              <div>S.No</div>
-              <div>Bill Paid</div>
-              <div>Created At</div>
-              <div>Payment Mode</div>
-              <div>Payment Status</div>
-              <div>Actions</div>
-            </div>
-            {orderInfo?.payments?.map((item: any, index: number) => (
-              <div key={index} className="grid grid-cols-6 gap-4 py-2 border-b">
-                <div>{index + 1}</div>
-                <Statistic value={roundToTwo(item.paymentAmount/100)} precision={2} title="" valueStyle={{ fontSize: "14px" }} />
-                <div>{formatUnixToDDMMYYYY(item.paymentDate)}</div>
-                <div>{item.paymentMethod + " / " + item.paymentGateway}</div>
-                <div>{item.paymentStatus}</div>
-                <Button className="bg-blue-500 border-blue-500 text-white font-semibold w-max rounded-md">Print</Button>
-              </div>
-            ))} */}
             <TransactionHistory apiSchemaData={orderInfo} />
           </div>
         );
@@ -58,9 +65,9 @@ const InfoPopUp = (props: any) => {
               <div>Updated Date</div>
             </div>
             {orderInfo?.changelog?.map((item: any, index: number) => (
-              <div key={index} className="grid grid-cols-5 gap-4 py-2 border-b">
+              <div key={`${index + 1}`} className="grid grid-cols-5 gap-4 py-2 border-b">
                 <div>{index + 1}</div>
-                <div>{item.status}</div>
+                <div>{renderStatus(item.status)}</div>
                 <div>{item.emailId}</div>
                 <div>{item.remarks || "-"}</div>
                 <div>{formatUnixToDDMMYYYY(item.updatedAt)}</div>
@@ -76,7 +83,7 @@ const InfoPopUp = (props: any) => {
   return (
     <Modal
       title={`${
-        selection === "cancelInfo" ? "Cancellation Details" : (selection === "transactions" ? "Transactions Info" : "Log Details")
+        selection === "cancelInfo" ? "Return Details" : (selection === "transactions" ? "Transactions Info" : "Log Details")
       }`}
       open={showModal}
       className="w-max"

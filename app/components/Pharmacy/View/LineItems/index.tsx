@@ -49,7 +49,7 @@ const columns: TableColumnsType<any> = [
     switch (value) {
       case "partial_paid":
       case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
-        return <Badge status="warning" text={ value === "partial_paid" ? "Partial Paid" : "Cancellation In progress"} className={`border-2 px-2 rounded-md ${value === "partial_paid" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`} />
+        return <Badge status="warning" text={ value === "partial_paid" ? "Partial Paid" : "Return In progress"} className={`border-2 px-2 rounded-md ${value === "partial_paid" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`} />
       case MedexOrderStatus.CANCELLED:
         return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
       case MedexOrderStatus.NEW:
@@ -63,26 +63,19 @@ const columns: TableColumnsType<any> = [
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
     return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },
-  {
-    title: "Tax",
-    dataIndex: "gst_per",
-    key: "gst_per",
-    children: [
-      { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-        return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-      }, },
-      { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
-        return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-      }, },
-      { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
-        return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-      }, },
-    ],
-  },
+  { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+  }, },
+  { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
+  { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
   { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Total Tax Amount", render(value, record, index) {
     return <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
   }, },
-  { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", render(value, record, index) {
+  { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", fixed: "right", render(value, record, index) {
     return (
       <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )

@@ -14,10 +14,10 @@ const PharmacyCustomerInfo = () => {
 
     useEffect(() => {
         (async () => {
-            if (router.query.mobileNumber) {
-                let mobile: any = router.query.mobileNumber;
+            if (router.query.prismUHID) {
+                let mobile: any = router.query.prismUHID;
                 let result: any = await pharmacyUsersService.searchUserByMobileNumber(mobile);
-                dispatch(tagUserToOrder(result));
+                dispatch(tagUserToOrder(result[0]));
             }
         })();
 

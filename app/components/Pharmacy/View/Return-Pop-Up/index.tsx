@@ -51,15 +51,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const pharamcyOrdersService = new PharmacyOrdersService();
   const pharamcyUsersService = new PharmacyUsersService();
   // state variables
-  const { selectedLineItems, activeOrder } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
-  );
-  const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
-  const getScopes: any = useAppSelector(
-    (state: RootState) => state.preferences
-  );
+  const { selectedLineItems, activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const getScopes: any = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [error, setError] = useState<any>({});
   const [quantities, setQuantities] = useState<any>({});
@@ -68,9 +62,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const [showBankDetails, setShowBankDetails] = useState<boolean>(false);
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const refundModeOptions: any[] = [
-    { label: "Refundable", value: 1 },
+    { label: "Refundable", value: "Refundable" },
     // { label: "Non-Refundable", value: 2 },
-    { label: "Cancel-Without-Refund", value: 3 },
+    { label: "Return-Without-Refund", value: "Cancel-Without-Refund" },
   ];
   const returnInfoItems: any[] = [
     {
@@ -392,6 +386,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     form.validateFields();
+    debugger
     let totalRefundAmount: number = 0;
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
     let lineitems: any[] = [];
@@ -418,10 +413,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               ((100 - item.discountInfo.discount) / 100);
           }
         } else {
-          totalRefundAmount +=
-            amount;
-          refundAmount =
-            amount;
+          totalRefundAmount += amount;
+          refundAmount += amount;
         }
         let returnedQuantityInfo = {
           refundQuantity: findQtyValue,
@@ -443,7 +436,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       }
     }
     let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
-    if (values.refundMode === 1) {
+    if (values.refundMode === "Refundable") {
       payload.approvalLog.approvalType =
         ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
       payload.approvalLog.sourceInfo.refundInfo = {
@@ -459,9 +452,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       MedexOrderStatus.CANCELLATION_IN_PROGRESS;
     payload.approvalLog.sourceInfo.refundInfo = {
       ...payload.approvalLog.sourceInfo.refundInfo,
-      refundMode: refundModeOptions.find(
-        (item: any) => item.value === values?.refundMode
-      )?.label,
+      refundMode: values?.refundMode,
       documents: [
         ...fileList.map((item: any) => {
           return { ...item, documentName: item.name };
@@ -545,7 +536,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         orderInfo.orderId
       );
       if (result) {
-        success("Order Cancelled Successfully");
+        success("Order Returned Successfully");
         form.resetFields();
         setShowReturnPopup(false);
         router.reload();
@@ -611,7 +602,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         );
 
         if (result) {
-          success("Order Cancelled Successfully");
+          success("Order Returned Successfully");
           form.resetFields();
           setShowReturnPopup(false);
           router.reload();
@@ -624,7 +615,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         payload.approvalLog.sourceInfo.refundAmount = roundToTwo(
           roundToTwo(totalRefundAmount) - orderInfo.dueAmount
         );
-        if (values.refundMode === 1) {
+        if (values.refundMode === "Refundable") {
           payload.approvalLog.approvalType =
             ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
           payload.approvalLog.sourceInfo.refundInfo = {
@@ -687,7 +678,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             orderInfo.orderId
           );
           if (result) {
-            message.success("Order Cancelled Successfully.", 2);
+            message.success("Order Returned Successfully.", 2);
             form.resetFields();
             setShowReturnPopup(false);
             router.reload();
@@ -752,7 +743,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (
       checkRefundActive &&
       checkRefundActive.touched &&
-      checkRefundActive.value === 1
+      checkRefundActive.value === "Refundable"
     ) {
       setShowBankDetails(true);
     } else {

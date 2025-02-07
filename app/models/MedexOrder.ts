@@ -414,6 +414,7 @@ export class patientActionButtonTypes {
 
 export class OrderType {
   static CUSTOM = 'custom'; // Items and Price defined by the user at the time of billing
+  static PHARMACY = 'pharmacy';
   static RETAIL = 'retail'; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = "corporate_agreement"; // Items and Price Based on Agreement with Coorporate
 }

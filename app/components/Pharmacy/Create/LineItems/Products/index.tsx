@@ -10,7 +10,7 @@ import {
 } from "../../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
-import { addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
+import { addActiveOrder, addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../../redux/store";
 import { TransactionSource } from "../../../../../models/MedexOrder";
@@ -21,12 +21,13 @@ import "antd/dist/antd.css";
 type ProductDataPropType = {
   productString: any;
   openProductModal: boolean;
+  modalType?: string;
   setOpenProductModal: any;
   setRefChange: any;
 };
 const ProductData = (props: ProductDataPropType) => {
   const router: NextRouter = useRouter();
-  const { productString, setRefChange, openProductModal, setOpenProductModal } =
+  const { productString, setRefChange, openProductModal, setOpenProductModal, modalType = "create" } =
     props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
@@ -38,11 +39,17 @@ const ProductData = (props: ProductDataPropType) => {
   // component variables
   const [quantities, setQuantities] = useState<any>({});
   const [error, setError] = useState<any>({});
-  const [availableproducts, setAvailableProducts] = useState<any>([]);
+  const [availableProducts, setAvailableProducts] = useState<any>([]);
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
 
-  const columns: TableColumnsType<any> = [
+
+
+
+  const columns: TableColumnsType<any> = modalType === "create" ? 
+  
+  
+  [
     {
       title: "S.No",
       dataIndex: "key",
@@ -56,15 +63,15 @@ const ProductData = (props: ProductDataPropType) => {
         );
       },
     },
-    {
-      title: "Product Code",
-      dataIndex: "itemCode",
-      key: "itemCode",
-      fixed: "left",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
-      },
-    },
+    // {
+    //   title: "Product Code",
+    //   dataIndex: "itemCode",
+    //   key: "itemCode",
+    //   fixed: "left",
+    //   render: (value: any) => {
+    //     return <div style={{ width: "94px" }}>{value}</div>;
+    //   },
+    // },
     {
       title: "Product Name",
       dataIndex: "itemName",
@@ -74,15 +81,15 @@ const ProductData = (props: ProductDataPropType) => {
         return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
       },
     },
-    {
-      key: "hsnCode",
-      dataIndex: "hsnCode",
-      title: "HSN Code",
-      width: 200,
-      render(value, record, index) {
-        return <div>{value.length > 0 ? value : "--"}</div>
-      },
-    },
+    // {
+    //   key: "hsnCode",
+    //   dataIndex: "hsnCode",
+    //   title: "HSN Code",
+    //   width: 200,
+    //   render(value, record, index) {
+    //     return <div>{value.length > 0 ? value : "--"}</div>
+    //   },
+    // },
     {
       title: "Batch No",
       dataIndex: "batchInfo",
@@ -157,49 +164,49 @@ const ProductData = (props: ProductDataPropType) => {
         );
       },
     },
-    {
-      key: "packSize",
-      dataIndex: "packSize",
-      title: "Pkg Size",
-      width: 100,
-      render(value, record, index) {
-        return <div>{value}</div>
-      },
-    },
-    {
-      key: "saleUOM",
-      dataIndex: "saleUOM",
-      title: "Sale UOM",
-      width: 100,
-      render(value, record, index) {
-        return <div>{value}</div>  
-      },
-    },
-    {
-      title: "Tax",
-      dataIndex: "gst_per",
-      key: "gst_per",
-      children: [
-        { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-        }, },
-        { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-        }, },
-        { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-        }, },
-      ],
-    },
-    {
-      key: "gst",
-      dataIndex:"gst",
-      title: "Total Tax (%)",
-      width: 100,
-      render: (value: any, record: any) => {
-        return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-      },
-    },
+    // {
+    //   key: "packSize",
+    //   dataIndex: "packSize",
+    //   title: "Pkg Size",
+    //   width: 100,
+    //   render(value, record, index) {
+    //     return <div>{value}</div>
+    //   },
+    // },
+    // {
+    //   key: "saleUOM",
+    //   dataIndex: "saleUOM",
+    //   title: "Sale UOM",
+    //   width: 100,
+    //   render(value, record, index) {
+    //     return <div>{value}</div>  
+    //   },
+    // },
+    // {
+    //   title: "Tax",
+    //   dataIndex: "gst_per",
+    //   key: "gst_per",
+    //   children: [
+    //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+    //     }, },
+    //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //     }, },
+    //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //     }, },
+    //   ],
+    // },
+    // {
+    //   key: "gst",
+    //   dataIndex:"gst",
+    //   title: "Total Tax (%)",
+    //   width: 100,
+    //   render: (value: any, record: any) => {
+    //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //   },
+    // },
     {
       title: "M.R.P.",
       dataIndex: "ucp",
@@ -208,7 +215,183 @@ const ProductData = (props: ProductDataPropType) => {
         return <Statistic prefix={"₹"} value={record.unitPrice} valueStyle={{ fontSize: "14px" }} precision={2} />
       },
     },
-  ];
+  ] : 
+  [
+    {
+      title: "S.No",
+      dataIndex: "key",
+      key: "key",
+      fixed: "left",
+      render: (value: any, record: any, index: any) => {
+        return (
+          <div style={{ width: "36px" }} key={index}>
+            {index + 1}
+          </div>
+        );
+      },
+    },
+    // {
+    //   title: "Product Code",
+    //   dataIndex: "itemCode",
+    //   key: "itemCode",
+    //   fixed: "left",
+    //   render: (value: any) => {
+    //     return <div style={{ width: "94px" }}>{value}</div>;
+    //   },
+    // },
+    {
+      title: "Product Name",
+      dataIndex: "itemName",
+      key: "itemName",
+      fixed: "left",
+      render: (value: any) => {
+        return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
+      },
+    },
+    // {
+    //   key: "hsnCode",
+    //   dataIndex: "hsnCode",
+    //   title: "HSN Code",
+    //   width: 200,
+    //   render(value, record, index) {
+    //     return <div>{value.length > 0 ? value : "--"}</div>
+    //   },
+    // },
+    {
+      title: "Batch No",
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>;
+      },
+    },
+    {
+      title: "Expiry Date",
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return (
+          <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>
+        );
+      },
+    },
+    {
+      title: "Available Quantity",
+      dataIndex: "batchInfo",
+      key: "batchInfo",
+      render: (value: any, record: any) => {
+        return (
+          <div style={{ width: "94px" }}>
+            {record.batchInfo.availableQuantity}
+          </div>
+        );
+      },
+    },
+    {
+      title: "Prescribed Quantity",
+      dataIndex: "prescribedQty",
+      key: "prescribedQty",
+      width: 120,
+      render(value, record, index) {
+        return <Statistic value={record.batchInfo?.prescribedQuantity || 0} valueStyle={{ fontSize: "14px" }} />
+      },
+    },
+    {
+      title: "Quantity",
+      dataIndex: "quantity",
+      key: "qunatity",
+      render(value: any, record: any, index: any) {
+        const handleInputChange = (newValue: number) => {
+          if (newValue <= record.batchInfo.availableQuantity) {
+            setQuantities((prev: any) => ({
+              ...prev,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
+            }));
+            let errObj = JSON.parse(JSON.stringify(error));
+            delete errObj[`${record.itemCode}+${record.batchInfo.batchNo}`];
+            setError(errObj);
+          } else {
+            setQuantities((prev: any) => ({
+              ...prev,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
+            }));
+            setError((prev: any) => ({
+              ...prev,
+              [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
+            }));
+          }
+        };
+        return (
+          <InputNumber
+            key={index}
+            onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+            style={{ width: "64px" }}
+            min={1}
+            className={`rounded-md border-gray-200 ${
+              error[`${record.itemCode}+${record.batchInfo.batchNo}`]
+                ? "border-red-500"
+                : ""
+            }`}
+            value={
+              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] ||
+              value
+            }
+          />
+        );
+      },
+    },
+    // {
+    //   key: "packSize",
+    //   dataIndex: "packSize",
+    //   title: "Pkg Size",
+    //   width: 100,
+    //   render(value, record, index) {
+    //     return <div>{value}</div>
+    //   },
+    // },
+    // {
+    //   key: "saleUOM",
+    //   dataIndex: "saleUOM",
+    //   title: "Sale UOM",
+    //   width: 100,
+    //   render(value, record, index) {
+    //     return <div>{value}</div>  
+    //   },
+    // },
+    // {
+    //   title: "Tax",
+    //   dataIndex: "gst_per",
+    //   key: "gst_per",
+    //   children: [
+    //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+    //     }, },
+    //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //     }, },
+    //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+    //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //     }, },
+    //   ],
+    // },
+    // {
+    //   key: "gst",
+    //   dataIndex:"gst",
+    //   title: "Total Tax (%)",
+    //   width: 100,
+    //   render: (value: any, record: any) => {
+    //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+    //   },
+    // },
+    {
+      title: "M.R.P.",
+      dataIndex: "ucp",
+      key: "ucp",
+      render: (value: any, record: any) => {
+        return <Statistic prefix={"₹"} value={record.unitPrice} valueStyle={{ fontSize: "14px" }} precision={2} />
+      },
+    },
+  ]; 
 
   async function renderProductsView() {
     try {
@@ -216,12 +399,12 @@ const ProductData = (props: ProductDataPropType) => {
         facility: decodedTokenInfo.facility.facilityDisplayId,
         search: productString,
       });
-      if (result && result.items_data) {
+      if (result?.items_data) {
         let finalProducts: any[] = [];
         let productsList = lineItemsFormat(result.items_data);
         let productQuantites: any = {};
-        for (let i = 0; i < productsList.length; i++) {
-          let item: any = productsList[i];
+        for (const productItem of productsList) {
+          let item: any = {...productItem};
           let getAvailableQty: any =
             await pharmacyService.getAvailableQtyForABatchInItem({
               location_id: decodedTokenInfo.facility.facilityDisplayId,
@@ -241,7 +424,7 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? item.batchInfo.availableQuantity : getAvailableQty) + existingProduct.quantity,
+                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + existingProduct.quantity,
               },
             };
           } else {
@@ -249,7 +432,7 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? item.batchInfo.availableQuantity : getAvailableQty) + item.quantity,
+                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + item.quantity,
               },
             };
           }
@@ -274,6 +457,10 @@ const ProductData = (props: ProductDataPropType) => {
   useEffect(() => {
     if (productString !== "" && typeof productString !== "object") {
       renderProductsView();
+    } else {
+      if (Array.isArray(productString)) {
+        setAvailableProducts(productString);
+      }
     }
   }, [productString]);
 
@@ -292,7 +479,7 @@ const ProductData = (props: ProductDataPropType) => {
     try {
       let lineItem: any = { ...item };
       switch (type) {
-        case "consume":
+        case "consume": {
           let consumePayload: any = {
             location_id: decodedTokenInfo.facility.facilityDisplayId,
             item_id: lineItem.itemId,
@@ -307,7 +494,8 @@ const ProductData = (props: ProductDataPropType) => {
           );
           console.log(`consumed-${quantity}`);
           return result;
-        case "return":
+        }
+        case "return": {
           let returnPayload: any = {
             location_id: decodedTokenInfo.facility.facilityDisplayId,
             item_id: lineItem.itemId,
@@ -319,6 +507,7 @@ const ProductData = (props: ProductDataPropType) => {
           );
           console.log(`returned-${quantity}`);
           return resultVal;
+        }
         default:
           return true;
       }
@@ -362,152 +551,154 @@ const ProductData = (props: ProductDataPropType) => {
   async function addLineItemsToOrder(): Promise<void> {
     try {
       let productPayload: any[] = [...store.getState().pharmacyOrders.products];
-      const consumePromises = Object.keys(quantities).map(async (item) => {
-        const [code, batch] = item.split("+");
-        const itemPresent: any = availableproducts.find(
-          (product: any) =>
-            product.itemCode === code && product.batchInfo?.batchNo === batch
-        );
-
-        if (itemPresent && quantities[item] > 0) {
-          const findIndex = productPayload.findIndex(
+      if (quantities && Object.keys(quantities).length > 0) {
+        const consumePromises = Object.keys(quantities).map(async (item) => {
+          const [code, batch] = item.split("+");
+          const itemPresent: any = availableProducts.find(
             (product: any) =>
-              product.itemCode === itemPresent.itemCode &&
-              product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
+              product.itemCode === code && product.batchInfo?.batchNo === batch
           );
-
-          // Calculate pricing details
-          const pricingDetails = calculatePricingDetails(
-            itemPresent.unitPrice,
-            quantities[item],
-            Number(itemPresent.batchInfo?.gstPer),
-            itemPresent.discountInfo
-          );
-
-          // If item not found in productPayload, create and add new item
-          if (findIndex === -1) {
-            const newItem = {
-              ...itemPresent,
-              quantity: quantities[item],
-              ...pricingDetails,
-            };
-
-            const consume = await consumeOrReturnQtysForItem(
-              "consume",
-              newItem,
-              newItem.quantity
+  
+          if (itemPresent && quantities[item] > 0) {
+            const findIndex = productPayload.findIndex(
+              (product: any) =>
+                product.itemCode === itemPresent.itemCode &&
+                product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
             );
-            if (consume) {
-              productPayload.push(newItem);
-            } else {
-              message.error(
-                `Error while consuming item quantity for item: ${item}`,
-                2
-              );
-            }
-          } else {
-            let quantityToCheck: number =
-              productPayload[findIndex].quantity - quantities[item];
-            if (quantityToCheck > 0) {
-              // If item exists, handle return and update with new quantity
-              const returnItem = await consumeOrReturnQtysForItem(
-                "return",
-                productPayload[findIndex],
-                quantityToCheck
-              );
-              if (!returnItem) {
-                message.error(
-                  `Error while returning the item quantity - ${quantityToCheck}`,
-                  2
-                );
-              }
-            } else if (quantityToCheck < 0) {
-              const consumeRemaining = await consumeOrReturnQtysForItem(
+  
+            // Calculate pricing details
+            const pricingDetails = calculatePricingDetails(
+              itemPresent.unitPrice,
+              quantities[item],
+              Number(itemPresent.batchInfo?.gstPer),
+              itemPresent.discountInfo
+            );
+  
+            // If item not found in productPayload, create and add new item
+            if (findIndex === -1) {
+              const newItem = {
+                ...itemPresent,
+                quantity: quantities[item],
+                ...pricingDetails,
+              };
+  
+              const consume = await consumeOrReturnQtysForItem(
                 "consume",
-                productPayload[findIndex],
-                Math.abs(quantityToCheck)
+                newItem,
+                newItem.quantity
               );
-              if (!consumeRemaining) {
+              if (consume) {
+                productPayload.push(newItem);
+              } else {
                 message.error(
-                  `Error while consuming the item quantity - ${Math.abs(
-                    quantityToCheck
-                  )}`,
+                  `Error while consuming item quantity for item: ${item}`,
                   2
                 );
               }
-            }
-            productPayload[findIndex] = {
-              ...productPayload[findIndex],
-              quantity: quantities[item],
-              ...pricingDetails,
-            };
-
-            // Handle discount logic if applicable
-            const discountInfo = productPayload[findIndex]?.discountInfo;
-            if (
-              discountInfo?.isDiscountApplicable &&
-              discountInfo.discountRule?.length > 0
-            ) {
-              const discountDetails = calculatePricingDetails(
-                productPayload[findIndex].unitPrice,
-                quantities[item],
-                productPayload[findIndex].batchInfo?.gstPer,
-                discountInfo
-              );
+            } else {
+              let quantityToCheck: number =
+                productPayload[findIndex].quantity - quantities[item];
+              if (quantityToCheck > 0) {
+                // If item exists, handle return and update with new quantity
+                const returnItem = await consumeOrReturnQtysForItem(
+                  "return",
+                  productPayload[findIndex],
+                  quantityToCheck
+                );
+                if (!returnItem) {
+                  message.error(
+                    `Error while returning the item quantity - ${quantityToCheck}`,
+                    2
+                  );
+                }
+              } else if (quantityToCheck < 0) {
+                const consumeRemaining = await consumeOrReturnQtysForItem(
+                  "consume",
+                  productPayload[findIndex],
+                  Math.abs(quantityToCheck)
+                );
+                if (!consumeRemaining) {
+                  message.error(
+                    `Error while consuming the item quantity - ${Math.abs(
+                      quantityToCheck
+                    )}`,
+                    2
+                  );
+                }
+              }
               productPayload[findIndex] = {
                 ...productPayload[findIndex],
-                ...discountDetails,
+                quantity: quantities[item],
+                ...pricingDetails,
               };
+  
+              // Handle discount logic if applicable
+              const discountInfo = productPayload[findIndex]?.discountInfo;
+              if (
+                discountInfo?.isDiscountApplicable &&
+                discountInfo.discountRule?.length > 0
+              ) {
+                const discountDetails = calculatePricingDetails(
+                  productPayload[findIndex].unitPrice,
+                  quantities[item],
+                  productPayload[findIndex].batchInfo?.gstPer,
+                  discountInfo
+                );
+                productPayload[findIndex] = {
+                  ...productPayload[findIndex],
+                  ...discountDetails,
+                };
+              }
             }
           }
-        }
-      });
-
-      // Wait for all async operations to complete
-      await Promise.all(consumePromises);
-      // After all operations, update the state
-      productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
-      let payload: any = {
-        clientId: decodedTokenInfo.azp,
-        facilityInfo: decodedTokenInfo.facility,
-        transactionSource: TransactionSource.PHARMACY,
-        orderRefId: "",
-        lineItems: productPayload,
-        successCallback: "",
-        failureCallback: "",
-        webhookUrl: pharmacyOrdersService.successCallback(),
-        customerInfo: {
-          customerId: customerInfo.phUserId,
-          name: customerInfo.fullName,
-          phoneNumber: customerInfo.phoneNumber,
-          userInfo: customerInfo.userInfo,
-        },
-        checkoutAmount: generateTotal(),
-        checkoutStatus: "Initiated",
-        isAllowPartialPayment: true,
-        totalDiscountAmount: 0,
-        totalGSTAmount: productPayload.reduce(
-          (acc: any, item: any) => acc + Number(item.taxAmount),
-          0
-        ),
-      };
-      if (activeOrder && activeOrder?.orderId?.length > 0) {
-        payload = {
-          ...payload,
-          ...activeOrder,
-          lineItems: [...productPayload],
+        });
+  
+        // Wait for all async operations to complete
+        await Promise.all(consumePromises);
+        // After all operations, update the state
+        productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
+        let payload: any = {
+          clientId: decodedTokenInfo.azp,
+          facilityInfo: decodedTokenInfo.facility,
+          transactionSource: TransactionSource.PHARMACY,
+          orderRefId: "",
+          lineItems: productPayload,
+          successCallback: "",
+          failureCallback: "",
+          webhookUrl: pharmacyOrdersService.successCallback(),
+          customerInfo: {
+            ...customerInfo,
+          },
+          checkoutAmount: generateTotal(),
+          checkoutStatus: "Initiated",
+          isAllowPartialPayment: true,
+          totalDiscountAmount: 0,
+          totalGSTAmount: productPayload.reduce(
+            (acc: any, item: any) => acc + Number(item.taxAmount),
+            0
+          ),
         };
-      }
-      let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
-      let result = await pharmacyOrdersService.createOrder(resultForOrder);
-      // Reset UI and state
-      setRefChange("");
-      clearData();
-      dispatch(addProductsToOrder(productPayload));
-      setOpenProductModal(false);
-      if (router.query.orderId) {
-      } else {
-        router.push(`/pharmacy/orders/create?orderId=${result}`);
+        if (activeOrder && activeOrder?.orderId?.length > 0) {
+          payload = {
+            ...payload,
+            ...activeOrder,
+            lineItems: [...productPayload],
+          };
+        }
+        let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
+        if (modalType === "lead") {
+          let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({ orderId: result, leadId: activeOrder.leadId });
+        }
+        // Reset UI and state
+        setRefChange("");
+        clearData();
+        dispatch(addProductsToOrder(productPayload));
+        setOpenProductModal(false);
+        if (!router.query.orderId) {
+          dispatch(addActiveOrder({}));
+          router.push(`/pharmacy/orders/create?orderId=${result}`);
+        }
       }
     } catch (error: any) {
       console.error(error);
@@ -554,7 +745,7 @@ const ProductData = (props: ProductDataPropType) => {
 
   function renderQuantity(): number {
     let count: number = 0;
-    availableproducts.forEach((product: any) => {
+    availableProducts.forEach((product: any) => {
       count += quantities[product.itemCode + "+" + product.batchInfo.batchNo]
         ? quantities[product.itemCode + "+" + product.batchInfo.batchNo]
         : 0;
@@ -563,10 +754,19 @@ const ProductData = (props: ProductDataPropType) => {
   }
 
   function renderHeader() {
-    if (availableproducts && availableproducts[0]?.itemName) {
+    if (modalType === "lead") {
       return (
         <div className="grid grid-cols-2 items-center w-max divide-x-2 divide-gray-500">
-          <span className="pr-2">{availableproducts[0]?.itemName}</span>
+          <span className="pr-2">Prescription Items</span>
+          {/* <span className="pl-2">Quantity - {renderQuantity()}</span> */}
+        </div>
+      )
+    }
+
+    if (availableProducts[0]?.itemName) {
+      return (
+        <div className="grid grid-cols-2 items-center w-max divide-x-2 divide-gray-500">
+          <span className="pr-2">{availableProducts[0]?.itemName}</span>
           <span className="pl-2">Quantity - {renderQuantity()}</span>
         </div>
       );
@@ -602,7 +802,7 @@ const ProductData = (props: ProductDataPropType) => {
               emptyText="No Items Found"
               loading={false}
               scrollY={420}
-              dataSource={availableproducts}
+              dataSource={availableProducts}
               columns={columns}
              />
         </div>

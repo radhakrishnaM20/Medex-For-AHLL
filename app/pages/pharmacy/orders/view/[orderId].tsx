@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
+import { MedexOrderStatus } from "../../../../models/MedexOrder";
 
 const OrderViewPage = () => {
     const router: NextRouter = useRouter();
@@ -21,15 +22,19 @@ const OrderViewPage = () => {
     useEffect(() => {
         (async () => {
             let result: any = await pharmacyOrdersService.getOrders({orderId: orderId,});
-            if (Object.keys(result.discountInfo).length > 0) {
-                if (result.discountInfo.planName === "Discretionary Discount") {
-                    dispatch(addDiscountToOrder(result.discountInfo));
-                } else {
-                    let discount: any = await iamService.getDiscountPlanInfo(result.discountInfo.planId);
-                    dispatch(addDiscountToOrder({...discount.data.discountPlan, discountStatus: result.discountInfo.discountStatus}));
-                }
-            };
-            dispatch(addActiveOrder(result));
+            if (result.status === "new") {
+                router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
+            } else {
+                if (result?.discountInfo && Object.keys(result?.discountInfo).length > 0) {
+                    if (result.discountInfo.planName === "Discretionary Discount") {
+                        dispatch(addDiscountToOrder(result.discountInfo));
+                    } else {
+                        let discount: any = await iamService.getDiscountPlanInfo(result.discountInfo.planId);
+                        dispatch(addDiscountToOrder({...discount.data.discountPlan, discountStatus: result.discountInfo.discountStatus}));
+                    }
+                };
+                dispatch(addActiveOrder(result));
+            }
           })();
 
         // clean up function

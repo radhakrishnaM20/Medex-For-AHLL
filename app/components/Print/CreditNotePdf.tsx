@@ -556,8 +556,8 @@ const CreditNotePdf = ({
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {ordersData?.customerInfo?.fullName
                                 ? ordersData?.customerInfo?.fullName
-                                : ordersData?.customerInfo?.name
-                                ? ordersData?.customerInfo?.name
+                                : ordersData?.customerInfo?.appUserInfo?.fullName
+                                ? ordersData?.customerInfo?.appUserInfo?.fullName
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
@@ -570,10 +570,10 @@ const CreditNotePdf = ({
                                       ordersData?.customerInfo?.dobInEpoch
                                     )
                                   )
-                                : ordersData?.customerInfo?.userInfo?.dobInEpoch
+                                : ordersData?.customerInfo?.appUserInfo?.dobInEpoch
                                 ? getAgeFromEpoch(
                                     dateNew(
-                                      ordersData?.customerInfo?.userInfo
+                                      ordersData?.customerInfo?.appUserInfo
                                         ?.dobInEpoch
                                     )
                                   )
@@ -581,22 +581,22 @@ const CreditNotePdf = ({
                               /{" "}
                               {ordersData?.customerInfo?.gender
                                 ? ordersData?.customerInfo?.gender
-                                : ordersData?.customerInfo?.userInfo?.gender
-                                ? ordersData?.customerInfo?.userInfo?.gender
+                                : ordersData?.customerInfo?.appUserInfo?.gender
+                                ? ordersData?.customerInfo?.appUserInfo?.gender
                                 : "--"}{" "}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.customerInfo?.phone
                                 ? ordersData?.customerInfo?.phone
-                                : ordersData?.customerInfo?.phoneNumber
-                                ? ordersData?.customerInfo?.phoneNumber
+                                : ordersData?.customerInfo?.appUserInfo?.mobileNumber
+                                ? ordersData?.customerInfo?.appUserInfo?.mobileNumber
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {" "}
                               {ordersData?.customerInfo?.address
                                 ? ordersData?.customerInfo?.address
-                                : "--"}
+                                : (ordersData?.customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : ordersData?.customerInfo?.appUserInfo?.temporaryAddress?.address)}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.customerInfo?.appUserDisplayId
@@ -845,7 +845,7 @@ const CreditNotePdf = ({
                                     ? "Value Transferred Items"
                                     : isCreditNoteFromPostBill
                                     ? "PostBill Items"
-                                    : "Cancelled Item Details"}
+                                    : (ordersData?.orderType === "pharmacy" ? "Returned Item Details" : "Cancelled Item Details")}
                                 </th>
                                 <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                   Unit Price
@@ -901,9 +901,9 @@ const CreditNotePdf = ({
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                       {ordersData?.orderType === "pharmacy"
-                                        ?  ordersData?.status === "credit_bill" ? item.quantity : (item.returnedQuantityInfo[
-                                            item.returnedQuantityInfo.length - 1
-                                          ].refundQuantity)
+                                        ?  ordersData?.status === "credit_bill" ? item.quantity : (item?.returnedQuantityInfo?.[
+                                            item?.returnedQuantityInfo?.length - 1
+                                          ]?.refundQuantity)
                                         : item?.quantity
                                         ? item?.quantity
                                         : "--"}

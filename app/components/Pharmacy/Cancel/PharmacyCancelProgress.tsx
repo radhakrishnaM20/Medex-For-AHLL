@@ -23,7 +23,6 @@ import {
   PhoneIcon,
 } from "@heroicons/react/outline";
 
-import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
 import { formatUnixToDDMMYYYY, roundToTwo } from "../../../utilities/commons";
@@ -33,7 +32,8 @@ import InfoPopUp from "./Info-Pop-Up";
 import ordersService from "../../../services/orders.service";
 import { NextRouter, useRouter } from "next/router";
 
-// import "antd/dist/antd.css";
+import "antd/dist/antd.css";
+import { MedexOrderStatus } from "../../../models/MedexOrder";
 
 const columns: TableColumnsType<any> = [
   {
@@ -78,7 +78,7 @@ const columns: TableColumnsType<any> = [
         return (
           <Badge
             status="warning"
-            text="Cancellation In progress"
+            text="Return In progress"
             className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
           />
         );
@@ -104,6 +104,15 @@ const columns: TableColumnsType<any> = [
       return <Badge status="default" text="Order Created" />;
     },
   },
+  { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+  }, },
+  { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
+  { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
   {
     key: "taxAmount",
     dataIndex: "taxAmount",
@@ -122,6 +131,7 @@ const columns: TableColumnsType<any> = [
     key: "netValue",
     dataIndex: "netValue",
     title: "Total",
+    fixed: "right",
     render(value, record, index) {
       return (
         <Statistic
@@ -184,7 +194,7 @@ const RefColumns: TableColumnsType<any> = [
         return (
           <Badge
             status="warning"
-            text="Cancellation In progress"
+            text="Return In progress"
             className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
           />
         );
@@ -192,6 +202,15 @@ const RefColumns: TableColumnsType<any> = [
       return <Badge status="default" text="Order Created" />;
     },
   },
+  { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+  }, },
+  { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
+  { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+    return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+  }, },
   {
     key: "taxAmount",
     dataIndex: "taxAmount",
@@ -210,6 +229,7 @@ const RefColumns: TableColumnsType<any> = [
     key: "netValue",
     dataIndex: "netValue",
     title: "Total",
+    fixed: "right",
     render(value, record, index) {
       return (
         <Statistic
@@ -227,7 +247,6 @@ const RefColumns: TableColumnsType<any> = [
 
 const PharmacyCancelProgress = () => {
   const router: NextRouter = useRouter();
-  const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
   const { cancelOrder, approvalInfo } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
@@ -243,7 +262,6 @@ const PharmacyCancelProgress = () => {
   async function handleApproval(approvalType: string) {
     if (approvalType !== "approve" && rejectInfo.length === 0) {
       setShowError(true);
-      return;
     } else {
       let result: any;
       if (approvalType === "approve") {
@@ -306,24 +324,22 @@ const PharmacyCancelProgress = () => {
     return (
       <div>
         {(() => {
-          switch (orderInfo.status) {
-            case "Cancellation_In_Progress":
-              return (
-                <Badge
-                  status="warning"
-                  text="Cancellation In Progress"
-                  className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
-                />
-              );
-            default:
-              return (
-                <Badge
-                  status="default"
-                  text="Unknown Status"
-                  className="border-2 border-gray-500 px-2 bg-gray-50 text-gray-500 rounded-md"
-                />
-              );
+          if (orderInfo.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS) {
+            return (
+              <Badge
+                status="warning"
+                text="Return In Progress"
+                className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+              />
+            );
           }
+          return (
+            <Badge
+              status="default"
+              text="Unknown Status"
+              className="border-2 border-gray-500 px-2 bg-gray-50 text-gray-500 rounded-md"
+            />
+          );
         })()}
       </div>
     );
@@ -403,7 +419,7 @@ const PharmacyCancelProgress = () => {
                   value={rejectInfo}
                   onChange={(e: any) => {
                     setRejectInfo(e.target.value);
-                    setShowError(e.target.value.length === 0 ? true : false);
+                    setShowError(e.target.value.length === 0);
                   }}
                   className={`rounded-md w-60 ${
                     showError ? "border-red-500" : ""
@@ -437,7 +453,7 @@ const PharmacyCancelProgress = () => {
                 ) : (
                   <Statistic
                     title={"Customer Name:"}
-                    value={`${orderInfo?.customerInfo?.name}`}
+                    value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
                   />
                 )}
                 {loading ? (
@@ -446,7 +462,7 @@ const PharmacyCancelProgress = () => {
                   <Statistic
                     title={"Phone Number:"}
                     formatter={(value: any) => value}
-                    value={`${orderInfo?.customerInfo?.phoneNumber}`}
+                    value={`${orderInfo?.customerInfo?.appUserInfo?.mobileNumber || "--"}`}
                   />
                 )}
                 {orderInfo?.referralInfo &&
@@ -475,15 +491,15 @@ const PharmacyCancelProgress = () => {
                   )}
               </div>
             </div>
-            <div className="pl-4 text-base mb-2">Cancellation Info:</div>
+            <div className="pl-4 text-base mb-2">Return Info:</div>
             <div className="border-gray-200 border-1 mx-4 mb-4 p-2 rounded-md shadow-md">
               <div className="flex items-center justify-between">
                 <Statistic
-                  title={"Reason for Cancellation:"}
+                  title={"Reason for Return:"}
                   value={`${orderInfo?.cancelInfo?.cancelReason}`}
                 />
                 <Statistic
-                  title={"Cancel Request Raised At:"}
+                  title={"Return Request Raised At:"}
                   value={`${formatUnixToDDMMYYYY(
                     orderInfo?.cancelInfo?.cancelledRequestedAt
                   )}`}
@@ -496,7 +512,7 @@ const PharmacyCancelProgress = () => {
                     }}
                     type="link"
                   >
-                    View Cancellation Details
+                    View Return Details
                   </Button>
                   <Button
                     onClick={() => {
@@ -521,7 +537,7 @@ const PharmacyCancelProgress = () => {
               />
             </div>
             <div className="mb-4">
-              <div className="text-base pl-4 pb-2">Cancelled Line Items:</div>
+              <div className="text-base pl-4 pb-2">Returned Line Items:</div>
               <LineItems
                 loading={loading}
                 customColumns={RefColumns}
@@ -626,12 +642,9 @@ const PharmacyCancelProgress = () => {
                                     val?.returnedQuantityInfo[
                                       val?.returnedQuantityInfo?.length - 1
                                     ];
-                                  return (acc +=
-                                    item.status !== "rejected"
-                                      ? item.refundAmount
-                                      : 0);
+                                  return (item.status !== "rejected" ? acc + item.refundAmount : acc);
                                 }
-                                return (acc += 0);
+                                return (acc);
                               },
                               0
                             )

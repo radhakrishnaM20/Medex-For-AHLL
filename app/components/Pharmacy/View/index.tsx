@@ -27,7 +27,10 @@ import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import checkoutService from "../../../services/checkout.service";
 import { TransactionSource } from "../../../models/MedexOrder";
 import RupeeIcon from "../../../public/images/rupee.svg";
-import { formatUnixToDDMMYYYY, formatUnixToDDMMYYYYWithTime, roundToTwo } from "../../../utilities/commons";
+import {
+  formatUnixToDDMMYYYYWithTime,
+  roundToTwo,
+} from "../../../utilities/commons";
 import { PREFERENCE_TYPES } from "../../../constants";
 import { useAppSelector } from "../../../redux/hooks";
 import ReturnPopUpComponent from "./Return-Pop-Up";
@@ -36,12 +39,12 @@ import InfoPopUp from "../Cancel/Info-Pop-Up";
 import LineItems from "./LineItems";
 import TransactionsIcon from "../../../public/images/transactions.svg";
 import MissedTransactionIcon from "../../../public/images/pending-transactions.svg";
-
-import "antd/dist/antd.css";
 import ordersService from "../../../services/orders.service";
 import CreditNoteModel from "../../Print/CreditNoteModel";
 import EachCreditNote from "../../Print/EachCreditNote";
 import creditNoteService from "../../../services/creditNote.service";
+
+import "antd/dist/antd.css";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
@@ -101,7 +104,8 @@ const OrderViewComponent = () => {
       if (ordersEnabled) {
         setShowBtns((prevState: any) => ({
           ...prevState,
-          allowPartial: ordersEnabled.createOrder.config.isPharmacyPartialPaymentEnable,
+          allowPartial:
+            ordersEnabled.createOrder.config.isPharmacyPartialPaymentEnable,
           return: ordersEnabled.cancelOrder.isCancelOrderEnable,
           print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
           viewTransactions:
@@ -137,7 +141,7 @@ const OrderViewComponent = () => {
               return (
                 <Badge
                   status="warning"
-                  text="Cancellation In Progress"
+                  text="Return In Progress"
                   className="border-2 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md flex items-center"
                 />
               );
@@ -232,10 +236,7 @@ const OrderViewComponent = () => {
       failureCallback: "",
       webhookUrl: pharmacyOrdersService.successCallback(),
       customerInfo: {
-        customerId: orderInfo?.customerInfo?.customerId,
-        name: orderInfo.customerInfo.name,
-        phoneNumber: orderInfo.customerInfo.phoneNumber,
-        userInfo: orderInfo.customerInfo.userInfo,
+        ...orderInfo?.customerInfo,
       },
       checkoutAmount: generateTotal(orderInfo.lineItems),
       checkoutStatus: "Initiated",
@@ -248,17 +249,18 @@ const OrderViewComponent = () => {
     };
     payload.orderRefId = orderInfo.orderId;
     payload.customerInfo = {
-      appUserDisplayId: orderInfo?.customerInfo?.customerId,
-      fullName: orderInfo.customerInfo.name,
-      customerId: orderInfo?.customerInfo?.customerId,
-      firstName: orderInfo.customerInfo.userInfo.firstName,
-      middleName: "",
-      lastName: orderInfo?.customerInfo.userInfo.lastName,
-      email: "",
-      age: 0,
-      gender: "",
-      address: "",
-      phoneNumber: orderInfo?.customerInfo?.phoneNumber,
+      appUserDisplayId: orderInfo?.customerInfo?.appUserDisplayId,
+      customerId: orderInfo?.customerInfo?.appUserId,
+      firstName: orderInfo?.customerInfo?.appUserInfo?.firstName,
+      lastName: orderInfo?.customerInfo?.appUserInfo?.lastName,
+      middleName: orderInfo?.customerInfo?.appUserInfo?.middleName,
+      age: orderInfo?.customerInfo?.appUserInfo?.dobInEpoch,
+      gender: orderInfo?.customerInfo?.appUserInfo?.gender,
+      address: orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
+        ? orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
+        : orderInfo?.customerInfo?.appUserInfo?.permanentAddress,
+      email: orderInfo?.customerInfo?.appUserInfo?.email,
+      phoneNumber: orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
     };
     payload.checkoutAmount = payload.checkoutAmount
       ? payload.checkoutAmount * 100
@@ -273,12 +275,12 @@ const OrderViewComponent = () => {
         orderInfo.orderId
       );
       if (updateOrder) {
-        let link = await checkoutService.connectRazorpaygateway(
+        let link = checkoutService.connectRazorpaygateway(
           response?.data?.checkoutId,
-          orderInfo?.customerInfo?.phoneNumber,
-          orderInfo?.customerInfo?.userInfo?.email,
-          orderInfo?.customerInfo?.customerId,
-          orderInfo?.customerInfo?.customerId,
+          orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
+          orderInfo?.customerInfo?.appUserInfo?.email,
+          orderInfo?.customerInfo?.medexUID,
+          orderInfo?.customerInfo?.appUserId,
           "pharmacy"
         );
         router.push(link);
@@ -396,16 +398,17 @@ const OrderViewComponent = () => {
           return roundToTwo(
             orderInfo?.lineItems.reduce((accm: number, item: any) => {
               if (item?.returnedQuantityInfo) {
-                return (accm +=
+                return (
                   item.returnedQuantityInfo.reduce(
                     (acc: number, child: any) =>
                       child.status !== "rejected"
-                        ? acc + child.refundAmount
-                        : 0,
+                        ? accm + acc + child.refundAmount
+                        : accm + acc,
                     0
-                  ) || 0);
+                  ) || 0
+                );
               }
-              return (accm += 0);
+              return accm;
             }, 0)
           );
         }
@@ -558,17 +561,31 @@ const OrderViewComponent = () => {
           </div>
           <div className="p-4 customer-info">
             <div className="pb-2 flex items-center justify-between">
-              {loading ? <Skeleton.Input active className="h-6" /> : <div className="text-gray-500 font-semibold">Visited On: <span className="text-gray-900 font-normal">{formatUnixToDDMMYYYYWithTime(orderInfo?.metaInfo?.createdAt)}</span></div>}
+              {loading ? (
+                <Skeleton.Input active className="h-6" />
+              ) : (
+                <div className="text-gray-500 font-semibold">
+                  Visited On:{" "}
+                  <span className="text-gray-900 font-normal">
+                    {formatUnixToDDMMYYYYWithTime(
+                      orderInfo?.metaInfo?.createdAt
+                    )}
+                  </span>
+                </div>
+              )}
               <div className="flex items-center">
-                { orderInfo?.cancelInfo && Object.keys(orderInfo?.cancelInfo).length > 0 && <Button
-                  onClick={() => {
-                    setSelection("cancelInfo");
-                    setShowInfoPopup(true);
-                  }}
-                  type="link"
-                >
-                  View Cancellation Details
-                </Button>}
+                {orderInfo?.cancelInfo &&
+                  Object.keys(orderInfo?.cancelInfo).length > 0 && (
+                    <Button
+                      onClick={() => {
+                        setSelection("cancelInfo");
+                        setShowInfoPopup(true);
+                      }}
+                      type="link"
+                    >
+                      View Return Details
+                    </Button>
+                  )}
                 <Button
                   onClick={() => {
                     setSelection("logInfo");
@@ -586,7 +603,10 @@ const OrderViewComponent = () => {
                 {loading ? (
                   <Skeleton.Input active />
                 ) : (
-                  <span className="ml-2">{orderInfo?.customerInfo?.name}</span>
+                  <span className="ml-2">
+                    {orderInfo?.customerInfo?.appUserInfo?.fullName ||
+                      orderInfo?.customerInfo?.name}
+                  </span>
                 )}
               </div>
               <div className="flex flex-col">
@@ -595,6 +615,7 @@ const OrderViewComponent = () => {
                   {loading ? (
                     <Skeleton.Input active />
                   ) : (
+                    orderInfo?.customerInfo?.appUserInfo?.mobileNumber ||
                     orderInfo?.customerInfo?.phoneNumber
                   )}
                 </span>
@@ -666,30 +687,16 @@ const OrderViewComponent = () => {
                           setSelection("transactions");
                           setShowInfoPopup(true);
                         }}
-                        className="flex items-center justify-center bg-blue-500 border-blue-500 rounded-md"
-                        icon={
-                          <TransactionsIcon
-                            width={20}
-                            height={20}
-                            fill={"#fff"}
-                          />
-                        }
-                      ></Button>
+                        className="flex items-center text-white font-bold justify-center bg-blue-500 border-blue-500 rounded-md"
+                      >View Transactions</Button>
                     </Tooltip>
                   )}
                   {validateConditions("missedTransactions") && (
                     <Tooltip title="Get Missed Transactions" placement="left">
                       <Button
                         onClick={() => getCheckoutTransactionsByCheckoutId()}
-                        className="flex items-center justify-center bg-red-500 border-red-500 rounded-md"
-                        icon={
-                          <MissedTransactionIcon
-                            width={20}
-                            height={20}
-                            fill={"#fff"}
-                          />
-                        }
-                      ></Button>
+                        className="flex items-center text-white font-bold justify-center bg-red-500 border-red-500 rounded-md"
+                      >Get Missed Transactions</Button>
                     </Tooltip>
                   )}
                 </div>
@@ -707,7 +714,7 @@ const OrderViewComponent = () => {
               ) : (
                 <Statistic
                   prefix={<RupeeIcon width={16} height={16} />}
-                  title="Total Amount"
+                  title="Gross Amount"
                   value={orderInfo?.totalAmount}
                   precision={2}
                 />
@@ -720,7 +727,33 @@ const OrderViewComponent = () => {
               ) : (
                 <Statistic
                   prefix={<RupeeIcon width={16} height={16} />}
-                  title="Total After Discount"
+                  title="Discount Amount"
+                  value={orderInfo?.totalAmount - orderInfo?.totalAfterDiscount}
+                  precision={2}
+                />
+              )}
+            </Col>
+            <Divider className="h-16 bg-gray-200" type="vertical" />
+            <Col style={{ textAlign: "right" }}>
+              {loading ? (
+                <Skeleton.Button active />
+              ) : (
+                <Statistic
+                  prefix={<RupeeIcon width={16} height={16} />}
+                  title="Tax Amount"
+                  value={orderInfo?.taxAfterDiscount}
+                  precision={2}
+                />
+              )}
+            </Col>
+            <Divider className="h-16 bg-gray-200" type="vertical" />
+            <Col style={{ textAlign: "right" }}>
+              {loading ? (
+                <Skeleton.Button active />
+              ) : (
+                <Statistic
+                  prefix={<RupeeIcon width={16} height={16} />}
+                  title="Net Amount"
                   value={orderInfo?.totalAfterDiscount}
                   precision={2}
                 />

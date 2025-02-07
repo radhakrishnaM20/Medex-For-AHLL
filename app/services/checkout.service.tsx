@@ -3,7 +3,6 @@ import configService from "../config";
 import { HTTP_METHODS } from "../constants";
 class CheckoutService {
     checkoutConfig = configService.checkoutApi();
-    constructor() { }
 
     paymentCheckoutCreate(data: any) {
         return axios({

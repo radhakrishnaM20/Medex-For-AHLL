@@ -66,7 +66,7 @@ const CustomerDataComponent = () => {
   );
   // component variables
   const [openCustomerModal, setOpenCustomerModal] = useState<boolean>(false);
-  const [checkoutBtn, setCheckOutBtn] = useState<boolean>(false);
+  const [checkOutBtn, setCheckOutBtn] = useState<boolean>(false);
   const [disableBtns, setDisableBtns] = useState<boolean>(false);
   const [disableUser, setDisableUser] = useState<boolean>(false);
   const [referredDoctor, setReferredDoctor] = useState<any>(null);
@@ -83,7 +83,7 @@ const CustomerDataComponent = () => {
     allowCreditBill: false,
     allowCancel: false,
     allowPartial: false,
-    creditLimit: 0
+    creditLimit: 0,
   });
   const InputFields: any[] = [
     {
@@ -93,13 +93,13 @@ const CustomerDataComponent = () => {
       type: "input",
       required: true,
     },
-    {
-      id: 2,
-      label: "invoiceAddress",
-      title: "Invoice Address",
-      type: "textarea",
-      required: false,
-    },
+    // {
+    //   id: 2,
+    //   label: "invoiceAddress",
+    //   title: "Invoice Address",
+    //   type: "textarea",
+    //   required: false,
+    // },
     {
       id: 3,
       label: "referralDoctor",
@@ -107,13 +107,13 @@ const CustomerDataComponent = () => {
       type: "select",
       required: false,
     },
-    {
-      id: 4,
-      label: "fromPrescription",
-      title: "From Prescription",
-      type: "radio",
-      required: true,
-    },
+    // {
+    //   id: 4,
+    //   label: "fromPrescription",
+    //   title: "From Prescription",
+    //   type: "radio",
+    //   required: true,
+    // },
   ];
 
   const items: MenuProps["items"] = [
@@ -157,14 +157,13 @@ const CustomerDataComponent = () => {
     setDoctorsList(docList);
   }, [referralDoctors]);
 
-  useEffect(() => {
-    setSkeleton(true);
-    setTemplate("");
-    handleCustomerSelect(customerInfo);
-    if (router.query?.orderId) {
+  function handleOrderInfo() {
+    const { orderId, lead } = router.query;
+    debugger;
+
+    if (orderId) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
-        let skeletonChange =
-          Object.keys(customerInfo).length > 0 ? true : false;
+        let skeletonChange = Object.keys(customerInfo).length > 0;
         if (
           activeOrder.referralInfo?.referralId &&
           activeOrder.referralInfo?.referralId.length > 0
@@ -187,16 +186,29 @@ const CustomerDataComponent = () => {
         setSkeleton(!skeletonChange);
         setDisableUser(true);
       }
+    } else if (lead) {
+      let doctor: any = Object.values(referralDoctors).find(
+        (item: any) =>
+          item.referralDisplayId === activeOrder.doctorInfo?.registrationId
+      );
+      setSkeleton(false);
     } else {
       setSkeleton(false);
     }
+  }
+
+  useEffect(() => {
+    setSkeleton(true);
+    debugger;
+    setTemplate("");
+    handleCustomerSelect(customerInfo);
+    handleOrderInfo();
     if (activeDiscount && Object.keys(activeDiscount).length > 0) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
-        let changelog = activeDiscount.discountStatus === "Approved";
+        let changelog =
+          activeDiscount.discountStatus === "Approved" ||
+          activeDiscount.discountStatus === "Discount_Rejected";
         if (changelog) {
-          setCheckOutBtn(false);
-          setDisableUser(true);
-        } else if (activeDiscount.discountStatus === "Discount_Rejected") {
           setCheckOutBtn(false);
           setDisableUser(true);
         } else {
@@ -221,27 +233,31 @@ const CustomerDataComponent = () => {
         (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_PACS_REQUIRED
       );
       let creditBillEnabled = credtiBillScopes[0].preferenceInfo;
+      debugger;
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
       if (ordersEnabled) {
         setAllowBtns((prevState: any) => ({
           ...prevState,
-          allowPartial: ordersEnabled?.createOrder.config.isPharmacyPartialPaymentEnable,
+          allowPartial:
+            ordersEnabled?.createOrder.config.isPharmacyPartialPaymentEnable,
           allowCancel: ordersEnabled.cancelOrder.isCancelOrderEnable,
           allowDraft:
             ordersEnabled.createOrder.config.isPharmacySaveAsDraftEnable,
           allowCreditBill: creditBillEnabled
             ? creditBillEnabled?.isPharmacyCreditRequired
             : false,
-          creditLimit: Number(creditBillEnabled ? creditBillEnabled?.pharmacyDueAmountAllowed : 0)
+          creditLimit: Number(
+            creditBillEnabled ? creditBillEnabled?.pharmacyDueAmountAllowed : 0
+          ),
         }));
       }
     }
   }, [getScopes]);
 
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
-    if (Object.keys(customerInfo).length > 0) {
+    if (customerInfo && Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
-        customerInfo.phoneNumber
+        customerInfo.appUserInfo.mobileNumber
       );
       if (check.length > 0) {
         if (activeOrder && Object.keys(activeOrder).length > 0) {
@@ -254,7 +270,7 @@ const CustomerDataComponent = () => {
     } else {
       setPendingDues([]);
     }
-    if (Object.keys(customerData).length > 0) {
+    if (customerData && Object.keys(customerData).length > 0) {
       // Format the address fields into a template string
       const templateVal = `Phone Number: ${
         customerData?.phoneNumber || "N/A"
@@ -304,16 +320,16 @@ const CustomerDataComponent = () => {
       failureCallback: "",
       webhookUrl: pharmacyOrdersService.successCallback(),
       customerInfo: {
-        customerId: customerInfo.phUserId,
-        name: customerInfo.fullName,
-        phoneNumber: customerInfo.phoneNumber,
-        userInfo: customerInfo.userInfo,
+        ...customerInfo,
       },
       checkoutAmount: generateTotal(),
       checkoutStatus: "Initiated",
       isAllowPartialPayment: allowBtns.allowPartial,
       totalDiscountAmount: 0,
-      totalGSTAmount: products.reduce((acc: any, item: any) => acc + Number(item.taxAmount), 0),
+      totalGSTAmount: products.reduce(
+        (acc: any, item: any) => acc + Number(item.taxAmount),
+        0
+      ),
     };
     if (activeOrder && activeOrder?.orderId?.length > 0) {
       payload = { ...payload, ...activeOrder, lineItems: [...products] };
@@ -323,10 +339,21 @@ const CustomerDataComponent = () => {
       resultForOrder.status = DiscountStatus.pending;
     }
     if (orderType === "creditbill") {
-      let getTotalCreditAmt: any = await pharmacyOrdersService.getOrders({ search: customerInfo.phUserId, orderType: "credit_bill" });
-      let amt: any = roundToTwo(getTotalCreditAmt.list.reduce((accm: number, item: any) => ( accm + item.totalAfterDiscount ),0));
+      let getTotalCreditAmt: any = await pharmacyOrdersService.getOrders({
+        search: customerInfo.phUserId,
+        orderType: "credit_bill",
+      });
+      let amt: any = roundToTwo(
+        getTotalCreditAmt.list.reduce(
+          (accm: number, item: any) => accm + item.totalAfterDiscount,
+          0
+        )
+      );
+      amt += generateTotal();
       if (amt > allowBtns.creditLimit) {
-        message.error("Your Credit Bill limit is Reached. Clear the Old bills to continue.");
+        message.error(
+          "Your Credit Bill limit is Reached. Clear the Old bills to continue."
+        );
         return;
       }
       resultForOrder.status = "credit_bill";
@@ -342,20 +369,21 @@ const CustomerDataComponent = () => {
     }
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
     switch (orderType) {
-      case "checkout":
+      case "checkout": {
         payload.orderRefId = result;
         payload.customerInfo = {
-          appUserDisplayId: customerInfo.phUserId,
-          fullName: customerInfo?.fullName,
-          customerId: customerInfo.phUserId,
-          firstName: customerInfo.userInfo.firstName,
-          middleName: "",
-          lastName: customerInfo.userInfo.lastName,
-          email: "",
-          age: 0,
-          gender: "",
-          address: "",
-          phoneNumber: customerInfo?.phoneNumber,
+          appUserDisplayId: customerInfo?.appUserDisplayId,
+          customerId: customerInfo?.appUserId,
+          firstName: customerInfo?.appUserInfo?.firstName,
+          lastName: customerInfo?.appUserInfo?.lastName,
+          middleName: customerInfo?.appUserInfo?.middleName,
+          age: customerInfo?.appUserInfo?.dobInEpoch,
+          gender: customerInfo?.appUserInfo?.gender,
+          address: customerInfo?.appUserInfo?.temporaryAddress
+            ? customerInfo?.appUserInfo?.temporaryAddress
+            : customerInfo?.appUserInfo?.permanentAddress,
+          email: customerInfo?.appUserInfo?.email,
+          phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
         };
         payload.checkoutAmount = payload.checkoutAmount
           ? payload.checkoutAmount * 100
@@ -372,11 +400,11 @@ const CustomerDataComponent = () => {
             result
           );
           if (updateOrder) {
-            let link = await checkoutService.connectRazorpaygateway(
+            let link: string = checkoutService.connectRazorpaygateway(
               response?.data?.checkoutId,
-              customerInfo?.phoneNumber,
-              customerInfo?.userInfo?.email,
-              customerInfo?.phUserId,
+              customerInfo?.appUserInfo?.mobileNumber,
+              customerInfo?.appUserInfo?.email,
+              customerInfo?.medexUID,
               customerInfo?.appUserId,
               "pharmacy"
             );
@@ -384,7 +412,8 @@ const CustomerDataComponent = () => {
           }
         }
         break;
-      case "discount_approval":
+      }
+      case "discount_approval": {
         let getData: any = await pharmacyOrdersService.getOrders({
           orderId: result,
         });
@@ -419,6 +448,7 @@ const CustomerDataComponent = () => {
           }
         }
         break;
+      }
       case "draft":
         message.success("Order Saved as a Draft Successfully.", 2);
         if (router.query.orderId) {
@@ -430,12 +460,12 @@ const CustomerDataComponent = () => {
           }, 100); // Delay reload by 100ms (you can adjust this value)
         }
         break;
-      case "creditbill":
-        let final: any = await pharmacyOrdersService.createCreditBillOrder(
-          result
-        );
+      case "creditbill": {
+        await pharmacyOrdersService.createCreditBillOrder(result);
         message.success("Order Created Successfully.", 2);
         router.push("/pharmacy/orders");
+        break;
+      }
       default:
         break;
     }
@@ -458,9 +488,8 @@ const CustomerDataComponent = () => {
       return { ...item, status: MedexOrderStatus.CANCELLED };
     });
 
-    for (let i = 0; i < payload.lineItems.length; i++) {
-      let lineItem: any = payload.lineItems[i];
-      let returnQty: boolean = await pharmacyUsersService.returnQtyForItem({
+    for (const lineItem of payload.lineItems) {
+      await pharmacyUsersService.returnQtyForItem({
         location_id: loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
         item_id: lineItem.itemId,
         batch_no: lineItem.batchInfo.batchNo,
@@ -537,15 +566,13 @@ const CustomerDataComponent = () => {
               <Breadcrumb.Item key={`create`}>
                 <Link
                   href={`${
-                    activeOrder && activeOrder?.orderId
+                    activeOrder?.orderId
                       ? `/pharmacy/orders/create?orderId=${activeOrder?.orderId}`
                       : "/pharmacy/orders/create"
                   } `}
                 >
                   <span>
-                    {activeOrder && activeOrder?.orderId
-                      ? "Draft Order"
-                      : "New Order"}
+                    {activeOrder?.orderId ? "Draft Order" : "New Order"}
                   </span>
                 </Link>
               </Breadcrumb.Item>
@@ -607,14 +634,12 @@ const CustomerDataComponent = () => {
                     Cancel
                   </Button>
                 )}
-                {checkoutBtn ? (
+                {checkOutBtn ? (
                   <Dropdown.Button
                     menu={menuProps}
                     overlayClassName="shadow-md rounded-md"
                     overlayStyle={{ width: "128px" }}
-                    disabled={
-                      products.length === 0 ? true : disableBtns ? true : false
-                    }
+                    disabled={products.length === 0 ? true : disableBtns}
                     onClick={() => {
                       setDisableBtns(true);
                       CreateOrder("discount_approval");
@@ -637,7 +662,7 @@ const CustomerDataComponent = () => {
             )}
           </div>
         </div>
-        <div className="sm:w-2/3 md:w-2/3 lg:w-2/3 xl:w-1/2 flex flex-col gap-4 pl-4">
+        <div className="grid grid-cols-2 gap-4 px-4">
           {InputFields.map((inputField: any) => (
             <div
               key={inputField.id}
@@ -655,7 +680,7 @@ const CustomerDataComponent = () => {
                         {skeleton ? (
                           <Skeleton.Input
                             active={true}
-                            className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
+                            className="w-full border-gray-200 rounded-md"
                             size={"default"}
                           />
                         ) : (
@@ -663,8 +688,12 @@ const CustomerDataComponent = () => {
                             value={referredDoctor}
                             placeholder={"Search and Select the Doctors"}
                             debounceTimeout={500}
+                            className="w-64"
                             fetchOptions={fetchOptions}
-                            disabled={Object.keys(customerInfo).length === 0}
+                            disabled={
+                              customerInfo &&
+                              Object.keys(customerInfo).length === 0
+                            }
                             onChange={(newValue) => setReferredDoctor(newValue)}
                             onClear={() => setReferredDoctor(null)}
                           />
@@ -677,7 +706,7 @@ const CustomerDataComponent = () => {
                         {skeleton ? (
                           <Skeleton.Input
                             active={true}
-                            className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
+                            className="w-full border-gray-200 rounded-md"
                             size={"default"}
                           />
                         ) : (
@@ -685,15 +714,18 @@ const CustomerDataComponent = () => {
                             id={inputField.label}
                             placeholder="Select Customer"
                             disabled={disableUser}
-                            value={customerInfo.fullName || customerInfo.name}
+                            value={
+                              customerInfo?.appUserInfo?.fullName ||
+                              customerInfo?.appUserInfo?.name
+                            }
                             allowClear
                             onChange={(e: any) =>
                               handleClearAndChange(e.target.value)
                             }
-                            className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
+                            className="w-64 border-gray-200 rounded-md"
                             onClick={() => {
                               Object.keys(customerInfo).length > 0
-                                ? " "
+                                ? console.log("")
                                 : setOpenCustomerModal(true);
                             }}
                           />
@@ -736,7 +768,21 @@ const CustomerDataComponent = () => {
               })()}
             </div>
           ))}
-          {prescription === 1 && <div>Hello World</div>}
+          <div className="flex items-center justify-between w-full">
+            <label>
+              Select Agreement <span className="text-red-500">*</span>
+            </label>
+            <DebounceSelect
+              value={referredDoctor}
+              placeholder={"Search and Select the Doctors"}
+              debounceTimeout={500}
+              className="w-64"
+              fetchOptions={fetchOptions}
+              disabled={customerInfo && Object.keys(customerInfo).length === 0}
+              onChange={(newValue) => setReferredDoctor(newValue)}
+              onClear={() => setReferredDoctor(null)}
+            />
+          </div>
         </div>
       </div>
       <CustomerModal

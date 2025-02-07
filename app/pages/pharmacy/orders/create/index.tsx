@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
+import usersService from "../../../../services/users.service";
 
 const CreateOrderPage = () => {
     const router: NextRouter = useRouter();
@@ -36,8 +37,10 @@ const CreateOrderPage = () => {
             if (router.query?.orderId) {
                 let orderId: any = router.query?.orderId;
                 let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});
-                let customer: any = await pharmacyUsersService.searchUserByMobileNumber(orderResult.customerInfo.phoneNumber);
+                let customer: any = await pharmacyUsersService.searchUserByMobileNumber(orderResult.customerInfo.appUserInfo.mobileNumber);
+                let findCustomer = customer.find((item: any) => item.appUserId === orderResult.customerInfo.appUserId);
                 if (Object.keys(orderResult.discountInfo).length > 0) {
+
                     if (orderResult.discountInfo.planName === "Discretionary Discount") {
                         dispatch(addDiscountToOrder(orderResult.discountInfo));
                     } else {
@@ -48,11 +51,16 @@ const CreateOrderPage = () => {
                 dispatch(addActiveOrder(orderResult));
                 if (orderResult.status === "new") {
                     let lineItems = [ ...orderResult.lineItems ];
-                    dispatch(tagUserToOrder(customer));
+                    dispatch(tagUserToOrder(findCustomer));
                     dispatch(addProductsToOrder(lineItems));
                 } else {
                     router.push("/pharmacy/orders");
                 };
+            } else if (router.query?.lead) {
+                let leadInfo: any = await pharmacyOrdersService.getEMRLeads({leadId: router.query.lead});
+                let customerInfo: any = await usersService.getUserByUHID(leadInfo.customerInfo.appUserDisplayId);
+                dispatch(tagUserToOrder(customerInfo));
+                dispatch(addActiveOrder(leadInfo));
             }
         })();
 
@@ -65,7 +73,7 @@ const CreateOrderPage = () => {
             dispatch(addReferralDoctorsList([]));
             dispatch(addDiscountToOrder({}));
         }
-    },[router]);
+    },[router.query]);
 
     useEffect(() => {
         if (getScopes) {

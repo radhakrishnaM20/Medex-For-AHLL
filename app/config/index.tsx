@@ -486,6 +486,8 @@ class CONFIG {
         },
         pharmacyOrders: {
           getOrders: "pharmacyorders",
+          getEMRLeads: "pharmacyorders/leads",
+          updateEMRleads: "pharmacyorders/leads",
           getDueOrders: "pharmacyorders/due",
           getStatistics: "pharmacyorders/statistics",
           createOrder: "pharmacyorders/create",

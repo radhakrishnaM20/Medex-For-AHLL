@@ -4,15 +4,23 @@ import {
   Badge,
   Button,
   DatePicker,
+  Drawer,
   Input,
   Pagination,
   PaginationProps,
   Select,
   Statistic,
   TableProps,
+  Timeline,
   Tooltip,
 } from "antd";
-import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+import {
+  ClockIcon,
+  MapIcon,
+  PrinterIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
 import moment from "moment";
 
 import Envelope from "../../../../public/images/envelope.svg";
@@ -20,6 +28,7 @@ import Envelope from "../../../../public/images/envelope.svg";
 import {
   disableFutureDates,
   formatUnixToDDMMYYYY,
+  formatUnixToDDMMYYYYWithTime,
   getDirtyValues,
 } from "../../../../utilities/commons";
 import useDebounce from "../../../../hooks/useDebounce";
@@ -32,15 +41,20 @@ import { RootState } from "../../../../redux/store";
 import { SampleDataType } from "../../../../types";
 
 import "antd/dist/antd.css";
+import ordersService from "../../../../services/orders.service";
 
-const filters = { dateRange: [moment().startOf("day"), moment().endOf("day")], inputSearch: "", selectType: null };
+const filters = {
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  inputSearch: "",
+  selectType: null,
+};
 const selectOptions = [
   { label: "Draft", value: "new", color: "#3b82f6" },
   { label: "Credit Bill", value: "credit_bill", color: "#a855f7" },
   { label: "Partial", value: "partial_paid", color: "#eab308" },
   { label: "Success", value: "success", color: "#22c55e" },
   {
-    label: "Cancellation In Progress",
+    label: "Return In Progress",
     value: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
     color: "#fb923c",
   },
@@ -95,6 +109,7 @@ const DataTableComponent = () => {
     (state: RootState) => state.loggedInUserInfo
   );
   // component variables
+  const [drawer, setDrawer] = useState<any>({ open: false, record: [] });
   const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [datePanel, setDatePanel] = useState<boolean>(false);
@@ -106,18 +121,20 @@ const DataTableComponent = () => {
     paginationReducerFn,
     paginationData
   );
-  const [showButtons, setShowButtons] = useState<any>({ view: false, print: false });
+  const [showButtons, setShowButtons] = useState<any>({
+    view: false,
+    print: false,
+  });
 
   const showTotal: PaginationProps["showTotal"] = (total: number) =>
     `Total ${total} items`;
 
   function checkToShowPrint(value: string, record: any): boolean {
-    console.log(record);
     switch (value) {
       case "discount":
-      case "credit_bill":
       case "new":
         return false;
+      case "credit_bill":
       case "partial_paid":
       case "success":
       case "closed":
@@ -153,11 +170,13 @@ const DataTableComponent = () => {
       fixed: "left",
     },
     {
-      title: "Bill Id",
+      title: "Invoice Id",
       dataIndex: "billId",
       key: "billId",
       render: (value: any, record: any) => (
-        <div className="min-w-32 w-44">{record.billId.length > 0 ? record.billId : "--"}</div>
+        <div className="min-w-32 w-44">
+          {record.billId.length > 0 ? record.billId : "--"}
+        </div>
       ),
       fixed: "left",
     },
@@ -165,9 +184,8 @@ const DataTableComponent = () => {
       title: "Mobile Number",
       dataIndex: "mobileNumber",
       key: "mobileNumber",
-      render: (text) => (
-        <Button onClick={() => router.push(`/pharmacy/customers?mobileNumber=${text}`)} type="link">{text}</Button>
-      ),
+      width: 140,
+      render: (text) => <>{text || "--"}</>,
     },
     {
       title: "Date",
@@ -181,14 +199,21 @@ const DataTableComponent = () => {
       title: "Customer",
       dataIndex: "customer",
       key: "customer",
-      render: (text: string) => (
-        <div
-          className="min-w-40 w-42 capitalise max-w-60 overflow-hidden text-ellipsis whitespace-nowrap"
-          title={text}
-        >
-          {text}
-        </div>
-      ),
+      render: (text: string, record: any) => {
+        if (text !== "--") {
+          return (
+            <Button
+              onClick={() =>
+                router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)
+              }
+              type="link"
+            >
+              {text}
+            </Button>
+          );
+        }
+        return <div>--</div>;
+      },
     },
     {
       title: "Status",
@@ -224,8 +249,8 @@ const DataTableComponent = () => {
             return (
               <Badge
                 status="warning"
-                text="Cancellation In Progress"
-                className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+                text="Return In Progress"
+                className="border-2 w-max border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
           case "closed":
@@ -289,8 +314,6 @@ const DataTableComponent = () => {
       dataIndex: "payment",
       fixed: "right",
       render(value: any, record: any, index: number) {
-        console.log(value);
-
         function handleRouteChange() {
           if (record.payment === "new") {
             router.push(`orders/create?orderId=${record.orderId}`);
@@ -309,26 +332,87 @@ const DataTableComponent = () => {
           window.open(url, "_blank");
         }
 
+        async function handleApprovalTracker() {
+          let result: any = await ordersService.getApprovalLog(record.orderId);
+          let approvals = result?.data?.approvalList;
+          let timeline: any[] = [];
+          if (approvals) {
+            timeline = [
+              {
+                color: "blue",
+                dot: null,
+                label: formatUnixToDDMMYYYYWithTime(
+                  approvals.metaInfo.createdAt
+                ),
+                value: "Approval Requested",
+              },
+            ];
+            approvals.changeLog.map((item: any) => {
+              let obj = {};
+              if (item.status === "Approved") {
+                obj = {
+                  color: "green",
+                  dot: null,
+                  label: formatUnixToDDMMYYYYWithTime(item.updatedAt),
+                  value: `${item.name} (${item.role}) - Approved.`,
+                };
+              } else if (item.status === "Rejected") {
+                obj = {
+                  color: "red",
+                  dot: null,
+                  label: formatUnixToDDMMYYYYWithTime(item.updatedAt),
+                  value: `${item.name} (${item.role}) - Rejected with Remarks as ${item.remarks}.`,
+                };
+              } else {
+                obj = {
+                  color: "blue",
+                  dot: <ClockIcon width={16} height={16} />,
+                  label: formatUnixToDDMMYYYYWithTime(
+                    item.updatedAt || moment().unix()
+                  ),
+                  value: `Pending Action - ${item.name} (${item.role}).`,
+                };
+              }
+              timeline.push(obj);
+            });
+          }
+          setDrawer({ open: true, record: timeline });
+        }
+
         return (
-          <div className="w-16 flex justify-start gap-2 items-center">
-            { showButtons.view && <Tooltip placement="bottom" title="View Order Info">
-              <Button
-                className="flex justify-center items-center"
-                onClick={() => handleRouteChange()}
-                type="text"
-                icon={<Envelope width={20} height={20} />}
-              ></Button>
-            </Tooltip>}
-            { showButtons.print && <>{checkToShowPrint(value, record) && (
-              <Tooltip placement="bottom" title="Print Order">
+          <div className="w-20 flex justify-start gap-2 items-center">
+            {showButtons.view && (
+              <Tooltip placement="bottom" title="View Order Info">
                 <Button
                   className="flex justify-center items-center"
+                  onClick={() => handleRouteChange()}
                   type="text"
-                  onClick={() => goToPrintPage()}
-                  icon={<PrinterIcon width={20} height={20} />}
+                  icon={<Envelope width={20} height={20} />}
                 ></Button>
               </Tooltip>
-            )}</>}
+            )}
+            {showButtons.print && (
+              <>
+                {checkToShowPrint(value, record) && (
+                  <Tooltip placement="bottom" title="Print Order">
+                    <Button
+                      className="flex justify-center items-center"
+                      type="text"
+                      onClick={() => goToPrintPage()}
+                      icon={<PrinterIcon width={20} height={20} />}
+                    ></Button>
+                  </Tooltip>
+                )}
+              </>
+            )}
+            <Tooltip placement="bottom" title="Track Approval">
+              <Button
+                className="flex justify-center items-center"
+                type="text"
+                onClick={() => handleApprovalTracker()}
+                icon={<MapIcon width={20} height={20} />}
+              ></Button>
+            </Tooltip>
           </div>
         );
       },
@@ -339,14 +423,22 @@ const DataTableComponent = () => {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      debouncedFetchProducts({dates: filters.dateRange});
+      debouncedFetchProducts({ dates: filters.dateRange });
     })();
 
     if (getScopes) {
-      let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let pharmacyScopes = getScopes.filter(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
       if (ordersEnabled) {
-        setShowButtons((prevState: any) => ({ ...prevState, view: ordersEnabled.createOrder.config.isPharmacyViewTransactionEnable, print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable  }));
+        setShowButtons((prevState: any) => ({
+          ...prevState,
+          view: ordersEnabled.createOrder.config
+            .isPharmacyViewTransactionEnable,
+          print: ordersEnabled.createOrder.config.isPharmacyPrintInvoiceEnable,
+        }));
       }
     }
   }, [getScopes]);
@@ -354,8 +446,11 @@ const DataTableComponent = () => {
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any) => {
       let obj = {
-        customer: item.customerInfo.name,
-        mobileNumber: item.customerInfo.phoneNumber,
+        customer: item.customerInfo?.appUserInfo?.fullName || "--",
+        prismUHID: item.customerInfo.prismUHID || "",
+        mobileNumber:
+          item.customerInfo?.appUserInfo?.mobileNumber ||
+          item.customerInfo.phoneNumber,
         date: item.metaInfo.createdAt,
         items: item.lineItems.length,
         orderId: item.orderId,
@@ -382,7 +477,7 @@ const DataTableComponent = () => {
         orderType: selectType,
       };
     } else {
-      payload = {  dates: filters.dateRange, skip: page - 1, limit: pageSize };
+      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -426,7 +521,7 @@ const DataTableComponent = () => {
     filterDispatch({});
     paginationDispatch({});
     setLoading(true);
-    debouncedFetchProducts({dates: filters.dateRange});
+    debouncedFetchProducts({ dates: filters.dateRange });
   }
 
   const title = () => (
@@ -489,7 +584,12 @@ const DataTableComponent = () => {
           allowClear
           popupClassName="overflow-x-auto"
           placeholder="Select Status"
-          onChange={(e: any) => filterDispatch({ type: "selectType", value: e === undefined ? null : e })}
+          onChange={(e: any) =>
+            filterDispatch({
+              type: "selectType",
+              value: e === undefined ? null : e,
+            })
+          }
           onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
           style={{ width: "140px" }}
           className="rounded-md shadow-sm text-sm"
@@ -562,6 +662,10 @@ const DataTableComponent = () => {
     );
   }
 
+  function onDrawerClose() {
+    setDrawer({ open: false, record: [] });
+  }
+
   return (
     <div className="bg-white shadow-md rounded-md p-2">
       <DataTable
@@ -577,6 +681,40 @@ const DataTableComponent = () => {
         className="rounded-md h-inherit"
         emptyText="No Orders Found"
       />
+      <Drawer
+        title="Approvals Tracker"
+        width={500}
+        closable={true}
+        onClose={(e) => onDrawerClose()}
+        open={drawer.open}
+      >
+        {drawer.record.length > 0 ? (
+          <Timeline className="w-full" mode="left">
+            {drawer.record.map((item: any) => (
+              <Timeline.Item
+                className="w-full"
+                dot={item.dot}
+                color={item.color}
+                label={item.label}
+              >
+                {item.value}
+              </Timeline.Item>
+            ))}
+          </Timeline>
+        ) : (
+          <div className="flex flex-col items-center justify-center my-4">
+            <img
+              src="/icons/emptystate.svg"
+              alt="Empty Icon"
+              width={100}
+              height={100}
+            />
+            <span className="font-semibold mt-2 text-gray-900">
+              No Approvals Found.
+            </span>
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 };

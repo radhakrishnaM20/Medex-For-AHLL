@@ -1,50 +1,35 @@
 import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import { saveAs } from "file-saver";
-import ordersService from "../../services/orders.service";
-import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
+import { dateNew } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
-import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
 import Barcode from "react-barcode";
-import blobService from "../../services/blob.service";
 import {
   MedexOrderType,
-  MedexOrderStatus,
-  LineItemStatus,
 } from "../../models/MedexOrder";
 import moment from "moment";
-import creditNoteService from "../../services/creditNote.service";
-import jwtDecode from "jwt-decode";
-// import jwtDecode from "jwt-decode";
 
 const PharmacyInvoicepdf = ({
   userSignature,
   objOrderData,
   cancelledItemsFromOrders,
   invoiceData,
-  hasConsultation,
   headerPref,
   footerContentPref,
   creditNote,
-  creditNoteLineItemData,
   totalCreditAmt,
-  ApiData,
 }: any) => {
   const [loading, setLoading] = useState(false);
-  const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any =
+  const { orderId, authToken, facilityId }: any =
     useRouter().query;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
 
   const [headingName, setHeadingName] = useState<any>();
-  const [payment, setPayment] = useState<any>();
 
   const [consultation, setConsultation] = useState();
 
-  const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let localTotalPaidAmount = 0;
 
@@ -198,7 +183,7 @@ const PharmacyInvoicepdf = ({
       }
     }
     let invoiceTitle = "";
-    if (hasTaxItemsCount === invoiceItems.length) {
+    if (hasTaxItemsCount === invoiceItems.length && invoiceItems.length > 0) {
       invoiceTitle = "Tax Invoice";
     } else if (!isTaxFoundForAnyItem) {
       invoiceTitle = "Bill of Supply";
@@ -356,7 +341,7 @@ const PharmacyInvoicepdf = ({
   function renderDiscountedAmount(item: any, type: string) {
     if (type === "totalDiscount") {
       let orderInfo = {...item};
-      return (orderInfo?.totalAmount - orderInfo?.totalAfterDiscount).toFixed(2);
+      return (orderInfo?.dueAmount).toFixed(2);
     } else {
       let itemToCheck = [...item.returnedQuantityInfo].reverse();
       const refundItem = itemToCheck.find((item: any) => item.status === "approved");
@@ -402,6 +387,7 @@ const PharmacyInvoicepdf = ({
     let item = e.replaceAll("_", " ");
     return item;
   };
+
 
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
@@ -549,39 +535,38 @@ const PharmacyInvoicepdf = ({
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-serif">
-                              {invoiceData?.customerInfo?.name
-                                ? invoiceData?.customerInfo?.name
+                              {invoiceData?.customerInfo?.appUserInfo?.fullName || objOrderData?.customerInfo?.appUserInfo?.fullName
+                                ? invoiceData?.customerInfo?.appUserInfo?.fullName || objOrderData?.customerInfo?.appUserInfo?.fullName
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.5rem]  font-serif">
-                              {invoiceData?.customerInfo?.userInfo?.dobInEpoch
+                              {invoiceData?.customerInfo?.appUserInfo?.dobInEpoch || objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
                                 ? getAgeFromEpoch(
                                     dateNew(
-                                      invoiceData?.customerInfo?.userInfo
-                                        ?.dobInEpoch
+                                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch || objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
                                     )
                                   )
                                 : "0"}{" "}
                               /{" "}
-                              {invoiceData?.customerInfo?.userInfo.gender
-                                ? invoiceData?.customerInfo?.userInfo?.gender
+                              {invoiceData?.customerInfo?.appUserInfo.gender|| objOrderData?.customerInfo?.appUserInfo?.gender
+                                ? invoiceData?.customerInfo?.appUserInfo?.gender|| objOrderData?.customerInfo?.appUserInfo?.gender
                                 : "--"}{" "}
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {invoiceData?.customerInfo?.phoneNumber
-                                ? invoiceData?.customerInfo?.phoneNumber
+                              {invoiceData?.customerInfo?.appUserInfo?.mobileNumber|| objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+                                ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber|| objOrderData?.customerInfo?.appUserInfo?.mobileNumber
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
                               {" "}
-                              {invoiceData?.customerInfo?.address
-                                ? invoiceData?.customerInfo?.address
+                              {invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address || objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address !== "undefined"
+                                ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address || objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address
                                 : "--"}
                             </div>
 
                             <div className="lg:text-xs print:text-[.5rem]  font-serif">
-                              {invoiceData?.customerInfo?.appUserDisplayId
-                                ? invoiceData?.customerInfo?.appUserDisplayId
+                              {invoiceData?.customerInfo?.appUserDisplayId || objOrderData?.customerInfo?.appUserDisplayId
+                                ? invoiceData?.customerInfo?.appUserDisplayId || objOrderData?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
                             {objOrderData?.orderType ===
@@ -666,8 +651,8 @@ const PharmacyInvoicepdf = ({
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {" "}
-                              {invoiceData?.referralInfo?.referralName
-                                ? invoiceData?.referralInfo?.referralName
+                              {invoiceData?.referralInfo?.referralName || objOrderData?.referralInfo?.referralName
+                                ? invoiceData?.referralInfo?.referralName || objOrderData?.referralInfo?.referralName
                                 : "--"}
                             </div>
                             {objOrderData?.orderType ===
@@ -685,8 +670,8 @@ const PharmacyInvoicepdf = ({
                             </div>
 
                             <div className="lg:text-xs print:text-[.5rem] w-40 font-serif">
-                              {invoiceData?.facilityInfo?.facilityName
-                                ? invoiceData?.facilityInfo?.facilityName
+                              {invoiceData?.facilityInfo?.facilityName || objOrderData?.facilityInfo?.facilityName
+                                ? invoiceData?.facilityInfo?.facilityName || objOrderData?.facilityInfo?.facilityName
                                 : "--"}
                             </div>
                           </div>
@@ -759,7 +744,7 @@ const PharmacyInvoicepdf = ({
                             </tr>
                           </thead>
                           <tbody>
-                            {invoiceData?.lineItems?.map(
+                            {invoiceData?.lineItems?.length > 0 ? invoiceData?.lineItems?.map(
                               (item: any, index: number) => (
                                 <tr key={index}>
                                   <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
@@ -844,7 +829,92 @@ const PharmacyInvoicepdf = ({
                                   </td>
                                 </tr>
                               )
-                            )}
+                            ) : objOrderData?.lineItems?.map(
+                              (item: any, index: number) => (
+                                <tr key={index}>
+                                  <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
+                                    {index + 1}
+                                  </td>
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
+                                    {item?.chargeHeadInfo?.chargeHeadName
+                                      ? item?.chargeHeadInfo?.chargeHeadName
+                                      : "--"}
+                                  </td>
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
+                                    {item?.itemName
+                                      ? underscoreWordBreak(item?.itemName)
+                                      : "--"}
+                                  </td>
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
+                                    {item?.group?.sacNumber
+                                      ? item?.group?.sacNumber
+                                      : "--"}
+                                  </td>
+                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
+                                    {item?.quantity ? item?.quantity : "--"}
+                                  </td>
+
+                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
+                                    {" "}
+                                    {isFloat(item?.unitPrice)
+                                      ? Number(item?.unitPrice).toFixed(2)
+                                      : Number(item?.unitPrice) + ".00" ||
+                                        "0.00"}
+                                  </td>
+                                  {
+                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      {isFloat(item?.unitPrice)
+                                        ? Number(
+                                            item?.unitPrice * item.quantity
+                                          ).toFixed(2)
+                                        : (
+                                            item?.unitPrice * item.quantity
+                                          ).toFixed(2) + "" || ""}
+                                    </td>
+                                  }
+                                  {objOrderData?.orderType ===
+                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      {item.discountInfo.discount === 0
+                                        ? 0
+                                        : Number(
+                                            item.netValue -
+                                              item.totalAfterDiscount
+                                          ).toFixed(2)}
+                                    </td>
+                                  )}
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("tax", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("igst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("igst", item, "amt")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("cgst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("cgst", item, "amt")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("sgst", item, "rate")}
+                                  </td>
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    {renderTax("sgst", item, "amt")}
+                                  </td>
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
+                                    {isFloat(Number(item?.totalAfterDiscount))
+                                      ? Number(
+                                          item?.totalAfterDiscount
+                                        ).toFixed(2)
+                                      : Number(item?.totalAfterDiscount) +
+                                          ".00" || "0.00"}
+                                  </td>
+                                </tr>
+                              )
+                            )} 
                           </tbody>
                         </table>
                       </div>
@@ -865,7 +935,7 @@ const PharmacyInvoicepdf = ({
                                   Department
                                 </th>
                                 <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Cancelled Items
+                                  Returned Items
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                   SAC Code
@@ -1146,11 +1216,11 @@ const PharmacyInvoicepdf = ({
                               </div>
                               <div>
                                 <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-2 font-bold">
-                                  {isFloat(Number(invoiceData?.totalAmount))
-                                    ? Number(invoiceData?.totalAmount).toFixed(
+                                  {isFloat(Number(invoiceData?.totalAmount || objOrderData?.totalAmount))
+                                    ? Number(invoiceData?.totalAmount || objOrderData?.totalAmount).toFixed(
                                         2
                                       )
-                                    : Number(invoiceData?.totalAmount) +
+                                    : Number(invoiceData?.totalAmount || objOrderData?.totalAmount) +
                                         ".00" || "0.00"}
                                 </div>
                                 {objOrderData?.orderType !==
@@ -1158,7 +1228,7 @@ const PharmacyInvoicepdf = ({
                                 (objOrderData?.payments ||
                                   invoiceData?.payments) ? (
                                   <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    { renderDiscountedAmount(objOrderData, "totalDiscount") }
+                                   { renderDiscountedAmount(objOrderData, "totalDiscount") }
                                   </div>
                                 ) : null}
 

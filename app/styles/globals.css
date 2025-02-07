@@ -32,6 +32,9 @@
 #nprogress {
     pointer-events: none;
 }
+.z-9 {
+    z-index: 9 !important;
+}
 
 #nprogress .bar {
     background: #29d;

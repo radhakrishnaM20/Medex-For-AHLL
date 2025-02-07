@@ -165,8 +165,6 @@ const AddCustomer = ({
     }
   }
 
-  function handleChanges() {}
-
   function changeDatePicker(e: any): void {
     form.setFieldValue("dateOfBirth", e);
     dispatch({ type: "dob", value: e });
@@ -214,7 +212,6 @@ const AddCustomer = ({
       <Form
         form={form}
         name="customer-form"
-        onFieldsChange={handleChanges}
         onFinish={onSubmit}
       >
         <div className="mb-2 text-lg border-b-2 border-gray-200">
@@ -360,33 +357,32 @@ const AddCustomer = ({
                   )}
                 </label>
                 {(() => {
-                  switch (inputField.field) {
-                    case "input":
-                      return (
-                        <>
-                          {inputField.label === "pincode" ? (
-                            <Form.Item name={`${inputField.label}`}>
-                              <PinCodeComponent
-                                ref={pincodeRef}
-                                customerInfo={customerInfo}
-                                mode="edit"
-                                setValue={form.setFieldValue}
-                              />
-                            </Form.Item>
-                          ) : (
-                            <Form.Item name={`${inputField.label}`}>
-                              <Input
-                                maxLength={inputField.maxLength}
-                                className="rounded-md"
-                                placeholder={`Enter ${convertString(
-                                  inputField.label
-                                )}`}
-                                style={{ height: "32px" }}
-                              />
-                            </Form.Item>
-                          )}
-                        </>
-                      );
+                  if (inputField.field === "input") {
+                    return (
+                      <>
+                        {inputField.label === "pincode" ? (
+                          <Form.Item name={`${inputField.label}`}>
+                            <PinCodeComponent
+                              ref={pincodeRef}
+                              customerInfo={customerInfo}
+                              mode="edit"
+                              setValue={form.setFieldValue}
+                            />
+                          </Form.Item>
+                        ) : (
+                          <Form.Item name={`${inputField.label}`}>
+                            <Input
+                              maxLength={inputField.maxLength}
+                              className="rounded-md"
+                              placeholder={`Enter ${convertString(
+                                inputField.label
+                              )}`}
+                              style={{ height: "32px" }}
+                            />
+                          </Form.Item>
+                        )}
+                      </>
+                    );
                   }
                 })()}
               </div>

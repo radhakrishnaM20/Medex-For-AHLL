@@ -410,27 +410,27 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                                 {cashPdfData?.customerInfo?.fullName
                                   ? cashPdfData?.customerInfo?.fullName
-                                  : (cashPdfData?.customerInfo?.name ? cashPdfData?.customerInfo?.name : "--")}
+                                  : (cashPdfData?.customerInfo?.appUserInfo?.fullName ? cashPdfData?.customerInfo?.appUserInfo?.fullName : "--")}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
                                   ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
-                                  : (cashPdfData?.customerInfo?.userInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.userInfo?.dobInEpoch)) :  "--")}{" "}
+                                  : (cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch)) :  "--")}{" "}
                                 /{" "}
                                 {cashPdfData?.customerInfo?.gender
                                   ? cashPdfData?.customerInfo?.gender
-                                  : cashPdfData?.customerInfo?.userInfo?.gender ? cashPdfData?.customerInfo?.userInfo?.gender : "--"}{" "}
+                                  : cashPdfData?.customerInfo?.appUserInfo?.gender ? cashPdfData?.customerInfo?.appUserInfo?.gender : "--"}{" "}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {cashPdfData?.customerInfo?.phone
                                   ? cashPdfData?.customerInfo?.phone
-                                  : cashPdfData?.customerInfo?.phoneNumber ? cashPdfData?.customerInfo?.phoneNumber : "--"}
+                                  : cashPdfData?.customerInfo?.appUserInfo?.mobileNumber ? cashPdfData?.customerInfo?.appUserInfo?.mobileNumber : "--"}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                                 {" "}
                                 {cashPdfData?.customerInfo?.address
                                   ? cashPdfData?.customerInfo?.address
-                                  : "--"}
+                                  : (cashPdfData?.customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : cashPdfData?.customerInfo?.appUserInfo?.temporaryAddress?.address)}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {cashPdfData?.customerInfo?.appUserDisplayId

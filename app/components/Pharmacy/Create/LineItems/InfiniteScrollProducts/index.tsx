@@ -7,7 +7,7 @@ import ProductData from "../Products";
 
 import "antd/dist/antd.css";
 
-const InfiniteScrollAutoComplete = (props: { disabled: boolean }) => {
+const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: string }) => {
   // state variables
   const { productsInFacility } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
@@ -58,7 +58,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean }) => {
           setOptions([...productsInFacility]);
           setValue(null);
         }}
-        className="sm:w-2/3 md:w-2/3 lg:w-2/3 xl:w-1/2"
+        className={props.className}
       />
       <ProductData
         setRefChange={handleEmpty}

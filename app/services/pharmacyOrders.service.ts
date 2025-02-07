@@ -40,6 +40,51 @@ class PharmacyOrdersService {
     }
   };
 
+  // get EMR-leads
+  async getEMRLeads(payload: any): Promise<any[]> {
+    try {
+      const { limit, skip, orderType, dates, leadId } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      // if (search) params.append("search", search);
+      if (skip) params.append("skip", skip);
+      if (orderType) params.append("orderType", orderType);
+      if (dates) params.append("dates", dates);
+      if (leadId) params.append("leadId", leadId);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getEMRLeads}${queryString}`});
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      return [];
+    }
+  };
+
+  // update EMR-leads
+  async updateEMRLead(payload: any): Promise<any> {
+    try {
+      const { leadId, orderId } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+
+      if (leadId) params.append("lead", leadId);
+      if (orderId) params.append("order", orderId);
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      let result: any = await axios({ method: HTTP_METHODS.PATCH, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getEMRLeads}${queryString}`});
+      return result;
+    } catch (error: any) {
+      console.error(error);
+      return error;
+    }
+  }
+
   // get customer due orders list
   async getCustomerDueOrders(mobile: string) {
     try {

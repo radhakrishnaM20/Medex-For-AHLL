@@ -208,6 +208,7 @@ const OrderDiscountPendingView = () => {
                 value={rejectInfo}
                 onChange={(e: any) => {
                   setRejectInfo(e.target.value);
+                  setHandleDisable(false);
                   setShowError(e.target.value.length === 0 ? true : false);
                 }}
                 className={`rounded-md w-60 ${
@@ -243,7 +244,7 @@ const OrderDiscountPendingView = () => {
               ) : (
                 <Statistic
                   title={"Customer Name:"}
-                  value={`${orderInfo?.customerInfo?.name}`}
+                  value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
                 />
               )}
               {loading ? (
@@ -252,7 +253,7 @@ const OrderDiscountPendingView = () => {
                 <Statistic
                   title={"Phone Number:"}
                   formatter={(value: any) => value}
-                  value={`${orderInfo?.customerInfo?.phoneNumber}`}
+                  value={`${orderInfo?.customerInfo?.appUserInfo?.mobileNumber || "--"}`}
                 />
               )}
               {orderInfo?.referralInfo &&

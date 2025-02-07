@@ -45,10 +45,10 @@ const DataTable = (props: DataTableProps) => {
         className={className}
         locale={{
           emptyText: (
-            <Empty
-              className="flex flex-col justify-center items-center"
-              description={emptyText}
-            ></Empty>
+            <div className="flex flex-col items-center justify-center my-4">
+              <img src="/icons/emptystate.svg" alt="Empty Icon" width={100} height={100} />
+              <span className="font-semibold mt-2 text-gray-900">{emptyText}</span>
+            </div>
           ),
         }}
       />

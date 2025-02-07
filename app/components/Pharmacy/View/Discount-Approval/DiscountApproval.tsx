@@ -120,7 +120,7 @@ const DiscountApproval = () => {
             return (
               <Badge
                 status="warning"
-                text="Cancellation In Progress"
+                text="Return In Progress"
                 className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
               />
             );
@@ -181,6 +181,7 @@ const DiscountApproval = () => {
     {
       title: "Action",
       key: "action",
+      fixed: "right",
       render(value: any, record: any, index: number) {
         function handleRouteChange() {
           router.push(
@@ -204,7 +205,6 @@ const DiscountApproval = () => {
     },
   ];
   const pharmacyOrdersService = new PharmacyOrdersService();
-  const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
@@ -213,13 +213,16 @@ const DiscountApproval = () => {
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any) => {
       let obj = {
-        customer: item.customerInfo.name,
-        mobileNumber: item.customerInfo.phoneNumber,
+        customer: item.customerInfo?.appUserInfo?.fullName || "--",
+        prismUHID: item.customerInfo.prismUHID || "",
+        mobileNumber: item.customerInfo?.appUserInfo?.mobileNumber || item.customerInfo.phoneNumber,
         date: item.metaInfo.createdAt,
         items: item.lineItems.length,
         orderId: item.orderId,
+        billId: item.orderBillId,
         orderDisplayId: item.orderDisplayId,
         payment: item.status,
+        changelog: item.changelog,
         total: item.amountPaid,
       };
       return obj;
@@ -250,22 +253,23 @@ const DiscountApproval = () => {
       ApprovalType?.PHARMACY_DISCOUNT_APPROVAL
     );
     const pharmacyApprovalList =
-      pharmacyApprovalResponse?.data?.approvalList || [];
+    pharmacyApprovalResponse?.data?.approvalList || [];
     approvals = [...pharmacyApprovalList];
     let cancellationInProgress: any = [...approvals];
     if (search !== "") {
       cancellationInProgress = cancellationInProgress.filter((item: any) => {
         return (
           item.orderDisplayId.toLowerCase().startsWith(search.toLowerCase()) ||
-          item.customerInfo.name
-            .toLowerCase()
-            .startsWith(search.toLowerCase()) ||
-          item.customerInfo.phoneNumber.includes(search)
+          (item?.customerInfo?.name || item.customerInfo?.appUserInfo?.fullName)
+          .toLowerCase()
+          .startsWith(search.toLowerCase()) ||
+          (item?.customerInfo?.phoneNumber || item?.customerInfo?.appUserInfo?.mobileNumber).includes(search)
         );
       });
     }
+    let data = convertResponseToTableObj(cancellationInProgress)
     setCancellationInProgress(
-      convertResponseToTableObj(cancellationInProgress)
+      data
     );
     setLoading(false);
   }
@@ -340,15 +344,15 @@ const DiscountApproval = () => {
           bordered
           scroll={{ x: "max-content" }}
           pagination={false}
-          dataSource={tableData}
+          dataSource={cancellationInProgress}
           rowClassName={""}
           className="rounded-md h-max"
           locale={{
             emptyText: (
-              <Empty
-                className="flex flex-col justify-center items-center"
-                description="No Data Found"
-              ></Empty>
+              <div className="flex flex-col items-center justify-center my-4">
+                <img src="/icons/emptystate.svg" alt="Empty Icon" width={100} height={100} />
+                <span className="font-semibold mt-2 text-gray-900">No Orders Found.</span>
+            </div>
             ),
           }}
         />

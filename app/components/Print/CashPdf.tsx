@@ -441,11 +441,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   }
 
   return (
-    <>
       <div className={styles.media}>
         <div className="p-4  bg-white">
           <div className="flex print:top-2 print:h-[6rem] print:-pt-[0.375rem]">
-            <img className="print:w-[49rem]" src={headerPref} />
+            <img className="print:w-[49rem]" src={headerPref} alt="header-logo" />
           </div>
           <div className="border border-gray-900"></div>
           <div className="flex flex-col  ">
@@ -465,217 +464,211 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           </div>
           <div className="mt-6">
             <div className="flex justify-between">
-              <>
-                <div className="flex gap-2">
-                  <div className="">
-                    <div className="font-semibold lg:text-xs  print:text-[.6rem]  font-serif">
-                      Name
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold lg:text-xs  print:text-[.6rem]">
-                      Age/Gender
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
-                      Contact No
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
-                      Address
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold lg:text-xs  print:text-[.6rem] font-serif">
-                      Referred by
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
-                      Department
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
-                      Rate Plan
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
-                      Sponsor
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
+              <div className="flex gap-2">
+                <div className="">
+                  <div className="font-semibold lg:text-xs  print:text-[.6rem]  font-serif">
+                    Name<span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
                   </div>
-
-                  <div className="lg:ml-6 ">
-                    <div className="lg:text-xs capitalize  print:text-[.6rem] break-all font-serif">
-                    {cashPdfData?.customerInfo?.fullName
-                                  ? cashPdfData?.customerInfo?.fullName
-                                  : (cashPdfData?.customerInfo?.name ? cashPdfData?.customerInfo?.name : "--")}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem] font-serif">
-                    {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
-                                  ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
-                                  : (cashPdfData?.customerInfo?.userInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.userInfo?.dobInEpoch)) :  "--")}{" "}
-                                /{" "}
-                                {cashPdfData?.customerInfo?.gender
-                                  ? cashPdfData?.customerInfo?.gender
-                                  : cashPdfData?.customerInfo?.userInfo?.gender ? cashPdfData?.customerInfo?.userInfo?.gender : "--"}{" "}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                    {cashPdfData?.customerInfo?.phone
-                                  ? cashPdfData?.customerInfo?.phone
-                                  : cashPdfData?.customerInfo?.phoneNumber ? cashPdfData?.customerInfo?.phoneNumber : "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem] capitalize font-serif">
-                      {cashPdfData?.customerInfo?.address
-                        ? cashPdfData?.customerInfo?.address
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {/* {invoiceData?.referralInfo?.referralType == "Doctor"
-                        ? invoiceData?.referralInfo?.referralName || "--"
-                        : "Self"} */}
-
-                      {cashPdfData?.referralInfo?.referralName
-                        ? cashPdfData?.referralInfo?.referralName
-                        : "--"}
-                    </div>
-
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                    { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
-                      {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
-                      ? invoiceData?.lineItems?.departmentInfo?.departmentName
-                      : "--"} */}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
-                        ? cashPdfData?.lineItems?.[0]?.rateCardInfo
-                            ?.rateCardName
-                        : cashPdfData?.lineItems?.[1]?.rateCardInfo
-                            ?.rateCardName || "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem] break-words font-serif">
-                      {cashPdfData?.employerInfo?.employerName
-                        ? cashPdfData?.employerInfo?.employerName
-                        : "--"}
-                    </div>
+                  <div className="font-serif font-semibold lg:text-xs  print:text-[.6rem]">
+                    Age/Gender<span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                    Contact No<span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                    Address
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold lg:text-xs  print:text-[.6rem] font-serif">
+                    Referred by
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                    Department
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                    Rate Plan
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                    Sponsor
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
                   </div>
                 </div>
-                <div className="pr-6 flex gap-2">
-                  <div>
-                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                      Receipt No
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                      Receipt Date
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-serif  font-semibold lg:text-xs  print:text-[.6rem]">
-                      UHID
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                      Visit ID
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                      Reg Date
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                      Center
-                      <span className="font-serif lg:text-xs print:text-[.6rem]">
-                        :
-                      </span>
-                    </div>
-                    {cashPdfData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
-                        Emp No/Auth Code
-                        <span className="font-serif lg:text-xs print:text-[.6rem]">
-                          :
-                        </span>
-                      </div>
-                    ) : null}
+
+                <div className="lg:ml-6 ">
+                  <div className="lg:text-xs capitalize  print:text-[.6rem] break-all font-serif">
+                  {cashPdfData?.customerInfo?.fullName
+                                ? cashPdfData?.customerInfo?.fullName
+                                : (cashPdfData?.customerInfo?.appUserInfo?.fullName ? cashPdfData?.customerInfo?.appUserInfo?.fullName : "--")}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem] font-serif">
+                  {cashPdfData?.customerInfo?.dobInEpoch && getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.dobInEpoch))
+                                : (cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch ? getAgeFromEpoch(dateNew(cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch)) :  "--")}{" "}
+                              /{" "}
+                              {cashPdfData?.customerInfo?.gender
+                                ? cashPdfData?.customerInfo?.gender
+                                : cashPdfData?.customerInfo?.appUserInfo?.gender ? cashPdfData?.customerInfo?.appUserInfo?.gender : "--"}{" "}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                  {cashPdfData?.customerInfo?.phone
+                                ? cashPdfData?.customerInfo?.phone
+                                : cashPdfData?.customerInfo?.appUserInfo?.mobileNumber ? cashPdfData?.customerInfo?.appUserInfo?.mobileNumber : "--"}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem] capitalize font-serif">
+                    {cashPdfData?.customerInfo?.address
+                      ? cashPdfData?.customerInfo?.address
+                      : (cashPdfData?.customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : cashPdfData?.customerInfo?.appUserInfo?.temporaryAddress?.address)}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {/* {invoiceData?.referralInfo?.referralType == "Doctor"
+                      ? invoiceData?.referralInfo?.referralName || "--"
+                      : "Self"} */}
+
+                    {cashPdfData?.referralInfo?.referralName
+                      ? cashPdfData?.referralInfo?.referralName
+                      : "--"}
                   </div>
 
-                  <div className="lg:ml-6">
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {payment?.[0]?.paymentDisplayId
-                        ? payment?.[0]?.paymentDisplayId
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {/* {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment
-                          .unix(payment?.paymentlist?.paymentDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                      : "--"} */}
-                      {/* {dateNew(new Date(payment?.paymentlist?.paymentDate))}
-                      {dateNew(payment?.paymentlist?.paymentDate)
-                      ? moment
-                          .unix(payment?.paymentlist?.paymentDate)
-                          .format(" h:mm A")
-                      : "--"} */}
-                      {moment(payment?.[0]?.paymentDate).format("lll")}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {cashPdfData?.customerInfo?.appUserDisplayId
-                        ? cashPdfData?.customerInfo?.appUserDisplayId
-                        : "--"}
-                    </div>
-
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {cashPdfData?.visitDisplayId
-                        ? cashPdfData?.visitDisplayId
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {dateNew(cashPdfData?.openInfo?.openedAt)
-                        ? dateNew(cashPdfData?.openInfo?.openedAt)
-                        : "--"}
-                    </div>
-                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                      {cashPdfData?.facilityInfo?.facilityName
-                        ? cashPdfData?.facilityInfo?.facilityName
-                        : "--"}
-                    </div>
-                    {cashPdfData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
-                      <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                        {" "}
-                        {cashPdfData?.employerInfo?.employeeId
-                          ? cashPdfData?.employerInfo?.employeeId
-                          : "--"}
-                      </div>
-                    ) : null}
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                  { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
+                    {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
+                    ? invoiceData?.lineItems?.departmentInfo?.departmentName
+                    : "--"} */}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
+                      ? cashPdfData?.lineItems?.[0]?.rateCardInfo
+                          ?.rateCardName
+                      : cashPdfData?.lineItems?.[1]?.rateCardInfo
+                          ?.rateCardName || "--"}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem] break-words font-serif">
+                    {cashPdfData?.employerInfo?.employerName
+                      ? cashPdfData?.employerInfo?.employerName
+                      : "--"}
                   </div>
                 </div>
-              </>
-              {/* ))} */}
+              </div>
+              <div className="pr-6 flex gap-2">
+                <div>
+                  <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                    Receipt No
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                    Receipt Date
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-serif  font-semibold lg:text-xs  print:text-[.6rem]">
+                    UHID
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                    Visit ID
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                    Reg Date
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                    Center
+                    <span className="font-serif lg:text-xs print:text-[.6rem]">
+                      :
+                    </span>
+                  </div>
+                  {cashPdfData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="font-semibold  lg:text-xs  print:text-[.6rem] font-serif">
+                      Emp No/Auth Code
+                      <span className="font-serif lg:text-xs print:text-[.6rem]">
+                        :
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="lg:ml-6">
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {payment?.[0]?.paymentDisplayId
+                      ? payment?.[0]?.paymentDisplayId
+                      : "--"}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {/* {dateNew(payment?.paymentlist?.paymentDate)
+                    ? moment
+                        .unix(payment?.paymentlist?.paymentDate)
+                        .format(" MMM Do, YYYY, h:mm A")
+                    : "--"} */}
+                    {/* {dateNew(new Date(payment?.paymentlist?.paymentDate))}
+                    {dateNew(payment?.paymentlist?.paymentDate)
+                    ? moment
+                        .unix(payment?.paymentlist?.paymentDate)
+                        .format(" h:mm A")
+                    : "--"} */}
+                    {moment(payment?.[0]?.paymentDate).format("lll")}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {cashPdfData?.customerInfo?.appUserDisplayId
+                      ? cashPdfData?.customerInfo?.appUserDisplayId
+                      : "--"}
+                  </div>
+
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {cashPdfData?.visitDisplayId
+                      ? cashPdfData?.visitDisplayId
+                      : "--"}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {dateNew(cashPdfData?.openInfo?.openedAt)
+                      ? dateNew(cashPdfData?.openInfo?.openedAt)
+                      : "--"}
+                  </div>
+                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                    {cashPdfData?.facilityInfo?.facilityName
+                      ? cashPdfData?.facilityInfo?.facilityName
+                      : "--"}
+                  </div>
+                  {cashPdfData?.orderType ===
+                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                    <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                      {" "}
+                      {cashPdfData?.employerInfo?.employeeId
+                        ? cashPdfData?.employerInfo?.employeeId
+                        : "--"}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             </div>
             <div className="flex justify-between  mt-8">
               <div className="">
@@ -798,7 +791,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           </div>
         </div>
       </div>
-    </>
   );
 };
 export default CashPdf;

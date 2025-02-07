@@ -25,7 +25,7 @@ class TabNames {
   static VALUETRANSFER = "Value Transfer"
   static RATECARD_APPROVAL = "RateCard Approvals"
   static PHARMACY = "Pharmacy Cancellation";
-  static PHARMACY_DISCOUNT = "Phamracy Pending Discount Orders"
+  static PHARMACY_DISCOUNT = "Pharmacy Pending Discount Orders"
 }
 
 

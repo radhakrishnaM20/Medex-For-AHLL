@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Badge, Button, ConfigProvider, DatePicker, Empty, Input, PaginationProps, Statistic, Table, TableProps, Tooltip } from "antd";
+import { Badge, Button, ConfigProvider, Empty, Input, Statistic, Table, TableProps, Tooltip } from "antd";
 import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 
 import { useAppSelector } from "../../../redux/hooks";
@@ -26,14 +26,11 @@ const FilterModeForDataReducer = (state: any, action: any) => {
 };
 
 function CancellationPharmacysDashboard() {
-    const { RangePicker } = DatePicker;
     const router: NextRouter = useRouter();
     const [cancellationInProgress, setCancellationInProgress] = useState([]);
     const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-    const [datePanel, setDatePanel] = useState<boolean>(false);
     const [loading, setLoading] = useState(false);
 
-    const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -58,6 +55,14 @@ function CancellationPharmacysDashboard() {
         ),
         fixed: "left",
         },
+        {
+            title: "Invoice ID",
+            dataIndex: "invoiceId",
+            key: "invoiceId",
+            render: (value: any, record: any) => (
+                <div className="min-w-32 w-32">{value}</div>
+            ),
+            },
         {
         title: "Mobile Number",
         dataIndex: "mobileNumber",
@@ -91,18 +96,16 @@ function CancellationPharmacysDashboard() {
         className: "w-40",
         key: "payment",
         render(value: any) {
-            switch (value) {
-            case "Cancellation_In_Progress":
+            if (value === MedexOrderStatus.CANCELLATION_IN_PROGRESS) {
                 return (
                 <Badge
                     status="warning"
-                    text="Cancellation In Progress"
+                    text="Return In Progress"
                     className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
                 />
                 );
-            default:
-                break;
             }
+            return <></>;
         },
         },
         {
@@ -132,6 +135,7 @@ function CancellationPharmacysDashboard() {
         {
         title: "Action",
         key: "action",
+        fixed: "right",
         render(value: any, record: any, index: number) {
             function handleRouteChange() {
                 router.push(`/pharmacy/orders/cancel/pharmacycancelprogresspage?orderId=${record.orderId}`);
@@ -161,12 +165,13 @@ function CancellationPharmacysDashboard() {
     function convertResponseToTableObj(data: any[]): any {
         let tableData: any[] = data?.map((item: any) => {
         let obj = {
-            customer: item.customerInfo.name,
-            mobileNumber: item.customerInfo.phoneNumber,
+            customer: item.customerInfo?.appUserInfo?.fullName || "--",
+            mobileNumber: item?.customerInfo?.appUserInfo?.mobileNumber || "--",
             date: item.metaInfo.createdAt,
             items: item.lineItems.length,
             orderId: item.orderId,
             orderDisplayId: item.orderDisplayId,
+            invoiceId: item?.orderBillId || "--",
             payment: item.status,
             total: item.totalAmount,
         };
@@ -281,10 +286,10 @@ function CancellationPharmacysDashboard() {
                 className="rounded-md h-inherit"
                 locale={{
                 emptyText: (
-                    <Empty
-                    className="flex flex-col justify-center items-center"
-                    description="No Data Found"
-                    ></Empty>
+                    <div className="flex flex-col items-center justify-center my-4">
+                        <img src="/icons/emptystate.svg" alt="Empty Icon" width={100} height={100} />
+                        <span className="font-semibold mt-2 text-gray-900">No Orders Found.</span>
+                    </div>
                 ),
                 }}
             />

@@ -140,7 +140,7 @@ export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
     second: "2-digit",
     hour12: true, // Use 12-hour format with AM/PM
     timeZone: "Asia/Kolkata", // Specify the timezone
-    weekday: "long", // Full name of the weekday
+    // weekday: "long", // Full name of the weekday
   };
 
   return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
@@ -175,54 +175,56 @@ export function getDirtyValues(original: any, current: any): boolean {
 
 export function lineItemsFormat(data: any) {
   let result: any[] = [];
-  let itemsArr = [...data];
-  itemsArr.forEach((item: any) => {
-    let obj = {
-      batchInfo: {
-        batchNo: item.batch_no,
-        gstPer: Number(item.gst_per),
-        igst: item.igst,
-        sgst: item.sgst,
-        cgst: item.cgst,
-        expiryDate: item.expiry_date,
-        availableQuantity: item.available_quantity,
-      },
-      cancelRequestRaised: false,
-      chargeHeadInfo: {},
-      discountInfo: {
-        discount: 0,
-        discountType: DiscountType?.PERCENTAGE,
-        isDiscountApplicable: true,
-        discountRule: [],
-      },
-      group: {},
-      inclusions: [],
-      itemCode: item.item_code,
-      packSize: item.packSize,
-      saleUOM: item.uom,
-      itemDescription: "",
-      itemId: item.itemId,
-      itemName: item.item_name,
-      hsnCode: item?.id_hsn_code || "",
-      itemType: "pharmacy",
-      netValue: 0, // price + tax
-      price: 0,
-      quantity: 0,
-      status: "created",
-      statusLog: [],
-      subGroup: {},
-      targetFacilityInfo: {},
-      taxAmount: 0,
-      taxAmounts: [],
-      taxGroupInfo: {},
-      taxAfterDiscount: 0,
-      totalAfterDiscount: 0,
-      unitPrice: item.ucp,
-      mrp: item.mrp,
-      priceAfterDiscount: 0,
-    };
-    result.push(obj);
-  });
+  if (data) {
+    let itemsArr = [...data];
+    itemsArr.forEach((item: any) => {
+      let obj = {
+        batchInfo: {
+          batchNo: item.batch_no,
+          gstPer: Number(item.gst_per),
+          igst: item.igst,
+          sgst: item.sgst,
+          cgst: item.cgst,
+          expiryDate: item.expiry_date,
+          availableQuantity: item.available_quantity,
+        },
+        cancelRequestRaised: false,
+        chargeHeadInfo: {},
+        discountInfo: {
+          discount: 0,
+          discountType: DiscountType?.PERCENTAGE,
+          isDiscountApplicable: true,
+          discountRule: [],
+        },
+        group: {},
+        inclusions: [],
+        itemCode: item.item_code,
+        packSize: item.packSize,
+        saleUOM: item.uom,
+        itemDescription: "",
+        itemId: item.itemId,
+        itemName: item.item_name,
+        hsnCode: item?.id_hsn_code || "",
+        itemType: "pharmacy",
+        netValue: 0, // price + tax
+        price: 0,
+        quantity: 0,
+        status: "created",
+        statusLog: [],
+        subGroup: {},
+        targetFacilityInfo: {},
+        taxAmount: 0,
+        taxAmounts: [],
+        taxGroupInfo: {},
+        taxAfterDiscount: 0,
+        totalAfterDiscount: 0,
+        unitPrice: item.ucp,
+        mrp: item.mrp,
+        priceAfterDiscount: 0,
+      };
+      result.push(obj);
+    });
+  }
   return result;
 }
 

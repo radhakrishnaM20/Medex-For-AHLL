@@ -18,7 +18,10 @@ import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../redux/store";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
-import { convertIntoOrderObj } from "../../../../utilities/commons";
+import {
+  convertIntoOrderObj,
+  lineItemsFormat,
+} from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
@@ -30,9 +33,14 @@ const LineItemsComponent = memo(() => {
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { customerInfo, products, activeOrder, activeDiscount } = useAppSelector((state: RootState) => state.pharmacyOrders);
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const { customerInfo, products, activeOrder, activeDiscount } =
+    useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
-  const [openProductSearchModal, setOpenProductSearchModal] = useState<boolean>(false);
+  const [openProductSearchModal, setOpenProductSearchModal] =
+    useState<boolean>(false);
   const [productsAvailable, setProductsAvailable] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
@@ -70,7 +78,10 @@ const LineItemsComponent = memo(() => {
         dispatch(addProductsToOrder(filterProds));
       }
     } else {
-      message.error("One line item is required in the order; you cannot leave line items empty.", 5)
+      message.error(
+        "One line item is required in the order; you cannot leave line items empty.",
+        5
+      );
     }
   }
 
@@ -95,7 +106,7 @@ const LineItemsComponent = memo(() => {
       fixed: "left",
       width: 200,
       render(value: any, record: any, index: any) {
-        return <div style={{ width: "200px" }}>{value}</div>;
+        return <div style={{ minWidth: "200px" }}>{value}</div>;
       },
     },
     {
@@ -113,7 +124,7 @@ const LineItemsComponent = memo(() => {
       title: "HSN Code",
       width: 140,
       render(value, record, index) {
-        return <div>{value.length > 0 ? value : "--"}</div>
+        return <div>{value.length > 0 ? value : "--"}</div>;
       },
     },
     {
@@ -190,7 +201,7 @@ const LineItemsComponent = memo(() => {
       title: "Pkg Size",
       width: 100,
       render(value, record, index) {
-        return <div>{value}</div>
+        return <div>{value}</div>;
       },
     },
     {
@@ -199,24 +210,63 @@ const LineItemsComponent = memo(() => {
       title: "Sale UOM",
       width: 100,
       render(value, record, index) {
-        return <div>{value}</div>  
+        return <div>{value}</div>;
+      },
+    },
+    // {
+    //   title: "Tax",
+    //   dataIndex: "gst_per",
+    //   key: "gst_per",
+    //   children: [
+    //   ],
+    // },
+    {
+      key: "igst",
+      dataIndex: "igst",
+      title: "IGST(%)",
+      width: 100,
+      render(value, record, index) {
+        return (
+          <Statistic
+            value={record.batchInfo.igst}
+            valueStyle={{ fontSize: "14px" }}
+            precision={2}
+            suffix={"%"}
+          />
+        );
       },
     },
     {
-      title: "Tax",
-      dataIndex: "gst_per",
-      key: "gst_per",
-      children: [
-        { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-        }, },
-        { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-        }, },
-        { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
-          return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-        }, },
-      ],
+      key: "cgst",
+      dataIndex: "cgst",
+      title: "CGST(%)",
+      width: 100,
+      render(value, record, index) {
+        return (
+          <Statistic
+            value={record.batchInfo.cgst}
+            valueStyle={{ fontSize: "14px" }}
+            precision={2}
+            suffix={"%"}
+          />
+        );
+      },
+    },
+    {
+      key: "sgst",
+      dataIndex: "sgst",
+      title: "SGST(%)",
+      width: 100,
+      render(value, record, index) {
+        return (
+          <Statistic
+            value={record.batchInfo.sgst}
+            valueStyle={{ fontSize: "14px" }}
+            precision={2}
+            suffix={"%"}
+          />
+        );
+      },
     },
     {
       title: "Total Tax Amount",
@@ -251,6 +301,7 @@ const LineItemsComponent = memo(() => {
     {
       title: "Total",
       dataIndex: "netValue",
+      fixed: "right",
       key: "netValue",
       render: (value: any, record: any) => {
         if (record.discountInfo?.isDiscountApplicable) {
@@ -280,6 +331,7 @@ const LineItemsComponent = memo(() => {
       title: "Actions",
       dataIndex: "",
       key: "",
+      fixed: "right",
       render(value: any, record: any, index: any) {
         return (
           <div className="flex gap-1 w-24 items-center">
@@ -310,6 +362,28 @@ const LineItemsComponent = memo(() => {
 
   const [columnVals, setColumnVals] = useState<any[]>([...columns]);
 
+  async function getLeadsInfo() {
+    let lineItemsArr: any[] = [];
+    debugger;
+    for (const lineItem of activeOrder.lineItems) {
+      let result: any = await pharmacyUsersService.searchProductsInFacility({
+        facility: decodedTokenInfo.facility.facilityDisplayId,
+        search: lineItem.skuId,
+      });
+      let lineItemObj = lineItemsFormat(result.items_data);
+      lineItemObj = lineItemObj.map((child: any) => {
+        child.batchInfo = {
+          ...child.batchInfo,
+          prescribedQuantity: lineItem.quantity,
+        };
+        return {...child};
+      });
+      lineItemsArr.push(...lineItemObj);
+    }
+    setEditProduct(lineItemsArr);
+    setOpenProductSearchModal(true);
+  }
+
   // side-effects
   useEffect(() => {
     setLoading(true);
@@ -319,6 +393,8 @@ const LineItemsComponent = memo(() => {
         setProductsAvailable(products);
         setLoading(false);
       }
+    } else if (router.query?.lead) {
+      setLoading(false);
     } else {
       if (products) {
         setProductsAvailable(products);
@@ -330,6 +406,9 @@ const LineItemsComponent = memo(() => {
 
   useEffect(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
+      if (router.query?.lead) {
+        getLeadsInfo();
+      }
       if (
         activeDiscount.discountStatus === "Approved" ||
         activeDiscount.discountStatus === "Discount_Pending"
@@ -385,6 +464,15 @@ const LineItemsComponent = memo(() => {
           count += parseFloat(product.netValue);
         });
         break;
+      case "tax":
+        productsAvailable?.forEach((product: any) => {
+          if (product.discountInfo?.isDiscountApplicable) {
+            count += parseFloat(product.taxAmount);
+            return;
+          }
+          count += parseFloat(product.taxAmount);
+        });
+        break;
       default:
         break;
     }
@@ -394,9 +482,10 @@ const LineItemsComponent = memo(() => {
   return (
     <>
       <div className="flex flex-col gap-4">
-        <div className="flex w-full px-4 pt-4">
+        <div className="grid grid-cols-2 px-4 pt-4 gap-4">
           <InfiniteScrollAutoComplete
-            disabled={Object.keys(customerInfo).length === 0 || disable}
+            disabled={(customerInfo && Object.keys(customerInfo).length === 0) || disable}
+            className="w-full"
           />
         </div>
         <DataTable
@@ -405,7 +494,7 @@ const LineItemsComponent = memo(() => {
             `${record.itemCode}-${record.batchInfo.batchNo}`
           }
           dataSource={productsAvailable}
-          scrollY={240}
+          scrollY={340}
           columns={columnVals}
           className="rounded-none"
           emptyText="No Line Items Found"
@@ -415,7 +504,7 @@ const LineItemsComponent = memo(() => {
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
             <Col style={{ textAlign: "right" }}>
               <Statistic
-                title="Total Amount"
+                title="Gross Amount"
                 prefix={<RupeeIcon width={16} height={16} />}
                 value={generateAmount("excludediscount")}
                 precision={2}
@@ -428,7 +517,7 @@ const LineItemsComponent = memo(() => {
                 <Divider className="h-16 bg-gray-200" type="vertical" />
                 <Col style={{ textAlign: "right" }}>
                   <Statistic
-                    title="Total Discount"
+                    title="Discount Amount"
                     prefix={<RupeeIcon width={16} height={16} />}
                     value={generateAmount("discount")}
                     precision={2}
@@ -439,7 +528,16 @@ const LineItemsComponent = memo(() => {
             <Divider className="h-16 bg-gray-200" type="vertical" />
             <Col style={{ textAlign: "right" }}>
               <Statistic
-                title="Total After Discount"
+                title="Tax Amount"
+                prefix={<RupeeIcon width={16} height={16} />}
+                value={generateAmount("tax")}
+                precision={2}
+              />
+            </Col>
+            <Divider className="h-16 bg-gray-200" type="vertical" />
+            <Col style={{ textAlign: "right" }}>
+              <Statistic
+                title="Net Amount"
                 prefix={<RupeeIcon width={16} height={16} />}
                 value={generateAmount("total")}
                 precision={2}
@@ -450,6 +548,7 @@ const LineItemsComponent = memo(() => {
       </div>
       <ProductData
         productString={editProduct}
+        modalType={router.query?.lead ? "lead" : "create"}
         openProductModal={openProductSearchModal}
         setOpenProductModal={setOpenProductSearchModal}
         setRefChange={setEditProduct}
