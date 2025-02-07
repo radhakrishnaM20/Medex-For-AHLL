@@ -7,6 +7,7 @@ import NProgress from "nprogress";
 import { useAppSelector } from "../../redux/hooks";
 import { Select } from "antd";
 import "antd/dist/antd.css";
+import { NextRouter, useRouter } from "next/router";
 
 class ModalTypes {
   static FACILITY = "facility";
@@ -22,6 +23,7 @@ function FacilityDialogModalComponent({
   localLogin,
   type,
 }: any) {
+  const router: NextRouter = useRouter();
   const optionsList: any[] =
     dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
   const [selected, setSelected] = useState(defaultSelectedOption);
@@ -112,6 +114,9 @@ function FacilityDialogModalComponent({
       NProgress.done();
       toast.success(`${type} updated successfully`);
       setShowModal(false);
+      setTimeout(() => {
+        router.reload();
+      }, 1000);
     } catch (err) {
       NProgress.done();
       const message = `Error updating ${type}`;
@@ -192,7 +197,7 @@ function FacilityDialogModalComponent({
                   {/*body*/}
                   <div className="relative p-12 flex-auto">
                     {/* dropdown */}
-                    <Select className='rounded-md relative pt-1 w-60' showSearch
+                    <Select className='rounded-md relative pt-1 mb-4 w-60' showSearch
                       optionFilterProp="children"
                       onChange={(e: any) =>setSelected(dropdownOptionsList[e -1])}
                       filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
