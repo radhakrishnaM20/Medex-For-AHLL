@@ -36,7 +36,7 @@ const UserInfo = (props: any) => {
                 size={32}
               />
             }
-            title={<div>{user.appUserInfo.fullName}</div>}
+            title={<div>{user.appUserInfo.fullName} {user.userType === "pharmacy" && "| Pharmacy Customer"}</div>}
             description={user.appUserInfo.email || "--"}
           />
           <Button

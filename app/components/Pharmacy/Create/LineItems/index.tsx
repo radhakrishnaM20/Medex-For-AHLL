@@ -113,35 +113,36 @@ const LineItemsComponent = memo(() => {
       title: "Item Code",
       dataIndex: "itemCode",
       key: "itemCode",
-      width: 140,
+      width: 80,
       render(value: any, record: any, index: any) {
-        return <div style={{ width: "140px" }}>{value}</div>;
+        return <div className="overflow-hidden" style={{ width: "80px" }}>{value}</div>;
       },
     },
     {
       key: "hsnCode",
       dataIndex: "hsnCode",
       title: "HSN Code",
-      width: 140,
+      width: 120,
       render(value, record, index) {
-        return <div>{value.length > 0 ? value : "--"}</div>;
+        return <div className="overflow-hidden">{value.length > 0 ? value : "--"}</div>;
       },
     },
     {
       title: "Quantity",
       dataIndex: "quantity",
       key: "quantity",
+      width: 100,
       render(value: any, record: any, index: any) {
-        return <div className="w-20">{value}</div>;
+        return <div>{value}</div>;
       },
     },
     {
       title: "Batch No",
       dataIndex: "batchInfo",
       key: "batchInfo",
-      width: 140,
+      width: 100,
       render: (value: any, record: any) => {
-        return <div className="w-16">{record.batchInfo.batchNo}</div>;
+        return <div className="w-16 overflow-hidden">{record.batchInfo.batchNo}</div>;
       },
     },
     {
@@ -364,7 +365,6 @@ const LineItemsComponent = memo(() => {
 
   async function getLeadsInfo() {
     let lineItemsArr: any[] = [];
-    debugger;
     for (const lineItem of activeOrder.lineItems) {
       let result: any = await pharmacyUsersService.searchProductsInFacility({
         facility: decodedTokenInfo.facility.facilityDisplayId,

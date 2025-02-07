@@ -135,7 +135,6 @@ const RefundReceipt = ({
             });
           }
           setPayment({ ...result, paymentlist });
-          debugger
           setCashPdfData(result);
         }
         // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { NextRouter, useRouter } from "next/router";
 
-import { addActiveOrder, addDiscountToOrder, addProductsAvailableInFacility, addProductsToOrder, addReferralDoctorsList, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
+import { addActiveOrder, addAgreementsList, addDiscountToOrder, addProductsAvailableInFacility, addProductsToOrder, addReferralDoctorsList, tagUserToOrder } from "../../../../redux/slices/pharmacyorders";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
 import CreateOrderComponent from "../../../../components/Pharmacy/Create";
@@ -11,6 +11,7 @@ import { AppDispatch, RootState } from "../../../../redux/store";
 import iamService from "../../../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import usersService from "../../../../services/users.service";
+import sponsorsService from "../../../../services/sponsors.service";
 
 const CreateOrderPage = () => {
     const router: NextRouter = useRouter();
@@ -48,6 +49,10 @@ const CreateOrderPage = () => {
                         dispatch(addDiscountToOrder({...discount.data.discountPlan, discountStatus: orderResult.discountInfo.discountStatus}));
                     }
                 };
+                if (findCustomer?.employerInfo?.employerId && findCustomer?.employerInfo?.employerId.length > 0) {
+                    let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(findCustomer?.employerInfo?.employerId);
+                    dispatch(addAgreementsList(agreementsInfo?.data?.agreements));
+                }
                 dispatch(addActiveOrder(orderResult));
                 if (orderResult.status === "new") {
                     let lineItems = [ ...orderResult.lineItems ];

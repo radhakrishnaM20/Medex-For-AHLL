@@ -3,10 +3,10 @@ import { NextRouter, useRouter } from "next/router";
 import { Button, Input, Modal } from "antd";
 
 import AddCustomer from "../AddCustomer";
-import Empty from "../../../../../public/icons/empty.svg";
-import { useAppDispatch } from "../../../../../redux/hooks";
-import { AppDispatch } from "../../../../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
+import { AppDispatch, RootState } from "../../../../../redux/store";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
+import { tagUserToOrder } from "../../../../../redux/slices/pharmacyorders";
 import UserInfo from "./UserInfo/UserInfo";
 
 import "antd/dist/antd.css";
@@ -38,10 +38,11 @@ const CustomerModal = ({
   messageApi,
 }: ModalProps) => {
   const router: NextRouter = useRouter();
+  const { Search } = Input;
   // state variables
   const appDispatch: AppDispatch = useAppDispatch();
+  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
-  const { Search } = Input;
   const [modalState, dispatch] = useReducer(reducerFn, {
     isLoading: false,
     usersList: [],
@@ -49,6 +50,7 @@ const CustomerModal = ({
   });
   const [showUserModal, setShowUserModal] = useState<boolean>(false);
   const [showMessage, setShowMessage] = useState<boolean>(false);
+  const pharmacyUsersService = new PharmacyUsersService();
 
   async function SearchCustomer(e: any): Promise<void> {
     if (e.length === 10) {
@@ -68,7 +70,23 @@ const CustomerModal = ({
 
   function handleAsCustomer() {
     router.push(`/Registrations/registrationDashboard?userPhoneNumber=${modalState?.searchInput}`)
-  }
+  };
+
+  async function handleAsTempCustomer() {
+    let payload: any = {
+      mobileNumber: modalState?.searchInput,
+      firstName: modalState?.searchInput,
+      lastName: "",
+      salutation: "",
+      gender: "",
+      dateOfBirth: "",
+      dobInEpoch: "",
+      addressInfo: {},
+      facilityInfo: { ...decodedTokenInfo.facility },
+    };
+    let result: any = await pharmacyUsersService.addNewUser(payload);
+    appDispatch(tagUserToOrder(result));
+  };
 
   const EmptyState = () => {
     if (showMessage) {
@@ -80,7 +98,13 @@ const CustomerModal = ({
             onClick={() => handleAsCustomer()}
             className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
           >
-            Add as a Customer
+            Add as a New Customer
+          </Button>
+          <Button
+            onClick={() => handleAsTempCustomer()}
+            className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+          >
+            Add as a Pharmacy Customer
           </Button>
         </div>
       );

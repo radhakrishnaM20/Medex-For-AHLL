@@ -21,6 +21,7 @@ import moment from "moment";
 
 import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
 import {
+  addActiveOrder,
   addProductsToOrder,
   tagDoctorToOrder,
   tagUserToOrder,
@@ -60,6 +61,7 @@ const CustomerDataComponent = () => {
     referralDoctors,
     activeOrder,
     activeDiscount,
+    agreeementsList
   }: any = useAppSelector((state: RootState) => state.pharmacyOrders);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
@@ -71,8 +73,10 @@ const CustomerDataComponent = () => {
   const [disableUser, setDisableUser] = useState<boolean>(false);
   const [referredDoctor, setReferredDoctor] = useState<any>(null);
   const [doctorsList, setDoctorsList] = useState<any[]>([]);
+  const [agreements, setAgreements] = useState<any[]>([]);
+  const [agreementInfo, setAgreementInfo] = useState<any>(null);
   const [openPop, setOpenPop] = useState<boolean>(false);
-  const [prescription, setPrescription] = useState<number>(2);
+  const [prescription, setPrescription] = useState<number>(1);
   const [template, setTemplate] = useState<string>("");
   const [pendingDues, setPendingDues] = useState<any[]>([]);
   const pharmacyOrdersService = new PharmacyOrdersService();
@@ -159,7 +163,6 @@ const CustomerDataComponent = () => {
 
   function handleOrderInfo() {
     const { orderId, lead } = router.query;
-    debugger;
 
     if (orderId) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
@@ -199,7 +202,6 @@ const CustomerDataComponent = () => {
 
   useEffect(() => {
     setSkeleton(true);
-    debugger;
     setTemplate("");
     handleCustomerSelect(customerInfo);
     handleOrderInfo();
@@ -221,7 +223,7 @@ const CustomerDataComponent = () => {
     } else {
       setCheckOutBtn(false);
     }
-  }, [customerInfo, activeOrder, router.query, activeDiscount]);
+  }, [customerInfo, activeOrder, router.query, activeDiscount, agreeementsList]);
 
   useEffect(() => {
     if (getScopes) {
@@ -233,7 +235,6 @@ const CustomerDataComponent = () => {
         (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_PACS_REQUIRED
       );
       let creditBillEnabled = credtiBillScopes[0].preferenceInfo;
-      debugger;
       let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
       if (ordersEnabled) {
         setAllowBtns((prevState: any) => ({
@@ -259,6 +260,9 @@ const CustomerDataComponent = () => {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
         customerInfo.appUserInfo.mobileNumber
       );
+      if (agreeementsList && agreeementsList.length > 0) {
+        setAgreements(agreeementsList.map((item: any) => {return {label: item.agreementName, value: item.agreementDisplayId}}));
+      }
       if (check.length > 0) {
         if (activeOrder && Object.keys(activeOrder).length > 0) {
           check = check.filter(
@@ -481,6 +485,16 @@ const CustomerDataComponent = () => {
     return [...doctorsList];
   }
 
+  function fetchAgreements(val: any): any {
+    if (val && val.length > 2) {
+      let filter: any = agreements.filter((item: any) =>
+        item.label.toLowerCase().includes(val.toLowerCase())
+      );
+      return [...filter];
+    }
+    return [...agreements];
+  };
+
   async function cancelDraftOrder() {
     let payload: any = { ...activeOrder };
     payload.status = MedexOrderStatus.CANCELLED;
@@ -543,6 +557,18 @@ const CustomerDataComponent = () => {
       </div>
     );
   }
+
+  function handleAgreementInfo(val: any) {
+    setAgreementInfo(val);
+    let orderInfo = {...activeOrder};
+    if (val) {
+      let findAgreement = agreeementsList.find((item: any) => item.agreementDisplayId === val.value);
+      orderInfo = { ...orderInfo, agreementInfo: findAgreement };
+    } else {
+      orderInfo = { ...orderInfo, agreementInfo: undefined };
+    }
+    dispatch(addActiveOrder(orderInfo));
+  };
 
   return (
     <>
@@ -686,9 +712,9 @@ const CustomerDataComponent = () => {
                         ) : (
                           <DebounceSelect
                             value={referredDoctor}
-                            placeholder={"Search and Select the Doctors"}
+                            placeholder={"Search and Select Doctor"}
                             debounceTimeout={500}
-                            className="w-64"
+                            className="w-72"
                             fetchOptions={fetchOptions}
                             disabled={
                               customerInfo &&
@@ -722,7 +748,7 @@ const CustomerDataComponent = () => {
                             onChange={(e: any) =>
                               handleClearAndChange(e.target.value)
                             }
-                            className="w-64 border-gray-200 rounded-md"
+                            className="w-72 border-gray-200 rounded-md"
                             onClick={() => {
                               Object.keys(customerInfo).length > 0
                                 ? console.log("")
@@ -768,21 +794,34 @@ const CustomerDataComponent = () => {
               })()}
             </div>
           ))}
-          <div className="flex items-center justify-between w-full">
-            <label>
-              Select Agreement <span className="text-red-500">*</span>
-            </label>
-            <DebounceSelect
-              value={referredDoctor}
-              placeholder={"Search and Select the Doctors"}
-              debounceTimeout={500}
-              className="w-64"
-              fetchOptions={fetchOptions}
-              disabled={customerInfo && Object.keys(customerInfo).length === 0}
-              onChange={(newValue) => setReferredDoctor(newValue)}
-              onClear={() => setReferredDoctor(null)}
-            />
-          </div>
+          {
+            (customerInfo && Object.keys(customerInfo).length > 0) && 
+            <>
+            {  customerInfo?.employerInfo?.employerId && <div className="my-2 flex items-center justify-between w-full">
+                  <label htmlFor="orderType" className="">Order Type</label>
+                  <Radio.Group id="orderType" onChange={(e: RadioChangeEvent) => setPrescription(e.target.value)} value={prescription}>
+                    <Radio value={1}>Retail</Radio>
+                    <Radio value={2}>Sponsored</Radio>
+                  </Radio.Group>
+              </div>}
+              { prescription === 2 && <div className="flex items-center justify-between w-full">
+                <label htmlFor="agreementInfo">
+                  Select Agreement <span className="text-red-500">*</span>
+                </label>
+                <DebounceSelect
+                  value={agreementInfo}
+                  id="agreementInfo"
+                  placeholder={"Search and Select Agreement"}
+                  debounceTimeout={500}
+                  className="w-72"
+                  fetchOptions={fetchAgreements}
+                  disabled={customerInfo && Object.keys(customerInfo).length === 0}
+                  onChange={(newValue) => handleAgreementInfo(newValue)}
+                  onClear={() => setAgreementInfo(null)}
+                />
+              </div>}
+            </>
+          }
         </div>
       </div>
       <CustomerModal

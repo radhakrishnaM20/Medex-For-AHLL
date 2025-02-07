@@ -174,7 +174,7 @@ const DataTableComponent = () => {
       dataIndex: "billId",
       key: "billId",
       render: (value: any, record: any) => (
-        <div className="min-w-32 w-44">
+        <div className="min-w-20 max-w-44">
           {record.billId.length > 0 ? record.billId : "--"}
         </div>
       ),
@@ -200,9 +200,11 @@ const DataTableComponent = () => {
       dataIndex: "customer",
       key: "customer",
       render: (text: string, record: any) => {
-        if (text !== "--") {
+        if (text !== "--" && record.recordType !== "pharmacy") {
           return (
+            <Tooltip title={text}>
             <Button
+              className="w-32 overflow-hidden"
               onClick={() =>
                 router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)
               }
@@ -210,9 +212,10 @@ const DataTableComponent = () => {
             >
               {text}
             </Button>
+            </Tooltip>
           );
         }
-        return <div>--</div>;
+        return <div className="w-20">--</div>;
       },
     },
     {
@@ -459,6 +462,7 @@ const DataTableComponent = () => {
         payment: item.status,
         changelog: item.changelog,
         total: item.amountPaid,
+        recordType: item.customerInfo?.userType || "onehub",
       };
       return obj;
     });

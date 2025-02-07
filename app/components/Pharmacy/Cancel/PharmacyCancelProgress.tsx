@@ -452,6 +452,7 @@ const PharmacyCancelProgress = () => {
                   <Skeleton.Input active />
                 ) : (
                   <Statistic
+                    formatter={(value: any) => value}
                     title={"Customer Name:"}
                     value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
                   />

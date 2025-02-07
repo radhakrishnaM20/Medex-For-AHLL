@@ -272,7 +272,6 @@ const CommonPharmacyApprovalDashboard = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result = await pharmacyOrdersService.getOrders(payload);
-    debugger
     let response: any = convertResponseToTableObj(result.list);
     paginationDispatch({ type: "totalItems", value: result.count });
     setLoading(false);

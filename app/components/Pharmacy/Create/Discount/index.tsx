@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer } from "react";
 import { Button, InputNumber, message, Popover, Select } from "antd";
 
 import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
@@ -120,39 +120,25 @@ const discountReducerFn = (state: any, action: any) => {
 const ApplyDiscountOnOrder = (props: any) => {
   const { Option } = Select;
   const { lineItems } = props;
-  const discountOptions = [
-    { key: 1, label: "Discount Plans", value: "discount_plans" },
-    {
-      key: 2,
-      label: "Discretionary Discount",
-      value: "discretionary_discount",
-    },
-  ];
+  // state variables
   const dispatch: AppDispatch = useAppDispatch();
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { activeDiscount, activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
   const getScopes = useAppSelector((state: RootState) => state?.preferences);
-  const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
-  const { activeDiscount, activeOrder } = useAppSelector(
-    (state: RootState) => state.pharmacyOrders
-  );
-  const [discountState, discountDispatch] = useReducer(
-    discountReducerFn,
-    initialState
-  );
+  // component variables
+  const [discountState, discountDispatch] = useReducer(discountReducerFn, initialState);
+  const discountOptions: { key: number, label: string, value: string }[] = [
+    { key: 1, label: "Discount Plans", value: "discount_plans" },
+    { key: 2, label: "Discretionary Discount", value: "discretionary_discount" },
+  ];
 
+  // side - effects
   useEffect(() => {
     (async () => {
       if (getScopes?.length > 0) {
-        const scopesFromPreference = getScopes?.filter(
-          (AllScopes: any) =>
-            AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS
-        );
-        let discountPlans =
-          scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
-        discountPlans = discountPlans.map((item: any) => {
-          return { label: item.planName, value: item.planId };
-        });
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS);
+        let discountPlans: any[] = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+        discountPlans = discountPlans.map((item: any) => { return { label: item.planName, value: item.planId }});
         discountDispatch({ type: "plansList", value: discountPlans });
       }
     })();
@@ -161,55 +147,45 @@ const ApplyDiscountOnOrder = (props: any) => {
   useEffect(() => {
     if (activeDiscount && Object.keys(activeDiscount).length > 0) {
       discountDispatch({ type: "discountType", value:  activeDiscount.planName === "Discretionary Discount" ? "discretionary_discount" : "discount_plans" });
-      discountDispatch({
-        type: "approval",
-        value: activeDiscount.isApprovalRequired,
-      });
+      discountDispatch({ type: "approval", value: activeDiscount.isApprovalRequired });
       if (activeDiscount.planName === "Discretionary Discount") {
         discountDispatch({ type: "percent", value: activeDiscount.discountInfo.discount });
         discountDispatch({ type: "discretionaryApprover", value: "abc" });
       } else {
-        discountDispatch({
-          type: "activePlan",
-          value: { label: activeDiscount.planName, value: activeDiscount.planId },
-        });
+        discountDispatch({ type: "activePlan", value: { label: activeDiscount.planName, value: activeDiscount.planId }});
       }
     } else {
       discountDispatch({ type: "discountType", value: discountState.discountType !== null ? discountState.discountType : null });
       discountDispatch({ type: "activePlan", value: null });
     }
-
     if (activeOrder && Object.keys(activeOrder).length > 0) {
       let changeLog = activeDiscount.discountStatus === "Approved";
       if (changeLog) {
         discountDispatch({ type: "approval", value: false });
       }
     }
-    debugger
   }, [activeDiscount, activeOrder]);
 
   const handleChange = (e: any): any => {
+    let allPlans = [...discountState.discountPlans.plansList];
+    if (Object.keys(activeOrder.agreementInfo).length > 0) {
+      let plans = activeOrder?.agreementInfo?.discountPlans;
+      allPlans = allPlans.filter((item: any) => plans.findIndex((child: any) => child.planId === item.value) !== -1);
+    }
     if (e.length > 2) {
-      let filter = discountState.discountPlans.plansList.filter((item: any) =>
-        item.label.toLowerCase().includes(e.toLowerCase())
-      );
+      let filter = allPlans.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));
       return [...filter];
     }
-    return [...discountState.discountPlans.plansList];
+    return [...allPlans];
   };
 
   async function getDiscountPlanData(data: any): Promise<any> {
-    const planInfo = await iamService.getDiscountPlanInfo(
-      data?.value ? data?.value : data?.id
-    );
+    const planInfo: any = await iamService.getDiscountPlanInfo(data?.value ? data?.value : data?.id);
     let count: number = 0;
     lineItems.forEach((item: any) => {
       let check = planInfo.data.discountPlan.discountRules.filter(
         (child: any) => {
-          if (
-            child.applicableType === "PHARMACY" &&
-            child.applicableToId === item.itemCode
-          ) {
+          if (child.applicableType === "PHARMACY" && child.applicableToId === item.itemCode) {
             return true;
           }
           return false;

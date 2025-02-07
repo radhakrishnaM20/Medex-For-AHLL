@@ -244,6 +244,7 @@ const OrderDiscountPendingView = () => {
               ) : (
                 <Statistic
                   title={"Customer Name:"}
+                  formatter={(value: any) => value}
                   value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
                 />
               )}
