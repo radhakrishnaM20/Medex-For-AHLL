@@ -41,7 +41,7 @@ RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.preprod.franchise.ahll.one/c
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.preprod.franchise.ahll.one/checkout >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emrstudio.franchise.uat.ahll.one/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.franchise.uat.ahll.one/admin/auth/login >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
@@ -49,7 +49,7 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emrstudio.franchise.uat.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.franchise.uat.ahll.one/api >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://13.127.246.217:8080/ >> .env.local
