@@ -166,7 +166,7 @@ const CustomerDataComponent = () => {
 
     if (orderId) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
-        let skeletonChange = Object.keys(customerInfo).length > 0;
+        let skeletonChange = customerInfo && Object.keys(customerInfo).length > 0;
         if (
           activeOrder.referralInfo?.referralId &&
           activeOrder.referralInfo?.referralId.length > 0

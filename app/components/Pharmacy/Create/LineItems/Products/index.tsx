@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, InputNumber, message, Modal, Statistic, TableColumnsType } from "antd";
+import {
+  Button,
+  InputNumber,
+  message,
+  Modal,
+  Statistic,
+  TableColumnsType,
+} from "antd";
 
 import DataTable from "../../../../../common/DataTable/DataTableComponent";
 import {
@@ -10,7 +17,10 @@ import {
 } from "../../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
-import { addActiveOrder, addProductsToOrder } from "../../../../../redux/slices/pharmacyorders";
+import {
+  addActiveOrder,
+  addProductsToOrder,
+} from "../../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../../redux/store";
 import { TransactionSource } from "../../../../../models/MedexOrder";
@@ -27,8 +37,13 @@ type ProductDataPropType = {
 };
 const ProductData = (props: ProductDataPropType) => {
   const router: NextRouter = useRouter();
-  const { productString, setRefChange, openProductModal, setOpenProductModal, modalType = "create" } =
-    props;
+  const {
+    productString,
+    setRefChange,
+    openProductModal,
+    setOpenProductModal,
+    modalType = "create",
+  } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
   const { decodedTokenInfo } = useAppSelector(
@@ -43,355 +58,392 @@ const ProductData = (props: ProductDataPropType) => {
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
 
-
-
-
-  const columns: TableColumnsType<any> = modalType === "create" ? 
-  
-  
-  [
-    {
-      title: "S.No",
-      dataIndex: "key",
-      key: "key",
-      fixed: "left",
-      render: (value: any, record: any, index: any) => {
-        return (
-          <div style={{ width: "36px" }} key={index}>
-            {index + 1}
-          </div>
-        );
-      },
-    },
-    // {
-    //   title: "Product Code",
-    //   dataIndex: "itemCode",
-    //   key: "itemCode",
-    //   fixed: "left",
-    //   render: (value: any) => {
-    //     return <div style={{ width: "94px" }}>{value}</div>;
-    //   },
-    // },
-    {
-      title: "Product Name",
-      dataIndex: "itemName",
-      key: "itemName",
-      fixed: "left",
-      render: (value: any) => {
-        return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
-      },
-    },
-    // {
-    //   key: "hsnCode",
-    //   dataIndex: "hsnCode",
-    //   title: "HSN Code",
-    //   width: 200,
-    //   render(value, record, index) {
-    //     return <div>{value.length > 0 ? value : "--"}</div>
-    //   },
-    // },
-    {
-      title: "Batch No",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>;
-      },
-    },
-    {
-      title: "Expiry Date",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return (
-          <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>
-        );
-      },
-    },
-    {
-      title: "Available Quantity",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return (
-          <div style={{ width: "94px" }}>
-            {record.batchInfo.availableQuantity}
-          </div>
-        );
-      },
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "qunatity",
-      render(value: any, record: any, index: any) {
-        const handleInputChange = (newValue: number) => {
-          if (newValue <= record.batchInfo.availableQuantity) {
-            setQuantities((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
-            }));
-            let errObj = JSON.parse(JSON.stringify(error));
-            delete errObj[`${record.itemCode}+${record.batchInfo.batchNo}`];
-            setError(errObj);
-          } else {
-            setQuantities((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
-            }));
-            setError((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
-            }));
-          }
-        };
-        return (
-          <InputNumber
-            key={index}
-            onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
-            style={{ width: "64px" }}
-            min={1}
-            className={`rounded-md border-gray-200 ${
-              error[`${record.itemCode}+${record.batchInfo.batchNo}`]
-                ? "border-red-500"
-                : ""
-            }`}
-            value={
-              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] ||
-              value
-            }
-          />
-        );
-      },
-    },
-    // {
-    //   key: "packSize",
-    //   dataIndex: "packSize",
-    //   title: "Pkg Size",
-    //   width: 100,
-    //   render(value, record, index) {
-    //     return <div>{value}</div>
-    //   },
-    // },
-    // {
-    //   key: "saleUOM",
-    //   dataIndex: "saleUOM",
-    //   title: "Sale UOM",
-    //   width: 100,
-    //   render(value, record, index) {
-    //     return <div>{value}</div>  
-    //   },
-    // },
-    // {
-    //   title: "Tax",
-    //   dataIndex: "gst_per",
-    //   key: "gst_per",
-    //   children: [
-    //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-    //     }, },
-    //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //     }, },
-    //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //     }, },
-    //   ],
-    // },
-    // {
-    //   key: "gst",
-    //   dataIndex:"gst",
-    //   title: "Total Tax (%)",
-    //   width: 100,
-    //   render: (value: any, record: any) => {
-    //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //   },
-    // },
-    {
-      title: "M.R.P.",
-      dataIndex: "ucp",
-      key: "ucp",
-      render: (value: any, record: any) => {
-        return <Statistic prefix={"₹"} value={record.unitPrice} valueStyle={{ fontSize: "14px" }} precision={2} />
-      },
-    },
-  ] : 
-  [
-    {
-      title: "S.No",
-      dataIndex: "key",
-      key: "key",
-      fixed: "left",
-      render: (value: any, record: any, index: any) => {
-        return (
-          <div style={{ width: "36px" }} key={index}>
-            {index + 1}
-          </div>
-        );
-      },
-    },
-    // {
-    //   title: "Product Code",
-    //   dataIndex: "itemCode",
-    //   key: "itemCode",
-    //   fixed: "left",
-    //   render: (value: any) => {
-    //     return <div style={{ width: "94px" }}>{value}</div>;
-    //   },
-    // },
-    {
-      title: "Product Name",
-      dataIndex: "itemName",
-      key: "itemName",
-      fixed: "left",
-      render: (value: any) => {
-        return <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>;
-      },
-    },
-    // {
-    //   key: "hsnCode",
-    //   dataIndex: "hsnCode",
-    //   title: "HSN Code",
-    //   width: 200,
-    //   render(value, record, index) {
-    //     return <div>{value.length > 0 ? value : "--"}</div>
-    //   },
-    // },
-    {
-      title: "Batch No",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>;
-      },
-    },
-    {
-      title: "Expiry Date",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return (
-          <div style={{ width: "94px" }}>{record.batchInfo.expiryDate}</div>
-        );
-      },
-    },
-    {
-      title: "Available Quantity",
-      dataIndex: "batchInfo",
-      key: "batchInfo",
-      render: (value: any, record: any) => {
-        return (
-          <div style={{ width: "94px" }}>
-            {record.batchInfo.availableQuantity}
-          </div>
-        );
-      },
-    },
-    {
-      title: "Prescribed Quantity",
-      dataIndex: "prescribedQty",
-      key: "prescribedQty",
-      width: 120,
-      render(value, record, index) {
-        return <Statistic value={record.batchInfo?.prescribedQuantity || 0} valueStyle={{ fontSize: "14px" }} />
-      },
-    },
-    {
-      title: "Quantity",
-      dataIndex: "quantity",
-      key: "qunatity",
-      render(value: any, record: any, index: any) {
-        const handleInputChange = (newValue: number) => {
-          if (newValue <= record.batchInfo.availableQuantity) {
-            setQuantities((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
-            }));
-            let errObj = JSON.parse(JSON.stringify(error));
-            delete errObj[`${record.itemCode}+${record.batchInfo.batchNo}`];
-            setError(errObj);
-          } else {
-            setQuantities((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: newValue,
-            }));
-            setError((prev: any) => ({
-              ...prev,
-              [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
-            }));
-          }
-        };
-        return (
-          <InputNumber
-            key={index}
-            onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
-            style={{ width: "64px" }}
-            min={1}
-            className={`rounded-md border-gray-200 ${
-              error[`${record.itemCode}+${record.batchInfo.batchNo}`]
-                ? "border-red-500"
-                : ""
-            }`}
-            value={
-              quantities[`${record.itemCode}+${record.batchInfo.batchNo}`] ||
-              value
-            }
-          />
-        );
-      },
-    },
-    // {
-    //   key: "packSize",
-    //   dataIndex: "packSize",
-    //   title: "Pkg Size",
-    //   width: 100,
-    //   render(value, record, index) {
-    //     return <div>{value}</div>
-    //   },
-    // },
-    // {
-    //   key: "saleUOM",
-    //   dataIndex: "saleUOM",
-    //   title: "Sale UOM",
-    //   width: 100,
-    //   render(value, record, index) {
-    //     return <div>{value}</div>  
-    //   },
-    // },
-    // {
-    //   title: "Tax",
-    //   dataIndex: "gst_per",
-    //   key: "gst_per",
-    //   children: [
-    //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-    //     }, },
-    //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //     }, },
-    //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
-    //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //     }, },
-    //   ],
-    // },
-    // {
-    //   key: "gst",
-    //   dataIndex:"gst",
-    //   title: "Total Tax (%)",
-    //   width: 100,
-    //   render: (value: any, record: any) => {
-    //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
-    //   },
-    // },
-    {
-      title: "M.R.P.",
-      dataIndex: "ucp",
-      key: "ucp",
-      render: (value: any, record: any) => {
-        return <Statistic prefix={"₹"} value={record.unitPrice} valueStyle={{ fontSize: "14px" }} precision={2} />
-      },
-    },
-  ]; 
+  const columns: TableColumnsType<any> =
+    modalType === "create"
+      ? [
+          {
+            title: "S.No",
+            dataIndex: "key",
+            key: "key",
+            fixed: "left",
+            render: (value: any, record: any, index: any) => {
+              return (
+                <div style={{ width: "36px" }} key={index}>
+                  {index + 1}
+                </div>
+              );
+            },
+          },
+          // {
+          //   title: "Product Code",
+          //   dataIndex: "itemCode",
+          //   key: "itemCode",
+          //   fixed: "left",
+          //   render: (value: any) => {
+          //     return <div style={{ width: "94px" }}>{value}</div>;
+          //   },
+          // },
+          {
+            title: "Product Name",
+            dataIndex: "itemName",
+            key: "itemName",
+            fixed: "left",
+            render: (value: any) => {
+              return (
+                <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>
+              );
+            },
+          },
+          // {
+          //   key: "hsnCode",
+          //   dataIndex: "hsnCode",
+          //   title: "HSN Code",
+          //   width: 200,
+          //   render(value, record, index) {
+          //     return <div>{value.length > 0 ? value : "--"}</div>
+          //   },
+          // },
+          {
+            title: "Batch No",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>
+              );
+            },
+          },
+          {
+            title: "Expiry Date",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>
+                  {record.batchInfo.expiryDate}
+                </div>
+              );
+            },
+          },
+          {
+            title: "Available Quantity",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>
+                  {record.batchInfo.availableQuantity}
+                </div>
+              );
+            },
+          },
+          {
+            title: "Quantity",
+            dataIndex: "quantity",
+            key: "qunatity",
+            render(value: any, record: any, index: any) {
+              const handleInputChange = (newValue: number) => {
+                if (newValue <= record.batchInfo.availableQuantity) {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                      newValue,
+                  }));
+                  let errObj = JSON.parse(JSON.stringify(error));
+                  delete errObj[
+                    `${record.itemCode}+${record.batchInfo.batchNo}`
+                  ];
+                  setError(errObj);
+                } else {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                      newValue,
+                  }));
+                  setError((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
+                  }));
+                }
+              };
+              return (
+                <InputNumber
+                  key={index}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  style={{ width: "64px" }}
+                  min={1}
+                  className={`rounded-md border-gray-200 ${
+                    error[`${record.itemCode}+${record.batchInfo.batchNo}`]
+                      ? "border-red-500"
+                      : ""
+                  }`}
+                  value={
+                    quantities[
+                      `${record.itemCode}+${record.batchInfo.batchNo}`
+                    ] || value
+                  }
+                />
+              );
+            },
+          },
+          // {
+          //   key: "packSize",
+          //   dataIndex: "packSize",
+          //   title: "Pkg Size",
+          //   width: 100,
+          //   render(value, record, index) {
+          //     return <div>{value}</div>
+          //   },
+          // },
+          // {
+          //   key: "saleUOM",
+          //   dataIndex: "saleUOM",
+          //   title: "Sale UOM",
+          //   width: 100,
+          //   render(value, record, index) {
+          //     return <div>{value}</div>
+          //   },
+          // },
+          // {
+          //   title: "Tax",
+          //   dataIndex: "gst_per",
+          //   key: "gst_per",
+          //   children: [
+          //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+          //     }, },
+          //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //     }, },
+          //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //     }, },
+          //   ],
+          // },
+          // {
+          //   key: "gst",
+          //   dataIndex:"gst",
+          //   title: "Total Tax (%)",
+          //   width: 100,
+          //   render: (value: any, record: any) => {
+          //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //   },
+          // },
+          {
+            title: "M.R.P.",
+            dataIndex: "ucp",
+            key: "ucp",
+            render: (value: any, record: any) => {
+              return (
+                <Statistic
+                  prefix={"₹"}
+                  value={record.unitPrice}
+                  valueStyle={{ fontSize: "14px" }}
+                  precision={2}
+                />
+              );
+            },
+          },
+        ]
+      : [
+          {
+            title: "S.No",
+            dataIndex: "key",
+            key: "key",
+            fixed: "left",
+            render: (value: any, record: any, index: any) => {
+              return (
+                <div style={{ width: "36px" }} key={index}>
+                  {index + 1}
+                </div>
+              );
+            },
+          },
+          // {
+          //   title: "Product Code",
+          //   dataIndex: "itemCode",
+          //   key: "itemCode",
+          //   fixed: "left",
+          //   render: (value: any) => {
+          //     return <div style={{ width: "94px" }}>{value}</div>;
+          //   },
+          // },
+          {
+            title: "Product Name",
+            dataIndex: "itemName",
+            key: "itemName",
+            fixed: "left",
+            render: (value: any) => {
+              return (
+                <div style={{ width: "200px", maxWidth: "240px" }}>{value}</div>
+              );
+            },
+          },
+          // {
+          //   key: "hsnCode",
+          //   dataIndex: "hsnCode",
+          //   title: "HSN Code",
+          //   width: 200,
+          //   render(value, record, index) {
+          //     return <div>{value.length > 0 ? value : "--"}</div>
+          //   },
+          // },
+          {
+            title: "Batch No",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>{record.batchInfo.batchNo}</div>
+              );
+            },
+          },
+          {
+            title: "Expiry Date",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>
+                  {record.batchInfo.expiryDate}
+                </div>
+              );
+            },
+          },
+          {
+            title: "Available Quantity",
+            dataIndex: "batchInfo",
+            key: "batchInfo",
+            render: (value: any, record: any) => {
+              return (
+                <div style={{ width: "94px" }}>
+                  {record.batchInfo.availableQuantity}
+                </div>
+              );
+            },
+          },
+          {
+            title: "Prescribed Quantity",
+            dataIndex: "prescribedQty",
+            key: "prescribedQty",
+            width: 120,
+            render(value, record, index) {
+              return (
+                <Statistic
+                  value={record.batchInfo?.prescribedQuantity || 0}
+                  valueStyle={{ fontSize: "14px" }}
+                />
+              );
+            },
+          },
+          {
+            title: "Quantity",
+            dataIndex: "quantity",
+            key: "qunatity",
+            render(value: any, record: any, index: any) {
+              const handleInputChange = (newValue: number) => {
+                if (newValue <= record.batchInfo.availableQuantity) {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                      newValue,
+                  }));
+                  let errObj = JSON.parse(JSON.stringify(error));
+                  delete errObj[
+                    `${record.itemCode}+${record.batchInfo.batchNo}`
+                  ];
+                  setError(errObj);
+                } else {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                      newValue,
+                  }));
+                  setError((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
+                  }));
+                }
+              };
+              return (
+                <InputNumber
+                  key={index}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  style={{ width: "64px" }}
+                  min={1}
+                  className={`rounded-md border-gray-200 ${
+                    error[`${record.itemCode}+${record.batchInfo.batchNo}`]
+                      ? "border-red-500"
+                      : ""
+                  }`}
+                  value={
+                    quantities[
+                      `${record.itemCode}+${record.batchInfo.batchNo}`
+                    ] || value
+                  }
+                />
+              );
+            },
+          },
+          // {
+          //   key: "packSize",
+          //   dataIndex: "packSize",
+          //   title: "Pkg Size",
+          //   width: 100,
+          //   render(value, record, index) {
+          //     return <div>{value}</div>
+          //   },
+          // },
+          // {
+          //   key: "saleUOM",
+          //   dataIndex: "saleUOM",
+          //   title: "Sale UOM",
+          //   width: 100,
+          //   render(value, record, index) {
+          //     return <div>{value}</div>
+          //   },
+          // },
+          // {
+          //   title: "Tax",
+          //   dataIndex: "gst_per",
+          //   key: "gst_per",
+          //   children: [
+          //     { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+          //     }, },
+          //     { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //     }, },
+          //     { key: "sgst", dataIndex: "sgst", title: "SGST(%)", width: 100, render(value, record, index) {
+          //       return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //     }, },
+          //   ],
+          // },
+          // {
+          //   key: "gst",
+          //   dataIndex:"gst",
+          //   title: "Total Tax (%)",
+          //   width: 100,
+          //   render: (value: any, record: any) => {
+          //     return <Statistic value={record.batchInfo.gstPer} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
+          //   },
+          // },
+          {
+            title: "M.R.P.",
+            dataIndex: "ucp",
+            key: "ucp",
+            render: (value: any, record: any) => {
+              return (
+                <Statistic
+                  prefix={"₹"}
+                  value={record.unitPrice}
+                  valueStyle={{ fontSize: "14px" }}
+                  precision={2}
+                />
+              );
+            },
+          },
+        ];
 
   async function renderProductsView() {
     try {
@@ -404,7 +456,7 @@ const ProductData = (props: ProductDataPropType) => {
         let productsList = lineItemsFormat(result.items_data);
         let productQuantites: any = {};
         for (const productItem of productsList) {
-          let item: any = {...productItem};
+          let item: any = { ...productItem };
           let getAvailableQty: any =
             await pharmacyService.getAvailableQtyForABatchInItem({
               location_id: decodedTokenInfo.facility.facilityDisplayId,
@@ -424,7 +476,9 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + existingProduct.quantity,
+                availableQuantity:
+                  (getAvailableQty === undefined ? 0 : getAvailableQty) +
+                  existingProduct.quantity,
               },
             };
           } else {
@@ -432,7 +486,9 @@ const ProductData = (props: ProductDataPropType) => {
               ...item,
               batchInfo: {
                 ...item.batchInfo,
-                availableQuantity: (getAvailableQty === undefined ? 0 : getAvailableQty) + item.quantity,
+                availableQuantity:
+                  (getAvailableQty === undefined ? 0 : getAvailableQty) +
+                  item.quantity,
               },
             };
           }
@@ -558,14 +614,14 @@ const ProductData = (props: ProductDataPropType) => {
             (product: any) =>
               product.itemCode === code && product.batchInfo?.batchNo === batch
           );
-  
+
           if (itemPresent && quantities[item] > 0) {
             const findIndex = productPayload.findIndex(
               (product: any) =>
                 product.itemCode === itemPresent.itemCode &&
                 product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
             );
-  
+
             // Calculate pricing details
             const pricingDetails = calculatePricingDetails(
               itemPresent.unitPrice,
@@ -573,7 +629,7 @@ const ProductData = (props: ProductDataPropType) => {
               Number(itemPresent.batchInfo?.gstPer),
               itemPresent.discountInfo
             );
-  
+
             // If item not found in productPayload, create and add new item
             if (findIndex === -1) {
               const newItem = {
@@ -581,7 +637,7 @@ const ProductData = (props: ProductDataPropType) => {
                 quantity: quantities[item],
                 ...pricingDetails,
               };
-  
+
               const consume = await consumeOrReturnQtysForItem(
                 "consume",
                 newItem,
@@ -631,7 +687,7 @@ const ProductData = (props: ProductDataPropType) => {
                 quantity: quantities[item],
                 ...pricingDetails,
               };
-  
+
               // Handle discount logic if applicable
               const discountInfo = productPayload[findIndex]?.discountInfo;
               if (
@@ -652,7 +708,7 @@ const ProductData = (props: ProductDataPropType) => {
             }
           }
         });
-  
+
         // Wait for all async operations to complete
         await Promise.all(consumePromises);
         // After all operations, update the state
@@ -667,7 +723,16 @@ const ProductData = (props: ProductDataPropType) => {
           failureCallback: "",
           webhookUrl: pharmacyOrdersService.successCallback(),
           customerInfo: {
-            ...customerInfo,
+            medexUID: customerInfo?.medexUID || "",
+            appUserId: customerInfo?.appUserId || customerInfo?.phUserId,
+            appUserDisplayId: customerInfo?.appUserDisplayId || "",
+            fullName: customerInfo?.appUserInfo?.fullName || "",
+            dobInEpoch: customerInfo?.appUserInfo?.dobInEpoch || 0,
+            gender: customerInfo?.appUserInfo?.gender || "",
+            email: customerInfo?.appUserInfo?.email || "",
+            phone: customerInfo?.appUserInfo?.mobileNumber,
+            address: customerInfo?.appUserInfo?.temporaryAddress?.address || "",
+            appUserInfo: { ...customerInfo.appUserInfo },
           },
           checkoutAmount: generateTotal(),
           checkoutStatus: "Initiated",
@@ -688,7 +753,10 @@ const ProductData = (props: ProductDataPropType) => {
         let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         if (modalType === "lead") {
-          let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({ orderId: result, leadId: activeOrder.leadId });
+          let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({
+            orderId: result,
+            leadId: activeOrder.leadId,
+          });
         }
         // Reset UI and state
         setRefChange("");
@@ -760,7 +828,7 @@ const ProductData = (props: ProductDataPropType) => {
           <span className="pr-2">Prescription Items</span>
           {/* <span className="pl-2">Quantity - {renderQuantity()}</span> */}
         </div>
-      )
+      );
     }
 
     if (availableProducts[0]?.itemName) {
@@ -794,17 +862,17 @@ const ProductData = (props: ProductDataPropType) => {
     >
       <div className="">
         <div className="" style={{ height: "480px" }}>
-            <DataTable
-              className="rounded-md"
-              rowKey={(record: any) =>
-                `${record.itemCode}+${record.batchInfo.batchNo}`
-              }
-              emptyText="No Items Found"
-              loading={false}
-              scrollY={420}
-              dataSource={availableProducts}
-              columns={columns}
-             />
+          <DataTable
+            className="rounded-md"
+            rowKey={(record: any) =>
+              `${record.itemCode}+${record.batchInfo.batchNo}`
+            }
+            emptyText="No Items Found"
+            loading={false}
+            scrollY={420}
+            dataSource={availableProducts}
+            columns={columns}
+          />
         </div>
       </div>
     </Modal>

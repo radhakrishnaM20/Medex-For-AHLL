@@ -12,6 +12,7 @@ import {
     medexOrderTypeDisplayName,
 } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 
 function RegenerateBill() {
@@ -42,7 +43,7 @@ function RegenerateBill() {
     const [getOrderIdFromFilteredOrder, setOrderIdFromFilteredOrder] = useState<any>()
     const [newInvoicePrintURL, setNewInvoicePrintURL] = useState<any>();
     const [printNewInvoiceButton, setPrintNewInvoiceButton] = useState(false);
-
+    const pharmacyOrdersService = new PharmacyOrdersService(); 
 
     const filterByOrderBillId = async (e: any) => {
         setSelectedFilterElement(e.target.value)
@@ -50,16 +51,22 @@ function RegenerateBill() {
 
     const onSubmitButtonClick = async () => {
         setLoading(true);
-        let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement)
+        let orderBillId: any = await ordersService.getOrderByOrderBillId(selectedFilterElement);
+        if (orderBillId?.data?.order === null) {
+            let result: any = await pharmacyOrdersService.getOrders({ search: selectedFilterElement });
+            orderBillId = result.list[0];
+        } else {
+           orderBillId =  orderBillId?.data?.order;
+        }
         // console.log(orderBillId?.data?.order, orderBillId?.data?.order?.invoiceBlobUrl, "orderBillId")
-        setFilterOrderBillId([orderBillId?.data?.order])
-        setOrderIdFromFilteredOrder(() => orderBillId?.data?.order?.orderId)
-        if (orderBillId?.data?.order?.status === MedexOrderStatus?.CANCELLED) {
+        setFilterOrderBillId([orderBillId])
+        setOrderIdFromFilteredOrder(() => orderBillId?.orderId)
+        if (orderBillId?.status === MedexOrderStatus?.CANCELLED) {
             setLoading(false)
             setAlertMessage("Order already Cancelled")
             setOpen(true);
             setTableEnabled(false)
-        } else if (orderBillId?.data?.order?.status === MedexOrderStatus?.CLOSED) {
+        } else if (orderBillId?.status === MedexOrderStatus?.CLOSED || orderBillId?.status === "success") {
             setLoading(false)
             setTableEnabled(true)
         }
@@ -73,21 +80,27 @@ function RegenerateBill() {
     }
 
     const onGenerateNewInvoiceButton = async () => {
-        setLoading(true)
-        let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder)
-        // console.log(updatedInvoiceData?.data?.data?.orderData, [updatedInvoiceData?.data?.data], "updatedInvoiceData1111")
-        setTableEnabled(true)
-        if (updatedInvoiceData?.data?.data?.message === "ok") {
-            setFilterOrderBillId([updatedInvoiceData?.data?.data?.orderData]);
-            setNewInvoicePrintURL(() => updatedInvoiceData?.data?.data?.orderData?.invoiceBlobUrl)
-
-            setPrintNewInvoiceButton(true);
-            setLoading(false)
-            setAlertMessage("New Invoice Details Updated")
+        console.log(filterOrderBillId);
+        if (filterOrderBillId[0].customerInfo.medexUID === "") {
+            setAlertMessage("Invoice Details not Updated")
             setOpen(true)
         } else {
-            setLoading(false)
-            setPrintNewInvoiceButton(false);
+            setLoading(true)
+            let updatedInvoiceData: any = await ordersService.regenerateInvoiceByOrderId(getOrderIdFromFilteredOrder);
+            // console.log(updatedInvoiceData?.data?.data?.orderData, [updatedInvoiceData?.data?.data], "updatedInvoiceData1111")
+            setTableEnabled(true)
+            if (updatedInvoiceData?.data?.data?.message === "ok") {
+                setFilterOrderBillId([updatedInvoiceData?.data?.data?.orderData]);
+                setNewInvoicePrintURL(() => updatedInvoiceData?.data?.data?.orderData?.invoiceBlobUrl)
+    
+                setPrintNewInvoiceButton(true);
+                setLoading(false)
+                setAlertMessage("New Invoice Details Updated")
+                setOpen(true)
+            } else {
+                setLoading(false)
+                setPrintNewInvoiceButton(false);
+            }
         }
     }
 
@@ -271,10 +284,10 @@ function RegenerateBill() {
                                                                                 {contest?.customerInfo?.appUserDisplayId ? contest?.customerInfo?.appUserDisplayId : "--"}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                                {contest?.customerInfo?.fullName ? contest?.customerInfo?.fullName : "--"}
+                                                                                {contest?.customerInfo?.fullName || contest?.customerInfo?.appUserInfo?.fullName ? contest?.customerInfo?.fullName || contest?.customerInfo?.appUserInfo?.fullName : "--"}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                                                                {contest?.customerInfo?.phone ? contest?.customerInfo?.phone : "--"}
+                                                                                {contest?.customerInfo?.phone || contest?.customerInfo?.appUserInfo?.mobileNumber ? contest?.customerInfo?.phone|| contest?.customerInfo?.appUserInfo?.mobileNumber : "--"}
                                                                             </td>
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                                                                 {isFloat(contest?.totalAfterDiscount)
@@ -298,7 +311,7 @@ function RegenerateBill() {
                                                                             <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
                                                                                 <span
                                                                                     className={
-                                                                                        contest?.status === MedexOrderStatus.CLOSED
+                                                                                        contest?.status === MedexOrderStatus.CLOSED || contest?.status === "success"
                                                                                             ? "bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
                                                                                             : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                                                                                     }

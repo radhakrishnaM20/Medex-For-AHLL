@@ -39,7 +39,10 @@ const CreateOrderPage = () => {
                 let orderId: any = router.query?.orderId;
                 let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});
                 let customer: any = await pharmacyUsersService.searchUserByMobileNumber(orderResult.customerInfo.appUserInfo.mobileNumber);
-                let findCustomer = customer.find((item: any) => item.appUserId === orderResult.customerInfo.appUserId);
+                let findCustomer = customer[0];
+                if (customer[0].userType !== "pharmacy") {
+                    findCustomer = customer.find((item: any) => item.appUserId === orderResult.customerInfo.appUserId);
+                }
                 if (Object.keys(orderResult.discountInfo).length > 0) {
 
                     if (orderResult.discountInfo.planName === "Discretionary Discount") {
