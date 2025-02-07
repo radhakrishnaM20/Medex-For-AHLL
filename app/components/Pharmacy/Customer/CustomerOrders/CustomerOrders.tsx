@@ -154,7 +154,7 @@ const CustomerOrders = (props: any) => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   useEffect(() => {
-    if (Object.keys(customerInfo).length > 0) {
+    if (customerInfo && Object.keys(customerInfo).length > 0) {
       debouncedFetchProducts();
     }
   }, [customerInfo]);

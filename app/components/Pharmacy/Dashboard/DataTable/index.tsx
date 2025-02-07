@@ -199,7 +199,7 @@ const DataTableComponent = () => {
       dataIndex: "customer",
       key: "customer",
       render: (text: string, record: any) => {
-        if (text !== "--" && record.recordType !== "pharmacy") {
+        if (record.prismUHID && record?.prismUHID.length > 0) {
           return (
             <Tooltip title={text}>
             <Button
@@ -450,9 +450,10 @@ const DataTableComponent = () => {
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any) => {
+      debugger
       let obj = {
         customer: item.customerInfo?.appUserInfo?.fullName || "--",
-        prismUHID: item.customerInfo.prismUHID || "",
+        prismUHID: item.customerInfo.appUserDisplayId || "",
         mobileNumber:
           item.customerInfo?.appUserInfo?.mobileNumber ||
           item.customerInfo.phoneNumber,
@@ -464,7 +465,7 @@ const DataTableComponent = () => {
         payment: item.status,
         changelog: item.changelog,
         total: item.amountPaid,
-        recordType: item.customerInfo?.userType || "onehub",
+        recordType: item.customerInfo.appUserDisplayId !== undefined ? "onehub" : "pharmacy",
       };
       return obj;
     });

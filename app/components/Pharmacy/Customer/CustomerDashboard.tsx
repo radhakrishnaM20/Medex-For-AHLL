@@ -26,7 +26,7 @@ const CustomerDashboard = () => {
 
   // side-effects
   useEffect(() => {
-    if (Object.keys(customerInfo).length > 0) {
+    if (customerInfo && Object.keys(customerInfo).length > 0) {
       setLoading(true);
       getCustomerStatistics();
     }
@@ -47,7 +47,7 @@ const CustomerDashboard = () => {
   return (
     <>
       <AddCustomer
-        phoneNumber={customerInfo.phoneNumber}
+        phoneNumber={customerInfo?.phoneNumber || customerInfo?.appUserInfo?.mobileNumber}
         customerInfo={customerInfo}
         mode={"edit"}
         showUserModal={editUserPopUp}
@@ -98,7 +98,7 @@ const CustomerDashboard = () => {
                   alignItems: "center",
                 }}
                 formatter={(value: any) => <>{value}</>}
-                value={customerInfo.phoneNumber || customerInfo?.appUserInfo?.mobileNumber}
+                value={customerInfo?.phoneNumber || customerInfo?.appUserInfo?.mobileNumber}
                 prefix={<PhoneIcon width={16} height={16} />}
               />
               {customerInfo?.appUserInfo?.temporaryAddress?.address && (
