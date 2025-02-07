@@ -16,7 +16,6 @@ import {
 } from "antd";
 import {
   ClockIcon,
-  MapIcon,
   PrinterIcon,
   SearchIcon,
   XIcon,
@@ -35,13 +34,13 @@ import useDebounce from "../../../../hooks/useDebounce";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
 import { MedexOrderStatus } from "../../../../models/MedexOrder";
+import ordersService from "../../../../services/orders.service";
 import { useAppSelector } from "../../../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 import { SampleDataType } from "../../../../types";
 
 import "antd/dist/antd.css";
-import ordersService from "../../../../services/orders.service";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
@@ -413,7 +412,10 @@ const DataTableComponent = () => {
                 className="flex justify-center items-center"
                 type="text"
                 onClick={() => handleApprovalTracker()}
-                icon={<MapIcon width={20} height={20} />}
+                icon={<img src="/icons/map-pin-svgrepo-com.svg"
+                  alt="Approval Icon"
+                  width={20}
+                  height={20} />}
               ></Button>
             </Tooltip>
           </div>

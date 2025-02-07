@@ -168,7 +168,7 @@ const ApplyDiscountOnOrder = (props: any) => {
 
   const handleChange = (e: any): any => {
     let allPlans = [...discountState.discountPlans.plansList];
-    if (Object.keys(activeOrder.agreementInfo).length > 0) {
+    if (activeOrder?.agreementInfo && Object.keys(activeOrder?.agreementInfo).length > 0) {
       let plans = activeOrder?.agreementInfo?.discountPlans;
       allPlans = allPlans.filter((item: any) => plans.findIndex((child: any) => child.planId === item.value) !== -1);
     }

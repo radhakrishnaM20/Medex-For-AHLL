@@ -7,14 +7,17 @@ import {
   Button,
   Col,
   Divider,
+  Drawer,
   message,
   Popover,
   Row,
   Skeleton,
   Statistic,
+  Timeline,
   Tooltip,
 } from "antd";
 import {
+  ClockIcon,
   HomeIcon,
   InformationCircleIcon,
   MailIcon,
@@ -45,6 +48,7 @@ import EachCreditNote from "../../Print/EachCreditNote";
 import creditNoteService from "../../../services/creditNote.service";
 
 import "antd/dist/antd.css";
+import moment from "moment";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
@@ -75,6 +79,7 @@ const OrderViewComponent = () => {
   });
   const [isLineItemSelected, setIsLineItemSelected] = useState<boolean>(true);
   const [selection, setSelection] = useState<string>("");
+  const [drawer, setDrawer] = useState<any>({ open: false, record: [] });
 
   useEffect(() => {
     console.log(activeDiscount);
@@ -452,6 +457,57 @@ const OrderViewComponent = () => {
     setLoading(false);
   };
 
+  async function handleApprovalTracker() {
+    let result: any = await ordersService.getApprovalLog(orderInfo.orderId);
+    let approvals = result?.data?.approvalList;
+    let timeline: any[] = [];
+    if (approvals) {
+      timeline = [
+        {
+          color: "blue",
+          dot: null,
+          label: formatUnixToDDMMYYYYWithTime(
+            approvals.metaInfo.createdAt
+          ),
+          value: "Approval Requested",
+        },
+      ];
+      approvals.changeLog.map((item: any) => {
+        let obj = {};
+        if (item.status === "Approved") {
+          obj = {
+            color: "green",
+            dot: null,
+            label: formatUnixToDDMMYYYYWithTime(item.updatedAt),
+            value: `${item.name} (${item.role}) - Approved.`,
+          };
+        } else if (item.status === "Rejected") {
+          obj = {
+            color: "red",
+            dot: null,
+            label: formatUnixToDDMMYYYYWithTime(item.updatedAt),
+            value: `${item.name} (${item.role}) - Rejected with Remarks as ${item.remarks}.`,
+          };
+        } else {
+          obj = {
+            color: "blue",
+            dot: <ClockIcon width={16} height={16} />,
+            label: formatUnixToDDMMYYYYWithTime(
+              item.updatedAt || moment().unix()
+            ),
+            value: `Pending Action - ${item.name} (${item.role}).`,
+          };
+        }
+        timeline.push(obj);
+      });
+    }
+    setDrawer({ open: true, record: timeline });
+  }
+
+  function onDrawerClose() {
+    setDrawer({ open: false, record: [] });
+  }
+
   return (
     <>
       <ReturnPopUpComponent
@@ -681,24 +737,24 @@ const OrderViewComponent = () => {
               orderInfo.status !== "credit_bill" && (
                 <div className="flex items-center gap-2">
                   {validateConditions("viewTransactions") && (
-                    <Tooltip title="View Transactions">
                       <Button
                         onClick={() => {
                           setSelection("transactions");
                           setShowInfoPopup(true);
                         }}
-                        className="flex items-center text-white font-bold justify-center bg-blue-500 border-blue-500 rounded-md"
+                        className="flex items-center text-white font-semibold justify-center bg-blue-500 border-blue-500 rounded-md"
                       >View Transactions</Button>
-                    </Tooltip>
                   )}
                   {validateConditions("missedTransactions") && (
-                    <Tooltip title="Get Missed Transactions" placement="left">
                       <Button
                         onClick={() => getCheckoutTransactionsByCheckoutId()}
-                        className="flex items-center text-white font-bold justify-center bg-red-500 border-red-500 rounded-md"
+                        className="flex items-center text-white font-semibold justify-center bg-red-500 border-red-500 rounded-md"
                       >Get Missed Transactions</Button>
-                    </Tooltip>
                   )}
+                    <Button
+                      className="flex justify-center items-center font-semibold bg-green-500 border-green-500 rounded-md text-white"
+                      onClick={() => handleApprovalTracker()}
+                    >Track Approvals</Button>
                 </div>
               )}
           </div>
@@ -811,6 +867,40 @@ const OrderViewComponent = () => {
           </Row>
         </div>
       </div>
+      <Drawer
+        title="Approvals Tracker"
+        width={500}
+        closable={true}
+        onClose={(e) => onDrawerClose()}
+        open={drawer.open}
+      >
+        {drawer.record.length > 0 ? (
+          <Timeline className="w-full" mode="left">
+            {drawer.record.map((item: any) => (
+              <Timeline.Item
+                className="w-full"
+                dot={item.dot}
+                color={item.color}
+                label={item.label}
+              >
+                {item.value}
+              </Timeline.Item>
+            ))}
+          </Timeline>
+        ) : (
+          <div className="flex flex-col items-center justify-center my-4">
+            <img
+              src="/icons/emptystate.svg"
+              alt="Empty Icon"
+              width={100}
+              height={100}
+            />
+            <span className="font-semibold mt-2 text-gray-900">
+              No Approvals Found.
+            </span>
+          </div>
+        )}
+      </Drawer>
     </>
   );
 };

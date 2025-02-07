@@ -570,6 +570,14 @@ const CustomerDataComponent = () => {
     dispatch(addActiveOrder(orderInfo));
   };
 
+  function handleSelection(val: any) {
+    let orderInfo = {...activeOrder};
+    orderInfo = { ...orderInfo, agreementInfo: undefined };
+    dispatch(addActiveOrder(orderInfo));
+    setAgreementInfo(null);
+    setPrescription(val);
+  }
+
   return (
     <>
       {contextHolder}
@@ -799,7 +807,7 @@ const CustomerDataComponent = () => {
             <>
             {  customerInfo?.employerInfo?.employerId && <div className="my-2 flex items-center justify-between w-full">
                   <label htmlFor="orderType" className="">Order Type</label>
-                  <Radio.Group id="orderType" onChange={(e: RadioChangeEvent) => setPrescription(e.target.value)} value={prescription}>
+                  <Radio.Group id="orderType" onChange={(e: RadioChangeEvent) => handleSelection(e.target.value)} value={prescription}>
                     <Radio value={1}>Retail</Radio>
                     <Radio value={2}>Sponsored</Radio>
                   </Radio.Group>
