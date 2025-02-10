@@ -508,6 +508,14 @@ const OrderViewComponent = () => {
     setDrawer({ open: false, record: [] });
   }
 
+  function renderBillType(val: any) {
+    if (val.includes("sponsor")) {
+      return <Badge className="bg-blue-50 border-2 px-2 rounded-md border-blue-500" color="blue" text="Corporate" />
+    }
+
+    return <Badge className="bg-green-50 border-2 px-2 rounded-md border-green-500" color="green" text="Retail" />
+  };
+
   return (
     <>
       <ReturnPopUpComponent
@@ -561,6 +569,11 @@ const OrderViewComponent = () => {
                 <Skeleton.Button active size="default" />
               ) : (
                 <>{renderOrderStatus()}</>
+              )}
+              {loading ? (
+                <Skeleton.Button active size="default" />
+              ) : (
+                <>{renderBillType(orderInfo.orderType)}</>
               )}
             </div>
             <div className="flex gap-2">

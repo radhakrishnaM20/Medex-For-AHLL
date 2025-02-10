@@ -138,6 +138,14 @@ const OrderDiscountPendingView = () => {
     );
   }
 
+  function renderBillType(val: any) {
+    if (val.includes("sponsor")) {
+      return <Badge className="bg-blue-50 border-2 px-2 rounded-md border-blue-500" color="blue" text="Corporate" />
+    }
+
+    return <Badge className="bg-green-50 border-2 px-2 rounded-md border-green-500" color="green" text="Retail" />
+  };
+
   const referDoctorInfo = () => {
     return (
       <div className="flex flex-col justify-start">
@@ -201,6 +209,11 @@ const OrderDiscountPendingView = () => {
             ) : (
               <>{renderOrderStatus()}</>
             )}
+            {loading ? (
+              <Skeleton.Button active size="default" />
+            ) : (
+              <>{renderBillType(orderInfo.orderType)}</>
+            )}
           </div>
           <div className="flex gap-2">
             <div className="flex flex-col">
@@ -227,6 +240,7 @@ const OrderDiscountPendingView = () => {
               className="rounded-md w-max"
               menu={menuProps}
               disabled={handleDisable}
+              style={{ height: "32px" }}
               overlayClassName="shadow-md bg-white rounded-md"
               onClick={() => handleApproval("approve")}
               overlayStyle={{ width: "128px" }}
@@ -239,6 +253,7 @@ const OrderDiscountPendingView = () => {
           <div className="p-4 customer-info">
             <div className="text-base mb-2">Customer Info:</div>
             <div className="text-base text-gray-900 flex justify-between bg-white border-1 border-gray-200 shadow-md rounded-md p-2">
+              <div className="flex items-end">
               {loading ? (
                 <Skeleton.Input active />
               ) : (
@@ -248,6 +263,16 @@ const OrderDiscountPendingView = () => {
                   value={`${orderInfo?.customerInfo?.appUserInfo?.fullName || "--"}`}
                 />
               )}
+              {loading ? (
+                <Skeleton.Input active />
+              ) : (
+                <Button
+                  type="link"
+                  className=""
+                  onClick={() => router.push(`/customer/${orderInfo.customerInfo.medexUID}`)}
+                >{orderInfo?.customerInfo?.appUserDisplayId ? `(${orderInfo?.customerInfo?.appUserDisplayId})` : ""}</Button>
+              )}
+              </div>
               {loading ? (
                 <Skeleton.Input active />
               ) : (

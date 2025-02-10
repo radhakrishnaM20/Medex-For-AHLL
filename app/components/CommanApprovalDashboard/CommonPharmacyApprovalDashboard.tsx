@@ -92,7 +92,7 @@ const CommonPharmacyApprovalDashboard = () => {
     (async () => {
       setLoading(true);
       debouncedFetchProducts({
-        orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+        billType: ["Cancellation_In_Progress", "Discount_Pending"],
       });
     })();
   }, []);
@@ -255,13 +255,13 @@ const CommonPharmacyApprovalDashboard = () => {
         skip: page - 1,
         dates: dateRange,
         search: inputSearch,
-        orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+        billType: ["Cancellation_In_Progress", "Discount_Pending"],
       };
     } else {
       payload = {
         skip: page - 1,
         limit: pageSize,
-        orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+        billType: ["Cancellation_In_Progress", "Discount_Pending"],
       };
     }
     setLoading(true);
@@ -283,7 +283,7 @@ const CommonPharmacyApprovalDashboard = () => {
   function searchFilter(): void {
     const { dateRange, inputSearch } = filterState;
     let payload: any = {
-      orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+      billType: ["Cancellation_In_Progress", "Discount_Pending"],
     };
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -291,7 +291,7 @@ const CommonPharmacyApprovalDashboard = () => {
         skip: 0,
         dates: dateRange,
         search: inputSearch,
-        orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+        billType: ["Cancellation_In_Progress", "Discount_Pending"],
       };
     }
     setLoading(true);
@@ -302,7 +302,7 @@ const CommonPharmacyApprovalDashboard = () => {
     filterDispatch({});
     setLoading(true);
     debouncedFetchProducts({
-      orderType: ["Cancellation_In_Progress", "Discount_Pending"],
+      billType: ["Cancellation_In_Progress", "Discount_Pending"],
     });
   }
 

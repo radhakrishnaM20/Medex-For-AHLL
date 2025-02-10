@@ -2,14 +2,24 @@ import { Avatar, Button, List } from "antd";
 import { ChevronRightIcon } from "@heroicons/react/outline";
 import { UserCircleIcon } from "@heroicons/react/solid";
 
-import { tagUserToOrder } from "../../../../../../redux/slices/pharmacyorders";
+import {
+  addAgreementsList,
+  tagUserToOrder,
+} from "../../../../../../redux/slices/pharmacyorders";
 
 import "antd/dist/antd.css";
+import sponsorsService from "../../../../../../services/sponsors.service";
 
 const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;
 
-  function addUserToOrder(user: any): void {
+  async function addUserToOrder(user: any): Promise<void> {
+    if (user && user?.employerInfo) {
+      let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(
+        user?.employerInfo?.employerId
+      );
+      appDispatch(addAgreementsList(agreementsInfo?.data?.agreements));
+    }
     appDispatch(tagUserToOrder(user));
     dispatch({ type: "usersList", value: "" });
     dispatch({ type: "input", value: "" });
@@ -36,7 +46,12 @@ const UserInfo = (props: any) => {
                 size={32}
               />
             }
-            title={<div>{user.appUserInfo.fullName} {user.userType === "pharmacy" && "| Pharmacy Customer"}</div>}
+            title={
+              <div>
+                {user.appUserInfo.fullName}{" "}
+                {user.userType === "pharmacy" && "| Pharmacy Customer"}
+              </div>
+            }
             description={user.appUserInfo.email || "--"}
           />
           <Button

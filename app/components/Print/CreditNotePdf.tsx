@@ -741,7 +741,7 @@ const CreditNotePdf = ({
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {ordersData?.orderType === "pharmacy" ? (
+                                    {ordersData?.orderType.includes("pharmacy") ? (
                                       <>
                                         {(
                                           Number(item.unitPrice) * item.quantity
@@ -758,7 +758,7 @@ const CreditNotePdf = ({
                                   {ordersData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
-                                      {ordersData?.orderType === "pharmacy" ? (
+                                      {ordersData?.orderType.includes("pharmacy") ? (
                                         <>
                                           { Number(item?.netValue - item?.totalAfterDiscount).toFixed(2)}
                                         </>
@@ -800,7 +800,7 @@ const CreditNotePdf = ({
                                   ) : null}
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                     {
-                                      ordersData?.orderType === "pharmacy" ? renderTax(item, "tax") :
+                                      ordersData?.orderType.includes("pharmacy") ? renderTax(item, "tax") :
                                     <>
                                       {isFloat(Number(item?.taxAmount))
                                         ? Number(item?.taxAmount).toFixed(2)
@@ -834,7 +834,7 @@ const CreditNotePdf = ({
                                     ? "Value Transferred Items"
                                     : isCreditNoteFromPostBill
                                     ? "PostBill Items"
-                                    : (ordersData?.orderType === "pharmacy" ? "Returned Item Details" : "Cancelled Item Details")}
+                                    : (ordersData?.orderType.includes("pharmacy") ? "Returned Item Details" : "Cancelled Item Details")}
                                 </th>
                                 <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                   Unit Price
@@ -889,7 +889,7 @@ const CreditNotePdf = ({
                                           "0.00"}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {ordersData?.orderType === "pharmacy"
+                                      {ordersData?.orderType.includes("pharmacy")
                                         ?  ordersData?.status === "credit_bill" ? item.quantity : (item?.returnedQuantityInfo?.[
                                             item?.returnedQuantityInfo?.length - 1
                                           ]?.refundQuantity)
@@ -898,7 +898,7 @@ const CreditNotePdf = ({
                                         : "--"}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {ordersData?.orderType === "pharmacy" ? (
+                                      {ordersData?.orderType.includes("pharmacy") ? (
                                         <>
                                           {renderReturnQuantity(item, "price")}
                                         </>
@@ -959,7 +959,7 @@ const CreditNotePdf = ({
                                       </td>
                                     ) : null}
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {ordersData?.orderType === "pharmacy" ? (
+                                      {ordersData?.orderType.includes("pharmacy") ? (
                                         <>{renderReturnQuantity(item, "tax")}</>
                                       ) : (
                                         <>
@@ -971,7 +971,7 @@ const CreditNotePdf = ({
                                       )}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {ordersData?.orderType === "pharmacy" ? (
+                                      {ordersData?.orderType.includes("pharmacy") ? (
                                         <>
                                           {renderReturnQuantity(item, "total")}
                                         </>
@@ -1165,7 +1165,7 @@ const CreditNotePdf = ({
                             </div>
                             <div className="">
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
-                              { ordersData?.orderType === "pharmacy" ? <>{(ordersData?.totalAmount).toFixed(2)}</> : <>
+                              { ordersData?.orderType.includes("pharmacy") ? <>{(ordersData?.totalAmount).toFixed(2)}</> : <>
                                 {creditNote?.totalAmount
                                   ? isFloat(Number(creditNote?.totalAmount))
                                     ? Number(creditNote?.totalAmount).toFixed(2)
@@ -1175,7 +1175,7 @@ const CreditNotePdf = ({
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
                                 {
-                                  ordersData?.orderType === "pharmacy" ? <>{(ordersData?.totalAfterDiscount).toFixed(2)}</> :
+                                  ordersData?.orderType.includes("pharmacy") ? <>{(ordersData?.totalAfterDiscount).toFixed(2)}</> :
                                 <>
                                 {creditNote?.totalAfterDiscount
                                   ? isFloat(

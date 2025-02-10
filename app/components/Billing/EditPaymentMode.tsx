@@ -121,7 +121,7 @@ const EditPaymentModeComponent = (props: any) => {
         payments: [...paymentsInfo]
       };
       let result: any;
-      if (data.orderType === "pharmacy") {
+      if (data.orderType.includes("pharmacy")) {
         result = await pharmacyOrdersService.updateOrder(payload, orderId);
       } else {
         result = await ordersService.updatePaymentMode(orderId, {order: payload});

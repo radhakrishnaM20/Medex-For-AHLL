@@ -22,7 +22,9 @@ import moment from "moment";
 import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
 import {
   addActiveOrder,
+  addAgreementsList,
   addProductsToOrder,
+  addSelectedAgreementInfo,
   tagDoctorToOrder,
   tagUserToOrder,
 } from "../../../../redux/slices/pharmacyorders";
@@ -77,6 +79,7 @@ const CustomerDataComponent = () => {
   const [agreementInfo, setAgreementInfo] = useState<any>(null);
   const [openPop, setOpenPop] = useState<boolean>(false);
   const [prescription, setPrescription] = useState<number>(1);
+  const [disableAgreement, setDisableAgreement] = useState<boolean>(false);
   const [template, setTemplate] = useState<string>("");
   const [pendingDues, setPendingDues] = useState<any[]>([]);
   const pharmacyOrdersService = new PharmacyOrdersService();
@@ -166,6 +169,12 @@ const CustomerDataComponent = () => {
 
     if (orderId) {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
+        setPrescription(activeOrder.orderType === "pharmacy-sponsor" ? 2 : 1);
+        if (activeOrder.orderType === "pharmacy-sponsor") {
+          setAgreementInfo({ label: activeOrder?.agreementInfo?.agreementName, value: activeOrder?.agreementInfo?.agreementDisplayId });
+        } else {
+          setAgreementInfo(null);
+        }
         let skeletonChange = customerInfo && Object.keys(customerInfo).length > 0;
         if (
           activeOrder.referralInfo?.referralId &&
@@ -211,6 +220,7 @@ const CustomerDataComponent = () => {
           activeDiscount.discountStatus === "Approved" ||
           activeDiscount.discountStatus === "Discount_Rejected";
         if (changelog) {
+          setDisableAgreement(activeDiscount.discountStatus === "Approved");
           setCheckOutBtn(false);
           setDisableUser(true);
         } else {
@@ -255,6 +265,10 @@ const CustomerDataComponent = () => {
     }
   }, [getScopes]);
 
+  useEffect(() => {
+    console.log([prescription]);
+  },[prescription]);
+
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
@@ -295,6 +309,8 @@ const CustomerDataComponent = () => {
 
   function clearCustomer(): void {
     dispatch(tagUserToOrder({}));
+    dispatch(addAgreementsList([]));
+    setPrescription(1);
     dispatch(addProductsToOrder([]));
     setTemplate("");
   }
@@ -563,17 +579,22 @@ const CustomerDataComponent = () => {
     let orderInfo = {...activeOrder};
     if (val) {
       let findAgreement = agreeementsList.find((item: any) => item.agreementDisplayId === val.value);
-      orderInfo = { ...orderInfo, agreementInfo: findAgreement };
+      orderInfo = { ...orderInfo, agreementInfo: findAgreement, employerInfo: customerInfo?.employerInfo, orderType: "pharmacy-sponsor" };
+      dispatch(addSelectedAgreementInfo(findAgreement));
     } else {
-      orderInfo = { ...orderInfo, agreementInfo: undefined };
+      orderInfo = { ...orderInfo, agreementInfo: undefined, employerInfo: undefined, orderType: "pharmacy" };
+      dispatch(addSelectedAgreementInfo({}));
     }
     dispatch(addActiveOrder(orderInfo));
   };
 
   function handleSelection(val: any) {
-    let orderInfo = {...activeOrder};
-    orderInfo = { ...orderInfo, agreementInfo: undefined };
+    let orderInfo = {...activeOrder, orderType: "pharmacy-sponsor"};
+    if (val === 1) {
+      orderInfo = { ...orderInfo, agreementInfo: undefined, employerInfo: undefined, orderType: "pharmacy" };
+    }
     dispatch(addActiveOrder(orderInfo));
+    dispatch(addSelectedAgreementInfo(null));
     setAgreementInfo(null);
     setPrescription(val);
   }
@@ -669,18 +690,17 @@ const CustomerDataComponent = () => {
                   </Button>
                 )}
                 {checkOutBtn ? (
-                  <Dropdown.Button
-                    menu={menuProps}
-                    overlayClassName="shadow-md rounded-md"
-                    overlayStyle={{ width: "128px" }}
+                  <Button
+                    className="bg-blue-500 text-white bg-blue-500 border-blue-500 rounded-md font-semibold"
                     disabled={products.length === 0 ? true : disableBtns}
+                    style={{ height: "36px" }}
                     onClick={() => {
                       setDisableBtns(true);
                       CreateOrder("discount_approval");
                     }}
                   >
                     Proceed for Approval
-                  </Dropdown.Button>
+                  </Button>
                 ) : (
                   <Dropdown.Button
                     menu={menuProps}
@@ -792,7 +812,7 @@ const CustomerDataComponent = () => {
                       <Radio.Group
                         className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
                         value={prescription}
-                        onChange={(e: RadioChangeEvent) => setPrescription(2)}
+                        // onChange={(e: RadioChangeEvent) => setPrescription(2)}
                       >
                         <Radio value={1}>Yes</Radio>
                         <Radio value={2}>No</Radio>
@@ -807,9 +827,9 @@ const CustomerDataComponent = () => {
             <>
             {  customerInfo?.employerInfo?.employerId && <div className="my-2 flex items-center justify-between w-full">
                   <label htmlFor="orderType" className="">Order Type</label>
-                  <Radio.Group id="orderType" onChange={(e: RadioChangeEvent) => handleSelection(e.target.value)} value={prescription}>
+                  <Radio.Group id="orderType" disabled={disableAgreement} onChange={(e: RadioChangeEvent) => handleSelection(e.target.value)} value={prescription}>
                     <Radio value={1}>Retail</Radio>
-                    <Radio value={2}>Sponsored</Radio>
+                    <Radio value={2}>Corporate</Radio>
                   </Radio.Group>
               </div>}
               { prescription === 2 && <div className="flex items-center justify-between w-full">
@@ -823,7 +843,7 @@ const CustomerDataComponent = () => {
                   debounceTimeout={500}
                   className="w-72"
                   fetchOptions={fetchAgreements}
-                  disabled={customerInfo && Object.keys(customerInfo).length === 0}
+                  disabled={disableAgreement}
                   onChange={(newValue) => handleAgreementInfo(newValue)}
                   onClear={() => setAgreementInfo(null)}
                 />

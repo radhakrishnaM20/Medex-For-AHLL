@@ -45,6 +45,7 @@ import "antd/dist/antd.css";
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
+  orderType: null,
   selectType: null,
 };
 const selectOptions = [
@@ -67,6 +68,8 @@ const FilterModeForDataReducer = (state: any, action: any) => {
       return { ...state, dateRange: action.value };
     case "selectType":
       return { ...state, selectType: action.value };
+    case "orderType":
+      return { ...state, orderType: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -450,7 +453,6 @@ const DataTableComponent = () => {
 
   function convertResponseToTableObj(data: any[]): any {
     let tableData: any[] = data?.map((item: any) => {
-      debugger
       let obj = {
         customer: item.customerInfo?.appUserInfo?.fullName || "--",
         prismUHID: item.customerInfo.appUserDisplayId || "",
@@ -473,7 +475,7 @@ const DataTableComponent = () => {
   }
 
   const handleChange = (page: any, pageSize: any): void => {
-    const { dateRange, inputSearch, selectType } = filterState;
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -481,7 +483,8 @@ const DataTableComponent = () => {
         skip: page - 1,
         dates: dateRange,
         search: inputSearch,
-        orderType: selectType,
+        billType: selectType,
+        orderType: orderType
       };
     } else {
       payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
@@ -503,7 +506,7 @@ const DataTableComponent = () => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
-    const { dateRange, inputSearch, selectType } = filterState;
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -511,7 +514,8 @@ const DataTableComponent = () => {
         skip: paginationState.currentPage - 1,
         dates: dateRange,
         search: inputSearch,
-        orderType: selectType,
+        billType: selectType,
+        orderType: orderType
       };
     } else {
       payload = {
@@ -585,6 +589,21 @@ const DataTableComponent = () => {
             );
           }}
         />
+        <Select size="middle"
+          value={filterState.orderType}
+          allowClear
+          popupClassName="overflow-x-auto"
+          placeholder="Select Order Type"
+          onChange={(e: any) =>
+            filterDispatch({
+              type: "orderType",
+              value: e === undefined ? null : e,
+            })
+          }
+          onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
+          style={{ width: "140px" }}
+          className="rounded-md shadow-sm text-sm" options={[{ label: "Retail", value: "pharmacy" }, { label: "Corporate", value: "pharmacy-sponsor" }]}>
+        </Select>
         <Select
           size="middle"
           value={filterState.selectType}

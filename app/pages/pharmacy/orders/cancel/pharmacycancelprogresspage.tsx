@@ -5,7 +5,7 @@ import PharmacyCancelProgress from "../../../../components/Pharmacy/Cancel/Pharm
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
-import { addActiveCancelOrder, addApprovalInfoToOrder } from "../../../../redux/slices/pharmacyorders";
+import { addActiveCancelOrder, addActiveOrder, addApprovalInfoToOrder } from "../../../../redux/slices/pharmacyorders";
 import ordersService from "../../../../services/orders.service";
 
 
@@ -26,11 +26,16 @@ const PharmacyCancelProgressPage = () => {
     })();
 
 
+  },[router.query]);
+  
+  useEffect(() => {
+    
     return () => {
       dispatch(addActiveCancelOrder({}));
+      dispatch(addActiveOrder({}));
       dispatch(addApprovalInfoToOrder({}));
     };
-  },[router.query]);
+  },[]);
 
   return (
     <Fragment>

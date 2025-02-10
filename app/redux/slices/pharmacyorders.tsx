@@ -20,12 +20,13 @@ interface InitialStateModel {
     selectedLineItems: string[];
     referralDoctors: any[];
     agreeementsList: any[];
+    selectedAgreement: any;
     activeOrder: any;
     activeDiscount: any;
     referredDoctor: any
 }
 
-const initialState: InitialStateModel = { referredDoctor: {}, agreeementsList: [], customerInfo: {}, approvalInfo: {}, products:[], cancelOrder: {}, productsInFacility: [], referralDoctors: [], selectedLineItems: [], activeOrder: {}, activeDiscount: {}};
+const initialState: InitialStateModel = { referredDoctor: {}, selectedAgreement: {}, agreeementsList: [], customerInfo: {}, approvalInfo: {}, products:[], cancelOrder: {}, productsInFacility: [], referralDoctors: [], selectedLineItems: [], activeOrder: {}, activeDiscount: {}};
 
 const pharmacyOrdersSlice = createSlice({
     name: 'Pharmacy orders',
@@ -45,6 +46,7 @@ const pharmacyOrdersSlice = createSlice({
         },
         addActiveCancelOrder(state, action: PayloadAction<any>) {
             state.cancelOrder = { ...action.payload };
+            state.activeOrder = { ...action.payload };
         },
         addProductsAvailableInFacility(state, action: PayloadAction<any>) {
             state.productsInFacility = [ ...action.payload ];
@@ -64,10 +66,13 @@ const pharmacyOrdersSlice = createSlice({
         addApprovalInfoToOrder(state, action: PayloadAction<any>) {
             state.approvalInfo = { ...action.payload };
         },
+        addSelectedAgreementInfo(state, action: PayloadAction<any>) {
+            state.selectedAgreement = { ...action.payload };
+        },
         clearSlice(state) {
-            return { ...state, activeDiscount: {}, agreeementsList: [], customerInfo : {}, approvalInfo: {}, cancelOrder: {}, products: [], selectedLineItems: [], activeOrder: {} };
+            return { ...state, activeDiscount: {}, selectedAgreement: {}, agreeementsList: [], customerInfo : {}, approvalInfo: {}, cancelOrder: {}, products: [], selectedLineItems: [], activeOrder: {} };
         }
     },
 });
-export const { tagDoctorToOrder, tagUserToOrder, addAgreementsList,  addDiscountToOrder, addApprovalInfoToOrder, addProductsToOrder, addActiveCancelOrder, addProductsAvailableInFacility, addSelectedLineItems, addActiveOrder, addReferralDoctorsList, clearSlice } = pharmacyOrdersSlice.actions;
+export const { tagDoctorToOrder, tagUserToOrder, addAgreementsList, addSelectedAgreementInfo, addDiscountToOrder, addApprovalInfoToOrder, addProductsToOrder, addActiveCancelOrder, addProductsAvailableInFacility, addSelectedLineItems, addActiveOrder, addReferralDoctorsList, clearSlice } = pharmacyOrdersSlice.actions;
 export default pharmacyOrdersSlice.reducer;

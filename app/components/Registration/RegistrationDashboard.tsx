@@ -2244,7 +2244,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
       setValue("communicationMobileType", schemaData?.appUserInfo?.communicationMobileType)
-      setCommMobileNum(schemaData?.appUserInfo?.communicationMobileType);
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
       calculateAge(patient?.appUserInfo?.dob);
       // dobInEpochToAge(dob);

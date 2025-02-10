@@ -20,6 +20,7 @@ import moment from "moment";
 import {
   convertApprovalHeirarchyObject,
   convertString,
+  returnPaymentType,
   roundToTwo,
 } from "../../../../utilities/commons";
 import {
@@ -42,21 +43,35 @@ type ReturnPopupProps = {
   showReturnPopup: boolean;
   setShowReturnPopup: any;
   orderInfo: any;
+  disabled?: boolean;
 };
 
 const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   const [form] = Form.useForm();
   const router: NextRouter = useRouter();
-  const { showReturnPopup, setShowReturnPopup, orderInfo } = props;
+  const {
+    showReturnPopup,
+    setShowReturnPopup,
+    orderInfo,
+    disabled = false,
+  } = props;
   const pharamcyOrdersService = new PharmacyOrdersService();
   const pharamcyUsersService = new PharmacyUsersService();
   // state variables
-  const { selectedLineItems, activeOrder } = useAppSelector((state: RootState) => state.pharmacyOrders);
-  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
-  const getScopes: any = useAppSelector((state: RootState) => state.preferences);
+  const { selectedLineItems, activeOrder, cancelOrder } = useAppSelector(
+    (state: RootState) => state.pharmacyOrders
+  );
+  const loggedInUser = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const getScopes: any = useAppSelector(
+    (state: RootState) => state.preferences
+  );
   // component variables
   const [error, setError] = useState<any>({});
   const [quantities, setQuantities] = useState<any>({});
+  const [paymentModeOptions, setPaymentModeOptions] = useState<any[]>([]);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
   const [tableItems, setTableItems] = useState<any[]>([]);
   const [reasonList, setReasonList] = useState<any[]>([]);
   const [showBankDetails, setShowBankDetails] = useState<boolean>(false);
@@ -65,6 +80,19 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     { label: "Refundable", value: "Refundable" },
     // { label: "Non-Refundable", value: 2 },
     { label: "Return-Without-Refund", value: "Cancel-Without-Refund" },
+  ];
+  const cardTypesOptions: any[] = [
+    { label: "VISA", value: "VISA" },
+    { label: "MASTERCARD", value: "MASTERCARD" },
+    { label: "RUPAY", value: "RUPAY" },
+  ];
+  const bankNameOptions: any[] = [
+    { label: "SBI", value: "SBI" },
+    { label: "ICICI", value: "ICICI" },
+    { label: "HDFC", value: "HDFC" },
+    { label: "IDFC", value: "IDFC" },
+    { label: "PAYMENT GATEWAY", value: "PAYMENT GATEWAY" },
+    { label: "OTHERS", value: "OTHERS" },
   ];
   const returnInfoItems: any[] = [
     {
@@ -191,11 +219,25 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       dataIndex: "returnQuantity",
       key: "returnQuantity",
       render(value: any, record: any, index: any) {
+        if (disabled) {
+          return (
+            <div className="w-16">
+              {
+                record.returnedQuantityInfo.find(
+                  (item: any) => item.status === "pending"
+                ).refundQuantity
+              }
+            </div>
+          );
+        }
+
         const handleInputChange = (newValue: number) => {
           if (record.returnedQuantityInfo) {
             let presentTotalQty = record.returnedQuantityInfo.reduce(
               (accm: number, item: any) => {
-                return  item.status !== "rejected" ?  accm + item.refundQuantity : accm + 0;
+                return item.status !== "rejected"
+                  ? accm + item.refundQuantity
+                  : accm + 0;
               },
               0
             );
@@ -236,9 +278,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 [`${record.itemCode}+${record.batchNo}`]: true,
               }));
             }
-          }          
+          }
         };
-
         return (
           <Form.Item
             key={`${record.itemCode}+${record.batchNo}`}
@@ -251,7 +292,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   if (record.returnedQuantityInfo) {
                     let presentTotalQty = record.returnedQuantityInfo.reduce(
                       (accm: number, item: any) => {
-                        return item.status !== "rejected" ? accm + item.refundQuantity : accm + 0;
+                        return item.status !== "rejected"
+                          ? accm + item.refundQuantity
+                          : accm + 0;
                       },
                       0
                     );
@@ -267,18 +310,19 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       return Promise.reject("Some message here");
                     }
                   }
-                 
                 },
               },
             ]}
           >
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}`}
+              disabled={disabled}
               onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
               style={{ width: "64px" }}
               min={1}
               className={`rounded-md border-gray-200 ${
-                error[`${record.itemCode}+${record.batchNo}`] && "border-red-500"
+                error[`${record.itemCode}+${record.batchNo}`] &&
+                "border-red-500"
               }`}
               value={
                 quantities[`${record.itemCode}+${record.batchNo}`] || value
@@ -311,6 +355,20 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }, []);
 
   useEffect(() => {
+    if (activeOrder && Object.keys(activeOrder).length > 0) {
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
+        );
+      setPaymentModeOptions(availableModes);
+    }
+  }, [activeOrder]);
+
+  useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = [...getScopes]?.filter(
         (AllScopes: any) =>
@@ -326,12 +384,60 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     }
   }, [getScopes]);
 
+  function updateRefundFields(refundInfo: any, cancelInfo: any) {
+    form.setFieldValue("refundMode", refundInfo?.refundMode);
+    form.setFieldValue("refundRemarks", refundInfo?.refundRemarks);
+    form.setFieldValue("documents", refundInfo?.documents);
+    setFileList(refundInfo?.documents);
+    form.setFieldValue("refundType", cancelInfo?.cancelReason);
+    if (refundInfo.refundMode === "Refundable") {
+      setShowBankDetails(true);
+      form.setFieldValue("paymentMode", refundInfo.paymentMode);
+      setSelectedPaymentMode(refundInfo.paymentMode);
+      switch (refundInfo.paymentMode) {
+        case "neft":
+          form.setFieldValue("accountNumber", refundInfo.accountNo);
+          form.setFieldValue("accountHolderName", refundInfo.accountName);
+          form.setFieldValue("ifscCode", refundInfo.ifsc);
+          form.setFieldValue("bankName", refundInfo.bankName);
+          form.setFieldValue("accountType", refundInfo.accountType);
+          break;
+        case "upi":
+          form.setFieldValue("referenceNo", refundInfo.referenceNo);
+          form.setFieldValue("bankName", "");
+          break;
+        case "debit_card":
+        case "credit_card":
+          form.setFieldValue("referenceNo", refundInfo?.referenceNo);
+          form.setFieldValue("cardNo", refundInfo?.cardDetails?.cardNo);
+          form.setFieldValue("cardType", refundInfo?.cardDetails?.cardType);
+          break;
+        default:
+          form.setFieldValue("referenceNo", refundInfo?.referenceNo);
+          break;
+      }
+    }
+  }
+
   useEffect(() => {
     let items: any[] = activeOrder.lineItems;
+    let selectedList = [...selectedLineItems];
+    if (disabled && cancelOrder && Object.keys(cancelOrder).length > 0) {
+      let cancelledList = [...cancelOrder?.lineItems];
+      selectedList = cancelledList.filter(
+        (item: any) => item.status === "cancel_requested"
+      );
+      updateRefundFields(cancelOrder?.refundInfo, cancelOrder?.cancelInfo);
+    }
     let lineItemList: any[] = [];
     if (showReturnPopup) {
-      selectedLineItems.forEach((item: any) => {
-        let [code, batch] = item.split("+");
+      selectedList.forEach((item: any) => {
+        let [code, batch] = ["", ""];
+        if (!disabled) {
+          [code, batch] = item.split("+");
+        } else {
+          [code, batch] = [item.itemCode, item.batchInfo.batchNo];
+        }
         let lineItem = items.find(
           (line: any) =>
             line.itemCode === code && line.batchInfo.batchNo === batch
@@ -351,7 +457,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       setError({});
     }
     setTableItems(lineItemList);
-  }, [showReturnPopup]);
+  }, [showReturnPopup, disabled, cancelOrder]);
 
   function returnLineitemsQuantity() {}
 
@@ -366,6 +472,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         <Button
           htmlType="reset"
           className="border-none rounded-md shadow-md"
+          disabled={disabled}
           onClick={() => {
             setShowReturnPopup(false);
             onReset();
@@ -375,6 +482,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         </Button>
         <Button
           htmlType="submit"
+          disabled={disabled}
           className={`rounded-md bg-red-500 border-none text-white`}
           onClick={() => form.submit()}
         >
@@ -405,11 +513,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             totalRefundAmount += refundAmount;
           } else {
             totalRefundAmount +=
-              (amount) *
-              ((100 - item.discountInfo.discount) / 100);
-            refundAmount =
-              (amount) *
-              ((100 - item.discountInfo.discount) / 100);
+              amount * ((100 - item.discountInfo.discount) / 100);
+            refundAmount = amount * ((100 - item.discountInfo.discount) / 100);
           }
         } else {
           totalRefundAmount += amount;
@@ -438,14 +543,44 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     if (values.refundMode === "Refundable") {
       payload.approvalLog.approvalType =
         ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-      payload.approvalLog.sourceInfo.refundInfo = {
-        ...payload.approvalLog.sourceInfo.refundInfo,
-        accountName: values.accountName,
-        accountNo: values.accountNumber,
-        ifsc: values.ifscCode,
-        bankName: values.bankName,
-        accountType: values.accountType,
-      };
+      if (values.paymentMode === "neft") {
+        payload.approvalLog.sourceInfo.refundInfo = {
+          ...payload.approvalLog.sourceInfo.refundInfo,
+          accountName: values.accountHolderName,
+          accountNo: values.accountNumber,
+          ifsc: values.ifscCode,
+          bankName: values.bankName,
+          accountType: values.accountType,
+          paymentMode: values.paymentMode,
+        };
+      } else if (values.paymentMode.includes("upi")) {
+        payload.approvalLog.sourceInfo.refundInfo = {
+          ...payload.approvalLog.sourceInfo.refundInfo,
+          paymentMode: values.paymentMode,
+          referenceNo: values.referenceNo,
+          upiDetails: {
+            referenceNo: values.referenceNo,
+            bankName: values.bankName,
+          },
+        };
+      } else if (values.paymentMode.includes("card")) {
+        payload.approvalLog.sourceInfo.refundInfo = {
+          ...payload.approvalLog.sourceInfo.refundInfo,
+          paymentMode: values.paymentMode,
+          referenceNo: values.referenceNo,
+          cardDetails: {
+            referenceNo: values.referenceNo,
+            cardType: values.cardType,
+            cardNo: values.cardNo,
+          },
+        };
+      } else {
+        payload.approvalLog.sourceInfo.refundInfo = {
+          ...payload.approvalLog.sourceInfo.refundInfo,
+          paymentMode: values.paymentMode,
+          referenceNo: values.referenceNo,
+        };
+      }
     }
     payload.approvalLog.sourceInfo.status =
       MedexOrderStatus.CANCELLATION_IN_PROGRESS;
@@ -481,8 +616,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
               item_id: item.itemId,
               batch_no: item.batchInfo.batchNo,
-              return_qty:
-                returnedInfo[returnedInfo.length - 1].refundQuantity,
+              return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
             });
             // Update the status of the returned item
             returnedInfo[returnedInfo.length - 1] = {
@@ -497,10 +631,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         })
       );
       let updateOrderObj = {
-        dueAmount: roundToTwo(roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)),
+        dueAmount: roundToTwo(
+          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ),
         lineItems: [...lineitems],
         refundableAmount: roundToTwo(totalRefundAmount),
-        customerToPay: roundToTwo(roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)),
+        customerToPay: roundToTwo(
+          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ),
         status: orderInfo.status,
         refundAmount: roundToTwo(totalRefundAmount),
         cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
@@ -518,7 +656,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let count = 0;
       lineitems = lineitems.map((item: any) => {
         if (item.returnedQuantityInfo) {
-          let totalreturnQty = item.returnedQuantityInfo.reduce((accm: number, child: any) => accm + child.refundQuantity, 0);
+          let totalreturnQty = item.returnedQuantityInfo.reduce(
+            (accm: number, child: any) => accm + child.refundQuantity,
+            0
+          );
           if (totalreturnQty === item.quantity) {
             count++;
             return { ...item, status: "cancelled" };
@@ -528,7 +669,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         }
       });
       if (count === lineitems.length) {
-        updateOrderObj = { ...updateOrderObj, status: MedexOrderStatus.CANCELLED };
+        updateOrderObj = {
+          ...updateOrderObj,
+          status: MedexOrderStatus.CANCELLED,
+        };
       }
       let result: any = await pharamcyOrdersService.updateCreditBillOrder(
         updateOrderObj,
@@ -617,14 +761,44 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         if (values.refundMode === "Refundable") {
           payload.approvalLog.approvalType =
             ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-          payload.approvalLog.sourceInfo.refundInfo = {
-            ...payload.approvalLog.sourceInfo.refundInfo,
-            accountName: values.accountName,
-            accountNo: values.accountNumber,
-            ifsc: values.ifscCode,
-            bankName: values.bankName,
-            accountType: values.accountType,
-          };
+          if (values.paymentMode === "neft") {
+            payload.approvalLog.sourceInfo.refundInfo = {
+              ...payload.approvalLog.sourceInfo.refundInfo,
+              accountName: values.accountHolderName,
+              accountNo: values.accountNumber,
+              ifsc: values.ifscCode,
+              bankName: values.bankName,
+              accountType: values.accountType,
+              paymentMode: values.paymentMode,
+            };
+          } else if (values.paymentMode.includes("upi")) {
+            payload.approvalLog.sourceInfo.refundInfo = {
+              ...payload.approvalLog.sourceInfo.refundInfo,
+              paymentMode: values.paymentMode,
+              referenceNo: values.referenceNo,
+              upiDetails: {
+                referenceNo: values.referenceNo,
+                bankName: values.bankName,
+              },
+            };
+          } else if (values.paymentMode.includes("card")) {
+            payload.approvalLog.sourceInfo.refundInfo = {
+              ...payload.approvalLog.sourceInfo.refundInfo,
+              paymentMode: values.paymentMode,
+              referenceNo: values.referenceNo,
+              cardDetails: {
+                referenceNo: values.referenceNo,
+                cardType: values.cardType,
+                cardNo: values.cardNo,
+              },
+            };
+          } else {
+            payload.approvalLog.sourceInfo.refundInfo = {
+              ...payload.approvalLog.sourceInfo.refundInfo,
+              paymentMode: values.paymentMode,
+              referenceNo: values.referenceNo,
+            };
+          }
         }
         let result = await ordersService.createApprovallog(payload);
         if (result.data.approvalHierarchyLog.message !== "no approvals found") {
@@ -739,6 +913,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     let checkRefundActive = all.find(
       (item: any) => item.name[0] === "refundMode"
     );
+    let checkPaymentChange = all.find(
+      (item: any) => item.name[0] === "paymentMode"
+    );
+    console.log(selectedPaymentMode);
+    if (checkPaymentChange && checkPaymentChange.touched) {
+      setSelectedPaymentMode(checkPaymentChange.value);
+    }
     if (
       checkRefundActive &&
       checkRefundActive.touched &&
@@ -747,6 +928,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       setShowBankDetails(true);
     } else {
       setShowBankDetails(false);
+      form.setFieldValue("paymentMode", null);
+      setSelectedPaymentMode(null);
     }
   }
 
@@ -794,10 +977,12 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       return (
                         <Form.Item
                           name={`${refundItem.label}`}
-                          required={orderInfo.status === "credit_bill" &&
+                          required={
+                            orderInfo.status === "credit_bill" &&
                             refundItem.label === "refundMode"
                               ? false
-                              : true}
+                              : true
+                          }
                           rules={[
                             {
                               required:
@@ -814,8 +999,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                           <Select
                             options={refundItem.options}
                             disabled={
-                              orderInfo.status === "credit_bill" &&
-                              refundItem.label === "refundMode"
+                              (orderInfo.status === "credit_bill" &&
+                                refundItem.label === "refundMode") ||
+                              disabled
                             }
                             placeholder={`Select ${convertString(
                               refundItem.label
@@ -832,13 +1018,15 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                           rules={[
                             {
                               required: true,
-                              message: `${convertString(refundItem.label
+                              message: `${convertString(
+                                refundItem.label
                               )} is required`,
                             },
                           ]}
                         >
                           <Input
                             maxLength={refundItem.maxLength}
+                            disabled={disabled}
                             className="rounded-md"
                             placeholder={`Enter ${convertString(
                               refundItem.label
@@ -851,11 +1039,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       return (
                         <>
                           <Upload
+                            disabled={disabled}
                             fileList={fileList}
                             onChange={(e: any) => handleFileUpload(e)}
                           >
                             <Button
                               style={{ height: "32px" }}
+                              disabled={disabled}
                               className="flex w-full justify-center items-center rounded-md gap-1"
                               icon={<UploadIcon width={20} height={20} />}
                             >
@@ -870,6 +1060,38 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             ))}
           </div>
           {showBankDetails && (
+            <div className="grid gap-x-6 grid-cols-4">
+              <div key={`paymentMode`} className="flex flex-col gap-1">
+                <label className="flex items-center gap-1">
+                  {convertString("paymentMode")}
+                  <span className="text-red-500">*</span>
+                </label>
+                <Form.Item
+                  name={"paymentMode"}
+                  rules={[
+                    {
+                      required: true,
+                      message: `${convertString("paymentMode")} is required`,
+                    },
+                  ]}
+                >
+                  <Select
+                    disabled={disabled}
+                    options={paymentModeOptions.map((item: any) => {
+                      return {
+                        label: returnPaymentType(item.gatewayName),
+                        value: item.gatewayName,
+                      };
+                    })}
+                    placeholder={`Select ${convertString("paymentMode")}`}
+                    className="flex items-center"
+                    style={{ height: "32px" }}
+                  />
+                </Form.Item>
+              </div>
+            </div>
+          )}
+          {selectedPaymentMode === "neft" && (
             <div>
               Bank Details:
               <div className="grid gap-x-6 grid-cols-4">
@@ -901,6 +1123,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                             >
                               <Select
                                 options={refundItem.options}
+                                disabled={disabled}
                                 placeholder={`Select ${convertString(
                                   refundItem.label
                                 )}`}
@@ -924,6 +1147,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                             >
                               <Input
                                 maxLength={refundItem.maxLength}
+                                disabled={disabled}
                                 className="rounded-md"
                                 placeholder={`Enter ${convertString(
                                   refundItem.label
@@ -939,6 +1163,103 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               </div>
             </div>
           )}
+          <div className="grid gap-x-6 grid-cols-4">
+            {selectedPaymentMode && selectedPaymentMode !== "neft" && (
+              <div key={`referenceNo`} className="flex flex-col gap-1">
+                <label className="flex items-center gap-1">
+                  {convertString("referenceNo")}
+                  <span className="text-red-500">*</span>
+                </label>
+                <Form.Item
+                  name={"referenceNo"}
+                  rules={[
+                    {
+                      required: true,
+                      message: `${convertString("referenceNo")} is required`,
+                    },
+                  ]}
+                >
+                  <Input
+                    placeholder={`Enter ${convertString("referenceNo")}`}
+                    maxLength={64}
+                    disabled={disabled}
+                    className="flex items-center rounded-md"
+                    style={{ height: "32px" }}
+                  />
+                </Form.Item>
+              </div>
+            )}
+            {selectedPaymentMode === "upi" && (
+              <div key={`bankName`} className="flex flex-col gap-1">
+                <label className="flex items-center gap-1">
+                  {convertString("bankName")}
+                  <span className="text-red-500">*</span>
+                </label>
+                <Form.Item
+                  name={"bankName"}
+                  rules={[{ required: true, message: "Bank Name is required" }]}
+                >
+                  <Select
+                    options={bankNameOptions}
+                    disabled={disabled}
+                    placeholder={`Select ${convertString("bankName")}`}
+                    className="flex items-center rounded-md"
+                    style={{ height: "32px" }}
+                  />
+                </Form.Item>
+              </div>
+            )}
+            {selectedPaymentMode && selectedPaymentMode?.includes("card") && (
+              <>
+                <div key={`cardType`} className="flex flex-col gap-1">
+                  <label className="flex items-center gap-1">
+                    {convertString("cardType")}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Form.Item
+                    name={"cardType"}
+                    rules={[
+                      { required: true, message: "Card Type is required" },
+                    ]}
+                  >
+                    <Select
+                      options={cardTypesOptions}
+                      disabled={disabled}
+                      placeholder={`Select ${convertString("cardType")}`}
+                      className="flex items-center rounded-md"
+                      style={{ height: "32px" }}
+                    />
+                  </Form.Item>
+                </div>
+                <div key={`cardNo`} className="flex flex-col gap-1">
+                  <label className="flex items-center gap-1">
+                    {convertString("cardNo")}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Form.Item
+                    name={"cardNo"}
+                    rules={[
+                      { required: true, message: "Credit Card No is required" },
+                    ]}
+                  >
+                    <InputNumber
+                      type="number"
+                      placeholder={`Enter last 4 digits of ${convertString(
+                        "cardNo"
+                      )}`}
+                      className="flex w-full items-center rounded-md"
+                      maxLength={4}
+                      disabled={disabled}
+                      minLength={4}
+                      min={1000}
+                      max={9999}
+                      style={{ height: "32px" }}
+                    />
+                  </Form.Item>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </Form>
     </Modal>

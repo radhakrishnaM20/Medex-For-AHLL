@@ -514,7 +514,7 @@ const RefundReceipt = ({
                     </div>
 
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                    { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
+                    { cashPdfData?.orderType.includes("pharmacy") ? "PHARMACY" : "GENERAL"}
                     </div>
                     {/* <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName

@@ -21,6 +21,7 @@ import { InformationCircleIcon } from "@heroicons/react/outline";
 import ordersService from "../../../../services/orders.service";
 
 import "antd/dist/antd.css";
+import sponsorsService from "../../../../services/sponsors.service";
 
 type InitialStateType = {
   discountType: string | null;
@@ -169,8 +170,9 @@ const ApplyDiscountOnOrder = (props: any) => {
   const handleChange = (e: any): any => {
     let allPlans = [...discountState.discountPlans.plansList];
     if (activeOrder?.agreementInfo && Object.keys(activeOrder?.agreementInfo).length > 0) {
+      // let agreementPlans = await sponsorsService.
       let plans = activeOrder?.agreementInfo?.discountPlans;
-      allPlans = allPlans.filter((item: any) => plans.findIndex((child: any) => child.planId === item.value) !== -1);
+      allPlans = plans.map((item: any) => {return { label: item.planName, value: item.planId }});
     }
     if (e.length > 2) {
       let filter = allPlans.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));

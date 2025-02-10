@@ -278,14 +278,14 @@ const DiscountApproval = () => {
 
   function searchFilter(): void {
     const { dateRange, inputSearch } = filterState;
-    let payload: any = { orderType: "Cancellation_In_Progress" };
+    let payload: any = { billType: "Cancellation_In_Progress" };
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: 10,
         skip: 0,
         dates: dateRange,
         search: inputSearch,
-        orderType: "Cancellation_In_Progress",
+        billType: "Cancellation_In_Progress",
       };
     }
     setLoading(true);
@@ -297,7 +297,7 @@ const DiscountApproval = () => {
     setLoading(true);
     debouncedFetchProducts({
       search: "",
-      orderType: "Cancellation_In_Progress",
+      billType: "Cancellation_In_Progress",
     });
   }
 

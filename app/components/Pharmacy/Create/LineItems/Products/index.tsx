@@ -49,7 +49,7 @@ const ProductData = (props: ProductDataPropType) => {
   const { decodedTokenInfo } = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
-  const { products, customerInfo, activeOrder, referredDoctor } =
+  const { products, customerInfo, activeOrder, referredDoctor, selectedAgreement } =
     useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [quantities, setQuantities] = useState<any>({});
@@ -734,6 +734,7 @@ const ProductData = (props: ProductDataPropType) => {
             address: customerInfo?.appUserInfo?.temporaryAddress?.address || "",
             appUserInfo: { ...customerInfo.appUserInfo },
           },
+          employerInfo: { ...customerInfo?.employerInfo },
           checkoutAmount: generateTotal(),
           checkoutStatus: "Initiated",
           isAllowPartialPayment: true,
@@ -743,6 +744,13 @@ const ProductData = (props: ProductDataPropType) => {
             0
           ),
         };
+        if (selectedAgreement && Object.keys(selectedAgreement).length > 0) {
+          payload = {
+            ...payload,
+            agreementInfo: selectedAgreement,
+            orderType: "pharmacy-sponsor",
+          }
+        }
         if (activeOrder && activeOrder?.orderId?.length > 0) {
           payload = {
             ...payload,
@@ -750,7 +758,9 @@ const ProductData = (props: ProductDataPropType) => {
             lineItems: [...productPayload],
           };
         }
+        
         let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
+        debugger
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         if (modalType === "lead") {
           let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({

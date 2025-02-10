@@ -34,6 +34,7 @@ import { NextRouter, useRouter } from "next/router";
 
 import "antd/dist/antd.css";
 import { MedexOrderStatus } from "../../../models/MedexOrder";
+import ReturnPopUpComponent from "../View/Return-Pop-Up";
 
 const columns: TableColumnsType<any> = [
   {
@@ -254,6 +255,7 @@ const PharmacyCancelProgress = () => {
   // component variables
   const [orderInfo, setOrderInfo] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(true);
+  const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
   const [activeSelection, setActiveSelection] = useState<string>("");
   const [showError, setShowError] = useState<boolean>(false);
@@ -375,9 +377,15 @@ const PharmacyCancelProgress = () => {
       <InfoPopUp
         selection={activeSelection}
         setSelection={setActiveSelection}
-        showModal={showReturnPopup}
-        setShowModal={setShowReturnPopup}
+        showModal={showInfoPopup}
+        setShowModal={setShowInfoPopup}
         orderInfo={orderInfo}
+      />
+      <ReturnPopUpComponent
+        orderInfo={orderInfo}
+        disabled={true}
+        showReturnPopup={showReturnPopup}
+        setShowReturnPopup={setShowReturnPopup}
       />
       <div
         className="bg-background p-4"
@@ -508,7 +516,6 @@ const PharmacyCancelProgress = () => {
                 <div>
                   <Button
                     onClick={() => {
-                      setActiveSelection("cancelInfo");
                       setShowReturnPopup(true);
                     }}
                     type="link"
@@ -518,7 +525,7 @@ const PharmacyCancelProgress = () => {
                   <Button
                     onClick={() => {
                       setActiveSelection("logInfo");
-                      setShowReturnPopup(true);
+                      setShowInfoPopup(true);
                     }}
                     type="link"
                   >

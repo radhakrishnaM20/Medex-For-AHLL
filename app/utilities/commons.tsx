@@ -323,6 +323,7 @@ export function lineItemsFormat(data: any) {
 
 export function convertIntoOrderObj(data: any, referredDoctor?: any) {
   let obj = {
+    agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",
     cancelInfo: data.cancelInfo || {},
@@ -344,6 +345,7 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
         0
       ) - Number(data.amountPaid || 0)
     ),
+    employerInfo: data?.employerInfo || {},
     facilityInfo: data.facilityInfo || 0,
     genericDocumentsUpload: [],
     invoiceBlobURL: "",
@@ -355,7 +357,7 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
     orderDisplayId: data.orderDisplayId || "",
     orderId: data.orderId || "",
     openInfo: data.openInfo || "",
-    orderType: MedexOrderType.PHARMACY,
+    orderType: data.orderType || MedexOrderType.PHARMACY,
     payments: data.payments || [],
     postBillDiscount: data.postBillDiscount || 0,
     prescribedInfo: data.prescribedInfo || {},
@@ -517,11 +519,7 @@ export function convertApprovalHeirarchyObject(
         discountInfo: { ...data.discountInfo },
         employerInfo: { ...data.employerInfo },
         rateCardInfo: { ...data.rateCardInfo },
-        agreementInfo: {
-          agreementId: "",
-          agreementName: "",
-          sponsorshipPercent: "",
-        },
+        agreementInfo: { ...data.agreementInfo },
         changelog: [...data.changelog],
         lineItems: [...lineItems],
         deletedLineItems: [],

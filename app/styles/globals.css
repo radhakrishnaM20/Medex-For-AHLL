@@ -290,14 +290,14 @@ a:hover #iconWrapper {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     background: #00897B;
-    height: 36px;
+    height: 32px;
     color: #fff;
     border: none;
     border-left: 1px solid #fff;
 }
 
 .ant-btn.ant-btn-compact-first-item.ant-btn-compact-item.ant-btn-default {
-    height: 36px;
+    height: 32px;
     background: #00897B;
     border-top-left-radius: 6px;
     border-bottom-left-radius: 6px;

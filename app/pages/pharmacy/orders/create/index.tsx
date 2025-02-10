@@ -72,6 +72,10 @@ const CreateOrderPage = () => {
             }
         })();
 
+    },[router.query]);
+    
+    useEffect(() => {
+        
         // clean-up function
         return () => {
             dispatch(addProductsAvailableInFacility([]));
@@ -81,7 +85,7 @@ const CreateOrderPage = () => {
             dispatch(addReferralDoctorsList([]));
             dispatch(addDiscountToOrder({}));
         }
-    },[router.query]);
+    },[]);
 
     useEffect(() => {
         if (getScopes) {

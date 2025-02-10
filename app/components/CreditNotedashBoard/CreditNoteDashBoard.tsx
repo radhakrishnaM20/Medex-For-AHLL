@@ -295,7 +295,7 @@ const CreditNoteDashBoard = () => {
 
     };
     const routeHandler = (contest: any) => {
-        if (contest?.orderType === "pharmacy") {
+        if (contest?.orderType.includes("pharmacy")) {
             router.push(`/pharmacy/orders/view/${contest?.orderId}`)
         } else {
             if (contest?.orderId) {

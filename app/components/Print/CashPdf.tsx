@@ -563,7 +563,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                   </div>
 
                   <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                  { cashPdfData?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
+                  { cashPdfData?.orderType.includes("pharmacy") ? "PHARMACY" : "GENERAL"}
                     {/* {invoiceData?.lineItems?.departmentInfo?.departmentName
                     ? invoiceData?.lineItems?.departmentInfo?.departmentName
                     : "--"} */}
