@@ -106,7 +106,7 @@ const PharmacyLeads = () => {
         if (record.leadStatus === "CREATED") {
           router.push(`/pharmacy/orders/create?lead=${record.leadId}`);
         } else {
-          router.push(`/pharmacy/orders/view/${record?.orderInfo?.orderId}`);
+          router.push(`/pharmacy/orders/view/${record?.pharmacyOrderInfo?.orderId}`);
         }
       };
 
