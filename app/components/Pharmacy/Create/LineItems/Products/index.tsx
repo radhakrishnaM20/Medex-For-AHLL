@@ -760,7 +760,6 @@ const ProductData = (props: ProductDataPropType) => {
         }
         
         let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
-        debugger
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         if (modalType === "lead") {
           let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({

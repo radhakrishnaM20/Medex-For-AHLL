@@ -177,7 +177,7 @@ const DataTableComponent = () => {
       key: "billId",
       render: (value: any, record: any) => (
         <div className="min-w-20 max-w-44">
-          {record.billId.length > 0 ? record.billId : "--"}
+          {value || "--"}
         </div>
       ),
       fixed: "left",
@@ -201,19 +201,16 @@ const DataTableComponent = () => {
       title: "Customer",
       dataIndex: "customer",
       key: "customer",
+      align: "left",
       render: (text: string, record: any) => {
         if (record.prismUHID && record?.prismUHID.length > 0) {
           return (
             <Tooltip title={text}>
-            <Button
-              className="w-32 overflow-hidden"
-              onClick={() =>
-                router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)
-              }
-              type="link"
-            >
-              {text}
-            </Button>
+              <div
+                className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+                onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
+                {text}
+              </div>
             </Tooltip>
           );
         }
@@ -462,7 +459,7 @@ const DataTableComponent = () => {
         date: item.metaInfo.createdAt,
         items: item.lineItems.length,
         orderId: item.orderId,
-        billId: item.orderBillId,
+        billId: item?.orderBillId,
         orderDisplayId: item.orderDisplayId,
         payment: item.status,
         changelog: item.changelog,

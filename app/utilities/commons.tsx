@@ -555,7 +555,7 @@ export function convertApprovalHeirarchyObject(
           doctorDisplayId: "",
         },
         supportedDocuments: [],
-        orderType: MedexOrderType.PHARMACY,
+        orderType: data.orderType || MedexOrderType.PHARMACY,
         medexorderId: "",
         checkoutId: data.checkoutId,
         rejectInfo: { ...data.rejectInfo },

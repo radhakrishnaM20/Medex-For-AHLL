@@ -914,8 +914,7 @@ const CreditNotePdf = ({
                                     {ordersData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                       <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
-                                        {ordersData?.orderType ===
-                                        "pharmacy" ? (
+                                        {ordersData?.orderType.includes("pharmacy") ? (
                                           <>
                                             {renderReturnQuantity(item, "discount")}
                                           </>

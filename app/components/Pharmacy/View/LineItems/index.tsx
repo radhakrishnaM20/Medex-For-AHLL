@@ -33,6 +33,7 @@ const columns: TableColumnsType<any> = [
     dataIndex: "itemName",
     title: "Item Name",
     fixed: "left",
+    width:240,
   },
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
   { key: "unitPrice", dataIndex: "unitPrice", title: "M.R.P.", render(value, record, index) {

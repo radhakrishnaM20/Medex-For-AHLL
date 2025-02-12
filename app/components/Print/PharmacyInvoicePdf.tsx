@@ -491,14 +491,12 @@ const PharmacyInvoicepdf = ({
                             <div className="font-serif break-all font-semibold lg:text-xs print:text-[.5rem]">
                               UHID
                             </div>
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Corporate
                               </div>
                             ) : null}
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Plan
                               </div>
@@ -520,14 +518,12 @@ const PharmacyInvoicepdf = ({
                             <div className="font-serif  lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="font-serif lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
@@ -559,7 +555,7 @@ const PharmacyInvoicepdf = ({
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
                               {" "}
-                              {invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address || objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address !== "undefined"
+                              {invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address && objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address !== "undefined"
                                 ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address || objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address
                                 : "--"}
                             </div>
@@ -569,22 +565,20 @@ const PharmacyInvoicepdf = ({
                                 ? invoiceData?.customerInfo?.appUserDisplayId || objOrderData?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-serif">
                                 {objOrderData?.employerInfo?.employerName
                                   ? objOrderData?.employerInfo?.employerName
                                   : "--"}
                               </div>
                             ) : null}
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? (
+                            {objOrderData?.orderType.includes('sponsor') ? (
                               <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-serif">
-                                {objOrderData?.lineItems?.[0]?.agreementInfo
+                                {objOrderData?.agreementInfo
                                   ?.aggrementName
-                                  ? objOrderData?.lineItems?.[0]?.agreementInfo
+                                  ? objOrderData?.agreementInfo
                                       ?.aggrementName
-                                  : objOrderData?.lineItems?.[0]?.agreementInfo
+                                  : objOrderData?.agreementInfo
                                       ?.agreementName || "--"}
                               </div>
                             ) : null}
