@@ -67,10 +67,9 @@ export enum PREFERENCE_TYPES {
   // USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 
-
 export enum PAYMENT_MODES {
   CASH = "Cash",
-  PHONEPE = "Phone pe",
+  PHONEPE = "Phonepe",
   GPAY = "G pay",
   NETBANKING = "Net Banking",
   LOYALTYPOINT = "apollo_loyalty_points",
@@ -78,8 +77,8 @@ export enum PAYMENT_MODES {
   UPI = "UPI",
   EMI = "EMI",
   DEPOSIT = "Deposit",
-  CREDIT_CARD = "CreditCard",
-  DEBIT_CARD = "DebitCard",
+  CREDIT_CARD = "Credit Card",
+  DEBIT_CARD = "Debit Card",
   REFUND = "Refund",
   NEFT = "NEFT",
   DEPOSIT_DEBIT = "debit",
@@ -93,12 +92,12 @@ export enum PAYMENT_MODES {
   EARLY_FIN = "Early Fin",
   MEDEX_WALLET = "medex_wallet",
   PAYTM = "Paytm",
-  UPIPAYMENT = "Upi Payment",
+  UPIPAYMENT = "UPI Payment",
   PATIENTFINANCE = "Patient Finance",
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
   MEDEX_PATIENTDEPOSIT="medex_patientDeposit",
-  PAYMENT_GATEWAY = "Payment GateWay"
+  PAYMENT_GATEWAY = "Payment Gateway"
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
