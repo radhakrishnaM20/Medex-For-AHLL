@@ -371,7 +371,6 @@ const RefundModel = ({
 
 
   const handleRefundAmountForDeposit = (e: any) => {
-    debugger;
     const deduction = Number(creditNoteAPIData?.creditAmount) - Number(totalUpdatedAmount) - (defaultValueForCombine ? defaultValueForCombine : 0) - (defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0)
     console.log(deduction, "deductiondeduction");
     if ((deduction >= e.target.value)) {

@@ -202,6 +202,7 @@ const BillActionCenter = ({
     bankName: "",
     refundRemarks: "",
     accountType: "",
+    paymentMode: "neft",
     refundMode: "",
     documents: [],
   });
