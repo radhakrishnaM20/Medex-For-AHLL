@@ -44,12 +44,14 @@ const CancelRemarksDialogBox = ({
     ifsc: "",
     bankName: "",
     refundRemarks: "",
+    paymentMode: "neft",
     accountType: "",
     refundMode: "",
     documents: [],
   });
   const [paymentModes, setPaymentModes] = useState<any[]>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
+  const [showPaymentMode, setShowPaymentMode] = useState<boolean>(false);
 
   let getScopes: any = [];
 
@@ -59,32 +61,44 @@ const CancelRemarksDialogBox = ({
     setOpenCancelRemarks(false);
   };
 
+  function handlePaymentModes() {
+    let paymentPreferences: any[] = getScopes.filter(
+      (preferences: any) =>
+        preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+    );
+    let availableModes: any[] =
+      paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+        (item: any) => item.isEnabled
+      );
+    let selectedVal = availableModes[0];
+    setPaymentModes(availableModes);
+    setSelectedPaymentMode({
+      gatewayName:
+        ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+    });
+    setRefundDetailsBank((prevVal: any) => ({
+      ...prevVal,
+      ...ApiData?.refundInfo,
+      paymentMode:
+        ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+    }));
+  }
+
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
       );
-      let paymentPreferences: any[] = getScopes.filter(
-        (preferences: any) =>
-          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      let oneHubScopes = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
-      let availableModes: any[] =
-        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-          (item: any) => item.isEnabled
-        );
-      let selectedVal = availableModes[0];
-      setPaymentModes(availableModes);
-      setSelectedPaymentMode({
-        gatewayName:
-          ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
-      });
-      setRefundDetailsBank((prevVal: any) => ({
-        ...prevVal,
-        ...ApiData?.refundInfo,
-        paymentMode:
-          ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
-      }));
+      let paymentModeScope = oneHubScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isRefundPayModeEnable;
+      if (paymentModeScope) {
+        handlePaymentModes();
+        setShowPaymentMode(true);
+      }
       setReasonList(
         scopesFromPreference[0]?.preferenceInfo?.cancellationReasons
       );
@@ -278,7 +292,7 @@ const CancelRemarksDialogBox = ({
                       ) : null}
                     </select>
                   </div>
-                  {refundDetailsBank?.refundMode === "refundable" ? (
+                  {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
                     <div className="flex flex-col gap-1">
                       <label htmlFor="paymentMode">
                         Payment Mode <span className="text-red-500">*</span>

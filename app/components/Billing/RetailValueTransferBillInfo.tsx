@@ -45,6 +45,7 @@ function RetailValueTransferBillInfo({
   const [loaderForPackage, setLoaderForPackage] = useState(true);
   const [paymentModes, setPaymentModes] = useState<any[]>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
+  const [showPaymentMode, setShowPaymentMode] = useState<boolean>(false);
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -73,38 +74,36 @@ function RetailValueTransferBillInfo({
     };
   };
 
-  useEffect(() => {
+  async function handlePaymentModes() {
     if (router.query.orderId) {
-      (async () => {
-        let getOrderInfo: any = await ordersService.getOrderByOrderId(
-          router.query.orderId,
-          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      let getOrderInfo: any = await ordersService.getOrderByOrderId(
+        router.query.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      );
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
         );
-        let paymentPreferences: any[] = getScopes.filter(
-          (preferences: any) =>
-            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
-        );
-        let availableModes: any[] =
-          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-            (item: any) => item.isEnabled
-          );
-        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
-          (item: any) => {
-            return item?.paymentGateway;
-          }
-        );
-        let selectedVal = availableModes?.find((item: any) =>
-          paymentModesList.includes(returnPaymentType(item?.gatewayName))
-        );
-        setPaymentModes(availableModes);
-        setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
-        setRefundDetailsBank({
-          ...apiData?.refundInfo,
-          paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
-        });
-      })();
+      let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+        (item: any) => {
+          return item?.paymentGateway;
+        }
+      );
+      let selectedVal = availableModes?.find((item: any) =>
+        paymentModesList.includes(returnPaymentType(item?.gatewayName))
+      );
+      setPaymentModes(availableModes);
+      setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+      setRefundDetailsBank({
+        ...apiData?.refundInfo,
+        paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+      });
     }
-  }, [router.query]);
+  }
 
   const getBankDetails = (e: any) => {
     const { name, value } = e.target;
@@ -184,6 +183,15 @@ function RetailValueTransferBillInfo({
           collectRateCardId.push(rateCardIds.rateCardId);
         }
       );
+      let oneHubScopes = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      let paymentModeScope = oneHubScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isRefundPayModeEnable;
+      if (paymentModeScope) {
+        handlePaymentModes();
+        setShowPaymentMode(true);
+      }
     }
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       collectRateCardId
@@ -868,7 +876,7 @@ function RetailValueTransferBillInfo({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-            {refundDetailsBank?.refundMode === "refundable" ? (
+            {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
               <div className="flex flex-col gap-1">
                 <label htmlFor="paymentMode">
                   Payment Mode <span className="text-red-500">*</span>
