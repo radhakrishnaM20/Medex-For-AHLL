@@ -652,17 +652,17 @@ const CreditNotePdf = ({
                                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
                                       {isFloat(
-                                        item?.price - item?.totalAfterDiscount
+                                        (item?.price + item?.taxAmount) - item?.totalAfterDiscount
                                       )
                                         ? Number(
-                                          item?.price -
+                                          (item?.price + item?.taxAmount) -
                                           item?.totalAfterDiscount
                                         ).toFixed(2)
-                                        : item?.price -
+                                        : (item?.price + item?.taxAmount) -
                                           item?.totalAfterDiscount >
                                           0
                                           ? Number(
-                                            item?.price -
+                                            (item?.price + item?.taxAmount) -
                                             item?.totalAfterDiscount
                                           ) + ".00"
                                           : "0.00"}
@@ -787,20 +787,20 @@ const CreditNotePdf = ({
                                       <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
                                         {isFloat(
                                           Number(
-                                            item?.price -
+                                            (item?.price + item?.taxAmount) -
                                             item?.totalAfterDiscount
                                           )
                                         )
                                           ? Number(
-                                            item?.price -
+                                            (item?.price + item?.taxAmount) -
                                             item?.totalAfterDiscount
                                           ).toFixed(2)
                                           : Number(
-                                            item?.price -
+                                            (item?.price + item?.taxAmount) -
                                             item?.totalAfterDiscount
                                           ) > 0
                                             ? Number(
-                                              item?.price -
+                                              (item?.price + item?.taxAmount) -
                                               item?.totalAfterDiscount
                                             ) + ".00"
                                             : "0.00"}
