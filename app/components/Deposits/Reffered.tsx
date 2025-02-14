@@ -15,6 +15,7 @@ import { debounceTime, filter, retry, Subject } from "rxjs";
 import { NextRouter, useRouter } from "next/router";
 import depositservice from "../../services/deposit.service";
 import { RootState } from "../../redux/store";
+import configService from "../../config";
 
 
 function classNames(...classes: any) {
@@ -41,6 +42,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     (state: any) => state.preferences
   );
   const [changeReferralDoctor, setChangeReferralDoctor] = useState<boolean>(false);
+  const [addReferralDoctor, setAddReferralDoctor] = useState<boolean>(false);
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
     const [referralCopyInfo, setReferralCopyInfo] = useState<any>(ApiData?.referralInfo);
     const [showSubmitBtn, setShowSubmitBtn] = useState<boolean>(false);
@@ -109,8 +111,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.REFERENCE_TYPES)
       let oneHubPerefernce = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
+      let adminPrefernce = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ADMIN_USER_RIGHTS);
       let checkReferralDoctor = oneHubPerefernce?.preferenceInfo?.billing?.billingPage?.config?.isReferralDoctorChangeEnable;
+      let checkAdminReferralDoctor = adminPrefernce?.preferenceInfo?.referrals?.actions?.isReferralAddButtonEnable;
       setChangeReferralDoctor(checkReferralDoctor && ApiData?.depositStatus === DepositStatus.DEPOSITED);
+      setAddReferralDoctor(checkAdminReferralDoctor);
       setReferralCopyInfo(ApiData?.referralInfo);
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
     }
@@ -353,6 +358,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
   };
 
+  function handleAdminRoute() {
+    window.open(`${configService.getIamUrl()}/referrals`);
+  }
+
   return (
     <div className="grid grid-cols-4 py-3 px-4 border-b">
       <p className="col-span-1 text-lg">Referral Details:</p>
@@ -561,6 +570,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         )}
       { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
+      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
       </div>
     </div>
 
