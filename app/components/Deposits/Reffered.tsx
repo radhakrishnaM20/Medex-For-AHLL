@@ -77,7 +77,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       }
       else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal") {
         const getRefferalsData: any = await referralService.listDoctors();
-        getRefferalsData?.data?.data?.map((objRef: any) => {
+        let objData: any = getRefferalsData?.data?.data
+        if (decodedTokenInfo.facility.facilityType === "franchise") {
+          objData = objData.filter((item: any) => item?.facilities && item?.facilities?.length > 0);
+          objData = objData.filter((item: any) => item?.facilities?.findIndex((child: any) => child.facilityId === decodedTokenInfo.facility.facilityId) !== -1);
+        }
+        objData?.map((objRef: any) => {
           referrals.referralId = objRef?.resourceId;
           referrals.referralName = objRef?.user_metadata?.fullName;
           referralData.push({ ...referrals });
@@ -237,6 +242,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     if (e.target.value?.toLowerCase() === "doctor") {
       const getRefferalsData: any = await referralService.listReferrals();
       let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value);
+      if (decodedTokenInfo.facility.facilityType === "franchise") {
+        objData = objData.filter((item: any) => item?.facilities && item?.facilities?.length > 0);
+        objData = objData.filter((item: any) => item?.facilities?.findIndex((child: any) => child.facilityId === decodedTokenInfo.facility.facilityId) !== -1);
+      }
       objData?.map((objRef: any) => {
         referrals.referralId = objRef?.referralId;
         referrals.referralName = objRef?.referralName;
@@ -247,7 +256,12 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     }
     else if (e.target.value?.toLowerCase() === "internal") {
       const getRefferalsData: any = await referralService.listDoctors();
-      getRefferalsData?.data?.data?.map((objRef: any) => {
+      let objData: any = getRefferalsData?.data?.data;
+      if (decodedTokenInfo.facility.facilityType === "franchise") {
+        objData = objData.filter((item: any) => item?.facilities && item?.facilities?.length > 0);
+        objData = objData.filter((item: any) => item?.facilities?.findIndex((child: any) => child.facilityId === decodedTokenInfo.facility.facilityId) !== -1);
+      }
+      objData?.map((objRef: any) => {
         referrals.referralId = objRef?.resourceId;
         referrals.referralName = objRef?.user_metadata?.fullName;
         referralData.push({ ...referrals });
