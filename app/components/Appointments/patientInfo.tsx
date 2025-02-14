@@ -68,7 +68,7 @@ const patientInfo = ({ patientDetails }: any) => {
           }
         </div>
         <div className="text-start text-sm font-medium text-gray-500">Mobile No:</div>
-        <div className="text-start text-sm text-gray-900">+91 {patientDetails?.customerInfo?.phone} </div>
+        <div className="text-start text-sm text-gray-900">{patientDetails?.customerInfo?.phone} </div>
         <div className="text-start text-sm font-medium text-gray-500">Email:</div>
         <div className="text-start text-sm text-gray-900">{patientDetails?.customerInfo?.email}</div>
         <div className="text-start text-sm font-medium text-gray-500">Date Of Birth:</div>
