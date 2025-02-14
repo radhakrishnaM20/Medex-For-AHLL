@@ -771,21 +771,21 @@ function MedeXAppShell({
                     <div className="px-2 space-y-1">
                       {sideNavBarFromScopes?.map((item: any, idx: any) => (
                         item?.name === "Emr Studio" ? (
-                          <button key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
+                          <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
                               item?.current && router?.asPath == "/"
                                 ? "bg-primary-800 text-onPrimary shadow"
                                 : router?.asPath === item?.href
                                   ? "bg-primary-800 text-onPrimary shadow"
                                   : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                              "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
                           > <item.icon
                               className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
                             />
-                            {item?.name}</button>
+                            {item?.name}</a>
 
                         ) : (<Link key={idx} href={item?.href}>
                           <a

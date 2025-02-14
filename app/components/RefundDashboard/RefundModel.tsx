@@ -718,7 +718,7 @@ const RefundModel = ({
                 <dt className="text-sm font-medium text-secondary-500">Customer</dt>
                 <dd className="mt-1 text-sm text-secondary-900">
                   {customerDetails?.fullName} (
-                  {calculateAgeByDOB(customerDetails?.customerInfo?.appUserInfo?.dob)
+                  {calculateAgeByDOB(customerDetails?.dob)
                   }{" "}
                   | {customerDetails?.gender})
                 </dd>
@@ -756,7 +756,7 @@ const RefundModel = ({
                   Contact Info
                 </dt>
                 <dd className="mt-1 text-sm text-secondary-900">
-                  +91 {customerDetails?.phone} {" "}|
+                  {customerDetails?.phone} {" "}|
                   <span className="lg:break-all">
                     {customerDetails?.email}
                   </span>

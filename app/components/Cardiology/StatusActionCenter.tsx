@@ -583,7 +583,7 @@ function StatusActionCenter({
                 Contact Info
               </dt>
               <dd className="mt-1 text-sm text-secondary-900">
-                +91{" "}
+                {" "}
                 {cardiologyData?.customerInfo?.phone
                   ? cardiologyData?.customerInfo?.phone
                   : "--"}{" "}

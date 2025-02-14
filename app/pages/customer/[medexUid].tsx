@@ -344,7 +344,6 @@ export default function MedexUid() {
     return value === undefined || value === null || value === "undefined" || value === "" || value === " " || value === "null." || value === "undefined.";
   }
   const Placeorder = async (e: any) => {
-
     if (isInvalid(Address) || isInvalid(Gender) || isInvalid(PTitle) || isInvalid(Mnumber)) {
       setAlertMessage('Please update mandatory fields in registration page and try again...!');
       setAlertMessageStatus(() => true);
@@ -359,7 +358,7 @@ export default function MedexUid() {
       }
       return;
     }
-    var regex = /^[0-9]*$/;
+    var regex = /^\+?[0-9()\-]+(?: [0-9()\-]+)*$/;
     let isValid = regex.test(Mnumber);
     if (!isValid) {
       setAlertMessage('Please update Mobile Number in registration page and try again...!');
