@@ -1,0 +1,92 @@
+name: 'Hub Franchise Prod - Build, Push & Deploy'
+
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'Title for the release'
+        required: false
+      description:
+        description: 'Description for the release'
+        required: false
+
+jobs:
+  build:
+    name: 'Build & Push Container'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v2
+         
+      - name: Extract Version from package.json
+        id: package_version
+        run: |
+          VERSION=$(jq -r .version app/package.json)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
+
+      - name: Setup Git User
+        run: |
+          git config --global user.email "rahulvinod.u@apollohospitals.com"
+          git config --global user.name "Rahul Vinod"
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v2
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.GHCR_USERNAME }}
+          password: ${{ secrets.GHCR_PASSWORD }}
+
+      - name: Build & Push Image to GHCR
+        run: |
+          cd app
+          npm run publish:ghcr:hub-franchise-prod-ahll-one
+
+      - name: Log in to AWS ECR
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Authenticate to AWS ECR
+        run: |
+          aws ecr get-login-password --region ap-south-1 | \
+          docker login --username AWS --password-stdin \
+          365088409109.dkr.ecr.ap-south-1.amazonaws.com
+
+      - name: Tag Image for AWS ECR
+        run: |
+          docker tag ghcr.io/health-net-global/medex-for-ahll-hub-franchise-prod-ahll-one:$VERSION \
+          365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
+
+      - name: Push Image to AWS ECR
+        run: |
+          docker push 365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
+
+      # - name: Deploy to AWS App Runner
+      #   run: |
+      #     aws apprunner update-service \
+      #       --service-arn arn:aws:apprunner:ap-south-1:365088409109:service/hub-franchise-prod \
+      #       --source-configuration '{
+      #         "ImageRepository": {
+      #           "ImageIdentifier": "365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION",
+      #           "ImageRepositoryType": "ECR"
+      #         }
+      #       }' \
+      #       --region ap-south-1
+
+      # - name: Update Environment Variables in App Runner
+        # run: |
+        #   aws apprunner update-service \
+        #     --service-arn arn:aws:apprunner:ap-south-1:365088409109:service/hub-franchise-prod \
+        #     --instance-configuration '{
+        #       "Cpu": "1 vCPU",
+        #       "Memory": "2 GB",
+        #       "EnvironmentVariables": [
+        #         {"Name": "NODE_ENV", "Value": "production"},
+        #         {"Name": "DATABASE_URL", "Value": "${{ secrets.DATABASE_URL }}"},
+        #         {"Name": "JWT_SECRET", "Value": "${{ secrets.JWT_SECRET }}"}
+        #       ]
+        #     }' \
+        #     --region ap-south-1
