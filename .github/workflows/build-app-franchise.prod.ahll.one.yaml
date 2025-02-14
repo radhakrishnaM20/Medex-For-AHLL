@@ -18,6 +18,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v2
+         
+      - name: Extract Version from package.json
+        id: package_version
+        run: |
+          VERSION=$(jq -r .version app/package.json)
+          echo "VERSION=$VERSION" >> $GITHUB_ENV
 
       - name: Setup Git User
         run: |
@@ -51,12 +57,12 @@ jobs:
 
       - name: Tag Image for AWS ECR
         run: |
-          docker tag ghcr.io/health-net-global/hub-franchise-prod:${{ github.event.inputs.version }} \
-          365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:${{ github.event.inputs.version }}
+          docker tag ghcr.io/health-net-global/hub-franchise-prod:$VERSION \
+          365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
 
       - name: Push Image to AWS ECR
         run: |
-          docker push 365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:${{ github.event.inputs.version }}
+          docker push 365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
 
       # - name: Deploy to AWS App Runner
       #   run: |
@@ -64,7 +70,7 @@ jobs:
       #       --service-arn arn:aws:apprunner:ap-south-1:365088409109:service/hub-franchise-prod \
       #       --source-configuration '{
       #         "ImageRepository": {
-      #           "ImageIdentifier": "365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:${{ github.event.inputs.version }}",
+      #           "ImageIdentifier": "365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION",
       #           "ImageRepositoryType": "ECR"
       #         }
       #       }' \
