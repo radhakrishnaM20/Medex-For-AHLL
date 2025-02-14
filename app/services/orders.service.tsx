@@ -633,6 +633,15 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancellationDaysByOrderId}/${orderId}/days/${NoOfCancelDays}`
     });
   }
+
+  async updateReferralInfo(orderId: string, data: any) {
+    return await axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateReferralInfo}/${orderId}`,
+      data
+    });
+  };
+
 }
 const ordersService = new OrdersService();
 export default ordersService;
