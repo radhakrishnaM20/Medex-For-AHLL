@@ -146,6 +146,13 @@ class DepositService {
     }
    
   }
+  async updateReferralInfo(depositId: string, data: any){
+      return await axios({
+        method: HTTP_METHODS.PATCH,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.updateReferralInfo}/${depositId}`,
+        data
+      });
+  }
 }
 
 

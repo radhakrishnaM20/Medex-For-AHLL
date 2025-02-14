@@ -318,6 +318,7 @@ class CONFIG {
           getCAPAppointmentsAppUserDisplayId: "orders/capAppointmentsByAppUserId",
           orderCharts: 'orders/orderCharts',
           updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
+          updateReferralInfo: 'orders/updateReferralInfo'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -366,6 +367,7 @@ class CONFIG {
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
           updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl",
           getDepositHistories: "deposits/getDepositHistories",
+          updateReferralInfo: 'deposits/updateReferralInfo'
         },
         walletApi: {
           createWallet: "wallet/create",
