@@ -22,17 +22,17 @@ export default function EditTemplateModal({
   const[editedTemplateName,setEditedTemplateName] = useState("");
 
   const submitHandler = async () => {
- 
+    let facilities: any = selectedFacilityList.filter((item: any) => item !== "1");
+    facilities = facilities.map((item: any) => { return { facilityId: item } });
     let tempInfo = {
       templateId: templateInfo?.templateId,
       departmentInfo: templateInfo?.departmentInfo,
       templateName: editedTemplateName ? editedTemplateName :templateInfo?.templateName,
       templateContent: data1,
+      facilities: [...facilities],
       changeLog: [],
       isActive: true,
     };
-
-
 
     await ordersService.createTemplate(tempInfo).then((res: any) => {
       // console.log("creating template", res, tempInfo);
