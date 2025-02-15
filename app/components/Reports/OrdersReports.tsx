@@ -958,9 +958,6 @@ function OrdersReports() {
                   showSearch
                   optionFilterProp="children"
                   filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
-                  filterSort={(optionA, optionB) =>
-                    (optionA?.label ?? '').toLowerCase().localeCompare((optionB?.label ?? '').toLowerCase())
-                  }
                   placeholder="Please select facility"
                   value={facilitySelected}
                   className='rounded-md relative pt-1 w-60'
