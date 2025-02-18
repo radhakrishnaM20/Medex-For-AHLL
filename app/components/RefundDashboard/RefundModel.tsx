@@ -102,7 +102,7 @@ const RefundModel = ({
         setCreditNodeAPIData(() => res?.data?.CreditNote);
         // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
-        setAccountDetails(() => res?.data?.CreditNote?.refundInfo);
+        setAccountDetails(() => res?.data?.CreditNote?.refundInfo || res?.data?.CreditNote?.creditTo);
         setPatientDepositAppUserId(() => res?.data?.CreditNote?.customerInfo?.appUserId);
         getDataForOrderIdORDepositId(res?.data?.CreditNote)
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap((innerArray: any) => innerArray);
@@ -258,7 +258,7 @@ const RefundModel = ({
     if (Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount) >= 0) {
       setRefundAmountForCombinePaymentMode(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
 
-      if (data?.refundInfo?.paymentMode !== "patient_deposit") {
+      if (data?.creditTo?.paymentMode !== "patient_deposit") {
         setDefaultValueForCombine(() => Number(data?.creditAmount) - Number(refundedNEFTAmount) - Number(refundedLoyaltyPointsAmount) - Number(refundedMedexDepositAmount));
       } else {
         setRefundAmountForDeposit(() => Number(medexDepositAmount) - Number(refundedMedexDepositAmount));
@@ -536,13 +536,13 @@ const RefundModel = ({
       }
       else {
         refundAmontArray = {
-          "refundedMode": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES?.NEFT,
+          "refundedMode": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || returnPaymentType(creditNoteAPIData?.creditTo?.paymentMode),
           "refundedAmount": Number(defaultValueForCombine),
           "transactionReferenceNo": transactionIdForCombinePaymentMode,
           "transactionDate": Math.floor(new Date(refundDateForCombinePayementMode).getTime() / 1000),
           "refundedRemarks": remarkForCombinePaymentMode,
           "uploadDoc": uploadDocForCombinePaymentMode,
-          "paymentGateway": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || PAYMENT_MODES_RESPONSE?.NEFT,
+          "paymentGateway": returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || returnPaymentType(creditNoteAPIData?.creditTo?.paymentMode),
           "paymentReceivedBy": loggedInUser?.metaInfo?.updatedBy
         }
         tempRefundAmountArray.push({ ...refundAmontArray })
@@ -1249,7 +1249,7 @@ const RefundModel = ({
                     <>
                       <>
                         {
-                          creditNoteAPIData?.refundInfo?.paymentMode !== "patient_deposit" ?
+                          (creditNoteAPIData?.creditTo?.paymentMode || creditNoteAPIData?.refundInfo?.paymentMode) !== "patient_deposit" ?
                             <div className="w-full border-b border-gray-200 px-4 py-6">
                               <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-3">
                                 <div className="relative h-8 px-3 py-2">
@@ -1267,7 +1267,7 @@ const RefundModel = ({
                                         type="text"
                                         name="paymentMode"
                                         id="paymentMode"
-                                        value={returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) || "NEFT"}
+                                        value={returnPaymentType(creditNoteAPIData?.creditTo?.paymentMode || creditNoteAPIData?.refundInfo?.paymentMode) || "NEFT"}
                                         disabled={true}
                                         className="relative h-8 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
                                         // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
