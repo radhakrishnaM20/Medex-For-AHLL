@@ -45,24 +45,24 @@ jobs:
       - name: Log in to AWS ECR
         uses: aws-actions/configure-aws-credentials@v2
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-access-key-id: ${{ secrets.PROD_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-south-1
 
       - name: Authenticate to AWS ECR
         run: |
           aws ecr get-login-password --region ap-south-1 | \
           docker login --username AWS --password-stdin \
-          365088409109.dkr.ecr.ap-south-1.amazonaws.com
+          935567000473.dkr.ecr.ap-south-1.amazonaws.com
 
       - name: Tag Image for AWS ECR
         run: |
           docker tag ghcr.io/health-net-global/medex-for-ahll-hub-franchise-prod-ahll-one:$VERSION \
-          365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
+          935567000473.dkr.ecr.ap-south-1.amazonaws.com/hub-prod:$VERSION
 
       - name: Push Image to AWS ECR
         run: |
-          docker push 365088409109.dkr.ecr.ap-south-1.amazonaws.com/hub-franchise-prod:$VERSION
+          docker push 935567000473.dkr.ecr.ap-south-1.amazonaws.com/hub-prod:$VERSION
 
       # - name: Deploy to AWS App Runner
       #   run: |
