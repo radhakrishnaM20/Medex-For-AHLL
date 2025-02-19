@@ -26,8 +26,8 @@ RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=franchise-prod >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://franchise.ahll.one >> .env.local
 
 # App URLs
-RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.franchise.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.franchise.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://nzjmknpqt5.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://muhxmep3ra.ap-south-1.awsapprunner.com >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.franchise.uat.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://ahll-admin-franchise-prod.web.app >> .env.local 
 RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
