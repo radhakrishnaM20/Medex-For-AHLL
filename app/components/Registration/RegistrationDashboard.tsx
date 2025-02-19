@@ -927,7 +927,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   return;
     // }
 
-    if (communicationMobileType === "alternate" && e.altMobileNumber === undefined) {
+    if (communicationMobileType === "alternate" && (e.altMobileNumber === undefined || e.altMobileNumber === "" || e?.altMobileNumber?.length < 10)) {
       setAlertMessage("Please enter alternate mobile number");
       setAlertMessageStatus(true);
       setLoading(false);
