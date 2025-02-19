@@ -44,15 +44,15 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const [changeReferralDoctor, setChangeReferralDoctor] = useState<boolean>(false);
   const [addReferralDoctor, setAddReferralDoctor] = useState<boolean>(false);
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
-    const [referralCopyInfo, setReferralCopyInfo] = useState<any>(ApiData?.referralInfo);
-    const [showSubmitBtn, setShowSubmitBtn] = useState<boolean>(false);
+  const [referralCopyInfo, setReferralCopyInfo] = useState<any>(ApiData?.referralInfo);
+  const [showSubmitBtn, setShowSubmitBtn] = useState<boolean>(false);
 
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
       referalServices();
     }
-  }, [userPreferences,ApiData, ApiData?.referralInfo.referralTypeId]);
+  }, [userPreferences, ApiData, ApiData?.referralInfo.referralTypeId]);
 
 
   const referalServices = async () => {
@@ -114,7 +114,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       let adminPrefernce = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ADMIN_USER_RIGHTS);
       let checkReferralDoctor = oneHubPerefernce?.preferenceInfo?.billing?.billingPage?.config?.isReferralDoctorChangeEnable;
       let checkAdminReferralDoctor = adminPrefernce?.preferenceInfo?.referrals?.actions?.isReferralAddButtonEnable;
-      setChangeReferralDoctor(checkReferralDoctor && ApiData?.depositStatus === DepositStatus.DEPOSITED);
+      setChangeReferralDoctor(checkReferralDoctor && (ApiData?.depositStatus === DepositStatus.DEPOSITED  || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED || ApiData?.depositStatus === DepositStatus.CONVERTED));
       setAddReferralDoctor(checkAdminReferralDoctor);
       setReferralCopyInfo(ApiData?.referralInfo);
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
@@ -150,6 +150,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   const searchingDoctorFromSearchBar = (e: any) => {
     if (e.target.value) {
       callingRateCardsAndSkuList(e, e.target.value)
+      setShowSubmitBtn(true);
     }
     setSearchKey(() => e.target.value)
     if (e.target.value?.length === 0) {
@@ -166,6 +167,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         referralInfo: updatedReferralInfo
       };
       setApiSchemaData({ ...updatedApiData });
+      setShowSubmitBtn(false);
     }
   }
   const searchTextSubject = new Subject<string>();
@@ -320,7 +322,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     ApiData.referralInfo.referralDisplayId = data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.length > 0 ? data?.filter((objRef: any) => objRef?.referralId === context?.referralId)?.[0]?.referralDisplayId : null;
     setSearchKey(() => context?.referralName);
     if (changeReferralDoctor) {
-      setReferralCopyInfo({...ApiData?.referralInfo});
+      setReferralCopyInfo({ ...ApiData?.referralInfo });
     }
     setCursor(0);
   };
@@ -348,7 +350,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     let result: any = null;
     if ((referralCopyInfo?.referralType !== "Self" && referralCopyInfo?.referralType !== "Others") && (referralCopyInfo?.referralName && referralCopyInfo?.referralName.length > 0)) {
       result = await depositservice.updateReferralInfo(ApiData.depositId, referralCopyInfo);
-    } else if (referralCopyInfo?.referralType === "Others" &&(referralCopyInfo?.referralName && referralCopyInfo?.referralName.length > 0)) {
+    } else if (referralCopyInfo?.referralType === "Others" && (referralCopyInfo?.referralName && referralCopyInfo?.referralName.length > 0)) {
       result = await depositservice.updateReferralInfo(ApiData.depositId, referralCopyInfo);
     } else if (referralCopyInfo?.referralType === "Self") {
       result = await depositservice.updateReferralInfo(ApiData.depositId, referralCopyInfo);
@@ -380,11 +382,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               }}
               disabled={
                 ((ApiData?.depositStatus === DepositStatus?.CONVERTED ||
-                ApiData?.depositStatus === DepositStatus?.CANCELLED ||
-                ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                ApiData?.depositStatus ===
-                DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
+                  ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                  ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                  ApiData?.depositStatus ===
+                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                  ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
               }
               id="payment"
               name="payment"
@@ -418,11 +420,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               id="searchBox"
               disabled={
                 ((ApiData?.depositStatus === DepositStatus?.CONVERTED ||
-                ApiData?.depositStatus === DepositStatus?.CANCELLED ||
-                ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                ApiData?.depositStatus ===
-                DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
+                  ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                  ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                  ApiData?.depositStatus ===
+                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                  ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
               }
             // onBlur={()=>hideItemDropDown()}
             />
@@ -555,11 +557,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
               <input
                 disabled={
                   ((ApiData?.depositStatus === DepositStatus?.CONVERTED ||
-                  ApiData?.depositStatus === DepositStatus?.CANCELLED ||
-                  ApiData?.depositStatus === DepositStatus?.CLOSED ||
-                  ApiData?.depositStatus ===
-                  DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                  ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
+                    ApiData?.depositStatus === DepositStatus?.CANCELLED ||
+                    ApiData?.depositStatus === DepositStatus?.CLOSED ||
+                    ApiData?.depositStatus ===
+                    DepositStatus?.CANCELLATION_IN_PROGRESS ||
+                    ApiData?.depositStatus === DepositStatus?.DEPOSITED) && !changeReferralDoctor)
                 }
                 className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                 onChange={(e) => othersResulthandler(e)}
@@ -569,8 +571,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </div>
           </div>
         )}
-      { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-      { addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
+        {(changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
+        {addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button>}
       </div>
     </div>
 

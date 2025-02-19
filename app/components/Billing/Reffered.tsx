@@ -158,6 +158,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         callingRateCardsAndSkuList(e, e.target.value);
       }
       setSearchKey(() => e.target.value);
+      setShowSubmitBtn(true);
     }
     if (e.target.value?.length === 0) {
       const updatedReferralInfo = {
@@ -173,6 +174,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         referralInfo: updatedReferralInfo
       };
       setApiSchemaData({ ...updatedApiData });
+      setShowSubmitBtn(false);
     }
     // console.log(ApiData.referralInfo,e.target.value,ApiData?.referralInfo?.referralName, "ApiData.referralInfo");
   }
@@ -504,7 +506,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         )}
       { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
+      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.PENDING) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
       </div>
     </div>
   );
