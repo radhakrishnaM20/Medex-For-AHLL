@@ -20,28 +20,28 @@ RUN rm -f .env.local
 RUN touch .env.local
 
 # Auth0
-RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=lzYr7fjWNrt1KkSwV0acgSgtIEX13psm >> .env.local
-RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=franchise-preprod.us.auth0.com >> .env.local
-RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=franchise-preprod-db >> .env.local
-RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://franchise.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=xMxPYv529oNJOKbtuoAgKjgWEsHOCr1T >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=franchise-prod.us.auth0.com >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=franchise-prod >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://franchise.ahll.one >> .env.local
 
 # App URLs
-RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.preprod.franchise.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.preprod.franchise.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.franchise.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.franchise.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.franchise.uat.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_IAM_URI=https://admin.preprod.franchise.ahll.one >> .env.local 
+RUN echo NEXT_PUBLIC_IAM_URI=https://admin.franchise.ahll.one >> .env.local 
 RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
 
-RUN echo NEXT_PUBLIC_MEDEX_IAM=https://core.preprod.franchise.ahll.one/iam >> .env.local
-RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://core.preprod.franchise.ahll.one/masters >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM=https://bhabbduepr.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://wdeivw4qaj.ap-south-1.awsapprunner.com >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.play.medeintegra.dev >> .env.local
-RUN echo NEXT_PUBLIC_ORDERS_URI=https://hub.preprod.franchise.ahll.one/orders >> .env.local
-RUN echo NEXT_PUBLIC_BLOB_URI=https://core.preprod.franchise.ahll.one/blob >> .env.local
-RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.preprod.franchise.ahll.one/communication >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.preprod.franchise.ahll.one/checkout >> .env.local
+RUN echo NEXT_PUBLIC_ORDERS_URI=https://ekkivu85pt.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_BLOB_URI=https://dqmriyt3mw.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://v4jywihprg.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://4kghahcjuf.ap-south-1.awsapprunner.com >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsuatapi.oneapollo.com/api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.franchise.uat.ahll.one/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://lmsapi.oneapollo.com/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://x3vp9bmdxq.ap-south-1.awsapprunner.com/admin/auth/login >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
@@ -49,13 +49,13 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.franchise.uat.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://x3vp9bmdxq.ap-south-1.awsapprunner.com/api >> .env.local
 RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
-RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://13.127.246.217:8080/ >> .env.local
+# RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://3.108.140.124:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
-RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=c9d3d27400767aa6bce076f680ddaa2ef43f773647db1dcb70501e4b30e1aa8c2fdd7f243389aa2e9255709dd3305ca32e714310f1576c844e79d1d165c21f51e81900565c3d0c627a40c3a8cf7cd214eb2679a05f5ead5df245a51b2c336849fa8f845f66d92de21577635be61e5f1f8222c3151b76840c289521eca91e555c>> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=77466a5ad8f838b4b94bc085af71d3f66652a7ef830e340c1ba61ff851c639c16cff7af8c42631a48898c27bb0f8bc335e4f4c635e4ad2f660961f0a6fe4cf8da3a40a94c1410c8d0a63411d44ede2b9bd892612470aa589ced3bcb36fdb00d0490f8ccf85ca933bd91e8f3bc2f2f921e37c8a44ec03618733d38c3f2397879b>> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.ahll.one >> .env.local
 
