@@ -58,6 +58,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     control,
     getValues,
     reset,
+    setValue,
     formState: { errors },
   } = useForm();
   const [loading, setLoading] = useState(false);
@@ -3964,6 +3965,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     // let isValid = regex.test(e.target.value);
     // if (isValid === true) {
       setPhoneNumber(e);
+      setValue('mobileNumber', e);
     // }
     setSchemaData((prevData) => ({ ...prevData, appUserInfo: { ...prevData.appUserInfo, mobileNumber: e } }));
     if (e?.length < 10) {
@@ -4635,6 +4637,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   function altPhoneNumberHandler(formattedValue: string) {
     setAltPhoneNumber(formattedValue);
+    setValue('altMobileNumber', formattedValue);
   }
 
   function validatePhoneNumber(value: string, country: any, type: string): boolean {

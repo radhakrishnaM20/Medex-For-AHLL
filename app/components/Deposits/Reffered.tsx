@@ -570,7 +570,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         )}
       { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
+      { addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
       </div>
     </div>
 

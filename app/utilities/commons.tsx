@@ -192,6 +192,6 @@ export function returnPaymentType(payment: string) {
     case "one_apollo":
       return "One Apollo";
     default:
-      return "";
+      return undefined;
   }
 }
