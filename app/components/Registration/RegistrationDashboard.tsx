@@ -5722,7 +5722,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   //   placeholder="Mobile Number"
                                   //   value={getValidMobileNumber()}
                                   // />
-                                  <PhoneInput {...field} isValid={(value, country)=>{
+                                  <PhoneInput {...field} countryCodeEditable={false} isValid={(value, country)=>{
                                     return validatePhoneNumber(value, country, "mobile");
                                 }} enableAreaCodes={true} enableSearch={true} autoFormat={true} alwaysDefaultMask={false} id="mobileNumber" required disabled={disabled} disableDropdown={disabled} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={getValidMobileNumber()}  country="in" inputStyle={{width: "inherit", border: "none"}} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} />
                                 )}
@@ -5747,7 +5747,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                   //   onChange={(e) => phoneNumberHandler(e)}
                                   //   value={phoneNumber}
                                   // />
-                                  <PhoneInput {...field} autoFormat={true} enableAreaCodes={true} required id="mobileNumber" isValid={(value, country)=>{
+                                  <PhoneInput {...field} countryCodeEditable={false} autoFormat={true} enableAreaCodes={true} required id="mobileNumber" isValid={(value, country)=>{
                                       return validatePhoneNumber(value, country, "mobile");
                                   }} enableSearch={true} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} required disabled={disabled} placeholder="Mobile Number" country="in" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={phoneNumber?.includes("+") ? phoneNumber : `+91 ${phoneNumber}`} inputStyle={{width: "inherit", border: "none"}} />
                                 )}
@@ -5808,7 +5808,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               //     field.onChange(e.target.value);
                               //   }}
                               // />
-                              <PhoneInput {...field} id="altMobileNumber" enableAreaCodes={true} autoFormat={true} isValid={(value, country)=>{
+                              <PhoneInput {...field} countryCodeEditable={false} id="altMobileNumber" enableAreaCodes={true} autoFormat={true} isValid={(value, country)=>{
                                 return validatePhoneNumber(value, country, "altMobile");
                               }} enableSearch={true} country="in" onChange={(value, country, e, formattedValue) => altPhoneNumberHandler(formattedValue)} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" inputStyle={{width: "inherit", border: "none"}} value={altPhoneNumber} />
                             )}
