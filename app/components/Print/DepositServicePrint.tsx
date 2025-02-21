@@ -16,7 +16,7 @@ const DepositServicePrint = ({
   setDownload,
   open,
   setOpen,
-  ApiData,
+  ApiData, customerInfo, convertedOrderInfo, tableItemData, inclusionsPresent, headerPref, footerPref
 }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any =
@@ -25,40 +25,40 @@ const DepositServicePrint = ({
     (state: any) => state.loggedInUserInfo
   );
 
-  const exchangeToken = localStorage.getItem("exchangeToken");
-  const [tableItemData, setTableItemData] = useState<any>();
-  const [headerPref, setHeadePref] = useState<any>();
-  const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [ordersData, setOrdersData] = useState<any>();
-  const [customerInfo, setCustomerInfo] = useState<any>();
-  const [inclusionsPresent, setInclusionsPresent] = useState<any>();
-  const [convertedOrderInfo, setConvertedOrderInfo] = useState<any>();
-  const preferencesList = useAppSelector((state: any) => state?.preferences);
+  // const exchangeToken = localStorage.getItem("exchangeToken");
+  // const [tableItemData, setTableItemData] = useState<any>();
+  // const [headerPref, setHeadePref] = useState<any>();
+  // const [footerContentPref, setFooterContentPref] = useState<any>();
+  // const [ordersData, setOrdersData] = useState<any>();
+  // const [customerInfo, setCustomerInfo] = useState<any>();
+  // const [inclusionsPresent, setInclusionsPresent] = useState<any>();
+  // const [convertedOrderInfo, setConvertedOrderInfo] = useState<any>();
+  // const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let localTotalPaidAmount = 0;
 
-  const depositId: any = localStorage.getItem("depositId");
+  // const depositId: any = localStorage.getItem("depositId");
 
 
-  const getDeposit = async () => {
-    await depositservice.getDepositsByDepositId(depositId).then(async (res) => {
-      await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
-      setCustomerInfo(res?.data?.depositData);
-      setConvertedOrderInfo(res?.data?.depositData?.convertedInfo?.map((item: any) => (item)))
-      setTableItemData(() => res?.data?.depositData?.skus);
-      setInclusionsPresent(res?.data?.depositData?.skus?.[0]?.inclusions);
-    });
-  };
+  // const getDeposit = async () => {
+  //   await depositservice.getDepositsByDepositId(depositId).then(async (res) => {
+  //     await HeaderFun(res?.data?.depositData?.facilityInfo?.facilityId);
+  //     setCustomerInfo(res?.data?.depositData);
+  //     setConvertedOrderInfo(res?.data?.depositData?.convertedInfo?.map((item: any) => (item)))
+  //     setTableItemData(() => res?.data?.depositData?.skus);
+  //     setInclusionsPresent(res?.data?.depositData?.skus?.[0]?.inclusions);
+  //   });
+  // };
 
 
-  const HeaderFun = async (facilityId: any) => {
-    const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES.PRINT_LOGOS,
-      authToken, facilityId
-    );
-    setHeadePref(getScopes?.preferenceInfo?.headerLogo);
-    setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
-  };
+  // const HeaderFun = async (facilityId: any) => {
+  //   const getScopes = await iamService.getPreferenceByPreferenceType(
+  //     PREFERENCE_TYPES.PRINT_LOGOS,
+  //     authToken, facilityId
+  //   );
+  //   setHeadePref(getScopes?.preferenceInfo?.headerLogo);
+  //   setFooterContentPref(getScopes?.preferenceInfo?.footerLogo);
+  // };
 
   // const FooterFun = async () => {
   //   const getScopes = await iamService.getPreferenceByPreferenceType(
@@ -82,19 +82,19 @@ const DepositServicePrint = ({
   //   })();
   // }, [download, open]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      await Promise.all([
-        getDeposit(),
-        // HeaderFun(),
-        // FooterFun()
-      ]);
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await Promise.all([
+  //       getDeposit(),
+  //       // HeaderFun(),
+  //       // FooterFun()
+  //     ]);
 
-      setTimeout(PrintFun, 2000);
-    };
+  //     setTimeout(PrintFun, 2000);
+  //   };
 
-    fetchData();
-  }, []);
+  //   fetchData();
+  // }, []);
 
   let date, month, year;
 
@@ -354,18 +354,18 @@ const DepositServicePrint = ({
                             <div className="font-serif break-all font-semibold lg:text-xs print:text-[.6rem]">
                               UHID
                             </div>
-                            {ordersData?.orderType ===
+                            {/* {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
                                 Corporate
                               </div>
-                            ) : null}
-                            {ordersData?.orderType ===
+                            ) : null} */}
+                            {/* {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
                                 Plan
                               </div>
-                            ) : null}
+                            ) : null} */}
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
@@ -383,7 +383,7 @@ const DepositServicePrint = ({
                             <div className="font-serif  lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            {ordersData?.orderType ===
+                            {/* {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.6rem]">
                                 :
@@ -394,7 +394,7 @@ const DepositServicePrint = ({
                               <div className="font-serif lg:text-xs print:text-[.6rem]">
                                 :
                               </div>
-                            ) : null}
+                            ) : null} */}
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.6rem] break-words capitalize font-serif">
@@ -434,7 +434,7 @@ const DepositServicePrint = ({
                                 ? customerInfo?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
-                            {ordersData?.orderType ===
+                            {/* {ordersData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.6rem] line-clamp-1 w-80 break-words uppercase font-serif">
                                 {ordersData?.employerInfo?.employerName
@@ -451,7 +451,7 @@ const DepositServicePrint = ({
                                     ?.aggrementName
                                   : "--"}
                               </div>
-                            ) : null}
+                            ) : null} */}
                           </div>
                         </div>
                         <div className="overflow-x-auto sm:-mx-6 lg:-mx-8"></div>
@@ -885,7 +885,7 @@ const DepositServicePrint = ({
           <div className="footer1">
             <div className="border border-gray-900"></div>
             <div className="flex print:max-h-[6rem] pb-2">
-              <img className=" print:w-[49rem]" src={footerContentPref} />
+              <img className=" print:w-[49rem]" src={footerPref} />
             </div>
           </div>
         </div>
