@@ -90,7 +90,6 @@ export default function withAuthHoc(WrappedComponent: any) {
           role
         );
 
-
         const decodedTokenInfo = jwt_decode(response.data?.token);
         dispatch(storeLoggedInUserInfo(response?.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
@@ -109,10 +108,12 @@ export default function withAuthHoc(WrappedComponent: any) {
       },
       []
     );
-    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
+   
     const clearLocalStorage = useCallback(() => {
       localStorage.removeItem("exchangeToken");
     }, []);
+
+    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
 
     const localLogout = useCallback(() => {
       clearLocalStorage();
@@ -125,7 +126,7 @@ export default function withAuthHoc(WrappedComponent: any) {
     // skip authentication to print page routes
     const printPageRoutePath = '/print';
     if (printPageRoutePath === router.pathname?.substring(0, printPageRoutePath.length)) {
-      return <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION * 60 * 1000)}
+      return <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
         localLogin={localLogin}
         localLogout={localLogout}
         clearLocalStorage={clearLocalStorage}
@@ -140,7 +141,7 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     return (
       isAuthenticated && (
-        <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION * 60 * 1000)}
+        <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}

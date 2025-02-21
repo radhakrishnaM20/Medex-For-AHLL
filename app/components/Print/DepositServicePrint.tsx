@@ -297,7 +297,7 @@ const DepositServicePrint = ({
         {`@media print{
     @page{ 
         margin: 0;
-        size: A5 landscape
+        size: A4 portrait
     }`}
       </style>
       <div id="data">
@@ -522,7 +522,7 @@ const DepositServicePrint = ({
                               <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.6rem] font-serif">
                                 Item Name
                               </th>
-                              <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
+                              {/* <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Item Code
                               </th>
                               <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
@@ -530,7 +530,7 @@ const DepositServicePrint = ({
                               </th>
                               <th className=" font-semibold pl-1  lg:text-xs print:text-[.6rem] font-serif">
                                 Sub Group
-                              </th>
+                              </th> */}
                               <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Rate
                               </th>
@@ -575,7 +575,7 @@ const DepositServicePrint = ({
                                       </div>
                                     </td>
 
-                                    <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
+                                    {/* <td className="pl-1  lg:text-xs print:text-[.6rem] break-words text-center font-serif">
                                       {contest?.itemCode
                                         ? contest?.itemCode
                                         : "--"}
@@ -590,7 +590,7 @@ const DepositServicePrint = ({
                                       {contest?.subGroup?.subGroupName
                                         ? contest?.subGroup?.subGroupName
                                         : "--"}
-                                    </td>
+                                    </td> */}
                                     <td className="pl-1 lg:text-xs print:text-[.6rem] break-words text-right font-serif">
                                       {isFloat(Number(contest?.unitPrice))
                                         ? Number(contest?.unitPrice).toFixed(2)
@@ -652,7 +652,7 @@ const DepositServicePrint = ({
                                 >
                                   Item Name
                                 </th>
-                                <th
+                                {/* <th
                                   scope="col"
                                   className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
@@ -669,7 +669,7 @@ const DepositServicePrint = ({
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
                                   Sub Group
-                                </th>
+                                </th> */}
                                 <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
@@ -708,7 +708,7 @@ const DepositServicePrint = ({
                                           </td>
                                         }
 
-                                        <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
+                                        {/* <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {contest?.skuCode}
                                         </td>
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
@@ -722,7 +722,7 @@ const DepositServicePrint = ({
                                               ?.skuSubGroupName
                                             : contest?.skuSubGroup
                                               ?.skuSubGroupName}
-                                        </td>
+                                        </td> */}
 
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {contest?.skuQuantity}
@@ -770,7 +770,7 @@ const DepositServicePrint = ({
                                 >
                                   Item Name
                                 </th>
-                                <th
+                                {/* <th
                                   scope="col"
                                   className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
@@ -781,7 +781,7 @@ const DepositServicePrint = ({
                                   className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center"
                                 >
                                   Item Code
-                                </th>
+                                </th> */}
                                 <th
                                   scope="col"
                                   className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
@@ -820,7 +820,7 @@ const DepositServicePrint = ({
                                               : "--"}
                                           </td>
                                         }
-                                        <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
+                                        {/* <td className="lg:pl-2 w-32 justify-end lg:text-xs print:text-[.6rem] font-serif text-center">
                                           {
                                             contest
                                               ?.itemDescription ? contest
@@ -834,7 +834,7 @@ const DepositServicePrint = ({
                                             ? contest
                                               ?.itemCode
                                             : "--"}
-                                        </td>
+                                        </td> */}
                                         <td className="lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
                                           {
                                             contest?.status === 'cancelled' ? 'Cancelled' :
