@@ -14,10 +14,17 @@ class DepositService {
     });
   }
 
-  getDepositsByDepositId(depositId: any) {
+  getDepositsByDepositId(depositId: any,authToken?: string) {
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.depositsByDepositId}/${depositId}`,
+      headers,
     });
 
   }
