@@ -804,8 +804,8 @@ const DepositServicePrint = ({
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                               {convertedOrderInfo ? (
-                                convertedOrderInfo?.map((item: any) => item?.convertedOrder?.map(
-                                  (contest: any, idx: any) => {
+                                convertedOrderInfo?.map((item: any, idx: any) => item?.convertedOrder?.map(
+                                  (contest: any) => {
                                     return (
                                       <tr>
                                         <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">
