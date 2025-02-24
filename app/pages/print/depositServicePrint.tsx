@@ -26,7 +26,7 @@ export const getServerSideProps = async (context: any) => {
   let footerPref = null;
   let objFacilityId = null;
 
-  await depositservice.getDepositsByDepositId(context.query?.depositId).then(async (res) => {
+  await depositservice.getDepositsByDepositId(context.query?.depositId,context.query?.authToken).then(async (res) => {
 
     objCustomerInfo = res?.data?.depositData;
     objConvertedOrderInfo = res?.data?.depositData?.convertedInfo?.map((item: any) => (item));
