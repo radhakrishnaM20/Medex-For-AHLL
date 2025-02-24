@@ -34,7 +34,7 @@ import { useAppSelector } from "../../redux/hooks";
 import * as Handlebars from "handlebars";
 import communicationService from "../../services/communication.service";
 import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
 import ValueTransferBillInfo from "./ValueTransferBillCoorporate";
 import { ordersSchema } from "../../schemaFiles/orders";
@@ -183,7 +183,7 @@ const BillActionCenter = ({
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const { authToken }: any = useRouter().query;
-  
+
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
     ApiData.customPriceRemarks = e.target.value;
@@ -442,6 +442,9 @@ const BillActionCenter = ({
     // query: { orderId: orderId },
     // });
   };
+  const depositServicePrint = (depositId: any) => {
+    window.open(`/print/depositServicePrint?depositId=${depositId}&&authToken=${localStorage.getItem("exchangeToken")}`)
+  }
 
   const PrintEstimateFun = () => {
     // console.log(ApiData?.referralInfo?.referralTypeId, "PrintEstimateFun")
@@ -2975,6 +2978,7 @@ const BillActionCenter = ({
                               !discountAdmin &&
                               !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
+
                               {checkOutButtonDisbale === false ? (
                                 oneHubUserPreferences?.preferenceInfo?.billing
                                   ?.billingPage?.config
@@ -3257,8 +3261,10 @@ const BillActionCenter = ({
                             </button>
                           ) : null
                         ) : null}
+
                       </div>
                     ) : null}
+
 
                     {hidecancel &&
                       (ApiData?.status === MedexOrderStatus?.CLOSED ||
@@ -3302,6 +3308,16 @@ const BillActionCenter = ({
                 ) : null} */}
                   </div>
                 ) : null
+              ) : null}
+              
+              {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
+                <button
+                  onClick={(e) => depositServicePrint(ApiData?.depositId)}
+                  className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Deposit Service Print
+                </button>
+
               ) : null}
 
               {ApiData?.status === MedexOrderStatus.CLOSED &&

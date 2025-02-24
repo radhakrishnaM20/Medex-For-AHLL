@@ -68,9 +68,11 @@ const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) }
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
-  loading: () => {return setTimeout(() => {
-     (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
-  }, 5000);  }
+  loading: () => {
+    return setTimeout(() => {
+      (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
+    }, 5000);
+  }
 });
 const RetailBill = () => {
   const router = useRouter();
@@ -370,6 +372,7 @@ const RetailBill = () => {
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.deletedLineItems = [];// medexOrder?.deletedLineItems;
+        apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
 
         setApiSchemaData({ ...apiSchemaFormat });
@@ -550,7 +553,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = "";
         apiSchemaFormat.referralInfo.referralTypeId = "";
-
+        apiSchemaFormat.depositId = null;
         apiSchemaFormat.employerInfo = medexOrder?.data?.employerInfo;
         let refundInfoSchema = {
           accountName: "",
@@ -805,7 +808,7 @@ const RetailBill = () => {
         apiSchemaFormat.referralInfo.contactInfo.address = "";
         apiSchemaFormat.referralInfo.contactInfo.email = "";
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber = 0;
-
+        apiSchemaFormat.depositId = null;
         apiSchemaFormat.genericDocumentsUpload = [];
         apiSchemaFormat.employerInfo =
           medexOrder?.data?.ahllVisit?.employerInfo;
@@ -2025,7 +2028,7 @@ const RetailBill = () => {
   const canceRefund = () => {
     setCreditNoteModelPopup(true);
   };
-console.log(apiSchemaData?.discountInfo,"ApiData?.discountInfo?.planCategory --111")
+  console.log(apiSchemaData?.discountInfo, "ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
     getData();
     // partialAmountChange();
@@ -2036,7 +2039,7 @@ console.log(apiSchemaData?.discountInfo,"ApiData?.discountInfo?.planCategory --1
     router?.query?.orderId,
     queryId,
     getScopes?.length,
-    
+
   ]);
 
   useEffect(() => {

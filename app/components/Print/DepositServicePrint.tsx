@@ -517,7 +517,7 @@ const DepositServicePrint = ({
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
                               <th className="font-serif font-semibold lg:text-xs print:text-[.6rem] pt-1 pb-1 lg:text-xs print:text-[.6rem]">
-                                #
+                              S.NO
                               </th>
                               <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.6rem] font-serif">
                                 Item Name
@@ -761,7 +761,7 @@ const DepositServicePrint = ({
                                   scope="col"
                                   className="lg:pl-2 w-6 justify-end lg:text-xs print:text-[.6rem] font-serif text-left"
                                 >
-                                  #
+                                  S.NO
                                 </th>
 
                                 <th
@@ -804,8 +804,8 @@ const DepositServicePrint = ({
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                               {convertedOrderInfo ? (
-                                convertedOrderInfo?.map((item: any) => item?.convertedOrder?.map(
-                                  (contest: any, idx: any) => {
+                                convertedOrderInfo?.map((item: any, idx: any) => item?.convertedOrder?.map(
+                                  (contest: any) => {
                                     return (
                                       <tr>
                                         <td className=" lg:pl-2 w-16 justify-end lg:text-xs print:text-[.6rem] font-serif text-left">

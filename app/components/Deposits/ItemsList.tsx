@@ -12,7 +12,6 @@ import {
   cancellationInfo,
 } from "../../schemaFiles/depositSchema";
 import { Sku_Type, Sku_Category } from "../../models/MedexSku";
-import { async } from "rxjs";
 
 const ItemsList = ({
   tableItemData,
@@ -558,8 +557,8 @@ const ItemsList = ({
 
   const itemId = localStorage?.getItem("itemId")
 
-  const routeFun = () => {
-    window.open(`/print/depositServicePrint`)
+  const routeFun = (depositId:any) => {
+    window.open(`/print/depositServicePrint?depositId=${depositId}&&authToken=${localStorage.getItem("exchangeToken")}`)
   }
 
   return (
@@ -567,7 +566,7 @@ const ItemsList = ({
       {
         tableItemData?.[0]?.packageCategory ===
           Sku_Category?.MULTI_VISIT_PACKAGE && (ApiData?.depositStatus === DepositStatus?.DEPOSITED || ApiData?.depositStatus === DepositStatus?.CLOSED || ApiData?.depositStatus === DepositStatus?.CONVERTED || ApiData?.depositStatus === DepositStatus?.CANCELLED || ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED) ? <div>
-          <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun()}>
+          <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun(ApiData?.depositId)}>
             Deposit Service Print
           </h2>
         </div> : null
