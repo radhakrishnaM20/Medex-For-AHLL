@@ -645,7 +645,7 @@ const CorporateBill = () => {
             rejectedAt: 0,
             rejectedBy: "",
             rejectedReason: "",
-            description: "",
+            description: "",    
           },
         };
         apiSchemaFormat.capAppointmentId = null;
