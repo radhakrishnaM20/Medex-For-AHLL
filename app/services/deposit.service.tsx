@@ -1,7 +1,7 @@
 import axios from "axios";
 import depositService from "../config/index";
 import { HTTP_METHODS } from "../constants";
-import depositToOrder from "../pages/Deposits/depositToOrder";
+
 class DepositService {
   ordersConfig = depositService.orders();
 
