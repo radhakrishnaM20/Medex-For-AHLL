@@ -536,7 +536,9 @@ const RefundModel = ({}: any) => {
   const updateRefundInfo = () => {
     setAlertMessage("Updated Successfully");
     setOpen(true);
-
+    setTimeout(() => {
+      router.reload();
+    },1000);
     // window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     // router.push(`/refundDashboard/refundDashboard`);
   };
