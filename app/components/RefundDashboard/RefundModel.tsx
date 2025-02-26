@@ -191,7 +191,7 @@ const RefundModel = ({}: any) => {
     let refundedMedexDepositAmount = 0;
     let NEFTAmount = 0;
     let refundedNEFTAmount = 0;
-
+    
     refundedNEFTAmount = data?.refundedInfo?.length
       ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
           if (
@@ -223,6 +223,7 @@ const RefundModel = ({}: any) => {
           }
         }, 0)
       : 0;
+      
     setTotalUpdatedAMount(
       Number(refundedNEFTAmount) +
         Number(refundedLoyaltyPointsAmount) +
@@ -442,6 +443,8 @@ const RefundModel = ({}: any) => {
 
   const handleTransactionIdForCombinePaymentMode = (e: any) => {
     setTransactionIdForCombinePaymentMode(e.target.value);
+    setTransactionIdForDeposit(e.target.value);
+    setTransactionIdForloyaltyPoint(e.target.value);
   };
   const handleTransactionIdForLoyaltyPoint = (e: any) => {
     setTransactionIdForloyaltyPoint(e.target.value);
@@ -449,6 +452,8 @@ const RefundModel = ({}: any) => {
 
   const handleRemarkForCombinePaymentMode = (e: any) => {
     setRemarkCombinePaymentMode(e.target.value);
+    setRemarkDeposit(e.target.value);
+    setRemarkLoyaltyPoint(e.target.value);
   };
 
   const handleRemarkForLoyaltyPoint = (e: any) => {
@@ -460,6 +465,8 @@ const RefundModel = ({}: any) => {
 
   const handleRefundDateForCombinePayementMode = (e: any) => {
     setRefundDateForCombinePayementMode(e.target.value);
+    setRefundDateForLoyaltyPoint(e.target.value);
+    setRefundDateForDeposit(e.target.value);
   };
 
   const handleRefundDateForLoyaltyPoint = (e: any) => {
@@ -476,8 +483,10 @@ const RefundModel = ({}: any) => {
       Number(totalUpdatedAmount) -
       Number(defaultValueForDeposit ? defaultValueForDeposit : 0) -
       Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0);
+      
     if (deduction >= e.target.value) {
       setDefaultValueForCombine(e.target.value);
+      // setDefaultValueForDeposit(e.target.value);
     } else {
       setAlertMessage("Please enter correct value");
       setOpen(true);
@@ -578,6 +587,8 @@ const RefundModel = ({}: any) => {
       documentName: uploadResult?.data?.data?.extraInfo?.fileOriginalName,
     };
     setUploadDocForCombinePaymentMode(doc);
+    setUploadDocForDeposit(doc);
+    setUploadDocForLoyaltyPoint(doc);
   };
 
   const fileHandlerForDeposit = async (event: any) => {
@@ -632,7 +643,7 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0) {
+    if (defaultValueForCombine > 0 && !(paymentMode.includes("patient_deposit") || paymentMode.includes("apollo_loyalty_points"))) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);
@@ -669,12 +680,12 @@ const RefundModel = ({}: any) => {
         tempRefundAmountArray.push({ ...refundAmontArray });
       }
     }
-    if (patientDepositAppUserId) {
+    if (patientDepositAppUserId && paymentMode === "patient_deposit") {
       const patientDepositFilter: any =
-        await patientDepositService.getPatientDepositByAppUserId(
-          patientDepositAppUserId
-        );
-      if (defaultValueForDeposit > 0) {
+      await patientDepositService.getPatientDepositByAppUserId(
+        patientDepositAppUserId
+      );
+      if (defaultValueForCombine > 0) {
         if (
           patientDepositFilter?.data?.singlePatientDepositData === null ||
           patientDepositFilter?.data?.singlePatientDepositData === undefined
@@ -707,7 +718,7 @@ const RefundModel = ({}: any) => {
               : creditNoteAPIData?.depositId
               ? PAYMENT_MODES?.DEPOSIT_Credit
               : PAYMENT_MODES?.REFUND,
-            refundedAmount: Number(defaultValueForDeposit),
+            refundedAmount: Number(defaultValueForCombine),
             transactionReferenceNo: transactionIdForDeposit,
             transactionDate: Math.floor(
               new Date(refundDateForDeposit).getTime() / 1000
@@ -722,7 +733,7 @@ const RefundModel = ({}: any) => {
       }
     }
 
-    if (defaultValueForLoyaltyPoint > 0) {
+    if (defaultValueForCombine > 0 && paymentMode === "apollo_loyalty_points") {
       if (!refundDateForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Refund Date is required");
         setOpen(true);
@@ -742,7 +753,7 @@ const RefundModel = ({}: any) => {
       } else {
         (refundAmontArray = {
           refundedMode: PAYMENT_MODES?.LOYALTYPOINT,
-          refundedAmount: Number(defaultValueForLoyaltyPoint),
+          refundedAmount: Number(defaultValueForCombine),
           transactionReferenceNo: transactionIdForloyaltyPoint,
           transactionDate: Math.floor(
             new Date(refundDateForLoyaltyPoint).getTime() / 1000
