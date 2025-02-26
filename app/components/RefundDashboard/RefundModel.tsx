@@ -663,8 +663,7 @@ const RefundModel = ({}: any) => {
       } else {
         refundAmontArray = {
           refundedMode:
-            returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) ||
-            returnPaymentType(creditNoteAPIData?.creditTo?.paymentMode),
+            returnPaymentType(paymentMode),
           refundedAmount: Number(defaultValueForCombine),
           transactionReferenceNo: transactionIdForCombinePaymentMode,
           transactionDate: Math.floor(
@@ -673,13 +672,13 @@ const RefundModel = ({}: any) => {
           refundedRemarks: remarkForCombinePaymentMode,
           uploadDoc: uploadDocForCombinePaymentMode,
           paymentGateway:
-            returnPaymentType(creditNoteAPIData?.refundInfo?.paymentMode) ||
-            returnPaymentType(creditNoteAPIData?.creditTo?.paymentMode),
+            returnPaymentType(paymentMode),
           paymentReceivedBy: loggedInUser?.metaInfo?.updatedBy,
         };
         tempRefundAmountArray.push({ ...refundAmontArray });
       }
     }
+    
     if (patientDepositAppUserId && paymentMode === "patient_deposit") {
       const patientDepositFilter: any =
       await patientDepositService.getPatientDepositByAppUserId(
@@ -818,6 +817,7 @@ const RefundModel = ({}: any) => {
       },
       refundedInfo: tempRefundAmountArray,
     };
+    
     if (paymentMode.includes("card")) {
       CreditNotesData = {
         ...CreditNotesData,
@@ -907,7 +907,7 @@ const RefundModel = ({}: any) => {
           uploadDocForLoyaltyPoint)) &&
       disableSubmitButton === false;
       if (paymentMode?.includes("card")) {
-        if (cardDetails.cardNo.length <= 2 || cardDetails.cardType.length === 0) {
+        if (cardDetails.cardNo.length <= 3 || cardDetails.cardType.length === 0) {
           return false
         }
         return result;
