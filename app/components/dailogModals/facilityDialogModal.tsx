@@ -5,6 +5,7 @@ import withAuthHoc from "../hoc/authHoc";
 import { toast } from "react-toastify";
 import NProgress from "nprogress";
 import { useAppSelector } from "../../redux/hooks";
+import { NextRouter, useRouter } from "next/router";
 import { Select } from "antd";
 import "antd/dist/antd.css";
 import { NextRouter, useRouter } from "next/router";
@@ -113,6 +114,9 @@ function FacilityDialogModalComponent({
       }
       NProgress.done();
       toast.success(`${type} updated successfully`);
+      setTimeout(() => {
+        router.reload();
+      } , 500);
       setShowModal(false);
       setTimeout(() => {
         router.reload();

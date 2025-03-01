@@ -285,7 +285,7 @@ const CorporateBill = () => {
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
-
+        apiSchemaFormat.depositId = null;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         // console.log(medexOrder, 'order from order');
@@ -435,7 +435,7 @@ const CorporateBill = () => {
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = [];
-
+        apiSchemaFormat.depositId = null;
         setGetDiscountStatus(
           getScopes?.filter(
             (AllScopes: any) =>
@@ -645,12 +645,13 @@ const CorporateBill = () => {
             rejectedAt: 0,
             rejectedBy: "",
             rejectedReason: "",
-            description: "",
+            description: "",    
           },
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.billType = '';
         apiSchemaFormat.deletedLineItems = [];
+        apiSchemaFormat.depositId = null;
         setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
         setTableItemData(() => []);

@@ -89,8 +89,9 @@ const ValueTransferBillInfo = ({
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
-    const [paymentModes, setPaymentModes] = useState<any[]>([]);
-    const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
+  const [paymentModes, setPaymentModes] = useState<any[]>([]);
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
+  const [showPaymentMode, setShowPaymentMode] = useState<boolean>(false);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -114,38 +115,50 @@ const ValueTransferBillInfo = ({
     }
   };
 
-  useEffect(() => {
+  async function handlePaymentModes() {
     if (router.query.orderId) {
-      (async () => {
-        let getOrderInfo: any = await ordersService.getOrderByOrderId(
-          router.query.orderId,
-          decodedTokenInfo?.facility?.facilityId
+      let getOrderInfo: any = await ordersService.getOrderByOrderId(
+        router.query.orderId,
+        decodedTokenInfo?.facility?.facilityId
+      );
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
         );
-        let paymentPreferences: any[] = getScopes.filter(
-          (preferences: any) =>
-            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
-        );
-        let availableModes: any[] =
-          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-            (item: any) => item.isEnabled
-          );
-        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
-          (item: any) => {
-            return item?.paymentGateway;
-          }
-        );
-        let selectedVal = availableModes?.find((item: any) =>
-          paymentModesList.includes(returnPaymentType(item?.gatewayName))
-        );
-        setPaymentModes(availableModes);
-        setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
-        setRefundDetailsBank({
-          ...apiData?.refundInfo,
-          paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
-        });
-      })();
+      let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+        (item: any) => {
+          return item?.paymentGateway;
+        }
+      );
+      let selectedVal = availableModes?.find((item: any) =>
+        paymentModesList.includes(returnPaymentType(item?.gatewayName))
+      );
+      setPaymentModes(availableModes);
+      setSelectedPaymentMode({ gatewayName: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+      setRefundDetailsBank({
+        ...apiData?.refundInfo,
+        paymentMode: apiData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+      });
     }
-  }, [router.query]);
+  }
+
+  useEffect(() => {
+    if (getScopes?.length > 0) {
+      let oneHubScopes = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      let paymentModeScope = oneHubScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isRefundPayModeEnable;
+      if (paymentModeScope) {
+        handlePaymentModes();
+        setShowPaymentMode(true);
+      }
+    }
+  }, [router.query, getScopes]);
 
   const allSkusFromRateCards = async (getRateCardIds: any) => {
     const collectRateCardId: any = [];
@@ -1777,33 +1790,33 @@ const ValueTransferBillInfo = ({
                 <option value="nonRefundable">Non-Refundable</option>
               </select>
             </div>
-            {refundDetailsBank?.refundMode === "refundable" ? (
-                          <div className="flex flex-col gap-1">
-                            <label htmlFor="paymentMode">
-                              Payment Mode <span className="text-red-500">*</span>
-                            </label>
-                            <select
-                              onChange={(e: any) => handlePaymentModeChange(e)}
-                              value={selectedPaymentMode?.gatewayName || "neft"}
-                              name="paymentMode"
-                              placeholder="Select Payment Mode"
-                              className="w-full p-2 border rounded-md"
-                              id="paymentMode"
-                            >
-                              <option value="">Select Payment Mode</option>
-                              {paymentModes.map((item: any) => (
-                                <option
-                                  key={`${item?.gatewayName}`}
-                                  value={item?.gatewayName}
-                                >
-                                  {snakeToCamelWithSpaces(item?.gatewayName)}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        ) : (
-                          <div></div>
-                        )}
+            {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="paymentMode">
+                  Payment Mode <span className="text-red-500">*</span>
+                </label>
+                <select
+                  onChange={(e: any) => handlePaymentModeChange(e)}
+                  value={selectedPaymentMode?.gatewayName || "neft"}
+                  name="paymentMode"
+                  placeholder="Select Payment Mode"
+                  className="w-full p-2 border rounded-md"
+                  id="paymentMode"
+                >
+                  <option value="">Select Payment Mode</option>
+                  {paymentModes.map((item: any) => (
+                    <option
+                      key={`${item?.gatewayName}`}
+                      value={item?.gatewayName}
+                    >
+                      {snakeToCamelWithSpaces(item?.gatewayName)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div></div>
+            )}
             <Message
               ApiData={apiData}
               refundDetailsBank={refundDetailsBank}

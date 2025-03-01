@@ -1,0 +1,89 @@
+# 1. Install dependencies only when needed
+FROM node:16-alpine AS deps
+# Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
+RUN apk add --no-cache libc6-compat
+RUN apk add git
+
+WORKDIR /app
+COPY package.json ./
+RUN npm install --force --omit=dev
+
+RUN npm install typescript
+
+# 2. Rebuild the source code only when needed
+FROM node:16-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+RUN rm -f .env.local
+RUN touch .env.local
+
+# Auth0
+RUN echo NEXT_PUBLIC_AUTH0_CLIENT_ID=xMxPYv529oNJOKbtuoAgKjgWEsHOCr1T >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_DOMAIN=franchise-prod.us.auth0.com >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=franchise-prod >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://franchise.ahll.one >> .env.local
+
+# App URLs
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.franchise.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://muhxmep3ra.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI=https://ahll-franchise-emr-studio.web.app >> .env.local
+RUN echo NEXT_PUBLIC_IAM_URI=https://ahll-admin-franchise-prod.web.app >> .env.local 
+RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
+
+RUN echo NEXT_PUBLIC_MEDEX_IAM=https://bhabbduepr.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://wdeivw4qaj.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.play.medeintegra.dev >> .env.local
+RUN echo NEXT_PUBLIC_ORDERS_URI=https://ekkivu85pt.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_BLOB_URI=https://dqmriyt3mw.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://v4jywihprg.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://4kghahcjuf.ap-south-1.awsapprunner.com >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://proxygate.apollo247.in/apollohll/lms-api >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://x3vp9bmdxq.ap-south-1.awsapprunner.com/admin/auth/login >> .env.local
+
+RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
+RUN echo SHOW_PROGRESS_BAR=true >> .env.local
+
+RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
+RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
+RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://x3vp9bmdxq.ap-south-1.awsapprunner.com/api >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
+# RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://3.108.140.124:8080/ >> .env.local
+
+RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
+RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=4c2602a535eba27b1d8458834d36618f5df72cd7a5472e09ac450c7d1d72dac51d72a19fcf8be2948f0434b0738d6ca51bd9eb3db177e86df09aaf96c44426c1051a2bb5fee93f62bf24367991c085285c7e7348f16b75804e989746059fc9295411ed9df0ef09aa2fc6769c8a456a196b3d60e9978a2098c13141041d3d9f4c >> .env.local
+RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
+RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.ahll.one >> .env.local
+
+RUN npm run-script build
+
+# 3. Production image, copy all the files and run next
+FROM node:16-alpine AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nextjs -u 1001
+
+# You only need to copy next.config.js if you are NOT using the default configuration
+# COPY --from=builder /app/next.config.js ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/package.json ./package.json
+
+# Automatically leverage output traces to reduce image size 
+# https://nextjs.org/docs/advanced-features/output-file-tracing
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT 3000
+
+CMD ["node", "server.js"]

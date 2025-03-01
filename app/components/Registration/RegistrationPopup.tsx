@@ -141,7 +141,7 @@ const RegistrationPopup = (schemaData: any) => {
           Contact Info:
         </div>
         <div className="text-start text-md text-gray-900">
-          +91 {schemaData?.schemaData?.appUserInfo?.mobileNumber}
+          {schemaData?.schemaData?.appUserInfo?.mobileNumber}
         </div>
         <div className="text-start text-md font-medium text-gray-500">
           Email:

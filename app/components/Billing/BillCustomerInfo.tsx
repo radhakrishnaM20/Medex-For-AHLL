@@ -179,7 +179,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               Contact Info
             </dt>
             <dd className="mt-1 text-sm text-secondary-900">
-              +91 {customerDetails?.customerInfo?.phone} 
+              {customerDetails?.customerInfo?.phone} 
               <br></br>
               <span className="lg:break-all">
                 {customerDetails?.customerInfo?.email}

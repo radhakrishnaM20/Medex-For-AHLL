@@ -786,7 +786,7 @@ function MedeXAppShell({
                                 : router?.asPath.includes(item?.href)
                                   ? "bg-primary-800 text-onPrimary shadow"
                                   : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
-                              "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
+                              "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
                             aria-current={item?.href.includes(router?.asPath) ? "page" : undefined}
                           > <item.icon

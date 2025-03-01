@@ -160,7 +160,8 @@ export const ordersSchema = {
   valueTransferredOrderId: null,
   remarks: "",
   taxAfterDiscount: 0.00,
-  orderCancellationDays: 0
+  orderCancellationDays: 0,
+  depositId:null
 };
 
 

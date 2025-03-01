@@ -49,6 +49,8 @@ import Model from "../Billing/model";
 
 import { setMonth, setYear } from "date-fns";
 import { Radio } from "antd";
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -58,6 +60,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     getValues,
     setValue,
     reset,
+    setValue,
     formState: { errors },
   } = useForm();
   const [loading, setLoading] = useState(false);
@@ -128,12 +131,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     router?.query?.prismUHId ? true : false
   );
   const [employerNameId, setEmployerNameId] = useState({ name: "", id: "" });
-  const [phoneNumber, setPhoneNumber] = useState(
-    router?.query?.userPhoneNumber
-  ); //
-  const [isPhoneNumberAvailable, setIsPhoneNumberAvailable] = useState(
-    router?.query?.userPhoneNumber ? true : false
-  );
+  const [phoneNumber, setPhoneNumber] = useState(router?.query?.userPhoneNumber);//
+  const [altPhoneNumber, setAltPhoneNumber] = useState("");
+  const [isPhoneNumberAvailable, setIsPhoneNumberAvailable] = useState(router?.query?.userPhoneNumber ? true : false);
   const [url, setUrl] = useState<string | null>(null);
   const [babyNameField, setBabyNameField] = useState();
   const [babyNameMessage, setBabyNameMessage] = useState(false);
@@ -187,6 +187,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     useState(false);
   const [communicationMobileType, setCommunicationMobileType] = useState<string>("primary");
 
+  console.log(schemaData, "apiSchemaData")
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   let getScopes: any = [];
@@ -228,9 +229,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [ageMonth, setAgeMonth] = useState<any>();
   const [ageYear, setAgeYear] = useState<any>();
   const [
+    mobileNumberValidationMessage,
+    setMobileNumberValidationMessage,
+  ] = useState("");
+  const [
     alternateNumberValidationMessage,
     setAlternateNumberValidationMessage,
-  ] = useState();
+  ] = useState("");
   const [fNameValidationMessage, setFNameValidationMessage] = useState();
   const [mNameValidationMessage, setMNameValidationMessage] = useState();
   const [lNameValidationMessage, setLNameValidationMessage] = useState();
@@ -263,6 +268,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   let state: any;
   let bs64: any;
   const webcamRef = useRef<Webcam>(null);
+
+  useEffect(() => {
+    if (schemaData) {
+      if (schemaData.appUserInfo?.altMobileNumber) {
+        setAltPhoneNumber(schemaData.appUserInfo?.altMobileNumber);
+      }
+    }
+  },[schemaData]);
 
   let dateValue: any = moment(new Date())?.format("DD/MM/YYYY");
   var birthDate: any;
@@ -848,13 +861,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
-    // alert("onSubmit");
-    console.log(generalDetails?.dob, moment(
-      generalDetails?.dob,
-      "DD/MM/YYYY"
-    )?.format("DD/MM/YYYY"), e?.dob, "onSubmitonSubmitonSubmit");
-    // 
-    let toDayEpoch = moment().endOf("day").unix();
+    
+      if (alternateNumberValidationMessage.length > 0 || mobileNumberValidationMessage.length > 0) {
+        setAlertMessage("Please validate the invalid fields");
+        setLoading(false);
+        setAlertMessageStatus(true);
+        return;
+    }
+    let toDayEpoch = moment().endOf('day').unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
       setAlertMessage("DOB should not allow future date");
       setAlertMessageStatus(true);
@@ -900,41 +914,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       }
     }
 
-    if (router?.query?.userPhoneNumber) {
-      if (
-        router?.query?.userPhoneNumber === null ||
-        router?.query?.userPhoneNumber === undefined ||
-        router?.query?.userPhoneNumber === "null" ||
-        router?.query?.userPhoneNumber === "undefined" ||
-        router?.query?.userPhoneNumber === "" ||
-        router?.query?.userPhoneNumber === " "
-      ) {
-        setAlertMessage("Please enter mobile number");
-        setAlertMessageStatus(true);
-        setLoading(false);
-        return;
-      }
-      if (
-        phoneNumber !== router?.query?.userPhoneNumber ||
-        !phoneNumber ||
-        router?.query?.userPhoneNumber?.length > 10 ||
-        phoneNumber?.length > 10
-      ) {
-        setAlertMessage("Please enter currect mobile number");
-        setAlertMessageStatus(true);
-        setLoading(false);
-        return;
-      }
-    }
-    if (!phoneNumber || phoneNumber?.length > 10) {
-      setAlertMessage("Please enter currect mobile number");
-      setAlertMessageStatus(true);
-      setLoading(false);
-      setIsPhoneNumberAvailable(() => false);
-      return;
-    }
+    // if (router?.query?.userPhoneNumber) {
+    //   if (router?.query?.userPhoneNumber === null || router?.query?.userPhoneNumber === undefined || router?.query?.userPhoneNumber === "null" || router?.query?.userPhoneNumber === "undefined" || router?.query?.userPhoneNumber === "" || router?.query?.userPhoneNumber === " ") {
+    //     setAlertMessage("Please enter mobile number");
+    //     setAlertMessageStatus(true);
+    //     setLoading(false);
+    //     return;
+    //   }
+    //   if (phoneNumber !== router?.query?.userPhoneNumber || !phoneNumber || router?.query?.userPhoneNumber?.length > 10 || phoneNumber?.length > 10) {
+    //     setAlertMessage("Please enter currect mobile number");
+    //     setAlertMessageStatus(true);
+    //     setLoading(false);
+    //     return;
+    //   }
+    // }
+    // if (!phoneNumber || phoneNumber?.length > 10) {
+    //   setAlertMessage("Please enter currect mobile number");
+    //   setAlertMessageStatus(true);
+    //   setLoading(false);
+    //   setIsPhoneNumberAvailable(() => false);
+    //   return;
+    // }
 
-    if (communicationMobileType === "alternate" && e.altMobileNumber === undefined) {
+    if (communicationMobileType === "alternate" && (e.altMobileNumber === undefined || e.altMobileNumber === "" || e?.altMobileNumber?.length < 10)) {
       setAlertMessage("Please enter alternate mobile number");
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1207,7 +1209,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     schemaGeneralDetails = {
       title: e.title,
       mobileNumber: phoneNumber,
-      altMobileNumber: e.altMobileNumber,
+      altMobileNumber: altPhoneNumber,
       firstName: e.firstName,
       lastName: e.lastName,
       middleName:
@@ -3968,13 +3970,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeYear(0), setAgeMonth(0), setAgeDay(0);
   };
 
-  const phoneNumberHandler = (e) => {
-    var regex = /^[0-9]*$/;
-    let isValid = regex.test(e.target.value);
-    if (isValid === true) {
-      setPhoneNumber(() => e.target.value);
-    }
-    if (e.target.value?.length < 10) {
+  const phoneNumberHandler = (e: string) => {
+    // var regex = /^[0-9]*$/
+    // let isValid = regex.test(e.target.value);
+    // if (isValid === true) {
+      setPhoneNumber(e);
+      setValue('mobileNumber', e);
+    // }
+    setSchemaData((prevData) => ({ ...prevData, appUserInfo: { ...prevData.appUserInfo, mobileNumber: e } }));
+    if (e?.length < 10) {
       setIsCommunicationMobile(() => false);
     }
     // setDisabled(false);
@@ -3982,18 +3986,18 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
   const getValidMobileNumber = () => {
     var regex = /^[0-9]*$/;
-    let isValid = regex.test(
-      router?.query?.userPhoneNumber
-        ? router?.query?.userPhoneNumber
-        : schemaData?.appUserInfo?.mobileNumber
-    );
-    if (isValid === true) {
+    // let isValid = regex.test(
+    //   router?.query?.userPhoneNumber
+    //     ? router?.query?.userPhoneNumber
+    //     : schemaData?.appUserInfo?.mobileNumber
+    // );
+    // if (isValid === true) {
       return router?.query?.userPhoneNumber
-        ? router?.query?.userPhoneNumber
-        : schemaData?.appUserInfo?.mobileNumber;
-    } else {
-      getValidUHIDNumber();
-    }
+        ? router?.query?.userPhoneNumber.includes("+") ? router?.query?.userPhoneNumber : `+91 ${router?.query?.userPhoneNumber}`
+        : schemaData?.appUserInfo?.mobileNumber.includes("+") ? schemaData?.appUserInfo?.mobileNumber : `+91 ${schemaData?.appUserInfo?.mobileNumber}`;
+    // } else {
+    //   getValidUHIDNumber();
+    // }
   };
 
   const getValidUHIDNumber = () => {
@@ -4369,11 +4373,11 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const [key, setKey] = useState(Date.now());
 
   const ValidationFun = () => {
-    ValidationsForDobFeilds();
-    ValidationForPincodeFeilds();
-    ValidationForPermanentPincodeFeild();
-    ValidationForGender();
-    ValidationFunForBabyName();
+      ValidationsForDobFeilds();
+      ValidationForPincodeFeilds();
+      ValidationForPermanentPincodeFeild();
+      ValidationForGender();
+      ValidationFunForBabyName();
   };
   const fetchMore = () => {
     setLastId({
@@ -4640,6 +4644,29 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setIsCommunicationAlterMobile(() => false);
     }
   };
+
+  function altPhoneNumberHandler(formattedValue: string) {
+    setAltPhoneNumber(formattedValue);
+    setValue('altMobileNumber', formattedValue);
+  }
+
+  function validatePhoneNumber(value: string, country: any, type: string): boolean {
+    let count: number = [...country.format].reduce((count = 0, currentChar) => {
+        return currentChar === "." ? count + 1 : count;
+    }, 0);
+    switch (type) {
+      case "mobile":
+        setMobileNumberValidationMessage(((country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true) ? "" : "Mobile Number is not valid");
+        return (country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true;
+      case "altMobile":
+        if (value === "91") {
+          setAlternateNumberValidationMessage("");
+          return;
+        }
+        setAlternateNumberValidationMessage( ((country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true) ? "" : "Alternate Mobile Number is not valid");
+        return (country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true;
+    }
+  }
 
   return (
     <>
@@ -5679,61 +5706,74 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div>
                     </div>
 
-                    <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <div className="flex justify-between w-full">
-                        <div className="flex-col">
+                    <div className="relative flex flex-col col-span-6 h-8 sm:col-span-3 w-full rounded-md border border-gray-300 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="">
+                        <div className="flex-col w-inherit">
                           <label
                             htmlFor="mobileNumber"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Mobile Number<span className="text-red-700">*</span>
                           </label>
-                          {isPhoneNumberAvailable ? (
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  Length={10}
-                                  required
-                                  pattern="[1-9]{1}[0-9]{9}"
-                                  name="mobileNumber"
-                                  disabled={disabled}
-                                  id="mobileNumber"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Mobile Number"
-                                  value={getValidMobileNumber()}
-                                />
-                              )}
-                              name="mobileNumber"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                          ) : (
-                            <Controller
-                              render={({ field }) => (
-                                <input
-                                  {...field}
-                                  type="text"
-                                  Length={10}
-                                  required
-                                  pattern="[1-9]{1}[0-9]{9}"
-                                  name="mobileNumber"
-                                  maxLength={10}
-                                  id="mobileNumber"
-                                  className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                  placeholder="Mobile Number"
-                                  onChange={(e) => phoneNumberHandler(e)}
-                                  value={phoneNumber}
-                                />
-                              )}
-                              name="mobileNumber"
-                              control={control}
-                              rules={{ required: false }}
-                            />
-                          )}
+                          {
+                            isPhoneNumberAvailable ? (
+                              <Controller
+                                render={({ field }) => (
+                                  // <input
+                                  //   {...field}
+                                  //   type="text"
+                                  //   Length={10}
+                                  //   required
+                                  //   pattern="[1-9]{1}[0-9]{9}"
+                                  //   name="mobileNumber"
+                                  //   disabled={disabled}
+                                  //   id="mobileNumber"
+                                  //   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  //   placeholder="Mobile Number"
+                                  //   value={getValidMobileNumber()}
+                                  // />
+                                  <PhoneInput {...field} countryCodeEditable={false} isValid={(value, country)=>{
+                                    return validatePhoneNumber(value, country, "mobile");
+                                }} enableAreaCodes={true} enableSearch={true} autoFormat={true} alwaysDefaultMask={false} id="mobileNumber" required disabled={disabled} disableDropdown={disabled} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={getValidMobileNumber()}  country="in" inputStyle={{width: "inherit", border: "none"}} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} />
+                                )}
+                                name="mobileNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            ) : (
+                              <Controller
+                                render={({ field }) => (
+                                  // <input
+                                  //   {...field}
+                                  //   type="text"
+                                  //   Length={10}
+                                  //   required
+                                  //   pattern="[1-9]{1}[0-9]{9}"
+                                  //   name="mobileNumber"
+                                  //   maxLength={10}
+                                  //   id="mobileNumber"
+                                  //   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                                  //   placeholder="Mobile Number"
+                                  //   onChange={(e) => phoneNumberHandler(e)}
+                                  //   value={phoneNumber}
+                                  // />
+                                  <PhoneInput {...field} countryCodeEditable={false} autoFormat={true} enableAreaCodes={true} required id="mobileNumber" isValid={(value, country)=>{
+                                      return validatePhoneNumber(value, country, "mobile");
+                                  }} enableSearch={true} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} required disabled={disabled} placeholder="Mobile Number" country="in" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={phoneNumber?.includes("+") ? phoneNumber : `+91 ${phoneNumber}`} inputStyle={{width: "inherit", border: "none"}} />
+                                )}
+                                name="mobileNumber"
+                                control={control}
+                                rules={{ required: false }}
+                              />
+                            )
+                          }
                         </div>
                       </div>
+                      {
+                        <div className="text-red-500 text-xs">
+                          {mobileNumberValidationMessage}
+                        </div>
+                      }
                       {/* <div className="flex-col">
                         <input
                           className="-mt-2"
@@ -5746,49 +5786,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                       </div> */}
                     </div>
 
-                    <div className="relative flex col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 px-3 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
-                      <div className="flex justify-between w-full">
+                    <div className="relative flex flex-col col-span-6 h-8 sm:col-span-3 rounded-md border border-gray-300 py-2 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600">
+                      <div className="">
                         <div className="flex-col">
                           <label
-                            htmlFor="mobileNumber"
+                            htmlFor="altMobileNumber"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
                             Alternate Mobile Number
                           </label>
                           <Controller
                             render={({ field }) => (
-                              <input
-                                {...field}
-                                type="text"
-                                name="mobileNumber"
-                                //pattern="^[0-9]+$"
-                                pattern="^\d{10}$"
-                                id="mobileNumber"
-                                disabled={
-                                  userDemographicState?.[0]?.preferenceInfo
-                                    ?.userAlternateMobileNumber?.isEnabled ===
-                                  false &&
-                                  router?.query?.editStatus === "true" &&
-                                  !router?.query?.comingFromPrism
-                                }
-                                maxLength={10}
-                                autoComplete="mobileNumber"
-                                placeholder="Mobile Number"
-                                className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
-                                onChange={(e) => {
-                                  MobileNumberValidation(e),
-                                    setGeneralDetails({
-                                      ...generalDetails,
-                                      altMobileNumber: e.target.value,
-                                    });
-                                  field.onChange(e.target.value);
-                                }}
-                              />
+                              // <input
+                              //   {...field}
+                              //   type="text"
+                              //   name="mobileNumber"
+                              //   //pattern="^[0-9]+$"
+                              //   pattern="^\d{10}$"
+                              //   id="mobileNumber"
+                              //   disabled={userDemographicState?.[0]?.preferenceInfo?.userAlternateMobileNumber?.isEnabled === false && (router?.query?.editStatus === "true" && !router?.query?.comingFromPrism)}
+                              //   maxLength={10}
+                              //   autoComplete="mobileNumber"
+                              //   placeholder="Mobile Number"
+                              //   className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                              //   onChange={(e) => {
+                              //     MobileNumberValidation(e),
+                              //       setGeneralDetails({
+                              //         ...generalDetails,
+                              //         altMobileNumber: e.target.value,
+                              //       });
+                              //     field.onChange(e.target.value);
+                              //   }}
+                              // />
+                              <PhoneInput {...field} countryCodeEditable={false} id="altMobileNumber" enableAreaCodes={true} autoFormat={true} isValid={(value, country)=>{
+                                return validatePhoneNumber(value, country, "altMobile");
+                              }} enableSearch={true} country="in" onChange={(value, country, e, formattedValue) => altPhoneNumberHandler(formattedValue)} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" inputStyle={{width: "inherit", border: "none"}} value={altPhoneNumber} />
                             )}
                             name="altMobileNumber"
                             control={control}
                             rules={{ required: false }}
                           />
+
                         </div>
                         {/* <div className="flex-col">
                           <input
@@ -5802,7 +5840,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                         </div> */}
                       </div>
                       {
-                        <div className="text-red-500 pt-3 text-sm">
+                        (altPhoneNumber.length > 0) && <div className="text-red-500 text-xs">
                           {alternateNumberValidationMessage}
                         </div>
                       }

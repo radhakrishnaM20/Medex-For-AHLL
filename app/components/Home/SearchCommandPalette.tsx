@@ -124,8 +124,8 @@ export const SearchCommandPalette = ({
     setQuery(searchedValue);
     setSearchMno(searchedValue);
     setPhnNumber(searchedValue);
-    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+    if ((phoneNumber?.length >= 10 && !isNaN(phoneNumber)) || (phoneNumber?.includes("+"))) {
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber?.includes("+") ? encodeURIComponent(phoneNumber) : phoneNumber, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -145,8 +145,8 @@ export const SearchCommandPalette = ({
       }
 
       SetDpPhoto(
-        users?.data?.user?.appUserInfo?.dp ||
-        users?.data?.user?.appUserInfo?.capturePicture ||
+      users?.data?.user?.appUserInfo?.dp ||
+      users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
       setSearchByUHID(false);
@@ -170,7 +170,7 @@ export const SearchCommandPalette = ({
       );
       setSearchByUHID(true);
     }
-    var regex = /^[0-9]*$/;
+    var regex = /^\+?[0-9()\-]+(?: [0-9()\-]+)*$/;
     let isValid = regex.test(
       searchedValue ? searchedValue : null
     );
@@ -199,7 +199,7 @@ export const SearchCommandPalette = ({
 
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -225,10 +225,7 @@ export const SearchCommandPalette = ({
       );
 
       setSearchByUHID(false);
-    }
-    else if (
-      regex1.test(phoneNumber)
-    ) {
+    } else if (regex1.test(phoneNumber)) {
       setUsersData(() => []);
       const users = await usersService.searchUserByUhid(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
@@ -475,7 +472,7 @@ export const SearchCommandPalette = ({
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData(() => []);
-    var regex = /^[0-9]*$/;
+    var regex = /^\+?[0-9()\-]+(?: [0-9()\-]+)*$/;
     let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
       if (registrationType === "newBookAppointment") {
@@ -890,9 +887,11 @@ export const SearchCommandPalette = ({
                               )}
 
                               {dataFound === false &&
-                                usersData?.length === 0 &&
+                                usersData?.length === 0 
+                                // &&
                                 //  searchedValue?.length === 10 &&
-                                !isNaN(searchedValue) ? (
+                                // !isNaN(searchedValue)
+                                 ? (
                                 <div>
                                   <div className="bg-white px-2 rounded-lg mb-5 ">
                                     <div className="text-center">

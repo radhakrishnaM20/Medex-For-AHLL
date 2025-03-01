@@ -334,3 +334,41 @@ a:hover #iconWrapper {
     border: 1px solid black !important; 
     height: 38px !important;
 }
+.react-tel-input {
+    margin-top: -4px;
+    border: none;
+}
+
+.special-label {
+    display: none;
+}
+
+.flag-dropdown {
+    border: none !important;
+    background-color: transparent !important;
+}
+.react-tel-input .form-control[type='tel'] {
+    margin-top: -4px !important;
+    padding-left: 38px;
+}
+
+.w-inherit {
+    width: inherit;
+}
+
+.react-tel-input .flag-dropdown.open {
+    border: none !important;
+    background-color: transparent !important;
+}
+
+.react-tel-input .bg-transparent {
+    background-color: transparent !important;
+}
+
+.react-tel-input .selected-flag {
+    margin-top: -3px;
+}
+
+.react-tel-input .form-control[type='tel']:focus {
+    box-shadow: none !important;
+}

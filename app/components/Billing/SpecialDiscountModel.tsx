@@ -48,7 +48,7 @@ export default function SpecialDiscountModel({
   const [discountValue, setDiscountValue] = useState(0);
   const [reundedAmount, setRefundedAmount] = useState(0);
   const [disableSubmitButton, setDisableSubmitButton] = useState(false);
-
+  const [showPaymentMode, setShowPaymentMode] = useState<boolean>(false);
   const [refundDetailsBank, setRefundDetailsBank] = useState<any>({
     accountName: "",
     accountNo: "",
@@ -69,38 +69,50 @@ export default function SpecialDiscountModel({
   const [paymentModes, setPaymentModes] = useState<any[]>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
 
-  useEffect(() => {
+  async function handlePaymentModes() {
     if (router.query.orderId) {
-      (async () => {
-        let getOrderInfo: any = await ordersService.getOrderByOrderId(
-          router.query.orderId,
-          decodedTokenInfo?.facility?.facilityId
+      let getOrderInfo: any = await ordersService.getOrderByOrderId(
+        router.query.orderId,
+        decodedTokenInfo?.facility?.facilityId
+      );
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled
         );
-        let paymentPreferences: any[] = getScopes.filter(
-          (preferences: any) =>
-            preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
-        );
-        let availableModes: any[] =
-          paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-            (item: any) => item.isEnabled
-          );
-        let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
-          (item: any) => {
-            return item.paymentGateway;
-          }
-        );
-        let selectedVal = availableModes.find((item: any) =>
-          paymentModesList.includes(returnPaymentType(item?.gatewayName))
-        );
-        setPaymentModes(availableModes);
-        setSelectedPaymentMode({ gatewayName: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
-        setRefundDetailsBank({
-          ...ApischemaData?.refundInfo,
-          paymentMode: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
-        });
-      })();
+      let paymentModesList: any[] = getOrderInfo?.data?.order?.payments.map(
+        (item: any) => {
+          return item.paymentGateway;
+        }
+      );
+      let selectedVal = availableModes.find((item: any) =>
+        paymentModesList.includes(returnPaymentType(item?.gatewayName))
+      );
+      setPaymentModes(availableModes);
+      setSelectedPaymentMode({ gatewayName: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
+      setRefundDetailsBank({
+        ...ApischemaData?.refundInfo,
+        paymentMode: ApischemaData?.refundInfo?.paymentMode || selectedVal?.gatewayName,
+      });
     }
-  }, [router.query]);
+  }
+
+  useEffect(() => {
+    if (getScopes?.length > 0) {
+      let oneHubScopes = getScopes?.filter(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      let paymentModeScope = oneHubScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isRefundPayModeEnable;
+      if (paymentModeScope) {
+        handlePaymentModes();
+        setShowPaymentMode(true);
+      }
+    }
+  }, [router.query, getScopes]);
 
   const getBankDetails = (e: any) => {
 
@@ -511,7 +523,7 @@ export default function SpecialDiscountModel({
                       <option value="nonRefundable">Non-Refundable</option>
                     </select>
                   </div>
-                  {refundDetailsBank?.refundMode === "refundable" ? (
+                  {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
                     <div className="text-left px-5">
                       <label htmlFor="paymentMode">
                         Payment Mode <span className="text-red-500">*</span>
