@@ -270,7 +270,8 @@ const PharmacyCancelProgress = () => {
         result = await ordersService.updateApproval(
           approvalInfo.approvalHierarchyId,
           approvalInfo.currentApproverInfo.email,
-          "Approved"
+          "Approved",
+          rejectInfo
         );
       } else {
         result = await ordersService.updateApproval(
@@ -622,7 +623,7 @@ const PharmacyCancelProgress = () => {
                   ) : (
                     <Statistic
                       prefix={<RupeeIcon width={16} height={16} />}
-                      title="Remaining Amount"
+                      title="Due Amount"
                       value={(
                         orderInfo?.totalAfterDiscount - orderInfo?.amountPaid ||
                         0
@@ -643,19 +644,7 @@ const PharmacyCancelProgress = () => {
                           title="Refund Amount"
                           prefix={<RupeeIcon width={20} height={20} />}
                           value={roundToTwo(
-                            orderInfo?.lineItems.reduce(
-                              (acc: number, val: any) => {
-                                if (val.returnedQuantityInfo) {
-                                  let item: any =
-                                    val?.returnedQuantityInfo[
-                                      val?.returnedQuantityInfo?.length - 1
-                                    ];
-                                  return (item.status !== "rejected" ? acc + item.refundAmount : acc);
-                                }
-                                return (acc);
-                              },
-                              0
-                            )
+                            orderInfo?.refundableAmount
                           )}
                           precision={2}
                         />

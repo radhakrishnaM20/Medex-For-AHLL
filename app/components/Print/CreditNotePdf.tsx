@@ -354,7 +354,7 @@ const CreditNotePdf = ({
   };
 
   function renderReturnQuantity(item: any, type: string) {
-    if (ordersData.status !== "credit_bill") {
+    if (ordersData.billType !== "credit_bill") {
       let itemsList = [...item.returnedQuantityInfo].reverse();
       let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
       switch (type) {
@@ -502,7 +502,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       ) : ordersData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT || ordersData?.status === "credit_bill" ? (
+                        MedexOrderType.CORPORATE_AGREEMENT || ordersData?.billType === "credit_bill" ? (
                         <div className="text-center ml-8">
                           <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
                             Credit Note
@@ -822,7 +822,7 @@ const CreditNotePdf = ({
                             )}
                           </tbody>
                         </table>
-                        { ordersData?.status !== "credit_bill" && <div className="pt-3">
+                        { ordersData?.billType !== "credit_bill" && <div className="pt-3">
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -890,7 +890,7 @@ const CreditNotePdf = ({
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                       {ordersData?.orderType.includes("pharmacy")
-                                        ?  ordersData?.status === "credit_bill" ? item.quantity : (item?.returnedQuantityInfo?.[
+                                        ?  ordersData?.billType === "credit_bill" ? item.quantity : (item?.returnedQuantityInfo?.[
                                             item?.returnedQuantityInfo?.length - 1
                                           ]?.refundQuantity)
                                         : item?.quantity
@@ -1074,7 +1074,7 @@ const CreditNotePdf = ({
                             </>
                           </div>
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
-                            { ordersData?.status === "credit_bill" ? "Credit" : "Refund"}
+                            { ordersData?.billType === "credit_bill" ? "Credit" : "Refund"}
                           </div>
                           {/* {console.log(refundedInfoState, "refundedInfoState")} */}
                           {refundedInfoState?.length ? (

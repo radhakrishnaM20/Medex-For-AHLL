@@ -122,7 +122,7 @@ const CustomerDashboard = () => {
               <div className="flex flex-col gap-2">
                 <Statistic
                   loading={loading}
-                  prefix={"₹."}
+                  prefix={"₹"}
                   precision={2}
                   title="Due Amount"
                   value={statistics.dueAmount}

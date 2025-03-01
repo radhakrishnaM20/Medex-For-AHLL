@@ -52,7 +52,7 @@ const UserInfo = (props: any) => {
                 {user.userType === "pharmacy" && "| Pharmacy Customer"}
               </div>
             }
-            description={user.appUserInfo.email || "--"}
+            description={`${user.appUserInfo.gender || "--"} | ${user.appUserInfo.age || "--"}`}
           />
           <Button
             type="text"

@@ -53,7 +53,7 @@ const CustomerModal = ({
   const pharmacyUsersService = new PharmacyUsersService();
 
   async function SearchCustomer(e: any): Promise<void> {
-    if (e.length === 10) {
+    if (e.length >= 9) {
       dispatch({ type: "loader", value: true });
       let result: any[] =
         await new PharmacyUsersService().searchUserByMobileNumber(e);
@@ -73,19 +73,20 @@ const CustomerModal = ({
   };
 
   async function handleAsTempCustomer() {
-    let payload: any = {
-      mobileNumber: modalState?.searchInput,
-      firstName: modalState?.searchInput,
-      lastName: "",
-      salutation: "",
-      gender: "",
-      dateOfBirth: "",
-      dobInEpoch: "",
-      addressInfo: {},
-      facilityInfo: { ...decodedTokenInfo.facility },
-    };
-    let result: any = await pharmacyUsersService.addNewUser(payload);
-    appDispatch(tagUserToOrder(result));
+    setShowUserModal(true);
+    // let payload: any = {
+    //   mobileNumber: modalState?.searchInput,
+    //   firstName: modalState?.searchInput,
+    //   lastName: "",
+    //   salutation: "",
+    //   gender: "",
+    //   dateOfBirth: "",
+    //   dobInEpoch: "",
+    //   addressInfo: {},
+    //   facilityInfo: { ...decodedTokenInfo.facility },
+    // };
+    // let result: any = await pharmacyUsersService.addNewUser(payload);
+    // appDispatch(tagUserToOrder(result));
   };
 
   const EmptyState = () => {
@@ -132,9 +133,8 @@ const CustomerModal = ({
               setShowMessage(false);
             }
           }}
-          maxLength={10}
           onSearch={(e: any) => SearchCustomer(e)}
-          placeholder="Search Customers by Mobile Number"
+          placeholder="Search Customers by Mobile Number or Prism UHID"
           loading={modalState.isLoading}
         />
         {Object.keys(modalState.usersList).length > 0 ? (

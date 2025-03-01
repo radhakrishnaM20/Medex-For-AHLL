@@ -140,7 +140,6 @@ const Daybook = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName)
         })
-
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems)
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
@@ -180,7 +179,6 @@ const Daybook = (tableId: any) => {
 
         };
         let selectedReportColumns: any = await ordersService.getReportList(loggedInUser?.decodedTokenInfo?.azp, reportTypeeeeee, reportBody);
-
         const transformedData = selectedReportColumns?.data?.data?.flatMap((item: any) => item.payments.map((ele: any) => ({
           paymentDate: ele?.paymentDate,
           receiptNumber: item.invoiceInfo?.invoiceDisplayId,

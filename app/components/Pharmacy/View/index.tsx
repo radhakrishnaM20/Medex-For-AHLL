@@ -171,7 +171,7 @@ const OrderViewComponent = () => {
               return (
                 <Badge
                   status="success"
-                  text="Success"
+                  text="Completed"
                   className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md flex items-center"
                 />
               );

@@ -261,41 +261,45 @@ const PharmacyInvoicepdf = ({
       case "cgst":
       case "sgst":
         if (lineType === "refund") {
-          let itemToCheck = [...item.returnedQuantityInfo].reverse();
-          const refundedItem = itemToCheck.find((item: any) => item.status === "approved");
-          let refundQty = refundedItem?.refundQuantity || 0;
-          let taxPercent: any = item.batchInfo[textType];
-          if (taxPercent) {
-            let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
-            if (viewType === "amt") {
-              if (item.discountInfo.discount > 0) {
-                if (item.discountInfo.discountType === "PERCENTAGE") {
-                  return (
-                    (taxVal *
-                      refundQty *
-                      (100 - item.discountInfo.discount)) /
-                    100
-                  ).toFixed(2);
+          if (item?.returnedQuantityInfo) {
+            let itemToCheck = [...item.returnedQuantityInfo].reverse();
+            const refundedItem = itemToCheck.find((item: any) => item.status === "approved");
+            let refundQty = refundedItem?.refundQuantity || 0;
+            let taxPercent: any = item.batchInfo[textType];
+            if (taxPercent) {
+              let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
+              if (viewType === "amt") {
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        refundQty *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return (taxVal * refundQty).toFixed(2);
                 }
               } else {
-                return (taxVal * refundQty).toFixed(2);
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        item.quantity *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return taxVal.toFixed(2);
+                }
               }
             } else {
-              if (item.discountInfo.discount > 0) {
-                if (item.discountInfo.discountType === "PERCENTAGE") {
-                  return (
-                    (taxVal *
-                      item.quantity *
-                      (100 - item.discountInfo.discount)) /
-                    100
-                  ).toFixed(2);
-                }
-              } else {
-                return taxVal.toFixed(2);
-              }
+              return "0.00";
             }
           } else {
-            return "0.00";
+            return "0";
           }
         } else {
           let taxPercent: any = item.batchInfo[textType];
@@ -341,43 +345,47 @@ const PharmacyInvoicepdf = ({
   function renderDiscountedAmount(item: any, type: string) {
     if (type === "totalDiscount") {
       let orderInfo = {...item};
-      return (orderInfo?.dueAmount).toFixed(2);
+      return ((orderInfo?.totalAmount).toFixed(2) - (orderInfo?.totalAfterDiscount).toFixed(2)).toFixed(2);
     } else {
-      let itemToCheck = [...item.returnedQuantityInfo].reverse();
-      const refundItem = itemToCheck.find((item: any) => item.status === "approved");
-      if (type === "qty") {
-        console.log(refundItem?.refundQuantity);
-        return refundItem?.refundQuantity;
-      }
-      const discount = Number(item?.discountInfo?.discount || 0);
-      const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
-      let finalAmount: any = 0;
-      let taxAmount = 0;
-      let discountAmt = 0;
-      if (type === "gross") {
-        return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
-      }
-      if (item.discountInfo.discountType === "RUPEE") {
-        discountAmt = item.discountInfo.discount;
-        taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
-        finalAmount = Number(totalAmount) - discountAmt;
+      if (item.returnedQuantityInfo) {
+        let itemToCheck = [...item?.returnedQuantityInfo].reverse();
+        const refundItem = itemToCheck.find((item: any) => item.status === "approved");
+        if (type === "qty") {
+          console.log(refundItem?.refundQuantity);
+          return refundItem?.refundQuantity;
+        }
+        const discount = Number(item?.discountInfo?.discount || 0);
+        const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
+        let finalAmount: any = 0;
+        let taxAmount = 0;
+        let discountAmt = 0;
+        if (type === "gross") {
+          return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
+        }
+        if (item.discountInfo.discountType === "RUPEE") {
+          discountAmt = item.discountInfo.discount;
+          taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
+          finalAmount = Number(totalAmount) - discountAmt;
+        } else {
+          discountAmt = totalAmount * (discount / 100);
+          finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
+          taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+        }
+        if (type === "discount") {
+          return Number(discountAmt).toFixed(2);
+        }
+    
+        if (type === "total") {
+          return Number(Number(finalAmount)).toFixed(2);
+        }
+        if (type === "tax") {
+          return taxAmount.toFixed(2);
+        }
+        if (type === "netValue") {
+          return Number(finalAmount).toFixed(2);
+        }
       } else {
-        discountAmt = totalAmount * (discount / 100);
-        finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
-        taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
-      }
-      if (type === "discount") {
-        return Number(discountAmt).toFixed(2);
-      }
-  
-      if (type === "total") {
-        return Number(Number(finalAmount)).toFixed(2);
-      }
-      if (type === "tax") {
-        return taxAmount.toFixed(2);
-      }
-      if (type === "netValue") {
-        return Number(finalAmount).toFixed(2);
+        return "0";
       }
     }
 

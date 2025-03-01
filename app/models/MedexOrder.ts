@@ -10,6 +10,9 @@ export class MedexOrderType {
   static CANCELLED_REFUNDED = "Cancelled/Refunded";
   static DEPOSIT_ADJUSTED = "Deposit Adjusted";
   static PHARMACY = 'pharmacy';
+  static PHARMACY_RETAIL = 'Pharmacy Retail';
+  static PHARMACY_CORPORATE = 'Pharmacy Corporate';
+  static PHARMACY_SELF_CREDIT = 'Pharmacy Self Credit';
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"

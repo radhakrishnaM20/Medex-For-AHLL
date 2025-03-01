@@ -109,10 +109,17 @@ class PharmacyUsersService {
 
   async searchUserByMobileNumber(data: string): Promise<any> {
     try {
-      const result = await axios({ method: HTTP_METHODS.GET,
-        url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?phoneNumber=${data}`,
-      });
-      return result.data === "" ? [] : result.data;
+      if (/^(?=.*[A-Za-z]).+$/.test(data)) {
+        const result = await axios({ method: HTTP_METHODS.GET,
+          url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?prismUHID=${data}`,
+        });
+        return result.data === "" ? [] : result.data;
+      } else {
+        const result = await axios({ method: HTTP_METHODS.GET,
+          url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?phoneNumber=${data}`,
+        });
+        return result.data === "" ? [] : result.data;
+      }
     } catch (error: any) {
       console.error(error);
       return error;

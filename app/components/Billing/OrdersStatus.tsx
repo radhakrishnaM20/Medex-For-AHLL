@@ -14,12 +14,12 @@ import {
 } from "../../models/MedexOrder";
 import ahllCashAcknowledgmentService from "../../services/cashAknowledgement.service";
 import AlertMesseages from "./AlertMesseages";
-import "antd/dist/antd.css";
-import { DatePicker, Button } from "antd";
+import { DatePicker, Button, Row, Col, Card, Statistic } from "antd";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import depositservice from "../../services/deposit.service";
 import patientDepositService from "../../services/patientDeposit.service";
 import DailogBox from "./DailogBox";
+import "antd/dist/antd.css";
 const moment = require("moment");
 import 'moment-timezone';
 
@@ -1613,6 +1613,39 @@ const OrderStatus = () => {
               : orderTypeCountTotalAmount?.corporate + '.00'}`,
           },
           {
+            value: `${orderTypeCount?.corporate}`,
+            itemStyle: {
+              color: "#3498DB",
+              shadowBlur: 3,
+              shadowColor: "#3498DB"
+            },
+            name: `${MedexOrderType.PHARMACY_RETAIL} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+              : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          },
+          {
+            value: `${orderTypeCount?.corporate}`,
+            itemStyle: {
+              color: "#3498DB",
+              shadowBlur: 3,
+              shadowColor: "#3498DB"
+            },
+            name: `${MedexOrderType.PHARMACY_CORPORATE} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+              : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          },
+          {
+            value: `${orderTypeCount?.corporate}`,
+            itemStyle: {
+              color: "#3498DB",
+              shadowBlur: 3,
+              shadowColor: "#3498DB"
+            },
+            name: `${MedexOrderType.PHARMACY_SELF_CREDIT} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+              : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          },
+          {
             value: `${orderTypeCount?.depositHistory}`,
             itemStyle: {
               color: "orange",
@@ -2480,60 +2513,39 @@ const OrderStatus = () => {
                 />
               </div>
             </div>
-            <div className="flex justify-start max-h-full mb-4 pb-4">
-              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
-                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                  Statistics
-                </span>
-                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                  Orders
-                </h5>
-                <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {/* {console.log("totalOrderListtotalOrderList", totalOrderList)} */}
-                  {totalOrderList?.data?.orders?.length > 0 ? totalOrderList?.data?.orders?.length : "0"}
-                </p>
-              </div>
-              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
-                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                  Statistics
-                </span>
-                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                  Deposit Service
-                </h5>
-                <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {totalDepositServiceCount > 0 ? totalDepositServiceCount : "0"}
-                </p>
-              </div>
-              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4">
-                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                  Statistics
-                </span>
-                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                  Deposit Patient History
-                </h5>
-                <p className="text-gray-900 text-3xl pt-3 font-bold">
-                  {/* {console.log("depositHistoryLie2e2e2ee22est", depositHistoryList)} */}
-                  {depositHistoryList?.length > 0 ? depositHistoryList?.length : "0"}
-                </p>
-              </div>
-
-              <div className="block p-4 rounded-xl shadow-md bg-white w-72 ml-4 mr-4">
-                <span className="text-gray-400 text-base leading-tight font-medium mb-2">
-                  Statistics
-                </span>
-                <h5 className="text-gray-900 pt-1 text-xl font-bold mb-2">
-                  Total Price
-                </h5>
-                <p className="text-gray-900 text-3xl pt-3 font-bold">
-
-                  {isFloat(totalOrdersAmount)
+              
+            <Row className="w-full mx-0 px-4" gutter={[20, 24]}>
+              <Col span={4} className="pl-0 pr-4">
+                  <Card className="w-full h-max rounded-md" bordered title="Orders">
+                    <Statistic value={totalOrderList?.data?.orders?.length > 0 ? totalOrderList?.data?.orders?.length : "0"} />
+                  </Card>
+              </Col>
+              <Col span={4} className="pl-0 pr-4">
+                  <Card className="w-full h-max h-20 rounded-md" bordered title="Pharmacy Orders">
+                  <Statistic value={0} />
+                  </Card>
+              </Col>
+              <Col span={5} className="px-0 pr-4">
+                  <Card className="w-full h-max h-20 rounded-md" bordered title="Deposit Service">
+                  <Statistic value={totalDepositServiceCount > 0 ? totalDepositServiceCount : "0"} />
+                  </Card>
+              </Col>
+              <Col span={5} className="px-0 pr-4">
+                  <Card className="w-full h-max h-20 rounded-md" bordered title="Deposit Service History">
+                  <Statistic value={depositHistoryList?.length > 0 ? depositHistoryList?.length : "0"} />
+                  </Card>
+              </Col>
+              <Col span={6} className="px-0">
+                  <Card className="w-full h-max h-20 rounded-md" bordered title="Total Price">
+                  <Statistic precision={2} value={isFloat(totalOrdersAmount)
                     ? Number(totalOrdersAmount).toFixed(2)
-                    : totalOrdersAmount + '.00'}
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 gap-5 -mt-14">
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10">
+                    : totalOrdersAmount + '.00'} />
+                  </Card>
+              </Col>
+            </Row>
+
+            <div className="grid grid-cols-1 gap-5 mt-5">
+              <div className="border shadow-md rounded-xl bg-white p-4 mx-4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
@@ -2551,7 +2563,7 @@ const OrderStatus = () => {
                       className=""
                     />
                   </div>
-                  <div className="md:w-4/5 overflow-y-auto">
+                  {/* <div className="md:w-4/5 overflow-y-auto">
                     <div className="grid grid-cols-6 gap-1 mt-20 pb-2">
                       <div className="text-gray-700 text-xs font-normal -mt-9 w-20">
                         <span className="text-6xl font-extrabold" style={{ color: "#3498DB" }}>
@@ -2580,6 +2592,78 @@ const OrderStatus = () => {
                           .
                         </span>
                         Retail
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 ml-5 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1 ml-5">
+                        {" "}
+                        {orderTypeCount?.retail}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "green" }}>
+                        {" "}
+                        Rs.{isFloat(orderTypeCountTotalAmount?.retail)
+                          ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
+                          : orderTypeCountTotalAmount?.retail + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-green-500">
+                          .
+                        </span>
+                        Pharmacy Corporate
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 ml-5 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1 ml-5">
+                        {" "}
+                        {orderTypeCount?.retail}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "green" }}>
+                        {" "}
+                        Rs.{isFloat(orderTypeCountTotalAmount?.retail)
+                          ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
+                          : orderTypeCountTotalAmount?.retail + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-green-500">
+                          .
+                        </span>
+                        Pharmacy Retail
+                      </div>
+                      <div className="text-gray-400 text-xs pl-10 ml-5 pt-1">
+                        Count
+                      </div>
+                      <div className="text-xs font-normal pt-1 ml-5">
+                        {" "}
+                        {orderTypeCount?.retail}
+                      </div>
+                      <div className="text-gray-400 text-xs pl-1 pt-1 -ml-5">
+                        Amount
+                      </div>
+                      <div className="text-xs font-normal pl-0 pt-1 -ml-5" style={{ color: "green" }}>
+                        {" "}
+                        Rs.{isFloat(orderTypeCountTotalAmount?.retail)
+                          ? Number(orderTypeCountTotalAmount?.retail).toFixed(2)
+                          : orderTypeCountTotalAmount?.retail + '.00'}
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-6 gap-1 pb-2">
+                      <div className="text-xs text-gray-700 font-normal -mt-9">
+                        <span className="text-6xl font-extrabold text-green-500">
+                          .
+                        </span>
+                        Pharmacy Self Credit
                       </div>
                       <div className="text-gray-400 text-xs pl-10 ml-5 pt-1">
                         Count
@@ -2704,12 +2788,20 @@ const OrderStatus = () => {
 
                     </div>
 
+                  </div> */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 p-4">
+                    {/* {data.map((item) => ( */}
+                      {/* <div key={item.id} className="bg-white shadow-lg rounded-2xl p-4">
+                        <h2 className="text-xl font-bold">{item.title}</h2>
+                        <p className="text-gray-600">{item.description}</p>
+                      </div> */}
+                    {/* ))} */}
                   </div>
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-1 gap-2 -mt-20">
-              <div className="border shadow-md rounded-xl bg-white p-4 m-10 h-3/4">
+            <div className="grid grid-cols-1 gap-2 mt-6">
+              <div className="border shadow-md rounded-xl bg-white p-4 mx-4">
                 <div className="flex justify-between">
                   <div className="flex flex-col">
                     <span className="text-gray-400">Statistics</span>
@@ -2723,8 +2815,8 @@ const OrderStatus = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 -mt-24 mb-6 ">
-              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10  ">
+            <div className="grid grid-cols-1 mt-6">
+              <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 mx-4">
                 <div className="flex justify-between overflow-x-auto">
                   <div className="flex flex-col ">
                     <span className="text-gray-400">Statistics</span>
@@ -2737,9 +2829,9 @@ const OrderStatus = () => {
                 <ReactEcharts option={orderStatusByCash} />
               </div>
             </div>
-            <div className="grid grid-cols-1 -mt-24 mb-6 ">
+            <div className="grid grid-cols-1 my-6">
               <div>
-                <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 m-10">
+                <div className="border col-span-2 shadow-md rounded-xl bg-white p-4 mx-4">
                   <div className="flex ">
                     <span className="text-gray-400">Chart Transactions</span>
                   </div>

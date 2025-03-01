@@ -52,7 +52,7 @@ const selectOptions = [
   { label: "Draft", value: "new", color: "#3b82f6" },
   { label: "Credit Bill", value: "credit_bill", color: "#a855f7" },
   { label: "Partial", value: "partial_paid", color: "#eab308" },
-  { label: "Success", value: "success", color: "#22c55e" },
+  { label: "Completed", value: "success", color: "#22c55e" },
   {
     label: "Return In Progress",
     value: MedexOrderStatus.CANCELLATION_IN_PROGRESS,
@@ -162,15 +162,15 @@ const DataTableComponent = () => {
       ),
       fixed: "left",
     },
-    {
-      title: "Order Id",
-      dataIndex: "orderDisplayId",
-      key: "orderDisplayId",
-      render: (value: any, record: any) => (
-        <div className="w-32">{record.orderDisplayId}</div>
-      ),
-      fixed: "left",
-    },
+    // {
+    //   title: "Order Id",
+    //   dataIndex: "orderDisplayId",
+    //   key: "orderDisplayId",
+    //   render: (value: any, record: any) => (
+    //     <div className="w-32">{record.orderDisplayId}</div>
+    //   ),
+    //   fixed: "left",
+    // },
     {
       title: "Invoice Id",
       dataIndex: "billId",
@@ -214,7 +214,8 @@ const DataTableComponent = () => {
             </Tooltip>
           );
         }
-        return <div className="w-20">--</div>;
+        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+        onClick={() => router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)}>{text}</div>;
       },
     },
     {
@@ -268,7 +269,7 @@ const DataTableComponent = () => {
             return (
               <Badge
                 status="success"
-                text="Success"
+                text="Completed"
                 className="border-2 w-max border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
               />
             );
@@ -453,6 +454,7 @@ const DataTableComponent = () => {
       let obj = {
         customer: item.customerInfo?.appUserInfo?.fullName || "--",
         prismUHID: item.customerInfo.appUserDisplayId || "",
+        appUserId: item.customerInfo.appUserId || "",
         mobileNumber:
           item.customerInfo?.appUserInfo?.mobileNumber ||
           item.customerInfo.phoneNumber,

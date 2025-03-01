@@ -37,7 +37,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
       let filter = productsInFacility.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));
       return [...filter];
     }
-    return [...productsInFacility];
+    return [];
   };
 
   return (

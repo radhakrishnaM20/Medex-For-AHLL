@@ -18,6 +18,10 @@ const PharmacyCustomerInfo = () => {
                 let mobile: any = router.query.prismUHID;
                 let result: any = await pharmacyUsersService.searchUserByMobileNumber(mobile);
                 dispatch(tagUserToOrder(result[0]));
+            } else if (router.query.appUserId) {
+                let mobile: any = router.query.appUserId;
+                let result: any = await pharmacyUsersService.searchUserByMobileNumber(mobile);
+                dispatch(tagUserToOrder(result[0]));
             }
         })();
 

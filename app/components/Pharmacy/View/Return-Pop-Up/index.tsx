@@ -605,7 +605,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     payload.approvalLog.sourceInfo.refundableAmount =
       roundToTwo(totalRefundAmount);
     payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
-    if (orderInfo.status === "credit_bill") {
+    if (orderInfo.billType === "credit_bill") {
       // Assuming `lineitems` is an array of items and the service call is asynchronous
       lineitems = await Promise.all(
         lineitems.map(async (item: any) => {
@@ -631,16 +631,28 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         })
       );
       let updateOrderObj = {
-        dueAmount: roundToTwo(
+        dueAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
           roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ) : roundToTwo(
+          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
         ),
         lineItems: [...lineitems],
-        refundableAmount: roundToTwo(totalRefundAmount),
-        customerToPay: roundToTwo(
+        refundableAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
           roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ) : roundToTwo(
+          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+        ),
+        customerToPay: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
+          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ) : roundToTwo(
+          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
         ),
         status: orderInfo.status,
-        refundAmount: roundToTwo(totalRefundAmount),
+        refundAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
+          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+        ) : roundToTwo(
+          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+        ),
         cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
         refundInfo: payload.approvalLog.sourceInfo.refundInfo,
         changelog: [

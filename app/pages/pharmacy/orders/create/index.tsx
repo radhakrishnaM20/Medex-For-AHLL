@@ -39,9 +39,13 @@ const CreateOrderPage = () => {
                 let orderId: any = router.query?.orderId;
                 let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});
                 let customer: any = await pharmacyUsersService.searchUserByMobileNumber(orderResult?.customerInfo?.appUserInfo?.mobileNumber);
-                let findCustomer = customer[0];
-                if (customer[0].userType !== "pharmacy") {
+                let findCustomer: any = {...customer[0]};
+                if (findCustomer.userType !== "pharmacy") {
                     findCustomer = customer.find((item: any) => item.appUserId === orderResult.customerInfo.appUserId);
+                    dispatch(tagUserToOrder(findCustomer));
+                } else {
+                    // findCustomer = customer[0];
+                    dispatch(tagUserToOrder(customer[0]));
                 }
                 if (Object.keys(orderResult.discountInfo).length > 0) {
 
@@ -59,7 +63,7 @@ const CreateOrderPage = () => {
                 dispatch(addActiveOrder(orderResult));
                 if (orderResult.status === "new") {
                     let lineItems = [ ...orderResult.lineItems ];
-                    dispatch(tagUserToOrder(findCustomer));
+                    // dispatch(tagUserToOrder(findCustomer));
                     dispatch(addProductsToOrder(lineItems));
                 } else {
                     router.push("/pharmacy/orders");

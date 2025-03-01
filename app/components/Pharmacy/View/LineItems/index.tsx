@@ -45,22 +45,22 @@ const columns: TableColumnsType<any> = [
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
   { key: "quantity", dataIndex: "quantity", title: "Quantity" },
   { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A") },
-  { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
+  // { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
 
-    switch (value) {
-      case "partial_paid":
-      case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
-        return <Badge status="warning" text={ value === "partial_paid" ? "Partial Paid" : "Return In progress"} className={`border-2 px-2 rounded-md ${value === "partial_paid" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`} />
-      case MedexOrderStatus.CANCELLED:
-        return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
-      case MedexOrderStatus.NEW:
-        return <Badge status="processing" text="Draft" />
-      case "success":
-        return <Badge status="success" className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md" text="Fully Paid" />
-      default:
-        return <Badge status="processing" text="In progress" />
-    }
-  }, },
+  //   switch (value) {
+  //     case "partial_paid":
+  //     case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+  //       return <Badge status="warning" text={ value === "partial_paid" ? "Partial Paid" : "Return In progress"} className={`border-2 px-2 rounded-md ${value === "partial_paid" ? "border-yellow-500 bg-yellow-50 text-yellow-500" : "border-orange-500 bg-orange-50 text-orange-500"}`} />
+  //     case MedexOrderStatus.CANCELLED:
+  //       return <Badge status="error" text="Returned" className="border-2 border-red-500 px-2 bg-red-50 text-red-500 rounded-md" />
+  //     case MedexOrderStatus.NEW:
+  //       return <Badge status="processing" text="Draft" />
+  //     case "success":
+  //       return <Badge status="success" className="border-2 border-green-500 px-2 bg-green-50 text-green-500 rounded-md" text="Fully Paid" />
+  //     default:
+  //       return <Badge status="processing" text="In progress" />
+  //   }
+  // }, },
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
     return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },

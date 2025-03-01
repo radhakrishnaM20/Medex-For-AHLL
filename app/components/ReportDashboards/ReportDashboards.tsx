@@ -302,7 +302,6 @@ const ReportDashboards = (tableId: any) => {
     const dateFrom = dateNew(dateFilters?.from);
     const dateTo = dateNew(dateFilters?.to);
     const TotalCollectionPerUser = 0;
-
     const paymentMethodSummary = calculatePaymentMethodSummary(data);
 
     let html = `<html>
@@ -624,9 +623,9 @@ const ReportDashboards = (tableId: any) => {
           <div style="text-align: right; padding-right: 10px">
               <h3>
                   Grand Total Collection for user ${
-                    paymentsByMethod[0].userName
+                    paymentsByMethod[0]?.userName
                   }: 
-                  <b>${userWiseTotal[paymentsByMethod[0].userName].toFixed(
+                  <b>${userWiseTotal[paymentsByMethod[0]?.userName].toFixed(
                     2
                   )}</b>
                   <hr>

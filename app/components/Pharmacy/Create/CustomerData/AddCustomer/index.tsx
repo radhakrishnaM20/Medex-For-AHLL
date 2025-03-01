@@ -121,25 +121,30 @@ const AddCustomer = ({
       form.validateFields();
       let dateVals = convertStringToEpoch(radioState.dob);
       let payload: any = {
-        salutation: data.salutation,
-        gender: data.gender,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        dob: dateVals.formattedDate,
-        dobEpoch: dateVals.epochTime,
-        phoneNumber: data.phoneNumber,
-        addressInfo: {
-          location: data.location,
-          pincode: data.pincode,
-          area: data.area,
-          city: data.city,
-          state: data.state,
-          country: data.country,
+        appUserInfo: {
+          title: data.salutation,
+          gender: data.gender,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          fullName: `${data.salutation} ${data.firstName} ${data.lastName}`,
+          dob: dateVals.formattedDate,
+          dobEpoch: dateVals.epochTime,
+          mobileNumber: data.phoneNumber,
+          temporaryAddress: {
+            address: data.pincode ? `${data.area} ${data.city} ${data.state} ${data.country} ${data.pincode}` : "",
+            location: data.location,
+            pincode: data.pincode,
+            area: data.area,
+            city: data.city,
+            state: data.state,
+            country: data.country,
+          },
         },
-        facilityInfo: {
+        facilities: {
           ...customerDataInfo.decodedTokenInfo.facility,
         },
       };
+
       let result = await new PharmacyUsersService().addNewUser(payload);
       if (result) {
         if (mode !== "edit") {
