@@ -64,9 +64,9 @@ const columns: TableColumnsType<any> = [
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
     return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },
-  { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
-    return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
-  }, },
+  // { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
+  //   return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
+  // }, },
   { key: "cgst", dataIndex: "cgst", title: "CGST(%)", width: 100, render(value, record, index) {
     return <Statistic value={record.batchInfo.cgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
   }, },

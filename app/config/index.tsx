@@ -56,7 +56,8 @@ class CONFIG {
           getPackagesByAgreementIdAndPackages: "sponsor/agreements/getPackagesByAgreement",
         },
         discounts: {
-          getDiscountPlanInfo: "discount/plans/"
+          getDiscountPlanInfo: "discount/plans/",
+          getPharmacyDiscountPlans: "discount/plans/pharmacy"
         },
 
         ratecards: {

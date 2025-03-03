@@ -97,6 +97,7 @@ const CustomerModal = ({
           {"No Customer Found"}
           <Button
             onClick={() => handleAsCustomer()}
+            disabled={true}
             className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
           >
             Add as a New Customer

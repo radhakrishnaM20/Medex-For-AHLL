@@ -22,6 +22,8 @@ import ordersService from "../../../../services/orders.service";
 
 import "antd/dist/antd.css";
 import sponsorsService from "../../../../services/sponsors.service";
+import discretionaryDiscountService from "../../../../services/discretionaryDiscount.service";
+import _ from "lodash";
 
 type InitialStateType = {
   discountType: string | null;
@@ -139,6 +141,9 @@ const ApplyDiscountOnOrder = (props: any) => {
       if (getScopes?.length > 0) {
         const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.DISCOUNT_PLANS);
         let discountPlans: any[] = scopesFromPreference?.[0]?.preferenceInfo?.plans ?? [];
+        let allPharmacyPlans = await discretionaryDiscountService.getPharmacyDiscount();
+        allPharmacyPlans = allPharmacyPlans.data.result;
+        discountPlans = _.intersectionBy(allPharmacyPlans, discountPlans, "planId");
         discountPlans = discountPlans.map((item: any) => { return { label: item.planName, value: item.planId }});
         discountDispatch({ type: "plansList", value: discountPlans });
       }
@@ -178,7 +183,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       let filter = allPlans.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));
       return [...filter];
     }
-    return [...allPlans];
+    return [];
   };
 
   async function getDiscountPlanData(data: any): Promise<any> {

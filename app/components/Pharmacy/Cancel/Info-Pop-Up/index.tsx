@@ -23,7 +23,7 @@ const InfoPopUp = (props: any) => {
       case ApprovalStatus.REJECTED:
         return "Rejected";
       case "Credit_Bill_Created":
-        return "Credit Bill Created";
+        return "Self Credit Created";
       case "Cancellation Rejected":
         return "Return Rejected";
       default:

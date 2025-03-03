@@ -50,7 +50,7 @@ const filters = {
 };
 const selectOptions = [
   { label: "Draft", value: "new", color: "#3b82f6" },
-  { label: "Credit Bill", value: "credit_bill", color: "#a855f7" },
+  { label: "Self Credit", value: "credit_bill", color: "#a855f7" },
   { label: "Partial", value: "partial_paid", color: "#eab308" },
   { label: "Completed", value: "success", color: "#22c55e" },
   {
@@ -244,7 +244,7 @@ const DataTableComponent = () => {
             return (
               <Badge
                 color="#a855f7"
-                text={"Credit Bill"}
+                text={"Self Credit"}
                 className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md"
               />
             );

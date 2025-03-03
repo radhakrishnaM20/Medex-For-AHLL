@@ -154,7 +154,7 @@ const OrderViewComponent = () => {
               return (
                 <Badge
                   color="#a855f7"
-                  text={"Credit Bill"}
+                  text={"Self Credit"}
                   className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md"
                 />
               );

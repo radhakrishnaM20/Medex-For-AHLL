@@ -65,7 +65,7 @@ const CustomerOrders = (props: any) => {
             case "partial_paid":
                 return <Badge text={value === "partial_paid" ?"Partial Paid" : "Discount Approval Pending"} color="yellow" className={`border-2 ${value === "partial_paid" ? "w-max" : "w-36"} border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md`} />
             case "credit_bill":
-                return <Badge color="#a855f7" text={"Credit Bill"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
+                return <Badge color="#a855f7" text={"Self Credit"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
             default:
                 return <></>;
         }

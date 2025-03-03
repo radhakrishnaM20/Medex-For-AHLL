@@ -186,7 +186,7 @@ const PharmacyInvoicepdf = ({
     if (hasTaxItemsCount === invoiceItems.length && invoiceItems.length > 0) {
       invoiceTitle = "Tax Invoice";
     } else if (!isTaxFoundForAnyItem) {
-      invoiceTitle = "Bill of Supply";
+      invoiceTitle = "Bill of Sale";
     } else {
       invoiceTitle = "Tax Invoice cum Bill of Supply";
     }
@@ -416,7 +416,7 @@ const PharmacyInvoicepdf = ({
         margin: 0;
         size: A5 landscape;
     }
-    .lg-text-xs {
+    .lg:text-xs {
       font-size: 0.75rem;
   }
 
@@ -600,15 +600,9 @@ const PharmacyInvoicepdf = ({
                             <div className="font-semibold break-after-column lg:text-xs print:text-[.5rem] font-serif">
                               Bill/Reg Date
                             </div>
-                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.5rem] font-serif">
-                              Referred by
-                            </div>
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Prescribed Doctor
                               </div>
-                            )}
                             <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
                               Emp No/Auth Code
                             </div>
@@ -626,12 +620,6 @@ const PharmacyInvoicepdf = ({
                             <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
-                                :
-                              </div>
-                            )}
                             <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
@@ -657,14 +645,14 @@ const PharmacyInvoicepdf = ({
                                 ? invoiceData?.referralInfo?.referralName || objOrderData?.referralInfo?.referralName
                                 : "--"}
                             </div>
-                            {objOrderData?.orderType ===
+                            {/* {objOrderData?.orderType ===
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                               <div className="lg:text-xs print:text-[.5rem] font-serif">
                                 {objOrderData?.prescribedInfo?.doctorName
                                   ? objOrderData?.prescribedInfo?.doctorName
                                   : "--"}
                               </div>
-                            )}
+                            )} */}
                             <div className="lg:text-xs print:text-[.5rem] font-serif">
                               {objOrderData?.employerInfo?.employeeId
                                 ? objOrderData?.employerInfo?.employeeId
@@ -686,14 +674,14 @@ const PharmacyInvoicepdf = ({
                               <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
                                 #
                               </th>
-                              <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-serif">
+                              {/* <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-serif">
                                 Department
-                              </th>
+                              </th> */}
                               <th className=" break-words pl-1 text-left font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Description of Service
                               </th>
                               <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                SAC Code
+                                HSN Code
                               </th>
                               <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                 Qty
@@ -722,12 +710,12 @@ const PharmacyInvoicepdf = ({
                               <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 Tax
                               </th>
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              {/* <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 IGST Rate
                               </th>
                               <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 IGST Amt
-                              </th>
+                              </th> */}
                               <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                 CGST Rate
                               </th>
@@ -752,11 +740,11 @@ const PharmacyInvoicepdf = ({
                                   <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
                                     {index + 1}
                                   </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
+                                  {/* <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
                                     {item?.chargeHeadInfo?.chargeHeadName
                                       ? item?.chargeHeadInfo?.chargeHeadName
                                       : "--"}
-                                  </td>
+                                  </td> */}
                                   <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
@@ -775,7 +763,7 @@ const PharmacyInvoicepdf = ({
                                     {" "}
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
-                                      : Number(item?.unitPrice) + ".00" ||
+                                      : Number(item?.unitPrice) ||
                                         "0.00"}
                                   </td>
                                   {
@@ -803,12 +791,12 @@ const PharmacyInvoicepdf = ({
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {renderTax("tax", item, "rate")}
                                   </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                  {/* <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {renderTax("igst", item, "rate")}
                                   </td>
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {renderTax("igst", item, "amt")}
-                                  </td>
+                                  </td> */}
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {renderTax("cgst", item, "rate")}
                                   </td>
@@ -933,14 +921,14 @@ const PharmacyInvoicepdf = ({
                                 <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pb-1 lg:text-xs print:text-[.5rem]">
                                   #
                                 </th>
-                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
+                                {/* <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
                                   Department
-                                </th>
+                                </th> */}
                                 <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Returned Items
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                  SAC Code
+                                  HSN Code
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
                                   Qty
@@ -969,12 +957,12 @@ const PharmacyInvoicepdf = ({
                                 <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Tax
                                 </th>
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                {/* <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   IGST Rate
                                 </th>
                                 <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   IGST Amt
-                                </th>
+                                </th> */}
                                 <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   CGST Rate
                                 </th>
@@ -1001,12 +989,12 @@ const PharmacyInvoicepdf = ({
                                         <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
                                           {index + 1}
                                         </td>
-                                        <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
+                                        {/* <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
                                           {item?.chargeHeadInfo?.chargeHeadName
                                             ? item?.chargeHeadInfo
                                                 ?.chargeHeadName
                                             : "--"}
-                                        </td>
+                                        </td> */}
                                         <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
@@ -1028,7 +1016,7 @@ const PharmacyInvoicepdf = ({
                                           {" "}
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
-                                            : Number(item?.unitPrice) + ".00" ||
+                                            : Number(item?.unitPrice) ||
                                               "0.00"}
                                         </td>
                                         {
@@ -1048,12 +1036,12 @@ const PharmacyInvoicepdf = ({
                                         <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderDiscountedAmount(item, "tax")}
                                         </td>
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                        {/* <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderTax("igst", item, "rate", "refund")}
                                         </td>
                                         <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderTax("igst", item, "amt", "refund")}
-                                        </td>
+                                        </td> */}
                                         <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                           {renderTax("cgst", item, "rate", "refund")}
                                         </td>
@@ -1217,7 +1205,7 @@ const PharmacyInvoicepdf = ({
                                 ) : null}
                               </div>
                               <div>
-                                <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-2 font-bold">
+                                <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-2 font-bold">
                                   {isFloat(Number(invoiceData?.totalAmount || objOrderData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount || objOrderData?.totalAmount).toFixed(
                                         2
@@ -1229,14 +1217,14 @@ const PharmacyInvoicepdf = ({
                                   MedexOrderType.CORPORATE_AGREEMENT &&
                                 (objOrderData?.payments ||
                                   invoiceData?.payments) ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                    { renderDiscountedAmount(objOrderData, "totalDiscount") }
                                   </div>
                                 ) : null}
 
                                 {objOrderData?.payments ||
                                 invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1245,7 +1233,7 @@ const PharmacyInvoicepdf = ({
                                 ) : null}
                                 {objOrderData?.payments ||
                                 invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1254,7 +1242,7 @@ const PharmacyInvoicepdf = ({
                                 ) : null}
                                 {objOrderData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
@@ -1273,7 +1261,7 @@ const PharmacyInvoicepdf = ({
                                 ) : null}
                                 {objOrderData?.orderType ===
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
                                         invoiceData?.totalAmount -
@@ -1292,7 +1280,7 @@ const PharmacyInvoicepdf = ({
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||

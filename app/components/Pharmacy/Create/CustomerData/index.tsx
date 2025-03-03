@@ -5,6 +5,7 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  Descriptions,
   Dropdown,
   Input,
   MenuProps,
@@ -31,6 +32,7 @@ import {
 import {
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
+  dobInEpochToAge,
   roundToTwo,
 } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
@@ -63,7 +65,7 @@ const CustomerDataComponent = () => {
     referralDoctors,
     activeOrder,
     activeDiscount,
-    agreeementsList
+    agreeementsList,
   }: any = useAppSelector((state: RootState) => state.pharmacyOrders);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
@@ -132,7 +134,7 @@ const CustomerDataComponent = () => {
       disabled: !allowBtns.allowDraft,
     },
     {
-      label: "Credit Bill",
+      label: "Self Credit",
       key: "2",
       className:
         "text-indigo-500 font-semibold flex justify-center items-center px-2",
@@ -171,11 +173,15 @@ const CustomerDataComponent = () => {
       if (activeOrder && Object.keys(activeOrder).length > 0) {
         setPrescription(activeOrder.orderType === "pharmacy-sponsor" ? 2 : 1);
         if (activeOrder.orderType === "pharmacy-sponsor") {
-          setAgreementInfo({ label: activeOrder?.agreementInfo?.agreementName, value: activeOrder?.agreementInfo?.agreementDisplayId });
+          setAgreementInfo({
+            label: activeOrder?.agreementInfo?.agreementName,
+            value: activeOrder?.agreementInfo?.agreementDisplayId,
+          });
         } else {
           setAgreementInfo(null);
         }
-        let skeletonChange = customerInfo && Object.keys(customerInfo).length > 0;
+        let skeletonChange =
+          customerInfo && Object.keys(customerInfo).length > 0;
         if (
           activeOrder.referralInfo?.referralId &&
           activeOrder.referralInfo?.referralId.length > 0
@@ -220,10 +226,17 @@ const CustomerDataComponent = () => {
           activeDiscount.discountStatus === "Approved" ||
           activeDiscount.discountStatus === "Discount_Rejected";
         if (changelog) {
-          setDisableAgreement(activeDiscount.discountStatus === "Approved");
+          setDisableAgreement(
+            activeDiscount.discountStatus === "Approved" ||
+              activeDiscount.discountStatus === "Discount_Pending"
+          );
           setCheckOutBtn(false);
           setDisableUser(true);
         } else {
+          setDisableAgreement(
+            activeDiscount.discountStatus === "Approved" ||
+              activeDiscount.discountStatus === "Discount_Pending"
+          );
           setCheckOutBtn(true);
           setDisableUser(true);
         }
@@ -232,8 +245,15 @@ const CustomerDataComponent = () => {
       }
     } else {
       setCheckOutBtn(false);
+      setDisableAgreement(false);
     }
-  }, [customerInfo, activeOrder, router.query, activeDiscount, agreeementsList]);
+  }, [
+    customerInfo,
+    activeOrder,
+    router.query,
+    activeDiscount,
+    agreeementsList,
+  ]);
 
   useEffect(() => {
     if (getScopes) {
@@ -267,7 +287,7 @@ const CustomerDataComponent = () => {
 
   useEffect(() => {
     console.log([prescription]);
-  },[prescription]);
+  }, [prescription]);
 
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {
@@ -275,7 +295,14 @@ const CustomerDataComponent = () => {
         customerInfo.appUserInfo.mobileNumber
       );
       if (agreeementsList && agreeementsList.length > 0) {
-        setAgreements(agreeementsList.map((item: any) => {return {label: item.agreementName, value: item.agreementDisplayId}}));
+        setAgreements(
+          agreeementsList.map((item: any) => {
+            return {
+              label: item.agreementName,
+              value: item.agreementDisplayId,
+            };
+          })
+        );
       }
       if (check.length > 0) {
         if (activeOrder && Object.keys(activeOrder).length > 0) {
@@ -372,7 +399,7 @@ const CustomerDataComponent = () => {
       amt += generateTotal();
       if (amt > allowBtns.creditLimit) {
         message.error(
-          "Your Credit Bill limit is Reached. Clear the Old bills to continue."
+          "Your Self Credit limit is Reached. Clear the Old bills to continue."
         );
         return;
       }
@@ -509,7 +536,7 @@ const CustomerDataComponent = () => {
       return [...filter];
     }
     return [...agreements];
-  };
+  }
 
   async function cancelDraftOrder() {
     let payload: any = { ...activeOrder };
@@ -576,22 +603,39 @@ const CustomerDataComponent = () => {
 
   function handleAgreementInfo(val: any) {
     setAgreementInfo(val);
-    let orderInfo = {...activeOrder};
+    let orderInfo = { ...activeOrder };
     if (val) {
-      let findAgreement = agreeementsList.find((item: any) => item.agreementDisplayId === val.value);
-      orderInfo = { ...orderInfo, agreementInfo: findAgreement, employerInfo: customerInfo?.employerInfo, orderType: "pharmacy-sponsor" };
+      let findAgreement = agreeementsList.find(
+        (item: any) => item.agreementDisplayId === val.value
+      );
+      orderInfo = {
+        ...orderInfo,
+        agreementInfo: findAgreement,
+        employerInfo: customerInfo?.employerInfo,
+        orderType: "pharmacy-sponsor",
+      };
       dispatch(addSelectedAgreementInfo(findAgreement));
     } else {
-      orderInfo = { ...orderInfo, agreementInfo: undefined, employerInfo: undefined, orderType: "pharmacy" };
+      orderInfo = {
+        ...orderInfo,
+        agreementInfo: undefined,
+        employerInfo: undefined,
+        orderType: "pharmacy",
+      };
       dispatch(addSelectedAgreementInfo({}));
     }
     dispatch(addActiveOrder(orderInfo));
-  };
+  }
 
   function handleSelection(val: any) {
-    let orderInfo = {...activeOrder, orderType: "pharmacy-sponsor"};
+    let orderInfo = { ...activeOrder, orderType: "pharmacy-sponsor" };
     if (val === 1) {
-      orderInfo = { ...orderInfo, agreementInfo: undefined, employerInfo: undefined, orderType: "pharmacy" };
+      orderInfo = {
+        ...orderInfo,
+        agreementInfo: undefined,
+        employerInfo: undefined,
+        orderType: "pharmacy",
+      };
     }
     dispatch(addActiveOrder(orderInfo));
     dispatch(addSelectedAgreementInfo(null));
@@ -643,7 +687,7 @@ const CustomerDataComponent = () => {
                 title="Due Orders"
                 content={renderDueContent}
               >
-                <Badge count={pendingDues.length}>
+                <Badge count={pendingDues.length} className="mr-2">
                   <Tooltip placement="right" title="Due Orders">
                     <Button
                       type="text"
@@ -822,34 +866,69 @@ const CustomerDataComponent = () => {
               })()}
             </div>
           ))}
-          {
-            (customerInfo && Object.keys(customerInfo).length > 0) && 
+        </div>
+        {customerInfo && Object.keys(customerInfo).length > 0 && (
+          <>
+            <div className="p-4 bg-surface">
+              <Descriptions title="Customer Info">
+                <Descriptions.Item label="Customer Name">
+                  {customerInfo?.appUserInfo?.fullName}
+                </Descriptions.Item>
+                <Descriptions.Item label="Mobile Number">
+                  {customerInfo?.appUserInfo?.mobileNumber}
+                </Descriptions.Item>
+                <Descriptions.Item label="Gender | Age">
+                  {`${customerInfo?.appUserInfo?.gender} | ${dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch) ? dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch) : "0"}`}
+                </Descriptions.Item>
+                <Descriptions.Item label="Address">
+                  {customerInfo?.appUserInfo?.temporaryAddress?.address || "--"}
+                </Descriptions.Item>
+                <Descriptions.Item label="Sponsor Info">{customerInfo?.employerInfo?.employerName || "--"}</Descriptions.Item>
+              </Descriptions>
+            </div>
+          </>
+        )}
+        <div className="grid grid-cols-2 gap-4 px-4">
+          {customerInfo && Object.keys(customerInfo).length > 0 && (
             <>
-            {  customerInfo?.employerInfo?.employerId && <div className="my-2 flex items-center justify-between w-full">
-                  <label htmlFor="orderType" className="">Order Type</label>
-                  <Radio.Group id="orderType" disabled={disableAgreement} onChange={(e: RadioChangeEvent) => handleSelection(e.target.value)} value={prescription}>
+              {customerInfo?.employerInfo?.employerId && (
+                <div className="my-2 flex items-center justify-between w-full">
+                  <label htmlFor="orderType" className="">
+                    Order Type
+                  </label>
+                  <Radio.Group
+                    id="orderType"
+                    disabled={disableAgreement}
+                    onChange={(e: RadioChangeEvent) =>
+                      handleSelection(e.target.value)
+                    }
+                    value={prescription}
+                  >
                     <Radio value={1}>Retail</Radio>
                     <Radio value={2}>Corporate</Radio>
                   </Radio.Group>
-              </div>}
-              { prescription === 2 && <div className="flex items-center justify-between w-full">
-                <label htmlFor="agreementInfo">
-                  Select Agreement <span className="text-red-500">*</span>
-                </label>
-                <DebounceSelect
-                  value={agreementInfo}
-                  id="agreementInfo"
-                  placeholder={"Search and Select Agreement"}
-                  debounceTimeout={500}
-                  className="w-72"
-                  fetchOptions={fetchAgreements}
-                  disabled={disableAgreement}
-                  onChange={(newValue) => handleAgreementInfo(newValue)}
-                  onClear={() => setAgreementInfo(null)}
-                />
-              </div>}
+                </div>
+              )}
+              {prescription === 2 && (
+                <div className="flex items-center justify-between w-full">
+                  <label htmlFor="agreementInfo">
+                    Select Agreement <span className="text-red-500">*</span>
+                  </label>
+                  <DebounceSelect
+                    value={agreementInfo}
+                    id="agreementInfo"
+                    placeholder={"Search and Select Agreement"}
+                    debounceTimeout={500}
+                    className="w-72"
+                    fetchOptions={fetchAgreements}
+                    disabled={disableAgreement}
+                    onChange={(newValue) => handleAgreementInfo(newValue)}
+                    onClear={() => setAgreementInfo(null)}
+                  />
+                </div>
+              )}
             </>
-          }
+          )}
         </div>
       </div>
       <CustomerModal

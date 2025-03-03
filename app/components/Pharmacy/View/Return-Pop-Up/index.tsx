@@ -199,7 +199,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       },
     },
     {
-      title: "Purchased Quantity",
+      title: "Sale Quantity",
       dataIndex: "quantity",
       key: "quantity",
       render: (value: any) => {

@@ -165,11 +165,10 @@ const RefundModel = ({}: any) => {
           () => res?.data?.CreditNote?.customerInfo?.appUserId
         );
         getDataForOrderIdORDepositId(res?.data?.CreditNote);
-        setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode);
-        if (res?.data?.CreditNote?.refundInfo?.paymentMode.includes("card")) {
-          setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
-        } else if (res?.data?.CreditNote?.refundInfo?.paymentMode.includes("upi")) {
-
+        setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode || "neft");
+        if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card")) {
+          setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType || res?.data?.CreditNote?.refundInfo?.cardDetails?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo || res?.data?.CreditNote?.refundInfo?.cardDetails?.cardNo });
+        } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
         }
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap(
           (innerArray: any) => innerArray
@@ -645,7 +644,7 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0 && !(paymentMode.includes("patient_deposit") || paymentMode.includes("apollo_loyalty_points"))) {
+    if (defaultValueForCombine > 0 && !(paymentMode?.includes("patient_deposit") || paymentMode?.includes("apollo_loyalty_points"))) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);

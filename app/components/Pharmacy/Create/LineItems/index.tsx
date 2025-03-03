@@ -110,24 +110,6 @@ const LineItemsComponent = memo(() => {
       },
     },
     {
-      title: "Item Code",
-      dataIndex: "itemCode",
-      key: "itemCode",
-      width: 80,
-      render(value: any, record: any, index: any) {
-        return <div className="overflow-hidden" style={{ width: "80px" }}>{value}</div>;
-      },
-    },
-    {
-      key: "hsnCode",
-      dataIndex: "hsnCode",
-      title: "HSN Code",
-      width: 120,
-      render(value, record, index) {
-        return <div className="overflow-hidden">{value.length > 0 ? value : "--"}</div>;
-      },
-    },
-    {
       title: "Quantity",
       dataIndex: "quantity",
       key: "quantity",
@@ -221,22 +203,22 @@ const LineItemsComponent = memo(() => {
     //   children: [
     //   ],
     // },
-    {
-      key: "igst",
-      dataIndex: "igst",
-      title: "IGST(%)",
-      width: 100,
-      render(value, record, index) {
-        return (
-          <Statistic
-            value={record.batchInfo.igst}
-            valueStyle={{ fontSize: "14px" }}
-            precision={2}
-            suffix={"%"}
-          />
-        );
-      },
-    },
+    // {
+    //   key: "igst",
+    //   dataIndex: "igst",
+    //   title: "IGST(%)",
+    //   width: 100,
+    //   render(value, record, index) {
+    //     return (
+    //       <Statistic
+    //         value={record.batchInfo.igst}
+    //         valueStyle={{ fontSize: "14px" }}
+    //         precision={2}
+    //         suffix={"%"}
+    //       />
+    //     );
+    //   },
+    // },
     {
       key: "cgst",
       dataIndex: "cgst",
@@ -297,6 +279,24 @@ const LineItemsComponent = memo(() => {
             />
           </div>
         );
+      },
+    },
+    {
+      title: "Item Code",
+      dataIndex: "itemCode",
+      key: "itemCode",
+      width: 80,
+      render(value: any, record: any, index: any) {
+        return <div className="overflow-hidden" style={{ width: "80px" }}>{value}</div>;
+      },
+    },
+    {
+      key: "hsnCode",
+      dataIndex: "hsnCode",
+      title: "HSN Code",
+      width: 120,
+      render(value, record, index) {
+        return <div className="overflow-hidden">{value.length > 0 ? value : "--"}</div>;
       },
     },
     {
