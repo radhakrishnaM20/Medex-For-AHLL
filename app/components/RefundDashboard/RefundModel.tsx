@@ -719,6 +719,7 @@ const RefundModel = ({}: any) => {
               : creditNoteAPIData?.depositId
               ? PAYMENT_MODES?.DEPOSIT_Credit
               : PAYMENT_MODES?.REFUND,
+              paymentMode: paymentMode,
             refundedAmount: Number(defaultValueForCombine),
             transactionReferenceNo: transactionIdForDeposit,
             transactionDate: Math.floor(
