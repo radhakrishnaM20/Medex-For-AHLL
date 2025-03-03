@@ -154,6 +154,9 @@ const RefundModel = ({}: any) => {
         availableModes = availableModes.filter(
           (item: any) => item.label !== undefined
         );
+        if (res?.data?.CreditNote?.patientDepositId) {
+          availableModes = availableModes.filter((item: any) => !(item.value === "patient_deposit"))
+        }
         setPaymentModesList(availableModes);
         // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
@@ -712,14 +715,15 @@ const RefundModel = ({}: any) => {
           return;
         } else {
           refundAmontArray = {
-            refundedMode: creditNoteAPIData?.patientDepositId
-              ? PAYMENT_MODES?.SELF_REFUND
-              : creditNoteAPIData?.orderId
-              ? PAYMENT_MODES?.Bill_Credit
-              : creditNoteAPIData?.depositId
-              ? PAYMENT_MODES?.DEPOSIT_Credit
-              : PAYMENT_MODES?.REFUND,
-              paymentMode: paymentMode,
+            refundedMode: "medex_patientDeposit",
+            // creditNoteAPIData?.patientDepositId
+            //   ? PAYMENT_MODES?.SELF_REFUND
+            //   : creditNoteAPIData?.orderId
+            //   ? PAYMENT_MODES?.Bill_Credit
+            //   : creditNoteAPIData?.depositId
+            //   ? PAYMENT_MODES?.DEPOSIT_Credit
+            //   : PAYMENT_MODES?.REFUND,
+              paymentMode: "medex_patientDeposit",
             refundedAmount: Number(defaultValueForCombine),
             transactionReferenceNo: transactionIdForDeposit,
             transactionDate: Math.floor(
