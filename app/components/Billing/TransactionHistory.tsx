@@ -10,7 +10,7 @@ import { Button, Tooltip } from "antd";
 import { PencilIcon } from "@heroicons/react/solid";
 import EditPaymentModeComponent from "./EditPaymentMode";
 import { useAppSelector } from "../../redux/hooks";
-import { PREFERENCE_TYPES } from "../../constants";
+import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 
 function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [paymentId, setPaymentId] = useState();
@@ -175,17 +175,20 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         >
                           Print
                         </a>
-                        {!apiSchemaData?.status?.toLowerCase().includes("progress")&&oneHubUserPreferences?.preferenceInfo?.billing?.billingPage?.config?.isPayModeEditEnable && <Tooltip title="Edit Payment Mode">
+                        {((!apiSchemaData?.status?.toLowerCase().includes("progress")&& oneHubUserPreferences?.preferenceInfo?.billing?.billingPage?.config?.isPayModeEditEnable) && contest.paymentMethod !== PAYMENT_MODES.MEDEX_PATIENTDEPOSIT) && 
+                        <Tooltip title={"Edit Payment Mode"}>
                           <Button
                             className="pt-2 pl-2"
                             onClick={() => setOpenEditPaymentMode({
                               isOpen: true,
                               activePayment: contest
                             })}
+                            disabled={contest.paymentMethod === PAYMENT_MODES.MEDEX_PATIENTDEPOSIT}
                             type="text"
                             icon={<PencilIcon width={24} height={24} />}
                           ></Button>
-                        </Tooltip>}
+                        </Tooltip>
+                        }
                       </td>
                     </tr>
                   ))
