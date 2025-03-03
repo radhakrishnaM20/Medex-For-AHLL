@@ -648,7 +648,7 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0 && !(paymentMode.includes("patient_deposit") || paymentMode.includes("apollo_loyalty_points"))) {
+    if (defaultValueForCombine > 0 && !(paymentMode.includes("patient_deposit") || paymentMode.includes("one_apollo"))) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);
@@ -739,7 +739,7 @@ const RefundModel = ({}: any) => {
       }
     }
 
-    if (defaultValueForCombine > 0 && paymentMode === "apollo_loyalty_points") {
+    if (defaultValueForCombine > 0 && paymentMode === "one_apollo") {
       if (!refundDateForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Refund Date is required");
         setOpen(true);
@@ -759,6 +759,7 @@ const RefundModel = ({}: any) => {
       } else {
         (refundAmontArray = {
           refundedMode: PAYMENT_MODES?.LOYALTYPOINT,
+          paymentMode: PAYMENT_MODES?.LOYALTYPOINT,
           refundedAmount: Number(defaultValueForCombine),
           transactionReferenceNo: transactionIdForloyaltyPoint,
           transactionDate: Math.floor(
@@ -2082,7 +2083,7 @@ const RefundModel = ({}: any) => {
                   {paymentDetails?.map((payment: any, index: any) => {
                     return (
                       <div key={payment}>
-                        {payment?.paymentMethod === "apollo_loyalty_points" && (
+                        {payment?.paymentMethod === "one_apollo" && (
                           <div className="border-b border-gray-200 px-4 py-6">
                             <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
                               <div className="relative h-8 px-3 py-2">
