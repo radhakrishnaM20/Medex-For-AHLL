@@ -303,6 +303,7 @@ const VisitDetails = ({
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName:
             loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
         };
       const chargeHeadInfo = {
         chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId ? items?.sku?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
