@@ -60,7 +60,6 @@ RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.fofo.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=franchise_reports >> .env.local
 
-
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
