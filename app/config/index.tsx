@@ -39,6 +39,9 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_IAM_URI;
   }
 
+  getReportsSchema() {
+    return process.env.NEXT_PUBLIC_REPORTS_SCHEMA;
+  }
 
 
   iamMaster() {

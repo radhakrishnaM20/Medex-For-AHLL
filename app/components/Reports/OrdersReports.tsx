@@ -28,6 +28,7 @@ import MISReportsService from "../../services/mis-reports.service";
 import { saveAs } from 'file-saver';  // Import FileSaver.js
 import reportsfilterData from "./reportsData.json";
 import blobService from "../../services/blob.service";
+import configService from "../../config";
 
 const moment = require("moment");
 const { RangePicker } = DatePicker;
@@ -95,6 +96,7 @@ function OrdersReports() {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const schemaName = configService.getReportsSchema();
 
   const [selectedDateRanges, setSelectedDateRanges] =
     useState<any>(DEFAULT_DATE_RANGE);
@@ -338,7 +340,7 @@ function OrdersReports() {
         setLoading(() => false);
         return; // Stop execution if dates are missing
       }
-      const fieldName = `ahll_reports_${reportInfo?.view_name}`;
+      const fieldName = `${schemaName}_${reportInfo?.view_name}`;
       let condition = "";
       let filters: any = {};
       if (selectedFacilityName) {
@@ -429,7 +431,7 @@ function OrdersReports() {
 
         const data = { query };
         let payload = {
-          table: `ahll_reports.${reportInfo?.view_name}`,
+          table: `${schemaName}.${reportInfo?.view_name}`,
           fields: selectedFields,
           ...filters,
         };

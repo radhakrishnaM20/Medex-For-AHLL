@@ -147,11 +147,11 @@
                 "column_name": "First Visit Date"
             },
             {
-                "column_name": "OP-IP Visit"
+                "column_name": "OP-IP Visit`"
             }
             ,
             {
-                "column_name": "Charge_Head"
+                "column_name": "Charge Head"
             }
         ]
     },
