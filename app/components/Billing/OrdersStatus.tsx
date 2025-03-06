@@ -1,4 +1,4 @@
-import ReactEcharts from "echarts-for-react";
+import ReactEcharts, { EChartsOption } from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import ordersService from "../../services/orders.service";
@@ -216,7 +216,7 @@ const OrderStatus = () => {
     let totalCash = 0;
     if (oneHubUserPreferences?.preferenceInfo?.ordersChart?.config?.isStatisticsForRole === OrderStatistics?.FACITITY_MANAGER_STATISTICS) {
       delete paramsForToday.resourceId;
-      
+
       // Get order status for facility manager
       orderStatus = await ordersService.getOrderChartsList(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -1129,7 +1129,7 @@ const OrderStatus = () => {
       },
     ],
   };
-  const orderStatusByCash = {
+  const orderStatusByCash:EChartsOption = {
     tooltip: {
       trigger: "axis",
       axisPointer: {
@@ -1165,8 +1165,10 @@ const OrderStatus = () => {
     textStyle: {
       fontSize: 6,
     },
+
     series: [
       {
+        name: "",
         type: "bar",
         barWidth: 25,
         data: [
@@ -1417,7 +1419,7 @@ const OrderStatus = () => {
           },
         ],
       },
-    ],
+    ]
   };
   const names: any = {
     // New: `new visit ${orderStatusCount?.newOrders}`,
@@ -1431,7 +1433,7 @@ const OrderStatus = () => {
     Emi: `emi approval in progress(EAIP) ${orderStatusCount?.emi_approval_in_progressOrders}`,
   };
 
-  const ordersStatusChart1 = {
+  const ordersStatusChart1:EChartsOption = {
     tooltip: {
       trigger: "axis",
       axisPointer: {
@@ -1558,7 +1560,7 @@ const OrderStatus = () => {
     ],
   };
 
-  const totalOrdersType = {
+  const totalOrdersType:EChartsOption = {
     tooltip: {
       trigger: "item",
       position: 'top',
@@ -1660,7 +1662,7 @@ const OrderStatus = () => {
       },
     ],
   };
-  const totalOrdersTypePayMode = {
+  const totalOrdersTypePayMode:EChartsOption = {
     // tooltip: {
     //   trigger: "item",
     // },
