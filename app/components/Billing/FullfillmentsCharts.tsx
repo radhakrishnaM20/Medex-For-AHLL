@@ -171,7 +171,7 @@ const fulfillmentServiceType:EChartsOption = {
         },
     ],
 };
-const fulfillmentServiceType1 = {
+const fulfillmentServiceType1:EChartsOption = {
     title: {
         left: "top",
     },
