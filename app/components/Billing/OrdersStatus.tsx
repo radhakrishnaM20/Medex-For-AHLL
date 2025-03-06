@@ -1165,10 +1165,8 @@ const OrderStatus = () => {
     textStyle: {
       fontSize: 6,
     },
-
     series: [
       {
-        name: "",
         type: "bar",
         barWidth: 25,
         data: [
