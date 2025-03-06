@@ -439,6 +439,7 @@ function OrdersReports() {
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
           if (response) {
+            
             // Check if response is a string (for text-based responses like errors)
             if (typeof response === 'string') {
               console.log('Response size (characters):', response.length);
