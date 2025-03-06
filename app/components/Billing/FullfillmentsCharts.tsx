@@ -10,6 +10,7 @@ import ReactEcharts from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import { ahllServiceTypes } from "../../models/MedexOrder";
+import { EChartsOption } from "echarts";
 
 const FulfillmentsCharts = () => {
 
@@ -100,7 +101,7 @@ const getAllFulfillmentsHandler = async () => {
 
 //===============Echarts Data Starts============//
 
-const fulFillmentsChart = {
+const fulFillmentsChart:EChartsOption = {
     title: {
         left: "top",
     },
@@ -136,7 +137,7 @@ const fulFillmentsChart = {
     ],
 };
 
-const fulfillmentServiceType = {
+const fulfillmentServiceType:EChartsOption = {
     title: {
         left: "top",
     },
