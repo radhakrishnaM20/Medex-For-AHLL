@@ -1174,8 +1174,8 @@ const OrderStatus = () => {
         data: [
           {
             value: isFloat(orderCashPerDay)
-              ? Number(orderCashPerDay).toFixed(2)
-              : orderCashPerDay + ".00",
+              ? Number(Number(orderCashPerDay).toFixed(2))
+              : Number(orderCashPerDay + ".00"),
             itemStyle: {
               color: "#91cc75",
               borderType: "none",
@@ -1190,8 +1190,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.gpay)
-              ? Number(ordersTransationMode?.gpay).toFixed(2)
-              : ordersTransationMode?.gpay + ".00",
+              ? Number(Number(ordersTransationMode?.gpay).toFixed(2))
+              : Number(ordersTransationMode?.gpay + ".00"),
             itemStyle: {
               color: "#3498db",
               borderType: "none",
@@ -1207,8 +1207,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.phonepe)
-              ? Number(ordersTransationMode?.phonepe).toFixed(2)
-              : ordersTransationMode?.phonepe + ".00",
+              ? Number(Number(ordersTransationMode?.phonepe).toFixed(2))
+              : Number(ordersTransationMode?.phonepe + ".00"),
             itemStyle: {
               color: "#ffff00",
               borderType: "none",
@@ -1223,8 +1223,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.razorpay)
-              ? Number(ordersTransationMode?.razorpay).toFixed(2)
-              : ordersTransationMode?.razorpay + ".00",
+              ? Number(Number(ordersTransationMode?.razorpay).toFixed(2))
+              : Number(ordersTransationMode?.razorpay + ".00"),
             itemStyle: {
               color: "#e74c3c",
               borderType: "none",
@@ -1239,8 +1239,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.pinelabs)
-              ? Number(ordersTransationMode?.pinelabs).toFixed(2)
-              : ordersTransationMode?.pinelabs + ".00",
+              ? Number(Number(ordersTransationMode?.pinelabs).toFixed(2))
+              : Number(ordersTransationMode?.pinelabs + ".00"),
             itemStyle: {
               color: "#f0e68c",
               borderType: "none",
@@ -1254,8 +1254,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.loyaltypoints)
-              ? Number(ordersTransationMode?.loyaltypoints).toFixed(2)
-              : ordersTransationMode?.loyaltypoints + ".00",
+              ? Number(Number(ordersTransationMode?.loyaltypoints).toFixed(2))
+              : Number(ordersTransationMode?.loyaltypoints + ".00"),
             itemStyle: {
               color: "#e74c9c",
               borderType: "none",
@@ -1269,8 +1269,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.deposit)
-              ? Number(ordersTransationMode?.deposit).toFixed(2)
-              : ordersTransationMode?.deposit + ".00",
+              ? Number(Number(ordersTransationMode?.deposit).toFixed(2))
+              : Number(ordersTransationMode?.deposit + ".00"),
             itemStyle: {
               color: "#2ecc71",
               borderType: "none",
@@ -1284,8 +1284,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.creditcard)
-              ? Number(ordersTransationMode?.creditcard).toFixed(2)
-              : ordersTransationMode?.creditcard + ".00",
+              ? Number(Number(ordersTransationMode?.creditcard).toFixed(2))
+              : Number(ordersTransationMode?.creditcard + ".00"),
             itemStyle: {
               color: "#000080",
               borderType: "none",
@@ -1299,8 +1299,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.debitcard)
-              ? Number(ordersTransationMode?.debitcard).toFixed(2)
-              : ordersTransationMode?.debitcard + ".00",
+              ? Number(Number(ordersTransationMode?.debitcard).toFixed(2))
+              : Number(ordersTransationMode?.debitcard + ".00"),
             itemStyle: {
               color: "#3558db",
               borderType: "none",
@@ -1314,8 +1314,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.neft)
-              ? Number(ordersTransationMode?.neft).toFixed(2)
-              : ordersTransationMode?.neft + ".00",
+              ? Number(Number(ordersTransationMode?.neft).toFixed(2))
+              : Number(ordersTransationMode?.neft + ".00"),
             itemStyle: {
               color: "#c0392b",
               borderType: "none",
@@ -1329,8 +1329,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.depositservice)
-              ? Number(ordersTransationMode?.depositservice).toFixed(2)
-              : ordersTransationMode?.depositservice + ".00",
+              ? Number(Number(ordersTransationMode?.depositservice).toFixed(2))
+              : Number(ordersTransationMode?.depositservice + ".00"),
             itemStyle: {
               color: "#8b008b",
               borderType: "none",
@@ -1344,8 +1344,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.paytm)
-              ? Number(ordersTransationMode?.paytm).toFixed(2)
-              : ordersTransationMode?.paytm + ".00",
+              ? Number(Number(ordersTransationMode?.paytm).toFixed(2))
+              : Number(ordersTransationMode?.paytm + ".00"),
             itemStyle: {
               color: "#afeeee",
               borderType: "none",
@@ -1359,8 +1359,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.upipayment)
-              ? Number(ordersTransationMode?.upipayment).toFixed(2)
-              : ordersTransationMode?.upipayment + ".00",
+              ? Number(Number(ordersTransationMode?.upipayment).toFixed(2))
+              : Number(ordersTransationMode?.upipayment + ".00"),
             itemStyle: {
               color: "#7fffd4",
               borderType: "none",
@@ -1374,8 +1374,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.patientfinance)
-              ? Number(ordersTransationMode?.patientfinance).toFixed(2)
-              : ordersTransationMode?.patientfinance + ".00",
+              ? Number(Number(ordersTransationMode?.patientfinance).toFixed(2))
+              : Number(ordersTransationMode?.patientfinance + ".00"),
             itemStyle: {
               color: "#a52a2a",
               borderType: "none",
@@ -1389,8 +1389,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.bajajfinance)
-              ? Number(ordersTransationMode?.bajajfinance).toFixed(2)
-              : ordersTransationMode?.bajajfinance + ".00",
+              ? Number(Number(ordersTransationMode?.bajajfinance).toFixed(2))
+              : Number(ordersTransationMode?.bajajfinance + ".00"),
             itemStyle: {
               color: "#ffc0cb",
               borderType: "none",
@@ -1404,8 +1404,8 @@ const OrderStatus = () => {
           },
           {
             value: isFloat(ordersTransationMode?.earlyfinance)
-              ? Number(ordersTransationMode?.earlyfinance).toFixed(2)
-              : ordersTransationMode?.earlyfinance + ".00",
+              ? Number(Number(ordersTransationMode?.earlyfinance).toFixed(2))
+              : Number(ordersTransationMode?.earlyfinance + ".00"),
             itemStyle: {
               color: "#7f8c8d",
               borderType: "none",
