@@ -1,4 +1,4 @@
-import ReactEcharts, { EChartsOption } from "echarts-for-react";
+import ReactEcharts,{EChartsOption}  from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import ordersService from "../../services/orders.service";
@@ -22,6 +22,7 @@ import patientDepositService from "../../services/patientDeposit.service";
 import DailogBox from "./DailogBox";
 const moment = require("moment");
 import 'moment-timezone';
+import dynamic from "next/dynamic";
 
 const { RangePicker } = DatePicker;
 class TabNames {
@@ -32,6 +33,7 @@ const DEFAULT_DATE_RANGE: any = [
   moment.tz("Asia/Kolkata").startOf('day'),
   moment.tz("Asia/Kolkata").endOf('day')
 ];
+const NoSSRChart = dynamic(() => import("echarts-for-react"), { ssr: false });
 const OrderStatus = () => {
   const [orderTypeCount, setOrderTypeCount] = useState({
     retail: 0,
