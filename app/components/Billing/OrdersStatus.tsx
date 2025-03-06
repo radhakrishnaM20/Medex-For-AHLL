@@ -1,4 +1,4 @@
-import ReactEcharts,{EChartsOption}  from "echarts-for-react";
+import ReactEcharts  from "echarts-for-react";
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import ordersService from "../../services/orders.service";
@@ -1131,7 +1131,7 @@ const OrderStatus = () => {
       },
     ],
   };
-  const orderStatusByCash:EChartsOption = {
+  const orderStatusByCash:any = {
     tooltip: {
       trigger: "axis",
       axisPointer: {
@@ -1433,7 +1433,7 @@ const OrderStatus = () => {
     Emi: `emi approval in progress(EAIP) ${orderStatusCount?.emi_approval_in_progressOrders}`,
   };
 
-  const ordersStatusChart1:EChartsOption = {
+  const ordersStatusChart1:any = {
     tooltip: {
       trigger: "axis",
       axisPointer: {
@@ -1560,7 +1560,7 @@ const OrderStatus = () => {
     ],
   };
 
-  const totalOrdersType:EChartsOption = {
+  const totalOrdersType:any = {
     tooltip: {
       trigger: "item",
       position: 'top',
@@ -1662,7 +1662,7 @@ const OrderStatus = () => {
       },
     ],
   };
-  const totalOrdersTypePayMode:EChartsOption = {
+  const totalOrdersTypePayMode:any = {
     // tooltip: {
     //   trigger: "item",
     // },
