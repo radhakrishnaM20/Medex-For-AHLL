@@ -49,8 +49,8 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://x3vp9bmdxq.ap-south-1.awsapprunner.com/api >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI=https://x3vp9bmdxq.ap-south-1.awsapprunner.com/api >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI=https://scm.preprod.ahll.one >> .env.local
 # RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://3.108.140.124:8080/ >> .env.local
 
@@ -59,6 +59,7 @@ RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=4c2602a535eba27b1d8458834d36618f5df72cd7a
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.fofo.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=franchise_reports >> .env.local
+
 RUN npm run-script build
 
 # 3. Production image, copy all the files and run next
