@@ -169,9 +169,9 @@ const RefundModel = ({}: any) => {
         );
         getDataForOrderIdORDepositId(res?.data?.CreditNote);
         setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode);
-        if (res?.data?.CreditNote?.refundInfo?.paymentMode.includes("card")) {
+        if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card")) {
           setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
-        } else if (res?.data?.CreditNote?.refundInfo?.paymentMode.includes("upi")) {
+        } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
 
         }
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap(
@@ -648,7 +648,7 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0 && !(paymentMode.includes("patient_deposit") || paymentMode.includes("one_apollo"))) {
+    if (defaultValueForCombine > 0 && !(paymentMode?.includes("patient_deposit") || paymentMode?.includes("one_apollo"))) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);
@@ -826,7 +826,7 @@ const RefundModel = ({}: any) => {
       refundedInfo: tempRefundAmountArray,
     };
     
-    if (paymentMode.includes("card")) {
+    if (paymentMode?.includes("card")) {
       CreditNotesData = {
         ...CreditNotesData,
         refundInfo: {
@@ -836,7 +836,7 @@ const RefundModel = ({}: any) => {
           }
         }
       }
-    } else if (paymentMode.includes("upi")) {
+    } else if (paymentMode?.includes("upi")) {
       CreditNotesData = {
         ...CreditNotesData,
         refundInfo: {
@@ -889,12 +889,12 @@ const RefundModel = ({}: any) => {
   }
 
   function getBankDetails(e: React.ChangeEvent<HTMLSelectElement>) {
-    if (paymentMode.includes("card")) {
+    if (paymentMode?.includes("card")) {
       setCardDetails((prevVal: any) => ({
         ...prevVal,
         cardType: e.target.value
       }));
-    } else if (paymentMode.includes("upi")) {
+    } else if (paymentMode?.includes("upi")) {
       setBankName(e.target.value);
     }
   }
