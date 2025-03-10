@@ -57,7 +57,7 @@ RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://13.127.246.217:8080/ >> .env
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
 RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=c9d3d27400767aa6bce076f680ddaa2ef43f773647db1dcb70501e4b30e1aa8c2fdd7f243389aa2e9255709dd3305ca32e714310f1576c844e79d1d165c21f51e81900565c3d0c627a40c3a8cf7cd214eb2679a05f5ead5df245a51b2c336849fa8f845f66d92de21577635be61e5f1f8222c3151b76840c289521eca91e555c>> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
-RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.fofo.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=franchise_reports >> .env.local
 
 RUN npm run-script build
