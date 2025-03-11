@@ -66,6 +66,7 @@ const EditPaymentModeComponent = (props: any) => {
             snakeToCamelWithSpaces(item?.gatewayName)
           )
       );
+      availableModes = availableModes.filter((item: any) => !(item.gatewayName === "patient_deposit" || item.gatewayName === "one_apollo"));
       setOptions(availableModes);
     }
   }, [isOpen]);

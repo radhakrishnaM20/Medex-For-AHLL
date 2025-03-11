@@ -154,6 +154,9 @@ const RefundModel = ({}: any) => {
         availableModes = availableModes.filter(
           (item: any) => item.label !== undefined
         );
+        if (res?.data?.CreditNote?.patientDepositId) {
+          availableModes = availableModes.filter((item: any) => !(item.value === "patient_deposit"))
+        }
         setPaymentModesList(availableModes);
         // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);
@@ -644,7 +647,7 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0 && !(paymentMode?.includes("patient_deposit") || paymentMode?.includes("apollo_loyalty_points"))) {
+    if (defaultValueForCombine > 0 && !(paymentMode?.includes("patient_deposit") || paymentMode?.includes("one_apollo"))) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);
@@ -711,13 +714,15 @@ const RefundModel = ({}: any) => {
           return;
         } else {
           refundAmontArray = {
-            refundedMode: creditNoteAPIData?.patientDepositId
-              ? PAYMENT_MODES?.SELF_REFUND
-              : creditNoteAPIData?.orderId
-              ? PAYMENT_MODES?.Bill_Credit
-              : creditNoteAPIData?.depositId
-              ? PAYMENT_MODES?.DEPOSIT_Credit
-              : PAYMENT_MODES?.REFUND,
+            refundedMode: "medex_patientDeposit",
+            // creditNoteAPIData?.patientDepositId
+            //   ? PAYMENT_MODES?.SELF_REFUND
+            //   : creditNoteAPIData?.orderId
+            //   ? PAYMENT_MODES?.Bill_Credit
+            //   : creditNoteAPIData?.depositId
+            //   ? PAYMENT_MODES?.DEPOSIT_Credit
+            //   : PAYMENT_MODES?.REFUND,
+              paymentMode: "medex_patientDeposit",
             refundedAmount: Number(defaultValueForCombine),
             transactionReferenceNo: transactionIdForDeposit,
             transactionDate: Math.floor(
@@ -733,7 +738,7 @@ const RefundModel = ({}: any) => {
       }
     }
 
-    if (defaultValueForCombine > 0 && paymentMode === "apollo_loyalty_points") {
+    if (defaultValueForCombine > 0 && paymentMode === "one_apollo") {
       if (!refundDateForLoyaltyPoint) {
         setAlertMessage("Loyalty Point Refund Date is required");
         setOpen(true);
@@ -753,6 +758,7 @@ const RefundModel = ({}: any) => {
       } else {
         (refundAmontArray = {
           refundedMode: PAYMENT_MODES?.LOYALTYPOINT,
+          paymentMode: PAYMENT_MODES?.LOYALTYPOINT,
           refundedAmount: Number(defaultValueForCombine),
           transactionReferenceNo: transactionIdForloyaltyPoint,
           transactionDate: Math.floor(
@@ -819,7 +825,7 @@ const RefundModel = ({}: any) => {
       refundedInfo: tempRefundAmountArray,
     };
     
-    if (paymentMode.includes("card")) {
+    if (paymentMode?.includes("card")) {
       CreditNotesData = {
         ...CreditNotesData,
         refundInfo: {
@@ -829,7 +835,7 @@ const RefundModel = ({}: any) => {
           }
         }
       }
-    } else if (paymentMode.includes("upi")) {
+    } else if (paymentMode?.includes("upi")) {
       CreditNotesData = {
         ...CreditNotesData,
         refundInfo: {
@@ -882,12 +888,12 @@ const RefundModel = ({}: any) => {
   }
 
   function getBankDetails(e: React.ChangeEvent<HTMLSelectElement>) {
-    if (paymentMode.includes("card")) {
+    if (paymentMode?.includes("card")) {
       setCardDetails((prevVal: any) => ({
         ...prevVal,
         cardType: e.target.value
       }));
-    } else if (paymentMode.includes("upi")) {
+    } else if (paymentMode?.includes("upi")) {
       setBankName(e.target.value);
     }
   }
@@ -2076,7 +2082,7 @@ const RefundModel = ({}: any) => {
                   {paymentDetails?.map((payment: any, index: any) => {
                     return (
                       <div key={payment}>
-                        {payment?.paymentMethod === "apollo_loyalty_points" && (
+                        {payment?.paymentMethod === "one_apollo" && (
                           <div className="border-b border-gray-200 px-4 py-6">
                             <div className="md:flex md:flex-row flex-col md:space-x-8 md:space-y-0 space-x-0 space-y-2 mb-7">
                               <div className="relative h-8 px-3 py-2">

@@ -149,6 +149,10 @@
             {
                 "column_name": "OP-IP Visit`"
             }
+            ,
+            {
+                "column_name": "Charge Head"
+            }
         ]
     },
     {
