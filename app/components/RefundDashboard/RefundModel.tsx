@@ -169,7 +169,6 @@ const RefundModel = ({}: any) => {
         );
         getDataForOrderIdORDepositId(res?.data?.CreditNote);
         setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode);
-        
         if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card")) {
           setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
         } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
