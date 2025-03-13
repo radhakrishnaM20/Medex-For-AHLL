@@ -168,9 +168,11 @@ const RefundModel = ({}: any) => {
           () => res?.data?.CreditNote?.customerInfo?.appUserId
         );
         getDataForOrderIdORDepositId(res?.data?.CreditNote);
-        setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode || "neft");
-        if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card")) {
-          setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType || res?.data?.CreditNote?.refundInfo?.cardDetails?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo || res?.data?.CreditNote?.refundInfo?.cardDetails?.cardNo });
+        if (res?.data?.CreditNote?.refundInfo?.paymentMode || res?.data?.CreditNote?.creditTo?.paymentMode) {
+          setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode || res?.data?.CreditNote?.creditTo?.paymentMode);
+        }
+        if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card") || res?.data?.CreditNote?.creditTo?.paymentMode?.includes("card")) {
+          setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
         } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
         }
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap(
