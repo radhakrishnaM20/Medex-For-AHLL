@@ -47,7 +47,7 @@ const CreateOrderPage = () => {
                     // findCustomer = customer[0];
                     dispatch(tagUserToOrder(customer[0]));
                 }
-                if (Object.keys(orderResult.discountInfo).length > 0) {
+                if (orderResult?.discountInfo && Object.keys(orderResult?.discountInfo).length > 0) {
 
                     if (orderResult.discountInfo.planName === "Discretionary Discount") {
                         dispatch(addDiscountToOrder(orderResult.discountInfo));

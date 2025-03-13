@@ -26,11 +26,12 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
 
   useEffect(() => {
     if (mode === "edit") {
+      debugger
       addressFields.forEach((item: any) => {
         if (item.label === "pincode") {
-          setPincode(customerInfo?.addressInfo?.[item.label] ? customerInfo?.addressInfo?.[item.label].toString() : null);
+          setPincode(customerInfo?.appUserInfo?.temporaryAddress?.[item.label] ? customerInfo?.appUserInfo?.temporaryAddress?.[item.label].toString() : null);
         }
-        setValue(item.label, customerInfo?.addressInfo?.[item.label] ? customerInfo?.addressInfo?.[item.label].toString() : null)
+        setValue(item.label, customerInfo?.appUserInfo?.temporaryAddress?.[item.label] ? customerInfo?.appUserInfo?.temporaryAddress?.[item.label].toString() : null)
       })
     }
   },[mode, customerInfo]);

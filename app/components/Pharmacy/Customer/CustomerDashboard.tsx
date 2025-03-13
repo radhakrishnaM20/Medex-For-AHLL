@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Avatar, Button, Col, Row, Skeleton, Statistic, Tooltip } from "antd";
 import { HomeIcon, PhoneIcon } from "@heroicons/react/outline";
-import { PencilIcon, UserCircleIcon } from "@heroicons/react/solid";
+import { PencilAltIcon, PencilIcon, UserCircleIcon } from "@heroicons/react/solid";
 
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import AddCustomer from "../Create/CustomerData/AddCustomer";
@@ -79,12 +79,13 @@ const CustomerDashboard = () => {
                         {customerInfo?.userInfo?.gender || customerInfo?.appUserInfo?.gender} |{" "}
                         {customerInfo?.userInfo?.dateOfBirth
                           ? customerInfo?.userInfo?.dateOfBirth
-                          : (customerInfo?.appUserInfo?.dob ? customerInfo?.appUserInfo?.dob : "---")}
+                          : (customerInfo?.appUserInfo?.dob && customerInfo?.appUserInfo?.dob !== "Invalid Date" ? customerInfo?.appUserInfo?.dob : "---")}
                       </>
                     )}
                   </div>
                 </div>
               </div>
+              <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>
             </div>
           </Col>
           <Col xs={24} sm={8} md={8} lg={8}>

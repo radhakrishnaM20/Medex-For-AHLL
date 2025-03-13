@@ -84,17 +84,20 @@ const AddCustomer = ({
       ];
       fields.forEach((field: string) => {
         if (field === "dateOfBirth") {
-          let dob = customerInfo?.userInfo?.[field];
+          let dob = customerInfo?.appUserInfo?.dob;
           form.setFieldValue(
             field,
-            dob === "Invalid Date" ? null : moment(dob, "DD/MM/YYYY")
+            dob === undefined || dob === "Invalid Date" ? "" : moment(dob, "DD/MM/YYYY")
           );
           dispatch({
             type: "dob",
-            value: dob === "Invalid Date" ? null : moment(dob, "DD/MM/YYYY"),
+            value: dob === undefined || dob === "Invalid Date" ? "" : moment(dob, "DD/MM/YYYY"),
           });
-        } else {
-          form.setFieldValue(field, customerInfo?.userInfo?.[field]);
+        } else if (field === "salutation") {
+          form.setFieldValue(field, customerInfo?.appUserInfo?.title);
+        } 
+        else {
+          form.setFieldValue(field, customerInfo?.appUserInfo?.[field]);
         }
       });
     }
@@ -144,7 +147,13 @@ const AddCustomer = ({
           ...customerDataInfo.decodedTokenInfo.facility,
         },
       };
-
+      if (mode === "edit") {
+        payload = {
+          ...customerInfo,
+          ...payload,
+        };
+        delete payload._id;
+      }
       let result = await new PharmacyUsersService().addNewUser(payload);
       if (result) {
         if (mode !== "edit") {
@@ -156,7 +165,7 @@ const AddCustomer = ({
           dispatch({ type: "reset" });
           dispatchFn({ type: "input", value: "" });
         } else {
-          appDispatch(tagUserToOrder(result));          
+          appDispatch(tagUserToOrder(result));       
           message.success("Customer updated successfully.");
         }
         form.resetFields();
