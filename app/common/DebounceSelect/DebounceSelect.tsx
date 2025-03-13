@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { debounce, throttle } from 'lodash';
 import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
 
@@ -6,24 +7,33 @@ import "antd/dist/antd.css";
 
 export interface DebounceSelectProps<ValueType = any> extends Omit<SelectProps<ValueType | ValueType[]>, 'options' | 'children'> {
   fetchOptions: (search: string) => Promise<ValueType[]>;
+  noFoundContent?: string | null;
   debounceTimeout?: number;
+  throttleTimeout?: number;
 }
 
-function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode; value: string | number } = any>({ fetchOptions, debounceTimeout = 800, ...props }: DebounceSelectProps<ValueType>) {
+function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode; value: string | number } = any>({ fetchOptions, noFoundContent, debounceTimeout = 800, throttleTimeout = 300, ...props }: DebounceSelectProps<ValueType>) {
   // component variables
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState<ValueType[]>([]);
 
-  // function to set options based on value
-  const loadOptions = (value: string): void => {
-    setOptions([]);
-    setFetching(true);
-    let newOptions: any = fetchOptions(value);
-    setTimeout(() => {
+  // Debounced and throttled function
+  const loadOptions = useCallback(
+    debounce(async (value: string) => {
+      if (!value) return;
+      setFetching(true);
+      try {
+        const newOptions = await fetchOptions(value);
         setOptions(newOptions);
+      } finally {
         setFetching(false);
-    }, debounceTimeout);
-  };
+      }
+    }, debounceTimeout),
+    [fetchOptions]
+  );
+
+  // Throttled function to prevent excessive API calls
+  const throttledLoadOptions = useCallback(throttle(loadOptions, throttleTimeout), [loadOptions]);
 
   return (
     <Select
@@ -32,8 +42,8 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
       virtual={true}
       showSearch
       className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
-      onSearch={loadOptions}
-      notFoundContent={fetching ? <Spin size="small" /> : null}
+      onSearch={throttledLoadOptions}
+      notFoundContent={fetching ? <Spin size="small" /> : <>{noFoundContent}</>}
       {...props}
       options={options}
       allowClear={true}

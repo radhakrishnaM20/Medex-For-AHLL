@@ -22,6 +22,7 @@ const DataTable = (props: DataTableProps) => {
       return (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
+          style={{ height: `${window.innerHeight - 400}px` }}
           description="No Filter(Custom)"
         />
       );
@@ -45,7 +46,7 @@ const DataTable = (props: DataTableProps) => {
         className={className}
         locale={{
           emptyText: (
-            <div className="flex flex-col items-center justify-center my-4">
+            <div className="flex flex-col items-center justify-center my-4" style={{ height: `${ id === "pharmacyTable" ? window.innerHeight - 412 : 200}px` }}>
               <img src="/icons/emptystate.svg" alt="Empty Icon" width={100} height={100} />
               <span className="font-semibold mt-2 text-gray-900">{emptyText}</span>
             </div>

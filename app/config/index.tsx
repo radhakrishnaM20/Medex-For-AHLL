@@ -70,7 +70,8 @@ class CONFIG {
           skuSubGroup: "ratecards/skuSubGroups",
         },
         referrals: {
-          listReferrals: "referrals"
+          listReferrals: "referrals",
+          addReferral:"referrals/add"
         },
 
         sku: {

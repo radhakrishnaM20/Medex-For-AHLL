@@ -8,6 +8,7 @@ import {
   DiscountType,
   DiscountStatus,
 } from "../models/MedexOrder";
+import referralService from "../services/referrals.service";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -274,6 +275,8 @@ export function lineItemsFormat(data: any) {
       let obj = {
         batchInfo: {
           batchNo: item.batch_no,
+          mrp: item.mrp,
+          unitCost: item.unit_cost,
           gstPer: Number(item.gst_per),
           igst: item.igst,
           sgst: item.sgst,
@@ -295,7 +298,7 @@ export function lineItemsFormat(data: any) {
         packSize: item.packSize,
         saleUOM: item.uom,
         itemDescription: "",
-        itemId: item.itemId,
+        itemId: item.item_id,
         itemName: item.item_name,
         hsnCode: item?.id_hsn_code || "",
         itemType: "pharmacy",
@@ -311,7 +314,7 @@ export function lineItemsFormat(data: any) {
         taxGroupInfo: {},
         taxAfterDiscount: 0,
         totalAfterDiscount: 0,
-        unitPrice: item.ucp,
+        unitPrice: item.unit_cost,
         mrp: item.mrp,
         priceAfterDiscount: 0,
       };
@@ -321,7 +324,11 @@ export function lineItemsFormat(data: any) {
   return result;
 }
 
-export function convertIntoOrderObj(data: any, referredDoctor?: any) {
+export const getTodayDate = () => {
+  return new Date().toISOString().split('T')[0];
+};
+
+export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
   let obj = {
     agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
@@ -330,6 +337,7 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
     capAppointmentId: "",
     changelog: data.changelog || [],
     clientId: data.clientId,
+    orderRefId: data.orderRefId || "",
     closedInfo: data.closedInfo || {},
     customerInfo: data.customerInfo || {},
     customerToPay: roundToTwo(
@@ -395,10 +403,13 @@ export function convertIntoOrderObj(data: any, referredDoctor?: any) {
     valueTransferInfo: {},
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {
-    const docList: any = store.getState().pharmacyOrders.referralDoctors;
+    const doctorInfo: any = await referralService.listReferrals(referredDoctor.label);
+    const docList = doctorInfo?.data?.referrals || [];
+    // const docList: any = store.getState().pharmacyOrders.referralDoctors;
     let docData: any = Object.values(docList).find(
       (item: any) => item.referralName === referredDoctor.label
     );
+    
     obj.referralInfo = {
       contactInfo: {
         address: docData.contactInfo.address,
@@ -454,7 +465,7 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
       item_code: item.itemCode,
       batch_quantity: item.batchInfo,
       quantity: item.quantity,
-      ucp: item.unitPrice,
+      unit_cost: item.unitPrice,
       mrp: item.price,
     };
     lineItems.push(obj);
@@ -468,7 +479,7 @@ export function calculateFunction(value: any, type: string) {
       let count: number = 0;
       // Calculate tax amount (as a number, not string)
       let taxAmt: number =
-        Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
+        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
       count += taxAmt;
       return count.toFixed(2); // return the tax amount rounded to 2 decimals
     }
@@ -476,7 +487,7 @@ export function calculateFunction(value: any, type: string) {
     case "mrp": {
       let count: number = 0;
       // Calculate tax amount (as a number)
-      count += Number(value.ucp) * value.quantity;
+      count += Number(value.unit_cost) * value.quantity;
       return count.toFixed(2); // return the MRP after subtracting the tax, rounded to 2 decimals
     }
 
@@ -484,8 +495,8 @@ export function calculateFunction(value: any, type: string) {
       let count: number = 0;
       // Calculate tax amount (as a number)
       let taxAmt: number =
-        Number(value.ucp) * (Number(value.gst_per) / 100) * value.quantity;
-      count += taxAmt + Number(value.ucp) * value.quantity;
+        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
+      count += taxAmt + Number(value.unit_cost) * value.quantity;
       return count.toFixed(2); // return the total including tax, rounded to 2 decimals
     }
     default:

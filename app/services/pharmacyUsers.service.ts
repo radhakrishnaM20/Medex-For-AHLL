@@ -67,13 +67,13 @@ class PharmacyUsersService {
           Authorization: "Token ahll_scm@2024"
         }
       });
-      return result?.data?.items_data[0]?.available_quantity;
+      return result?.data?.available_quantity;
     } catch (error: any) {
       console.error(error);
     }
   };
 
-  async consumeQtyForItem(payload: any): Promise<boolean> {
+  async consumeQtyForItem(payload: any): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
         url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_consumption}`,
@@ -82,7 +82,7 @@ class PharmacyUsersService {
           Authorization: "Token ahll_scm@2024",
         }
        });
-       if (result.data.message === "Consumption successful.") return true;
+       if (result.data.message === "Consumption successful.") return result.data;
        return false;
     } catch (error: any) {
       console.error(error);

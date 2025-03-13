@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NextRouter, useRouter } from "next/router";
 import {
@@ -6,6 +6,7 @@ import {
   Breadcrumb,
   Button,
   Descriptions,
+  Divider,
   Dropdown,
   Input,
   MenuProps,
@@ -14,10 +15,12 @@ import {
   Radio,
   RadioChangeEvent,
   Skeleton,
+  Space,
   Tooltip,
 } from "antd";
-import { BellIcon } from "@heroicons/react/outline";
+import { BellIcon, PlusCircleIcon } from "@heroicons/react/outline";
 import { ArrowRightIcon } from "@heroicons/react/solid";
+import type { InputRef } from "antd";
 import moment from "moment";
 
 import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
@@ -45,10 +48,12 @@ import {
   TransactionSource,
 } from "../../../../models/MedexOrder";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
+import referralService from "../../../../services/referrals.service";
 import { AppDispatch, RootState } from "../../../../redux/store";
 import ordersService from "../../../../services/orders.service";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import CustomerModal from "./CustomerModal";
+import ReferralDoctorPopUp from "../ReferralDoctor";
 
 import "antd/dist/antd.css";
 
@@ -87,6 +92,8 @@ const CustomerDataComponent = () => {
   const pharmacyOrdersService = new PharmacyOrdersService();
   const pharmacyUsersService = new PharmacyUsersService();
   const [skeleton, setSkeleton] = useState<boolean>(true);
+  const inputRef = useRef<InputRef>(null);
+  const [openRefDocPop, setOpenRefDocPop] = useState<boolean>(false);
   const [allowBtns, setAllowBtns] = useState<any>({
     allowDraft: false,
     allowCreditBill: false,
@@ -111,8 +118,8 @@ const CustomerDataComponent = () => {
     // },
     {
       id: 3,
-      label: "referralDoctor",
-      title: "Referral Doctor",
+      label: "referral",
+      title: "Referral",
       type: "select",
       required: false,
     },
@@ -152,19 +159,19 @@ const CustomerDataComponent = () => {
   };
 
   // side-effects
-  useEffect(() => {
-    let docList: any[] = [];
-    if (!Array.isArray(referralDoctors)) {
-      docList = Object.values(referralDoctors)?.map((item: any) => {
-        return { label: item.referralName, value: item.referralDisplayId };
-      });
-    } else {
-      docList = referralDoctors?.map((item: any) => {
-        return { label: item.referralName, value: item.referralDisplayId };
-      });
-    }
-    setDoctorsList(docList);
-  }, [referralDoctors]);
+  // useEffect(() => {
+  //   let docList: any[] = [];
+  //   if (!Array.isArray(referralDoctors)) {
+  //     docList = Object.values(referralDoctors)?.map((item: any) => {
+  //       return { label: item.referralName, value: item.referralDisplayId };
+  //     });
+  //   } else {
+  //     docList = referralDoctors?.map((item: any) => {
+  //       return { label: item.referralName, value: item.referralDisplayId };
+  //     });
+  //   }
+  //   setDoctorsList(docList);
+  // }, [referralDoctors]);
 
   function handleOrderInfo() {
     const { orderId, lead } = router.query;
@@ -186,18 +193,14 @@ const CustomerDataComponent = () => {
           activeOrder.referralInfo?.referralId &&
           activeOrder.referralInfo?.referralId.length > 0
         ) {
-          let doctor: any = Object.values(referralDoctors).find(
-            (item: any) =>
-              item.referralId === activeOrder.referralInfo?.referralId
-          );
           setReferredDoctor({
-            label: doctor.referralName,
-            value: doctor.referralDisplayId,
+            label: activeOrder.referralInfo?.referralName,
+            value: activeOrder.referralInfo?.referralDisplayId,
           });
           dispatch(
             tagDoctorToOrder({
-              label: doctor.referralName,
-              value: doctor.referralDisplayId,
+              label: activeOrder.referralInfo?.referralName,
+              value: activeOrder.referralInfo?.referralDisplayId,
             })
           );
         }
@@ -381,7 +384,10 @@ const CustomerDataComponent = () => {
     if (activeOrder && activeOrder?.orderId?.length > 0) {
       payload = { ...payload, ...activeOrder, lineItems: [...products] };
     }
-    let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
+    let resultForOrder: any = await convertIntoOrderObj(
+      payload,
+      referredDoctor
+    );
     if (orderType === "discount_approval") {
       resultForOrder.status = DiscountStatus.pending;
     }
@@ -417,7 +423,7 @@ const CustomerDataComponent = () => {
     let result = await pharmacyOrdersService.createOrder(resultForOrder);
     switch (orderType) {
       case "checkout": {
-        payload.orderRefId = result;
+        payload.orderRefId = result.orderId;
         payload.customerInfo = {
           appUserDisplayId: customerInfo?.appUserDisplayId,
           customerId: customerInfo?.appUserId,
@@ -518,17 +524,23 @@ const CustomerDataComponent = () => {
     }
   }
 
-  function fetchOptions(val: any): any {
-    if (val && val.length > 2) {
-      let filter = doctorsList.filter((item: any) =>
-        item.label.toLowerCase().includes(val.toLowerCase())
-      );
-      return [...filter];
+  async function fetchOptions(val: any): Promise<any> {
+    if (val && val.length >= 5) {
+      let result: any = await referralService.listReferrals(val);
+      let referrals: any = result.data.referrals;
+      setDoctorsList(referrals);
+      if (referrals.length > 0) {
+        referrals = referrals.map((item: any) => {
+          return { label: item.referralName, value: item.referralDisplayId };
+        });
+      }
+      return [...referrals];
+    } else {
+      return [];
     }
-    return [...doctorsList];
   }
 
-  function fetchAgreements(val: any): any {
+  async function fetchAgreements(val: any): Promise<any> {
     if (val && val.length > 2) {
       let filter: any = agreements.filter((item: any) =>
         item.label.toLowerCase().includes(val.toLowerCase())
@@ -547,10 +559,10 @@ const CustomerDataComponent = () => {
 
     for (const lineItem of payload.lineItems) {
       await pharmacyUsersService.returnQtyForItem({
-        location_id: loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
-        item_id: lineItem.itemId,
-        batch_no: lineItem.batchInfo.batchNo,
         return_qty: lineItem.quantity,
+        consumption_id: lineItem.batchInfo.consumptionId,
+        order_id: activeOrder.orderRefId,
+        remarks: "return quantity",
       });
     }
     payload.closedInfo = {
@@ -641,6 +653,15 @@ const CustomerDataComponent = () => {
     dispatch(addSelectedAgreementInfo(null));
     setAgreementInfo(null);
     setPrescription(val);
+  }
+
+  function handleReferredDoc(value: any) {
+    setReferredDoctor(value);
+    if (value) {
+      dispatch(tagDoctorToOrder(value));
+    } else {
+      dispatch(tagDoctorToOrder({}));
+    }
   }
 
   return (
@@ -784,16 +805,37 @@ const CustomerDataComponent = () => {
                         ) : (
                           <DebounceSelect
                             value={referredDoctor}
-                            placeholder={"Search and Select Doctor"}
+                            placeholder={"Search and Select Referral"}
                             debounceTimeout={500}
                             className="w-72"
+                            dropdownRender={(menu) => (
+                              <>
+                                {menu}
+                                <Divider style={{ margin: "8px 0" }} />
+                                <Space
+                                  className="flex justify-center"
+                                  style={{ padding: "0 8px 4px" }}
+                                >
+                                  <Button
+                                    className="flex text-white bg-primary-500 border-primary-500 items-center gap-2"
+                                    icon={
+                                      <PlusCircleIcon width={16} height={16} />
+                                    }
+                                    onClick={() => setOpenRefDocPop(true)}
+                                  >
+                                    Add Referral
+                                  </Button>
+                                </Space>
+                              </>
+                            )}
                             fetchOptions={fetchOptions}
                             disabled={
                               customerInfo &&
                               Object.keys(customerInfo).length === 0
                             }
-                            onChange={(newValue) => setReferredDoctor(newValue)}
-                            onClear={() => setReferredDoctor(null)}
+                            noFoundContent={"No Referrals Found"}
+                            onChange={(newValue) => handleReferredDoc(newValue)}
+                            onClear={() => handleReferredDoc(null)}
                           />
                         )}
                       </>
@@ -878,12 +920,18 @@ const CustomerDataComponent = () => {
                   {customerInfo?.appUserInfo?.mobileNumber}
                 </Descriptions.Item>
                 <Descriptions.Item label="Gender | Age">
-                  {`${customerInfo?.appUserInfo?.gender} | ${dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch) ? dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch) : "0"}`}
+                  {`${customerInfo?.appUserInfo?.gender} | ${
+                    dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch)
+                      ? dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch)
+                      : "0"
+                  }`}
                 </Descriptions.Item>
                 <Descriptions.Item label="Address">
                   {customerInfo?.appUserInfo?.temporaryAddress?.address || "--"}
                 </Descriptions.Item>
-                <Descriptions.Item label="Sponsor Info">{customerInfo?.employerInfo?.employerName || "--"}</Descriptions.Item>
+                <Descriptions.Item label="Sponsor Info">
+                  {customerInfo?.employerInfo?.employerName || "--"}
+                </Descriptions.Item>
               </Descriptions>
             </div>
           </>
@@ -936,6 +984,7 @@ const CustomerDataComponent = () => {
         setIsModalOpen={setOpenCustomerModal}
         messageApi={messageApi}
       />
+      <ReferralDoctorPopUp open={openRefDocPop} setIsOpen={setOpenRefDocPop} />
     </>
   );
 };

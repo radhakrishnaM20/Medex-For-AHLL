@@ -33,8 +33,8 @@ const CreateOrderPage = () => {
                 })
                 dispatch(addProductsAvailableInFacility(result));
             }
-            let referrals: any = await referralService.listReferrals();
-            dispatch(addReferralDoctorsList([...referrals?.data?.referrals]));
+            // let referrals: any = await referralService.listReferrals();
+            // dispatch(addReferralDoctorsList([...referrals?.data?.referrals]));
             if (router.query?.orderId) {
                 let orderId: any = router.query?.orderId;
                 let orderResult: any = await pharmacyOrdersService.getOrders({orderId: orderId});

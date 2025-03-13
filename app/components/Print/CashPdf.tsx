@@ -502,12 +502,12 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                       :
                     </span>
                   </div>
-                  <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
+                  { cashPdfData?.orderType.includes("pharmacy") ? null : <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
                     Rate Plan
                     <span className="font-serif lg:text-xs print:text-[.6rem]">
                       :
                     </span>
-                  </div>
+                  </div>}
                   <div className="font-serif font-semibold  lg:text-xs  print:text-[.6rem]">
                     Sponsor
                     <span className="font-serif lg:text-xs print:text-[.6rem]">
@@ -557,13 +557,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     ? invoiceData?.lineItems?.departmentInfo?.departmentName
                     : "--"} */}
                   </div>
-                  <div className="lg:text-xs  print:text-[.6rem]  font-serif">
+                  { cashPdfData?.orderType.includes("pharmacy") ? null : <div className="lg:text-xs  print:text-[.6rem]  font-serif">
                     {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
                       ? cashPdfData?.lineItems?.[0]?.rateCardInfo
                           ?.rateCardName
                       : cashPdfData?.lineItems?.[1]?.rateCardInfo
                           ?.rateCardName || "--"}
-                  </div>
+                  </div>}
                   <div className="lg:text-xs  print:text-[.6rem] break-words font-serif">
                     {cashPdfData?.employerInfo?.employerName
                       ? cashPdfData?.employerInfo?.employerName
@@ -638,7 +638,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                         .unix(payment?.paymentlist?.paymentDate)
                         .format(" h:mm A")
                     : "--"} */}
-                    {moment(payment?.[0]?.paymentDate).format("lll")}
+                    {moment(payment?.[0]?.paymentDate).subtract(5, 'hours').subtract(30, 'minutes').format("lll")}
                   </div>
                   <div className="lg:text-xs  print:text-[.6rem]  font-serif">
                     {cashPdfData?.customerInfo?.appUserDisplayId

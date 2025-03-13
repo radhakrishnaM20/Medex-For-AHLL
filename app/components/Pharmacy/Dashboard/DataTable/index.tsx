@@ -692,7 +692,7 @@ const DataTableComponent = () => {
   }
 
   return (
-    <div className="bg-white shadow-md rounded-md p-2">
+    <div className="bg-white shadow-md rounded-md h-max p-2">
       <DataTable
         columns={columns}
         id={"pharmacyTable"}
@@ -700,7 +700,7 @@ const DataTableComponent = () => {
         rowKey={"orderId"}
         title={title}
         footer={footer}
-        scrollY={500}
+        scrollY={window.innerHeight - 320}
         dataSource={tableData}
         styles={{ height: "calc(100vh - 156px)" }}
         className="rounded-md h-inherit"

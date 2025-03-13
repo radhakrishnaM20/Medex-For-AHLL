@@ -751,8 +751,8 @@ const PharmacyInvoicepdf = ({
                                       : "--"}
                                   </td>
                                   <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                    {item?.group?.sacNumber
-                                      ? item?.group?.sacNumber
+                                    {item?.hsnCode
+                                      ? item?.hsnCode
                                       : "--"}
                                   </td>
                                   <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
@@ -924,7 +924,7 @@ const PharmacyInvoicepdf = ({
                                 {/* <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
                                   Department
                                 </th> */}
-                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" break-words pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
                                   Returned Items
                                 </th>
                                 <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
@@ -995,7 +995,7 @@ const PharmacyInvoicepdf = ({
                                                 ?.chargeHeadName
                                             : "--"}
                                         </td> */}
-                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words font-serif">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
                                             ? underscoreWordBreak(
@@ -1004,8 +1004,8 @@ const PharmacyInvoicepdf = ({
                                             : "--"}
                                         </td>
                                         <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                          {item?.group?.sacNumber
-                                            ? item?.group?.sacNumber
+                                          {item?.hsnCode
+                                            ? item?.hsnCode
                                             : "--"}
                                         </td>
                                         <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">

@@ -9,6 +9,7 @@ import {
 
 import "antd/dist/antd.css";
 import sponsorsService from "../../../../../../services/sponsors.service";
+import { dobInEpochToAge } from "../../../../../../utilities/commons";
 
 const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;
@@ -52,7 +53,7 @@ const UserInfo = (props: any) => {
                 {user.userType === "pharmacy" && "| Pharmacy Customer"}
               </div>
             }
-            description={`${user.appUserInfo.gender || "--"} | ${user.appUserInfo.age || "--"}`}
+            description={`${user.appUserInfo.gender || "--"} | ${dobInEpochToAge(user.appUserInfo.dobInEpoch) || "--"}`}
           />
           <Button
             type="text"

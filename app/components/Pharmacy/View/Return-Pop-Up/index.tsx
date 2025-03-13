@@ -612,10 +612,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           if (item.status === "cancel_requested") {
             const returnedInfo = item.returnedQuantityInfo;
             const returnObj = await pharamcyUsersService.returnQtyForItem({
-              location_id:
-                loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
-              item_id: item.itemId,
-              batch_no: item.batchInfo.batchNo,
+              consumption_id: item.batchInfo.consumptionId,
+              order_id: activeOrder.orderRefId,
+              remarks: "return quantity",
               return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
             });
             // Update the status of the returned item
@@ -709,12 +708,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (item.status === "cancel_requested") {
               const returnedInfo = item.returnedQuantityInfo;
               const returnObj = await pharamcyUsersService.returnQtyForItem({
-                location_id:
-                  loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
-                item_id: item.itemId,
-                batch_no: item.batchInfo.batchNo,
-                return_qty:
-                  returnedInfo[returnedInfo.length - 1].refundQuantity,
+                consumption_id: item.batchInfo.consumptionId,
+                order_id: activeOrder.orderRefId,
+                remarks: "return quantity",
+                return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
               });
               // Update the status of the returned item
               returnedInfo[returnedInfo.length - 1] = {
@@ -825,12 +822,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               if (item.status === "cancel_requested") {
                 const returnedInfo = item.returnedQuantityInfo;
                 const returnObj = await pharamcyUsersService.returnQtyForItem({
-                  location_id:
-                    loggedInUser.decodedTokenInfo.facility.facilityDisplayId,
-                  item_id: item.itemId,
-                  batch_no: item.batchInfo.batchNo,
-                  return_qty:
-                    returnedInfo[returnedInfo.length - 1].refundQuantity,
+                  consumption_id: item.batchInfo.consumptionId,
+                  order_id: activeOrder.orderRefId,
+                  remarks: "return quantity",
+                  return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
                 });
                 // Update the status of the returned item
                 returnedInfo[returnedInfo.length - 1] = {

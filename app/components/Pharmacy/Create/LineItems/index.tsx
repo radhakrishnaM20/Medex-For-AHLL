@@ -53,10 +53,10 @@ const LineItemsComponent = memo(() => {
     if (productList.length !== 1) {
       let returnRecordQty: boolean =
         await pharmacyUsersService.returnQtyForItem({
-          location_id: 19,
-          item_id: record.itemId,
-          batch_no: record.batchInfo.batchNo,
           return_qty: record.quantity,
+          consumption_id: record.batchInfo.consumptionId,
+          order_id: activeOrder.orderRefId,
+          remarks: "return quantity",
         });
       if (returnRecordQty) {
         console.log(`returned-${record.quantity}`);
@@ -73,7 +73,7 @@ const LineItemsComponent = memo(() => {
         if (activeOrder && activeOrder?.orderId?.length > 0) {
           payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
         }
-        let resultForOrder: any = convertIntoOrderObj(payload, {});
+        let resultForOrder: any = await convertIntoOrderObj(payload, {});
         await pharmacyOrdersService.createOrder(resultForOrder);
         dispatch(addProductsToOrder(filterProds));
       }
@@ -489,6 +489,7 @@ const LineItemsComponent = memo(() => {
           />
         </div>
         <DataTable
+          id="lineItems"
           loading={loading}
           rowKey={(record: any) =>
             `${record.itemCode}-${record.batchInfo.batchNo}`

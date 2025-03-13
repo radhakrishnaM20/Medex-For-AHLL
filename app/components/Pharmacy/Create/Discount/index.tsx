@@ -172,7 +172,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     }
   }, [activeDiscount, activeOrder]);
 
-  const handleChange = (e: any): any => {
+  const handleChange = async(e: any): Promise<any> => {
     let allPlans = [...discountState.discountPlans.plansList];
     if (activeOrder?.agreementInfo && Object.keys(activeOrder?.agreementInfo).length > 0) {
       // let agreementPlans = await sponsorsService.

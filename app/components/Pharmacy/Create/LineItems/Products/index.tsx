@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import _ from 'lodash';
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
@@ -12,6 +13,7 @@ import {
 import DataTable from "../../../../../common/DataTable/DataTableComponent";
 import {
   convertIntoOrderObj,
+  getTodayDate,
   lineItemsFormat,
   roundToTwo,
 } from "../../../../../utilities/commons";
@@ -49,14 +51,21 @@ const ProductData = (props: ProductDataPropType) => {
   const { decodedTokenInfo } = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
-  const { products, customerInfo, activeOrder, referredDoctor, selectedAgreement } =
-    useAppSelector((state: RootState) => state.pharmacyOrders);
+  const {
+    products,
+    customerInfo,
+    activeOrder,
+    referredDoctor,
+    selectedAgreement,
+  } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
   const [quantities, setQuantities] = useState<any>({});
   const [error, setError] = useState<any>({});
   const [availableProducts, setAvailableProducts] = useState<any>([]);
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
+
+  const generateId = () => _.times(12, () => _.sample('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789')).join('');
 
   const columns: TableColumnsType<any> =
     modalType === "create"
@@ -231,8 +240,8 @@ const ProductData = (props: ProductDataPropType) => {
           // },
           {
             title: "M.R.P.",
-            dataIndex: "ucp",
-            key: "ucp",
+            dataIndex: "unit_cost",
+            key: "unit_cost",
             render: (value: any, record: any) => {
               return (
                 <Statistic
@@ -430,8 +439,8 @@ const ProductData = (props: ProductDataPropType) => {
           // },
           {
             title: "M.R.P.",
-            dataIndex: "ucp",
-            key: "ucp",
+            dataIndex: "unit_cost",
+            key: "unit_cost",
             render: (value: any, record: any) => {
               return (
                 <Statistic
@@ -462,6 +471,13 @@ const ProductData = (props: ProductDataPropType) => {
               location_id: decodedTokenInfo.facility.facilityDisplayId,
               item_id: item.itemId,
               batch_no: item.batchInfo.batchNo,
+              mrp: item.batchInfo.mrp,
+              unit_cost: item.batchInfo.unitCost,
+              expiry_date: item.batchInfo.expiryDate,
+              gst_per: item.batchInfo.gstPer,
+              cgst: item.batchInfo.cgst,
+              sgst: item.batchInfo.sgst,
+              igst: item.batchInfo.igst,
             });
           let existingProduct: any = products.find(
             (product: any) =>
@@ -530,22 +546,30 @@ const ProductData = (props: ProductDataPropType) => {
   async function consumeOrReturnQtysForItem(
     type: string,
     item: any,
-    quantity: number
-  ): Promise<boolean> {
+    quantity: number, orderRefId?: string
+  ): Promise<any> {
     try {
       let lineItem: any = { ...item };
       switch (type) {
         case "consume": {
           let consumePayload: any = {
-            location_id: decodedTokenInfo.facility.facilityDisplayId,
             item_id: lineItem.itemId,
-            batch_no: lineItem.batchInfo.batchNo,
             quantity: quantity,
-            expiry_date: lineItem.batchInfo.expiryDate,
-            ucp: lineItem.unitPrice,
             mrp: lineItem.mrp,
+            unit_cost: lineItem.unitPrice,
+            expiry_date: lineItem.batchInfo.expiryDate,
+            location_id: decodedTokenInfo.facility.facilityDisplayId,
+            batch_no: lineItem.batchInfo.batchNo,
+            gst_per: lineItem.batchInfo.gstPer,
+            cgst: lineItem.batchInfo.cgst,
+            sgst: lineItem.batchInfo.sgst,
+            igst: lineItem.batchInfo.igst,
+            patient_name: customerInfo.appUserInfo.fullName,
+            patient_mobile: customerInfo.appUserInfo.mobileNumber,
+            order_id: orderRefId,
+            bill_date: getTodayDate()
           };
-          let result: boolean = await pharmacyService.consumeQtyForItem(
+          let result: any = await pharmacyService.consumeQtyForItem(
             consumePayload
           );
           console.log(`consumed-${quantity}`);
@@ -553,12 +577,13 @@ const ProductData = (props: ProductDataPropType) => {
         }
         case "return": {
           let returnPayload: any = {
-            location_id: decodedTokenInfo.facility.facilityDisplayId,
-            item_id: lineItem.itemId,
-            batch_no: lineItem.batchInfo.batchNo,
             return_qty: quantity,
+            consumption_id: item.batchInfo.consumptionId,
+            order_id: activeOrder.orderRefId,
+            remarks: "return quantity",
           };
-          let resultVal: boolean = await pharmacyService.returnQtyForItem(
+          
+          let resultVal: any = await pharmacyService.returnQtyForItem(
             returnPayload
           );
           console.log(`returned-${quantity}`);
@@ -607,6 +632,7 @@ const ProductData = (props: ProductDataPropType) => {
   async function addLineItemsToOrder(): Promise<void> {
     try {
       let productPayload: any[] = [...store.getState().pharmacyOrders.products];
+      const orderRefId: string = activeOrder && activeOrder?.orderRefId ? activeOrder?.orderRefId : generateId();
       if (quantities && Object.keys(quantities).length > 0) {
         const consumePromises = Object.keys(quantities).map(async (item) => {
           const [code, batch] = item.split("+");
@@ -632,7 +658,7 @@ const ProductData = (props: ProductDataPropType) => {
 
             // If item not found in productPayload, create and add new item
             if (findIndex === -1) {
-              const newItem = {
+              let newItem = {
                 ...itemPresent,
                 quantity: quantities[item],
                 ...pricingDetails,
@@ -641,9 +667,17 @@ const ProductData = (props: ProductDataPropType) => {
               const consume = await consumeOrReturnQtysForItem(
                 "consume",
                 newItem,
-                newItem.quantity
+                newItem.quantity,
+                orderRefId
               );
               if (consume) {
+                newItem = {
+                  ...newItem,
+                  batchInfo: {
+                    ...newItem.batchInfo,
+                    consumptionId: consume.consumption_id,
+                  },
+                };
                 productPayload.push(newItem);
               } else {
                 message.error(
@@ -659,7 +693,7 @@ const ProductData = (props: ProductDataPropType) => {
                 const returnItem = await consumeOrReturnQtysForItem(
                   "return",
                   productPayload[findIndex],
-                  quantityToCheck
+                  quantityToCheck,
                 );
                 if (!returnItem) {
                   message.error(
@@ -671,7 +705,8 @@ const ProductData = (props: ProductDataPropType) => {
                 const consumeRemaining = await consumeOrReturnQtysForItem(
                   "consume",
                   productPayload[findIndex],
-                  Math.abs(quantityToCheck)
+                  Math.abs(quantityToCheck),
+                  orderRefId
                 );
                 if (!consumeRemaining) {
                   message.error(
@@ -709,15 +744,14 @@ const ProductData = (props: ProductDataPropType) => {
           }
         });
 
-        // Wait for all async operations to complete
-        await Promise.all(consumePromises);
+       
         // After all operations, update the state
         productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
         let payload: any = {
           clientId: decodedTokenInfo.azp,
           facilityInfo: decodedTokenInfo.facility,
           transactionSource: TransactionSource.PHARMACY,
-          orderRefId: "",
+          orderRefId: orderRefId,
           lineItems: productPayload,
           successCallback: "",
           failureCallback: "",
@@ -749,7 +783,7 @@ const ProductData = (props: ProductDataPropType) => {
             ...payload,
             agreementInfo: selectedAgreement,
             orderType: "pharmacy-sponsor",
-          }
+          };
         }
         if (activeOrder && activeOrder?.orderId?.length > 0) {
           payload = {
@@ -758,12 +792,18 @@ const ProductData = (props: ProductDataPropType) => {
             lineItems: [...productPayload],
           };
         }
-        
-        let resultForOrder: any = convertIntoOrderObj(payload, referredDoctor);
+
+         // Wait for all async operations to complete
+         await Promise.all(consumePromises);
+
+        let resultForOrder: any = await convertIntoOrderObj(
+          payload,
+          referredDoctor
+        );
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         if (modalType === "lead") {
           let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({
-            orderId: result,
+            orderId: result.orderId,
             leadId: activeOrder.leadId,
           });
         }
@@ -872,6 +912,7 @@ const ProductData = (props: ProductDataPropType) => {
       <div className="">
         <div className="" style={{ height: "480px" }}>
           <DataTable
+            id="lineItems"
             className="rounded-md"
             rowKey={(record: any) =>
               `${record.itemCode}+${record.batchInfo.batchNo}`

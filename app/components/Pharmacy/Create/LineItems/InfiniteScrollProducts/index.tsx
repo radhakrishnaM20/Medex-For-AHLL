@@ -32,7 +32,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
   }
 
 
-  const handleChange = (e: any): any => {
+  const handleChange = async(e: any): Promise<any> => {
     if (e.length > 2) {
       let filter = productsInFacility.filter((item: any) => item.label.toLowerCase().includes(e.toLowerCase()));
       return [...filter];
@@ -44,7 +44,8 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
     <>
       <DebounceSelect
         value={value}
-        placeholder={"Search and Select the Item"}
+        noFoundContent={"No Items Found"}
+        placeholder={"Search and Select an Item"}
         fetchOptions={handleChange}
         debounceTimeout={500}
         disabled={props.disabled}
@@ -58,6 +59,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
           setOptions([...productsInFacility]);
           setValue(null);
         }}
+        
         className={props.className}
       />
       <ProductData
