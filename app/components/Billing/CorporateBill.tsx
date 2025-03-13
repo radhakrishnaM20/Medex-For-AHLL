@@ -70,6 +70,8 @@ const CorporateBill = () => {
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
+      facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
     });
   const [shown, setShown] = useState(false);
   const [creditNoteId, setCreditNoteId] = useState<any>();
