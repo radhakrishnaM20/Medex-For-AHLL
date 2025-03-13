@@ -379,7 +379,7 @@ const BillCancelAction = ({
       facilityInfo: {
         facilityId: ApiData?.facilityInfo?.facilityId,
         facilityName: ApiData?.facilityInfo?.facilityName,
-        facilityType: "",
+        facilityType: ApiData?.facilityInfo?.facilityType,
       },
       lineItems: ApiData?.lineItems,
       rateCardInfo: ApiData?.rateCardInfo,
