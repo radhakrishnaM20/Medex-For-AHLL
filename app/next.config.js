@@ -6,7 +6,6 @@ module.exports = {
     ignoreDuringBuilds: true,
   },
   reactStrictMode: true,
-  use: ['@svgr/webpack'],
   experimental: {
     outputStandalone: true,
   },
