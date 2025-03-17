@@ -60,7 +60,6 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     getValues,
     setValue,
     reset,
-    setValue,
     formState: { errors },
   } = useForm();
   const [loading, setLoading] = useState(false);
