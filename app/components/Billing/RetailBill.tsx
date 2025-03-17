@@ -90,6 +90,8 @@ const RetailBill = () => {
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
+      facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
     });
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
   const leadId = router?.query?.leadId;
