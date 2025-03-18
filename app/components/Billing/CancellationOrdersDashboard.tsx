@@ -14,8 +14,6 @@ import "react-date-range/dist/theme/default.css";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
 import ordersService from "../../services/orders.service";
-import OrderStatus from "./OrdersStatus";
-// import * as moment from "moment";
 
 function CancellationOrdersDashboard() {
   const [cancellationInProgress, setCancellationInProgress] = useState([]);

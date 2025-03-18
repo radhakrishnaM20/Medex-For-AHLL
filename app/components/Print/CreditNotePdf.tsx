@@ -19,6 +19,8 @@ import Loader from "../Billing/Loader";
 import moment from "moment";
 import ordersService from "../../services/orders.service";
 import { CreditFor, MedexOrderType } from "../../models/MedexOrder";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import { roundToTwo } from "../../utilities/commons";
 import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
 
 const CreditNotePdf = ({
@@ -32,6 +34,7 @@ const CreditNotePdf = ({
   const { orderId, authToken, creditNoteDownload }: any = useRouter().query;
   const router = useRouter();
   const [crNoteId, setCrNoteId] = useState(creditNoteID);
+  const pharmacyOrdersService = new PharmacyOrdersService();
   //const creditNoteId  = router.query?.creditNoteId;
   const exchangeToken = localStorage.getItem("exchangeToken");
   const [headerPref, setHeadePref] = useState<any>();
@@ -52,7 +55,6 @@ const CreditNotePdf = ({
   const [userSignature, setUserSignature] = useState<any>();
   const [refundedInfoState, setRefundedInfoState] = useState<any>();
 
-
   const CreditNoteData = () => {
     const data = creditNoteService
       .getCreditNoteByCreditNoteId(
@@ -62,9 +64,7 @@ const CreditNotePdf = ({
       .then(async (response) => {
         setCreditNote(response?.data?.CreditNote);
 
-        if (
-          response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER
-        ) {
+        if (response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER) {
           setIsCreditNoteFromValueTransfer(true);
         }
         if (response?.data?.CreditNote?.creditFor === CreditFor.POSTBILL) {
@@ -82,12 +82,14 @@ const CreditNotePdf = ({
         }));
         // console.log(response?.data?.CreditNote, "response?.data?.CreditNote")
         //setRefundedInfoState(response?.data?.CreditNote?.map((element: any) => element?.refundedInfo?.map((item: any) => (item))));
-        setRefundedInfoState(response?.data?.CreditNote?.refundedInfo)
+        setRefundedInfoState(response?.data?.CreditNote?.refundedInfo);
 
-        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+        let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy
+          ? response?.data?.CreditNote?.metaInfo?.updatedBy
+          : response?.data?.CreditNote?.metaInfo?.createdBy;
         await iamService.getSignature(resourceId, authToken).then((res) => {
-          setUserSignature({ ...res?.data?.resource })
-        })
+          setUserSignature({ ...res?.data?.resource });
+        });
       })
       .catch((err) => {
         // console.log(err);
@@ -102,8 +104,16 @@ const CreditNotePdf = ({
         authToken
       )
       .then(async (response) => {
-        await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
-        setOrdersData(response?.data?.order);
+        if (response?.data?.order) {
+          await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
+          setOrdersData(response?.data?.order);
+        } else {
+          let result: any = await pharmacyOrdersService.getOrders({
+            orderId: orderId,
+          });
+          await HeaderFun(result?.facilityInfo?.facilityId);
+          setOrdersData(result);
+        }
       })
       .catch((err) => {
         // console.log(err);
@@ -165,9 +175,11 @@ const CreditNotePdf = ({
 
   const sendWindowUrl = async () => {
     setLoading(true);
-    let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN
-      }/print/creditNotePdf?orderId=${orderId ? orderId : creditNoteID
-      }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}&creditNoteDownload=true`;
+    let windowUrl = `${
+      process.env.NEXT_PUBLIC_AUTH0_ORIGIN
+    }/print/creditNotePdf?orderId=${
+      orderId ? orderId : creditNoteID
+    }&creditNoteId=${creditNoteID}&authToken=${exchangeToken}&creditNoteDownload=true`;
 
     let crNote = await blobService
       .sendWindowurl(windowUrl)
@@ -325,8 +337,9 @@ const CreditNotePdf = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
-        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -339,6 +352,84 @@ const CreditNotePdf = ({
     let item = e.replaceAll("_", " ");
     return item;
   };
+
+  function renderReturnQuantity(item: any, type: string) {
+    if (ordersData.billType !== "credit_bill") {
+      let itemsList = [...item.returnedQuantityInfo].reverse();
+      let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
+      switch (type) {
+        case "price": {
+          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          return roundToTwo(price).toFixed(2);
+        }
+        case "tax": {
+          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (Number(item.batchInfo.gstPer)/100 * price *
+                  (100 - item.discountInfo.discount)) /
+                100
+              ).toFixed(2);
+            } else {
+              return (price - item.discountInfo.discount) * (Number(item.batchInfo.gstPer)/100);
+            }
+          } else {
+            return (Number(item.batchInfo.gstPer)/100 * price).toFixed(2);
+          }
+        }
+        case "discount": {
+          let price = roundToTwo(Number(item.unitPrice) * returnItem.refundQuantity);
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (price * (item.discountInfo.discount/100))
+              ).toFixed(2);
+            } else {
+              return (item.discountInfo.discount);
+            }
+          } else {
+            return "0.00";
+          }
+        }
+        case "total": {
+          let priceAmt = Number(item.unitPrice) * returnItem.refundQuantity;
+          if (item.discountInfo.discount > 0) {
+            if (item.discountInfo.discountType === "PERCENTAGE") {
+              return (
+                (priceAmt *
+                  (100 - item.discountInfo.discount)/100)
+              ).toFixed(2);
+            } else {
+              return (priceAmt - item.discountInfo.discount).toFixed(2);
+            }
+          } else {
+            return (Number(item.unitPrice) * returnItem.refundQuantity).toFixed(2);
+          }
+        }
+        default:
+          break;
+      }
+    }
+  }
+
+  function renderTax(item: any, type: string) {
+    let totalAmount = item.quantity * Number(item.unitPrice);
+    let taxPercent = totalAmount * (Number(item.batchInfo.gstPer)/100);
+    if (item.discountInfo.discount > 0) {
+      if (item.discountInfo.discountType === "PERCENTAGE") {
+        return (
+          (taxPercent *
+            (100 - item.discountInfo.discount)) /
+          100
+        ).toFixed(2);
+      } else {
+        return ((totalAmount - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
+      }
+    } else {
+      return taxPercent.toFixed(2);
+    }
+  }
 
   const beforePrint = () => {
     let printContents: any = document.getElementById("data")?.innerHTML;
@@ -391,7 +482,7 @@ const CreditNotePdf = ({
                       </div>
                       {isCreditNoteFromValueTransfer ? (
                         ordersData?.orderType ===
-                          MedexOrderType.CORPORATE_AGREEMENT ? (
+                        MedexOrderType.CORPORATE_AGREEMENT ? (
                           <div className="text-center ml-8">
                             <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
                               Credit Note from Value Transfer
@@ -411,7 +502,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       ) : ordersData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT ? (
+                        MedexOrderType.CORPORATE_AGREEMENT || ordersData?.billType === "credit_bill" ? (
                         <div className="text-center ml-8">
                           <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
                             Credit Note
@@ -466,6 +557,8 @@ const CreditNotePdf = ({
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {ordersData?.customerInfo?.fullName
                                 ? ordersData?.customerInfo?.fullName
+                                : ordersData?.customerInfo?.appUserInfo?.fullName
+                                ? ordersData?.customerInfo?.appUserInfo?.fullName
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
@@ -477,18 +570,22 @@ const CreditNotePdf = ({
                               /{" "}
                               {ordersData?.customerInfo?.gender
                                 ? ordersData?.customerInfo?.gender
+                                : ordersData?.customerInfo?.appUserInfo?.gender
+                                ? ordersData?.customerInfo?.appUserInfo?.gender
                                 : "--"}{" "}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.customerInfo?.phone
                                 ? ordersData?.customerInfo?.phone
+                                : ordersData?.customerInfo?.appUserInfo?.mobileNumber
+                                ? ordersData?.customerInfo?.appUserInfo?.mobileNumber
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                               {" "}
                               {ordersData?.customerInfo?.address
                                 ? ordersData?.customerInfo?.address
-                                : "--"}
+                                : (ordersData?.customerInfo?.appUserInfo?.temporaryAddress?.address === "undefined" ? "--" : ordersData?.customerInfo?.appUserInfo?.temporaryAddress?.address)}
                             </div>
                             <div className="lg:text-xs print:text-[.6rem] font-serif">
                               {ordersData?.customerInfo?.appUserDisplayId
@@ -515,7 +612,7 @@ const CreditNotePdf = ({
                               Center
                             </div>
                             {ordersData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                 Emp No/Auth Code
                               </div>
@@ -538,7 +635,7 @@ const CreditNotePdf = ({
                               :
                             </div>
                             {ordersData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.6rem]">
                                 :
                               </div>
@@ -570,7 +667,7 @@ const CreditNotePdf = ({
                                 : "--"}
                             </div>
                             {ordersData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                            MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.6rem] font-serif">
                                 {ordersData?.employerInfo?.employeeId
                                   ? ordersData?.employerInfo?.employeeId
@@ -600,13 +697,13 @@ const CreditNotePdf = ({
                                 Price
                               </th>
                               {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                 <th className="pl-2 text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                   Discount Amt
                                 </th>
                               )}
                               {ordersData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <th
                                   scope="col"
                                   className="pl-2 text-right font-semibold lg:text-xs print:text-[.6rem] font-serif"
@@ -644,71 +741,88 @@ const CreditNotePdf = ({
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.price)
-                                      ? (item?.price).toFixed(2)
-                                      : item?.price + ".00" || "0.00"}
+                                    {ordersData?.orderType.includes("pharmacy") ? (
+                                      <>
+                                        {(
+                                          Number(item.unitPrice) * item.quantity
+                                        ).toFixed(2)}
+                                      </>
+                                    ) : (
+                                      <>
+                                        {isFloat(item?.price)
+                                          ? (item?.price).toFixed(2)
+                                          : item?.price + ".00" || "0.00"}
+                                      </>
+                                    )}
                                   </td>
                                   {ordersData?.orderType ===
-                                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
-                                      {isFloat(
-                                        (item?.price + item?.taxAmount) - item?.totalAfterDiscount
-                                      )
-                                        ? Number(
-                                          (item?.price + item?.taxAmount) -
-                                          item?.totalAfterDiscount
-                                        ).toFixed(2)
-                                        : (item?.price + item?.taxAmount) -
-                                          item?.totalAfterDiscount >
-                                          0
-                                          ? Number(
-                                            (item?.price + item?.taxAmount) -
-                                            item?.totalAfterDiscount
-                                          ) + ".00"
-                                          : "0.00"}
+                                      {ordersData?.orderType.includes("pharmacy") ? (
+                                        <>
+                                          { Number(item?.netValue - item?.totalAfterDiscount).toFixed(2)}
+                                        </>
+                                      ) : (
+                                        <>
+                                          {isFloat(
+                                            item?.price -
+                                              item?.totalAfterDiscount
+                                          )
+                                            ? Number(
+                                                item?.price -
+                                                  item?.totalAfterDiscount
+                                              ).toFixed(2)
+                                            : item?.price -
+                                                item?.totalAfterDiscount >
+                                              0
+                                            ? Number(
+                                                item?.price -
+                                                  item?.totalAfterDiscount
+                                              ) + ".00"
+                                            : "0.00"}
+                                        </>
+                                      )}
                                     </td>
                                   )}
-                                  {/* {console.log(
-                                    isFloat(Number(item?.taxAmount))
-                                      ? Number(item?.taxAmount).toFixed(2)
-                                      : Number(item?.taxAmount) + ".00" ||
-                                      "0.00",
-                                    "taxAmount"
-                                  )} */}
                                   {ordersData?.orderType ===
-                                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                                  MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="text-right pl-2  lg:text-xs print:text-[.6rem] font-serif">
                                       {isFloat(Number(item?.sponsorshipAmount))
                                         ? Number(
-                                          item?.sponsorshipAmount
-                                        ).toFixed(2)
+                                            item?.sponsorshipAmount
+                                          ).toFixed(2)
                                         : Number(item?.sponsorshipAmount) +
-                                        ".00" || "0.00"}
+                                            ".00" || "0.00"}
                                       <span>
                                         ({item?.sponsorshipInfo?.sponsorship}%)
                                       </span>
                                     </td>
                                   ) : null}
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {isFloat(Number(item?.taxAmount))
-                                      ? Number(item?.taxAmount).toFixed(2)
-                                      : Number(item?.taxAmount) + ".00" ||
-                                      "0.00"}
+                                    {
+                                      ordersData?.orderType.includes("pharmacy") ? renderTax(item, "tax") :
+                                    <>
+                                      {isFloat(Number(item?.taxAmount))
+                                        ? Number(item?.taxAmount).toFixed(2)
+                                        : Number(item?.taxAmount) + ".00" ||
+                                          "0.00"}
+                                    </>
+                                    }
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                     {isFloat(Number(item?.totalAfterDiscount))
                                       ? Number(
-                                        item?.totalAfterDiscount
-                                      ).toFixed(2)
+                                          item?.totalAfterDiscount
+                                        ).toFixed(2)
                                       : Number(item?.totalAfterDiscount) +
-                                      ".00" || "0.00"}
+                                          ".00" || "0.00"}
                                   </td>
                                 </tr>
                               )
                             )}
                           </tbody>
                         </table>
-                        <div className="pt-3">
+                        { ordersData?.billType !== "credit_bill" && <div className="pt-3">
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
@@ -719,8 +833,8 @@ const CreditNotePdf = ({
                                   {isCreditNoteFromValueTransfer
                                     ? "Value Transferred Items"
                                     : isCreditNoteFromPostBill
-                                      ? "PostBill Items"
-                                      : "Cancelled Item Details"}
+                                    ? "PostBill Items"
+                                    : (ordersData?.orderType.includes("pharmacy") ? "Returned Item Details" : "Cancelled Item Details")}
                                 </th>
                                 <th className="text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                   Unit Price
@@ -732,13 +846,13 @@ const CreditNotePdf = ({
                                   Price
                                 </th>
                                 {ordersData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                   <th className="pl-2 text-right font-semibold lg:text-xs print:text-[.6rem] font-serif">
                                     Discount Amt
                                   </th>
                                 )}
                                 {ordersData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? (
+                                MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <th
                                     scope="col"
                                     className="pl-2 text-right font-semibold lg:text-xs print:text-[.6rem] font-serif"
@@ -772,51 +886,71 @@ const CreditNotePdf = ({
                                       {isFloat(Number(item?.unitPrice))
                                         ? Number(item?.unitPrice).toFixed(2)
                                         : Number(item?.unitPrice) + ".00" ||
-                                        "0.00"}
+                                          "0.00"}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {item?.quantity ? item?.quantity : "--"}
+                                      {ordersData?.orderType.includes("pharmacy")
+                                        ?  ordersData?.billType === "credit_bill" ? item.quantity : (item?.returnedQuantityInfo?.[
+                                            item?.returnedQuantityInfo?.length - 1
+                                          ]?.refundQuantity)
+                                        : item?.quantity
+                                        ? item?.quantity
+                                        : "--"}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {isFloat(Number(item?.price))
-                                        ? Number(item?.price).toFixed(2)
-                                        : Number(item?.price) + ".00" || "0.00"}
+                                      {ordersData?.orderType.includes("pharmacy") ? (
+                                        <>
+                                          {renderReturnQuantity(item, "price")}
+                                        </>
+                                      ) : (
+                                        <>
+                                          {isFloat(Number(item?.price))
+                                            ? Number(item?.price).toFixed(2)
+                                            : Number(item?.price) + ".00" ||
+                                              "0.00"}
+                                        </>
+                                      )}
                                     </td>
                                     {ordersData?.orderType ===
-                                      MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                                    MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                       <td className="text-right pl-2 lg:text-xs print:text-[.6rem]  font-serif">
-                                        {isFloat(
-                                          Number(
-                                            (item?.price + item?.taxAmount) -
-                                            item?.totalAfterDiscount
-                                          )
-                                        )
-                                          ? Number(
-                                            (item?.price + item?.taxAmount) -
-                                            item?.totalAfterDiscount
-                                          ).toFixed(2)
-                                          : Number(
-                                            (item?.price + item?.taxAmount) -
-                                            item?.totalAfterDiscount
-                                          ) > 0
-                                            ? Number(
-                                              (item?.price + item?.taxAmount) -
-                                              item?.totalAfterDiscount
-                                            ) + ".00"
-                                            : "0.00"}
+                                        {ordersData?.orderType.includes("pharmacy") ? (
+                                          <>
+                                            {renderReturnQuantity(item, "discount")}
+                                          </>
+                                        ) : (
+                                          <>
+                                            {isFloat(
+                                              item?.price -
+                                                item?.totalAfterDiscount
+                                            )
+                                              ? Number(
+                                                  item?.price -
+                                                    item?.totalAfterDiscount
+                                                ).toFixed(2)
+                                              : item?.price -
+                                                  item?.totalAfterDiscount >
+                                                0
+                                              ? Number(
+                                                  item?.price -
+                                                    item?.totalAfterDiscount
+                                                ) + ".00"
+                                              : "0.00"}
+                                          </>
+                                        )}
                                       </td>
                                     )}
                                     {ordersData?.orderType ===
-                                      MedexOrderType.CORPORATE_AGREEMENT ? (
+                                    MedexOrderType.CORPORATE_AGREEMENT ? (
                                       <td className="text-right pl-2  lg:text-xs print:text-[.6rem] font-serif">
                                         {isFloat(
                                           Number(item?.sponsorshipAmount)
                                         )
                                           ? Number(
-                                            item?.sponsorshipAmount
-                                          ).toFixed(2)
+                                              item?.sponsorshipAmount
+                                            ).toFixed(2)
                                           : Number(item?.sponsorshipAmount) +
-                                          ".00" || "0.00"}
+                                              ".00" || "0.00"}
                                         <span>
                                           ({item?.sponsorshipInfo?.sponsorship}
                                           %)
@@ -824,25 +958,41 @@ const CreditNotePdf = ({
                                       </td>
                                     ) : null}
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {isFloat(Number(item?.taxAmount))
-                                        ? Number(item?.taxAmount).toFixed(2)
-                                        : Number(item?.taxAmount) + ".00" ||
-                                        "0.00"}
+                                      {ordersData?.orderType.includes("pharmacy") ? (
+                                        <>{renderReturnQuantity(item, "tax")}</>
+                                      ) : (
+                                        <>
+                                          {isFloat(Number(item?.taxAmount))
+                                            ? Number(item?.taxAmount).toFixed(2)
+                                            : Number(item?.taxAmount) + ".00" ||
+                                              "0.00"}
+                                        </>
+                                      )}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                      {isFloat(Number(item?.totalAfterDiscount))
-                                        ? Number(
-                                          item?.totalAfterDiscount
-                                        ).toFixed(2)
-                                        : Number(item?.totalAfterDiscount) +
-                                        ".00" || "0.00"}
+                                      {ordersData?.orderType.includes("pharmacy") ? (
+                                        <>
+                                          {renderReturnQuantity(item, "total")}
+                                        </>
+                                      ) : (
+                                        <>
+                                          {isFloat(
+                                            Number(item?.totalAfterDiscount)
+                                          )
+                                            ? Number(
+                                                item?.totalAfterDiscount
+                                              ).toFixed(2)
+                                            : Number(item?.totalAfterDiscount) +
+                                                ".00" || "0.00"}
+                                        </>
+                                      )}
                                     </td>
                                   </tr>
                                 )
                               )}
                             </tbody>
                           </table>
-                        </div>
+                        </div>}
                       </div>
                       <div className="flex justify-between lg:mt-6 print:pt-2 break-inside-avoid">
                         <div>
@@ -884,7 +1034,7 @@ const CreditNotePdf = ({
                                     </div>
                                     <div className="lg:w-20 print:w-16  pl-3 lg:text-xs print:text-[.6rem] break-words font-serif text-left">
                                       {data?.paymentMethod ===
-                                        "medex_patientDeposit"
+                                      "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
@@ -893,10 +1043,10 @@ const CreditNotePdf = ({
                                         Number(data?.paymentAmount / 100)
                                       )
                                         ? Number(
-                                          data?.paymentAmount / 100
-                                        ).toFixed(2)
+                                            data?.paymentAmount / 100
+                                          ).toFixed(2)
                                         : Number(data?.paymentAmount) / 100 +
-                                        ".00" || "0.00"}
+                                            ".00" || "0.00"}
                                     </div>
                                   </div>
                                 )
@@ -924,10 +1074,10 @@ const CreditNotePdf = ({
                             </>
                           </div>
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
-                            Refund
+                            { ordersData?.billType === "credit_bill" ? "Credit" : "Refund"}
                           </div>
                           {/* {console.log(refundedInfoState, "refundedInfoState")} */}
-                          {refundedInfoState?.length ?
+                          {refundedInfoState?.length ? (
                             refundedInfoState?.map((context: any) => (
                               <div className="flex lg:pt-2 print:pt-1">
                                 <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
@@ -947,11 +1097,11 @@ const CreditNotePdf = ({
                                   {isFloat(Number(context?.refundedAmount))
                                     ? Number(context?.refundedAmount).toFixed(2)
                                     : Number(context?.refundedAmount) + ".00" ||
-                                    "0.00"}
+                                      "0.00"}
                                 </div>
                               </div>
                             ))
-                            :
+                          ) : (
                             <div className="flex lg:pt-2 print:pt-1">
                               <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
                                 {creditNote?.creditTo?.clientType
@@ -975,18 +1125,18 @@ const CreditNotePdf = ({
                                         : "--"
                                       : item?.refundedMode ===
                                         "medex_patientDeposit"
-                                        ? "Deposit" + " "
-                                        : item?.refundedMode + ","
+                                      ? "Deposit" + " "
+                                      : item?.refundedMode + ","
                                 )}
                               </div>
                               <div className="print:pl-8 lg:pl-10 lg:text-xs print:text-[.6rem] font-serif text-right">
                                 {isFloat(Number(creditNote?.creditAmount))
                                   ? Number(creditNote?.creditAmount).toFixed(2)
                                   : Number(creditNote?.creditAmount) + ".00" ||
-                                  "0.00"}
+                                    "0.00"}
                               </div>
                             </div>
-                          }
+                          )}
                         </div>
                         <div className="flex lg:m-2 print:pt-1">
                           <div className="flex">
@@ -1014,29 +1164,36 @@ const CreditNotePdf = ({
                             </div>
                             <div className="">
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
+                              { ordersData?.orderType.includes("pharmacy") ? <>{(ordersData?.totalAmount).toFixed(2)}</> : <>
                                 {creditNote?.totalAmount
                                   ? isFloat(Number(creditNote?.totalAmount))
                                     ? Number(creditNote?.totalAmount).toFixed(2)
                                     : Number(creditNote?.totalAmount) + ".00"
                                   : "0.00"}
+                              </>}
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
+                                {
+                                  ordersData?.orderType.includes("pharmacy") ? <>{(ordersData?.totalAfterDiscount).toFixed(2)}</> :
+                                <>
                                 {creditNote?.totalAfterDiscount
                                   ? isFloat(
-                                    Number(creditNote?.totalAfterDiscount)
-                                  )
+                                      Number(creditNote?.totalAfterDiscount)
+                                    )
                                     ? Number(
-                                      creditNote?.totalAfterDiscount
-                                    ).toFixed(2)
+                                        creditNote?.totalAfterDiscount
+                                      ).toFixed(2)
                                     : Number(creditNote?.totalAfterDiscount) +
-                                    ".00"
+                                      ".00"
                                   : "0.00"}
+                              </>
+                                }
                               </div>
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-2">
                                 {isFloat(Number(creditNote?.creditAmount))
                                   ? Number(creditNote?.creditAmount).toFixed(2)
                                   : Number(creditNote?.creditAmount) + ".00" ||
-                                  "0.00"}
+                                    "0.00"}
                                 {/* {item?.totalAfterDiscount ? Math.round(item?.totalAfterDiscount) : "--"} */}
                               </div>
                             </div>

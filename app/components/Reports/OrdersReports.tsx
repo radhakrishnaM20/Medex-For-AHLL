@@ -954,7 +954,7 @@ function OrdersReports() {
               </div>
             ) : null} */}
             {reportSelected ?
-              <div className='flex flex-col mt-2 '>
+              <div className='flex flex-col mt-2' id="reportFacilitySelect">
                 <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
                 <Select
                   mode="multiple"

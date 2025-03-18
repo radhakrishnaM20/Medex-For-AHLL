@@ -202,7 +202,6 @@ function ApplyDiscount({
 
   const onChangePercentageHandler = (event: any) => {
     // clearDiscount(false)
-    // debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
@@ -352,6 +351,14 @@ function ApplyDiscount({
 
           // console.log("item-SKU", discObject?.[j]);
         }
+        // based on pharmacy
+        else if (
+          discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.PHARMACY
+        ) {
+          discountValue = discObject?.[j]?.discountValue;
+          discountType = discObject?.[j]?.discountType;
+          discountRule = discObject?.[j];
+        }
         if (discObject?.length === j + 1) {
           // console.log(
           //   discountType,
@@ -485,7 +492,6 @@ function ApplyDiscount({
     const planInfo = await iamService.getDiscountPlanInfo(
       item?.planId ? item?.planId : item?.id
     );
-    // debugger;
     tempDiscountInfo.isApprovalRequired =
       planInfo?.data?.discountPlan?.isApprovalRequired;
     tempDiscountInfo.isDocumentsRequired =
@@ -503,7 +509,6 @@ function ApplyDiscount({
     tempApiData.discountInfo = tempDiscountInfo;
 
     setDiscountInfo({ ...planInfo?.data?.discountPlan });
-    // console.log(tableItemData, "tempTableItemData-123456");
 
     for (const lineItem of tableItemData) {
       // debugger;
@@ -522,8 +527,23 @@ function ApplyDiscount({
         lineItem.discountInfo.discountRule = discountRule;
         tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
       }
-      // setTableItemData([...tableItemData]);
+      // return item;
     }
+    
+    // for (const lineItem of tableItemData) {
+    //   console.log(lineItem?.discountInfo, "lineItem.discountInfolineItem.discountInfo");
+    //   if (lineItem?.discountInfo?.isDiscountApplicable === true) {
+    //     const { discountType, discountValue, discountRule } =
+    //       await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
+
+    //     lineItem.discountInfo.discountType = discountType
+    //       ? discountType
+    //       : DiscountType?.PERCENTAGE;
+    //     lineItem.discountInfo.discount = discountValue ? discountValue : 0;
+    //     lineItem.discountInfo.discountRule = discountRule;
+    //     tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
+    //   }
+    // }
 
     let tempTableItemData = [...tableItemData];
     let appliedDiscountRuleCount = 0
@@ -534,7 +554,7 @@ function ApplyDiscount({
     if (appliedDiscountRuleCount) {
       let priceOfItemLessThanDiscount = false;
 
-      tableItemData?.map((res) => {
+      tableItemData?.map((res:any) => {
         if (res?.itemType == Sku_Type.REGISTRATION && res?.isWaivedOff === true) {
           res.isDiscountApplicable = true;
           res.discountInfo.discountType = DiscountType.PERCENTAGE;
@@ -842,7 +862,7 @@ function ApplyDiscount({
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
           // !disable &&
           apiSchemaData?.discountInfo?.discountStatus !==
-          DiscountStatus.approved) ? <div >
+          DiscountStatus.approved) ? <div>
           <div className="align-middle">
             <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
               Select Discount Type

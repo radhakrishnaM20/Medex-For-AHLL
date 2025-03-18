@@ -174,7 +174,6 @@ const RefundModel = ({}: any) => {
         if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card") || res?.data?.CreditNote?.creditTo?.paymentMode?.includes("card")) {
           setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
         } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
-
         }
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap(
           (innerArray: any) => innerArray

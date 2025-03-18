@@ -9,6 +9,7 @@ import ordersService from "../../services/orders.service";
 import { v4 as uuidv4 } from "uuid";
 import moment from "moment";
 import { NextRouter, useRouter } from "next/router";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 const defauiltErr = { paymentMode: false,
   referenceNo: false,
@@ -23,6 +24,7 @@ const EditPaymentModeComponent = (props: any) => {
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
+  const pharmacyOrdersService = new PharmacyOrdersService();
   const [inputVals, setInputVals] = useState<any>({
     paymentMode: "",
     referenceNo: null,
@@ -95,6 +97,10 @@ const EditPaymentModeComponent = (props: any) => {
       let orderId: string = apiSchemaData.orderId;
       let resultInfo: any = await ordersService.getOrderByOrderId(orderId, decodedTokenInfo.facility.facilityId);
       let data: any = resultInfo.data.order;
+      if (data === null) {
+        let response: any = await pharmacyOrdersService.getOrders({ orderId: orderId });
+        data = response;
+      };
       let changeLogText: string = "";
       let paymentsInfo: any[] = [ ...data.payments ];
       paymentsInfo = paymentsInfo.map((item: any) => {
@@ -111,11 +117,16 @@ const EditPaymentModeComponent = (props: any) => {
           return { ...item };
         }
       });
-      data = {
+      let payload = {
         changelog: [...data.changelog, { status: "Payment mode updated", updatedAt: moment().unix(), updatedBy: decodedTokenInfo.sub, emailId: decodedTokenInfo.email, remarks: changeLogText }],
         payments: [...paymentsInfo]
       };
-      let result: any = await ordersService.updatePaymentMode(orderId, {order: data});
+      let result: any;
+      if (data.orderType.includes("pharmacy")) {
+        result = await pharmacyOrdersService.updateOrder(payload, orderId);
+      } else {
+        result = await ordersService.updatePaymentMode(orderId, {order: payload});
+      }
       if (result) {
         setIsOpen({
           isOpen: false,

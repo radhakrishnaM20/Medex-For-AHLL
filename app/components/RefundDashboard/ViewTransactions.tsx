@@ -8,11 +8,13 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Printer } from "heroicons-react";
 import { useRouter } from "next/router";
 import { PAYMENT_MODES } from "../../constants";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 
 function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }: any) {
 // console.log("creditNoteAPIData",creditNoteAPIData)
   const [transactions, setTransactions] = useState([]);
+  const pharmacyOrders = new PharmacyOrdersService();
 
   //const { authToken }: any = useRouter().query;
   const authToken = localStorage?.getItem("exchangeToken")
@@ -21,8 +23,7 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
     (state: any) => state.loggedInUserInfo
   );
   const deposit = async () => {
-    if (creditNoteAPIData?.orderId) {
-
+    if (creditNoteAPIData?.orderId && creditNoteAPIData?.orderType !== "pharmacy") {
       let medexOrder = await ordersService.getOrderByOrderId(
         creditNoteAPIData?.orderId,creditNoteAPIData?.facilityInfo?.facilityId
         //loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -37,6 +38,17 @@ function ViewDepositTransactions({ depositId, creditNoteAPIData, show, setShow }
         // setIsCombinedPaymentDone(true)
       }
 
+    } else {
+      let medexOrder = await pharmacyOrders.getOrders({ orderId: creditNoteAPIData?.orderId });
+      setPaymentDetails(() => medexOrder?.payments)
+      const paymentDoneWithoutLoyaltyAndDeposit = medexOrder?.payments?.filter((item: any) => {
+        if (item.paymentMethod !== PAYMENT_MODES?.MEDEX_PATIENTDEPOSIT && item.paymentMethod !== PAYMENT_MODES?.LOYALTYPOINT) {
+          return item
+        }
+      })
+      if (paymentDoneWithoutLoyaltyAndDeposit?.length) {
+        // setIsCombinedPaymentDone(true)
+      }
     }
     if (creditNoteAPIData?.depositId) {
       const obj = await depositservice

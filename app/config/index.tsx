@@ -59,7 +59,8 @@ class CONFIG {
           getPackagesByAgreementIdAndPackages: "sponsor/agreements/getPackagesByAgreement",
         },
         discounts: {
-          getDiscountPlanInfo: "discount/plans/"
+          getDiscountPlanInfo: "discount/plans/",
+          getPharmacyDiscountPlans: "discount/plans/pharmacy"
         },
 
         ratecards: {
@@ -69,7 +70,8 @@ class CONFIG {
           skuSubGroup: "ratecards/skuSubGroups",
         },
         referrals: {
-          listReferrals: "referrals"
+          listReferrals: "referrals",
+          addReferral:"referrals/add"
         },
 
         sku: {
@@ -155,6 +157,10 @@ class CONFIG {
           family: "users/family/tags/add",
           getFamilyMember: "users/family/tags"
 
+        },
+        pharmacyUsers: {
+          addUser: "pharmacyusers/add",
+          getUsers: "pharmacyusers"
         },
         familyTags: {
           tagsAdd: "tags/add",
@@ -485,6 +491,20 @@ class CONFIG {
         },
         emrResource: {
           getResourceFromEMR: 'emr/list?'
+        },
+        pharmacyOrders: {
+          getOrders: "pharmacyorders",
+          getEMRLeads: "pharmacyorders/leads",
+          updateEMRleads: "pharmacyorders/leads",
+          getDueOrders: "pharmacyorders/due",
+          getStatistics: "pharmacyorders/statistics",
+          createOrder: "pharmacyorders/create",
+          updateOrder: "pharmacyorders/update",
+          createCreditBill: "pharmacyorders/create/credit-bill",
+          updateCreditBill: "pharmacyorders/update/credit-bill"
+        },
+        pharmacyOrderWebhook: {
+          checkoutWebhook: "pharmacyorders-webhook/checkout"
         }
       }
     };
@@ -564,6 +584,11 @@ class CONFIG {
         report_columns: "SupplyChainManagement/report_columns",
         report_data: "SupplyChainManagement/report_data",
         emp_access_stores: "/SupplyChainManagement/emp_access_stores",
+        pharmacy_item_by_location: "get_item_masters_by_location",
+        pharmacy_item_search_by_location: "get_item_masters_by_loc_search",
+        pharmacy_available_item_quantity: "available_item_qty",
+        pharmacy_item_consumption: "consumption_item_qty",
+        pharmacy_item_return: "consumption_upon_return",
         emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
         emp_sub_access_stores:"/SupplyChainManagement/emp_sub_access_stores",
         emp_carecenters_access:"/SupplyChainManagement/emp_carecenters_access",

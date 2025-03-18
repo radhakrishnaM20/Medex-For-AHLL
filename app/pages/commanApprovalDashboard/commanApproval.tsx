@@ -4,10 +4,12 @@ import "react-tabs/style/react-tabs.css";
 import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
+import CommonPharmacyApprovalDashboard from "../../components/CommanApprovalDashboard/CommonPharmacyApprovalDashboard";
 
 class TabNames {
   static ORDERS = "Orders";
   static DEPOSITS = "Deposits";
+  static PHARMACY = "Pharmacy Orders";
 }
 
 
@@ -16,6 +18,7 @@ const commanApproval = () => {
   const [tabs, setTabs] = useState([
     { name: TabNames.ORDERS, href: "#", current: true,value:"isOrdersApprovalEnable"},
     { name: TabNames.DEPOSITS, href: "#", current: false ,value:"isDepositsApprovalEnable"},
+    { name: TabNames.PHARMACY, href: "#", current: false, value: "isPharmacyApprovalsEnable" }
   ]);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
@@ -62,6 +65,8 @@ const commanApproval = () => {
         return <CommanOrderApprovalDashboard />;
       case TabNames.DEPOSITS:
         return <CommanDepositApprovalDashboard />;
+      case TabNames.PHARMACY:
+        return <CommonPharmacyApprovalDashboard />;
     }
   };
 

@@ -46,6 +46,7 @@ import TemplateContentWthoutSignature from "./TemplateContentWthoutSignature";
 import UserPopup from "./UserPopup";
 import OrdersService from "../../services/orders.service";
 import Model from "../Billing/model";
+
 import { setMonth, setYear } from "date-fns";
 import { Radio } from "antd";
 import PhoneInput from 'react-phone-input-2';
@@ -57,8 +58,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     handleSubmit,
     control,
     getValues,
-    reset,
     setValue,
+    reset,
     formState: { errors },
   } = useForm();
   const [loading, setLoading] = useState(false);
@@ -873,8 +874,15 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
+    if (commMobileNum === "alternate") {
+      if (e?.altMobileNumber === undefined || e?.altMobileNumber?.length !== 10) {
+        setAlertMessage("Alternate Mobile Number is required if selected as the Communication Mobile Number");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
 
-    // console.log(ageDay);
     if (
       (router?.query?.registrationType?.toLowerCase() === "capappointment" ||
         router?.query?.registrationType?.toLowerCase() === "cap") &&
@@ -2236,6 +2244,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router?.query?.prismUHId) {
       // let dob = dateNew(schemaData?.appUserInfo?.dobInEpoch);
       // getAge(dob);
+      setValue("communicationMobileType", schemaData?.appUserInfo?.communicationMobileType)
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
       calculateAge(patient?.appUserInfo?.dob);
       // dobInEpochToAge(dob);
@@ -8550,7 +8559,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             type="text"
                             pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
                             name="mothersName"
-                            maxLength="50"
+                            maxlength="50"
                             placeholder="Mother's Maiden Name"
                             onChangeCapture={(e) => MaidenName(e)}
                             className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"

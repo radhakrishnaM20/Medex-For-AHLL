@@ -32,6 +32,9 @@
 #nprogress {
     pointer-events: none;
 }
+.z-9 {
+    z-index: 9 !important;
+}
 
 #nprogress .bar {
     background: #29d;
@@ -184,7 +187,149 @@
         }
 }
 
+.border-1 {
+    border-width: 1px;
+}
+
+.border-b-1 {
+    border-bottom-width: 1px;
+}
+
+
+input[type='search']:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.mb-14 {
+    margin-bottom: 14px;
+}
+
+.ant-pagination-options-size-changer .ant-select-selector {
+    height: 32px !important;
+}
+
+a:hover #iconWrapper {
+ fill: #fff;
+}
+
+.border-r-1 {
+    border-right-width: 1px;
+}
+
+.border-t-1 {
+    border-top-width: 1px;
+}
+
+.ant-layout-sider-trigger {
+    background: transparent !important;
+    width: max-content !important;
+}
+
+.ant-layout-sider-trigger span svg {
+    width: 20px;
+    height: 20px;
+    fill: #00897b;
+}
+
+.ant-layout-sider-trigger .anticon.anticon-right {
+    float: right;
+    background: white;
+    border: 1px solid #00897b;
+    border-radius: 50%;
+    padding: 4px;
+    position: absolute;
+    left: 64px;
+}
+
+.ant-layout-sider-trigger .anticon.anticon-left {
+    float: right;
+    background: white;
+    border-radius: 50%;
+    border: 1px solid #00897b;
+    padding: 4px;
+    width: max-content;
+    position: absolute;
+    left: 184px;
+}
+
+.ant-menu-item.ant-menu-item-selected {
+    background: #80CBC4;
+    color: #000;
+}
+
+.ant-popover-content {
+    width: max-content;
+}
+
+.ant-select .ant-select-selector {
+    height: 32px !important;
+}
+
 .ant-select-selector {
+    border-radius: 6px !important;
+}
+
+#pharmacy_table {
+    height: calc(100vh - 156px);
+    overflow: scroll;
+}
+.ant-table-footer {
+    padding: 0px !important;
+}
+
+.ant-upload.ant-upload-select.ant-upload-select-text {
+    width: 100%;
+}
+
+.ant-space-compact.ant-space-compact-block.ant-dropdown-button.rounded-md.bg-red-500 {
+    height: 36px;
+}
+
+.ant-btn.ant-btn-default.ant-btn-icon-only.ant-btn-compact-item.ant-btn-compact-last-item.ant-dropdown-trigger {
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    background: #00897B;
+    height: 32px;
+    color: #fff;
+    border: none;
+    border-left: 1px solid #fff;
+}
+
+.ant-btn.ant-btn-compact-first-item.ant-btn-compact-item.ant-btn-default {
+    height: 32px;
+    background: #00897B;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    color: white;
+    font-weight: 600;
+    border: none;
+}
+
+.ant-dropdown.shadow-md.rounded-md.ant-dropdown-placement-bottomLeft.ant-dropdown-hidden {
+    width: max-content !important;
+    overflow: hidden;
+    /* background: white; */
+}
+
+.ant-dropdown-menu {
+    z-index: 999;
+    /* width: max-content !important; */
+    /* background: white; */
+}
+
+.ant-dropdown-menu-item {
+    overflow: hidden;
+    /* background: white; */
+    /* width: max-content !important; */
+}
+
+#pharmacyTable .ant-table-container .ant-table-body table .ant-table-tbody .ant-table-placeholder .ant-table-expanded-row-fixed .ant-empty {
+    height: calc(100vh - 402px);
+}
+
+
+#reportFacilitySelect .ant-select-selector {
     border-radius: 6px !important;
     border: 1px solid black !important; 
     height: 38px !important;

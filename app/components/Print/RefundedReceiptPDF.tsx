@@ -453,7 +453,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               </div>)}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                                {"GENERAL"}
+                                { creditNote?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.employerInfo?.employerName
@@ -484,7 +484,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   :
                                 </span>
                               </div>
-                              {creditNote?.patientDepositId ? null : (
+                              {creditNote?.patientDepositId || creditNote?.orderType === "pharmacy" ? null : (
                                 <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                                   Visit ID
                                   <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -527,11 +527,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   : "--"}
                               </div>
 
-                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                              { !(creditNote?.orderType === "pharmacy") && <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.visitId
                                   ? creditNote?.visitId
                                   : creditNote?.visitDisplayId}
-                              </div>
+                              </div>}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.facilityInfo?.facilityName

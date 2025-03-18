@@ -24,6 +24,8 @@ import iamService from "../../services/iam.service";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import InfiniteScroll from "react-infinite-scroll-component";
 import OrderStatus from "../Billing/OrdersStatus";
+import { RootState } from "../../redux/store";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const RefundDashboard = () => {
 
@@ -56,6 +58,7 @@ const RefundDashboard = () => {
     const [limit, setLimit] = useState(8);
     const [lastId, setLastId] = useState({ lastIndex: 0 });
     const [tempId, setTempId] = useState({ tempIndex: 0 });
+    const [pharmacyscopes, setPharmacyscopes] = useState<boolean>(false);
     const [searchedValue, setSearchedValue] = useState("");
     const [orderType, setOrderType] = useState('');
     const [dateFilters, setDateFilters] = useState<any>({
@@ -81,6 +84,12 @@ const RefundDashboard = () => {
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
     );
+    const preferences = useAppSelector((state: RootState) => state.preferences);
+
+    useEffect(() => {
+        let oneHubPreferences = preferences.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+        setPharmacyscopes(oneHubPreferences?.preferenceInfo?.pharmacy?.isEnabled || false);
+    },[preferences]);
 
     let filters: any = {};
     const getFacilities = async () => {
@@ -408,7 +417,7 @@ const RefundDashboard = () => {
 
     };
     const routeHandler = (contest: any) => {
-        if (contest?.creditNoteId) {
+        if (contest?.creditNoteId) {            
             router.push({
                 pathname: "../refundDashboard/refundModel",
                 query: { creditNoteId: contest?.creditNoteId },
@@ -645,6 +654,7 @@ const RefundDashboard = () => {
                                 {" "}
                                 <option value="none">Select All</option>
                                 <option value={MedexOrderType?.RETAIL}>Retail</option>
+                                { pharmacyscopes && <option value={MedexOrderType?.PHARMACY}>Pharmacy</option> }
                                 <option value={MedexOrderType.CORPORATE_AGREEMENT}>Corporate</option>
                                 <option value="UHIDDeposit">UHID Deposit</option>
                                 <option value="DepositService">Deposit Service</option>
@@ -838,7 +848,7 @@ const RefundDashboard = () => {
                                                             : Number(contest?.creditAmount) + '.00' : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-                                                        {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : OrderType?.RETAIL : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
+                                                        {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : (contest?.orderType.includes(OrderType?.PHARMACY) ? OrderType?.PHARMACY : OrderType?.RETAIL) : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
                                                         {contest?.status ? contest?.status : "--"}

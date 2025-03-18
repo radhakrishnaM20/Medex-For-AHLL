@@ -9,7 +9,6 @@ import {
   MedexOrderStatus,
 } from "../../models/MedexOrder";
 import BillCancelAction from "./BillCancelAction";
-// import Message from "./Message";
 import BillCustomerInfo from "./BillCustomerInfo";
 import DailogBox from "./DailogBox";
 import { ordersSchema } from "../../schemaFiles/orders";

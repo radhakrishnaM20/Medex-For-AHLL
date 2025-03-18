@@ -362,10 +362,9 @@ function QuickEnquiry() {
     };
 
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-
+        
         setGetDiscountStatus(() => true);
 
-        // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
         let tempTableItemData: any = [...lineItems];
         setTableItemData(() => lineItems);
         if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
@@ -375,14 +374,12 @@ function QuickEnquiry() {
                         lineItem,
                         discountInfo
                     );
-
                     lineItem.discountInfo.discountType = discountType
                         ? discountType
                         : DiscountType?.PERCENTAGE;
                     lineItem.discountInfo.discount = discountValue ? discountValue : 0;
                     lineItem.discountInfo.discountRule = discountRule
                 }
-
             }
             let appliedDiscountRuleCount = 0
             tempTableItemData.forEach((item: any) => {

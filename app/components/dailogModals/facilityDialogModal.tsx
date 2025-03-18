@@ -117,6 +117,9 @@ function FacilityDialogModalComponent({
         router.reload();
       } , 500);
       setShowModal(false);
+      setTimeout(() => {
+        router.reload();
+      }, 1000);
     } catch (err) {
       NProgress.done();
       const message = `Error updating ${type}`;
@@ -197,7 +200,7 @@ function FacilityDialogModalComponent({
                   {/*body*/}
                   <div className="relative p-12 flex-auto">
                     {/* dropdown */}
-                    <Select className='rounded-md relative pt-1 w-60' showSearch
+                    <Select className='rounded-md relative pt-1 mb-4 w-60' showSearch
                       optionFilterProp="children"
                       onChange={(e: any) =>setSelected(dropdownOptionsList[e -1])}
                       filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}

@@ -20,6 +20,7 @@
     "publish:ghcr:hub-live-ahll-one": "docker build -t medex-for-ahll-hub-live-ahll-one:$npm_package_version -f Dockerfile.hub.ahll.one .; docker tag medex-for-ahll-hub-live-ahll-one:$npm_package_version ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version; docker push ghcr.io/health-net-global/medex-for-ahll-hub-live-ahll-one:$npm_package_version"
   },
   "dependencies": {
+    "@ant-design/charts": "^1.4.3",
     "@apollo/client": "^3.7.7",
     "@auth0/auth0-react": "^1.9.0",
     "@auth0/nextjs-auth0": "^1.7.0",
@@ -63,6 +64,7 @@
     "jspdf": "^2.5.1",
     "jspdf-autotable": "^3.8.2",
     "jwt-decode": "^3.1.2",
+    "lodash": "^4.17.21",
     "moment": "^2.29.1",
     "moment-timezone": "^0.5.45",
     "nanoid": "^3.3.4",
@@ -102,9 +104,11 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@svgr/webpack": "^8.1.0",
     "@tailwindcss/forms": "^0.5.2",
     "@tailwindcss/typography": "^0.5.4",
     "@types/file-saver": "^2.0.5",
+    "@types/lodash": "^4.17.13",
     "@types/node": "17.0.5",
     "@types/nprogress": "^0.2.0",
     "@types/react": "17.0.38",
@@ -118,10 +122,11 @@
     "autoprefixer": "^10.4.5",
     "eslint": "8.5.0",
     "eslint-config-next": "12.0.7",
+    "file-loader": "^6.2.0",
     "postcss": "^8.4.5",
     "sass": "^1.49.11",
     "tailwindcss": "^3.0.8",
-    "typescript": "4.5.4"
+    "typescript": "^4.7.4"
   },
   "browser": {
     "fs": false,

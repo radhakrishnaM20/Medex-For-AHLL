@@ -1999,6 +1999,9 @@ const CorporateBill = () => {
                 />
               </div>
               <>
+              {
+                console.log(selectedAgreement?.sponsorshipPercent,apiSchemaData?.agreementInfo?.sponsorshipPercent,"apiSchemaData?.agreementInfo?.sponsorshipPercent")
+              }
                 {
                   getDiscountStatus &&
                     tableItemData?.length > 0 &&

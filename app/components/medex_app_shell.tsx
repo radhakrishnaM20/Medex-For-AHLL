@@ -2,6 +2,7 @@
 //@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
+import PharmacyIcon from "../public/images/pharmacy.svg";
 import packageInfo from "../package.json"
 import {
   Dialog,
@@ -105,6 +106,13 @@ const navigation = [
     icon: CashIcon,
     current: false,
     value: "fullfillment",
+  },
+  {
+    name: "Pharmacy",
+    href: "/pharmacy",
+    icon: PharmacyIcon,
+    current: false,
+    value: "pharmacy"
   },
   {
     name: "Emr Studio",
@@ -775,12 +783,12 @@ function MedeXAppShell({
                             className={classNames(
                               item?.current && router?.asPath == "/"
                                 ? "bg-primary-800 text-onPrimary shadow"
-                                : router?.asPath === item?.href
+                                : router?.asPath.includes(item?.href)
                                   ? "bg-primary-800 text-onPrimary shadow"
                                   : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                               "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
-                            aria-current={router?.asPath === item?.href ? "page" : undefined}
+                            aria-current={item?.href.includes(router?.asPath) ? "page" : undefined}
                           > <item.icon
                               className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
@@ -794,17 +802,24 @@ function MedeXAppShell({
                             className={classNames(
                               item?.current && router?.asPath == "/"
                                 ? "bg-primary-800 text-onPrimary shadow"
-                                : router?.asPath === item?.href
+                                : router?.asPath.includes(item?.href)
                                   ? "bg-primary-800 text-onPrimary shadow"
                                   : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
                               "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
                           >
+                            {
+                              item.name === "Pharmacy" && router?.asPath.includes(item?.href) ? <item.icon
+                              className="mr-4 flex-shrink-0 h-6 w-6"
+                              aria-hidden="true"
+                              fill="#fff"
+                            /> :
                             <item.icon
                               className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
                             />
+                            }
                             {item?.name}{" "}
                             {item?.name === "Leads" ? (leads > 0 ? `(${leads})` : null) : null}
                           </a>

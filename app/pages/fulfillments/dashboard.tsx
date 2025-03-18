@@ -520,7 +520,6 @@ const Mainbody = () => {
                               </>
                             )}
                           </Combobox.Option>
-
                         )}
                       </Combobox.Options>
                     )
@@ -575,7 +574,7 @@ const Mainbody = () => {
           </div>
         </div>
       </div>
-      <div className="p-4  mt-89 pb-4">
+      <div className="p-4 mt-89 pb-4">
         {fulfillments?.length >= 10 ? (
           <div className="items-end ">
             <Pagination

@@ -1,5 +1,14 @@
 import moment from "moment";
-import { useEffect } from "react";
+import { store } from "../redux/store";
+import PharmacyUsersService from "../services/pharmacyUsers.service";
+import {
+  ApprovalFlowTypes,
+  MedexOrderStatus,
+  MedexOrderType,
+  DiscountType,
+  DiscountStatus,
+} from "../models/MedexOrder";
+import referralService from "../services/referrals.service";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -154,6 +163,446 @@ export const dobInEpochToAge = (dob: any) => {
   }
 };
 
+export function convertString(input: string): string {
+  // Replace camelCase and lowercase words with a space-separated format
+  const converted = input
+    .replace(/([a-z])([A-Z])/g, "$1 $2") // Add space before capital letters
+    .replace(
+      /([A-Z]+)/g,
+      (match) => match.charAt(0).toUpperCase() + match.slice(1).toLowerCase()
+    ) // Capitalize first letter and lowercase the rest
+    .split(" ")
+    .map((word) => {
+      // For each word, capitalize the first letter and lowercase the rest
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(" ");
+
+  return converted;
+}
+
+export function disableFutureDates(current: any) {
+  // Disable dates after today
+  return current && current > moment().endOf("day");
+}
+
+export function getDifferences(obj1: any, obj2: any) {
+  const differences: any = {};
+
+  for (const key in obj1) {
+    // Check if the key exists in both objects
+    if (obj2.hasOwnProperty(key)) {
+      // Check if the values are different
+      if (obj1[key] !== obj2[key]) {
+        differences[key] = { oldValue: obj1[key], newValue: obj2[key] };
+      }
+    }
+  }
+  return differences;
+}
+
+export function convertStringToEpoch(dateString: string) {
+  // Convert to a Date object
+  const date: any = new Date(dateString);
+
+  // Format the date to DD/MM/YYYY
+  const formattedDate = date.toLocaleDateString("en-GB"); // 'en-GB' formats as DD/MM/YYYY
+
+  // Get the epoch time (milliseconds since Jan 1, 1970)
+  const epochTime = date.getTime();
+  return { formattedDate, epochTime };
+}
+
+export function formatDate(date: Date): string {
+  const options: Intl.DateTimeFormatOptions = {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  };
+  return date.toLocaleDateString("en-GB", options);
+}
+
+export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
+  const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
+
+  const options: any = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true, // Use 12-hour format with AM/PM
+    timeZone: "Asia/Kolkata", // Specify the timezone
+    // weekday: "long", // Full name of the weekday
+  };
+
+  return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+}
+
+export function formatUnixToDDMMYYYY(unixTimestamp: any) {
+  const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
+
+  const options: any = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone: "Asia/Kolkata", // Specify the timezone
+  };
+
+  return date.toLocaleDateString("en-IN", options).split("/").join("/"); // Format as DD/MM/YYYY
+}
+
+export function getDirtyValues(original: any, current: any): boolean {
+  const dirtyValues: any = {};
+
+  for (const key in current) {
+    if (current.hasOwnProperty(key)) {
+      // Check if the value has changed
+      if (JSON.stringify(original[key]) !== JSON.stringify(current[key])) {
+        dirtyValues[key] = current[key];
+      }
+    }
+  }
+  return Object.keys(dirtyValues).length > 0;
+}
+
+export function lineItemsFormat(data: any) {
+  let result: any[] = [];
+  if (data) {
+    let itemsArr = [...data];
+    itemsArr.forEach((item: any) => {
+      let obj = {
+        batchInfo: {
+          batchNo: item.batch_no,
+          mrp: item.mrp,
+          unitCost: item.unit_cost,
+          gstPer: Number(item.gst_per),
+          igst: item.igst,
+          sgst: item.sgst,
+          cgst: item.cgst,
+          expiryDate: item.expiry_date,
+          availableQuantity: item.available_quantity,
+        },
+        cancelRequestRaised: false,
+        chargeHeadInfo: {},
+        discountInfo: {
+          discount: 0,
+          discountType: DiscountType?.PERCENTAGE,
+          isDiscountApplicable: true,
+          discountRule: [],
+        },
+        group: {},
+        inclusions: [],
+        itemCode: item.item_code,
+        packSize: item.packSize,
+        saleUOM: item.uom,
+        itemDescription: "",
+        itemId: item.item_id,
+        itemName: item.item_name,
+        hsnCode: item?.id_hsn_code || "",
+        itemType: "pharmacy",
+        netValue: 0, // price + tax
+        price: 0,
+        quantity: 0,
+        status: "created",
+        statusLog: [],
+        subGroup: {},
+        targetFacilityInfo: {},
+        taxAmount: 0,
+        taxAmounts: [],
+        taxGroupInfo: {},
+        taxAfterDiscount: 0,
+        totalAfterDiscount: 0,
+        unitPrice: item.unit_cost,
+        mrp: item.mrp,
+        priceAfterDiscount: 0,
+      };
+      result.push(obj);
+    });
+  }
+  return result;
+}
+
+export const getTodayDate = () => {
+  return new Date().toISOString().split('T')[0];
+};
+
+export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
+  let obj = {
+    agreementInfo: data?.agreementInfo || {},
+    amountPaid: data.amountpaid || 0,
+    billType: data.billType || "",
+    cancelInfo: data.cancelInfo || {},
+    capAppointmentId: "",
+    changelog: data.changelog || [],
+    clientId: data.clientId,
+    orderRefId: data.orderRefId || "",
+    closedInfo: data.closedInfo || {},
+    customerInfo: data.customerInfo || {},
+    customerToPay: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      )
+    ),
+    discountInfo: data.discountInfo || {},
+    dueAmount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      ) - Number(data.amountPaid || 0)
+    ),
+    employerInfo: data?.employerInfo || {},
+    facilityInfo: data.facilityInfo || 0,
+    genericDocumentsUpload: [],
+    invoiceBlobURL: "",
+    invoiceInfo: data.invoiceInfo || {},
+    isClosedOrderSentToAR: false,
+    lineItems: data.lineItems,
+    metaInfo: data.metaInfo || {},
+    orderBillId: data.orderBillId || "",
+    orderDisplayId: data.orderDisplayId || "",
+    orderId: data.orderId || "",
+    openInfo: data.openInfo || "",
+    orderType: data.orderType || MedexOrderType.PHARMACY,
+    payments: data.payments || [],
+    postBillDiscount: data.postBillDiscount || 0,
+    prescribedInfo: data.prescribedInfo || {},
+    referralInfo: data.referralInfo || {},
+    refundableAmount: data.refundableAmount || 0,
+    refundInfo: data.refundInfo || {},
+    rejectInfo: data.rejectInfo || {},
+    status: data.status || "new",
+    sourceOfAwareness: data.sourceOfAwareness || {},
+    supportedDocuments: [],
+    taxAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.taxAfterDiscount,
+        0
+      )
+    ),
+    priceAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.priceAfterDiscount,
+        0
+      )
+    ),
+    totalAfterDiscount: roundToTwo(
+      data.lineItems.reduce(
+        (acc: any, item: any) => acc + item.totalAfterDiscount,
+        0
+      )
+    ),
+    totalAmount: roundToTwo(
+      data.lineItems.reduce((acc: any, item: any) => acc + item.netValue, 0)
+    ),
+    totalTaxAmounts: roundToTwo(
+      data.lineItems.reduce((accm: any, item: any) => accm + item.taxAmount, 0)
+    ),
+    valueTransferInfo: {},
+  };
+  if (referredDoctor && Object.keys(referredDoctor).length > 0) {
+    const doctorInfo: any = await referralService.listReferrals(referredDoctor.label);
+    const docList = doctorInfo?.data?.referrals || [];
+    // const docList: any = store.getState().pharmacyOrders.referralDoctors;
+    let docData: any = Object.values(docList).find(
+      (item: any) => item.referralName === referredDoctor.label
+    );
+    
+    obj.referralInfo = {
+      contactInfo: {
+        address: docData.contactInfo.address,
+        email: docData.contactInfo.email,
+        phoneNumber: docData.contactInfo.phoneNumber,
+      },
+      clientId: docData.clientId,
+      referralId: docData.referralId,
+      referralName: docData.referralName,
+      referralType: docData.referralType,
+      referralTypeId: "Doctor",
+    };
+  }
+  let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
+  if (Object.keys(activeDiscount).length > 0) {
+    let activeItem = data.lineItems.find((item: any) => {
+      if (item.discountInfo.isDiscountApplicable) {
+        return true;
+      }
+    });
+    obj.discountInfo = {
+      ...activeDiscount,
+      discountInfo: {
+        discountType: activeItem.discountInfo.discountType,
+        discount: activeItem.discountInfo.discount,
+      },
+      discountStatus: activeDiscount.discountStatus
+        ? activeDiscount.discountStatus
+        : activeDiscount.isApprovalRequired
+        ? DiscountStatus.pending
+        : DiscountStatus.canProceed,
+      isApprovalRequired: activeDiscount.isApprovalRequired,
+      isDocumentsRequired: false,
+      planId: activeDiscount.planId,
+      planName: activeDiscount.planName,
+      planCategory: activeDiscount.planCategory,
+    };
+  } else {
+    obj.discountInfo = {};
+  }
+  return obj;
+}
+
+export async function convertOrderObjIntoUserAndOrder(data: any) {
+  const pharmacyUsers = new PharmacyUsersService();
+  let userData = await pharmacyUsers.searchUserByMobileNumber(
+    data.customerInfo.phoneNumber
+  );
+  let lineItems: any[] = [];
+  data.lineItems.forEach((item: any) => {
+    let obj = {
+      item_name: item.itemName,
+      item_code: item.itemCode,
+      batch_quantity: item.batchInfo,
+      quantity: item.quantity,
+      unit_cost: item.unitPrice,
+      mrp: item.price,
+    };
+    lineItems.push(obj);
+  });
+  return { lineItems: lineItems, user: userData };
+}
+
+export function calculateFunction(value: any, type: string) {
+  switch (type) {
+    case "tax": {
+      let count: number = 0;
+      // Calculate tax amount (as a number, not string)
+      let taxAmt: number =
+        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
+      count += taxAmt;
+      return count.toFixed(2); // return the tax amount rounded to 2 decimals
+    }
+
+    case "mrp": {
+      let count: number = 0;
+      // Calculate tax amount (as a number)
+      count += Number(value.unit_cost) * value.quantity;
+      return count.toFixed(2); // return the MRP after subtracting the tax, rounded to 2 decimals
+    }
+
+    case "total": {
+      let count: number = 0;
+      // Calculate tax amount (as a number)
+      let taxAmt: number =
+        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
+      count += taxAmt + Number(value.unit_cost) * value.quantity;
+      return count.toFixed(2); // return the total including tax, rounded to 2 decimals
+    }
+    default:
+      break;
+  }
+}
+
+export function roundToTwo(value: number) {
+  return parseFloat(value.toFixed(2));
+}
+
+export function convertApprovalHeirarchyObject(
+  data: any,
+  lineItems: any,
+  formVals?: any
+) {
+  let obj: any = {
+    approvalLog: {
+      sourceId: data.orderId,
+      approvalType: ApprovalFlowTypes.PHARMACY_ZERO_REFUND_APPROVAL,
+      facilityId: data.facilityInfo.facilityId,
+      sourceInfo: {
+        orderId: data.orderId,
+        orderDisplayId: data.orderDisplayId,
+        orderBillId: data.orderBillId,
+        clientId: data.clientId,
+        status: data.status || MedexOrderStatus.CANCELLATION_IN_PROGRESS,
+        customerInfo: { ...data.customerInfo },
+        facilityInfo: { ...data.facilityInfo },
+        referralInfo: { ...data.referralInfo },
+        discountInfo: { ...data.discountInfo },
+        employerInfo: { ...data.employerInfo },
+        rateCardInfo: { ...data.rateCardInfo },
+        agreementInfo: { ...data.agreementInfo },
+        changelog: [...data.changelog],
+        lineItems: [...lineItems],
+        deletedLineItems: [],
+        totalAmount: roundToTwo(data.totalAmount),
+        dueAmount: roundToTwo(data.totalAfterDiscount - data.amountPaid),
+        employerToPay: 0,
+        customerToPay: roundToTwo(data.totalAfterDiscount),
+        amountPaid: roundToTwo(data.amountPaid),
+        openInfo: { ...data.openInfo },
+        closedInfo: { ...data.closedInfo },
+        cancelInfo: { ...data.cancelInfo },
+        refundInfo: {
+          accountName: "",
+          accountNo: "",
+          ifsc: "",
+          bankName: "",
+          accountType: "",
+          refundMode: "",
+          refundType: "",
+          documents: [],
+          refundRemarks: "",
+        },
+        visitId: "",
+        RefundPatientDepositAmount: {
+          refundPatientDepositAmount: 0,
+          refundedAt: 0,
+          refundIssuedBy: "",
+        },
+        payments: [...data.payments],
+        prescribedInfo: {
+          doctorId: "",
+          doctorName: "",
+          doctorDisplayId: "",
+        },
+        supportedDocuments: [],
+        orderType: data.orderType || MedexOrderType.PHARMACY,
+        medexorderId: "",
+        checkoutId: data.checkoutId,
+        rejectInfo: { ...data.rejectInfo },
+        sponsorInfo: {},
+        customPriceRemarks: "",
+        refundableAmount: 0,
+        valueTransferInfo: {
+          lineItems: [],
+          rejectInfo: {
+            rejectedAt: 0,
+            rejectedBy: "",
+            rejectedReason: "",
+            description: "",
+          },
+        },
+        visitDisplayId: "",
+        totalAfterDiscount: roundToTwo(data.totalAfterDiscount),
+        remarks: "",
+        taxAfterDiscount: roundToTwo(data.taxAfterDiscount),
+        orderCancellationDays: 0,
+        refundAmount: 0,
+        postBillDiscount: null,
+        sourceOfAwareness: {
+          awarenessSourceName: "",
+          awarenessSourceId: "",
+        },
+        isComingFromValueTransfer: false,
+        billType: data.billType,
+        metaInfo: { ...data.metaInfo },
+        capAppointmentId: "",
+        totalPaidAmount: roundToTwo(data.amountPaid),
+      },
+    },
+  };
+  return obj;
+}
 export function snakeToCamelWithSpaces(snakeStr: string): string {
   return snakeStr
     .split("_") // Split the string by underscores
