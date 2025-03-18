@@ -874,14 +874,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setLoading(false);
       return;
     }
-    if (commMobileNum === "alternate") {
-      if (e?.altMobileNumber === undefined || e?.altMobileNumber?.length !== 10) {
-        setAlertMessage("Alternate Mobile Number is required if selected as the Communication Mobile Number");
-        setAlertMessageStatus(true);
-        setLoading(false);
-        return;
-      }
-    }
+    // if (commMobileNum === "alternate") {
+    //   if (e?.altMobileNumber === undefined || e?.altMobileNumber?.length !== 10) {
+    //     setAlertMessage("Alternate Mobile Number is required if selected as the Communication Mobile Number");
+    //     setAlertMessageStatus(true);
+    //     setLoading(false);
+    //     return;
+    //   }
+    // }
 
     if (
       (router?.query?.registrationType?.toLowerCase() === "capappointment" ||
