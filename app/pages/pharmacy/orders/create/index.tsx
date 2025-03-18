@@ -94,10 +94,10 @@ const CreateOrderPage = () => {
     useEffect(() => {
         if (getScopes) {
             if (getScopes) {
-                let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
-                let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+                let pharmacyScopes = getScopes?.filter((item: any) => item?.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+                let ordersEnabled = pharmacyScopes[0]?.preferenceInfo?.pharmacy;
                 if (ordersEnabled) {
-                    if (!ordersEnabled.createOrder.isCreateOrderEnable) {                    
+                    if (!ordersEnabled?.createOrder?.isCreateOrderEnable) {                    
                         router.back();
                     }
                 } else {

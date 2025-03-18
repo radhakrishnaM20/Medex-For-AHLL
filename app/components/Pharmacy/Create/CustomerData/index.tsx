@@ -267,8 +267,8 @@ const CustomerDataComponent = () => {
       let credtiBillScopes = getScopes.filter(
         (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_PACS_REQUIRED
       );
-      let creditBillEnabled = credtiBillScopes[0].preferenceInfo;
-      let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
+      let creditBillEnabled = credtiBillScopes[0]?.preferenceInfo;
+      let ordersEnabled = pharmacyScopes[0]?.preferenceInfo?.pharmacy;
       if (ordersEnabled) {
         setAllowBtns((prevState: any) => ({
           ...prevState,
