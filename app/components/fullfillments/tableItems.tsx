@@ -403,6 +403,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                         }
                                       </span>
                                       {(showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) &&
+                                        (items?.lineItemInfo?.lineItemType === Sku_Type.PACKAGE || items?.lineItemInfo?.lineItemType === Sku_Type.PROHEALTH_PACKAGE) &&
                                         <button
                                           onClick={(e) => {
                                             setOpenConsultation(true);
