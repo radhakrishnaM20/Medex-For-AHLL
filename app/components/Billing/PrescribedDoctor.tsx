@@ -509,7 +509,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               disabled={
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                 ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                 disabled
               }
@@ -592,7 +592,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               onChange={(e) => sourceOfAwareness(e)}
               disabled={
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
-                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.CLOSED || 
+                ApiData?.status === MedexOrderStatus.SELFCREDIT || 
                 ApiData?.status === MedexOrderStatus.CANCELLED || ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                 disabled
               }

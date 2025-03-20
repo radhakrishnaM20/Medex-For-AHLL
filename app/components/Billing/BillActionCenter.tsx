@@ -215,13 +215,13 @@ const BillActionCenter = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
-      if (ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) {
+      if ((ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) && ApiData.status !== "Self_Credit") {
         setCheckoutOption((prevVal: any) => ([ ...prevVal, {
           title: CheckoutType.SELF_CREDIT,
           description: "Flexibly pay the due amount in multiple transactions at your convenience.",
           current: false,
         },]));
-      } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) {
+      } else if ((ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) && ApiData.status !== "Self_Credit") {
         setCheckoutOption((prevVal: any) => ([ ...prevVal, {
           title: CheckoutType.SELF_CREDIT,
           description: "Flexibly pay the due amount in multiple transactions at your convenience.",
@@ -927,13 +927,74 @@ const BillActionCenter = ({
     }
 
     if (e.title === CheckoutType?.SELF_CREDIT) {
+      const billInstructionsRequired = billInstructionsForValidation?.filter(
+        (instruction: any) => instruction?.isDocumentRequired === true
+      );
+
+      if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length === 0
+      ) {
+        // console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate-123')
+        setAlertMessageStatus(true);
+        setAlertMessage("Please upload the supported documents....!");
+        setLoading(false);
+        setOpenModal(() => false);
+        setCheckOutButtonDisbale(() => false);
+        return;
+      } else if (
+        billInstructionsRequired?.length > 0 &&
+        ApiData?.supportedDocuments?.length > 0
+      ) {
+        const validate = billInstructionsRequired?.filter((instructions: any) =>
+          ApiData?.supportedDocuments?.some(
+            (docs: any) => docs?.documentFor === instructions?.title && docs?.url !== null
+          )
+        );
+        // console.log(billInstructionsRequired, ApiData?.supportedDocuments, 'validatevalidatevalidate')
+        if (validate?.length === 0) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          setOpenModal(() => false);
+          return;
+        }
+        if (billInstructionsRequired?.length !== validate?.length) {
+          setAlertMessageStatus(true);
+          setAlertMessage("Please upload the supported documents....!");
+          setLoading(false);
+          setCheckOutButtonDisbale(() => false);
+          setOpenModal(() => false);
+          return;
+        }
+      }
+
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter(
+          (AllScopes: any) =>
+            AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+        );
+        if (
+          scopesFromPreference?.[0]?.preferenceInfo?.billing?.billingPage
+            ?.config?.isCheckoutEnable === true
+        ) {
+          checkOut = true;
+        }
+      }
+      ApiData.remarks = remarks;
+      ApiData.lineItems = tableItemData;
       ApiData = {
         ...ApiData,
-        status: "Self_Credit",
         orderCategory: "Self_Credit",
+        status: "Self_Credit"
+      };
+      let result: any = await ordersService.createOrdersData(ApiData);
+      if (!router?.query?.orderId) {
+        router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
+      } else {
+        router.reload();
       }
-      let result = await ordersService.createOrdersData(ApiData);
-      router.reload();
     }
   };
 
@@ -2994,7 +3055,7 @@ const BillActionCenter = ({
                             DiscountStatus?.pending ? null : (ApiData?.status ===
                               MedexOrderStatus?.NEW ||
                               ApiData?.status === MedexOrderStatus?.OPEN ||
-                              ApiData?.status === MedexOrderStatus?.PENDING) &&
+                              ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                               !discountAdmin &&
                               !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
@@ -3023,12 +3084,12 @@ const BillActionCenter = ({
                                       </Listbox.Label>
                                       <div className="relative">
                                         <div className="inline-flex shadow-sm rounded-md divide-x divide-primary-600">
-                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-600">
+                                          <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-500">
                                             <div
                                               onClick={() =>
                                                 handleChange(selectedCheckout)
                                               }
-                                              className="relative inline-flex items-center bg-primary-600 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
+                                              className="relative inline-flex items-center bg-primary-500 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
                                             >
                                               <CheckIcon
                                                 className="h-5 w-5"
@@ -3039,7 +3100,7 @@ const BillActionCenter = ({
                                               </p>
                                             </div>
 
-                                            <Listbox.Button className="relative inline-flex items-center bg-primary-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-primary-500">
+                                            <Listbox.Button className="relative inline-flex items-center bg-primary-500 p-2 rounded-l-none rounded-r-md text-sm font-medium text-white hover:bg-primary-600">
                                               <span className="sr-only">
                                                 Change Checkout
                                               </span>
@@ -3066,7 +3127,7 @@ const BillActionCenter = ({
                                                   className={({ active }) =>
                                                     classNames(
                                                       active
-                                                        ? "text-blue-900 bg-blue-50"
+                                                        ? "text-primary-900 bg-primary-50"
                                                         : "text-gray-900",
                                                       "cursor-default select-none relative p-2 text-sm"
                                                     )
@@ -3103,7 +3164,7 @@ const BillActionCenter = ({
                                                       <p
                                                         className={classNames(
                                                           active
-                                                            ? "text-blue-700"
+                                                            ? "text-primary-700"
                                                             : "text-gray-500",
                                                           "m-0"
                                                         )}
@@ -3206,7 +3267,7 @@ const BillActionCenter = ({
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage
                       .config.isCancelEnable ? (
                       (ApiData?.status === MedexOrderStatus?.CLOSED ||
-                        ApiData?.status === MedexOrderStatus?.PENDING) &&
+                        ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                         ApiData?.postBillDiscount?.discountStatus !==
                         DiscountStatus?.pending &&
                         !hidecancel &&
@@ -3221,7 +3282,7 @@ const BillActionCenter = ({
                             id="btnCancel"
                             onClick={cancelbillHandler}
                             type="submit"
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className=" px-4 py-2 border border-transparent text-sm font-semibold rounded-md text-white bg-red-500"
                           >
                             Cancel
                           </button>

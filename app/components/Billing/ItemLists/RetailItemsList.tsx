@@ -1002,7 +1002,8 @@ const RetailItemsList = ({
                                   !contest?.isHomeCollectionApplicable ||
                                   !(
                                     ApiData.status == MedexOrderStatus.OPEN ||
-                                    ApiData.status == MedexOrderStatus.NEW
+                                    ApiData.status == MedexOrderStatus.NEW 
+                                    || ApiData.status === MedexOrderStatus.SELFCREDIT
                                   )
                                 }
                                 defaultChecked={contest?.collectSampleFromHome}

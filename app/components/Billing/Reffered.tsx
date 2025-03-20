@@ -118,7 +118,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       let adminPrefernce = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ADMIN_USER_RIGHTS);
       let checkReferralDoctor = oneHubPerefernce?.preferenceInfo?.billing?.billingPage?.config?.isReferralDoctorChangeEnable;
       let checkAdminReferralDoctor = adminPrefernce?.preferenceInfo?.referrals?.actions?.isReferralAddButtonEnable;
-      setChangeReferralDoctor(checkReferralDoctor && ApiData?.status === MedexOrderStatus.CLOSED);
+      setChangeReferralDoctor(checkReferralDoctor && (ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.SELFCREDIT ));
       setAddReferralDoctor(checkAdminReferralDoctor);
       setReferralCopyInfo(ApiData?.referralInfo);
       setOneHubUserPreferences(preferneces?.preferenceInfo.referenceTypes)
@@ -508,7 +508,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         )}
       { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.PENDING) && <button onClick={() => setOpenRefDocPop(true)} className="bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button> }
+      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT) && <button onClick={() => setOpenRefDocPop(true)} className="bg-primary-300 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button> }
       </div>
       <ReferralDoctorPopUp open={openRefDocPop} setIsOpen={setOpenRefDocPop} />
     </div>

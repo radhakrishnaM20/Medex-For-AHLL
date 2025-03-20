@@ -573,8 +573,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </div>
           </div>
         )}
-        {(changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-        {addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => setOpenRefDocPop(true)} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button>}
+        {(changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-sm text-white font-semibold rounded-md">Submit</button>}
+        {addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => setOpenRefDocPop(true)} className="ml-2 bg-primary-300 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button>}
       </div>
       <ReferralDoctorPopUp open={openRefDocPop} setIsOpen={setOpenRefDocPop} />
     </div>
