@@ -418,7 +418,7 @@ export const SearchCommandPalette = ({
         event.key === "Escape" ||
         event.keyCode === 27
       ) {
-        usersData.length && setUsersData([]);
+        usersData?.length && setUsersData([]);
       }
     }
   };
@@ -759,7 +759,7 @@ export const SearchCommandPalette = ({
                           <span className="sr-only">Loading...</span>
                         </div>
                       )}
-                      {(query !== "" || usersData.length > 0) && !showLoader &&
+                      {(query !== "" || usersData?.length > 0) && !showLoader &&
                         (oneHubUserPreferences?.preferenceInfo.home.config
                           .isSearchEnable ? (
                           <Combobox.Options
