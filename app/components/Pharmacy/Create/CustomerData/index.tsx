@@ -441,8 +441,8 @@ const CustomerDataComponent = () => {
         payload.checkoutAmount = payload.checkoutAmount
           ? payload.checkoutAmount * 100
           : payload.totalAmount * 100;
-        payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result}`;
-        payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result}`;
+        payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
+        payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
         payload.checkoutId = null;
         let response: any = await checkoutService.paymentCheckoutCreate(
           payload

@@ -814,7 +814,7 @@ const ProductData = (props: ProductDataPropType) => {
         setOpenProductModal(false);
         if (!router.query.orderId) {
           dispatch(addActiveOrder({}));
-          router.push(`/pharmacy/orders/create?orderId=${result}`);
+          router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
         }
       }
     } catch (error: any) {
