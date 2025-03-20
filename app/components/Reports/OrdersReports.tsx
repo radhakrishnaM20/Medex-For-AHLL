@@ -1274,6 +1274,7 @@ function OrdersReports() {
           setOpenPopup={setOpenDialogBox}
           // setLoading={setLoading}
           selectedFields={selectedFields}
+          dateFilters={dateFilters}
           reportsData={reportsData}
           reportInfo={reportInfo}
           selectedFields={selectedFields}
