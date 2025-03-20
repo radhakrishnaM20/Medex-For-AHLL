@@ -28,6 +28,7 @@ import Loader from "../Billing/Loader";
 import Modal from "../Billing/Modal";
 import { dateNew, returnNumberInDecimal } from "../Billing/ReUsableFunctions";
 import Model from "./model";
+import StatusBadge from "../../common/Status/StatusBadge";
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
@@ -472,13 +473,13 @@ const BillActionCenter = ({
         <div className="w-full">
           <div className="justify-between px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
             <div className="flex">
-              <h3 className="text-lg leading-6 font-medium text-gray-900 mx-4 my-2">
+              <div className="text-lg leading-6 font-medium text-gray-900 mx-4">
                 {ApiData?.visitDisplayId
                   ? ApiData?.visitDisplayId
                   : ApiData?.customerInfo?.appUserDisplayId}
-              </h3>
+              </div>
 
-              <div
+              {/* <div
                 className={
                   ApiData?.depositStatus === DepositStatus.DEPOSITED
                     ? "flex-shrink-0 px-3 py-2 text-blue-800 text-md text-base bg-blue-100 rounded-full"
@@ -498,7 +499,8 @@ const BillActionCenter = ({
               >
                 {ApiData?.depositStatus ? medexDepositStatusDisplayName(ApiData?.depositStatus) : 'New'
                 }
-              </div>
+              </div> */}
+              <StatusBadge status={ApiData?.depositStatus} />
             </div>
             {ApiData?.depositDisplayId ? (
               <div className="sm:col-span-1">

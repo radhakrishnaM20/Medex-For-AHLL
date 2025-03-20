@@ -13,6 +13,7 @@ import {
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
 import Model from "../../components/Billing/model";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
   const router = useRouter()
@@ -201,8 +202,8 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {medexOrderTypeDisplayName(OpenOrdersData.orderType)}
                       </td>
-                      <td className="text-center w-20 px-14 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <p
+                      <td className="text-left w-20 px-14 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {/* <p
                           className={
                             OpenOrdersData?.status === MedexOrderStatus?.OPEN
                               ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -224,7 +225,8 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                           }
                         >
                           {medexOrderStatusDisplayName(OpenOrdersData?.status)}
-                        </p>
+                        </p> */}
+                        <StatusBadge status={OpenOrdersData?.status} />
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-cyan-500">
                         <div className="space-x-3 space-y-3">

@@ -16,6 +16,7 @@ import ordersService from "../../services/orders.service";
 import { NextRouter, useRouter } from "next/router";
 import { RootState } from "../../redux/store";
 import configService from "../../config";
+import ReferralDoctorPopUp from "../Pharmacy/Create/ReferralDoctor";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -31,6 +32,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
     (state: any) => state.preferences
   );
   const [subFilterData, setSubFilterData] = useState<any>([]);
+  const [openRefDocPop, setOpenRefDocPop] = useState<boolean>(false);
   const [changeReferralDoctor, setChangeReferralDoctor] = useState<boolean>(false);
   const [addReferralDoctor, setAddReferralDoctor] = useState<boolean>(false);
   const [referralCopyInfo, setReferralCopyInfo] = useState<any>(ApiData?.referralInfo);
@@ -381,11 +383,11 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   }
 
   return (
-    <div className="grid grid-cols-4 py-4 px-4 border-b">
-      <p className="col-span-1 text-lg pt-3">
+    <div className="grid grid-cols-4 justify-center items-center py-4 px-2 border-b">
+      <div className="col-span-1 text-lg">
         Referral Details:
-      </p>
-      <div className="col-span-3 sm:grid sm:grid-cols-8 sm:gap-4 sm:items-start">
+      </div>
+      <div className="col-span-3 ml-4 flex gap-4">
         <label
           htmlFor="country"
           className="block text-sm font-medium text-gray-700 sm:mt-px sm:pt-2 sm:col-span-1"
@@ -393,7 +395,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           Referred By
         </label>
         <div className="sm:col-span-2 items-center">
-          <div className="sm:col-span-1 sm:pr-5">
+          <div className="sm:col-span-1">
             <select
               onChange={(e) => {
                 getRefferdBy(e);
@@ -422,10 +424,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         </div>
         {loading ? <Loader loading={loading} /> : null}
         {(ApiData?.referralInfo?.referralType?.length > 0 && ApiData?.referralInfo?.referralType !== "Self" && ApiData?.referralInfo?.referralType !== "Others") ? (
-          <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+          <div className=" w-max items-center flex justify-between">
             <input
               type="text" id="txtreferralName" placeholder="Search by doctor/facility..."
-              className="border pl-4 w-96 rounded-md mt-1 mr-2 border-gray-300 bg-white py-2  pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+              className="border pl-4 w-96 rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
               onChange={(e: any) => searchingDoctorFromSearchBar(e)}
               onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
               value={searchKey}
@@ -505,9 +507,10 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
             </div>
           </div>
         )}
-      { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.PENDING) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button> }
+      { (changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
+      { addReferralDoctor && (ApiData?.status === MedexOrderStatus.NEW || ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.PENDING) && <button onClick={() => setOpenRefDocPop(true)} className="bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button> }
       </div>
+      <ReferralDoctorPopUp open={openRefDocPop} setIsOpen={setOpenRefDocPop} />
     </div>
   );
 }

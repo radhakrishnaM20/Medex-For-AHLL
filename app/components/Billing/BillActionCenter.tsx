@@ -53,31 +53,22 @@ import phleboservice from "../../services/phlebo.service";
 import Loader from "./Loader";
 import OrderStatus from "./OrdersStatus";
 import { visitTypes } from "../../schemaFiles/consultation";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
   static EMI_APPROVAL = "EMI Approval";
+  static SELF_CREDIT = 'Self Credit';
 }
 
 const apiSchemaFormat = ordersSchema;
 const checkoutOptions = [
   {
     title: CheckoutType.CHECKOUT,
-    description: "Pay due amount at in single transaction.",
+    description: "Make a one-time payment to settle the entire due amount in a single transaction.",
     current: true,
   },
-
-  // {
-  //   title: CheckoutType.PARTIAL_CHECKOUT,
-  //   description: "Split payment for due amount into multiple transactions.",
-  //   current: false,
-  // },
-  // {
-  //   title: CheckoutType.EMI_APPROVAL,
-  //   description: "Payment for due amount through EMI.",
-  //   current: true,
-  // },
 ];
 
 function classNames(...classes: any) {
@@ -182,6 +173,7 @@ const BillActionCenter = ({
   const [cancelRequestedCount, setCancelRequestedCount] = useState(0);
   // const [approvalListIA]
   const [currentApprover, setCurrentApprover] = useState<any>({});
+  const [checkoutOption, setCheckoutOption] = useState<any[]>([...checkoutOptions]);
   const { authToken }: any = useRouter().query;
 
   const customPriceMessage = (e: any) => {
@@ -207,7 +199,6 @@ const BillActionCenter = ({
     documents: [],
   });
 
-
   useEffect(() => {
     if (userPreferences) {
       getAhllAppScopes();
@@ -220,6 +211,23 @@ const BillActionCenter = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
+      let selfCreditPreferences = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
+      );
+      if (ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) {
+        setCheckoutOption((prevVal: any) => ([ ...prevVal, {
+          title: CheckoutType.SELF_CREDIT,
+          description: "Flexibly pay the due amount in multiple transactions at your convenience.",
+          current: false,
+        },]));
+      } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces.preferenceInfo.billing.billingPage.config.isSelfCreditBillEnable)) {
+        setCheckoutOption((prevVal: any) => ([ ...prevVal, {
+          title: CheckoutType.SELF_CREDIT,
+          description: "Flexibly pay the due amount in multiple transactions at your convenience.",
+          current: false,
+        },]));
+      }
       setOneHubUserPreferences(preferneces);
     }
   };
@@ -916,6 +924,16 @@ const BillActionCenter = ({
         setAlertMessageStatus(true);
         setOpenModal(() => false);
       }
+    }
+
+    if (e.title === CheckoutType?.SELF_CREDIT) {
+      ApiData = {
+        ...ApiData,
+        status: "Self_Credit",
+        orderCategory: "Self_Credit",
+      }
+      let result = await ordersService.createOrdersData(ApiData);
+      router.reload();
     }
   };
 
@@ -2581,6 +2599,7 @@ const BillActionCenter = ({
       });
   };
   // { console.log(ApiData?.discountInfo, "ApiData?.discountInfo") }
+
   return (
     <>
       <div>
@@ -2763,14 +2782,15 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-4 flex justify-between text-sm place-items-center">
+        <div className="px-4 py-2 sm:px-6 flex gap-x-4 flex justify-between text-sm place-items-center shadow-md">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500 capitalize">
               {" "}
               {medexOrderTypeDisplayName(ApiData?.orderType)} Order
             </dt>
             <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
-              <div
+              <StatusBadge status={ApiData?.status} />
+              {/* <div
                 className={
                   ApiData?.status === MedexOrderStatus?.OPEN
                     ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -2798,7 +2818,7 @@ const BillActionCenter = ({
                     : // : medexOrderStatusDisplayName(ApiData?.status)
                     medexOrderStatusDisplayName(ApiData?.status)
                   : MedexOrderStatus?.NEW}
-              </div>
+              </div> */}
             </dd>
           </div>
 
@@ -2883,7 +2903,7 @@ const BillActionCenter = ({
                       <div>
                         <button
                           onClick={() => cancelOrder()}
-                          className="inline-flex items-center py-2 px-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
                           Cancel Order
                         </button>
@@ -2911,9 +2931,9 @@ const BillActionCenter = ({
                               pointerEvents: "initial",
                             }}
                             type="submit"
-                            className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className="inline-flex font-semibold items-center px-4 py-2 border border-gray-300 shadow-md text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           >
-                            Save as draft
+                            Save as Draft
                           </button>
                         </div>
                       ) : null
@@ -2985,7 +3005,7 @@ const BillActionCenter = ({
                                   ?.isPrintEstimateEnable ? (
                                   <button
                                     onClick={PrintEstimateFun}
-                                    className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    className="inline-flex items-center font-semibold shadow-md px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                   >
                                     Print Estimate
                                   </button>
@@ -3014,7 +3034,7 @@ const BillActionCenter = ({
                                                 className="h-5 w-5"
                                                 aria-hidden="true"
                                               />
-                                              <p className="ml-2 text-sm font-medium">
+                                              <p className="m-0 pr-1 text-sm font-medium">
                                                 {selectedCheckout.title}
                                               </p>
                                             </div>
@@ -3039,16 +3059,16 @@ const BillActionCenter = ({
                                           leaveTo="opacity-0"
                                         >
                                           <Listbox.Options className="origin-top-right absolute z-10 right-0 mt-2 w-72 rounded-md shadow-lg overflow-hidden bg-onPrimary divide-y divide-gray-200 ring-1 ring-black ring-opacity-5 focus:outline-none">
-                                            {checkoutOptions?.map(
+                                            {checkoutOption?.map(
                                               (option: any) => (
                                                 <Listbox.Option
                                                   key={option.title}
                                                   className={({ active }) =>
                                                     classNames(
                                                       active
-                                                        ? "text-white bg-primary-500"
+                                                        ? "text-blue-900 bg-blue-50"
                                                         : "text-gray-900",
-                                                      "cursor-default select-none relative p-4 text-sm"
+                                                      "cursor-default select-none relative p-2 text-sm"
                                                     )
                                                   }
                                                   value={option}
@@ -3059,18 +3079,18 @@ const BillActionCenter = ({
                                                         <p
                                                           className={
                                                             selected
-                                                              ? "font-semibold"
-                                                              : "font-normal"
+                                                              ? "font-semibold text-base m-0"
+                                                              : "font-normal text-base font-semibold m-0"
                                                           }
                                                         >
                                                           {option.title}
                                                         </p>
-                                                        {selected ? (
+                                                        {/* {selected ? (
                                                           <span
                                                             className={
                                                               active
-                                                                ? "text-white"
-                                                                : "text-primary-500"
+                                                                ? "text-blue-500"
+                                                                : "text-white"
                                                             }
                                                           >
                                                             <CheckIcon
@@ -3078,14 +3098,14 @@ const BillActionCenter = ({
                                                               aria-hidden="true"
                                                             />
                                                           </span>
-                                                        ) : null}
+                                                        ) : null} */}
                                                       </div>
                                                       <p
                                                         className={classNames(
                                                           active
-                                                            ? "text-primary-200"
+                                                            ? "text-blue-700"
                                                             : "text-gray-500",
-                                                          "mt-2"
+                                                          "m-0"
                                                         )}
                                                       >
                                                         {option.description}

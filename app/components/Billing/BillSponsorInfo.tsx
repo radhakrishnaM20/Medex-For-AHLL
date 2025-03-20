@@ -4,10 +4,10 @@ import React, { useState } from "react";
 const BillSponsorInfo = ({ sponsorInfo }: any) => {
 
   return (
-    <div className="grid grid-cols-4 py-6 px-4 border-b">
-      <p className="col-span-1 text-lg">Sponsor Details:</p>
+    <div className="grid grid-cols-4 py-2 px-2 border-b bg-secondary-200">
+      <div className="col-span-1 text-lg">Sponsor Details:</div>
       <div className="col-span-3 sm:gap-4 sm:items-start">
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-8">
+        <dl className="grid grid-cols-3 gap-x-4 gap-y-8 mb-0">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-gray-500">Sponsor Name</dt>
             <dd className="mt-1 text-sm text-gray-900">

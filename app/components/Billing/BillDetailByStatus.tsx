@@ -31,6 +31,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
 import usersService from "../../services/users.service";
 import 'moment-timezone';
+import StatusBadge from "../../common/Status/StatusBadge";
 
 
 const { RangePicker } = DatePicker;
@@ -709,7 +710,7 @@ function OpenBill() {
                       </th>
                       <th
                         scope="col"
-                        className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
+                        className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
                       >
                         Status
                       </th>
@@ -775,11 +776,11 @@ function OpenBill() {
                               : null}
                           </td>
 
-                          <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
+                          <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
                             {/* <span className="bg-red-100 text-red-800 text-sm font-semibold mr-2 px-2.5 py-0.5 rounded dark:bg-red-200 dark:text-red-900">
                             Cancellation in progress
                            </span> */}
-                            <span
+                            {/* <span
                               className={
                                 contest?.status === MedexOrderStatus.OPEN
                                   ? "bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
@@ -797,7 +798,8 @@ function OpenBill() {
                               }
                             >
                               {medexOrderStatusDisplayName(contest?.status)}
-                            </span>
+                            </span> */}
+                            <StatusBadge status={contest?.status} />
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div className="flex">

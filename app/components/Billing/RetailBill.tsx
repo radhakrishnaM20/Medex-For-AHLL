@@ -2456,12 +2456,10 @@ const RetailBill = () => {
             apiSchemaData?.employerInfo?.employerId === "" ? null : (
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
-          <div className="flex">
             <Reffered
               ApiData={apiSchemaData}
               setApiSchemaData={setApiSchemaData}
             />
-          </div>
           {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
             <GenericDocUpload
               ApiData={apiSchemaData}
@@ -2522,7 +2520,7 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-          <div className="py-3 px-4 grid grid-cols-4 content-center">
+          <div className="py-3 px-2 grid grid-cols-4 content-center">
             <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
               Remarks
             </h3>

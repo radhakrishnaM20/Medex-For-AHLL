@@ -499,15 +499,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           />
         )}
       </div>
-      <div className="grid grid-cols-4 py-4 px-4 border-b text-center">
-        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+      <div className="grid grid-cols-4 py-4 px-2 border-b text-center items-center">
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-md font-semibold text-left">
           Prescribed / Advised Doctor:
         </div>
-        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-semibold">
           <div className="sm:col-span-1">
             <Combobox
               disabled={
-
                 ApiData?.status === MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
                 (ApiData?.orderType === MedexOrderType.CUSTOM && ApiData?.status === MedexOrderStatus.OPEN) ||
                 ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -584,7 +583,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
         </div>
 
-        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+        <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-md font-semibold">
           Sources of Awareness :
         </div>
         <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">

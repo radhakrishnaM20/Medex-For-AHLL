@@ -16,6 +16,7 @@ import { NextRouter, useRouter } from "next/router";
 import depositservice from "../../services/deposit.service";
 import { RootState } from "../../redux/store";
 import configService from "../../config";
+import ReferralDoctorPopUp from "../Pharmacy/Create/ReferralDoctor";
 
 
 function classNames(...classes: any) {
@@ -37,7 +38,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
   let divRef: any = useRef(null);
   let listRef: any = useRef(null);
 
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [openRefDocPop, setOpenRefDocPop] = useState<boolean>(false);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -572,8 +574,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
         )}
         {(changeReferralDoctor && showSubmitBtn) && <button onClick={() => updateReferralInfo()} className="ml-2 bg-blue-500 px-4 py-2 text-white font-semibold rounded-md">Submit</button>}
-        {addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => handleAdminRoute()} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral Doctor</button>}
+        {addReferralDoctor && (ApiData?.depositStatus === DepositStatus.NEW || ApiData?.depositStatus === DepositStatus.DEPOSITED) && <button onClick={() => setOpenRefDocPop(true)} className="ml-2 bg-blue-500 px-4 py-2 text-white text-sm w-max font-semibold rounded-md">Add Referral</button>}
       </div>
+      <ReferralDoctorPopUp open={openRefDocPop} setIsOpen={setOpenRefDocPop} />
     </div>
 
 

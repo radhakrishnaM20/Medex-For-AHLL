@@ -81,6 +81,7 @@ export class MedexOrderStatus {
   static NEW = 'New Visit';
   static OPEN = "open";
   static CLOSED = "closed";
+  static SELFCREDIT = 'Self_Credit';
   static PARTIALLY_CANCELLED = "partially_cancelled";
   static CANCELLED = "cancelled";
   static HIDDEN = false;
