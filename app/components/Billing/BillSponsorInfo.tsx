@@ -1,4 +1,4 @@
-import { PaperClipIcon } from "@heroicons/react/outline";
+import { IdentificationIcon, PaperClipIcon } from "@heroicons/react/outline";
 import React, { useState } from "react";
 
 const BillSponsorInfo = ({ sponsorInfo }: any) => {
@@ -18,8 +18,9 @@ const BillSponsorInfo = ({ sponsorInfo }: any) => {
             <dt className="text-sm font-medium text-gray-500">
               Customer Identification Number
             </dt>
-            <dd className="mt-1 text-sm text-gray-900">
+            <dd className="mt-1 text-sm flex gap-1 text-gray-900">
               {" "}
+              <IdentificationIcon width={20} height={20} />
               {sponsorInfo?.employeeId}
             </dd>
           </div>

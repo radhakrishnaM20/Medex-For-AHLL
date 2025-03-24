@@ -24,7 +24,16 @@ class ReferralService {
         });
     }
 
-    listDoctors() {
+    listDoctors(search?: string) {
+        if (search) {
+            return axios({
+                method: HTTP_METHODS.GET,
+                headers: {
+                    "Content-type": "application/json",
+                },
+                url: `${this.iamConfig.url}/${this.iamConfig.path.doctors.getAllDoctors}?role=doctor&search=${search}`,
+            });    
+        }
         return axios({
             method: HTTP_METHODS.GET,
             headers: {

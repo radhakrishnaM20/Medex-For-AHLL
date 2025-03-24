@@ -1843,6 +1843,7 @@ const CorporateBill = () => {
 
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
 

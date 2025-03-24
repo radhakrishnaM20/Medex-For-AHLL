@@ -1053,6 +1053,7 @@ const PostBillDiscountApprovalPage = () => {
 
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />

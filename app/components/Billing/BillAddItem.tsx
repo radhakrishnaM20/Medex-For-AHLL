@@ -20,6 +20,7 @@ import AlertMesseages from "./AlertMesseages";
 import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { onItemSelectionHadler } from "../../utilities/onItemSelection";
+import { Select } from "antd";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -134,8 +135,8 @@ const BillAddItem = ({
   }
 
   const serviceGroupHandler = async (e: any) => {
-    let cardTypeText: any =
-      e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
+    let cardTypeText: any = e;
+      // e.target.options[e.target.options.selectedIndex].value; //e.target.options[e.target.options.selectedIndex].text
     setServiceGroup(cardTypeText);
     setServiceSubGroup(() => null);
     setServiceSubGroups1([]);
@@ -1429,7 +1430,8 @@ const BillAddItem = ({
 
             {
               searchItemFrom === SearchItemFrom.RATE_CARD ? (
-                <select
+                <>
+                {/* <select
                   id="serviceType"
                   onChange={(e: any) => serviceGroupHandler(e)}
                   className="sm:col-span-1 max-w-sm w-56 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -1444,7 +1446,16 @@ const BillAddItem = ({
                       return <option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</option>;
                     })
                     : ""}
-                </select>
+                </select> */}
+                <Select onChange={(e: any) => serviceGroupHandler(e)} placeholder="Select Group" className="w-56">
+                  {serviceGroups1
+                    ? //@ts-ignore
+                    serviceGroups1?.sort((a: any, b: any) => a?.skuGroupName?.localeCompare(b?.skuGroupName))?.map((res: any, idx: any) => {
+                      return <Select.Option key={idx} value={res?.skuGroupId}>{res?.skuGroupName}</Select.Option>;
+                    })
+                    : ""}
+                </Select>
+                </>
               ) : null
 
             }

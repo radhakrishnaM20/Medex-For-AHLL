@@ -5,7 +5,6 @@ import ItemsList from "./ItemsList";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import Reffered from "./Reffered";
 import BillCancelAction from "./DepositCancelAction";
 import DepositBillTotal from "./DepositBillTotal";
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
@@ -14,6 +13,7 @@ import { depositsSchema } from "../../schemaFiles/depositSchema";
 import depositservice from "../../services/deposit.service";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
 import ordersService from "../../services/orders.service";
+import Reffered from "../Billing/Reffered";
 
 const initialValues = {
   clientType: "",
@@ -181,7 +181,7 @@ const DepositCancelProgress = () => {
         <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
       )}
       <div>
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
 
       {/* <div>

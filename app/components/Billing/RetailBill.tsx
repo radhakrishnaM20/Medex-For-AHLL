@@ -2458,6 +2458,7 @@ const RetailBill = () => {
           )}
             <Reffered
               ApiData={apiSchemaData}
+              parentType={"orders"}
               setApiSchemaData={setApiSchemaData}
             />
           {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
@@ -2520,12 +2521,12 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-          <div className="py-3 px-2 grid grid-cols-4 content-center">
-            <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
+          <div className="py-3 px-2 flex gap-4 content-center">
+            <h3 className="m-0 text-base leading-6 font-medium text-secondary-900 items-center">
               Remarks
             </h3>
-            <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-full rounded-md mt-1 mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
+            <div className=" w-full items-center flex justify-between">
+              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-3/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
             </div>
           </div>
           <ItemsList

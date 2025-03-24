@@ -9,7 +9,7 @@ import {
   calculateAgeByDOB,
 } from "../../utilities/commons";
 import { Tooltip } from "antd";
-import { HomeIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
+import { HomeIcon, IdentificationIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
   // identificationDetail
@@ -66,9 +66,9 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
         <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-secondary-500">Customer</dt>
-            <dd className="mt-1 text-sm text-secondary-900 flex flex-col">
+            <dd className="text-base text-secondary-900 flex flex-col">
               {customerDetails?.customerInfo?.fullName}
-              <span>
+              <span className="text-xs">
                 (
                 {calculateAgeByDOB(
                   customerDetails?.customerInfo?.appUserInfo?.dob
@@ -154,7 +154,8 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 <dt className="text-sm font-medium text-secondary-500">
                   Customer Identifier
                 </dt>
-                <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+                <dd className="mt-1 mr-4 text-sm inline-flex gap-1 underline font-semibold text-blue-900">
+                  <IdentificationIcon width={20} height={20} />
                   <button
                     onClick={() =>
                       Router.push(

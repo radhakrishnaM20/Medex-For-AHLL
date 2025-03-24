@@ -19,7 +19,6 @@ const ReferralDoctorPopUp = (props: any) => {
       options: [
         { label: "Doctor", value: "Doctor" },
         { label: "Hospitals", value: "Hospitals" },
-        { label: "Internal", value: "Internal" },
       ],
       required: true,
     },

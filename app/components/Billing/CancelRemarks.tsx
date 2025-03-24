@@ -415,7 +415,7 @@ const CancelRemarksDialogBox = ({
                                     placeholder="Please select reason"
                                     onChange={(e) => reasonHandler(e)}
                                   >
-                                    <option value="null">Select</option>
+                                    <option>Select</option>
                                     {reasonList?.map(
                                       (reason: any, idx: any) => (
                                         <option
@@ -444,7 +444,84 @@ const CancelRemarksDialogBox = ({
                                 )}
                             </div>
                           </div>
+                          <div className="col-span-1">
+                            <label className="text-sm ml-1">
+                              New Bill No{" "}
+                              <span className="text-red-600">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              name="txtRefBillNo"
+                              maxLength={20}
+                              id="txtRefBillNo"
+                              disabled={controlDisbale}
+                              className="w-full border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                              value={refBillNo}
+                              onChange={(e: any) => {
+                                setRefBillNo(e.target.value);
+                              }}
+                              placeholder="New Bill No"
+                            />
+                          </div>
+                          <div className="col-span-1">
+                            {controlDisbale === false && refBillNo ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  getOrderdetailsByBillNo(refBillNo)
+                                }
+                                placeholder="Get bill details"
+                                className="inline-flex items-center px-4 py-2 mt-6 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-300 hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              >
+                                Get Details
+                              </button>
+                            ) : null}
+                          </div>
+                          {loading ? <Loader loading={loading} /> : null}
                         </div>
+                        {refBillDetail ? (
+                          <div className="grid grid-cols-6 gap-4 mt-4 items-center px-5">
+                            <div className="text-left">
+                              <label className="text-sm">Order Status :</label>
+                            </div>
+                            <div>{refBillDetail?.status}</div>
+                            <div>
+                              <label className="text-sm">Order Type :</label>
+                            </div>
+                            <div>{refBillDetail?.orderType}</div>
+                            <div>
+                              <label className="text-sm">Total Amount :</label>
+                            </div>
+                            <div>{refBillDetail?.totalAmount}</div>
+
+                            <div className="text-left">
+                              <label className="text-sm">
+                                After Disc.Amt :
+                              </label>
+                            </div>
+                            <div>{refBillDetail?.totalAfterDiscount}</div>
+                            <div>
+                              <label className="text-sm">Paid Amount :</label>
+                            </div>
+                            <div>{refBillDetail?.amountPaid}</div>
+                            <div>
+                              <label className="text-sm">Due Amount :</label>
+                            </div>
+                            <div>{refBillDetail?.dueAmount}</div>
+                          </div>
+                        ) : ApiData?.status ===
+                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
+                          refBillNo &&
+                          !refBillDetail ? (
+                          "Bill No is not validated"
+                        ) : null}
+                        <Message
+                          ApiData={ApiData}
+                          refundDetailsBank={refundDetailsBank}
+                          setRefundDetailsBank={setRefundDetailsBank}
+                          getBankDetails={getBankDetails}
+                          disabled={controlDisbale}
+                        />
                       </>
                     ) : (
                       <>

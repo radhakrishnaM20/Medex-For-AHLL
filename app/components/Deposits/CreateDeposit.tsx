@@ -1,7 +1,6 @@
 //@ts-nocheck
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import ItemsList from "../Deposits/ItemsList";
-import Reffered from "../Deposits/Reffered";
 import DepositBillTotal from "../Deposits/DepositBillTotal";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -29,6 +28,7 @@ import {
 } from "../../models/MedexOrder";
 import * as moment from "moment";
 import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
+import Reffered from "../Billing/Reffered";
 
 export default function CreateDeposit() {
   const [depositDetails, setDepositDetails] = useState([]);
@@ -332,7 +332,7 @@ export default function CreateDeposit() {
   // console.log(partialAmount, "partialAmount");
 
   const createPaymentOrder = async () => {
-
+    debugger
     if (apiSchemaData?.referralInfo?.referralTypeId !== "Self" && apiSchemaData?.referralInfo?.referralTypeId !== "") {
       if (apiSchemaData?.referralInfo?.referralName?.length === 0 || apiSchemaData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
@@ -821,10 +821,8 @@ export default function CreateDeposit() {
           setDisableCheckoutBtn={setDisableCheckoutBtn}
           partialAmount={partialAmount}
         />
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-
+        <BillCustomerInfo customerDetails={apiSchemaData} />    
+        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
         <BillAddItem
           apiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

@@ -1,8 +1,4 @@
-import React from "react";
-import { useState } from "react";
-import { useEffect, useRef } from "react";
-import { optionHandler } from "../Billing/ReUsableFunctions";
-import { Combobox } from "@headlessui/react";
+import { useState, useEffect, useRef } from "react";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 import { DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
 import referralService from "../../services/referrals.service";

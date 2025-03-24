@@ -1194,7 +1194,7 @@ const RetailItemsList = ({
                             <td></td>
                           ) : hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||
+                              ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                               ApiData?.lineItems?.some(
@@ -1251,7 +1251,7 @@ const RetailItemsList = ({
                               <div className="bg-gray-100"></div>
                             )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.some(
