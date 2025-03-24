@@ -614,7 +614,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       </div>
       <div className="py-4 px-2 border-b w-full ">
         <div className="w-max grid grid-cols-4 text-center items-center">
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-md font-semibold text-left">
+          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-base font-semibold text-left">
             Prescribed / Advised Doctor:
           </div>
           <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-semibold">
@@ -714,7 +714,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             </div>
           </div>
 
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-md font-semibold">
+          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-base font-semibold">
             Sources of Awareness :
           </div>
           <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start">

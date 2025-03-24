@@ -249,7 +249,6 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   }
 
   function onSelectReferral(val: string) {
-    debugger
     if (ApiData?.referralInfo?.referralType === "Internal") {
       let referralDoc: any = {};
       if (val) {
@@ -272,6 +271,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       };
       setApiSchemaData(ApiData);
       if (changeReferralDoctor) {
+        setShowSubmitBtn(true);
         setReferralCopyInfo({ ...ApiData.referralInfo, ...referralInfo });
       }
     } else {
@@ -296,6 +296,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       };
       setApiSchemaData(ApiData);
       if (changeReferralDoctor) {
+        setShowSubmitBtn(true);
         setReferralCopyInfo({ ...ApiData.referralInfo, ...referralInfo });
       }
     }
@@ -338,7 +339,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
 
   return (
     <div className="grid grid-cols-4 justify-center items-center py-4 px-2 border-b">
-      <div className="col-span-1 text-lg">Referral Details:</div>
+      <div className="col-span-1 text-base font-semibold">Referral Details:</div>
       <div className="col-span-3 ml-4 flex items-center gap-4">
         <label
           htmlFor="country"
@@ -372,7 +373,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
               id="payment"
               name="payment"
               autoComplete="payment-status"
-              className="w-36 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+              className="w-36 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md p-0 px-2"
+              style={{ height: "32px" }}
             >
               <option value={""}>Select Referral</option>
               <option value={"Self"}>Self</option>

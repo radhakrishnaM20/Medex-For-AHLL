@@ -332,7 +332,6 @@ export default function CreateDeposit() {
   // console.log(partialAmount, "partialAmount");
 
   const createPaymentOrder = async () => {
-    debugger
     if (apiSchemaData?.referralInfo?.referralTypeId !== "Self" && apiSchemaData?.referralInfo?.referralTypeId !== "") {
       if (apiSchemaData?.referralInfo?.referralName?.length === 0 || apiSchemaData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');

@@ -1363,7 +1363,7 @@ const BillAddItem = ({
       </div>
       <div className="border-t bg-onPrimary">
         <div className="py-3 px-2 grid grid-cols-4 content-center">
-          <h3 className="col-span-1 text-lg leading-6 pt-2 font-medium text-secondary-900 items-center">
+          <h3 className="col-span-1 text-base leading-6 pt-2 font-semibold text-secondary-900 items-center">
             Search and Add an Item
           </h3>
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
