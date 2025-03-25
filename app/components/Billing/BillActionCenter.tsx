@@ -992,8 +992,14 @@ const BillActionCenter = ({
       let result: any = await ordersService.createOrdersData(ApiData);
       if (!router?.query?.orderId) {
         router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
+        setOpenModal(() => false);
+        setSelectedCheckout(checkoutOptions[0]);
+        setCheckoutOption(checkoutOptions);
       } else {
         router.reload();
+        setOpenModal(() => false);
+        setSelectedCheckout(checkoutOptions[0]);
+        setCheckoutOption(checkoutOptions);
       }
     }
   };
