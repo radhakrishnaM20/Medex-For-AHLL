@@ -5,6 +5,7 @@ import Router from "next/router";
 import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
+import StatusBadge from "../../common/Status/StatusBadge";
 //import {MedexOrderStatus} from "../../models/MedexOrder";
 
 const RecentOrders = () => {
@@ -111,38 +112,9 @@ const RecentOrders = () => {
                           {res?.orderType} | INR {res?.totalAmount}
                         </p>
                       </div>
-                      <a
-                        onClick={(e) => routeHandler(res)}
-                        // onClick={() => {
-                        //     Router.push({
-                        //         pathname: "/billing/openBill",
-                        //         query: {orderId: res?.orderId},
-                        //     });
-                        // }}
-                        className={
-                          res?.status === MedexOrderStatus.OPEN
-                            ? " cursor-pointer bg-green-100 text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                            : res?.status === MedexOrderStatus.PENDING
-                              ? " cursor-pointer bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                              : res?.status === MedexOrderStatus.CLOSED
-                                ? " cursor-pointer bg-blue-100 text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                                : res?.status ===
-                                  MedexOrderStatus.CANCELLED
-                                  ? " cursor-pointer bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                  : res?.status ===
-                                    MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                    ? " cursor-pointer bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                    : " cursor-pointer bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                        }
-                      >
-                        {/* {res?.status} */}
-                        {res?.status
-                          ? res?.status === ""
-                            ? MedexOrderStatus.OPEN
-                            : medexOrderStatusDisplayName(res?.status)
-                            // : res?.status
-                          : MedexOrderStatus.NEW}
-                      </a>
+                      <div className="cursor-pointer" onClick={(e) => routeHandler(res)}>
+                        <StatusBadge status={res?.status} />
+                      </div>
                     </div>
                   </li>
                 ))

@@ -38,7 +38,6 @@ export const calculateAge = (days: any, months: any, years: any) => {
 };
 
 export const calculateAgeByDOB = (dob: any) => {
-  // debugger;
   // console.log("calculateAgeByDOB", moment(dob)?.format('DD/MM/YYYY'));
   if (dob == null || dob === undefined) {
     return;

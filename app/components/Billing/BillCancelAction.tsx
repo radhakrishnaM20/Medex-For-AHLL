@@ -15,6 +15,7 @@ import moment from "moment";
 import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
 import AlertMesseages from "./AlertMesseages";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -559,11 +560,11 @@ const BillCancelAction = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <h3 className="text-lg leading-6 font-medium text-secondary-900">
+        <div className="px-4 py-4 sm:px-6 flex gap-x-8 items-center text-sm">
+          {/* <h3 className="text-lg leading-6 font-medium text-secondary-900"> */}
             {/* #AKJ2014671 */}
-          </h3>
-          <div
+          {/* </h3> */}
+          {/* <div
             className={
               ApiData?.status === MedexOrderStatus.OPEN
                 ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
@@ -578,8 +579,8 @@ const BillCancelAction = ({
             }
           >
             {ApiData?.status ? ApiData?.status : `New Visit`}
-          </div>
-
+          </div> */}
+          <StatusBadge status={ApiData?.status} />
           {ApiData?.orderId ? (
             <a
               className="mt-1 max-w-2xl text-sm underline text-secondary-500 cursor-pointer"
@@ -691,11 +692,11 @@ const BillCancelAction = ({
                                     className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-onPrimary"
                                   >
                                     <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                                    <p className="ml-2.5 text-sm font-medium">
+                                    <p className="m-0 ml-2.5 text-sm font-medium">
                                       {selectedApproval.title}
                                     </p>
                                   </div>
-                                  <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600 focus:outline-none focus:z-10 focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-50 focus:ring-indigo-500">
+                                  <Listbox.Button className="relative inline-flex items-center bg-indigo-600 p-2 rounded-l-none rounded-r-md text-sm font-medium text-onPrimary hover:bg-indigo-600">
                                     <span className="sr-only">Change Approval</span>
                                     <ChevronDownIcon
                                       className="h-5 w-5 text-onPrimary"
@@ -721,21 +722,21 @@ const BillCancelAction = ({
                                         className={({ active }) =>
                                           classNames(
                                             active
-                                              ? "text-onPrimary bg-indigo-500"
+                                              ? "text-indigo-500 bg-indigo-50"
                                               : "text-secondary-900",
-                                            "cursor-default select-none relative p-4 text-sm"
+                                            "cursor-default select-none relative p-2 text-sm"
                                           )
                                         }
                                         value={option}
                                       >
                                         {({ selected, active }) => (
                                           <div className="flex flex-col">
-                                            <div className="flex justify-between">
+                                            <div className="flex justify-between items-center">
                                               <p
-                                                className={
+                                                className={classNames(
                                                   selected
                                                     ? "font-semibold"
-                                                    : "font-normal"
+                                                    : "font-semibold", "m-0")
                                                 }
                                               >
                                                 {option.title}
@@ -744,8 +745,8 @@ const BillCancelAction = ({
                                                 <span
                                                   className={
                                                     active
-                                                      ? "text-onPrimary"
-                                                      : "text-indigo-500"
+                                                      ? "text-indigo-500"
+                                                      : "text-gray-500"
                                                   }
                                                 >
                                                   <CheckIcon
@@ -758,9 +759,9 @@ const BillCancelAction = ({
                                             <p
                                               className={classNames(
                                                 active
-                                                  ? "text-indigo-200"
+                                                  ? "text-indigo-500"
                                                   : "text-secondary-500",
-                                                "mt-2"
+                                                "m-0 text-left"
                                               )}
                                             >
                                               {option.description}

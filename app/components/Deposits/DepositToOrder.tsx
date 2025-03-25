@@ -1,7 +1,6 @@
 //@ts-nocheck
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import DepositItemsList from "../Deposits/DepositItemList";
-import Reffered from "../Deposits/Reffered";
 import DepositBillTotal from "../Deposits/DepositBillTotal";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -14,6 +13,7 @@ import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
+import Reffered from "../Billing/Reffered";
 
 export default function Deposits() {
   const [apiSchemaData, setApiSchemaData] = useState({});
@@ -393,7 +393,7 @@ export default function Deposits() {
          createOrder={createOrder}
         /> */}
         <BillCustomerInfo customerDetails={apiSchemaData} />
-        <Reffered ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
         <DepositItemsList
           ApiData={apiSchemaData}

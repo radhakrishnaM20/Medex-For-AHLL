@@ -1843,16 +1843,17 @@ const CorporateBill = () => {
 
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
 
           {apiSchemaData?.status === MedexOrderStatus?.CLOSED ?
             <>
-              <div className="mt-5 ml-5 mb-5 flex"> {/* Use flex to align items horizontally and justify-between to evenly space them */}
-                <div className="font-bold w-1/3 ">Consulting Doctor(s) :</div> {/* Set a fixed width for the label */}
+              <div className="ml-2 my-4 flex items-center"> {/* Use flex to align items horizontally and justify-between to evenly space them */}
+                <div className="font-semibold text-base w-1/4">Consulting Doctor(s) :</div> {/* Set a fixed width for the label */}
                 <select
                   onChange={(e) => consultingDoctorHandler(e)}
-                  className=" h-10 rounded-md border border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
+                  className="rounded-md border border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm p-0 px-2 w-60" style={{ height: "32px" }}>
                   <option value="none" hidden>-- Select --</option>
                   {
                     apiSchemaData?.lineItems?.map((objItems: any) => {
@@ -1901,12 +1902,12 @@ const CorporateBill = () => {
             : null
           }
 
-          <div className="py-3 px-4 grid grid-cols-4 content-center">
-            <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
+          <div className="py-3 px-2 grid grid-cols-4 content-center">
+            <h3 className="pt-0 col-span-1 text-base leading-6 font-semibold text-secondary-900 items-center">
               Remarks
             </h3>
             <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-full rounded-md mt-1 mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
+              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border w-full rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
             </div>
           </div>
           {

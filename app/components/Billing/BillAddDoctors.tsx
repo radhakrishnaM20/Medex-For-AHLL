@@ -86,8 +86,21 @@ const BillAddDoctors = ({
   );
   useEffect(() => {
     setSelectedDoctorDetails("");
-    getConsultationRateCards();
-  }, [getScopes?.length,selectedAgreement?.cntRateCards,ApiData?.agreementInfo?.cntRateCards]);
+
+    let isMounted = true;
+
+    const fetchData = async () => {
+      if (isMounted) {
+        getConsultationRateCards();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [getScopes?.length, selectedAgreement?.cntRateCards, ApiData?.agreementInfo?.cntRateCards]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
@@ -129,7 +142,7 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    setGetDocsFromSearch(()=>doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
   };
@@ -255,7 +268,7 @@ const BillAddDoctors = ({
         planId: "",
         planName: "",
         planCategory: "",
-        discountRules:[]
+        discountRules: []
       };
       tempDiscountInfo.isApprovalRequired =
         planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -271,8 +284,8 @@ const BillAddDoctors = ({
         tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
       }
 
-      setApiData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-      
+      setApiData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
     }
   };
@@ -281,8 +294,8 @@ const BillAddDoctors = ({
   return (
     <>
       <div className="border-t bg-onPrimary">
-        <div className="py-3 px-4 grid grid-cols-4 content-center">
-          <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
+        <div className="px-2 py-1 grid grid-cols-4 items-center">
+          <h3 className="col-span-1 text-base leading-6 font-semibold text-secondary-900 items-center m-0">
             Search Doctor
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">

@@ -46,7 +46,6 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
       notFoundContent={fetching ? <Spin size="small" /> : <>{noFoundContent}</>}
       {...props}
       options={options}
-      allowClear={true}
     />
   );
 }

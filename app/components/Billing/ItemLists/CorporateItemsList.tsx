@@ -379,7 +379,7 @@ const CorporateItemsList = ({
 
   return (
     <>
-      <div className="flex flex-col border p-4">
+      <div className="flex flex-col border p-2">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
@@ -1081,8 +1081,21 @@ const CorporateItemsList = ({
                     })
                   ) : (
                     <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                        No Items Added
+                      <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -1710,9 +1723,22 @@ const CorporateItemsList = ({
                       )
                     ) : (
                       <tr>
-                        <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                          No Items Added
-                        </td>
+                        <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
+                      </td>
                       </tr>
                     )}
                   </tbody>

@@ -1141,6 +1141,7 @@ const DiscountApproval = () => {
 
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />

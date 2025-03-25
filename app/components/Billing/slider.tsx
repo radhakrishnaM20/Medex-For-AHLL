@@ -42,7 +42,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return a.sku.skuName.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
+        return a.sku.skuName?.localeCompare(b.sku.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByAscendingOrder]);
     }
@@ -51,7 +51,7 @@ export default function Slider({
         a: any,
         b: any
       ) {
-        return b.sku.skuName.localeCompare(a.sku.skuName); //using String.prototype.localCompare()
+        return b.sku.skuName?.localeCompare(a.sku.skuName); //using String.prototype.localCompare()
       });
       setSortingData([...sortDataByDescendingOrder]);
     }
@@ -127,12 +127,12 @@ export default function Slider({
                 >
                   <Dialog.Panel className="pointer-events-auto w-screen max-w-2xl">
                     <div className="flex h-full flex-col w-full overflow-y-scroll bg-white shadow-xl">
-                      <div className="bg-surface py-4 px-4 sm:px-6">
+                      <div className="bg-surface sticky top-0 z-10">
                         <div className="flex items-center justify-between">
-                          <Dialog.Title className="text-lg font-medium text-gray-900 uppercase">
+                          <Dialog.Title className="text-lg items-center font-medium text-gray-900 uppercase m-0">
                             {title ? title : inclusions?.itemName}
                             {inclusions? (
-                              <div className="ml-2 h-10 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
+                              <div className="ml-2 inline-flex justify-center rounded-md border border-transparent  py-2 px-4 text-sm font-medium text-onSecondary shadow-sm hover:bg-secondary-300 focus:outline-none hover:outline focus:ring-2 focus:ring-secondary-500 focus:ring-offset-2">
                                 {apiData?.status !== MedexOrderStatus.NEW && inclusions?.status !== "cancelled" ? 
                                 <Printer
                                   onClick={() => packagePrintFun()}

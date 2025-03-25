@@ -200,7 +200,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       }
 
       <div className="flex justify-between pl-2 pb-2 border-t">
-        <span className="text-ms text-gray-700 font-semibold m-2 pt-2">
+        <span className="text-base text-gray-700 font-semibold m-2 ml-0 pt-2">
           Fulfillment:
         </span>
         <div
@@ -236,9 +236,9 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
       }
 
 
-      <div className="flex flex-col border max-h-auto  overflow-hidden p-4 mb-4">
-        <div className="overflow-x-auto scrollbar-hide sm:-mx-6 lg:-mx-8">
-          <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
+      <div className="flex flex-col border max-h-auto  overflow-hidden py-2">
+        <div className="overflow-x-auto scrollbar-hide">
+          <div className="align-middle inline-block min-w-full px-2">
             <div className="shadow overflow-hidden border-b border-gray-200 ">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-background">
@@ -403,6 +403,7 @@ const TableList = ({ orderId, showUpdate, loading, setLoading }: any) => {
                                         }
                                       </span>
                                       {(showUpdate && items?.status === MedexFulfillmentStatus.INPROGRESS) &&
+                                        (items?.lineItemInfo?.lineItemType === Sku_Type.PACKAGE || items?.lineItemInfo?.lineItemType === Sku_Type.PROHEALTH_PACKAGE) &&
                                         <button
                                           onClick={(e) => {
                                             setOpenConsultation(true);

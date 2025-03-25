@@ -295,6 +295,7 @@ const BillCancelProgress = () => {
         <div>
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
         </div>

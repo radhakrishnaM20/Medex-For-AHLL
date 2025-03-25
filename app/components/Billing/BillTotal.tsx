@@ -104,6 +104,7 @@ const BillTotal = ({
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -1060,11 +1061,13 @@ const BillTotal = ({
     // console.log(refundOnCancel, (valueTrasnferedAmount ? valueTrasnferedAmount : 0), 'refundOnCancel on cancel in')
   };
 
-  if (totalDueAmount > 0) {
-    setCheckoutHide(true);
-  } else {
-    setCheckoutHide(false);
-  }
+  useEffect(() => {
+    if (totalDueAmount > 0) {
+      setCheckoutHide(true);
+    } else {
+      setCheckoutHide(false);
+    }
+  }, [totalDueAmount]);
 
   const displayPostDiscountModel = () => {
     setShowPostDiscountModel(true);

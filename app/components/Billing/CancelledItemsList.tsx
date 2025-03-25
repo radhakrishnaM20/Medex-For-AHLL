@@ -402,10 +402,10 @@ const CancelledItemsList = ({
   return (
     <>
       <div className="flex flex-col border">
-        <div className="px-1 pb-2 flex justify-end">
+        <div className="p-2 flex justify-end">
           <button
             onClick={(e) => showTrackApprovalsSlider(e)}
-            className="underline text-blue-800 mr-2 cursor-pointer pt-2"
+            className="underline text-blue-800 cursor-pointer font-semibold"
           >
             Track Approval
           </button>
@@ -870,8 +870,21 @@ const CancelledItemsList = ({
                     })
                   ) : (
                     <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                        No Items Added
+                      <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -1137,8 +1150,21 @@ const CancelledItemsList = ({
                     })
                   ) : (
                     <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                        No Items Added
+                      <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   )}
