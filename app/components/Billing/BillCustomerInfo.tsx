@@ -70,9 +70,9 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               {customerDetails?.customerInfo?.fullName}
               <span className="text-xs">
                 (
-                {calculateAgeByDOB(
+                { customerDetails?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(
                   customerDetails?.customerInfo?.appUserInfo?.dob
-                )}{" "}
+                ) : dobInEpochToAge(customerDetails?.customerInfo?.dobInEpoch)}{" "}
                 | {customerDetails?.customerInfo?.gender})
               </span>
             </dd>

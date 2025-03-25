@@ -402,10 +402,10 @@ const CancelledItemsList = ({
   return (
     <>
       <div className="flex flex-col border">
-        <div className="px-1 pb-2 flex justify-end">
+        <div className="p-2 flex justify-end">
           <button
             onClick={(e) => showTrackApprovalsSlider(e)}
-            className="underline text-blue-800 mr-2 cursor-pointer pt-2"
+            className="underline text-blue-800 cursor-pointer font-semibold"
           >
             Track Approval
           </button>

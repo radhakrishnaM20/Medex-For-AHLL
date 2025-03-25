@@ -15,7 +15,7 @@ import moment from "moment";
 import Slider from "./slider";
 import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
-import { PaperClipIcon } from "@heroicons/react/outline";
+import { HomeIcon, IdentificationIcon, MailIcon, PaperClipIcon, PhoneIcon } from "@heroicons/react/outline";
 import {
   PAYMENT_MODES,
   PAYMENT_MODES_RESPONSE,
@@ -24,6 +24,8 @@ import {
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import { returnPaymentType, calculateAgeByDOB } from "../../utilities/commons";
 import { RootState } from "../../redux/store";
+import { Tooltip } from "antd";
+import "antd/dist/antd.css";
 
 const RefundModel = ({}: any) => {
   const router = useRouter();
@@ -155,7 +157,9 @@ const RefundModel = ({}: any) => {
           (item: any) => item.label !== undefined
         );
         if (res?.data?.CreditNote?.patientDepositId) {
-          availableModes = availableModes.filter((item: any) => !(item.value === "patient_deposit"))
+          availableModes = availableModes.filter(
+            (item: any) => !(item.value === "patient_deposit")
+          );
         }
         setPaymentModesList(availableModes);
         // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
@@ -168,12 +172,26 @@ const RefundModel = ({}: any) => {
           () => res?.data?.CreditNote?.customerInfo?.appUserId
         );
         getDataForOrderIdORDepositId(res?.data?.CreditNote);
-        if (res?.data?.CreditNote?.refundInfo?.paymentMode || res?.data?.CreditNote?.creditTo?.paymentMode) {
-          setPaymentMode(res?.data?.CreditNote?.refundInfo?.paymentMode || res?.data?.CreditNote?.creditTo?.paymentMode);
+        if (
+          res?.data?.CreditNote?.refundInfo?.paymentMode ||
+          res?.data?.CreditNote?.creditTo?.paymentMode
+        ) {
+          setPaymentMode(
+            res?.data?.CreditNote?.refundInfo?.paymentMode ||
+              res?.data?.CreditNote?.creditTo?.paymentMode
+          );
         }
-        if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card") || res?.data?.CreditNote?.creditTo?.paymentMode?.includes("card")) {
-          setCardDetails({ cardType: res?.data?.CreditNote?.refundInfo?.cardType, cardNo: res?.data?.CreditNote?.refundInfo?.cardNo });
-        } else if (res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")) {
+        if (
+          res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("card") ||
+          res?.data?.CreditNote?.creditTo?.paymentMode?.includes("card")
+        ) {
+          setCardDetails({
+            cardType: res?.data?.CreditNote?.refundInfo?.cardType,
+            cardNo: res?.data?.CreditNote?.refundInfo?.cardNo,
+          });
+        } else if (
+          res?.data?.CreditNote?.refundInfo?.paymentMode?.includes("upi")
+        ) {
         }
         const refundedInfo = res?.data?.CreditNote?.refundedInfo?.flatMap(
           (innerArray: any) => innerArray
@@ -195,7 +213,7 @@ const RefundModel = ({}: any) => {
     let refundedMedexDepositAmount = 0;
     let NEFTAmount = 0;
     let refundedNEFTAmount = 0;
-    
+
     refundedNEFTAmount = data?.refundedInfo?.length
       ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
           if (
@@ -227,7 +245,7 @@ const RefundModel = ({}: any) => {
           }
         }, 0)
       : 0;
-      
+
     setTotalUpdatedAMount(
       Number(refundedNEFTAmount) +
         Number(refundedLoyaltyPointsAmount) +
@@ -487,7 +505,7 @@ const RefundModel = ({}: any) => {
       Number(totalUpdatedAmount) -
       Number(defaultValueForDeposit ? defaultValueForDeposit : 0) -
       Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0);
-      
+
     if (deduction >= e.target.value) {
       setDefaultValueForCombine(e.target.value);
       // setDefaultValueForDeposit(e.target.value);
@@ -542,7 +560,7 @@ const RefundModel = ({}: any) => {
     setOpen(true);
     setTimeout(() => {
       router.reload();
-    },1000);
+    }, 1000);
     // window.open(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/refundedReceiptPDF?creditNoteId=${creditNoteAPIData?.creditNoteId}&authToken=${exchangeToken}&creditNoteDownload=true`);
     // router.push(`/refundDashboard/refundDashboard`);
   };
@@ -649,7 +667,13 @@ const RefundModel = ({}: any) => {
   const handleSubmitToAPI = async () => {
     let tempRefundAmountArray: any = [];
     let refundAmontArray: any = [];
-    if (defaultValueForCombine > 0 && !(paymentMode?.includes("patient_deposit") || paymentMode?.includes("one_apollo"))) {
+    if (
+      defaultValueForCombine > 0 &&
+      !(
+        paymentMode?.includes("patient_deposit") ||
+        paymentMode?.includes("one_apollo")
+      )
+    ) {
       if (!refundDateForCombinePayementMode) {
         setAlertMessage("NEFT Refund Date is required");
         setOpen(true);
@@ -668,8 +692,7 @@ const RefundModel = ({}: any) => {
         return;
       } else {
         refundAmontArray = {
-          refundedMode:
-            returnPaymentType(paymentMode),
+          refundedMode: returnPaymentType(paymentMode),
           refundedAmount: Number(defaultValueForCombine),
           transactionReferenceNo: transactionIdForCombinePaymentMode,
           transactionDate: Math.floor(
@@ -677,19 +700,18 @@ const RefundModel = ({}: any) => {
           ),
           refundedRemarks: remarkForCombinePaymentMode,
           uploadDoc: uploadDocForCombinePaymentMode,
-          paymentGateway:
-            returnPaymentType(paymentMode),
+          paymentGateway: returnPaymentType(paymentMode),
           paymentReceivedBy: loggedInUser?.metaInfo?.updatedBy,
         };
         tempRefundAmountArray.push({ ...refundAmontArray });
       }
     }
-    
+
     if (patientDepositAppUserId && paymentMode === "patient_deposit") {
       const patientDepositFilter: any =
-      await patientDepositService.getPatientDepositByAppUserId(
-        patientDepositAppUserId
-      );
+        await patientDepositService.getPatientDepositByAppUserId(
+          patientDepositAppUserId
+        );
       if (defaultValueForCombine > 0) {
         if (
           patientDepositFilter?.data?.singlePatientDepositData === null ||
@@ -724,7 +746,7 @@ const RefundModel = ({}: any) => {
             //   : creditNoteAPIData?.depositId
             //   ? PAYMENT_MODES?.DEPOSIT_Credit
             //   : PAYMENT_MODES?.REFUND,
-              paymentMode: "medex_patientDeposit",
+            paymentMode: "medex_patientDeposit",
             refundedAmount: Number(defaultValueForCombine),
             transactionReferenceNo: transactionIdForDeposit,
             transactionDate: Math.floor(
@@ -822,21 +844,21 @@ const RefundModel = ({}: any) => {
         documents: accountDetails?.documents,
         paymentMode: paymentMode,
         cardDetails: {},
-        upiDetails: {}
+        upiDetails: {},
       },
       refundedInfo: tempRefundAmountArray,
     };
-    
+
     if (paymentMode?.includes("card")) {
       CreditNotesData = {
         ...CreditNotesData,
         refundInfo: {
           ...CreditNotesData.refundInfo,
           cardDetails: {
-            ...cardDetails
-          }
-        }
-      }
+            ...cardDetails,
+          },
+        },
+      };
     } else if (paymentMode?.includes("upi")) {
       CreditNotesData = {
         ...CreditNotesData,
@@ -844,10 +866,10 @@ const RefundModel = ({}: any) => {
           ...CreditNotesData.refundInfo,
           upiDetails: {
             bankType: bankName,
-            upiId: ""
-          }
-        }
-      }
+            upiId: "",
+          },
+        },
+      };
     }
     let updateAhllCreditNote =
       await creditNoteService.updateAhllCreditNoteByCreditNoteId(
@@ -893,7 +915,7 @@ const RefundModel = ({}: any) => {
     if (paymentMode?.includes("card")) {
       setCardDetails((prevVal: any) => ({
         ...prevVal,
-        cardType: e.target.value
+        cardType: e.target.value,
       }));
     } else if (paymentMode?.includes("upi")) {
       setBankName(e.target.value);
@@ -915,35 +937,35 @@ const RefundModel = ({}: any) => {
           remarkForLoyaltyPoint &&
           uploadDocForLoyaltyPoint)) &&
       disableSubmitButton === false;
-      if (paymentMode?.includes("card")) {
-        if (cardDetails.cardNo.length <= 3 || cardDetails.cardType.length === 0) {
-          return false
-        }
-        return result;
-      } else if (paymentMode?.includes("upi")) {
-        if (bankName.length === 0) {
-          return false;
-        }
-        return result;
-      } else {
-        return result;
+    if (paymentMode?.includes("card")) {
+      if (cardDetails.cardNo.length <= 3 || cardDetails.cardType.length === 0) {
+        return false;
       }
+      return result;
+    } else if (paymentMode?.includes("upi")) {
+      if (bankName.length === 0) {
+        return false;
+      }
+      return result;
+    } else {
+      return result;
+    }
   }
 
   function handleCardNo(e: any) {
     // Remove non-numeric characters from the input value
-    const numericValue = e.target.value.replace(/\D/g, '');
+    const numericValue = e.target.value.replace(/\D/g, "");
     // Update the state only if the resulting value is numeric
     if (/^[0-9]*$/.test(numericValue)) {
       setCardDetails((prevVal: any) => ({
         ...prevVal,
-        cardNo: numericValue
+        cardNo: numericValue,
       }));
     }
   }
 
   return (
-    <div className="w-full  px-5 py-3 space-y-3">
+    <div className="w-full">
       <TrackApprovalsSlider
         show={showApprovalsSlider}
         setShow={setShowApprovalsSlider}
@@ -958,24 +980,25 @@ const RefundModel = ({}: any) => {
                 <dt className="text-sm font-medium text-secondary-500">
                   Customer
                 </dt>
-                <dd className="mt-1 text-sm text-secondary-900">
-                  {customerDetails?.fullName} (
-                  {calculateAgeByDOB(customerDetails?.dob)} |{" "}
-                  {customerDetails?.gender})
+                <dd className="text-base flex flex-col text-secondary-900">
+                  {customerDetails?.fullName}
+                  <span className="text-xs">
+                    ({calculateAgeByDOB(customerDetails?.dob)} |{" "}
+                    {customerDetails?.gender})
+                  </span>
                 </dd>
               </div>
 
               <div className="m-3 sm:col-span-1">
-                <div className="space-x-3 space-y-3">
-                  <div
-                    className="relative before:z-10 before:absolute before:left-4/5 before:-top-3 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                    data-tip="Customer Dashboard"
-                  >
-                    <dt className="text-sm font-medium text-secondary-500">
-                      Customer Identifier
-                    </dt>
-                    <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+                <div className="">
+                  <dt className="text-sm font-medium text-secondary-500">
+                    Customer Identifier
+                  </dt>
+                    <dd className="m-0 mr-4 inline-flex font-semibold underline flex items-center gap-1 text-blue-900">
+                      <IdentificationIcon width={20} height={20} />
+                  <Tooltip title="Customer Dashboard">
                       <button
+                        className="font-semibold text-md"
                         onClick={() =>
                           Router.push(`/customer/${customerDetails?.medexUID}`)
                         }
@@ -984,8 +1007,8 @@ const RefundModel = ({}: any) => {
                           ? customerDetails?.appUserDisplayId
                           : customerDetails?.uhid}
                       </button>
+                  </Tooltip>
                     </dd>
-                  </div>
                 </div>
               </div>
 
@@ -994,8 +1017,13 @@ const RefundModel = ({}: any) => {
                   Contact Info
                 </dt>
                 <dd className="mt-1 text-sm text-secondary-900">
-                  {customerDetails?.phone} |
-                  <span className="lg:break-all">{customerDetails?.email}</span>
+                  <span className="flex items-center gap-1">
+                    <PhoneIcon width={16} height={16} /> {customerDetails?.phone}
+                  </span>
+                  <span></span>
+                  <span className="lg:break-all flex items-center gap-1">
+                   <MailIcon width={16} height={16} /> {customerDetails?.email}
+                  </span>
                 </dd>
               </div>
 
@@ -1003,19 +1031,19 @@ const RefundModel = ({}: any) => {
                 <dt className="text-sm font-medium text-secondary-500">
                   Address
                 </dt>
-                <dd className="mt-1 text-sm text-secondary-900">
-                  {customerDetails?.address
+                <dd className="mt-1 text-sm flex items-start gap-1 text-secondary-900">
+                  <HomeIcon width={20} height={20} />{customerDetails?.address
                     ? customerDetails?.address
                     : "Not Avaailable"}
                 </dd>
               </div>
             </div>
           </div>
-          <div className="p-4 bg-surface mt-3  font-semibold text-center">
+          <div className="p-4 bg-surface font-semibold text-center">
             Credit Note Detail
           </div>
 
-          <div className="border-b border-gray-200 px-4 py-6">
+          <div className="border-b border-gray-200 px-4 py-4">
             <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
@@ -1148,7 +1176,7 @@ const RefundModel = ({}: any) => {
                 <div className="p-4 bg-surface  font-semibold text-center">
                   Package Details
                 </div>
-                <div className="border-b border-gray-200 px-4 py-6">
+                <div className="border-b border-gray-200 px-4 py-2">
                   <div className="overflow-x-auto sm:-mx-6 lg:-mx-11">
                     <div className="align-middle inline-block min-w-full sm:px-6 lg:px-8">
                       <div className="shadow overflow-hidden border-b border-gray-200 ">
@@ -1371,12 +1399,12 @@ const RefundModel = ({}: any) => {
                         </table>
                       </div>
                       {creditNoteAPIData?.depositId ? (
-                        <div className="px-4 ">
+                        <div className="px-2 w-max">
                           <button
                             onClick={(e) => showSlider(e)}
                             // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
                             className={
-                              "underline text-blue-800 mt-2 mr-2 cursor-pointer"
+                              "underline text-blue-800 mt-2 cursor-pointer font-semibold"
                             }
                           >
                             Payment Details
@@ -1385,12 +1413,12 @@ const RefundModel = ({}: any) => {
                       ) : null}
 
                       {creditNoteAPIData?.orderId ? (
-                        <div className="px-4 ">
+                        <div className="px-2 w-max">
                           <button
                             onClick={(e) => showSlider(e)}
                             // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
                             className={
-                              "underline text-blue-800 mt-2 mr-2 cursor-pointer"
+                              "underline text-blue-800 mt-2 cursor-pointer font-semibold"
                             }
                           >
                             Payment Details
@@ -1399,10 +1427,10 @@ const RefundModel = ({}: any) => {
                       ) : null}
 
                       {
-                        <div className="px-1 pb-2 flex justify-end">
+                        <div className="px-2 float-right">
                           <button
                             onClick={(e) => showTrackApprovalsSlider(e)}
-                            className="underline text-blue-800 mr-2 cursor-pointer"
+                            className="underline text-blue-800 font-semibold cursor-pointer"
                           >
                             Track Approval
                           </button>
@@ -1414,18 +1442,17 @@ const RefundModel = ({}: any) => {
               </>
             ) : null}
             {creditNoteAPIData?.patientDepositId ? (
-              <div className="px-4 ">
+              <div className="px-2 w-max">
                 <button
                   onClick={(e) => showSlider(e)}
                   // disabled={apiData?.status == MedexOrderStatus?.CLOSED}
-                  className={"underline text-blue-800 mt-2 mr-2 cursor-pointer"}
+                  className={"underline text-blue-800 mt-2 mr-2 w-max cursor-pointer font-semibold"}
                 >
                   Payment Details
                 </button>
               </div>
             ) : null}
           </div>
-
           {creditNoteAPIData?.creditTo?.clientType === "employer" ? (
             <>
               <div className="p-4 bg-surface font-semibold my-5 text-center">
@@ -1462,7 +1489,7 @@ const RefundModel = ({}: any) => {
             </>
           ) : (
             <>
-              <div className="p-4 bg-surface font-semibold my-5 text-center">
+              <div className="p-4 bg-surface font-semibold my-2 text-center">
                 Account Details
               </div>
               <div className="border-b border-gray-200 px-4 py-6">
@@ -1523,7 +1550,7 @@ const RefundModel = ({}: any) => {
           <>
             {creditNoteAPIData?.status !== "refunded" ? (
               <div>
-                <div className="p-4 bg-surface  font-semibold my-5 text-center">
+                <div className="p-4 bg-surface  font-semibold my-2 text-center">
                   Enter Refund Details
                 </div>
                 <>
@@ -1789,7 +1816,9 @@ const RefundModel = ({}: any) => {
                               name="cardType"
                               id="cardType"
                               value={cardDetails?.cardType || null}
-                              onChange={(e: React.ChangeEvent<HTMLSelectElement>) => getBankDetails(e)}
+                              onChange={(
+                                e: React.ChangeEvent<HTMLSelectElement>
+                              ) => getBankDetails(e)}
                               className="w-full border rounded-md border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
                             >
                               <option value={""}>Select Card Type</option>

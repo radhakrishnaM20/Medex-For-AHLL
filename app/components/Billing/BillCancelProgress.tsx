@@ -288,7 +288,7 @@ const BillCancelProgress = () => {
           />
         ) : null} */}
 
-        <div className="mb-20">
+        <div className="">
           
           <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
 
@@ -297,9 +297,9 @@ const BillCancelProgress = () => {
             <AdditionalEMIInProgressInfo apiSchemaData={apiSchemaData} />
           ) : null}
         </div>
-        <br />
+        {/* <br /> */}
         <div>
-          <h2 className="m-4">Cancellation Requested Items: </h2>
+          <h2 className="m-0 p-2 font-semibold text-base">Cancellation Requested Items: </h2>
         </div>
 
         <div>
