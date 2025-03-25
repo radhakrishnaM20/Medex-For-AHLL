@@ -722,9 +722,9 @@ const BillCancelAction = ({
                                         className={({ active }) =>
                                           classNames(
                                             active
-                                              ? "text-onPrimary bg-indigo-500"
+                                              ? "text-indigo-500 bg-indigo-50"
                                               : "text-secondary-900",
-                                            "cursor-default select-none relative p-4 text-sm"
+                                            "cursor-default select-none relative p-2 text-sm"
                                           )
                                         }
                                         value={option}
@@ -745,8 +745,8 @@ const BillCancelAction = ({
                                                 <span
                                                   className={
                                                     active
-                                                      ? "text-onPrimary"
-                                                      : "text-indigo-500"
+                                                      ? "text-indigo-500"
+                                                      : "text-gray-500"
                                                   }
                                                 >
                                                   <CheckIcon
@@ -759,7 +759,7 @@ const BillCancelAction = ({
                                             <p
                                               className={classNames(
                                                 active
-                                                  ? "text-indigo-200"
+                                                  ? "text-indigo-500"
                                                   : "text-secondary-500",
                                                 "m-0 text-left"
                                               )}
