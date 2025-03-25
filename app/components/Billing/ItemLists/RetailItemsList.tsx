@@ -1445,7 +1445,7 @@ const RetailItemsList = ({
                             height={100}
                           />
                           <span className="font-semibold mt-2 text-gray-900">
-                            No Items Found
+                            No Items Added
                           </span>
                         </div>
                       </td>
