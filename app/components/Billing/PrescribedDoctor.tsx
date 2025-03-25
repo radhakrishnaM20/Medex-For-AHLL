@@ -103,7 +103,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       return;
     }
     const result: any = data?.filter((res: any) =>
-      res?.firstName.toLowerCase().includes(e.target.value?.toLowerCase())
+      res?.firstName?.toLowerCase().includes(e.target.value?.toLowerCase())
     );
     setFilteredData(result);
   };

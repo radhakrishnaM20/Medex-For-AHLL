@@ -86,8 +86,21 @@ const BillAddDoctors = ({
   );
   useEffect(() => {
     setSelectedDoctorDetails("");
-    getConsultationRateCards();
-  }, [getScopes?.length,selectedAgreement?.cntRateCards,ApiData?.agreementInfo?.cntRateCards]);
+
+    let isMounted = true;
+
+    const fetchData = async () => {
+      if (isMounted) {
+        getConsultationRateCards();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [getScopes?.length, selectedAgreement?.cntRateCards, ApiData?.agreementInfo?.cntRateCards]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
@@ -129,7 +142,7 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    setGetDocsFromSearch(()=>doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
   };
@@ -255,7 +268,7 @@ const BillAddDoctors = ({
         planId: "",
         planName: "",
         planCategory: "",
-        discountRules:[]
+        discountRules: []
       };
       tempDiscountInfo.isApprovalRequired =
         planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -271,8 +284,8 @@ const BillAddDoctors = ({
         tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
       }
 
-      setApiData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-      
+      setApiData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
     }
   };

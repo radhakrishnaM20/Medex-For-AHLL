@@ -808,7 +808,7 @@ const RetailItemsList = ({
                 <tbody className="bg-gray-100 divide-y divide-gray-200">
                   {mappedItems?.length > 0 ? (
                     mappedItems?.map((contest: any, idx: any) => {
-                      setLoading(() => false);
+                      
                       return (
                         <tr key={idx}>
                           <td className=" px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -915,7 +915,7 @@ const RetailItemsList = ({
                               <div>
                                 <input
                                   type="number"
-                                  defaultValue={0}
+                                  // defaultValue={0}
                                   value={contest?.unitPrice}
                                   disabled={
                                     ApiData?.discountInfo?.discountStatus ===
@@ -945,7 +945,7 @@ const RetailItemsList = ({
                               <div>
                                 <input
                                   type="number"
-                                  defaultValue={0}
+                                  // defaultValue={0}
                                   value={contest?.unitPrice}
                                   disabled={
                                     (ApiData?.orderType ===
