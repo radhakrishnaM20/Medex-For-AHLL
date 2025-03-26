@@ -2319,6 +2319,8 @@ const RetailBill = () => {
     </div>
   );
 
+  console.log(apiSchemaData, "apiSchemaDataapiSchemaDataapiSchemaData")
+
   return (
     <>
       <div>
@@ -2625,10 +2627,10 @@ const RetailBill = () => {
             /> : null
           }
 
-          {apiSchemaData?.status === MedexOrderStatus.NEW ||
+          {(apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData?.status === MedexOrderStatus.OPEN ||
             (apiSchemaData?.status === MedexOrderStatus.PENDING &&
-              !apiSchemaData?.isComingFromValueTransfer) ? null : (
+              !apiSchemaData?.isComingFromValueTransfer) || apiSchemaData?.orderCategory === MedexOrderStatus.SELFCREDIT) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderId={objOrderId}
