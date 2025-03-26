@@ -2059,9 +2059,9 @@ const CorporateBill = () => {
                   isDiscountEnabled={getDiscountStatus}
                 />
               </div>
-              {apiSchemaData?.status === MedexOrderStatus?.NEW ||
+              {(apiSchemaData?.status === MedexOrderStatus?.NEW ||
                 apiSchemaData?.status === MedexOrderStatus?.OPEN ||
-                apiSchemaData?.status === MedexOrderStatus?.PENDING ? null : (
+                apiSchemaData?.status === MedexOrderStatus?.PENDING) || apiSchemaData?.orderCategory !== MedexOrderStatus?.SELFCREDIT ? null : (
                 <TableList
                   fulfillmentData={fulfillmentData}
                   orderData={orderData}
