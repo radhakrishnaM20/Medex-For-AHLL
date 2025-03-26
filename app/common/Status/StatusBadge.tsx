@@ -35,7 +35,7 @@ const StatusBadge = (props: {status: string}) => {
           case MedexOrderStatus?.CANCELLED_WITH_VALUE_TRANSFER:
             return <Badge text={"Cancelled with Value Transfer"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           default:
-            return <Badge text={status} color="gray" className="bg-gray-50 border-gray-500 rounded-md px-2 border-2" />
+            return <Badge text={props.status} color="gray" className="bg-gray-50 border-gray-500 rounded-md px-2 border-2" />
         }
       })()}
     </>
