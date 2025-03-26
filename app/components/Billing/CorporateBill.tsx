@@ -288,6 +288,7 @@ const CorporateBill = () => {
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
         apiSchemaFormat.depositId = null;
+        apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setSelectedAgreement({ ...medexOrder?.agreementInfo })
         setBillInstructions(billInstructions => medexOrder?.agreementInfo?.instructionsForBilling)
         // console.log(medexOrder, 'order from order');
@@ -438,6 +439,7 @@ const CorporateBill = () => {
         apiSchemaFormat.prescribedInfo = {};
         apiSchemaFormat.deletedLineItems = [];
         apiSchemaFormat.depositId = null;
+        apiSchemaFormat.orderCategory = null;
         setGetDiscountStatus(
           getScopes?.filter(
             (AllScopes: any) =>
@@ -647,13 +649,14 @@ const CorporateBill = () => {
             rejectedAt: 0,
             rejectedBy: "",
             rejectedReason: "",
-            description: "",    
+            description: "",
           },
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.billType = '';
         apiSchemaFormat.deletedLineItems = [];
         apiSchemaFormat.depositId = null;
+        apiSchemaFormat.orderCategory = null;
         setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
         setTableItemData(() => []);
@@ -2000,9 +2003,9 @@ const CorporateBill = () => {
                 />
               </div>
               <>
-              {
-                console.log(selectedAgreement?.sponsorshipPercent,apiSchemaData?.agreementInfo?.sponsorshipPercent,"apiSchemaData?.agreementInfo?.sponsorshipPercent")
-              }
+                {
+                  console.log(selectedAgreement?.sponsorshipPercent, apiSchemaData?.agreementInfo?.sponsorshipPercent, "apiSchemaData?.agreementInfo?.sponsorshipPercent")
+                }
                 {
                   getDiscountStatus &&
                     tableItemData?.length > 0 &&

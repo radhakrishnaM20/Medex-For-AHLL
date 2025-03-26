@@ -161,7 +161,8 @@ export const ordersSchema = {
   remarks: "",
   taxAfterDiscount: 0.00,
   orderCancellationDays: 0,
-  depositId:null
+  depositId:null,
+  orderCategory:null
 };
 
 

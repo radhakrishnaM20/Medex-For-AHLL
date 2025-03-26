@@ -376,7 +376,7 @@ const RetailBill = () => {
         apiSchemaFormat.deletedLineItems = [];// medexOrder?.deletedLineItems;
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
-
+        apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setApiSchemaData({ ...apiSchemaFormat });
         let preferneces = getScopes?.find(
           (AllScopes: any) =>
@@ -620,6 +620,7 @@ const RetailBill = () => {
         apiSchemaFormat.sponsorInfo = {};
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
+        apiSchemaFormat.orderCategory = null;
         // apiSchemaFormat.refundAmount=0;
         // setDiscountApprover(()=>{})
         setApiSchemaData({ ...apiSchemaFormat });
@@ -922,6 +923,7 @@ const RetailBill = () => {
         apiSchemaFormat.sponsorInfo = {};
         apiSchemaFormat.remarks = "";
         apiSchemaFormat.deletedLineItems = [];
+        apiSchemaFormat.orderCategory = null;
         const numberofOrderCancelDays = getScopes?.find((pref: any) => pref?.preferenceType === PREFERENCE_TYPES?.ORDER_CANCEL_ALLOWED_DAYS);
         // console.log(numberofOrderCancelDays?.preferenceInfo?.numberOfDays, "numberofOrderCancelDays");
         apiSchemaFormat.orderCancellationDays = numberofOrderCancelDays?.preferenceInfo?.numberOfDays ? numberofOrderCancelDays?.preferenceInfo?.numberOfDays : 0;
@@ -2458,11 +2460,11 @@ const RetailBill = () => {
             apiSchemaData?.employerInfo?.employerId === "" ? null : (
             <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
           )}
-            <Reffered
-              ApiData={apiSchemaData}
-              parentType={"orders"}
-              setApiSchemaData={setApiSchemaData}
-            />
+          <Reffered
+            ApiData={apiSchemaData}
+            parentType={"orders"}
+            setApiSchemaData={setApiSchemaData}
+          />
           {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
             <GenericDocUpload
               ApiData={apiSchemaData}
@@ -2630,7 +2632,7 @@ const RetailBill = () => {
           {(apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData?.status === MedexOrderStatus.OPEN ||
             (apiSchemaData?.status === MedexOrderStatus.PENDING &&
-              !apiSchemaData?.isComingFromValueTransfer) || apiSchemaData?.orderCategory === MedexOrderStatus.SELFCREDIT) ? null : (
+              !apiSchemaData?.isComingFromValueTransfer) && !apiSchemaData?.orderCategory) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderId={objOrderId}
