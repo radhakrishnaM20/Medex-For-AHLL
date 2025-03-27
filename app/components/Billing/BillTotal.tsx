@@ -1138,7 +1138,7 @@ const BillTotal = ({
 
   const getTotalAmount = () => {
     localTotalBillAmount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(item?.netValue) || 0;
+      const total = item?.cancelledAtSelfCredit !== true ? Number(item?.netValue) || 0 : 0;
       return accumulator + total;
     }, 0);
   }
@@ -1164,7 +1164,7 @@ const BillTotal = ({
 
   const getTotalAfterDiscountAmount = () => {
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(item?.totalAfterDiscount) || 0;
+      const total = item?.cancelledAtSelfCredit !== true ? Number(item?.totalAfterDiscount) || 0 : 0;
       return accumulator + total;
     }, 0);
 
@@ -1196,6 +1196,7 @@ const BillTotal = ({
     }, 0);
     setTotalDueAmount(() => localTotalDueAmount);
   }
+
   const getSponsorRefundableAmount = () => {
 
     localRefundToSponsor = tableItemData?.reduce(function (
