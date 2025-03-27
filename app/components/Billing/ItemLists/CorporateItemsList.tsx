@@ -278,6 +278,9 @@ const CorporateItemsList = ({
           description: "",
         }
         context.cancelRequestRaised = true;
+        if (ApiData?.status === MedexOrderStatus?.SELFCREDIT) {
+          context.cancelledAtSelfCredit = true;
+        }
         context.orderId = ApiData?.orderId;
         cancelledItems?.push(context);
         // setCancelledItems(cancelledItems);
@@ -288,6 +291,9 @@ const CorporateItemsList = ({
         if (cancelItem?.itemId === context?.itemId) {
           context.status = LineItemStatus.CREATED;
           context.cancelRequestRaised = false;
+          if (ApiData?.status === MedexOrderStatus?.SELFCREDIT) {
+            context.cancelledAtSelfCredit = false;
+          }
           delete context?.cancelInfo;
         }
       });
@@ -842,7 +848,7 @@ const CorporateItemsList = ({
                               isFloat(Number(contest?.sponsorshipAmount)) ? Number(contest?.sponsorshipAmount).toFixed(2) : Number(contest?.sponsorshipAmount) + '.00'
                             }
                             <span>
-                              ({contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0}%)
+                              ({contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0}%)
                             </span>
                           </td>
 
@@ -853,9 +859,9 @@ const CorporateItemsList = ({
 
                           <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                             {contest?.netValue
-                              ? isFloat(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0)) / 100)
-                                ? Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0)) / 100)?.toFixed(2)
-                                : parseFloat((contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship?contest?.sponsorshipInfo?.sponsorship:0)) / 100)?.toString()) + '.00'
+                              ? isFloat(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)
+                                ? Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toFixed(2)
+                                : parseFloat((contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toString()) + '.00'
                               : "--"}(
                             {contest?.discountInfo?.isDiscountApplicable ||
                               (contest?.discountInfo?.discount > 0 &&
@@ -1724,21 +1730,21 @@ const CorporateItemsList = ({
                     ) : (
                       <tr>
                         <td
-                        colSpan={100} // Ensures it spans the full table width
-                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
-                      >
-                        <div className="flex flex-col items-center justify-center my-4">
-                          <img
-                            src="/icons/emptystate.svg"
-                            alt="Empty Icon"
-                            width={100}
-                            height={100}
-                          />
-                          <span className="font-semibold mt-2 text-gray-900">
-                            No Items Added
-                          </span>
-                        </div>
-                      </td>
+                          colSpan={100} // Ensures it spans the full table width
+                          className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                        >
+                          <div className="flex flex-col items-center justify-center my-4">
+                            <img
+                              src="/icons/emptystate.svg"
+                              alt="Empty Icon"
+                              width={100}
+                              height={100}
+                            />
+                            <span className="font-semibold mt-2 text-gray-900">
+                              No Items Added
+                            </span>
+                          </div>
+                        </td>
                       </tr>
                     )}
                   </tbody>
