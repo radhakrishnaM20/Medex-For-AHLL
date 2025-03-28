@@ -87,16 +87,20 @@ const AddCustomer = ({
           let dob = customerInfo?.appUserInfo?.dob;
           form.setFieldValue(
             field,
-            dob === undefined || dob === "Invalid Date" ? "" : moment(dob, "DD/MM/YYYY")
+            dob === undefined || dob === "Invalid Date"
+              ? ""
+              : moment(dob, "DD/MM/YYYY")
           );
           dispatch({
             type: "dob",
-            value: dob === undefined || dob === "Invalid Date" ? "" : moment(dob, "DD/MM/YYYY"),
+            value:
+              dob === undefined || dob === "Invalid Date"
+                ? ""
+                : moment(dob, "DD/MM/YYYY"),
           });
         } else if (field === "salutation") {
           form.setFieldValue(field, customerInfo?.appUserInfo?.title);
-        } 
-        else {
+        } else {
           form.setFieldValue(field, customerInfo?.appUserInfo?.[field]);
         }
       });
@@ -134,7 +138,9 @@ const AddCustomer = ({
           dobEpoch: dateVals.epochTime,
           mobileNumber: data.phoneNumber,
           temporaryAddress: {
-            address: data.pincode ? `${data.area} ${data.city} ${data.state} ${data.country} ${data.pincode}` : "",
+            address: data.pincode
+              ? `${data.area} ${data.city} ${data.state} ${data.country} ${data.pincode}`
+              : "",
             location: data.location,
             pincode: data.pincode,
             area: data.area,
@@ -165,7 +171,7 @@ const AddCustomer = ({
           dispatch({ type: "reset" });
           dispatchFn({ type: "input", value: "" });
         } else {
-          appDispatch(tagUserToOrder(result));       
+          appDispatch(tagUserToOrder(result));
           message.success("Customer updated successfully.");
         }
         form.resetFields();
@@ -223,11 +229,7 @@ const AddCustomer = ({
       footer={renderFooter()}
       className="w-max"
     >
-      <Form
-        form={form}
-        name="customer-form"
-        onFinish={onSubmit}
-      >
+      <Form form={form} name="customer-form" onFinish={onSubmit}>
         <div className="mb-2 text-lg border-b-2 border-gray-200">
           Basic Details
         </div>
@@ -286,6 +288,15 @@ const AddCustomer = ({
                                 inputField.label
                               )} is required`,
                             },
+                            ...(inputField.label === "phoneNumber"
+                              ? [
+                                  {
+                                    pattern: /^\d{10}$/,
+                                    message:
+                                      "Phone number must be exactly 10 digits",
+                                  },
+                                ]
+                              : []),
                           ]}
                         >
                           <Input
