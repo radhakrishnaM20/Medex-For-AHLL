@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import _ from 'lodash';
+import _ from "lodash";
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
@@ -65,7 +65,10 @@ const ProductData = (props: ProductDataPropType) => {
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
 
-  const generateId = () => _.times(12, () => _.sample('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789')).join('');
+  const generateId = () =>
+    _.times(12, () =>
+      _.sample("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+    ).join("");
 
   const columns: TableColumnsType<any> =
     modalType === "create"
@@ -457,7 +460,7 @@ const ProductData = (props: ProductDataPropType) => {
   async function renderProductsView() {
     try {
       let result = await pharmacyService.searchProductsInFacility({
-        facility: decodedTokenInfo.facility.facilityDisplayId,
+        facility: decodedTokenInfo.facility.facilityId,
         search: productString,
       });
       if (result?.items_data) {
@@ -468,12 +471,12 @@ const ProductData = (props: ProductDataPropType) => {
           let item: any = { ...productItem };
           let getAvailableQty: any =
             await pharmacyService.getAvailableQtyForABatchInItem({
-              location_id: decodedTokenInfo.facility.facilityDisplayId,
               item_id: item.itemId,
-              batch_no: item.batchInfo.batchNo,
               mrp: item.batchInfo.mrp,
               unit_cost: item.batchInfo.unitCost,
               expiry_date: item.batchInfo.expiryDate,
+              care_center_id: decodedTokenInfo.facility.facilityId,
+              batch_no: item.batchInfo.batchNo,
               gst_per: item.batchInfo.gstPer,
               cgst: item.batchInfo.cgst,
               sgst: item.batchInfo.sgst,
@@ -546,7 +549,8 @@ const ProductData = (props: ProductDataPropType) => {
   async function consumeOrReturnQtysForItem(
     type: string,
     item: any,
-    quantity: number, orderRefId?: string
+    quantity: number,
+    orderRefId?: string
   ): Promise<any> {
     try {
       let lineItem: any = { ...item };
@@ -558,7 +562,7 @@ const ProductData = (props: ProductDataPropType) => {
             mrp: lineItem.mrp,
             unit_cost: lineItem.unitPrice,
             expiry_date: lineItem.batchInfo.expiryDate,
-            location_id: decodedTokenInfo.facility.facilityDisplayId,
+            care_center_id: decodedTokenInfo.facility.facilityId,
             batch_no: lineItem.batchInfo.batchNo,
             gst_per: lineItem.batchInfo.gstPer,
             cgst: lineItem.batchInfo.cgst,
@@ -567,7 +571,7 @@ const ProductData = (props: ProductDataPropType) => {
             patient_name: customerInfo.appUserInfo.fullName,
             patient_mobile: customerInfo.appUserInfo.mobileNumber,
             order_id: orderRefId,
-            bill_date: getTodayDate()
+            bill_date: getTodayDate(),
           };
           let result: any = await pharmacyService.consumeQtyForItem(
             consumePayload
@@ -582,7 +586,7 @@ const ProductData = (props: ProductDataPropType) => {
             order_id: activeOrder.orderRefId,
             remarks: "return quantity",
           };
-          
+
           let resultVal: any = await pharmacyService.returnQtyForItem(
             returnPayload
           );
@@ -632,7 +636,10 @@ const ProductData = (props: ProductDataPropType) => {
   async function addLineItemsToOrder(): Promise<void> {
     try {
       let productPayload: any[] = [...store.getState().pharmacyOrders.products];
-      const orderRefId: string = activeOrder && activeOrder?.orderRefId ? activeOrder?.orderRefId : generateId();
+      const orderRefId: string =
+        activeOrder && activeOrder?.orderRefId
+          ? activeOrder?.orderRefId
+          : generateId();
       if (quantities && Object.keys(quantities).length > 0) {
         const consumePromises = Object.keys(quantities).map(async (item) => {
           const [code, batch] = item.split("+");
@@ -693,7 +700,7 @@ const ProductData = (props: ProductDataPropType) => {
                 const returnItem = await consumeOrReturnQtysForItem(
                   "return",
                   productPayload[findIndex],
-                  quantityToCheck,
+                  quantityToCheck
                 );
                 if (!returnItem) {
                   message.error(
@@ -744,7 +751,6 @@ const ProductData = (props: ProductDataPropType) => {
           }
         });
 
-       
         // After all operations, update the state
         productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
         let payload: any = {
@@ -793,8 +799,8 @@ const ProductData = (props: ProductDataPropType) => {
           };
         }
 
-         // Wait for all async operations to complete
-         await Promise.all(consumePromises);
+        // Wait for all async operations to complete
+        await Promise.all(consumePromises);
 
         let resultForOrder: any = await convertIntoOrderObj(
           payload,

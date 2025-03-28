@@ -367,7 +367,7 @@ const LineItemsComponent = memo(() => {
     let lineItemsArr: any[] = [];
     for (const lineItem of activeOrder.lineItems) {
       let result: any = await pharmacyUsersService.searchProductsInFacility({
-        facility: decodedTokenInfo.facility.facilityDisplayId,
+        facility: decodedTokenInfo.facility.facilityId,
         search: lineItem.skuId,
       });
       let lineItemObj = lineItemsFormat(result.items_data);

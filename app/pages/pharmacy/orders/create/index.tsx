@@ -26,7 +26,7 @@ const CreateOrderPage = () => {
     // side-effects
     useEffect(() => {
         (async() => {
-            let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityDisplayId);
+            let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityId);
             if (result) {
                 result = result.map((item: any) => {
                   return { key: item.item_id, label: item.item_name, value: item.item_code }

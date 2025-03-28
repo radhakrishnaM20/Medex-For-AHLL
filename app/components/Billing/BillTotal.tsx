@@ -1433,7 +1433,7 @@ const BillTotal = ({
       if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
         postBillPercentage = apiSchemaData?.postBillDiscount?.discountInfo?.discountValue;
       } else if (apiSchemaData?.postBillDiscount?.discountInfo?.discountType === DiscountType?.RUPEE) {
-        postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.totalAfterDiscount) * 100;
+        postBillPercentage = (apiSchemaData?.postBillDiscount?.refundOnPostBill / apiSchemaData?.amountPaid) * 100;
       }
     }
     if (
@@ -1521,7 +1521,11 @@ const BillTotal = ({
           : 0;
     }
     console.log(tableItemData, tempDueAmount, "tempDueAmounttempDueAmount")
-    if (tempDueAmount < 0) {
+    if (isNaN(tempDueAmount)) {
+      localTotalDueAmount = 0;
+      localTotalRefundableAmount = 0;
+    }
+    else if (tempDueAmount < 0) {
       tempDueAmount = -Number(tempDueAmount);
       localTotalDueAmount = Number(tempDueAmount);
       localTotalRefundableAmount = 0;

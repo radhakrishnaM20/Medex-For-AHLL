@@ -30,7 +30,7 @@ RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.preprod.franchise.ahll.one >> .env
 RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.preprod.franchise.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.franchise.uat.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_IAM_URI=https://admin.preprod.franchise.ahll.one >> .env.local 
-RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_SCM_URI=https://scm.franchise.preprod.apollohl.com >> .env.local
 
 RUN echo NEXT_PUBLIC_MEDEX_IAM=https://core.preprod.franchise.ahll.one/iam >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://core.preprod.franchise.ahll.one/masters >> .env.local
@@ -39,7 +39,7 @@ RUN echo NEXT_PUBLIC_ORDERS_URI=https://hub.preprod.franchise.ahll.one/orders >>
 RUN echo NEXT_PUBLIC_BLOB_URI=https://core.preprod.franchise.ahll.one/blob >> .env.local
 RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.preprod.franchise.ahll.one/communication >> .env.local
 RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.preprod.franchise.ahll.one/checkout >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.franchise.preprod.apollohl.com >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://pp-proxygate.apollo247.in/apollohll/lms-api >> .env.local
 RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.franchise.uat.ahll.one/admin/auth/login >> .env.local
 
@@ -50,7 +50,7 @@ RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.loc
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
 RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.franchise.uat.ahll.one/api >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.franchise.preprod.apollohl.com >> .env.local
 RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://13.127.246.217:8080/ >> .env.local
 
