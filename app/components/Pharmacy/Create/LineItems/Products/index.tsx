@@ -693,6 +693,7 @@ const ProductData = (props: ProductDataPropType) => {
                 );
               }
             } else {
+              let consumeRemaining: any;
               let quantityToCheck: number =
                 productPayload[findIndex].quantity - quantities[item];
               if (quantityToCheck > 0) {
@@ -709,12 +710,13 @@ const ProductData = (props: ProductDataPropType) => {
                   );
                 }
               } else if (quantityToCheck < 0) {
-                const consumeRemaining = await consumeOrReturnQtysForItem(
+                consumeRemaining = await consumeOrReturnQtysForItem(
                   "consume",
                   productPayload[findIndex],
                   Math.abs(quantityToCheck),
                   orderRefId
                 );
+                console.log("consumptonId",consumeRemaining.consumption_id );
                 if (!consumeRemaining) {
                   message.error(
                     `Error while consuming the item quantity - ${Math.abs(
@@ -724,12 +726,16 @@ const ProductData = (props: ProductDataPropType) => {
                   );
                 }
               }
+              
               productPayload[findIndex] = {
                 ...productPayload[findIndex],
                 quantity: quantities[item],
+                batchInfo: {
+                  ...productPayload[findIndex].batchInfo,
+                  consumptionId: consumeRemaining.consumption_id,
+                },
                 ...pricingDetails,
               };
-
               // Handle discount logic if applicable
               const discountInfo = productPayload[findIndex]?.discountInfo;
               if (
@@ -751,14 +757,17 @@ const ProductData = (props: ProductDataPropType) => {
           }
         });
 
+        // Wait for all async operations to complete
+        await Promise.all(consumePromises);
+
         // After all operations, update the state
-        productPayload = [...productPayload]; // Create a new reference to avoid direct mutation
+        let products = [...productPayload]; // Create a new reference to avoid direct mutation
         let payload: any = {
           clientId: decodedTokenInfo.azp,
           facilityInfo: decodedTokenInfo.facility,
           transactionSource: TransactionSource.PHARMACY,
           orderRefId: orderRefId,
-          lineItems: productPayload,
+          lineItems: products,
           successCallback: "",
           failureCallback: "",
           webhookUrl: pharmacyOrdersService.successCallback(),
@@ -798,9 +807,6 @@ const ProductData = (props: ProductDataPropType) => {
             lineItems: [...productPayload],
           };
         }
-
-        // Wait for all async operations to complete
-        await Promise.all(consumePromises);
 
         let resultForOrder: any = await convertIntoOrderObj(
           payload,
