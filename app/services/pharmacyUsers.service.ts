@@ -30,7 +30,8 @@ class PharmacyUsersService {
   async getAllProductsInFacility(facilityId: string): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
-        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_by_location}/${facilityId}/`,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_by_location}`,
+        data: { "care_center_id": facilityId },
         headers: {
           Authorization: "Token ahll_scm@2024",
         },
@@ -45,7 +46,11 @@ class PharmacyUsersService {
   async searchProductsInFacility(payload: { facility: string; search: string; type?: string;}): Promise<any> {
     try {
       const result = await axios({ method: HTTP_METHODS.POST,
-        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_search_by_location}/${payload.facility}/${payload.search}/`,
+        url: `${this.#scmConfig.url}/${this.#scmConfig.path.pharmacy_item_search_by_location}`,
+        data: {
+          "care_center_id": payload.facility,
+          "itemId": payload.search
+        },
         headers: {
           Authorization: "Token ahll_scm@2024",
         },
