@@ -203,9 +203,10 @@ const BillActionCenter = ({
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences, itemSelectedForValueTrnasfer]);
+  }, [userPreferences, itemSelectedForValueTrnasfer,ApiData?.visitDisplayId]);
   // console.log(itemSelectedForValueTrnasfer, "itemSelectedForValueTrnasfer")
   const getAhllAppScopes = async () => {
+    // debugger;
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
         (AllScopes: any) =>
@@ -216,17 +217,35 @@ const BillActionCenter = ({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
       if ((ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
-        setCheckoutOption((prevVal: any) => ([ ...prevVal, {
-          title: CheckoutType.SELF_CREDIT,
-          description: "Flexibly pay the due amount in multiple transactions at your convenience.",
-          current: false,
-        },]));
+        setCheckoutOption((prevVal: any) => {
+          if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
+            return prevVal; // If it already exists, return the previous state
+          }
+          return [
+            ...prevVal,
+            {
+              title: CheckoutType.SELF_CREDIT,
+              description: "Flexibly pay the due amount in multiple transactions at your convenience.",
+              current: false,
+            },
+          ];
+        });
+        
       } else if ((ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
-        setCheckoutOption((prevVal: any) => ([ ...prevVal, {
-          title: CheckoutType.SELF_CREDIT,
-          description: "Flexibly pay the due amount in multiple transactions at your convenience.",
-          current: false,
-        },]));
+        setCheckoutOption((prevVal: any) => {
+          if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
+            return prevVal; // If it already exists, return the previous state
+          }
+          return [
+            ...prevVal,
+            {
+              title: CheckoutType.SELF_CREDIT,
+              description: "Flexibly pay the due amount in multiple transactions at your convenience.",
+              current: false,
+            },
+          ];
+        });
+        
       } else {
         setCheckoutOption([checkoutOptions[0]])
       }
