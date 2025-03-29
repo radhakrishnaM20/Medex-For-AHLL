@@ -379,10 +379,9 @@ const ReportDashboards = (tableId: any) => {
       <center>Collection Report From <b>${moment
         .unix(dateFilters?.from)
         .format("DD-MM-YYYY, HH:mm:ss")}</b> to <b>${moment
-      .unix(dateFilters?.to)
-      .format("DD-MM-YYYY, HH:mm:ss")}</b> for ${
-      loggedInUser?.decodedTokenInfo?.facility?.facilityName
-    } Billing Counters</center>
+          .unix(dateFilters?.to)
+          .format("DD-MM-YYYY, HH:mm:ss")}</b> for ${loggedInUser?.decodedTokenInfo?.facility?.facilityName
+      } Billing Counters</center>
     </h2>
   </div>
   <div>${createPaymentMethodSummaryTable(paymentMethodSummary)}</div>`;
@@ -511,16 +510,14 @@ const ReportDashboards = (tableId: any) => {
       if (userWiseGrandTotalAmount > 0) {
         billReceiptsHtml += `
         <div style="text-align: right; padding-right: 10px; font-weight: bold;margin-top: 20px;">
-           Credit Total Collection for user ${
-             paymentsByMethod[0].userName === "undefined"
-               ? "Not Available"
-               : paymentsByMethod[0].userName
-           } (${resourceData})
-            ${
-              isFloat(Number(userWiseGrandTotalAmount))
-                ? Number(userWiseGrandTotalAmount).toFixed(2)
-                : Number(userWiseGrandTotalAmount) + ".00"
-            }
+           Credit Total Collection for user ${paymentsByMethod[0].userName === "undefined"
+            ? "Not Available"
+            : paymentsByMethod[0].userName
+          } (${resourceData})
+            ${isFloat(Number(userWiseGrandTotalAmount))
+            ? Number(userWiseGrandTotalAmount).toFixed(2)
+            : Number(userWiseGrandTotalAmount) + ".00"
+          }
             <hr></hr>
         </div>
       `;
@@ -585,15 +582,13 @@ const ReportDashboards = (tableId: any) => {
         billRefundsHtml += `
       <div style="text-align: right; padding-right: 10px; font-weight: bold; margin-top: 20px;">
         
-          Debit Total Collection for user ${
-            paymentsByMethod[0].userName === "undefined"
-              ? "Not Available"
-              : paymentsByMethod[0].userName
+          Debit Total Collection for user ${paymentsByMethod[0].userName === "undefined"
+            ? "Not Available"
+            : paymentsByMethod[0].userName
           } (${resourceData})
-          -${
-            isFloat(Number(userWiseDebitGrandTotalAmount))
-              ? Number(userWiseDebitGrandTotalAmount).toFixed(2)
-              : Number(userWiseDebitGrandTotalAmount) + ".00"
+          -${isFloat(Number(userWiseDebitGrandTotalAmount))
+            ? Number(userWiseDebitGrandTotalAmount).toFixed(2)
+            : Number(userWiseDebitGrandTotalAmount) + ".00"
           }
           <hr></hr>
        
@@ -622,12 +617,11 @@ const ReportDashboards = (tableId: any) => {
         billRefundsHtml += `
           <div style="text-align: right; padding-right: 10px">
               <h3>
-                  Grand Total Collection for user ${
-                    paymentsByMethod[0]?.userName
-                  }: 
+                  Grand Total Collection for user ${paymentsByMethod[0]?.userName
+          }: 
                   <b>${userWiseTotal[paymentsByMethod[0]?.userName].toFixed(
-                    2
-                  )}</b>
+            2
+          )}</b>
                   <hr>
               </h3>
           </div>
@@ -650,9 +644,8 @@ const ReportDashboards = (tableId: any) => {
       let totalReceiptAmountDebit = 0;
       let html = `
     <div>
-      <p style="page-break-inside: auto;">User Name: <b>${
-        userName === "undefined" ? "Not Available" : userName
-      }(${resourceName})</b></p>
+      <p style="page-break-inside: auto;">User Name: <b>${userName === "undefined" ? "Not Available" : userName
+        }(${resourceName})</b></p>
     `;
 
       html += `
@@ -664,15 +657,14 @@ const ReportDashboards = (tableId: any) => {
               <p>Payment Mode: <b>${getPaymentModeLabel(paymentMethod)}</b></p>
             </div>
             <div>
-              <p><b>${
-                isBillRefund &&
-                paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE
-                  ? "Bill Refunds"
-                  : isBillRefund &&
-                    paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE
-                  ? "Bill Adjust"
-                  : "Bill Receipts"
-              }</b></p>
+              <p><b>${isBillRefund &&
+          paymentMethod !== PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE
+          ? "Bill Refunds"
+          : isBillRefund &&
+            paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSITSERVICE
+            ? "Bill Adjust"
+            : "Bill Receipts"
+        }</b></p>
             </div>
           </tr>
           <tr>
@@ -695,13 +687,12 @@ const ReportDashboards = (tableId: any) => {
         <td>${payment.receiptNumber ? payment.receiptNumber : "--"}</td>
         <td>${getReceiptTypeLabel(payment.type)}</td>
         <td>${payment.uhid}</td>
-        <td><center>${
-          payment.billNumber ? payment.billNumber : "--"
-        }</center></td>
+        <td><center>${payment.billNumber ? payment.billNumber : "--"
+          }</center></td>
         <td>${payment.patientName}</td>
         <td>${payment.type === "Debit" ? "-" : ""}${formatReceiptAmount(
-          payment.receiptAmount / 100
-        )}</td>
+            payment.receiptAmount / 100
+          )}</td>
         </tr>
       `;
         if (!isBillRefund) {
@@ -724,16 +715,14 @@ const ReportDashboards = (tableId: any) => {
       </table>
       <div style=" text-align: right; padding-right: 10px;">
       <hr></hr>
-      Sub-total: (${
-        userName === "undefined" ? "Not Available" : userName
-      } (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${
-        isBillRefund ? "Refund" : "Receipt"
-      })
+      Sub-total: (${userName === "undefined" ? "Not Available" : userName
+        } (${resourceName}), ${getPaymentModeLabel(paymentMethod)} Bill ${isBillRefund ? "Refund" : "Receipt"
+        })
       <b>${formatReceiptAmount(
-        isBillRefund
-          ? -Number(totalReceiptAmountDebit)
-          : Number(totalReceiptAmount)
-      )}</b>
+          isBillRefund
+            ? -Number(totalReceiptAmountDebit)
+            : Number(totalReceiptAmount)
+        )}</b>
       <hr></hr>
       </div>
       
@@ -989,11 +978,10 @@ const ReportDashboards = (tableId: any) => {
 
           const cellValue = amountText;
 
-          html += `<td style="border: 1px solid black; border-collapse: collapse;">${
-            isFloat(Number(cellValue))
-              ? Number(cellValue).toFixed(2)
-              : `${Number(cellValue)}.00`
-          }</td>`;
+          html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+            ? Number(cellValue).toFixed(2)
+            : `${Number(cellValue)}.00`
+            }</td>`;
         } else {
           html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
         }
@@ -1005,11 +993,10 @@ const ReportDashboards = (tableId: any) => {
         ? Number(resourceTotal).toFixed(2)
         : `${Number(resourceTotal)}.00`;
       grandTotalValue = Number(totalTypeValue);
-      let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${
-        isFloat(Number(totalTypeValue))
-          ? Number(totalTypeValue).toFixed(2)
-          : `${Number(totalTypeValue)}.00`
-      }</td>`;
+      let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalTypeValue))
+        ? Number(totalTypeValue).toFixed(2)
+        : `${Number(totalTypeValue)}.00`
+        }</td>`;
       html += totalCell;
 
       if (resourceSummary1) {
@@ -1031,11 +1018,10 @@ const ReportDashboards = (tableId: any) => {
 
             const cellValue = `-${amountText}`;
 
-            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${
-              isFloat(Number(cellValue))
-                ? Number(cellValue).toFixed(2)
-                : `${Number(cellValue)}.00`
-            }</td>`;
+            html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+              ? Number(cellValue).toFixed(2)
+              : `${Number(cellValue)}.00`
+              }</td>`;
           } else {
             html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
           }
@@ -1051,27 +1037,24 @@ const ReportDashboards = (tableId: any) => {
           : `${Number(resourceTotal)}.00`;
 
         grandTotalValue = grandTotalValue - Number(totalTypeValue);
-        totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${
-          isFloat(Number(totalTypeValue))
-            ? Number(totalTypeValue).toFixed(2)
-            : `${Number(totalTypeValue)}.00`
-        }</td>`;
+        totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalTypeValue))
+          ? Number(totalTypeValue).toFixed(2)
+          : `${Number(totalTypeValue)}.00`
+          }</td>`;
         html1 += totalCell;
 
         html1 += `</tr>`;
         let grandTotalCell: any;
         if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
-          grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${
-            isFloat(Number(grandTotalValue))
-              ? Number(grandTotalValue).toFixed(2)
-              : Number(grandTotalValue) + ".00"
-          }</td>`;
+          grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + ".00"
+            }</td>`;
         } else {
-          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${
-            isFloat(Number(grandTotalValue))
-              ? Number(grandTotalValue).toFixed(2)
-              : Number(grandTotalValue) + ".00"
-          }</td>`;
+          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + ".00"
+            }</td>`;
         }
         sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
         html += grandTotalCell;
@@ -1079,17 +1062,15 @@ const ReportDashboards = (tableId: any) => {
       } else {
         let grandTotalCell: any;
         if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
-          grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${
-            isFloat(Number(grandTotalValue))
-              ? Number(grandTotalValue).toFixed(2)
-              : Number(grandTotalValue) + ".00"
-          }</td>`;
+          grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + ".00"
+            }</td>`;
         } else {
-          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${
-            isFloat(Number(grandTotalValue))
-              ? Number(grandTotalValue).toFixed(2)
-              : Number(grandTotalValue) + ".00"
-          }</td>`;
+          grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+            ? Number(grandTotalValue).toFixed(2)
+            : Number(grandTotalValue) + ".00"
+            }</td>`;
         }
 
         sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
@@ -1140,11 +1121,10 @@ const ReportDashboards = (tableId: any) => {
 
               const cellValue = amountText;
 
-              html += `<td style="border: 1px solid black; border-collapse: collapse;">${
-                isFloat(Number(cellValue))
-                  ? Number(cellValue).toFixed(2)
-                  : `${Number(cellValue)}.00`
-              }</td>`;
+              html += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`
+                }</td>`;
             } else {
               html += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
             }
@@ -1159,11 +1139,10 @@ const ReportDashboards = (tableId: any) => {
           ? Number(resourceTotal).toFixed(2)
           : `${Number(resourceTotal)}.00`;
         grandTotalValue = Number(totalTypeValue);
-        let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${
-          isFloat(Number(totalTypeValue))
-            ? Number(totalTypeValue).toFixed(2)
-            : `${Number(totalTypeValue)}.00`
-        }</td>`;
+        let totalCell = `<td style="  border: 1px solid black; border-collapse: collapse;">${isFloat(Number(totalTypeValue))
+          ? Number(totalTypeValue).toFixed(2)
+          : `${Number(totalTypeValue)}.00`
+          }</td>`;
         html += totalCell;
 
         if (resourceSummary1) {
@@ -1190,11 +1169,10 @@ const ReportDashboards = (tableId: any) => {
 
               const cellValue = `-${amountText}`;
 
-              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${
-                isFloat(Number(cellValue))
-                  ? Number(cellValue).toFixed(2)
-                  : `${Number(cellValue)}.00`
-              }</td>`;
+              html1 += `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(cellValue))
+                ? Number(cellValue).toFixed(2)
+                : `${Number(cellValue)}.00`
+                }</td>`;
             } else {
               html1 += `<td style="border: 1px solid black; border-collapse: collapse;">0.00</td>`;
             }
@@ -1210,27 +1188,24 @@ const ReportDashboards = (tableId: any) => {
             : `${Number(resourceTotal)}.00`;
 
           grandTotalValue = grandTotalValue - Number(totalTypeValue);
-          totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${
-            isFloat(Number(totalTypeValue))
-              ? Number(totalTypeValue).toFixed(2)
-              : `${Number(totalTypeValue)}.00`
-          }</td>`;
+          totalCell = `<td style=" border: 1px solid black; border-collapse: collapse;">-${isFloat(Number(totalTypeValue))
+            ? Number(totalTypeValue).toFixed(2)
+            : `${Number(totalTypeValue)}.00`
+            }</td>`;
           html1 += totalCell;
 
           html1 += `</tr>`;
           let grandTotalCell: any;
           if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
-            grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${
-              isFloat(Number(grandTotalValue))
-                ? Number(grandTotalValue).toFixed(2)
-                : Number(grandTotalValue) + ".00"
-            }</td>`;
+            grandTotalCell = `<td rowspan="2" style=" border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + ".00"
+              }</td>`;
           } else {
-            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${
-              isFloat(Number(grandTotalValue))
-                ? Number(grandTotalValue).toFixed(2)
-                : Number(grandTotalValue) + ".00"
-            }</td>`;
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + ".00"
+              }</td>`;
           }
           sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
           html += grandTotalCell;
@@ -1238,17 +1213,15 @@ const ReportDashboards = (tableId: any) => {
         } else {
           let grandTotalCell: any;
           if (resourceSummary1 !== null && resourceSummary1 !== undefined) {
-            grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${
-              isFloat(Number(grandTotalValue))
-                ? Number(grandTotalValue).toFixed(2)
-                : Number(grandTotalValue) + ".00"
-            }</td>`;
+            grandTotalCell = `<td  rowspan="2" style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + ".00"
+              }</td>`;
           } else {
-            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${
-              isFloat(Number(grandTotalValue))
-                ? Number(grandTotalValue).toFixed(2)
-                : Number(grandTotalValue) + ".00"
-            }</td>`;
+            grandTotalCell = `<td style="border: 1px solid black; border-collapse: collapse;">${isFloat(Number(grandTotalValue))
+              ? Number(grandTotalValue).toFixed(2)
+              : Number(grandTotalValue) + ".00"
+              }</td>`;
           }
 
           sumGrandTotal = Number(sumGrandTotal) + Number(grandTotalValue);
@@ -1287,11 +1260,10 @@ const ReportDashboards = (tableId: any) => {
       ? Number(sumTotal).toFixed(2)
       : `${Number(sumTotal)}.00`;
     html += `<td style="border: 1px solid black; border-collapse: collapse;">${formattedSumTotal}</td>`;
-    html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${
-      isFloat(Number(sumGrandTotal))
-        ? Number(sumGrandTotal).toFixed(2)
-        : Number(sumGrandTotal) + ".00"
-    }</b></td></tr>`;
+    html += `<td style="border: 1px solid black; border-collapse: collapse;"><b>${isFloat(Number(sumGrandTotal))
+      ? Number(sumGrandTotal).toFixed(2)
+      : Number(sumGrandTotal) + ".00"
+      }</b></td></tr>`;
 
     html += `</tbody>
   </table>
@@ -1750,7 +1722,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1780,7 +1752,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1828,7 +1800,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1858,7 +1830,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1888,7 +1860,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1933,7 +1905,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: [loggedInUser?.resourceId],
+              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -2498,7 +2470,7 @@ const ReportDashboards = (tableId: any) => {
                     {currentPostInPage.length > 0 ? (
                       <>
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.PATIENT_DETAILS ? (
+                          PREFERENCE_TYPES?.PATIENT_DETAILS ? (
                           <tr>
                             <th
                               scope="col"
@@ -2621,7 +2593,7 @@ const ReportDashboards = (tableId: any) => {
                         ) : null}
 
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.PAYMENT_DETAILS ? (
+                          PREFERENCE_TYPES?.PAYMENT_DETAILS ? (
                           <tr>
                             <th
                               scope="col"
@@ -2677,7 +2649,7 @@ const ReportDashboards = (tableId: any) => {
                         ) : null}
 
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.BILL_REPORT ? (
+                          PREFERENCE_TYPES?.BILL_REPORT ? (
                           <tr>
                             <th
                               scope="col"
@@ -2793,7 +2765,7 @@ const ReportDashboards = (tableId: any) => {
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.TAX_REPORT ? (
+                          PREFERENCE_TYPES?.TAX_REPORT ? (
                           <tr>
                             <th
                               scope="col"
@@ -2853,7 +2825,7 @@ const ReportDashboards = (tableId: any) => {
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.BILL_CHARGE_REPORT ? (
+                          PREFERENCE_TYPES?.BILL_CHARGE_REPORT ? (
                           <tr>
                             <th
                               scope="col"
@@ -2903,7 +2875,7 @@ const ReportDashboards = (tableId: any) => {
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.DAY_BOOK ? (
+                          PREFERENCE_TYPES?.DAY_BOOK ? (
                           <tr>
                             <th
                               scope="col"
@@ -2970,7 +2942,7 @@ const ReportDashboards = (tableId: any) => {
                     {currentPostInPage?.map((res: any, index: number) => (
                       <>
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.PATIENT_DETAILS ? (
+                          PREFERENCE_TYPES?.PATIENT_DETAILS ? (
                           <tr key={index}>
                             <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -2993,8 +2965,8 @@ const ReportDashboards = (tableId: any) => {
                             <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                               {res?.appUserInfo?.dob
                                 ? moment(res?.appUserInfo?.dob).format(
-                                    "DD-MMM-YYYY"
-                                  )
+                                  "DD-MMM-YYYY"
+                                )
                                 : "Not Available"}
                             </td>
                             <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -3070,7 +3042,7 @@ const ReportDashboards = (tableId: any) => {
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.PAYMENT_DETAILS ? (
+                          PREFERENCE_TYPES?.PAYMENT_DETAILS ? (
                           <tr key={index}>
                             <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -3111,7 +3083,7 @@ const ReportDashboards = (tableId: any) => {
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.BILL_REPORT ? (
+                          PREFERENCE_TYPES?.BILL_REPORT ? (
                           <tr key={index}>
                             <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -3189,14 +3161,14 @@ const ReportDashboards = (tableId: any) => {
                             <td className="text-left px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                               {res?.customerInfo?.appUserInfo?.dob
                                 ? moment(res?.appUserInfo?.dob).format(
-                                    "DD-MMM-YYYY"
-                                  )
+                                  "DD-MMM-YYYY"
+                                )
                                 : "Not Available"}
                             </td>
                           </tr>
                         ) : null}
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.TAX_REPORT ? (
+                          PREFERENCE_TYPES?.TAX_REPORT ? (
                           <tr key={index}>
                             <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -3241,7 +3213,7 @@ const ReportDashboards = (tableId: any) => {
                         ) : null}
 
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.BILL_CHARGE_REPORT ? (
+                          PREFERENCE_TYPES?.BILL_CHARGE_REPORT ? (
                           <tr key={index}>
                             <td className="text-left px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -3277,7 +3249,7 @@ const ReportDashboards = (tableId: any) => {
                         ) : null}
 
                         {selectedReportTypeForTabledata ===
-                        PREFERENCE_TYPES?.DAY_BOOK ? (
+                          PREFERENCE_TYPES?.DAY_BOOK ? (
                           <tr key={index}>
                             <td className="text-center px-4 py-4 whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (index + 1)}
@@ -3285,12 +3257,12 @@ const ReportDashboards = (tableId: any) => {
                             <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                               {res?.paymentDate
                                 ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-                                    res?.paymentDate
-                                  )
+                                  res?.paymentDate
+                                )
                                   ? new Date(res?.paymentDate).toLocaleString()
                                   : new Date(
-                                      res?.paymentDate * 1000
-                                    ).toLocaleString()
+                                    res?.paymentDate * 1000
+                                  ).toLocaleString()
                                 : "--"}
                             </td>
                             <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -3300,16 +3272,16 @@ const ReportDashboards = (tableId: any) => {
                               {res?.type === BILL_TYPE?.CASH_PARTIAL_PAYMENT
                                 ? RECEIPT_TYPE?.CASH_PARTIAL_PAYMENT
                                 : res?.type === BILL_TYPE?.CASH_FULL_PAYMENT
-                                ? RECEIPT_TYPE?.CASH_FULL_PAYMENT
-                                : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE
-                                ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE
-                                : res?.type === BILL_TYPE?.CREDIT
-                                ? RECEIPT_TYPE?.DEPOSIT_CREDIT
-                                : res?.type === BILL_TYPE?.DEBIT
-                                ? RECEIPT_TYPE?.DEPOSIT_DEBIT
-                                : res?.type === BILL_TYPE?.CREDITED
-                                ? RECEIPT_TYPE?.CREDITED
-                                : "--"}
+                                  ? RECEIPT_TYPE?.CASH_FULL_PAYMENT
+                                  : res?.type === BILL_TYPE?.SPONSOR_BILL_INVOICE
+                                    ? RECEIPT_TYPE?.SPONSOR_BILL_INVOICE
+                                    : res?.type === BILL_TYPE?.CREDIT
+                                      ? RECEIPT_TYPE?.DEPOSIT_CREDIT
+                                      : res?.type === BILL_TYPE?.DEBIT
+                                        ? RECEIPT_TYPE?.DEPOSIT_DEBIT
+                                        : res?.type === BILL_TYPE?.CREDITED
+                                          ? RECEIPT_TYPE?.CREDITED
+                                          : "--"}
                             </td>
                             <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                               {res?.uhid ? res?.uhid : "--"}
@@ -3326,7 +3298,7 @@ const ReportDashboards = (tableId: any) => {
                                 ? isFloat(Number(res?.receiptAmount / 100))
                                   ? Number(res?.receiptAmount / 100).toFixed(2)
                                   : Number(res?.receiptAmount / 100) + ".00" ||
-                                    "-"
+                                  "-"
                                 : "0.00"}
                             </td>
                           </tr>
