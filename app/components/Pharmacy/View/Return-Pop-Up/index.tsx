@@ -317,7 +317,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}`}
               disabled={disabled}
-              onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
+              onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
               style={{ width: "64px" }}
               min={1}
               className={`rounded-md border-gray-200 ${
@@ -432,17 +432,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     let lineItemList: any[] = [];
     if (showReturnPopup) {
       selectedList.forEach((item: any) => {
-        let [code, batch] = ["", ""];
+        let [code, batch, expiryDate, unitCost, mrp] = ["", "", "", "", ""];
         if (!disabled) {
-          [code, batch] = item.split("+");
+          [code, batch, expiryDate, unitCost, mrp] = item.split("+");
         } else {
-          [code, batch] = [item.itemCode, item.batchInfo.batchNo];
+          [code, batch, expiryDate, unitCost, mrp] = [item.itemCode, item.batchInfo.batchNo, item.batchInfo.expiryDate, item.batchInfo.unitCost, item.batchInfo.mrp];
         }
         let lineItem = items.find(
           (line: any) =>
-            line.itemCode === code && line.batchInfo.batchNo === batch
+            line.itemCode === code && line.batchInfo.batchNo === batch && line.batchInfo.expiryDate === expiryDate && line.batchInfo.unitCost === unitCost && line.batchInfo.mrp === mrp
         );
-        let currentBatch = lineItem.batchInfo;
+        let currentBatch = lineItem?.batchInfo;
         let obj = {
           ...lineItem,
           batchNo: currentBatch.batchNo,
@@ -498,7 +498,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
     let lineitems: any[] = [];
     for (let item of lineItemsList) {
-      let key = `${item.itemCode}+${item.batchInfo.batchNo}`;
+      let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
       let findQtyValue = values[key];
       if (findQtyValue) {
         let amount = findQtyValue * item.unitPrice;
@@ -979,7 +979,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       >
         <Table
           rowKey={(record: any) =>
-            `${record.itemCode}+${record.batchInfo.batchNo}`
+            `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
           }
           className="rounded-md"
           scroll={{ x: "max-content", y: 300 }}

@@ -65,7 +65,7 @@ const LineItemsComponent = memo(() => {
         let filterProds = productList.filter((item: any) => {
           if (
             item.itemCode === record.itemCode &&
-            item.batchInfo.batchNo === record.batchInfo.batchNo
+            item.batchInfo.batchNo === record.batchInfo.batchNo && item.batchInfo.expiryDate === record.batchInfo.expiryDate && item.batchInfo.unitCost === record.batchInfo.unitCost && item.batchInfo.mrp === record.batchInfo.mrp
           ) {
             return false;
           }
@@ -495,7 +495,7 @@ const LineItemsComponent = memo(() => {
           id="lineItems"
           loading={loading}
           rowKey={(record: any) =>
-            `${record.itemCode}-${record.batchInfo.batchNo}`
+            `${record.itemCode}-${record.batchInfo.batchNo}-${record.batchInfo.expiryDate}-${record.batchInfo.unitCost}-${record.batchInfo.mrp}`
           }
           dataSource={productsAvailable}
           scrollY={340}

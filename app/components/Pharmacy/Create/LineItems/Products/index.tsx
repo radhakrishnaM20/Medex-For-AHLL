@@ -86,15 +86,6 @@ const ProductData = (props: ProductDataPropType) => {
               );
             },
           },
-          // {
-          //   title: "Product Code",
-          //   dataIndex: "itemCode",
-          //   key: "itemCode",
-          //   fixed: "left",
-          //   render: (value: any) => {
-          //     return <div style={{ width: "94px" }}>{value}</div>;
-          //   },
-          // },
           {
             title: "Product Name",
             dataIndex: "itemName",
@@ -106,15 +97,6 @@ const ProductData = (props: ProductDataPropType) => {
               );
             },
           },
-          // {
-          //   key: "hsnCode",
-          //   dataIndex: "hsnCode",
-          //   title: "HSN Code",
-          //   width: 200,
-          //   render(value, record, index) {
-          //     return <div>{value.length > 0 ? value : "--"}</div>
-          //   },
-          // },
           {
             title: "Batch No",
             dataIndex: "batchInfo",
@@ -158,40 +140,40 @@ const ProductData = (props: ProductDataPropType) => {
                 if (newValue <= record.batchInfo.availableQuantity) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
                       newValue,
                   }));
                   let errObj = JSON.parse(JSON.stringify(error));
                   delete errObj[
-                    `${record.itemCode}+${record.batchInfo.batchNo}`
+                    `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
                   ];
                   setError(errObj);
                 } else {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
                       newValue,
                   }));
                   setError((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
                   }));
                 }
               };
               return (
                 <InputNumber
                   key={index}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
                   style={{ width: "64px" }}
                   min={1}
                   className={`rounded-md border-gray-200 ${
-                    error[`${record.itemCode}+${record.batchInfo.batchNo}`]
+                    error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
                       ? "border-red-500"
                       : ""
                   }`}
                   value={
                     quantities[
-                      `${record.itemCode}+${record.batchInfo.batchNo}`
+                      `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
                     ] || value
                   }
                 />
@@ -357,23 +339,23 @@ const ProductData = (props: ProductDataPropType) => {
                 if (newValue <= record.batchInfo.availableQuantity) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
                       newValue,
                   }));
                   let errObj = JSON.parse(JSON.stringify(error));
                   delete errObj[
-                    `${record.itemCode}+${record.batchInfo.batchNo}`
+                    `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
                   ];
                   setError(errObj);
                 } else {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]:
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
                       newValue,
                   }));
                   setError((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}`]: true,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
                   }));
                 }
               };
@@ -382,17 +364,17 @@ const ProductData = (props: ProductDataPropType) => {
                   key={index}
                   keyboard={true}
                   precision={0}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
                   style={{ width: "64px" }}
                   min={1}
                   className={`rounded-md border-gray-200 ${
-                    error[`${record.itemCode}+${record.batchInfo.batchNo}`]
+                    error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
                       ? "border-red-500"
                       : ""
                   }`}
                   value={
                     quantities[
-                      `${record.itemCode}+${record.batchInfo.batchNo}`
+                      `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
                     ] || value
                   }
                 />
@@ -487,11 +469,11 @@ const ProductData = (props: ProductDataPropType) => {
           let existingProduct: any = products.find(
             (product: any) =>
               product.itemCode === item.itemCode &&
-              product.batchInfo.batchNo === item.batchInfo.batchNo
+              product.batchInfo.batchNo === item.batchInfo.batchNo && product.batchInfo.expiryDate === item.batchInfo.expiryDate && item.batchInfo.unitCost === product.batchInfo.unitCost && item.batchInfo.mrp === product.batchInfo.mrp
           );
           if (existingProduct) {
             productQuantites[
-              `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}`
+              `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}+${existingProduct.batchInfo.expiryDate}+${existingProduct.batchInfo.unitCost}+${existingProduct.batchInfo.mrp}`
             ] = existingProduct.quantity;
             item = {
               ...item,
@@ -516,7 +498,7 @@ const ProductData = (props: ProductDataPropType) => {
           finalProducts.push(item);
         }
         products.forEach((item: any) => {
-          productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}`] =
+          productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`] =
             item.quantity;
         });
         setQuantities(productQuantites);
@@ -646,17 +628,13 @@ const ProductData = (props: ProductDataPropType) => {
           : generateId();
       if (quantities && Object.keys(quantities).length > 0) {
         const consumePromises = Object.keys(quantities).map(async (item) => {
-          const [code, batch] = item.split("+");
-          const itemPresent: any = availableProducts.find(
-            (product: any) =>
-              product.itemCode === code && product.batchInfo?.batchNo === batch
-          );
-
+          const [code, batch, expiryDate, unitCost, mrp] = item.split("+");
+          const itemPresent: any = availableProducts.find((product: any) => product.itemCode === code && product.batchInfo?.batchNo === batch && product.batchInfo.expiryDate === expiryDate && product.batchInfo.unitCost === unitCost && product.batchInfo.mrp === mrp) || null;
           if (itemPresent && quantities[item] > 0) {
             const findIndex = productPayload.findIndex(
               (product: any) =>
                 product.itemCode === itemPresent.itemCode &&
-                product.batchInfo.batchNo === itemPresent.batchInfo.batchNo
+                product.batchInfo.batchNo === itemPresent.batchInfo.batchNo && product.batchInfo.expiryDate === expiryDate && product.batchInfo.unitCost === unitCost && product.batchInfo.mrp === mrp
             );
 
             // Calculate pricing details
@@ -686,7 +664,6 @@ const ProductData = (props: ProductDataPropType) => {
                   ...newItem,
                   batchInfo: {
                     ...newItem.batchInfo,
-                    consumptionId: consume.consumption_id,
                   },
                 };
                 productPayload.push(newItem);
@@ -720,7 +697,6 @@ const ProductData = (props: ProductDataPropType) => {
                   Math.abs(quantityToCheck),
                   orderRefId
                 );
-                console.log("consumptonId", consumeRemaining.consumption_id);
                 if (!consumeRemaining) {
                   message.error(
                     `Error while consuming the item quantity - ${Math.abs(
@@ -736,7 +712,6 @@ const ProductData = (props: ProductDataPropType) => {
                 quantity: quantities[item],
                 batchInfo: {
                   ...productPayload[findIndex].batchInfo,
-                  consumptionId: consumeRemaining.consumption_id,
                 },
                 ...pricingDetails,
               };
@@ -881,8 +856,8 @@ const ProductData = (props: ProductDataPropType) => {
   function renderQuantity(): number {
     let count: number = 0;
     availableProducts.forEach((product: any) => {
-      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo]
-        ? quantities[product.itemCode + "+" + product.batchInfo.batchNo]
+      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo + "+" + product.batchInfo.expiryDate + "+" + product.batchInfo.unitCost + "+" + product.batchInfo.mrp]
+        ? quantities[product.itemCode + "+" + product.batchInfo.batchNo + "+" + product.batchInfo.expiryDate + "+" + product.batchInfo.unitCost + "+" + product.batchInfo.mrp]
         : 0;
     });
     return count;
@@ -918,6 +893,7 @@ const ProductData = (props: ProductDataPropType) => {
   return (
     <Modal
       title={renderHeader()}
+      keyboard={true}
       open={openProductModal}
       onCancel={() => {
         clearData();
@@ -933,7 +909,7 @@ const ProductData = (props: ProductDataPropType) => {
             id="lineItems"
             className="rounded-md"
             rowKey={(record: any) =>
-              `${record.itemCode}+${record.batchInfo.batchNo}`
+              `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
             }
             emptyText="No Items Found"
             loading={false}

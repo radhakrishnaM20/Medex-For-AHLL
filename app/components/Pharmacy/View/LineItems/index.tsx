@@ -107,7 +107,7 @@ const LineItems = (props: LineItemsProps) => {
       lineItems.forEach((item: any) => {
           let obj = {
             ...item,
-            key: `${item.itemCode}+${item.batchInfo.batch_no}`,
+            key: `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`,
             batchNo: item.batchInfo.batchNo,
             expiryDate: item.batchInfo.expiryDate,
             quantity: item.quantity,
@@ -137,7 +137,7 @@ const LineItems = (props: LineItemsProps) => {
         loading={loading}
         id="pharmacy_order_table"
         showHeader={true}
-        rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
+        rowKey={(record: any) => `${record.key}`}
         bordered
         scroll={{ x: "max-content" }}
         pagination={false}
@@ -158,7 +158,7 @@ const LineItems = (props: LineItemsProps) => {
         loading={loading}
         rowSelection={rowSelection}
         showHeader={true}
-        rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
+        rowKey={(record: any) => `${record.key}`}
         bordered
         scroll={{ x: "max-content" }}
         pagination={false}
