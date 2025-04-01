@@ -559,8 +559,10 @@ const CustomerDataComponent = () => {
 
     for (const lineItem of payload.lineItems) {
       await pharmacyUsersService.returnQtyForItem({
+        care_center_id: loggedInUser.decodedTokenInfo.facility.facilityId,
+        return_bill_number: null,
+        item_id: lineItem.itemId,
         return_qty: lineItem.quantity,
-        consumption_id: lineItem.batchInfo.consumptionId,
         order_id: activeOrder.orderRefId,
         remarks: "return quantity",
       });

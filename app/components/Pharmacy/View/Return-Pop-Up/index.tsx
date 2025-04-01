@@ -317,7 +317,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}`}
               disabled={disabled}
-              onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+              onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
               style={{ width: "64px" }}
               min={1}
               className={`rounded-md border-gray-200 ${
@@ -612,10 +612,13 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           if (item.status === "cancel_requested") {
             const returnedInfo = item.returnedQuantityInfo;
             const returnObj = await pharamcyUsersService.returnQtyForItem({
-              consumption_id: item.batchInfo.consumptionId,
               order_id: activeOrder.orderRefId,
               remarks: "return quantity",
               return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
+              care_center_id:
+                loggedInUser?.decodedTokenInfo.facility.facilityId,
+              return_bill_number: null,
+              item_id: item.itemId,
             });
             // Update the status of the returned item
             returnedInfo[returnedInfo.length - 1] = {
@@ -630,28 +633,40 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         })
       );
       let updateOrderObj = {
-        dueAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
-          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-        ) : roundToTwo(
-          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-        ),
+        dueAmount:
+          orderInfo?.dueAmount > totalRefundAmount
+            ? roundToTwo(
+                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+              )
+            : roundToTwo(
+                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+              ),
         lineItems: [...lineitems],
-        refundableAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
-          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-        ) : roundToTwo(
-          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-        ),
-        customerToPay: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
-          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-        ) : roundToTwo(
-          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-        ),
+        refundableAmount:
+          orderInfo?.dueAmount > totalRefundAmount
+            ? roundToTwo(
+                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+              )
+            : roundToTwo(
+                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+              ),
+        customerToPay:
+          orderInfo?.dueAmount > totalRefundAmount
+            ? roundToTwo(
+                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+              )
+            : roundToTwo(
+                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+              ),
         status: orderInfo.status,
-        refundAmount: orderInfo?.dueAmount > totalRefundAmount ? roundToTwo(
-          roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-        ) : roundToTwo(
-          roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-        ),
+        refundAmount:
+          orderInfo?.dueAmount > totalRefundAmount
+            ? roundToTwo(
+                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+              )
+            : roundToTwo(
+                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+              ),
         cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
         refundInfo: payload.approvalLog.sourceInfo.refundInfo,
         changelog: [
@@ -708,10 +723,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (item.status === "cancel_requested") {
               const returnedInfo = item.returnedQuantityInfo;
               const returnObj = await pharamcyUsersService.returnQtyForItem({
-                consumption_id: item.batchInfo.consumptionId,
                 order_id: activeOrder.orderRefId,
                 remarks: "return quantity",
-                return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
+                return_qty:
+                  returnedInfo[returnedInfo.length - 1].refundQuantity,
+                care_center_id:
+                  loggedInUser?.decodedTokenInfo.facility.facilityId,
+                return_bill_number: null,
+                item_id: item.itemId,
               });
               // Update the status of the returned item
               returnedInfo[returnedInfo.length - 1] = {
@@ -822,10 +841,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               if (item.status === "cancel_requested") {
                 const returnedInfo = item.returnedQuantityInfo;
                 const returnObj = await pharamcyUsersService.returnQtyForItem({
-                  consumption_id: item.batchInfo.consumptionId,
                   order_id: activeOrder.orderRefId,
                   remarks: "return quantity",
-                  return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
+                  return_qty:
+                    returnedInfo[returnedInfo.length - 1].refundQuantity,
+                  care_center_id:
+                    loggedInUser?.decodedTokenInfo.facility.facilityId,
+                  return_bill_number: null,
+                  item_id: item.itemId,
                 });
                 // Update the status of the returned item
                 returnedInfo[returnedInfo.length - 1] = {
