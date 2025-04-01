@@ -104,7 +104,7 @@ class PharmacyUsersService {
           Authorization: "Token ahll_scm@2024"
         }
        });
-       if (result.data.message === "Consumption Return for item Qty Successful ") return true;
+       if (result.data.message === "Consumption Return for item Qty Successful") return true;
        return false;
     } catch (error: any) {
       console.error(error);

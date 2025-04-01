@@ -181,7 +181,7 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <InputNumber
                   key={index}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
                   style={{ width: "64px" }}
                   min={1}
                   className={`rounded-md border-gray-200 ${
@@ -380,7 +380,9 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <InputNumber
                   key={index}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  keyboard={true}
+                  precision={0}
+                  onChange={(e: any) => handleInputChange(e === null ? 1 : Math.floor(e))}
                   style={{ width: "64px" }}
                   min={1}
                   className={`rounded-md border-gray-200 ${
@@ -582,7 +584,9 @@ const ProductData = (props: ProductDataPropType) => {
         case "return": {
           let returnPayload: any = {
             return_qty: quantity,
-            consumption_id: item.batchInfo.consumptionId,
+            care_center_id: decodedTokenInfo.facility.facilityId,
+            return_bill_number: null,
+            item_id: lineItem.itemId,
             order_id: activeOrder.orderRefId,
             remarks: "return quantity",
           };
@@ -716,7 +720,7 @@ const ProductData = (props: ProductDataPropType) => {
                   Math.abs(quantityToCheck),
                   orderRefId
                 );
-                console.log("consumptonId",consumeRemaining.consumption_id );
+                console.log("consumptonId", consumeRemaining.consumption_id);
                 if (!consumeRemaining) {
                   message.error(
                     `Error while consuming the item quantity - ${Math.abs(
@@ -726,7 +730,7 @@ const ProductData = (props: ProductDataPropType) => {
                   );
                 }
               }
-              
+
               productPayload[findIndex] = {
                 ...productPayload[findIndex],
                 quantity: quantities[item],
@@ -813,6 +817,8 @@ const ProductData = (props: ProductDataPropType) => {
           referredDoctor
         );
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
+        let orderResult: any = await pharmacyOrdersService.getOrders({orderId: result.orderId});
+        dispatch(addActiveOrder(orderResult));
         if (modalType === "lead") {
           let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({
             orderId: result.orderId,

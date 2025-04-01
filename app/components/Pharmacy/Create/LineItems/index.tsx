@@ -14,7 +14,7 @@ import { XIcon, PencilIcon } from "@heroicons/react/outline";
 
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
-import { addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
+import { addActiveOrder, addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../redux/store";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
@@ -53,8 +53,10 @@ const LineItemsComponent = memo(() => {
     if (productList.length !== 1) {
       let returnRecordQty: boolean =
         await pharmacyUsersService.returnQtyForItem({
+          care_center_id: decodedTokenInfo.facility.facilityId,
+          return_bill_number: null,
+          item_id: record.itemId,
           return_qty: record.quantity,
-          consumption_id: record.batchInfo.consumptionId,
           order_id: activeOrder.orderRefId,
           remarks: "return quantity",
         });
@@ -74,8 +76,10 @@ const LineItemsComponent = memo(() => {
           payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
         }
         let resultForOrder: any = await convertIntoOrderObj(payload, {});
-        await pharmacyOrdersService.createOrder(resultForOrder);
-        dispatch(addProductsToOrder(filterProds));
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
+        let activeOne = await pharmacyOrdersService.getOrders({ orderId: result.orderId });
+        dispatch(addActiveOrder(activeOne));
+        dispatch(addProductsToOrder(activeOne.lineItems));
       }
     } else {
       message.error(
@@ -350,7 +354,6 @@ const LineItemsComponent = memo(() => {
             <Tooltip placement="bottom" title="Remove Item">
               <Button
                 onClick={() => clearProduct(record)}
-                disabled={products.length === 1}
                 type="link"
                 icon={<XIcon color="#ef4444" width={20} height={20} />}
               ></Button>
