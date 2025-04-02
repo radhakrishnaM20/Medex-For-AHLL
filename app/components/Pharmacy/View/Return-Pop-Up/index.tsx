@@ -621,6 +621,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 loggedInUser?.decodedTokenInfo.facility.facilityId,
               return_bill_number: null,
               item_id: item.itemId,
+              gst_per: item.batchInfo.gstPer,
+              cgst: item.batchInfo.cgst,
+              sgst: item.batchInfo.sgst,
+              igst: item.batchInfo.igst,
+              mrp: item.batchInfo.mrp,
+              unit_cost: item.batchInfo.unitCost,
+              expiry_date: item.batchInfo.expiryDate,
+              batch_no: item.batchInfo.batchNo,
             });
             // Update the status of the returned item
             returnedInfo[returnedInfo.length - 1] = {
@@ -733,6 +741,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   loggedInUser?.decodedTokenInfo.facility.facilityId,
                 return_bill_number: null,
                 item_id: item.itemId,
+                gst_per: item.batchInfo.gstPer,
+                cgst: item.batchInfo.cgst,
+                sgst: item.batchInfo.sgst,
+                igst: item.batchInfo.igst,
+                mrp: item.batchInfo.mrp,
+                unit_cost: item.batchInfo.unitCost,
+                expiry_date: item.batchInfo.expiryDate,
+                batch_no: item.batchInfo.batchNo,
               });
               // Update the status of the returned item
               returnedInfo[returnedInfo.length - 1] = {
@@ -851,6 +867,14 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                     loggedInUser?.decodedTokenInfo.facility.facilityId,
                   return_bill_number: null,
                   item_id: item.itemId,
+                  gst_per: item.batchInfo.gstPer,
+                  cgst: item.batchInfo.cgst,
+                  sgst: item.batchInfo.sgst,
+                  igst: item.batchInfo.igst,
+                  mrp: item.batchInfo.mrp,
+                  unit_cost: item.batchInfo.unitCost,
+                  expiry_date: item.batchInfo.expiryDate,
+                  batch_no: item.batchInfo.batchNo,
                 });
                 // Update the status of the returned item
                 returnedInfo[returnedInfo.length - 1] = {

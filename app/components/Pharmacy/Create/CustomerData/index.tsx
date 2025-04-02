@@ -265,7 +265,8 @@ const CustomerDataComponent = () => {
           item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
       );
       let credtiBillScopes = getScopes.filter(
-        (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_CREDITBILL_REQUIRED
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.IS_CREDITBILL_REQUIRED
       );
       let creditBillEnabled = credtiBillScopes[0]?.preferenceInfo;
       let ordersEnabled = pharmacyScopes[0]?.preferenceInfo?.pharmacy;
@@ -559,12 +560,20 @@ const CustomerDataComponent = () => {
 
     for (const lineItem of payload.lineItems) {
       await pharmacyUsersService.returnQtyForItem({
-        care_center_id: loggedInUser.decodedTokenInfo.facility.facilityId,
-        return_bill_number: null,
-        item_id: lineItem.itemId,
         return_qty: lineItem.quantity,
-        order_id: activeOrder.orderRefId,
+        return_bill_number: null,
         remarks: "return quantity",
+        order_id: activeOrder.orderRefId,
+        care_center_id: loggedInUser.decodedTokenInfo.facility.facilityId,
+        item_id: lineItem.itemId,
+        gst_per: lineItem.batchInfo.gstPer,
+        cgst: lineItem.batchInfo.cgst,
+        sgst: lineItem.batchInfo.sgst,
+        igst: lineItem.batchInfo.igst,
+        mrp: lineItem.batchInfo.mrp,
+        unit_cost: lineItem.batchInfo.unitCost,
+        expiry_date: lineItem.batchInfo.expiryDate,
+        batch_no: lineItem.batchInfo.batchNo,
       });
     }
     payload.closedInfo = {

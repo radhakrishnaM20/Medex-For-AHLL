@@ -571,6 +571,14 @@ const ProductData = (props: ProductDataPropType) => {
             item_id: lineItem.itemId,
             order_id: activeOrder.orderRefId,
             remarks: "return quantity",
+            gst_per: lineItem.batchInfo.gstPer,
+            cgst: lineItem.batchInfo.cgst,
+            sgst: lineItem.batchInfo.sgst,
+            igst: lineItem.batchInfo.igst,
+            mrp: lineItem.batchInfo.mrp,
+            unit_cost: lineItem.batchInfo.unitCost,
+            expiry_date: lineItem.batchInfo.expiryDate,
+            batch_no: lineItem.batchInfo.batchNo,
           };
 
           let resultVal: any = await pharmacyService.returnQtyForItem(
