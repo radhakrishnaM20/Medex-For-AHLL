@@ -344,7 +344,7 @@ const OrderViewComponent = () => {
             let check: any = orderInfo.changelog.some(
               (item: any) => item.status === "Cancelled_From_Draft"
             );
-            if (orderInfo.dueAmount > 0 && !check) {
+            if ((orderInfo.dueAmount - orderInfo.amountPaid) > 0 && !check) {
               return true;
             } else {
               return false;
@@ -398,7 +398,7 @@ const OrderViewComponent = () => {
         return orderInfo.refundAmount;
       } else {
         if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
-          return orderInfo.refundAmount;
+          return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
         } else {
           return roundToTwo(
             orderInfo?.lineItems.reduce((accm: number, item: any) => {
