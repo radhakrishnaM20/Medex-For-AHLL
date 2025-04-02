@@ -244,46 +244,46 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (newValue && newValue <= record.quantity - presentTotalQty) {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               let errObj = JSON.parse(JSON.stringify(error));
-              delete errObj[`${record.itemCode}+${record.batchNo}`];
+              delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
               setError(errObj);
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               setError((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: true,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
             }
           } else {
             if (newValue && newValue <= record.quantity) {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               let errObj = JSON.parse(JSON.stringify(error));
-              delete errObj[`${record.itemCode}+${record.batchNo}`];
+              delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
               setError(errObj);
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               setError((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}`]: true,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
             }
           }
         };
         return (
           <Form.Item
-            key={`${record.itemCode}+${record.batchNo}`}
-            name={`${record.itemCode}+${record.batchNo}`}
+            key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
+            name={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
             rules={[
               { required: true, message: "" },
               {
@@ -315,17 +315,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             ]}
           >
             <InputNumber
-              key={`${record.itemCode}+${record.batchNo}`}
+              key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
               disabled={disabled}
               onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
               style={{ width: "64px" }}
               min={1}
               className={`rounded-md border-gray-200 ${
-                error[`${record.itemCode}+${record.batchNo}`] &&
+                error[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`] &&
                 "border-red-500"
               }`}
               value={
-                quantities[`${record.itemCode}+${record.batchNo}`] || value
+                quantities[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`] || value
               }
             />
           </Form.Item>
@@ -447,6 +447,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           ...lineItem,
           batchNo: currentBatch.batchNo,
           expiryDate: currentBatch.expiryDate,
+          unitCost: currentBatch.unitCost,
+          mrp: currentBatch.mrp,
           quantity: lineItem.quantity,
         };
         lineItemList.push(obj);
