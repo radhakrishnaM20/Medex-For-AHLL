@@ -59,6 +59,14 @@ const LineItemsComponent = memo(() => {
           return_qty: record.quantity,
           order_id: activeOrder.orderRefId,
           remarks: "return quantity",
+          gst_per: record.batchInfo.gstPer,
+          cgst: record.batchInfo.cgst,
+          sgst: record.batchInfo.sgst,
+          igst: record.batchInfo.igst,
+          mrp: record.batchInfo.mrp,
+          unit_cost: record.batchInfo.unitCost,
+          expiry_date: record.batchInfo.expiryDate,
+          batch_no: record.batchInfo.batchNo,
         });
       if (returnRecordQty) {
         console.log(`returned-${record.quantity}`);
