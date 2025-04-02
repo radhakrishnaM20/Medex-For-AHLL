@@ -162,6 +162,35 @@ export const dobInEpochToAge = (dob: any) => {
   }
 };
 
+export const getDetailedAgeFromEpoch = (dobInEpoch: number): string => {
+  const dob = new Date(dobInEpoch * 1000); // Convert epoch to Date
+  const today = new Date();
+
+  let years = today.getFullYear() - dob.getFullYear();
+  let months = today.getMonth() - dob.getMonth();
+  let days = today.getDate() - dob.getDate();
+
+  // Adjust if the birthday hasn't happened yet this month
+  if (days < 0) {
+    months--;
+    const previousMonth = new Date(today.getFullYear(), today.getMonth(), 0); // Last day of previous month
+    days += previousMonth.getDate();
+  }
+
+  // Adjust if the birth month hasn't occurred yet this year
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  return `${years} Yrs ${months} Mths ${days} Days`;
+};
+
+export const capitalize = (str: string): string => {
+  if (!str) return "";
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+};
+
 export function convertString(input: string): string {
   // Replace camelCase and lowercase words with a space-separated format
   const converted = input
@@ -512,6 +541,7 @@ export function convertApprovalHeirarchyObject(
   lineItems: any,
   formVals?: any
 ) {
+  debugger
   let obj: any = {
     approvalLog: {
       sourceId: data.orderId,

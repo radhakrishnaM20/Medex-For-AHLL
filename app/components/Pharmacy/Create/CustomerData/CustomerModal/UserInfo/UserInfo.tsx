@@ -6,10 +6,10 @@ import {
   addAgreementsList,
   tagUserToOrder,
 } from "../../../../../../redux/slices/pharmacyorders";
+import sponsorsService from "../../../../../../services/sponsors.service";
+import { capitalize, getDetailedAgeFromEpoch } from "../../../../../../utilities/commons";
 
 import "antd/dist/antd.css";
-import sponsorsService from "../../../../../../services/sponsors.service";
-import { dobInEpochToAge } from "../../../../../../utilities/commons";
 
 const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;
@@ -53,7 +53,7 @@ const UserInfo = (props: any) => {
                 {user.userType === "pharmacy" && "| Pharmacy Customer"}
               </div>
             }
-            description={`${user.appUserInfo.gender || "--"} | ${dobInEpochToAge(user.appUserInfo.dobInEpoch) || "--"}`}
+            description={`${capitalize(user.appUserInfo.gender) || "--"} | ${getDetailedAgeFromEpoch(user.appUserInfo.dobInEpoch) || "--"}`}
           />
           <Button
             type="text"

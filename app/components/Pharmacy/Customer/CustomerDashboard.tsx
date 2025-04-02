@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import { Avatar, Button, Col, Row, Skeleton, Statistic, Tooltip } from "antd";
 import { HomeIcon, PhoneIcon } from "@heroicons/react/outline";
 import { PencilAltIcon, PencilIcon, UserCircleIcon } from "@heroicons/react/solid";
@@ -12,6 +13,7 @@ import { RootState } from "../../../redux/store";
 import "antd/dist/antd.css";
 
 const CustomerDashboard = () => {
+  const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
   const { customerInfo } = useAppSelector((state: RootState) => state.pharmacyOrders);
@@ -85,7 +87,7 @@ const CustomerDashboard = () => {
                   </div>
                 </div>
               </div>
-              <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>
+              { !router.query.prismUHID && <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>}
             </div>
           </Col>
           <Col xs={24} sm={8} md={8} lg={8}>

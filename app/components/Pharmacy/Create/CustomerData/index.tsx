@@ -265,7 +265,7 @@ const CustomerDataComponent = () => {
           item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
       );
       let credtiBillScopes = getScopes.filter(
-        (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_PACS_REQUIRED
+        (item: any) => item.preferenceType === PREFERENCE_TYPES.IS_CREDITBILL_REQUIRED
       );
       let creditBillEnabled = credtiBillScopes[0]?.preferenceInfo;
       let ordersEnabled = pharmacyScopes[0]?.preferenceInfo?.pharmacy;
@@ -468,7 +468,7 @@ const CustomerDataComponent = () => {
       }
       case "discount_approval": {
         let getData: any = await pharmacyOrdersService.getOrders({
-          orderId: result,
+          orderId: result.orderId,
         });
         let hierarchyData: any = convertApprovalHeirarchyObject(
           getData,
@@ -507,14 +507,14 @@ const CustomerDataComponent = () => {
         if (router.query.orderId) {
           router.reload();
         } else {
-          router.push(`/pharmacy/orders/create?orderId=${result}`);
+          router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
           setTimeout(() => {
             router.reload();
           }, 100); // Delay reload by 100ms (you can adjust this value)
         }
         break;
       case "creditbill": {
-        await pharmacyOrdersService.createCreditBillOrder(result);
+        await pharmacyOrdersService.createCreditBillOrder(result.orderId);
         message.success("Order Created Successfully.", 2);
         router.push("/pharmacy/orders");
         break;
