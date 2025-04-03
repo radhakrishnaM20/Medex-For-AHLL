@@ -1273,6 +1273,7 @@ const ReportDashboards = (tableId: any) => {
   }
 
   const handleSelectReport = async (e: any) => {
+    // debugger;
     setUserListForResourceName([]);
     setReportTypeSelectedValue(e);
     setLoading(true);
@@ -1599,7 +1600,7 @@ const ReportDashboards = (tableId: any) => {
         // console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems);
         if (myTransactions) {
-          combineResult = combineResult.filter((item: any) => {
+          combineResult = combineResult?.filter((item: any) => {
             if (item.metaInfo.sub === loggedInUser.decodedTokenInfo.sub) {
               return true;
             }
@@ -1722,7 +1723,6 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1730,6 +1730,9 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
 
         let selectedReportColumns: any = await iamService.getUsersForReport(
           loggedInUser?.decodedTokenInfo?.azp,
@@ -1752,7 +1755,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
+              // resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1760,7 +1763,9 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
-
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           reportTypeeeeee,
@@ -1800,7 +1805,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
+              // resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1808,7 +1813,9 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
-
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           reportTypeeeeee,
@@ -1830,7 +1837,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
+              // resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1838,7 +1845,9 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
-
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           reportTypeeeeee,
@@ -1860,7 +1869,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
+              // resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1868,7 +1877,9 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
-
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           reportTypeeeeee,
@@ -1898,6 +1909,7 @@ const ReportDashboards = (tableId: any) => {
         selectedReport?.data?.reportTemplate?.reportTemplateType ===
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
+        // debugger;
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
         reportBody = {
           data: [
@@ -1905,7 +1917,7 @@ const ReportDashboards = (tableId: any) => {
               facilityIds: [
                 loggedInUser?.decodedTokenInfo?.facility?.facilityId,
               ],
-              resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
+              // resourceIds: myTransactions === true ?? [loggedInUser?.resourceId],
               fields:
                 selectedReport?.data?.reportTemplate?.reportTemplateColumns,
               from: dateFilters?.from,
@@ -1913,6 +1925,10 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
+
+        if (myTransactions === true) {
+          reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
+        }
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
@@ -1923,8 +1939,7 @@ const ReportDashboards = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.fullName);
         });
-        // console.log("selectedReportColumns?.data?.data?", selectedReportColumns)
-
+       
         let cancelledBillZRecords: any = [];
         const cancelledBill = selectedReportColumns?.data?.data?.filter(
           (record: any) =>
@@ -1932,8 +1947,7 @@ const ReportDashboards = (tableId: any) => {
         );
 
         setCancelledBill(cancelledBillZRecords);
-        // console.log("cancelledBillRecords", cancelledBillZRecords)
-
+       
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundedInfo === null ||
