@@ -570,7 +570,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
                               {" "}
-                              {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area?.trim()!=="") ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area :
+                              {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location?.trim()!=="") ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location :
                                 invoiceData?.customerInfo?.address
                                   ? invoiceData?.customerInfo?.address
                                   : "--"}
@@ -812,17 +812,14 @@ const Invoicepdf = ({ userSignature, objOrderData,
 
                                   <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
                                     {isFloat(
-                                      item?.price - item?.totalAfterDiscount
+                                      item?.discountAmount
                                     )
                                       ? Number(
-                                        item?.price -
-                                        item?.totalAfterDiscount
+                                        item?.discountAmount
                                       ).toFixed(2)
-                                      : item?.price -
-                                        item?.totalAfterDiscount >
+                                      : item?.discountAmount >
                                         0
-                                        ? item?.price -
-                                        item?.totalAfterDiscount +
+                                        ? item?.discountAmount +
                                         ".00"
                                         : "0.00"}
                                   </td>
