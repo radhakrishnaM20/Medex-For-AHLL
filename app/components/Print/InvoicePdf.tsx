@@ -498,9 +498,6 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
-                              Address
-                            </div>
                             <div className="font-serif break-all font-semibold lg:text-xs print:text-[.5rem]">
                               UHID
                             </div>
@@ -516,6 +513,9 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 Plan
                               </div>
                             ) : null}
+                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
+                              Address
+                            </div>
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.5rem]">
@@ -530,21 +530,22 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             <div className="font-serif lg:text-xs print:text-[.5rem]">
                               :
                             </div>
+
+                            {objOrderData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.5rem]">
+                                :
+                              </div>
+                            ) : null}
+                            {objOrderData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.5rem]">
+                                :
+                              </div>
+                            ) : null}
                             <div className="font-serif  lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            {objOrderData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
-                                :
-                              </div>
-                            ) : null}
-                            {objOrderData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
-                                :
-                              </div>
-                            ) : null}
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-serif">
@@ -567,13 +568,6 @@ const Invoicepdf = ({ userSignature, objOrderData,
                               {invoiceData?.customerInfo?.phone
                                 ? invoiceData?.customerInfo?.phone
                                 : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
-                              {" "}
-                              {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location?.trim()!=="") ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location :
-                                invoiceData?.customerInfo?.address
-                                  ? invoiceData?.customerInfo?.address
-                                  : "--"}
                             </div>
 
                             <div className="lg:text-xs print:text-[.5rem]  font-serif">
@@ -600,6 +594,14 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                     ?.agreementName || "--"}
                               </div>
                             ) : null}
+
+                            <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
+                              {" "}
+                              {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location?.trim() !== "") ?
+                                invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.city + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.state :
+                                invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.city + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.state
+                              }
+                            </div>
                           </div>
                         </div>
                         <div className="pr-6 flex gap-2">
