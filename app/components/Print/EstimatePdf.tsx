@@ -390,9 +390,7 @@ const EstimatePdf = ({
                             <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
-                              Address
-                            </div>
+                            
                             {estimateData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
@@ -405,6 +403,9 @@ const EstimatePdf = ({
                                 Plan
                               </div>
                             ) : null}
+                            <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
+                              Address
+                            </div>
                           </div>
                           <div>
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
@@ -416,21 +417,22 @@ const EstimatePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
+                            
+                            {estimateData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                                :
+                              </div>
+                            ) : null}
+                            {estimateData?.orderType ===
+                              MedexOrderType.CORPORATE_AGREEMENT ? (
+                              <div className="font-serif lg:text-xs print:text-[.6rem]">
+                                :
+                              </div>
+                            ) : null}
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            {estimateData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.6rem]">
-                                :
-                              </div>
-                            ) : null}
-                            {estimateData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.6rem]">
-                                :
-                              </div>
-                            ) : null}
                           </div>
                           <div>
                             <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
@@ -458,12 +460,7 @@ const EstimatePdf = ({
                                 ? estimateData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
-                              {" "}
-                              {estimateData?.customerInfo?.address
-                                ? estimateData?.customerInfo?.address
-                                : "--"}
-                            </div>
+                            
                             {estimateData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
@@ -484,6 +481,13 @@ const EstimatePdf = ({
                                   : "--"}
                               </div>
                             ) : null}
+                            <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
+                              {" "}
+                              {(estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.location && estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.location?.trim() !== "") ?
+                                estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.location + "," + estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.area + "," + estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.city + "," + estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.state :
+                                estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.area + "," + estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.city + "," + estimateData?.customerInfo?.appUserInfo?.temporaryAddress?.state
+                              }
+                            </div>
                           </div>
                         </div>
                         <div className="lg:mr-8 flex lg:gap-2 print:gap-1 pr-4">

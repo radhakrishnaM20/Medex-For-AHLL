@@ -64,7 +64,7 @@ const ItemsList = ({
       if (tableItemData?.length > 0) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-       
+
         for (const data of tableItemData) {
           if (data) {
             let taxTypes = getScopes?.find(
@@ -73,7 +73,7 @@ const ItemsList = ({
             )?.preferenceInfo?.taxTypes;
             console.log("taxTypes", taxTypes);
             let objtaxAmounts = { taxAmount: 0, taxGroup: {}, taxAfterDiscount: 0, taxAmounts: [] }
-            
+
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
               await getTaxAmount(data, taxGroups, taxTypes);
 
@@ -207,7 +207,8 @@ const ItemsList = ({
   }, [tableItemData]);
 
   const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any): Promise<any> => {
-    
+    // console.log(contest, taxGroups, taxTypes, "getTaxAmountgetTaxAmountgetTaxAmount");
+    // debugger;
     let taxAmounts: any = []
     const taxGroup = taxGroups?.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
@@ -221,7 +222,9 @@ const ItemsList = ({
         taxAmounts
       }
     }
+    
     for (const taxType of taxTypes) {
+      // debugger;
       let taxAmountSchema = {
         taxType: "",
         amount: 0
@@ -229,10 +232,11 @@ const ItemsList = ({
       // console.log("taxType00000", taxType)
       taxGroup?.taxes?.forEach(
         (tax: any) => {
+          // debugger;
           if (taxType === tax?.taxType) {
             taxAmountSchema.taxType = taxType,
-              taxAmountSchema.amount = Number(tax?.taxPercentage) * Number(contest?.price * contest?.quantity) / 100
-            taxAmounts?.push(taxAmountSchema)
+              taxAmountSchema.amount = Number(tax?.taxPercentage) * Number(contest?.price) / 100  //* contest?.quantity
+            taxAmounts?.push({ ...taxAmountSchema });
           }
         }
       );
