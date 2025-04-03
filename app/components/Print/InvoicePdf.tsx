@@ -570,9 +570,10 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             </div>
                             <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
                               {" "}
-                              {invoiceData?.customerInfo?.address
-                                ? invoiceData?.customerInfo?.address
-                                : "--"}
+                              {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area?.trim()!=="") ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area :
+                                invoiceData?.customerInfo?.address
+                                  ? invoiceData?.customerInfo?.address
+                                  : "--"}
                             </div>
 
                             <div className="lg:text-xs print:text-[.5rem]  font-serif">
