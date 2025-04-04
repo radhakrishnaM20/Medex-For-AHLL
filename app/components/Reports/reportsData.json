@@ -156,6 +156,53 @@
         ]
     },
     {
+        "reportname": "Resources Report",
+        "reporttype": "Financial",
+        "dbname": "ahll",
+        "isactive": "1",
+        "view_name": "resourceData",
+        "datefilter": "",
+        "datefilter1": "",
+        "coloumns": [
+            {
+                "column_name": "User Full Name"
+            },
+            {
+                "column_name": "User Email ID"
+            },
+            {
+                "column_name": "User Phone Number"
+            },
+            {
+                "column_name": "User ID"
+            },
+            {
+                "column_name": "Last Login Date and Time"
+            },
+            {
+                "column_name": "facility"
+            },
+            {
+                "column_name": "User Role"
+            },
+            {
+                "column_name": "User Default Facility"
+            },
+            {
+                "column_name": "User Default Role"
+            },
+            {
+                "column_name": "User Status"
+            },
+            {
+                "column_name": "Doctor (Yes/No)"
+            },
+            {
+                "column_name": "Phone Number"
+            }
+        ]
+    },
+    {
         "reportname": "indent flow report",
         "reporttype": "scm",
         "dbname": "aws_ahll_masters",

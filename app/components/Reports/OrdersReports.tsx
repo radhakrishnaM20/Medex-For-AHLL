@@ -75,6 +75,7 @@ function OrdersReports() {
   const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] =
     useState<any>([]);
   const DailySUmmaryReport = "Daily Summary";
+  const ResourcesReport = 'Resources Report';
   const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
   const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
   const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
@@ -732,23 +733,29 @@ function OrdersReports() {
   }
 
   const generateReportSummary = async () => {
-    setLoading(() => true);
-    let body = {
-      from: dateFilters?.from,
-      to: dateFilters?.to,
-    };
-    if (selectedFacilityId) {
-      body["facilityId"] = selectedFacilityId;
+    if (reportName === DailySUmmaryReport) {
+      setLoading(() => true);
+      let body = {
+        from: dateFilters?.from,
+        to: dateFilters?.to,
+      };
+      if (selectedFacilityId) {
+        body["facilityId"] = selectedFacilityId;
+      }
+      if (dateParamField) {
+        body["dateField"] = dateParamField.trim();
+      }
+  
+      // Fetch data from API
+      let finalData = await ordersService.getDailySummaryReport(body);
+      setFacilityIDsForSummaryData(() => finalData?.data?.data);
+      setOpenDialogBoxForSummary(true);
+      setLoading(() => false);
+    } else {
+      let fieldsList = availableFields.map((item: any) => item.name);
+      setSelectedFields(fieldsList);
+      await generateReport();
     }
-    if (dateParamField) {
-      body["dateField"] = dateParamField.trim();
-    }
-
-    // Fetch data from API
-    let finalData = await ordersService.getDailySummaryReport(body);
-    setFacilityIDsForSummaryData(() => finalData?.data?.data);
-    setOpenDialogBoxForSummary(true);
-    setLoading(() => false);
   };
 
   const favouriteName = (e) => {
@@ -953,7 +960,7 @@ function OrdersReports() {
                 </select>
               </div>
             ) : null} */}
-            {reportSelected ?
+            {reportSelected && reportName !== ResourcesReport ?
               <div className='flex flex-col mt-2' id="reportFacilitySelect">
                 <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
                 <Select
@@ -1138,8 +1145,7 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {reportName === DailySUmmaryReport &&
-                selectedFacilityName?.length > 0 ? (
+              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0)|| (reportName === ResourcesReport) ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1149,7 +1155,7 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate Summary Report
+                        Generate { reportName === DailySUmmaryReport ?  "Summary" : "Resources" } Report
                       </button>
                     </div>
                   </>
@@ -1158,7 +1164,7 @@ function OrdersReports() {
             </div>
           </div>
         </div>
-        {availableFields?.length >= 0 && reportName && (
+        {availableFields?.length >= 0 && reportName !== ResourcesReport && (
           <>
             <div className="mt-2 h-96 flex ">
               <div
