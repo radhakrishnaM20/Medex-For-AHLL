@@ -220,6 +220,9 @@ function OrdersReports() {
       }
 
       setAvailableFields(availableFields);
+      if (queryData.reportname === ResourcesReport) {
+        setSelectedFields(availableFields);
+      }
     } catch (error) {
       console.error("Error fetching report data:", error);
     } finally {
