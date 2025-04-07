@@ -390,7 +390,7 @@ const EstimatePdf = ({
                             <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               Contact No.
                             </div>
-                            
+
                             {estimateData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif break-words font-semibold lg:text-xs print:text-[.6rem]">
@@ -417,7 +417,7 @@ const EstimatePdf = ({
                             <div className="font-serif lg:text-xs print:text-[.6rem]">
                               :
                             </div>
-                            
+
                             {estimateData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="font-serif lg:text-xs print:text-[.6rem]">
@@ -460,7 +460,7 @@ const EstimatePdf = ({
                                 ? estimateData?.customerInfo?.phone
                                 : "--"}
                             </div>
-                            
+
                             {estimateData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
                               <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
@@ -651,7 +651,19 @@ const EstimatePdf = ({
                                   {estimateData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                     <td className="text-right pl-2 lg:pt-3 lg:text-xs print:text-[.6rem] font-serif">
-                                      {isFloat(item?.price -
+
+                                      {isFloat(
+                                        item?.discountAmount
+                                      )
+                                        ? Number(
+                                          item?.discountAmount
+                                        ).toFixed(2)
+                                        : item?.discountAmount >
+                                          0
+                                          ? item?.discountAmount +
+                                          ".00"
+                                          : "0.00"}
+                                      {/* {isFloat(item?.price -
                                         item?.totalAfterDiscount
                                       )
                                         ? Number(item?.price -
@@ -663,10 +675,10 @@ const EstimatePdf = ({
                                           ? Number(
                                             item?.price - item?.totalAfterDiscount
                                           ) + ".00"
-                                          : "0.00"}
+                                          : "0.00"} */}
                                     </td>
                                   )}
-                                  {console.log(`estimateData`,estimateData)}
+                                  {console.log(`estimateData`, estimateData)}
                                   {estimateData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? (
                                     <td className="text-right pl-2 lg:pt-3 lg:text-xs print:text-[.6rem] font-serif">
@@ -742,7 +754,7 @@ const EstimatePdf = ({
                                       : Number(
                                         item?.totalAfterDiscount > 0
                                           ? item?.totalAfterDiscount
-                                          : item?.netValue  
+                                          : item?.netValue
                                       ) + ".00" || "0.00"}
                                   </td>
                                 </tr>
@@ -918,10 +930,10 @@ const EstimatePdf = ({
                                   Corporate Due
                                 </div>
                               ) : null}
-                             
-                                <div className="lg:text-xs print:text-[.6rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                                  Total Discount
-                                </div>
+
+                              <div className="lg:text-xs print:text-[.6rem] text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                                Total Discount
+                              </div>
 
                               <div className="lg:text-xs print:text-[.6rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
                                 Amount To Pay
@@ -961,23 +973,23 @@ const EstimatePdf = ({
                                     ) + ".00" || "0.00"}
                                 </div>
                               ) : null}
-                             
-                                <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
-                                  {isFloat(
-                                    Number(
-                                      estimateData?.totalAmount -
-                                      estimateData?.customerToPay
-                                    )
+
+                              <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
+                                {isFloat(
+                                  Number(
+                                    estimateData?.totalAmount -
+                                    estimateData?.customerToPay
                                   )
-                                    ? Number(
-                                      estimateData?.totalAmount -
-                                      estimateData?.customerToPay
-                                    ).toFixed(2)
-                                    : Number(
-                                      estimateData?.totalAmount -
-                                      estimateData?.customerToPay
-                                    ) + ".00" || "0.00"}
-                                </div>
+                                )
+                                  ? Number(
+                                    estimateData?.totalAmount -
+                                    estimateData?.customerToPay
+                                  ).toFixed(2)
+                                  : Number(
+                                    estimateData?.totalAmount -
+                                    estimateData?.customerToPay
+                                  ) + ".00" || "0.00"}
+                              </div>
 
                               <div className="lg:text-xs print:text-[.6rem] text-right font-serif text-gray-600 ml-4">
                                 {isFloat(Number(estimateData?.dueAmount))
