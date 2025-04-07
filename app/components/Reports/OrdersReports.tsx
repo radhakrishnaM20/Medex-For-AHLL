@@ -221,7 +221,8 @@ function OrdersReports() {
 
       setAvailableFields(availableFields);
       if (queryData.reportname === ResourcesReport) {
-        setSelectedFields(availableFields);
+        let fieldsVal: any = availableFields.map((item: any) => item.name);
+        setSelectedFields(fieldsVal);
       }
     } catch (error) {
       console.error("Error fetching report data:", error);
