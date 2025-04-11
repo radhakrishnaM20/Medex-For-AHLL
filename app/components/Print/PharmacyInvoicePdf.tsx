@@ -4,10 +4,17 @@ import { useAppSelector } from "../../redux/hooks";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
 import Barcode from "react-barcode";
-import {
-  MedexOrderType,
-} from "../../models/MedexOrder";
+import { MedexOrderType } from "../../models/MedexOrder";
 import moment from "moment";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import {
+  convertImageUrlToBase64,
+  formatUnixToDDMMYYYY,
+  getImageSize,
+} from "../../utilities/commons";
+import iamService from "../../services/iam.service";
+import _ from "lodash";
 
 const PharmacyInvoicepdf = ({
   userSignature,
@@ -20,8 +27,11 @@ const PharmacyInvoicepdf = ({
   totalCreditAmt,
 }: any) => {
   const [loading, setLoading] = useState(false);
-  const { orderId, authToken, facilityId }: any =
-    useRouter().query;
+  const [pageSize, setPageSize] = useState<any>("a4");
+  const [orientation, setOrientation] = useState<any>("portrait");
+  const [pdfUrl, setPdfUrl] = useState("");
+  const { orderId, authToken, facilityId }: any = useRouter().query;
+  const [facilityInfo, setFacilityInfo] = useState<any>({});
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -30,29 +40,7 @@ const PharmacyInvoicepdf = ({
 
   const [consultation, setConsultation] = useState();
 
-
   let localTotalPaidAmount = 0;
-
-  const PrintFun = () => {
-    if (router?.query?.authToken) {
-      window.print();
-    }
-  };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await Promise.all([]);
-      setTimeout(PrintFun, 2000);
-    };
-    if (
-      orderId !== undefined &&
-      authToken !== undefined &&
-      facilityId !== undefined &&
-      typeof window !== "undefined"
-    ) {
-      fetchData();
-    }
-  }, [orderId, authToken, facilityId]);
 
   let date, month, year;
 
@@ -170,6 +158,22 @@ const PharmacyInvoicepdf = ({
   }
 
   useEffect(() => {
+    (async () => {
+      if (objOrderData && _.keys(objOrderData).length > 0) {
+        let facilityId: any = objOrderData?.facilityInfo?.facilityId || "";
+        await iamService
+          .getFacilityBasedOnId(facilityId, authToken)
+          .then((res: any) => {
+            setFacilityInfo(res.data.facility);
+          })
+          .catch((err) => {
+            // console.log(err);
+          });
+      }
+    })();
+  }, [objOrderData]);
+
+  useEffect(() => {
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || [];
@@ -245,25 +249,27 @@ const PharmacyInvoicepdf = ({
   ) {
     switch (textType) {
       case "tax":
-            if (item.discountInfo.discount > 0) {
-            if (item.discountInfo.discountType === "PERCENTAGE") {
-              return (
-                (item.taxAmount *
-                  item.quantity *
-                  (100 - item.discountInfo.discount)) /
-                100
-              ).toFixed(2);
-            }
-          } else {
-            return item.taxAmount;
+        if (item.discountInfo.discount > 0) {
+          if (item.discountInfo.discountType === "PERCENTAGE") {
+            return (
+              (item.taxAmount *
+                item.quantity *
+                (100 - item.discountInfo.discount)) /
+              100
+            ).toFixed(2);
           }
+        } else {
+          return item.taxAmount;
+        }
       case "igst":
       case "cgst":
       case "sgst":
         if (lineType === "refund") {
           if (item?.returnedQuantityInfo) {
             let itemToCheck = [...item.returnedQuantityInfo].reverse();
-            const refundedItem = itemToCheck.find((item: any) => item.status === "approved");
+            const refundedItem = itemToCheck.find(
+              (item: any) => item.status === "approved"
+            );
             let refundQty = refundedItem?.refundQuantity || 0;
             let taxPercent: any = item.batchInfo[textType];
             if (taxPercent) {
@@ -344,37 +350,51 @@ const PharmacyInvoicepdf = ({
 
   function renderDiscountedAmount(item: any, type: string) {
     if (type === "totalDiscount") {
-      let orderInfo = {...item};
-      return ((orderInfo?.totalAmount).toFixed(2) - (orderInfo?.totalAfterDiscount).toFixed(2)).toFixed(2);
+      let orderInfo = { ...item };
+      return (
+        (orderInfo?.totalAmount).toFixed(2) -
+        (orderInfo?.totalAfterDiscount).toFixed(2)
+      ).toFixed(2);
     } else {
       if (item.returnedQuantityInfo) {
         let itemToCheck = [...item?.returnedQuantityInfo].reverse();
-        const refundItem = itemToCheck.find((item: any) => item.status === "approved");
+        const refundItem = itemToCheck.find(
+          (item: any) => item.status === "approved"
+        );
         if (type === "qty") {
           console.log(refundItem?.refundQuantity);
           return refundItem?.refundQuantity;
         }
         const discount = Number(item?.discountInfo?.discount || 0);
-        const totalAmount = (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
+        const totalAmount =
+          (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
         let finalAmount: any = 0;
         let taxAmount = 0;
         let discountAmt = 0;
         if (type === "gross") {
-          return ((refundItem?.refundQuantity || 0) * Number(item.unitPrice)).toFixed(2);
+          return (
+            (refundItem?.refundQuantity || 0) * Number(item.unitPrice)
+          ).toFixed(2);
         }
         if (item.discountInfo.discountType === "RUPEE") {
           discountAmt = item.discountInfo.discount;
-          taxAmount = item.taxAfterDiscount * ((refundItem?.refundQuantity || 0) / item.quantity);
+          taxAmount =
+            item.taxAfterDiscount *
+            ((refundItem?.refundQuantity || 0) / item.quantity);
           finalAmount = Number(totalAmount) - discountAmt;
         } else {
           discountAmt = totalAmount * (discount / 100);
-          finalAmount = discount === 0 ? totalAmount.toFixed(2) : (totalAmount - discountAmt).toFixed(2);
-          taxAmount = Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+          finalAmount =
+            discount === 0
+              ? totalAmount.toFixed(2)
+              : (totalAmount - discountAmt).toFixed(2);
+          taxAmount =
+            Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
         }
         if (type === "discount") {
           return Number(discountAmt).toFixed(2);
         }
-    
+
         if (type === "total") {
           return Number(Number(finalAmount)).toFixed(2);
         }
@@ -385,10 +405,9 @@ const PharmacyInvoicepdf = ({
           return Number(finalAmount).toFixed(2);
         }
       } else {
-        return "0";
+        return (item.netValue - item.totalAfterDiscount).toFixed(2);
       }
     }
-
   }
 
   const underscoreWordBreak = (e: any) => {
@@ -396,964 +415,462 @@ const PharmacyInvoicepdf = ({
     return item;
   };
 
+  const generatePDF = async () => {
+    const doc: any = new jsPDF({
+      orientation: orientation,
+      unit: "mm",
+      format: pageSize,
+    });
 
-  const beforePrint = () => {
-    let printContents: any = document.getElementById("data")?.innerHTML;
-    let originalContent = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.onafterprint = () => {
-      document.body.innerHTML = originalContent;
+    const logoBase64 = await convertImageUrlToBase64(headerPref);
+
+    const items = invoiceData.lineItems.map((lineItem: any, index: number) => [
+      `${index + 1}`,
+      `${lineItem.itemName}`,
+      lineItem.hsnCode,
+      lineItem.batchInfo.batchNo,
+      lineItem.batchInfo.expiryDate,
+      lineItem.quantity,
+      lineItem.mrp,
+      (lineItem.mrp * lineItem.quantity).toFixed(2),
+      renderDiscountedAmount(lineItem, "qty"),
+      renderTax("taxRate", lineItem, "rate"),
+      lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
+      renderTax("tax", lineItem, "rate"),
+      isFloat(Number(lineItem?.totalAfterDiscount))
+        ? Number(lineItem?.totalAfterDiscount).toFixed(2)
+        : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
+    ]);
+
+    // HEADER
+    const { width, height } = await getImageSize(headerPref);
+
+    const addHeader = () => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const paddingX = 10;
+      const usableWidth = pageWidth - 2 * paddingX;
+
+      const aspectRatio = height / width;
+      const autoHeight = pageWidth * aspectRatio;
+
+      doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
+
+      const titleY = 10 + autoHeight + 8;
+
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("Pharmacy Invoice", pageWidth / 2, titleY, { align: "center" });
+
+      doc.setLineWidth(0.5);
+      doc.line(10, titleY + 4, pageWidth - 10, titleY + 4);
+
+      return titleY + 8; // for calculating where to start table
     };
+
+    const footerLogo = await convertImageUrlToBase64(footerContentPref);
+
+    // FOOTER
+
+    const footerXY = await getImageSize(footerContentPref);
+    const footerWidht = footerXY.width;
+    const footerheight = footerXY.height;
+    const aspectRatio = footerheight / footerWidht;
+    const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
+    const addFooter = (footerHeight: any) => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      const pageCount = doc.internal.getNumberOfPages();
+
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.addImage(
+          footerLogo,
+          "PNG",
+          0,
+          pageHeight - footerHeight - 20,
+          pageWidth,
+          footerHeight
+        );
+        doc.setFontSize(10);
+      }
+    };
+
+    const headerEndY = addHeader();
+
+    const drawCustomerInfoTables = (headerEndY: number) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const marginX = 10;
+      const footerBuffer = 40; // Adjust based on footer height
+      const tableWidth = (pageWidth - marginX * 2) / 2;
+      const startY = headerEndY;
+
+      let leftTableFinalY = startY;
+      let rightTableFinalY = startY;
+
+      const estimatedTableHeight = 60; // Conservative estimate for both tables
+
+      if (startY + estimatedTableHeight > pageHeight - footerBuffer) {
+        doc.addPage();
+        // If you have headers/footers, redraw here
+        addHeader();
+        addFooter(footerBuffer);
+      }
+
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX },
+        tableWidth,
+        body: [
+          [
+            "UHID",
+            invoiceData?.customerInfo?.appUserDisplayId ||
+            objOrderData?.customerInfo?.appUserDisplayId
+              ? invoiceData?.customerInfo?.appUserDisplayId ||
+                objOrderData?.customerInfo?.appUserDisplayId
+              : "--",
+          ],
+          [
+            "Name",
+            invoiceData?.customerInfo?.appUserInfo?.fullName ||
+            objOrderData?.customerInfo?.appUserInfo?.fullName
+              ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
+                objOrderData?.customerInfo?.appUserInfo?.fullName
+              : "--",
+          ],
+          [
+            "Age / Gender",
+            `${
+              invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+              objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                ? getAgeFromEpoch(
+                    dateNew(
+                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+                        objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                    )
+                  )
+                : "0"
+            } / ${
+              invoiceData?.customerInfo?.appUserInfo.gender ||
+              objOrderData?.customerInfo?.appUserInfo?.gender
+                ? invoiceData?.customerInfo?.appUserInfo?.gender ||
+                  objOrderData?.customerInfo?.appUserInfo?.gender
+                : "--"
+            }`,
+          ],
+          [
+            "Contact No",
+            invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+            objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+              ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+                objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+              : "--",
+          ],
+          [
+            "Address",
+            invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
+            objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+              ?.address !== "undefined"
+              ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
+                  ?.address ||
+                objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+                  ?.address
+              : "--",
+          ],
+          ["Store Name", "--"],
+        ],
+        styles: { fontSize: 10 },
+        theme: "grid",
+        bodyStyles: { fontStyle: "normal" },
+        didParseCell(data) {
+          if (data.section === "body" && data.column.index === 0) {
+            data.cell.styles.fontStyle = "bold";
+          }
+        },
+        showHead: "firstPage",
+        didDrawPage: () => {
+          leftTableFinalY = doc.lastAutoTable.finalY;
+        },
+      });
+
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX + tableWidth },
+        tableWidth,
+        body: [
+          ["DLNo", "--"],
+          ["GSTIN", facilityInfo.gstin],
+          [
+            "Bill No",
+            objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",
+          ],
+          ["Bill Date", moment(invoiceData?.createdAt).utc().format("lll")],
+          [
+            "Prescribed Doctor",
+            invoiceData?.referralInfo?.referralName ||
+            objOrderData?.referralInfo?.referralName
+              ? invoiceData?.referralInfo?.referralName ||
+                objOrderData?.referralInfo?.referralName
+              : "--",
+          ],
+          [
+            "Center",
+            invoiceData?.facilityInfo?.facilityName ||
+            objOrderData?.facilityInfo?.facilityName
+              ? invoiceData?.facilityInfo?.facilityName ||
+                objOrderData?.facilityInfo?.facilityName
+              : "--",
+          ],
+        ],
+        styles: { fontSize: 10 },
+        theme: "grid",
+        bodyStyles: { fontStyle: "normal" },
+        didParseCell(data) {
+          if (data.section === "body" && data.column.index === 0) {
+            data.cell.styles.fontStyle = "bold";
+          }
+        },
+        showHead: "firstPage",
+        didDrawPage: () => {
+          rightTableFinalY = doc.lastAutoTable.finalY;
+        },
+      });
+
+      return Math.max(leftTableFinalY || 0, rightTableFinalY || 0);
+    };
+
+    const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
+
+    const paymentOptions = objOrderData.payments.map(
+      (payment: any, index: number) => [
+        formatUnixToDDMMYYYY(payment.paymentDate),
+        payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",
+        payment?.paymentMethod ? payment?.paymentMethod : "--",
+        payment?.paymentAmount
+          ? (payment?.paymentAmount / 100).toFixed(2)
+          : "00",
+      ]
+    );
+
+    const drawPaymentDetails = (startY: number) => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const marginX = 10;
+      const usableWidth = pageWidth - 2 * marginX;
+
+      const leftTableWidth = usableWidth * 0.6;
+      const rightColumnX = marginX + leftTableWidth + 10;
+
+      // Payment Table - 60% width on left
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX },
+        tableWidth: leftTableWidth,
+        head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
+        body: paymentOptions,
+        styles: { fontSize: 10 },
+        headStyles: {
+          fontStyle: "bold",
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          halign: "left",
+          lineWidth: 0.1,
+        },
+        columnStyles: {
+          3: { halign: "right" },
+        },
+        theme: "grid",
+        showHead: "everyPage",
+      });
+
+      const tableStartY = startY;
+      const tableEndY = doc.lastAutoTable.finalY;
+      const tableHeight = tableEndY - tableStartY;
+
+      const summaryBlockHeight = 18; // 3 lines × 6px line height
+      const summaryStartY =
+        tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
+
+      // Amount Summary - Center aligned vertically to table
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+
+      doc.text("Bill Amount:", rightColumnX, summaryStartY);
+      doc.text(
+        Number(objOrderData?.totalAfterDiscount).toFixed(2),
+        pageWidth - marginX,
+        summaryStartY,
+        {
+          align: "right",
+        }
+      );
+
+      doc.text("Disc Amt:", rightColumnX, summaryStartY + 6);
+      doc.text(
+        Number(
+          objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
+        ).toFixed(2) || "0.00",
+        pageWidth - marginX,
+        summaryStartY + 6,
+        {
+          align: "right",
+        }
+      );
+
+      doc.text("Paid Amt:", rightColumnX, summaryStartY + 12);
+      doc.text(
+        Number(objOrderData.amountPaid).toFixed(2),
+        pageWidth - marginX,
+        summaryStartY + 12,
+        {
+          align: "right",
+        }
+      );
+
+      // In Words - Below the full block
+      const belowBlockY =
+        Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 10;
+
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `In Words: ${number2text(Number(localTotalPaidAmount))}`,
+        marginX,
+        belowBlockY
+      );
+
+      // Footer Notes
+      doc.setFont("helvetica", "bold");
+      doc.text(
+        `Authorized Signature (${
+          userSignature?.user_metadata?.fullName || "--"
+        })`,
+        pageWidth - marginX,
+        belowBlockY + 10,
+        { align: "right" }
+      );
+
+      doc.text(
+        "* Note : Goods Once sold will not be returned.",
+        marginX,
+        belowBlockY + 15
+      );
+    };
+
+    autoTable(doc, {
+      head: [
+        [
+          "#",
+          "Description of Service",
+          "HSN Code",
+          "Batch",
+          "Expiry",
+          "Qty",
+          "Rate",
+          "Gross Amt",
+          "Disc Amt",
+          "Taxable",
+          "GST %",
+          "TaxAmt",
+          "Net value",
+        ],
+      ],
+      body: items,
+      columnStyles: {
+        1: { cellWidth: 40 }, // "Description of Service"
+        // add more indexes if needed
+      },
+      styles: {
+        fontSize: 9,
+        overflow: "linebreak",
+        lineWidth: 0.1,
+        lineColor: 0,
+        cellPadding: 2,
+      },
+      startY: contentStartY + 10,
+      margin: {
+        top: headerEndY,
+        bottom: footerHeight + 20,
+        left: 10,
+        right: 10,
+      },
+      headStyles: {
+        fillColor: [255, 255, 255], // White background (no fill)
+        textColor: 0, // Black text
+        fontStyle: "bold",
+        lineWidth: 0.1,
+        lineColor: 0,
+      },
+      theme: "grid",
+      didDrawPage: () => {
+        addHeader();
+        addFooter(footerHeight);
+      },
+    });
+
+    const paymentSectionStartY = doc.lastAutoTable.finalY + 10;
+
+    const drawPaymentDetailsSafely = (startY: number, footerHeight: number) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // Estimate height needed for payment section
+      const estimatedHeight = 60; // adjust if content grows
+      const marginBelow = 10;
+
+      // If not enough space, add a new page
+      if (startY + estimatedHeight + footerHeight + marginBelow > pageHeight) {
+        doc.addPage();
+        let newHeight = addHeader();
+        startY = newHeight; // top margin for new page
+      }
+
+      // Now draw the payment section
+      drawPaymentDetails(startY);
+    };
+
+    drawPaymentDetailsSafely(paymentSectionStartY, footerHeight);
+
+    addFooter(footerHeight);
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+    // setPdfUrl(url);
   };
 
-  window.onbeforeprint = beforePrint;
+  async function handleGeneratePDF() {
+    await generatePDF();
+  }
 
   return (
-    <>
-      <style jsx>
-        {`@media print{
-    @page{ 
-        margin: 0;
-        size: A5 landscape;
-    }
-    .lg:text-xs {
-      font-size: 0.75rem;
-  }
-
-  .print-text-05rem {
-      font-size: 0.5rem;
-  }
-
-  .text-right {
-      text-align: right;
-  }
-
-  .font-serif {
-      font-family: serif;
-  }
-
-  .text-gray-600 {
-      color: #4a5568; /* Ensure this color is not too light for printing */
-  }
-
-  .ml-2 {
-      margin-left: 0.5rem;
-  }
-    `}
-      </style>
-      <div id="data">
-        <div className="pr-4 pl-4 bg-white">
-          <div className="header1">
-            <div className="flex print:h-[6rem] pt-[8px]">
-              {headerPref && (
-                <img className="print:w-[49rem]" src={headerPref} />
-              )}
-            </div>
-            <div className="border border-gray-900"></div>
-          </div>
-          <table aria-hidden="true" className="w-full">
-            <thead>
-              <tr>
-                <td>
-                  <div className="empty-header">&nbsp;</div>
-                </td>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div className="">
-                    <div className="flex flex-col">
-                      <div className="flex-col">
-                        <div className=" print:flex	print:-mt-[5rem] print:-mb-[16rem] print:-ml-[4rem] h-2 w-2 print:w-[18rem] print:h-[18rem] scale-50">
-                          <Barcode
-                            //value="654321"
-                            format="CODE128"
-                            value={invoiceData?.customerInfo?.appUserDisplayId}
-                            height={80}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-6 print:pt-6 font-serif">
-                          {headingName}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="lg:mt-4 print:pt-2">
-                      <div className="flex justify-between">
-                        <div className="flex gap-2">
-                          <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                              Name
-                            </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
-                              Age/Gender
-                            </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
-                              Contact No.
-                            </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
-                              Address
-                            </div>
-                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.5rem]">
-                              UHID
-                            </div>
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
-                                Corporate
-                              </div>
-                            ) : null}
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
-                                Plan
-                              </div>
-                            ) : null}
-                          </div>
-                          <div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif  lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
-                                :
-                              </div>
-                            ) : null}
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
-                                :
-                              </div>
-                            ) : null}
-                          </div>
-                          <div>
-                            <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-serif">
-                              {invoiceData?.customerInfo?.appUserInfo?.fullName || objOrderData?.customerInfo?.appUserInfo?.fullName
-                                ? invoiceData?.customerInfo?.appUserInfo?.fullName || objOrderData?.customerInfo?.appUserInfo?.fullName
-                                : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
-                              {invoiceData?.customerInfo?.appUserInfo?.dobInEpoch || objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                                ? getAgeFromEpoch(
-                                    dateNew(
-                                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch || objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                                    )
-                                  )
-                                : "0"}{" "}
-                              /{" "}
-                              {invoiceData?.customerInfo?.appUserInfo.gender|| objOrderData?.customerInfo?.appUserInfo?.gender
-                                ? invoiceData?.customerInfo?.appUserInfo?.gender|| objOrderData?.customerInfo?.appUserInfo?.gender
-                                : "--"}{" "}
-                            </div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {invoiceData?.customerInfo?.appUserInfo?.mobileNumber|| objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-                                ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber|| objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-                                : "--"}
-                            </div>
-                            <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
-                              {" "}
-                              {invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address && objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address !== "undefined"
-                                ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address || objOrderData?.customerInfo?.appUserInfo?.temporaryAddress?.address
-                                : "--"}
-                            </div>
-
-                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
-                              {invoiceData?.customerInfo?.appUserDisplayId || objOrderData?.customerInfo?.appUserDisplayId
-                                ? invoiceData?.customerInfo?.appUserDisplayId || objOrderData?.customerInfo?.appUserDisplayId
-                                : "--"}
-                            </div>
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-serif">
-                                {objOrderData?.employerInfo?.employerName
-                                  ? objOrderData?.employerInfo?.employerName
-                                  : "--"}
-                              </div>
-                            ) : null}
-                            {objOrderData?.orderType.includes('sponsor') ? (
-                              <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-serif">
-                                {objOrderData?.agreementInfo
-                                  ?.aggrementName
-                                  ? objOrderData?.agreementInfo
-                                      ?.aggrementName
-                                  : objOrderData?.agreementInfo
-                                      ?.agreementName || "--"}
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                        <div className="pr-6 flex gap-2">
-                          <div>
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                              Bill No.
-                            </div>
-                            <div className="font-semibold break-after-column lg:text-xs print:text-[.5rem] font-serif">
-                              Bill/Reg Date
-                            </div>
-                              <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Prescribed Doctor
-                              </div>
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                              Emp No/Auth Code
-                            </div>
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                              Center
-                            </div>
-                          </div>
-                          <div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
-                              :
-                            </div>
-                          </div>
-                          <div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {objOrderData?.orderBillId
-                                ? objOrderData?.orderBillId
-                                : "--"}
-                            </div>
-
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {moment(invoiceData?.createdAt)
-                                .utc()
-                                .format("lll")}
-                            </div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {" "}
-                              {invoiceData?.referralInfo?.referralName || objOrderData?.referralInfo?.referralName
-                                ? invoiceData?.referralInfo?.referralName || objOrderData?.referralInfo?.referralName
-                                : "--"}
-                            </div>
-                            {/* {objOrderData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="lg:text-xs print:text-[.5rem] font-serif">
-                                {objOrderData?.prescribedInfo?.doctorName
-                                  ? objOrderData?.prescribedInfo?.doctorName
-                                  : "--"}
-                              </div>
-                            )} */}
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
-                              {objOrderData?.employerInfo?.employeeId
-                                ? objOrderData?.employerInfo?.employeeId
-                                : "--"}
-                            </div>
-
-                            <div className="lg:text-xs print:text-[.5rem] w-40 font-serif">
-                              {invoiceData?.facilityInfo?.facilityName || objOrderData?.facilityInfo?.facilityName
-                                ? invoiceData?.facilityInfo?.facilityName || objOrderData?.facilityInfo?.facilityName
-                                : "--"}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <table className="w-full ">
-                          <thead className=" border-t-2 border-b-2 border-gray-800">
-                            <tr>
-                              <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
-                                #
-                              </th>
-                              {/* <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-serif">
-                                Department
-                              </th> */}
-                              <th className=" break-words pl-1 text-left font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Description of Service
-                              </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                HSN Code
-                              </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                Qty
-                              </th>
-                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Rate
-                              </th>
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Gross Value
-                              </th>
-                              {objOrderData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Discount
-                                </th>
-                              )}
-                              {objOrderData?.orderType ===
-                              MedexOrderType.CORPORATE_AGREEMENT ? (
-                                <th
-                                  scope="col"
-                                  className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
-                                >
-                                  Sponsored Amt(%)
-                                </th>
-                              ) : null}
-                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Tax
-                              </th>
-                              {/* <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                IGST Rate
-                              </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                IGST Amt
-                              </th> */}
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                CGST Rate
-                              </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                CGST Amt
-                              </th>
-                              <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
-                                SGST/UTGST Rate
-                              </th>
-                              <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
-                                SGST/UTGST Amt
-                              </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                Net Value
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {invoiceData?.lineItems?.length > 0 ? invoiceData?.lineItems?.map(
-                              (item: any, index: number) => (
-                                <tr key={index}>
-                                  <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
-                                    {index + 1}
-                                  </td>
-                                  {/* <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
-                                    {item?.chargeHeadInfo?.chargeHeadName
-                                      ? item?.chargeHeadInfo?.chargeHeadName
-                                      : "--"}
-                                  </td> */}
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
-                                    {item?.itemName
-                                      ? underscoreWordBreak(item?.itemName)
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                    {item?.hsnCode
-                                      ? item?.hsnCode
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
-                                    {item?.quantity ? item?.quantity : "--"}
-                                  </td>
-
-                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
-                                    {" "}
-                                    {isFloat(item?.unitPrice)
-                                      ? Number(item?.unitPrice).toFixed(2)
-                                      : Number(item?.unitPrice) ||
-                                        "0.00"}
-                                  </td>
-                                  {
-                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {isFloat(item?.unitPrice)
-                                        ? Number(
-                                            item?.unitPrice * item.quantity
-                                          ).toFixed(2)
-                                        : (
-                                            item?.unitPrice * item.quantity
-                                          ).toFixed(2) + "" || ""}
-                                    </td>
-                                  }
-                                  {objOrderData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {item.discountInfo.discount === 0
-                                        ? 0
-                                        : Number(
-                                            item.netValue -
-                                              item.totalAfterDiscount
-                                          ).toFixed(2)}
-                                    </td>
-                                  )}
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("tax", item, "rate")}
-                                  </td>
-                                  {/* <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("igst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("igst", item, "amt")}
-                                  </td> */}
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("cgst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("cgst", item, "amt")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("sgst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("sgst", item, "amt")}
-                                  </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
-                                    {isFloat(Number(item?.totalAfterDiscount))
-                                      ? Number(
-                                          item?.totalAfterDiscount
-                                        ).toFixed(2)
-                                      : Number(item?.totalAfterDiscount) +
-                                          ".00" || "0.00"}
-                                  </td>
-                                </tr>
-                              )
-                            ) : objOrderData?.lineItems?.map(
-                              (item: any, index: number) => (
-                                <tr key={index}>
-                                  <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
-                                    {index + 1}
-                                  </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
-                                    {item?.chargeHeadInfo?.chargeHeadName
-                                      ? item?.chargeHeadInfo?.chargeHeadName
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
-                                    {item?.itemName
-                                      ? underscoreWordBreak(item?.itemName)
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                    {item?.group?.sacNumber
-                                      ? item?.group?.sacNumber
-                                      : "--"}
-                                  </td>
-                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
-                                    {item?.quantity ? item?.quantity : "--"}
-                                  </td>
-
-                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
-                                    {" "}
-                                    {isFloat(item?.unitPrice)
-                                      ? Number(item?.unitPrice).toFixed(2)
-                                      : Number(item?.unitPrice) + ".00" ||
-                                        "0.00"}
-                                  </td>
-                                  {
-                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {isFloat(item?.unitPrice)
-                                        ? Number(
-                                            item?.unitPrice * item.quantity
-                                          ).toFixed(2)
-                                        : (
-                                            item?.unitPrice * item.quantity
-                                          ).toFixed(2) + "" || ""}
-                                    </td>
-                                  }
-                                  {objOrderData?.orderType ===
-                                  MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                      {item.discountInfo.discount === 0
-                                        ? 0
-                                        : Number(
-                                            item.netValue -
-                                              item.totalAfterDiscount
-                                          ).toFixed(2)}
-                                    </td>
-                                  )}
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("tax", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("igst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("igst", item, "amt")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("cgst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("cgst", item, "amt")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("sgst", item, "rate")}
-                                  </td>
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                    {renderTax("sgst", item, "amt")}
-                                  </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
-                                    {isFloat(Number(item?.totalAfterDiscount))
-                                      ? Number(
-                                          item?.totalAfterDiscount
-                                        ).toFixed(2)
-                                      : Number(item?.totalAfterDiscount) +
-                                          ".00" || "0.00"}
-                                  </td>
-                                </tr>
-                              )
-                            )} 
-                          </tbody>
-                        </table>
-                      </div>
-                      {cancelledItemsFromOrders ? (
-                        // &&
-                        // !ordersData?.isComingFromValueTransfer
-                        <div className="pt-3">
-                          {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
-                            Cancelled Items
-                          </div> */}
-                          <table className="w-full">
-                            <thead className=" border-t-2 border-b-2 border-gray-800">
-                              <tr>
-                                <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pb-1 lg:text-xs print:text-[.5rem]">
-                                  #
-                                </th>
-                                {/* <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
-                                  Department
-                                </th> */}
-                                <th className=" break-words pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Returned Items
-                                </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                  HSN Code
-                                </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
-                                  Qty
-                                </th>
-                                <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Rate
-                                </th>
-                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Gross Value
-                                </th>
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                  <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                    Discount
-                                  </th>
-                                )}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <th
-                                    scope="col"
-                                    className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
-                                  >
-                                    Sponsored Amt(%)
-                                  </th>
-                                ) : null}
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Tax
-                                </th>
-                                {/* <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  IGST Rate
-                                </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  IGST Amt
-                                </th> */}
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  CGST Rate
-                                </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  CGST Amt
-                                </th>
-                                <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
-                                  SGST/UTGST Rate
-                                </th>
-                                <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
-                                  SGST/UTGST Amt
-                                </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
-                                  Net Value
-                                </th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {objOrderData?.lineItems?.map(
-                                (item: any, index: number) => (
-                                  <>
-                                    {item?.status === "cancelled" ? (
-                                      <tr key={index}>
-                                        <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
-                                          {index + 1}
-                                        </td>
-                                        {/* <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                          {item?.chargeHeadInfo?.chargeHeadName
-                                            ? item?.chargeHeadInfo
-                                                ?.chargeHeadName
-                                            : "--"}
-                                        </td> */}
-                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words font-serif">
-                                          {/* {item?.itemName ? (item?.itemName): "--"} */}
-                                          {item?.itemName
-                                            ? underscoreWordBreak(
-                                                item?.itemName
-                                              )
-                                            : "--"}
-                                        </td>
-                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
-                                          {item?.hsnCode
-                                            ? item?.hsnCode
-                                            : "--"}
-                                        </td>
-                                        <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
-                                            {renderDiscountedAmount(item, "qty")}
-                                        </td>
-
-                                        <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
-                                          {" "}
-                                          {isFloat(item?.unitPrice)
-                                            ? Number(item?.unitPrice).toFixed(2)
-                                            : Number(item?.unitPrice) ||
-                                              "0.00"}
-                                        </td>
-                                        {
-                                          <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {renderDiscountedAmount(
-                                              item,
-                                              "gross"
-                                            )}
-                                          </td>
-                                        }
-                                        {objOrderData?.orderType ===
-                                        MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                            {renderDiscountedAmount(item, "discount")}
-                                          </td>
-                                        )}
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderDiscountedAmount(item, "tax")}
-                                        </td>
-                                        {/* <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("igst", item, "rate", "refund")}
-                                        </td>
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("igst", item, "amt", "refund")}
-                                        </td> */}
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("cgst", item, "rate", "refund")}
-                                        </td>
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("cgst", item, "amt", "refund")}
-                                        </td>
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("sgst", item, "rate", "refund")}
-                                        </td>
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
-                                          {renderTax("sgst", item, "amt", "refund")}
-                                        </td>
-                                        <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
-                                          {renderDiscountedAmount(
-                                            item,
-                                            "netValue"
-                                          )}
-                                        </td>
-                                      </tr>
-                                    ) : null}
-                                  </>
-                                )
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      ) : null}
-                      <div className="flex justify-between lg:pt-4 break-inside-avoid pt-2 ">
-                        <div>
-                          <div className="flex">
-                            {invoiceData?.payments?.length ? (
-                              <>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 pr-5 border-gray-800">
-                                  Payments
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
-                                  Receipt No
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
-                                  Mode
-                                </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
-                                  Amount
-                                </div>
-                              </>
-                            ) : null}
-                          </div>
-                          {objOrderData?.payments?.length ? (
-                            <>
-                              <div className=" lg:text-xs print:text-[.5rem] font-serif font-semibold text-left">
-                                Settlement
-                              </div>
-                              {objOrderData?.payments?.map(
-                                (data: any, idx: any) => (
-                                  <div key={idx} className="flex mt-2">
-                                    <div className=" lg:text-xs print:text-[.5rem] font-serif text-left">
-                                      {dateNew(data?.paymentDate)
-                                        ? dateNew(data?.paymentDate)
-                                        : "-"}
-                                    </div>
-                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-36 lg:text-xs print:text-[.5rem] font-serif text-left">
-                                      {data?.paymentDisplayId
-                                        ? data?.paymentDisplayId
-                                        : "--"}
-                                    </div>
-                                    <div className="lg:w-20 print:w-16  pl-4 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
-                                      {data?.paymentMethod === "medex_patientDeposit" ? "Deposit" : data?.paymentMethod || "--"}
-                                    </div>
-                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.5rem] font-serif text-right">
-                                      {isFloat(
-                                        Number(data?.paymentAmount / 100)
-                                      )
-                                        ? Number(
-                                            data?.paymentAmount / 100
-                                          ).toFixed(2)
-                                        : Number(data?.paymentAmount) / 100 +
-                                            ".00" || "0.00"}
-                                    </div>
-                                  </div>
-                                )
-                              )}
-                            </>
-                          ) : null}
-                        </div>
-
-                        <div className="">
-                          <div className="flex">
-                            <div className="flex">
-                              <div className="">
-                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                  Bill Amount
-                                </div>
-
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    {objOrderData.dueAmount > 0
-                                      ? "Due Amount"
-                                      : "Total Discount"}
-                                  </div>
-                                )}
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    Amount Paid
-                                  </div>
-                                ) : null}
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
-                                    Patient Payment
-                                  </div>
-                                ) : null}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    Patient Due
-                                  </div>
-                                ) : null}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    Corporate Due
-                                  </div>
-                                ) : null}
-                                {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
-                                    Credited Amount
-                                  </div>
-                                ) : null}
-                              </div>
-                              <div className="">
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                  :
-                                </div>
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                  :
-                                </div>
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                    :
-                                  </div>
-                                ) : null}
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                    :
-                                  </div>
-                                ) : null}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                    :
-                                  </div>
-                                ) : null}
-                                {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
-                                    :
-                                  </div>
-                                ) : null}
-                              </div>
-                              <div>
-                                <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-2 font-bold">
-                                  {isFloat(Number(invoiceData?.totalAmount || objOrderData?.totalAmount))
-                                    ? Number(invoiceData?.totalAmount || objOrderData?.totalAmount).toFixed(
-                                        2
-                                      )
-                                    : Number(invoiceData?.totalAmount || objOrderData?.totalAmount) +
-                                        ".00" || "0.00"}
-                                </div>
-                                {objOrderData?.orderType !==
-                                  MedexOrderType.CORPORATE_AGREEMENT &&
-                                (objOrderData?.payments ||
-                                  invoiceData?.payments) ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                   { renderDiscountedAmount(objOrderData, "totalDiscount") }
-                                  </div>
-                                ) : null}
-
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {isFloat(Number(localTotalPaidAmount))
-                                      ? Number(localTotalPaidAmount).toFixed(2)
-                                      : Number(localTotalPaidAmount) + ".00 " ||
-                                        "0.00"}
-                                  </div>
-                                ) : null}
-                                {objOrderData?.payments ||
-                                invoiceData?.payments ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {isFloat(Number(localTotalPaidAmount))
-                                      ? Number(localTotalPaidAmount).toFixed(2)
-                                      : Number(localTotalPaidAmount) + ".00 " ||
-                                        "0.00"}
-                                  </div>
-                                ) : null}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {isFloat(
-                                      Number(
-                                        localTotalPaidAmount -
-                                          localTotalPaidAmount
-                                      )
-                                    )
-                                      ? Number(
-                                          localTotalPaidAmount -
-                                            localTotalPaidAmount
-                                        )?.toFixed(2)
-                                      : Number(
-                                          localTotalPaidAmount -
-                                            localTotalPaidAmount
-                                        ) + ".00" || "0.00"}
-                                  </div>
-                                ) : null}
-                                {objOrderData?.orderType ===
-                                MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {isFloat(
-                                      Number(
-                                        invoiceData?.totalAmount -
-                                          localTotalPaidAmount
-                                      )
-                                    )
-                                      ? Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ).toFixed(2)
-                                      : Number(
-                                          invoiceData?.totalAmount -
-                                            localTotalPaidAmount
-                                        ) + ".00" || "0.00"}
-                                  </div>
-                                ) : null}
-                                {/* credited amount */}
-                                {creditNote?.length ? (
-                                  <div className="lg:text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
-                                    {isFloat(Number(totalCreditAmt))
-                                      ? Number(totalCreditAmt)?.toFixed(2)
-                                      : Number(totalCreditAmt) + ".00 " ||
-                                        "0.00"}
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:w-96 print:text-[.5rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
-                            Received With Thanks:
-                          </span>
-                          {invoiceData?.totalAmount ===
-                          invoiceData?.totalAmount - localTotalPaidAmount ? (
-                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
-                              Zero Rupees Only
-                            </span>
-                          ) : (
-                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
-                              {number2text(Number(localTotalPaidAmount))}
-                            </span>
-                          )}
-                        </div>
-                        <div className="lg:text-xs print:text-[.5rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
-                            Authorized Signature
-                          </span>
-                          <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
-                            (
-                            {userSignature?.user_metadata?.fullName
-                              ? userSignature?.user_metadata?.fullName
-                              : "--"}
-                            )
-                          </span>
-                        </div>
-                      </div>
-                      {loading ? (
-                        <div className="mb-8 ml-4">
-                          <Loader />
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td>
-                  <div className="empty-footer">&nbsp;</div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-          <div className="footer1">
-            <div className="border border-gray-900"></div>
-            {consultation ? (
-              <p className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
-                Consultation validity is only 7 days from the date of Bill
-                Generation
-              </p>
-            ) : null}
-            <div className="flex print:max-h-[6rem] pb-4">
-              <img className="print:w-[49rem]" src={footerContentPref} alt="no-footer" />
-            </div>
-          </div>
-        </div>
+    <div style={{ padding: 20, fontFamily: "sans-serif" }}>
+      <div style={{ marginBottom: 10 }}>
+        <label style={{ marginRight: 10 }}>Page Size:</label>
+        <select value={pageSize} onChange={(e) => setPageSize(e.target.value)}>
+          <option value="a1">A1</option>
+          <option value="a2">A2</option>
+          <option value="a3">A3</option>
+          <option value="a4">A4</option>
+          <option value="a5">A5</option>
+        </select>
       </div>
-    </>
+
+      <div style={{ marginBottom: 10 }}>
+        <label style={{ marginRight: 10 }}>Orientation:</label>
+        <select
+          value={orientation}
+          onChange={(e) => setOrientation(e.target.value)}
+        >
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+
+      <button
+        className="bg-blue-500 p-2 rounded-md text-white"
+        onClick={handleGeneratePDF}
+      >
+        Generate PDF
+      </button>
+    </div>
   );
 };
 

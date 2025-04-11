@@ -485,15 +485,17 @@ const ProductData = (props: ProductDataPropType) => {
               },
             };
           } else {
-            item = {
-              ...item,
-              batchInfo: {
-                ...item.batchInfo,
-                availableQuantity:
-                  (getAvailableQty === undefined ? 0 : getAvailableQty) +
-                  item.quantity,
-              },
-            };
+            if (getAvailableQty && getAvailableQty > 0) {
+              item = {
+                ...item,
+                batchInfo: {
+                  ...item.batchInfo,
+                  availableQuantity:
+                    (getAvailableQty === undefined ? 0 : getAvailableQty) +
+                    item.quantity,
+                },
+              };
+            }
           }
           finalProducts.push(item);
         }

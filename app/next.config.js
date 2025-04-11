@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+
 module.exports = {
   eslint: {
     // Warning: This allows production builds to successfully complete even if
@@ -23,6 +24,7 @@ module.exports = {
       "https://blob.play.medeintegra.dev/",
       "blob.play.medeintegra.dev",
     ],
+    dangerouslyAllowSVG: true,
     rewrites: async () => [
       {
         source: "/public/invoice.html",
