@@ -844,7 +844,7 @@ const PharmacyInvoicepdf = ({
     <div style={{ padding: 20, fontFamily: "sans-serif" }}>
       <div style={{ marginBottom: 10 }}>
         <label style={{ marginRight: 10 }}>Page Size:</label>
-        <select value={pageSize} onChange={(e) => setPageSize(e.target.value)}>
+        <select className="rounded-md h-10" value={pageSize} onChange={(e) => setPageSize(e.target.value)}>
           <option value="a1">A1</option>
           <option value="a2">A2</option>
           <option value="a3">A3</option>
@@ -856,7 +856,7 @@ const PharmacyInvoicepdf = ({
       <div style={{ marginBottom: 10 }}>
         <label style={{ marginRight: 10 }}>Orientation:</label>
         <select
-          value={orientation}
+          value={orientation} className="rounded-md h-10"
           onChange={(e) => setOrientation(e.target.value)}
         >
           <option value="portrait">Portrait</option>
@@ -868,7 +868,7 @@ const PharmacyInvoicepdf = ({
         className="bg-blue-500 p-2 rounded-md text-white"
         onClick={handleGeneratePDF}
       >
-        Generate PDF
+        Generate Print
       </button>
     </div>
   );
