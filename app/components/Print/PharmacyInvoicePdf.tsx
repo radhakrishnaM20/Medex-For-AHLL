@@ -642,7 +642,7 @@ const PharmacyInvoicepdf = ({
 
     const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
 
-    const paymentOptions = invoiceData.payments.map(
+    const paymentOptions = objOrderData.payments.map(
       (payment: any, index: number) => [
         formatUnixToDDMMYYYY(payment.paymentDate),
         payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",

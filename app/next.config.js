@@ -1,6 +1,5 @@
 /** @type {import('next').NextConfig} */
 
-const imageHost = process.env.NEXT_PUBLIC_BLOB_URI ? new URL(process.env.NEXT_PUBLIC_BLOB_URI) : "";
 module.exports = {
   eslint: {
     // Warning: This allows production builds to successfully complete even if
@@ -21,16 +20,8 @@ module.exports = {
     return config
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: imageHost.hostname, // or the exact one
-      },
-    ],
     domains: [
       "https://blob.play.medeintegra.dev/",
-      process.env.NEXT_PUBLIC_BLOB_URI,
-      imageHost?.hostname,
       "blob.play.medeintegra.dev",
     ],
     dangerouslyAllowSVG: true,
