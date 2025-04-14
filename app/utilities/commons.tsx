@@ -538,28 +538,44 @@ export function roundToTwo(value: number) {
 
 export const getImageSize = (src: string): Promise<{ width: number; height: number }> => {
   return new Promise((resolve, reject) => {
+    if (!src) {
+      return resolve({ width: 0, height: 0 });
+    }
+
     const img = new Image();
     img.crossOrigin = "anonymous"; // Needed for external images
     img.onload = () => {
       resolve({ width: img.width, height: img.height });
     };
-    img.onerror = reject;
+    img.onerror = () => {
+      resolve({ width: 0, height: 0 }); // Or reject if you want to handle errors differently
+    };
     img.src = src;
   });
 };
 
 
-export const convertImageUrlToBase64 = async (url: string) => {
-  const response = await fetch(url);
-  const blob = await response.blob();
+export const convertImageUrlToBase64 = async (url: string): Promise<string | null> => {
+  if (url && url.length === 0) {
+    return null; // or return '' based on your preference
+  }
 
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result); // base64 result
-    reader.onerror = reject;
-    reader.readAsDataURL(blob); // <- base64 format
-  });
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string); // base64 result
+      reader.onerror = reject;
+      reader.readAsDataURL(blob); // Converts to base64
+    });
+  } catch (error) {
+    console.error(`Failed to fetch image from URL: ${url}`, error);
+    return null; // or throw error if you want to propagate
+  }
 };
+
 
 
 export function convertApprovalHeirarchyObject(

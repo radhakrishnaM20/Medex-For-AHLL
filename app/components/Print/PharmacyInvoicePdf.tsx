@@ -422,7 +422,7 @@ const PharmacyInvoicepdf = ({
       format: pageSize,
     });
 
-    const logoBase64 = await convertImageUrlToBase64(headerPref);
+    const logoBase64 = await convertImageUrlToBase64(headerPref || "");
 
     const items = invoiceData.lineItems.map((lineItem: any, index: number) => [
       `${index + 1}`,
@@ -443,7 +443,7 @@ const PharmacyInvoicepdf = ({
     ]);
 
     // HEADER
-    const { width, height } = await getImageSize(headerPref);
+    const { width, height } = await getImageSize(headerPref || "");
 
     const addHeader = () => {
       const pageWidth = doc.internal.pageSize.getWidth();
@@ -467,7 +467,7 @@ const PharmacyInvoicepdf = ({
       return titleY + 6; // for calculating where to start table
     };
 
-    const footerLogo = await convertImageUrlToBase64(footerContentPref);
+    const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
 
     // FOOTER
 
