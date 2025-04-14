@@ -539,7 +539,7 @@ export function roundToTwo(value: number) {
 export const getImageSize = (src: string): Promise<{ width: number; height: number }> => {
   return new Promise((resolve, reject) => {
     if (!src) {
-      return resolve({ width: 0, height: 0 });
+      return resolve({ width: 1, height: 0.1 });
     }
 
     const img = new Image();
@@ -556,7 +556,7 @@ export const getImageSize = (src: string): Promise<{ width: number; height: numb
 
 
 export const convertImageUrlToBase64 = async (url: string): Promise<string | null> => {
-  if (url && url.length === 0) {
+  if (!url) {
     return null; // or return '' based on your preference
   }
 

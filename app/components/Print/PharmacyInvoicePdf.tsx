@@ -452,8 +452,9 @@ const PharmacyInvoicepdf = ({
 
       const aspectRatio = height / width;
       const autoHeight = pageWidth * aspectRatio;
-
-      doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
+      if (logoBase64) {
+        doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
+      }
 
       const titleY = 10 + autoHeight + 2;
 
@@ -487,9 +488,10 @@ const PharmacyInvoicepdf = ({
         doc.setPage(i);
 
         const imageY = pageHeight - footerHeight - 4; // where the image starts
-
-        // Add footer image first so text is on top (z-order)
-        doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+        if (footerLogo) {
+          // Add footer image first so text is on top (z-order)
+          doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+        }
 
         // Signature - ABOVE the footer image, near bottom-right
         const signatureY = imageY; // 6px above image start
