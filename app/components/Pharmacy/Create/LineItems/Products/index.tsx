@@ -499,6 +499,7 @@ const ProductData = (props: ProductDataPropType) => {
           }
           finalProducts.push(item);
         }
+        finalProducts = finalProducts.filter((item: any) => item.batchInfo.availableQuantity);
         products.forEach((item: any) => {
           productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`] =
             item.quantity;
