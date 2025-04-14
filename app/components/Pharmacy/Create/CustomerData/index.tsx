@@ -36,6 +36,7 @@ import {
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
   dobInEpochToAge,
+  getDetailedAgeFromEpoch,
   roundToTwo,
 } from "../../../../utilities/commons";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
@@ -932,8 +933,8 @@ const CustomerDataComponent = () => {
                 </Descriptions.Item>
                 <Descriptions.Item label="Gender | Age">
                   {`${customerInfo?.appUserInfo?.gender} | ${
-                    dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch)
-                      ? dobInEpochToAge(customerInfo?.appUserInfo?.dobInEpoch)
+                    getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch)
+                      ? getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch)
                       : "0"
                   }`}
                 </Descriptions.Item>
