@@ -483,6 +483,10 @@ const BillInfo = ({
         selectedAgreement?.discountPlan?.length === 1
           ? selectedAgreement?.discountPlan?.[0]?.discountRules
           : [],
+      totalAfterDiscount: skuInclusion?.package?.skuPrice *
+        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
+      sponsorshipAmount: (skuInclusion?.package?.skuPrice *
+        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1)) * ((100 - Number(apiData?.agreementInfo?.sponsorshipPercent)) / 100)
     };
     tableItemData.push({ ...lineItemsSchema });
 
@@ -566,7 +570,7 @@ const BillInfo = ({
           (presentItem.unitPrice *
             presentItem.quantity *
             discount?.discountInfo?.discountValue) /
-            100;
+          100;
         presentItem.totalAfterDiscount =
           presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
@@ -576,7 +580,7 @@ const BillInfo = ({
           apiData?.totalAfterDiscount -
           (apiData?.totalAfterDiscount *
             discount?.discountInfo?.discountValue) /
-            100;
+          100;
         tempApiData.totalAfterDiscount = tempTotalAfterDiscount
           ? Number(tempTotalAfterDiscount.toFixed(2))
           : tempTotalAfterDiscount;
@@ -657,9 +661,9 @@ const BillInfo = ({
     for (let j = 0; j < discObject?.length; j++) {
       if (
         discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
+        DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
         itemData?.chargeHeadInfo?.chargeHeadId ===
-          discObject?.[j]?.applicableToId
+        discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
         discountType = discObject?.[j]?.discountType;
@@ -668,7 +672,7 @@ const BillInfo = ({
         // console.log("item-ChargeHead", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
+        DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
         itemData?.group?.groupId === discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
@@ -678,7 +682,7 @@ const BillInfo = ({
         // console.log("item-SkuGroup", discObject?.[j]);
       } else if (
         discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+        DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
         itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
       ) {
         discountValue = discObject?.[j]?.discountValue;
@@ -716,7 +720,7 @@ const BillInfo = ({
     if (
       apiData?.discountInfo?.planId !== undefined &&
       apiData?.discountInfo?.planCategory !==
-        DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount
     ) {
       if (apiData?.discountInfo && apiData?.discountInfo?.planName) {
         for (const lineItem of tempTableItemData) {
@@ -751,7 +755,7 @@ const BillInfo = ({
               res.priceAfterDiscount =
                 res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                  100;
+                100;
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
@@ -770,11 +774,11 @@ const BillInfo = ({
                     res.discountInfo.discountType = DiscountType.PERCENTAGE;
                     res.priceAfterDiscount = rateCardItem?.sku?.discountPercent
                       ? rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity -
-                        (rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity *
-                          rateCardItem?.sku?.discountPercent) /
-                          100
+                      rateCardItem?.sku?.skuQuantity -
+                      (rateCardItem?.sku?.skuPrice *
+                        rateCardItem?.sku?.skuQuantity *
+                        rateCardItem?.sku?.discountPercent) /
+                      100
                       : rateCardItem?.sku?.skuPrice;
                     res.priceAfterDiscount = returnNumberInDecimal(
                       res?.priceAfterDiscount
@@ -903,9 +907,9 @@ const BillInfo = ({
             </label>
             {(apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN) &&
-            (apiData?.discountInfo?.discountStatus !==
-              DiscountStatus?.approved ||
-              apiData?.discountInfo?.discountStatus === "") ? (
+              (apiData?.discountInfo?.discountStatus !==
+                DiscountStatus?.approved ||
+                apiData?.discountInfo?.discountStatus === "") ? (
               <div className="sm:col-span-3 w-[42rem] items-center text-sm text-secondary-900">
                 <MedexCombobox
                   array={corporateAgreements}
@@ -934,18 +938,18 @@ const BillInfo = ({
             </div>
           ) : null}
           {billInstructions?.length > 0 &&
-          (apiData?.status === MedexOrderStatus?.NEW ||
-            apiData?.status === MedexOrderStatus?.OPEN) ? (
+            (apiData?.status === MedexOrderStatus?.NEW ||
+              apiData?.status === MedexOrderStatus?.OPEN) ? (
             <div className="py-2 col-start-2 col-span-3">
               <div className="sm:flex space-between sm:items-start bg-background p-4 rounded-lg">
                 <div className="flex items-center gap-2">
                   <Tooltip title="Instructions for Billing">
-                  <div className="mx-auto flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-transparent sm:mx-0 sm:h-10 sm:w-10">
-                    <InformationCircleIcon
-                      className="h-6 w-6 text-primary-900"
-                      aria-hidden="true"
-                    />
-                  </div>
+                    <div className="mx-auto flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-transparent sm:mx-0 sm:h-10 sm:w-10">
+                      <InformationCircleIcon
+                        className="h-6 w-6 text-primary-900"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </Tooltip>
                   {/* <div
                     as="h3"
@@ -980,63 +984,63 @@ const BillInfo = ({
                                   <td className="w-4 px-3 py-4 text-sm text-secondary-500">
                                     {apiData?.supportedDocuments?.length
                                       ? apiData?.supportedDocuments?.map(
-                                          (uploadedFile: any) => {
-                                            if (
-                                              docsInfo?.title ===
-                                                uploadedFile?.documentFor ||
-                                              (uploadedFile?.docsInfo
+                                        (uploadedFile: any) => {
+                                          if (
+                                            docsInfo?.title ===
+                                            uploadedFile?.documentFor ||
+                                            (uploadedFile?.docsInfo
+                                              ?.documentFor &&
+                                              docsInfo?.docsInfo
                                                 ?.documentFor &&
-                                                docsInfo?.docsInfo
-                                                  ?.documentFor &&
-                                                uploadedFile?.docsInfo
-                                                  ?.documentFor ==
-                                                  docsInfo?.docsInfo
-                                                    ?.documentFor)
-                                            ) {
-                                              return uploadedFile?.url !==
-                                                null ? (
-                                                <div className="flex">
-                                                  <PaperClipIcon
-                                                    className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
-                                                    aria-hidden="true"
-                                                  />
-                                                  <a
-                                                    target="_blank"
-                                                    href={uploadedFile?.url}
-                                                  >
-                                                    <p className="text-ellipsis overflow-hidden">
-                                                      {
-                                                        uploadedFile?.documentName
-                                                      }
-                                                    </p>
-                                                  </a>
-                                                  <button
-                                                    onClick={(e) =>
-                                                      deleteDocs(uploadedFile)
+                                              uploadedFile?.docsInfo
+                                                ?.documentFor ==
+                                              docsInfo?.docsInfo
+                                                ?.documentFor)
+                                          ) {
+                                            return uploadedFile?.url !==
+                                              null ? (
+                                              <div className="flex">
+                                                <PaperClipIcon
+                                                  className="flex-shrink-0 h-5 w-5 text-secondary-400 mr-1"
+                                                  aria-hidden="true"
+                                                />
+                                                <a
+                                                  target="_blank"
+                                                  href={uploadedFile?.url}
+                                                >
+                                                  <p className="text-ellipsis overflow-hidden">
+                                                    {
+                                                      uploadedFile?.documentName
                                                     }
-                                                    style={{
-                                                      pointerEvents: "initial",
-                                                    }}
-                                                  >
-                                                    <a href="#">
-                                                      <svg
-                                                        xmlns="http://www.w3.org/2000/svg"
-                                                        className="h-6 w-6 fill-error"
-                                                        viewBox="0 0 20 20"
-                                                      >
-                                                        <path
-                                                          fillRule="evenodd"
-                                                          d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
-                                                          clipRule="evenodd"
-                                                        />
-                                                      </svg>
-                                                    </a>
-                                                  </button>
-                                                </div>
-                                              ) : null;
-                                            }
+                                                  </p>
+                                                </a>
+                                                <button
+                                                  onClick={(e) =>
+                                                    deleteDocs(uploadedFile)
+                                                  }
+                                                  style={{
+                                                    pointerEvents: "initial",
+                                                  }}
+                                                >
+                                                  <a href="#">
+                                                    <svg
+                                                      xmlns="http://www.w3.org/2000/svg"
+                                                      className="h-6 w-6 fill-error"
+                                                      viewBox="0 0 20 20"
+                                                    >
+                                                      <path
+                                                        fillRule="evenodd"
+                                                        d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"
+                                                        clipRule="evenodd"
+                                                      />
+                                                    </svg>
+                                                  </a>
+                                                </button>
+                                              </div>
+                                            ) : null;
                                           }
-                                        )
+                                        }
+                                      )
                                       : null}
                                   </td>
                                   <td className="whitespace-nowrap px-3 py-4 text-sm text-secondary-500"></td>
@@ -1058,7 +1062,7 @@ const BillInfo = ({
                                         disabled={
                                           apiData?.status ==
                                             MedexOrderStatus.OPEN ||
-                                          apiData?.status ==
+                                            apiData?.status ==
                                             MedexOrderStatus.NEW
                                             ? false
                                             : true
@@ -1094,7 +1098,7 @@ const BillInfo = ({
         </div>
         <div className="flex-col col-start-2 col-span-3">
           {apiData?.status === MedexOrderStatus.NEW ||
-          apiData?.status === MedexOrderStatus.OPEN ? null : (
+            apiData?.status === MedexOrderStatus.OPEN ? null : (
             <div className="ml-24 col-start-2 col-span-3">
               <div className="grid space-x-2 min-h-0 md:min-h-full grid-cols-3 ">
                 {apiData?.supportedDocuments?.map((uploadedFile: any) => (
@@ -1128,10 +1132,10 @@ const BillInfo = ({
           )}
         </div>
         {selectedAgreement?.agreementId &&
-        (apiData.status === MedexOrderStatus.NEW ||
-          apiData.status === MedexOrderStatus.OPEN) &&
-        (apiData?.discountInfo?.discountStatus !== DiscountStatus?.approved ||
-          apiData?.discountInfo?.discountStatus === "") ? (
+          (apiData.status === MedexOrderStatus.NEW ||
+            apiData.status === MedexOrderStatus.OPEN) &&
+          (apiData?.discountInfo?.discountStatus !== DiscountStatus?.approved ||
+            apiData?.discountInfo?.discountStatus === "") ? (
           <div className="border-t p-2 grid grid-cols-4 items-center">
             <div className="col-span-1 text-base font-semibold">Package</div>
             <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">

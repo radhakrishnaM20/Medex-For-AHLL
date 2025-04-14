@@ -90,7 +90,7 @@ const ItemsList = ({
             data.priceAfterDiscount = Number(data?.price ? data.price : 0);
             data.totalAfterDiscount = Number(Number(netValue?.toFixed(2)));
             data.customerAmount = Number(Number(netValue?.toFixed(2)));
-            data.sponsorTaxAmount = Number(Number((taxAmount * data?.sponsorshipInfo?.sponsorship || 0) / 100))?.toFixed(2);
+            data.sponsorTaxAmount = Number(Number(Number((taxAmount * data?.sponsorshipInfo?.sponsorship || 0) / 100))?.toFixed(2));
             data.sponsorshipAmount = netValue * (Number(data?.sponsorshipInfo?.sponsorship || 0) / 100);
 
             if (ApiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT) {
@@ -222,7 +222,7 @@ const ItemsList = ({
         taxAmounts
       }
     }
-    
+
     for (const taxType of taxTypes) {
       // debugger;
       let taxAmountSchema = {

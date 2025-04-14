@@ -125,7 +125,7 @@ class PharmacyUsersService {
         return result.data === "" ? [] : result.data;
       } else {
         const result = await axios({ method: HTTP_METHODS.GET,
-          url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?phoneNumber=${data}`,
+          url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyUsers.getUsers}?phoneNumber=${encodeURIComponent(data)}`,
         });
         return result.data === "" ? [] : result.data;
       }
