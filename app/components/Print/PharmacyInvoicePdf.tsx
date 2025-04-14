@@ -422,7 +422,7 @@ const PharmacyInvoicepdf = ({
       format: pageSize,
     });
 
-    const logoBase64 = await convertImageUrlToBase64(headerPref);
+    const logoBase64 = await convertImageUrlToBase64(headerPref || "");
 
     const items = invoiceData.lineItems.map((lineItem: any, index: number) => [
       `${index + 1}`,
@@ -443,7 +443,7 @@ const PharmacyInvoicepdf = ({
     ]);
 
     // HEADER
-    const { width, height } = await getImageSize(headerPref);
+    const { width, height } = await getImageSize(headerPref || "");
 
     const addHeader = () => {
       const pageWidth = doc.internal.pageSize.getWidth();
@@ -455,19 +455,19 @@ const PharmacyInvoicepdf = ({
 
       doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
 
-      const titleY = 10 + autoHeight + 8;
+      const titleY = 10 + autoHeight + 2;
 
-      doc.setFontSize(14);
+      doc.setFontSize( pageSize === "a5" ? 8 : 12);
       doc.setFont("helvetica", "bold");
       doc.text("Pharmacy Invoice", pageWidth / 2, titleY, { align: "center" });
 
       doc.setLineWidth(0.5);
       doc.line(10, titleY + 4, pageWidth - 10, titleY + 4);
 
-      return titleY + 8; // for calculating where to start table
+      return titleY + 6; // for calculating where to start table
     };
 
-    const footerLogo = await convertImageUrlToBase64(footerContentPref);
+    const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
 
     // FOOTER
 
@@ -476,23 +476,52 @@ const PharmacyInvoicepdf = ({
     const footerheight = footerXY.height;
     const aspectRatio = footerheight / footerWidht;
     const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
-    const addFooter = (footerHeight: any) => {
+    const addFooter = (footerHeight: number) => {
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 10;
 
       const pageCount = doc.internal.getNumberOfPages();
 
       for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
-        doc.addImage(
-          footerLogo,
-          "PNG",
-          0,
-          pageHeight - footerHeight - 20,
-          pageWidth,
-          footerHeight
+
+        const imageY = pageHeight - footerHeight - 4; // where the image starts
+
+        // Add footer image first so text is on top (z-order)
+        doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+
+        // Signature - ABOVE the footer image, near bottom-right
+        const signatureY = imageY; // 6px above image start
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
+        doc.setFont("helvetica", "bold");
+        doc.text(
+          `Authorized Signature (${
+            userSignature?.user_metadata?.fullName || "--"
+          })`,
+          pageWidth - marginX,
+          signatureY,
+          { align: "right" }
         );
-        doc.setFontSize(10);
+
+        // Note - JUST inside the bottom of image
+        const noteY = imageY + footerHeight + 2; // 6px above image bottom
+        doc.setFont("helvetica", "bold");
+        doc.text(
+          "* Note : Goods once sold will not be returned.",
+          marginX,
+          noteY
+        );
+
+        // Page Number - BOTTOM-RIGHT, just below note (or adjust as needed)
+        const pageNumberY = imageY + footerHeight + 2; // closer to edge
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
+        doc.text(
+          `Page ${i} of ${pageCount}`,
+          pageWidth - marginX,
+          pageNumberY,
+          { align: "right" }
+        );
       }
     };
 
@@ -580,7 +609,7 @@ const PharmacyInvoicepdf = ({
           ],
           ["Store Name", "--"],
         ],
-        styles: { fontSize: 10 },
+        styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
         theme: "grid",
         bodyStyles: { fontStyle: "normal" },
         didParseCell(data) {
@@ -623,7 +652,7 @@ const PharmacyInvoicepdf = ({
               : "--",
           ],
         ],
-        styles: { fontSize: 10 },
+        styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
         theme: "grid",
         bodyStyles: { fontStyle: "normal" },
         didParseCell(data) {
@@ -668,7 +697,7 @@ const PharmacyInvoicepdf = ({
         tableWidth: leftTableWidth,
         head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
         body: paymentOptions,
-        styles: { fontSize: 10 },
+        styles: { fontSize: pageSize === 'a5' ? 6 : 8, lineColor: 0 },
         headStyles: {
           fontStyle: "bold",
           fillColor: [255, 255, 255],
@@ -692,7 +721,7 @@ const PharmacyInvoicepdf = ({
         tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
 
       // Amount Summary - Center aligned vertically to table
-      doc.setFontSize(10);
+      doc.setFontSize(pageSize === 'a5' ? 6 : 8);
       doc.setFont("helvetica", "bold");
 
       doc.text("Bill Amount:", rightColumnX, summaryStartY);
@@ -729,7 +758,7 @@ const PharmacyInvoicepdf = ({
 
       // In Words - Below the full block
       const belowBlockY =
-        Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 10;
+        Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 4;
 
       doc.setFont("helvetica", "normal");
       doc.text(
@@ -739,21 +768,21 @@ const PharmacyInvoicepdf = ({
       );
 
       // Footer Notes
-      doc.setFont("helvetica", "bold");
-      doc.text(
-        `Authorized Signature (${
-          userSignature?.user_metadata?.fullName || "--"
-        })`,
-        pageWidth - marginX,
-        belowBlockY + 10,
-        { align: "right" }
-      );
+      // doc.setFont("helvetica", "bold");
+      // doc.text(
+      //   `Authorized Signature (${
+      //     userSignature?.user_metadata?.fullName || "--"
+      //   })`,
+      //   pageWidth - marginX,
+      //   belowBlockY + 6,
+      //   { align: "right" }
+      // );
 
-      doc.text(
-        "* Note : Goods Once sold will not be returned.",
-        marginX,
-        belowBlockY + 15
-      );
+      // doc.text(
+      //   "* Note : Goods Once sold will not be returned.",
+      //   marginX,
+      //   belowBlockY + 10
+      // );
     };
 
     autoTable(doc, {
@@ -776,20 +805,20 @@ const PharmacyInvoicepdf = ({
       ],
       body: items,
       columnStyles: {
-        1: { cellWidth: 40 }, // "Description of Service"
+        1: { cellWidth: pageSize === 'a5' ? 20 : 40 }, // "Description of Service"
         // add more indexes if needed
       },
       styles: {
-        fontSize: 9,
+        fontSize: pageSize === 'a5' ? 6 : 8,
         overflow: "linebreak",
         lineWidth: 0.1,
         lineColor: 0,
         cellPadding: 2,
       },
-      startY: contentStartY + 10,
+      startY: contentStartY + 2,
       margin: {
         top: headerEndY,
-        bottom: footerHeight + 20,
+        bottom: footerHeight,
         left: 10,
         right: 10,
       },
@@ -807,15 +836,14 @@ const PharmacyInvoicepdf = ({
       },
     });
 
-    const paymentSectionStartY = doc.lastAutoTable.finalY + 10;
+    const paymentSectionStartY = doc.lastAutoTable.finalY + 2;
 
     const drawPaymentDetailsSafely = (startY: number, footerHeight: number) => {
       const pageHeight = doc.internal.pageSize.getHeight();
 
       // Estimate height needed for payment section
-      const estimatedHeight = 60; // adjust if content grows
-      const marginBelow = 10;
-
+      const estimatedHeight = 40; // adjust if content grows
+      const marginBelow = 4;
       // If not enough space, add a new page
       if (startY + estimatedHeight + footerHeight + marginBelow > pageHeight) {
         doc.addPage();
@@ -844,7 +872,11 @@ const PharmacyInvoicepdf = ({
     <div style={{ padding: 20, fontFamily: "sans-serif" }}>
       <div style={{ marginBottom: 10 }}>
         <label style={{ marginRight: 10 }}>Page Size:</label>
-        <select value={pageSize} onChange={(e) => setPageSize(e.target.value)}>
+        <select
+          className="rounded-md h-10"
+          value={pageSize}
+          onChange={(e) => setPageSize(e.target.value)}
+        >
           <option value="a1">A1</option>
           <option value="a2">A2</option>
           <option value="a3">A3</option>
@@ -857,6 +889,7 @@ const PharmacyInvoicepdf = ({
         <label style={{ marginRight: 10 }}>Orientation:</label>
         <select
           value={orientation}
+          className="rounded-md h-10"
           onChange={(e) => setOrientation(e.target.value)}
         >
           <option value="portrait">Portrait</option>
@@ -868,7 +901,7 @@ const PharmacyInvoicepdf = ({
         className="bg-blue-500 p-2 rounded-md text-white"
         onClick={handleGeneratePDF}
       >
-        Generate PDF
+        Generate Print
       </button>
     </div>
   );
