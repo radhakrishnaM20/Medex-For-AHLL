@@ -327,14 +327,6 @@ function OrdersReports() {
     }
   };
 
-  async function downloadFile(response: any) {
-    let fileName: any = response.url.split("medeblobcontainer/")[1];
-    const link = document.createElement('a');
-    link.href = response.url;
-    link.download = fileName; // The name of the downloaded file
-    link.click(); // T
-  }
-
   const generateReport = async () => {
     setLoading(() => true);
     try {
@@ -444,17 +436,15 @@ function OrdersReports() {
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
           if (response) {
-            
-            // Check if response is a string (for text-based responses like errors)
-            if (typeof response === 'string') {
-              console.log('Response size (characters):', response.length);
-              console.log('Response preview:', response.substring(0, 100)); // First 100 characters
-              setAlertMessage("Failed to generate report. Please try again.");
-              setAlertMessageStatus(true);
-              return;
-            }
-            if (response.url.length > 0) {
-              await downloadFile(response);
+              if (response.length > 0) {
+                const blob = new Blob([response], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                const timestamp = new Date().toISOString().replace(/[:.-]/g, '_');
+                link.download = `${reportInfo.reportname}_${timestamp}.csv`;
+                link.click();
+                window.URL.revokeObjectURL(url);
             } else {
               setAlertMessage("No Data found to generate report.");
               setAlertMessageStatus(true);

@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
 import PharmacyIcon from "../public/images/pharmacy.svg";
+import ProcedureIcon from "../public/icons/contract-svgrepo-com.svg";
 import packageInfo from "../package.json"
 import {
   Dialog,
@@ -236,6 +237,13 @@ const navigation = [
     name: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
     icon: ReceiptRefundIcon,
+    current: false,
+    value: "cardiologyDashBoard",
+  },
+  {
+    name: "Procedure Dashboard",
+    href: "/procedure/dashboard",
+    icon: ProcedureIcon,
     current: false,
     value: "cardiologyDashBoard",
   },
@@ -810,7 +818,7 @@ function MedeXAppShell({
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
                           >
                             {
-                              item.name === "Pharmacy" && router?.asPath.includes(item?.href) ? <item.icon
+                              (item.name === "Pharmacy" || item.name === "Procedure Dashboard") && router?.asPath.includes(item?.href) ? <item.icon
                               className="mr-4 flex-shrink-0 h-6 w-6"
                               aria-hidden="true"
                               fill="#fff"

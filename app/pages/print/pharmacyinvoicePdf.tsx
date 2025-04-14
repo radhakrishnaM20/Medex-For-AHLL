@@ -8,6 +8,7 @@ import { LineItemStatus } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 import PharmacyInvoicepdf from "../../components/Print/PharmacyInvoicePdf";
+import _ from "lodash";
 
 const pharmacyinvoicePdf = ( { usersignature,
   objOrderData,
@@ -37,7 +38,7 @@ export const getServerSideProps=async(context: any)=> {
   const queryParams = context.query
   // console.log(queryParams, "queryParams");
   let usersignature;
-  let objOrderData;
+  let objOrderData: any;
   let cancelledItemsFromOrders = false;
   let invoiceData = {};
   let hasConsultation = {};
@@ -63,10 +64,10 @@ export const getServerSideProps=async(context: any)=> {
           });
         }
       })
-        .catch((err) => {
-          // console.log(err);
-        });
+      
+      
     })
+    
 
   const getScopes = await iamService.getPreferenceByPreferenceType(
     PREFERENCE_TYPES.PRINT_LOGOS,
@@ -117,8 +118,12 @@ export const getServerSideProps=async(context: any)=> {
     });
 
 
+    function sanitizeProps(obj: any): any {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
   return {
-    props: {
+    props: sanitizeProps({
       usersignature,
       objOrderData,
       cancelledItemsFromOrders,
@@ -129,6 +134,6 @@ export const getServerSideProps=async(context: any)=> {
       creditNote,
       creditNoteLineItemData,
       totalCreditAmt
-    }
+    })
   }
 }

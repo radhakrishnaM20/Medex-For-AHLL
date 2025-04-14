@@ -536,6 +536,48 @@ export function roundToTwo(value: number) {
   return parseFloat(value.toFixed(2));
 }
 
+export const getImageSize = (src: string): Promise<{ width: number; height: number }> => {
+  return new Promise((resolve, reject) => {
+    if (!src) {
+      return resolve({ width: 1, height: 0.1 });
+    }
+
+    const img = new Image();
+    img.crossOrigin = "anonymous"; // Needed for external images
+    img.onload = () => {
+      resolve({ width: img.width, height: img.height });
+    };
+    img.onerror = () => {
+      resolve({ width: 0, height: 0 }); // Or reject if you want to handle errors differently
+    };
+    img.src = src;
+  });
+};
+
+
+export const convertImageUrlToBase64 = async (url: string): Promise<string | null> => {
+  if (!url) {
+    return null; // or return '' based on your preference
+  }
+
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string); // base64 result
+      reader.onerror = reject;
+      reader.readAsDataURL(blob); // Converts to base64
+    });
+  } catch (error) {
+    console.error(`Failed to fetch image from URL: ${url}`, error);
+    return null; // or throw error if you want to propagate
+  }
+};
+
+
+
 export function convertApprovalHeirarchyObject(
   data: any,
   lineItems: any,

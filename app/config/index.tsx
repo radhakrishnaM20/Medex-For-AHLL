@@ -143,7 +143,8 @@ class CONFIG {
 
         },
         facilities: {
-          getFacilities: "facilities"
+          getFacilities: "facilities",
+          getFacility: "facilities/get"
         },
         users: {
           addUser: "users/add",

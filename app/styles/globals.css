@@ -372,3 +372,12 @@ a:hover #iconWrapper {
 .react-tel-input .form-control[type='tel']:focus {
     box-shadow: none !important;
 }
+
+.ant-tabs-tab:hover {
+    color: #00897B !important;
+}
+
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #00897B !important;
+    text-shadow: 0 0 0.25px #00897B !important;
+}
