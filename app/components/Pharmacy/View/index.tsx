@@ -394,30 +394,29 @@ const OrderViewComponent = () => {
         ).toFixed(2);
       }
     } else {
-      if (orderInfo.dueAmount !== 0) {
-        return orderInfo.refundAmount;
-      } else {
-        if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
-          return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
+        if (orderInfo.dueAmount !== 0) {
+          return orderInfo.refundAmount;
         } else {
-          return roundToTwo(
-            orderInfo?.lineItems.reduce((accm: number, item: any) => {
-              if (item?.returnedQuantityInfo) {
-                return (
-                  item.returnedQuantityInfo.reduce(
-                    (acc: number, child: any) =>
-                      child.status !== "rejected"
-                        ? accm + acc + child.refundAmount
-                        : accm + acc,
-                    0
-                  ) || 0
-                );
-              }
-              return accm;
-            }, 0)
-          );
-        }
+          const totalRefund = orderInfo?.lineItems.reduce((accm: number, item: any) => {
+            if (item?.returnedQuantityInfo) {
+              const validRefund = item.returnedQuantityInfo.reduce(
+                (acc: number, child: any) =>
+                  child.status !== "rejected" && child.status !== "pending"
+                    ? acc + child.refundAmount
+                    : acc,
+                0
+              );
+              return accm + validRefund;
+            }
+            return accm;
+          }, 0);        
+        return orderInfo.amountPaid - totalRefund > 0 ? Number(totalRefund).toFixed(2) :  Number(Math.abs(orderInfo.totalAfterDiscount - totalRefund - orderInfo.amountPaid)).toFixed(2);
       }
+      //   if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
+      //     return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
+      //   } else {
+      //   }
+      // }
     }
   }
 
@@ -868,7 +867,7 @@ const OrderViewComponent = () => {
                     <Skeleton.Button active />
                   ) : (
                     <Statistic
-                      title="Refund Amount"
+                      title="Return Amount"
                       prefix={<RupeeIcon width={16} height={16} />}
                       value={generateRefundAmount("refund")}
                       precision={2}

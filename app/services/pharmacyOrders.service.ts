@@ -166,6 +166,16 @@ class PharmacyOrdersService {
       throw new Error(error);
     }
   };
+
+  async cancelOrder(payload: any) {
+    try {
+      let result: any = await axios({ method: HTTP_METHODS.POST, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.cancelOrder}`, data: payload });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+      throw new Error(error);
+    }
+  }
 };
 
 

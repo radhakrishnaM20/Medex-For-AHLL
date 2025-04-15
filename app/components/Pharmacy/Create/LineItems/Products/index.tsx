@@ -163,9 +163,9 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <InputNumber
                   key={index}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
                   style={{ width: "64px" }}
-                  min={1}
+                  min={0.1}
                   className={`rounded-md border-gray-200 ${
                     error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
                       ? "border-red-500"
@@ -363,10 +363,9 @@ const ProductData = (props: ProductDataPropType) => {
                 <InputNumber
                   key={index}
                   keyboard={true}
-                  precision={0}
-                  onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+                  onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
                   style={{ width: "64px" }}
-                  min={1}
+                  min={0.1}
                   className={`rounded-md border-gray-200 ${
                     error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
                       ? "border-red-500"

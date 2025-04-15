@@ -317,9 +317,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
               disabled={disabled}
-              onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+              onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
               style={{ width: "64px" }}
-              min={1}
+              min={0.1}
               className={`rounded-md border-gray-200 ${
                 error[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`] &&
                 "border-red-500"
@@ -882,7 +882,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   status: "approved",
                 };
                 // Return a new item with the updated status
-                return { ...item, status: "cancelled" };
+                return { ...item, status: "cancel_requested" };
               }
               // For items that do not require processing, return them unchanged
               return { ...item };
@@ -906,6 +906,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             payload.approvalLog.sourceInfo,
             orderInfo.orderId
           );
+          if (payload.approvalLog.sourceInfo.refundAmount > 0) {
+            let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
+          } 
           if (result) {
             message.success("Order Returned Successfully.", 2);
             form.resetFields();
