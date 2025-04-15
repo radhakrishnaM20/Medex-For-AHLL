@@ -245,7 +245,7 @@ const navigation = [
     href: "/procedure/dashboard",
     icon: ProcedureIcon,
     current: false,
-    value: "cardiologyDashBoard",
+    value: "procedureDashBoard",
   },
   {
     name: "Sub Group Configration",
