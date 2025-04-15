@@ -135,8 +135,8 @@ const DataTableComponent = () => {
     switch (value) {
       case "discount":
       case "new":
+        case "credit_bill":
         return false;
-      case "credit_bill":
       case "partial_paid":
       case "success":
       case "closed":
