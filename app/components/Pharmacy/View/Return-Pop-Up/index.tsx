@@ -607,7 +607,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     payload.approvalLog.sourceInfo.refundableAmount =
       roundToTwo(totalRefundAmount);
     payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
-    if (orderInfo.billType === "credit_bill") {
+    if (orderInfo.status === "credit_bill") {
       // Assuming `lineitems` is an array of items and the service call is asynchronous
       lineitems = await Promise.all(
         lineitems.map(async (item: any) => {
