@@ -698,7 +698,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           );
           if (totalreturnQty === item.quantity) {
             count++;
-            return { ...item, status: "cancelled" };
+            return { ...item, status: "cancel_requested" };
           } else {
             return { ...item };
           }
@@ -714,6 +714,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         updateOrderObj,
         orderInfo.orderId
       );
+      debugger
       if (result) {
         success("Order Returned Successfully");
         form.resetFields();
@@ -785,6 +786,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           updateOrderObj,
           orderInfo.orderId
         );
+        debugger
         let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
           orderInfo.checkoutId,
           { lineItems: lineitems }
@@ -882,7 +884,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   status: "approved",
                 };
                 // Return a new item with the updated status
-                return { ...item, status: "cancelled" };
+                return { ...item, status: "cancel_requested" };
               }
               // For items that do not require processing, return them unchanged
               return { ...item };
@@ -906,6 +908,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             payload.approvalLog.sourceInfo,
             orderInfo.orderId
           );
+          if (payload.approvalLog.sourceInfo.refundAmount > 0) {
+            let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
+          } 
+          debugger
           if (result) {
             message.success("Order Returned Successfully.", 2);
             form.resetFields();
