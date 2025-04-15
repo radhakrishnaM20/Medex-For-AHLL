@@ -317,9 +317,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
               disabled={disabled}
-              onChange={(e: any) => handleInputChange(e === null ? 1 : e)}
+              onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
               style={{ width: "64px" }}
-              min={1}
+              min={0.1}
               className={`rounded-md border-gray-200 ${
                 error[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`] &&
                 "border-red-500"
