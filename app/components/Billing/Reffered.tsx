@@ -81,7 +81,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           (item: any) => item.resourceId === ApiData?.referralInfo?.referralId
         );
         setReferralValue({
-          label: referredVal.username,
+          label: referredVal.user_metadata.fullName,
           value: referredVal.resourceId,
         });
         setData(list?.data?.data);
@@ -221,14 +221,14 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   }
 
   async function handleReferralChange(val: any): Promise<any[]> {
-    if (val && val.length >= 5) {
+    if (val && val.length >= 3) {
       if (ApiData?.referralInfo?.referralType === "Internal") {
         let result: any = await referralService.listDoctors(val);
         setData(result?.data?.data || []);
         let referrals: any = result?.data?.data || [];
         if (referrals.length > 0) {
           referrals = referrals.map((item: any) => {
-            return { label: item.username, value: item.resourceId };
+            return { label: item.user_metadata.fullName, value: item.resourceId };
           });
         }
         return [...referrals];
@@ -257,7 +257,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       let referralInfo = {
         referralId: referralDoc?.resourceId || "",
         referralDisplayId: referralDoc?.resourceDisplayId || "",
-        referralName: referralDoc?.username || "",
+        referralName: referralDoc?.user_metadata.fullName || "",
         clientId: referralDoc?.clientId || "",
         contactInfo: {
           email: referralDoc?.email || "",
