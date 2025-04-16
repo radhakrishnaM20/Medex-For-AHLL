@@ -63,6 +63,7 @@ const OrderViewComponent = () => {
   );
   // component variables
   const [orderInfo, setOrderInfo] = useState<any>({});
+  const [creditNoteSum, setCreditNoteSum] = useState<number>(0);
   const [creditNoteModelPopup, setCreditNoteModelPopup] =
     useState<boolean>(false);
   const [creditNote, setCreditNote] = useState<any[]>([]);
@@ -344,7 +345,7 @@ const OrderViewComponent = () => {
             let check: any = orderInfo.changelog.some(
               (item: any) => item.status === "Cancelled_From_Draft"
             );
-            if ((orderInfo.dueAmount - orderInfo.amountPaid) > 0 && !check) {
+            if (orderInfo.dueAmount - orderInfo.amountPaid > 0 && !check) {
               return true;
             } else {
               return false;
@@ -381,6 +382,24 @@ const OrderViewComponent = () => {
     window.open(url, "_blank");
   }
 
+  useEffect(() => {
+    (async () => {
+      let res: any = await creditNoteService.creditnoteByOrderId(
+        orderInfo.orderId
+      );
+      let creditNotes: any = res.data.CreditNote;
+      if (creditNotes && creditNotes.length > 0) {
+        let sum = creditNotes.reduce((accm: number, i: any) => {
+          if (i.transactionRequestedMode !== "Pharmacy-Credit-Bill") {
+            return accm + i.creditAmount;
+          }
+          return accm;
+        }, 0);        
+        setCreditNoteSum(roundToTwo(sum));
+      }
+    })();
+  }, [orderInfo.orderId]);
+
   function generateRefundAmount(amtType: string) {
     if (amtType === "remaining") {
       if (
@@ -394,30 +413,30 @@ const OrderViewComponent = () => {
         ).toFixed(2);
       }
     } else {
-      if (orderInfo.dueAmount !== 0) {
-        return orderInfo.refundAmount;
-      } else {
-        if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
-          return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
-        } else {
-          return roundToTwo(
-            orderInfo?.lineItems.reduce((accm: number, item: any) => {
-              if (item?.returnedQuantityInfo) {
-                return (
-                  item.returnedQuantityInfo.reduce(
-                    (acc: number, child: any) =>
-                      child.status !== "rejected"
-                        ? accm + acc + child.refundAmount
-                        : accm + acc,
-                    0
-                  ) || 0
-                );
-              }
-              return accm;
-            }, 0)
-          );
-        }
-      }
+      return creditNoteSum;
+      //   if (orderInfo.dueAmount !== 0) {
+      //     return orderInfo.refundAmount;
+      //   } else {
+      //     const totalRefund = orderInfo?.lineItems.reduce((accm: number, item: any) => {
+      //       if (item?.returnedQuantityInfo) {
+      //         const validRefund = item.returnedQuantityInfo.reduce(
+      //           (acc: number, child: any) =>
+      //             child.status !== "rejected" && child.status !== "pending"
+      //               ? acc + child.refundAmount
+      //               : acc,
+      //           0
+      //         );
+      //         return accm + validRefund;
+      //       }
+      //       return accm;
+      //     }, 0);
+      //   return orderInfo.amountPaid - totalRefund > 0 ? Number(totalRefund).toFixed(2) :  Number(Math.abs(orderInfo.totalAfterDiscount - totalRefund - orderInfo.amountPaid)).toFixed(2);
+      // }
+      //   if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
+      //     return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
+      //   } else {
+      //   }
+      // }
     }
   }
 
@@ -466,9 +485,7 @@ const OrderViewComponent = () => {
         {
           color: "blue",
           dot: null,
-          label: formatUnixToDDMMYYYYWithTime(
-            approvals.metaInfo.createdAt
-          ),
+          label: formatUnixToDDMMYYYYWithTime(approvals.metaInfo.createdAt),
           value: "Approval Requested",
         },
       ];
@@ -510,11 +527,23 @@ const OrderViewComponent = () => {
 
   function renderBillType(val: any) {
     if (val.includes("sponsor")) {
-      return <Badge className="bg-blue-50 border-2 px-2 rounded-md border-blue-500" color="blue" text="Corporate" />
+      return (
+        <Badge
+          className="bg-blue-50 border-2 px-2 rounded-md border-blue-500"
+          color="blue"
+          text="Corporate"
+        />
+      );
     }
 
-    return <Badge className="bg-green-50 border-2 px-2 rounded-md border-green-500" color="green" text="Retail" />
-  };
+    return (
+      <Badge
+        className="bg-green-50 border-2 px-2 rounded-md border-green-500"
+        color="green"
+        text="Retail"
+      />
+    );
+  }
 
   return (
     <>
@@ -541,8 +570,8 @@ const OrderViewComponent = () => {
         className="bg-background p-4"
         style={{ height: "calc(100vh - 50px)" }}
       >
-        <div className="shadow-md h-full rounded-md bg-white">
-          <div className="header flex justify-between p-4 border-b-1 items-center">
+        <div className="shadow-md h-full rounded-md bg-white flex flex-col">
+          <div className="header flex-shrink-0 flex justify-between p-4 border-b-1 items-center">
             <div className="flex items-center gap-4">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>
@@ -628,256 +657,266 @@ const OrderViewComponent = () => {
               )}
             </div>
           </div>
-          <div className="p-4 customer-info">
-            <div className="pb-2 flex items-center justify-between">
-              {loading ? (
-                <Skeleton.Input active className="h-6" />
-              ) : (
-                <div className="text-gray-500 font-semibold">
-                  Visited On:{" "}
-                  <span className="text-gray-900 font-normal">
-                    {formatUnixToDDMMYYYYWithTime(
-                      orderInfo?.metaInfo?.createdAt
-                    )}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center">
-                {orderInfo?.cancelInfo &&
-                  Object.keys(orderInfo?.cancelInfo).length > 0 && (
-                    <Button
-                      onClick={() => {
-                        setSelection("cancelInfo");
-                        setShowInfoPopup(true);
-                      }}
-                      type="link"
-                    >
-                      View Return Details
-                    </Button>
-                  )}
-                <Button
-                  onClick={() => {
-                    setSelection("logInfo");
-                    setShowInfoPopup(true);
-                  }}
-                  type="link"
-                >
-                  View Log Info
-                </Button>
-              </div>
-            </div>
-            <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
-              <div className="flex flex-col">
-                Customer:
+          <div className="flex-grow overflow-auto">
+            <div className="p-4 customer-info">
+              <div className="pb-2 flex items-center justify-between">
                 {loading ? (
-                  <Skeleton.Input active />
+                  <Skeleton.Input active className="h-6" />
                 ) : (
-                  <span className="ml-2">
-                    {orderInfo?.customerInfo?.appUserInfo?.fullName ||
-                      orderInfo?.customerInfo?.name}
-                  </span>
+                  <div className="text-gray-500 font-semibold">
+                    Visited On:{" "}
+                    <span className="text-gray-900 font-normal">
+                      {formatUnixToDDMMYYYYWithTime(
+                        orderInfo?.metaInfo?.createdAt
+                      )}
+                    </span>
+                  </div>
                 )}
+                <div className="flex items-center">
+                  {orderInfo?.cancelInfo &&
+                    Object.keys(orderInfo?.cancelInfo).length > 0 && (
+                      <Button
+                        onClick={() => {
+                          setSelection("cancelInfo");
+                          setShowInfoPopup(true);
+                        }}
+                        type="link"
+                      >
+                        View Return Details
+                      </Button>
+                    )}
+                  <Button
+                    onClick={() => {
+                      setSelection("logInfo");
+                      setShowInfoPopup(true);
+                    }}
+                    type="link"
+                  >
+                    View Log Info
+                  </Button>
+                </div>
               </div>
-              <div className="flex flex-col">
-                Contact Info:
-                <span className="ml-2">
+              <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
+                <div className="flex flex-col">
+                  Customer:
                   {loading ? (
                     <Skeleton.Input active />
                   ) : (
-                    orderInfo?.customerInfo?.appUserInfo?.mobileNumber ||
-                    orderInfo?.customerInfo?.phoneNumber
+                    <span className="ml-2">
+                      {orderInfo?.customerInfo?.appUserInfo?.fullName ||
+                        orderInfo?.customerInfo?.name}
+                    </span>
                   )}
-                </span>
-              </div>
-              {orderInfo?.referralInfo &&
-                Object.keys(orderInfo?.referralInfo).length > 0 && (
-                  <div className="flex flex-col">
-                    Referral Info:
-                    <div className="flex items-center gap-1">
-                      <span className="ml-2">
-                        {loading ? (
-                          <Skeleton.Input active />
-                        ) : (
-                          orderInfo?.referralInfo?.referralName
-                        )}
-                      </span>
-                      <Popover title="Doctor Info" content={referDoctorInfo}>
-                        <Button
-                          type="text"
-                          className="flex justify-center items-center"
-                          icon={
-                            <InformationCircleIcon width={20} height={20} />
-                          }
-                        ></Button>
-                      </Popover>
+                </div>
+                <div className="flex flex-col">
+                  Contact Info:
+                  <span className="ml-2">
+                    {loading ? (
+                      <Skeleton.Input active />
+                    ) : (
+                      orderInfo?.customerInfo?.appUserInfo?.mobileNumber ||
+                      orderInfo?.customerInfo?.phoneNumber
+                    )}
+                  </span>
+                </div>
+                {orderInfo?.referralInfo &&
+                  Object.keys(orderInfo?.referralInfo).length > 0 && (
+                    <div className="flex flex-col">
+                      Referral Info:
+                      <div className="flex items-center gap-1">
+                        <span className="ml-2">
+                          {loading ? (
+                            <Skeleton.Input active />
+                          ) : (
+                            orderInfo?.referralInfo?.referralName
+                          )}
+                        </span>
+                        <Popover title="Doctor Info" content={referDoctorInfo}>
+                          <Button
+                            type="text"
+                            className="flex justify-center items-center"
+                            icon={
+                              <InformationCircleIcon width={20} height={20} />
+                            }
+                          ></Button>
+                        </Popover>
+                      </div>
                     </div>
-                  </div>
-                )}
-            </div>
-          </div>
-          <div className="line-items mb-4">
-            <LineItems
-              loading={loading}
-              lineItems={orderInfo?.lineItems}
-              setIsLineItemSelected={setIsLineItemSelected}
-            />
-          </div>
-          {activeDiscount && Object.keys(activeDiscount).length > 0 && (
-            <div className="text-base bg-background mx-4 p-2 rounded-md">
-              <div>Discount Info:</div>
-              <div className="flex justify-between mt-1">
-                <div className="text-gray-600">
-                  Name:{" "}
-                  <span className="text-gray-900">
-                    {activeDiscount.planName}
-                  </span>
-                </div>
-                <div className="text-gray-600">
-                  Status:{" "}
-                  <span className="text-gray-900">
-                    {activeDiscount.discountStatus === "Approved"
-                      ? "Discount Approved"
-                      : activeDiscount.discountStatus === "Discount_Rejected"
-                      ? "Approval Rejected"
-                      : "Approval Pending"}
-                  </span>
-                </div>
+                  )}
               </div>
             </div>
-          )}
-          <div className="flex justify-end mt-2 mr-4">
-            {orderInfo.status !== "new" &&
-              orderInfo.status !== "credit_bill" && (
-                <div className="flex items-center gap-2">
-                  {validateConditions("viewTransactions") && (
+            <div className="line-items mb-4">
+              <LineItems
+                loading={loading}
+                lineItems={orderInfo?.lineItems}
+                setIsLineItemSelected={setIsLineItemSelected}
+              />
+            </div>
+            {activeDiscount && Object.keys(activeDiscount).length > 0 && (
+              <div className="text-base bg-background mx-4 p-2 rounded-md">
+                <div>Discount Info:</div>
+                <div className="flex justify-between mt-1">
+                  <div className="text-gray-600">
+                    Name:{" "}
+                    <span className="text-gray-900">
+                      {activeDiscount.planName}
+                    </span>
+                  </div>
+                  <div className="text-gray-600">
+                    Status:{" "}
+                    <span className="text-gray-900">
+                      {activeDiscount.discountStatus === "Approved"
+                        ? "Discount Approved"
+                        : activeDiscount.discountStatus === "Discount_Rejected"
+                        ? "Approval Rejected"
+                        : "Approval Pending"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="flex justify-end mt-2 mr-4">
+              {orderInfo.status !== "new" &&
+                orderInfo.status !== "credit_bill" && (
+                  <div className="flex items-center gap-2">
+                    {validateConditions("viewTransactions") && (
                       <Button
                         onClick={() => {
                           setSelection("transactions");
                           setShowInfoPopup(true);
                         }}
                         className="flex items-center text-white font-semibold justify-center bg-blue-500 border-blue-500 rounded-md"
-                      >View Transactions</Button>
-                  )}
-                  {validateConditions("missedTransactions") && (
+                      >
+                        View Transactions
+                      </Button>
+                    )}
+                    {validateConditions("missedTransactions") && (
                       <Button
                         onClick={() => getCheckoutTransactionsByCheckoutId()}
                         className="flex items-center text-white font-semibold justify-center bg-red-500 border-red-500 rounded-md"
-                      >Get Missed Transactions</Button>
-                  )}
+                      >
+                        Get Missed Transactions
+                      </Button>
+                    )}
                     <Button
                       className="flex justify-center items-center font-semibold bg-green-500 border-green-500 rounded-md text-white"
                       onClick={() => handleApprovalTracker()}
-                    >Track Approvals</Button>
-                </div>
-              )}
-          </div>
-          <Row
-            className="p-4 gap-4"
-            gutter={[16, 0]}
-            justify="end"
-            align="middle"
-          >
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
-                <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Gross Amount"
-                  value={orderInfo?.totalAmount}
-                  precision={2}
-                />
-              )}
-            </Col>
-            <Divider className="h-16 bg-gray-200" type="vertical" />
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
-                <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Discount Amount"
-                  value={orderInfo?.totalAmount - orderInfo?.totalAfterDiscount}
-                  precision={2}
-                />
-              )}
-            </Col>
-            <Divider className="h-16 bg-gray-200" type="vertical" />
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
-                <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Tax Amount"
-                  value={orderInfo?.taxAfterDiscount}
-                  precision={2}
-                />
-              )}
-            </Col>
-            <Divider className="h-16 bg-gray-200" type="vertical" />
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
-                <Statistic
-                  prefix={<RupeeIcon width={16} height={16} />}
-                  title="Net Amount"
-                  value={orderInfo?.totalAfterDiscount}
-                  precision={2}
-                />
-              )}
-            </Col>
-            <Divider className="h-16 bg-gray-200" type="vertical" />
-            <Col style={{ textAlign: "right" }}>
-              {loading ? (
-                <Skeleton.Button active />
-              ) : (
-                <div className="flex flex-col items-end gap-2">
+                    >
+                      Track Approvals
+                    </Button>
+                  </div>
+                )}
+            </div>
+            <Row
+              className="p-4 gap-4"
+              gutter={[16, 0]}
+              justify="end"
+              align="middle"
+            >
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
-                    title="Amount Paid"
-                    value={orderInfo?.amountPaid}
+                    title="Gross Amount"
+                    value={orderInfo?.totalAmount}
                     precision={2}
                   />
-                </div>
+                )}
+              </Col>
+              <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
+                  <Statistic
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    title="Discount Amount"
+                    value={
+                      orderInfo?.totalAmount - orderInfo?.totalAfterDiscount
+                    }
+                    precision={2}
+                  />
+                )}
+              </Col>
+              <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
+                  <Statistic
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    title="Tax Amount"
+                    value={orderInfo?.taxAfterDiscount}
+                    precision={2}
+                  />
+                )}
+              </Col>
+              <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
+                  <Statistic
+                    prefix={<RupeeIcon width={16} height={16} />}
+                    title="Net Amount"
+                    value={orderInfo?.totalAfterDiscount}
+                    precision={2}
+                  />
+                )}
+              </Col>
+              <Divider className="h-16 bg-gray-200" type="vertical" />
+              <Col style={{ textAlign: "right" }}>
+                {loading ? (
+                  <Skeleton.Button active />
+                ) : (
+                  <div className="flex flex-col items-end gap-2">
+                    <Statistic
+                      prefix={<RupeeIcon width={16} height={16} />}
+                      title="Amount Paid"
+                      value={orderInfo?.amountPaid}
+                      precision={2}
+                    />
+                  </div>
+                )}
+              </Col>
+              {(orderInfo.status === "partial_paid" || orderInfo?.status === "credit_bill") && (
+                <>
+                  <Divider className="h-16 bg-gray-200" type="vertical" />
+                  <Col style={{ textAlign: "right" }}>
+                    {loading ? (
+                      <Skeleton.Button active />
+                    ) : (
+                      <Statistic
+                        prefix={<RupeeIcon width={16} height={16} />}
+                        title="Due Amount"
+                        value={generateRefundAmount("remaining")}
+                        precision={2}
+                      />
+                    )}
+                  </Col>
+                </>
               )}
-            </Col>
-            {orderInfo.status === "partial_paid" && (
-              <>
-                <Divider className="h-16 bg-gray-200" type="vertical" />
-                <Col style={{ textAlign: "right" }}>
-                  {loading ? (
-                    <Skeleton.Button active />
-                  ) : (
-                    <Statistic
-                      prefix={<RupeeIcon width={16} height={16} />}
-                      title="Due Amount"
-                      value={generateRefundAmount("remaining")}
-                      precision={2}
-                    />
-                  )}
-                </Col>
-              </>
-            )}
-            {orderInfo.refundAmount > 0 && (
-              <>
-                <Divider className="h-16 bg-gray-200" type="vertical" />
-                <Col style={{ textAlign: "right" }}>
-                  {loading ? (
-                    <Skeleton.Button active />
-                  ) : (
-                    <Statistic
-                      title="Refund Amount"
-                      prefix={<RupeeIcon width={16} height={16} />}
-                      value={generateRefundAmount("refund")}
-                      precision={2}
-                    />
-                  )}
-                </Col>
-              </>
-            )}
-          </Row>
+              {orderInfo.refundAmount > 0.00 && (
+                <>
+                  <Divider className="h-16 bg-gray-200" type="vertical" />
+                  <Col style={{ textAlign: "right" }}>
+                    {loading ? (
+                      <Skeleton.Button active />
+                    ) : (
+                      <Statistic
+                        title="Return Amount"
+                        prefix={<RupeeIcon width={16} height={16} />}
+                        value={generateRefundAmount("refund")}
+                        precision={2}
+                      />
+                    )}
+                  </Col>
+                </>
+              )}
+            </Row>
+          </div>
         </div>
       </div>
       <Drawer
