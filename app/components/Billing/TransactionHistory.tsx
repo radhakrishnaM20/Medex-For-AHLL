@@ -20,7 +20,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [download, setDownload] = useState(false);
   const [downloadForAllPdf, setDownloadForAllPdf] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [refundedInfoState, setRefundedInfoState] = useState<any>();
+  const [refundedInfoState, setRefundedInfoState] = useState<any>([]);
+  const [selfCreditInfoState, setSelfCreditInfoState] = useState<any>([]);
   const [openEditPaymentMode, setOpenEditPaymentMode] = useState<any>({
     isOpen: false,
     activePayment: {}
@@ -53,12 +54,25 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
     creditNoteService
       .creditnoteByOrderId(orderId, authToken)
       .then((response) => {
-        setCreditNote([...response?.data?.CreditNote]);
-        setRefundedInfoState(
-          response?.data?.CreditNote?.flatMap((element: any) =>
-            element?.refundedInfo?.map((item: any) => item)
-          )
+        setCreditNote([...response?.data?.CreditNote.filter(
+          (creditNote: any) => !creditNote?.refundedInfo || creditNote.refundedInfo.length === 0
+      )]);
+        const creditNotes = response?.data?.CreditNote || [];
+        const refundedItems = creditNotes.filter(
+          (note: any) => note.transactionRequestedMode !== "Pharmacy-Credit-Bill"
+        ).flatMap(
+          (note: any) => note.refundedInfo || []
         );
+
+        const selfCreditItems = creditNotes.filter(
+          (note: any) => note.transactionRequestedMode === "Pharmacy-Credit-Bill"
+        ).flatMap(
+          (note: any) => note.refundedInfo || []
+        );
+
+        setRefundedInfoState(refundedItems);
+        setSelfCreditInfoState(selfCreditItems);
+
         setLoading(false);
       });
   };
@@ -247,8 +261,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {refundedInfoState?.length
-                  ? refundedInfoState?.map((contest: any, idx: any) => (
+                  {refundedInfoState?.map((contest: any, idx: any) => (
                     <tr key={idx}>
                       {/* {console.log(contest, "contest")} */}
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
@@ -285,8 +298,11 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         </a>
                       </td>
                     </tr>
-                  ))
-                  : creditNote?.map((contest: any, idx: any) => (
+                  ))}
+                  {creditNote?.map((contest: any, idx: any) => (
+                    <>
+                    {
+                      contest.transactionRequestedMode === "Pharmacy-Credit-Bill" ? <></> :
                     <tr key={idx}>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {idx + 1}
@@ -350,8 +366,98 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         {contest?.status ? contest?.status : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        <a
+                        {/* <a
                           href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
+                          target="_blank"
+                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          rel="noreferrer"
+                        >
+                          Print
+                        </a> */}
+                      </td>
+                    </tr>
+                    }
+                    </>
+                  ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-left font-bold py-2"></p>
+          )}
+
+{creditNote?.length ? (
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>S NO</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Self Credit Amount </h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Created At</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1> Amount/Mode</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Credit Status</h1>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
+                  >
+                    <h1>Action</h1>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {selfCreditInfoState?.length
+                  ? selfCreditInfoState?.map((contest: any, idx: any) => (
+                    <tr key={idx}>
+                      {/* {console.log(contest, "contest")} */}
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {idx + 1}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {Number(contest?.refundedAmount).toFixed(2)}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {dateNew(contest?.transactionDate)
+                          ? moment
+                            .unix(contest?.transactionDate)
+                            .format(" MMM Do, YYYY, h:mm A")
+                          : "--"}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {Number(contest?.refundedAmount).toFixed(2) +
+                          "/" +
+                          (contest?.paymentGateway === "medex_patientDeposit"
+                            ? "Deposit"
+                            : contest?.paymentGateway)}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        {contest?.status ? contest?.status : "Credit"}
+                      </td>
+                      <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                        <a
+                          href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
                           target="_blank"
                           className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           rel="noreferrer"
@@ -360,7 +466,8 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                         </a>
                       </td>
                     </tr>
-                  ))}
+                  ))
+                  : ""}
               </tbody>
             </table>
           ) : (

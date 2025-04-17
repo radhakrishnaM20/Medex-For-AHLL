@@ -38,6 +38,7 @@ const RefundReceipt = ({
   const [headerPref, setHeadePref] = useState<any>();
   const [footerContentPref, setFooterContentPref] = useState<any>();
   const [creditNoteList, setCreditNoteList] = useState<any>();
+  const [parentNote, setParentNote] = useState<any>();
   const preferencesList = useAppSelector((state: any) => state?.preferences);
 
   const exchangeToken = localStorage.getItem("exchangeToken");
@@ -88,6 +89,12 @@ const RefundReceipt = ({
             );
           })
         );
+        const matchedCreditNote = response?.data?.CreditNote?.find((creditNote: any) =>
+          creditNote?.refundedInfo?.some(
+            (item: any) => item?.transactionDisplayId === router?.query?.creditNoteId
+          )
+        );        
+        setParentNote(matchedCreditNote);
         // console.log(response?.data?.CreditNote, "creditNoteList")
         setCreditNoteList(response?.data?.CreditNote[0]);
         setLoading(false);
@@ -406,7 +413,7 @@ const RefundReceipt = ({
             </div>
             <div className=" text-center ml-8">
               <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-                Refund
+                { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Self Credit" : "Refund"}
               </div>
             </div>
           </div>
@@ -656,7 +663,7 @@ const RefundReceipt = ({
               <div className="">
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif text-gray-800 font-serif">
-                    Refunded Amount :
+                    { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited" : "Refunded"} Amount :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     ₹{" "}
@@ -695,7 +702,7 @@ const RefundReceipt = ({
                 </div>
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
-                    Refund Mode :
+                    { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"} Mode :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                     {/* {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                 */}
