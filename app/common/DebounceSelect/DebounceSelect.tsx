@@ -35,6 +35,10 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
   // Throttled function to prevent excessive API calls
   const throttledLoadOptions = useCallback(throttle(loadOptions, throttleTimeout), [loadOptions]);
 
+  const handleFocus = () => {
+    setOptions([]);
+  };
+
   return (
     <Select
       labelInValue
@@ -43,6 +47,7 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
       showSearch
       className="xl:w-80 lg:w-60 md:w-60 sm:w-52 border-gray-200 rounded-md"
       onSearch={throttledLoadOptions}
+      onFocus={handleFocus}
       notFoundContent={fetching ? <Spin size="small" /> : <>{noFoundContent}</>}
       {...props}
       options={options}
