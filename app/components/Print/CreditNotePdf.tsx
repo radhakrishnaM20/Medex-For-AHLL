@@ -1074,7 +1074,7 @@ const CreditNotePdf = ({
                             </>
                           </div>
                           <div className=" lg:text-xs print:text-[.6rem] font-serif font-semibold text-left">
-                            { ordersData?.billType === "credit_bill" ? "Credit" : "Refund"}
+                            { creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"}
                           </div>
                           {/* {console.log(refundedInfoState, "refundedInfoState")} */}
                           {refundedInfoState?.length ? (
@@ -1083,7 +1083,7 @@ const CreditNotePdf = ({
                                 <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
                                   {creditNote?.creditTo?.clientType
                                     ? creditNote?.creditTo?.clientType
-                                    : "--"}
+                                    : (creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Pharmacy Self Credit Bill": "--")}
                                 </div>
                                 <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
                                   {context?.transactionDisplayId
@@ -1106,7 +1106,7 @@ const CreditNotePdf = ({
                               <div className=" pl-1 w-18 font-serif lg:text-xs print:text-[.6rem] text-start">
                                 {creditNote?.creditTo?.clientType
                                   ? creditNote?.creditTo?.clientType
-                                  : "--"}
+                                  : (creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Pharmacy Self Credit Bill": "--")}
                               </div>
                               <div className="pl-10 w-36 break-words font-serif lg:text-xs print:text-[.6rem] text-start">
                                 {creditNote?.creditNoteDisplayId
