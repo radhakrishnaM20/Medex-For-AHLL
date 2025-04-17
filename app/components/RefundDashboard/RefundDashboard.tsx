@@ -851,7 +851,7 @@ const RefundDashboard = () => {
                                                         {contest?.orderId ? contest?.orderType === "corporate_agreement" ? OrderType?.CORPORATE_AGREEMENT : (contest?.orderType.includes(OrderType?.PHARMACY) ? OrderType?.PHARMACY : OrderType?.RETAIL) : contest?.depositId ? 'Deposit Service' : contest?.patientDepositId ? 'UHID Deposit' : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
-                                                        {contest?.status ? contest?.status : "--"}
+                                                        {contest?.status ? ( contest?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? (contest.status === "success" ? "initiated" : contest.status.replace("refunded", "credited")) : contest?.status) : "--"}
                                                     </td>
                                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
                                                         <div className="flex">
