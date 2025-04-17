@@ -502,7 +502,7 @@ const CreditNotePdf = ({
                           </div>
                         </div>
                       ) : ordersData?.orderType ===
-                        MedexOrderType.CORPORATE_AGREEMENT || ordersData?.billType === "credit_bill" ? (
+                        MedexOrderType.CORPORATE_AGREEMENT || creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? (
                         <div className="text-center ml-8">
                           <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-5 font-serif">
                             Credit Note
