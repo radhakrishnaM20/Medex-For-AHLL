@@ -68,6 +68,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     (state: RootState) => state.preferences
   );
   // component variables
+  const [disableReturn, setDisableReturn] = useState<boolean>(false);
   const [error, setError] = useState<any>({});
   const [quantities, setQuantities] = useState<any>({});
   const [paymentModeOptions, setPaymentModeOptions] = useState<any[]>([]);
@@ -474,7 +475,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         <Button
           htmlType="reset"
           className="border-none rounded-md shadow-md"
-          disabled={disabled}
           onClick={() => {
             setShowReturnPopup(false);
             onReset();
@@ -484,7 +484,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         </Button>
         <Button
           htmlType="submit"
-          disabled={disabled}
+          disabled={disableReturn}
           className={`rounded-md bg-red-500 border-none text-white`}
           onClick={() => form.submit()}
         >
@@ -495,6 +495,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }
 
   async function onSubmit(values: any) {
+    setDisableReturn(true);
     form.validateFields();
     let totalRefundAmount: number = 0;
     let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
@@ -718,7 +719,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         success("Order Returned Successfully");
         form.resetFields();
         setShowReturnPopup(false);
-        router.reload();
+        setTimeout(() => {
+          router.reload();
+        }, 500);
       }
     } else {
       if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
@@ -794,7 +797,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           success("Order Returned Successfully");
           form.resetFields();
           setShowReturnPopup(false);
-          router.reload();
+          setTimeout(() => {
+            router.reload();
+          }, 500);
         }
       } else {
         payload.approvalLog.sourceInfo.dueAmount = 0;
@@ -852,7 +857,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           success(message);
           form.resetFields();
           setShowReturnPopup(false);
-          router.reload();
+          setTimeout(() => {
+            router.reload();
+          }, 500);
         } else {
           let lineitemsArr = await Promise.all(
             payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
@@ -913,7 +920,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             message.success("Order Returned Successfully.", 2);
             form.resetFields();
             setShowReturnPopup(false);
-            router.reload();
+            setTimeout(() => {
+              router.reload();
+            }, 500);
           }
         }
       }
@@ -998,7 +1007,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       className="w-4/5"
       title={<div className="text-lg text-red-500 font-bold">Return Items</div>}
       onCancel={() => setShowReturnPopup(false)}
-      footer={renderFooter()}
+      footer={disabled ? null : renderFooter()}
     >
       <Form
         form={form}
