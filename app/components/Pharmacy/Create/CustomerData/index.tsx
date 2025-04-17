@@ -422,9 +422,9 @@ const CustomerDataComponent = () => {
         },
       ];
     }
-    let result = await pharmacyOrdersService.createOrder(resultForOrder);
     switch (orderType) {
       case "checkout": {
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
         payload.orderRefId = result.orderId;
         payload.customerInfo = {
           appUserDisplayId: customerInfo?.appUserDisplayId,
@@ -470,7 +470,7 @@ const CustomerDataComponent = () => {
       }
       case "discount_approval": {
         let getData: any = await pharmacyOrdersService.getOrders({
-          orderId: result.orderId,
+          orderId: activeOrder.orderId,
         });
         let hierarchyData: any = convertApprovalHeirarchyObject(
           getData,
@@ -488,23 +488,30 @@ const CustomerDataComponent = () => {
         let heirarchy: any = await ordersService.createApprovallog(
           hierarchyData
         );
-        if (heirarchy) {
+        if (heirarchy && heirarchy?.data?.approvalHierarchyLog?.message !== "no approvals found") {
+          let result = await pharmacyOrdersService.createOrder(resultForOrder);
           message.success(
             `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-            2
+            2000
           );
           if (router.query.orderId) {
             router.reload();
           } else {
-            router.push(`/pharmacy/orders/create?orderId=${result}`);
+            router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
             setTimeout(() => {
               router.reload();
             }, 100); // Delay reload by 100ms (you can adjust this value)
           }
+        } else {
+          message.error(
+            `${heirarchy?.data?.approvalHierarchyLog?.message}`,
+            2000
+          );
         }
         break;
       }
       case "draft":
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
         message.success("Order Saved as a Draft Successfully.", 2);
         if (router.query.orderId) {
           router.reload();
@@ -516,6 +523,7 @@ const CustomerDataComponent = () => {
         }
         break;
       case "creditbill": {
+        let result = await pharmacyOrdersService.createOrder(resultForOrder);
         await pharmacyOrdersService.createCreditBillOrder(result.orderId);
         message.success("Order Created Successfully.", 2);
         router.push("/pharmacy/orders");

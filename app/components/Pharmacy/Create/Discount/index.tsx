@@ -1,5 +1,7 @@
 import { useEffect, useReducer } from "react";
 import { Button, InputNumber, message, Popover, Select } from "antd";
+import { InformationCircleIcon } from "@heroicons/react/outline";
+import _ from "lodash";
 
 import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
@@ -17,13 +19,10 @@ import {
   addDiscountToOrder,
   addProductsToOrder,
 } from "../../../../redux/slices/pharmacyorders";
-import { InformationCircleIcon } from "@heroicons/react/outline";
 import ordersService from "../../../../services/orders.service";
+import discretionaryDiscountService from "../../../../services/discretionaryDiscount.service";
 
 import "antd/dist/antd.css";
-import sponsorsService from "../../../../services/sponsors.service";
-import discretionaryDiscountService from "../../../../services/discretionaryDiscount.service";
-import _ from "lodash";
 
 type InitialStateType = {
   discountType: string | null;
@@ -280,7 +279,7 @@ const ApplyDiscountOnOrder = (props: any) => {
       dispatch(addDiscountToOrder({}));
     } else {
       discountDispatch({ type: "approval", value: data.isApprovalRequired });
-      dispatch(addDiscountToOrder({...data, discountStatus: DiscountStatus.pending}));
+      dispatch(addDiscountToOrder({...data, discountStatus: data.isApprovalRequired ? DiscountStatus.pending : DiscountStatus.approved }));
       dispatch(addProductsToOrder(items));
     }
   }
