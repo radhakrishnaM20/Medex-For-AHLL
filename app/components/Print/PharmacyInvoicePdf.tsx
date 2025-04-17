@@ -249,18 +249,7 @@ const PharmacyInvoicepdf = ({
   ) {
     switch (textType) {
       case "tax":
-        if (item.discountInfo.discount > 0) {
-          if (item.discountInfo.discountType === "PERCENTAGE") {
-            return (
-              (item.taxAmount *
-                item.quantity *
-                (100 - item.discountInfo.discount)) /
-              100
-            ).toFixed(2);
-          }
-        } else {
-          return item.taxAmount;
-        }
+        return item.taxAfterDiscount;
       case "igst":
       case "cgst":
       case "sgst":
