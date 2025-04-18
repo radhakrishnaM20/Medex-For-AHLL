@@ -624,7 +624,6 @@ export function convertApprovalHeirarchyObject(
   lineItems: any,
   formVals?: any
 ) {
-  debugger;
   let obj: any = {
     approvalLog: {
       sourceId: data.orderId,
