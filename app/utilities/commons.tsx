@@ -334,12 +334,12 @@ export function lineItemsFormat(data: any) {
       let obj = {
         batchInfo: {
           batchNo: item.batch_no,
-          mrp: item.mrp,
-          unitCost: item.unit_cost,
+          mrp: roundToTwo(Number(item.mrp)),
+          unitCost: roundToTwo(Number(item.unit_cost)),
           gstPer: Number(item.gst_per),
-          igst: item.igst,
-          sgst: item.sgst,
-          cgst: item.cgst,
+          igst: 0,
+          sgst: item.igst > 0 ? item.gst_per/2 : item.sgst,
+          cgst: item.igst > 0 ? item.gst_per/2 : item.cgst,
           expiryDate: item.expiry_date,
           availableQuantity: item.available_quantity,
         },
@@ -373,8 +373,8 @@ export function lineItemsFormat(data: any) {
         taxGroupInfo: {},
         taxAfterDiscount: 0,
         totalAfterDiscount: 0,
-        unitPrice: item.unit_cost,
-        mrp: item.mrp,
+        unitPrice: roundToTwo(Number(item.mrp)),
+        mrp: roundToTwo(Number(item.mrp)),
         priceAfterDiscount: 0,
       };
       result.push(obj);

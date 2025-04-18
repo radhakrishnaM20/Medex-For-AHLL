@@ -359,11 +359,11 @@ const CreditNotePdf = ({
       let returnItem = itemsList.find((child: any) => child.status === "approved" || child.status === "pending");
       switch (type) {
         case "price": {
-          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          let price = Number(item.mrp) * returnItem.refundQuantity;
           return roundToTwo(price).toFixed(2);
         }
         case "tax": {
-          let price = Number(item.unitPrice) * returnItem.refundQuantity;
+          let price = Number(item.mrp) * returnItem.refundQuantity;
           if (item.discountInfo.discount > 0) {
             if (item.discountInfo.discountType === "PERCENTAGE") {
               return (
@@ -379,7 +379,7 @@ const CreditNotePdf = ({
           }
         }
         case "discount": {
-          let price = roundToTwo(Number(item.unitPrice) * returnItem.refundQuantity);
+          let price = roundToTwo(Number(item.mrp) * returnItem.refundQuantity);
           if (item.discountInfo.discount > 0) {
             if (item.discountInfo.discountType === "PERCENTAGE") {
               return (
@@ -393,7 +393,7 @@ const CreditNotePdf = ({
           }
         }
         case "total": {
-          let priceAmt = Number(item.unitPrice) * returnItem.refundQuantity;
+          let priceAmt = Number(item.mrp) * returnItem.refundQuantity;
           if (item.discountInfo.discount > 0) {
             if (item.discountInfo.discountType === "PERCENTAGE") {
               return (
@@ -404,7 +404,7 @@ const CreditNotePdf = ({
               return (priceAmt - item.discountInfo.discount).toFixed(2);
             }
           } else {
-            return (Number(item.unitPrice) * returnItem.refundQuantity).toFixed(2);
+            return (Number(item.mrp) * returnItem.refundQuantity).toFixed(2);
           }
         }
         default:
@@ -414,7 +414,7 @@ const CreditNotePdf = ({
   }
 
   function renderTax(item: any, type: string) {
-    let totalAmount = item.quantity * Number(item.unitPrice);
+    let totalAmount = item.quantity * Number(item.mrp);
     let taxPercent = totalAmount * (Number(item.batchInfo.gstPer)/100);
     if (item.discountInfo.discount > 0) {
       if (item.discountInfo.discountType === "PERCENTAGE") {
@@ -733,9 +733,9 @@ const CreditNotePdf = ({
                                       : "--"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
-                                    {isFloat(item?.unitPrice)
+                                    {(isFloat(item?.unitPrice)
                                       ? (item?.unitPrice).toFixed(2)
-                                      : item?.unitPrice + ".00" || "0.00"}
+                                      : item?.unitPrice + ".00") || "0.00"}
                                   </td>
                                   <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
                                     {item?.quantity ? item?.quantity : "--"}
@@ -744,7 +744,7 @@ const CreditNotePdf = ({
                                     {ordersData?.orderType.includes("pharmacy") ? (
                                       <>
                                         {(
-                                          Number(item.unitPrice) * item.quantity
+                                          Number(item.mrp) * item.quantity
                                         ).toFixed(2)}
                                       </>
                                     ) : (
@@ -883,9 +883,9 @@ const CreditNotePdf = ({
                                         : "--"}
                                     </td>
                                     <td className="text-right font-serif   lg:text-xs print:text-[.6rem]">
-                                      {isFloat(Number(item?.unitPrice))
+                                      {(isFloat(Number(item?.unitPrice))
                                         ? Number(item?.unitPrice).toFixed(2)
-                                        : Number(item?.unitPrice) + ".00" ||
+                                        : Number(item?.unitPrice) + ".00") ||
                                           "0.00"}
                                     </td>
                                     <td className="text-right font-serif  lg:text-xs print:text-[.6rem]">
