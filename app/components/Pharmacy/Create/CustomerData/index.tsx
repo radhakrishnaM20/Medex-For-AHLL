@@ -35,6 +35,7 @@ import {
 import {
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
+  convertResourceDocToReferrals,
   dobInEpochToAge,
   getDetailedAgeFromEpoch,
   roundToTwo,
@@ -57,6 +58,7 @@ import CustomerModal from "./CustomerModal";
 import ReferralDoctorPopUp from "../ReferralDoctor";
 
 import "antd/dist/antd.css";
+import iamService from "../../../../services/iam.service";
 
 const CustomerDataComponent = () => {
   const { TextArea } = Input;
@@ -158,21 +160,6 @@ const CustomerDataComponent = () => {
     items,
     onClick: handleMenuClick,
   };
-
-  // side-effects
-  // useEffect(() => {
-  //   let docList: any[] = [];
-  //   if (!Array.isArray(referralDoctors)) {
-  //     docList = Object.values(referralDoctors)?.map((item: any) => {
-  //       return { label: item.referralName, value: item.referralDisplayId };
-  //     });
-  //   } else {
-  //     docList = referralDoctors?.map((item: any) => {
-  //       return { label: item.referralName, value: item.referralDisplayId };
-  //     });
-  //   }
-  //   setDoctorsList(docList);
-  // }, [referralDoctors]);
 
   function handleOrderInfo() {
     const { orderId, lead } = router.query;
@@ -535,9 +522,12 @@ const CustomerDataComponent = () => {
   }
 
   async function fetchOptions(val: any): Promise<any> {
-    if (val && val.length >= 5) {
+    if (val && val.length >= 3) {
       let result: any = await referralService.listReferrals(val);
+      let resourceDoc: any = await referralService.listDoctors(val);
+      let docReferrals = convertResourceDocToReferrals(resourceDoc.data.data);
       let referrals: any = result.data.referrals;
+      referrals = [...referrals, ...docReferrals];
       setDoctorsList(referrals);
       if (referrals.length > 0) {
         referrals = referrals.map((item: any) => {

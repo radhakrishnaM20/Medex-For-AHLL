@@ -186,6 +186,37 @@ export const getDetailedAgeFromEpoch = (dobInEpoch: number): string => {
   return `${years} Yrs ${months} Mths ${days} Days`;
 };
 
+export function convertResourceDocToReferrals(data: any[]): any[] {
+  let items: any[] = [];
+  data.forEach((item: any) => {
+    let obj = {
+      referralId: item?.resourceId || "",
+      clientId: item?.clientId || "",
+      contactInfo: {
+        email: item?.email || "",
+        phoneNumber: item?.phoneNumber || "",
+        address: `${item?.address?.address}` || "",
+        pincode: item?.address?.pincode || "",
+        area: item?.address?.area || "",
+        city: item?.address?.district || "",
+        state: item?.address?.state || "",
+        country: item?.address?.country || "",
+      },
+      facilities: [
+        ...item.facilities
+      ],
+      metaInfo: {
+        ...item.metaInfo
+      },
+      referralDisplayId: item.resourceDisplayId,
+      referralName: item.user_metadata.fullName,
+      referralType: "Internal",
+    };
+    items.push(obj);
+  });
+  return items;
+}
+
 export const capitalize = (str: string): string => {
   if (!str) return "";
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
@@ -353,7 +384,7 @@ export function lineItemsFormat(data: any) {
 }
 
 export const getTodayDate = () => {
-  return new Date().toISOString().split('T')[0];
+  return new Date().toISOString().split("T")[0];
 };
 
 export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
@@ -431,13 +462,18 @@ export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
     valueTransferInfo: {},
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {
-    const doctorInfo: any = await referralService.listReferrals(referredDoctor.label);
-    const docList = doctorInfo?.data?.referrals || [];
+    const doctorInfo: any = await referralService.listReferrals(
+      referredDoctor.label
+    );
+    const resourceDocs: any = await referralService.listDoctors(referredDoctor.label);
+    let docReferrals = convertResourceDocToReferrals(resourceDocs.data.data);
+    let docList = doctorInfo?.data?.referrals || [];
+    docList = [...docReferrals, ...docList]
     // const docList: any = store.getState().pharmacyOrders.referralDoctors;
-    let docData: any = Object.values(docList).find(
+    let docData: any = docList.find(
       (item: any) => item.referralName === referredDoctor.label
     );
-    
+
     obj.referralInfo = {
       contactInfo: {
         address: docData.contactInfo.address,
@@ -448,7 +484,7 @@ export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
       referralId: docData.referralId,
       referralName: docData.referralName,
       referralType: docData.referralType,
-      referralTypeId: "Doctor",
+      referralTypeId: docData.referralDisplayId,
     };
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
@@ -507,7 +543,9 @@ export function calculateFunction(value: any, type: string) {
       let count: number = 0;
       // Calculate tax amount (as a number, not string)
       let taxAmt: number =
-        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
+        Number(value.unit_cost) *
+        (Number(value.gst_per) / 100) *
+        value.quantity;
       count += taxAmt;
       return count.toFixed(2); // return the tax amount rounded to 2 decimals
     }
@@ -523,7 +561,9 @@ export function calculateFunction(value: any, type: string) {
       let count: number = 0;
       // Calculate tax amount (as a number)
       let taxAmt: number =
-        Number(value.unit_cost) * (Number(value.gst_per) / 100) * value.quantity;
+        Number(value.unit_cost) *
+        (Number(value.gst_per) / 100) *
+        value.quantity;
       count += taxAmt + Number(value.unit_cost) * value.quantity;
       return count.toFixed(2); // return the total including tax, rounded to 2 decimals
     }
@@ -536,7 +576,9 @@ export function roundToTwo(value: number) {
   return parseFloat(value.toFixed(2));
 }
 
-export const getImageSize = (src: string): Promise<{ width: number; height: number }> => {
+export const getImageSize = (
+  src: string
+): Promise<{ width: number; height: number }> => {
   return new Promise((resolve, reject) => {
     if (!src) {
       return resolve({ width: 1, height: 0.1 });
@@ -554,8 +596,9 @@ export const getImageSize = (src: string): Promise<{ width: number; height: numb
   });
 };
 
-
-export const convertImageUrlToBase64 = async (url: string): Promise<string | null> => {
+export const convertImageUrlToBase64 = async (
+  url: string
+): Promise<string | null> => {
   if (!url) {
     return null; // or return '' based on your preference
   }
@@ -576,14 +619,12 @@ export const convertImageUrlToBase64 = async (url: string): Promise<string | nul
   }
 };
 
-
-
 export function convertApprovalHeirarchyObject(
   data: any,
   lineItems: any,
   formVals?: any
 ) {
-  debugger
+  debugger;
   let obj: any = {
     approvalLog: {
       sourceId: data.orderId,
