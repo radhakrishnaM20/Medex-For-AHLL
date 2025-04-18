@@ -208,9 +208,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       },
     },
     {
-      title: "Unit Price",
-      dataIndex: "unitPrice",
-      key: "unitPrice",
+      title: "M.R.P.",
+      dataIndex: "mrp",
+      key: "mrp",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
@@ -504,7 +504,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
       let findQtyValue = values[key];
       if (findQtyValue) {
-        let amount = findQtyValue * item.unitPrice;
+        let amount = findQtyValue * item.mrp;
         let refundAmount = 0;
         if (
           item.discountInfo.isDiscountApplicable &&

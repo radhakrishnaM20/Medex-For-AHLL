@@ -262,7 +262,7 @@ const PharmacyInvoicepdf = ({
             let refundQty = refundedItem?.refundQuantity || 0;
             let taxPercent: any = item.batchInfo[textType];
             if (taxPercent) {
-              let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
+              let taxVal: number = Number(item.mrp) * (taxPercent / 100);
               if (viewType === "amt") {
                 if (item.discountInfo.discount > 0) {
                   if (item.discountInfo.discountType === "PERCENTAGE") {
@@ -299,7 +299,7 @@ const PharmacyInvoicepdf = ({
         } else {
           let taxPercent: any = item.batchInfo[textType];
           if (taxPercent) {
-            let taxVal: number = Number(item.unitPrice) * (taxPercent / 100);
+            let taxVal: number = Number(item.mrp) * (taxPercent / 100);
             if (viewType === "amt") {
               if (item.discountInfo.discount > 0) {
                 if (item.discountInfo.discountType === "PERCENTAGE") {
@@ -356,13 +356,13 @@ const PharmacyInvoicepdf = ({
         }
         const discount = Number(item?.discountInfo?.discount || 0);
         const totalAmount =
-          (refundItem?.refundQuantity || 0) * Number(item.unitPrice);
+          (refundItem?.refundQuantity || 0) * Number(item.mrp);
         let finalAmount: any = 0;
         let taxAmount = 0;
         let discountAmt = 0;
         if (type === "gross") {
           return (
-            (refundItem?.refundQuantity || 0) * Number(item.unitPrice)
+            (refundItem?.refundQuantity || 0) * Number(item.mrp)
           ).toFixed(2);
         }
         if (item.discountInfo.discountType === "RUPEE") {
@@ -420,8 +420,8 @@ const PharmacyInvoicepdf = ({
       lineItem.batchInfo.batchNo,
       lineItem.batchInfo.expiryDate,
       lineItem.quantity,
-      Number(lineItem.batchInfo.unitCost).toFixed(2),
-      Number((lineItem.batchInfo.unitCost * lineItem.quantity) + renderTax("tax", lineItem, "rate")).toFixed(2),
+      Number(lineItem.batchInfo.mrp).toFixed(2),
+      Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
       renderDiscountedAmount(lineItem, "qty"),
       renderTax("taxRate", lineItem, "rate"),
       lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
@@ -717,19 +717,20 @@ const PharmacyInvoicepdf = ({
 
       doc.text("Bill Amount:", rightColumnX, summaryStartY);
       doc.text(
-        Number(objOrderData?.totalAfterDiscount).toFixed(2),
+        `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`,
         pageWidth - marginX,
         summaryStartY,
         {
           align: "right",
         }
       );
+      
 
-      doc.text("Disc Amt:", rightColumnX, summaryStartY + 6);
+      doc.text("Disc Amount:", rightColumnX, summaryStartY + 6);
       doc.text(
-        Number(
+        `${Number(
           objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
-        ).toFixed(2) || "0.00",
+        ).toFixed(2)} /-` || "0.00",
         pageWidth - marginX,
         summaryStartY + 6,
         {
@@ -737,9 +738,9 @@ const PharmacyInvoicepdf = ({
         }
       );
 
-      doc.text("Paid Amt:", rightColumnX, summaryStartY + 12);
+      doc.text("Paid Amount:", rightColumnX, summaryStartY + 12);
       doc.text(
-        Number(objOrderData.amountPaid).toFixed(2),
+        `${Number(objOrderData.amountPaid).toFixed(2)} /-`,
         pageWidth - marginX,
         summaryStartY + 12,
         {

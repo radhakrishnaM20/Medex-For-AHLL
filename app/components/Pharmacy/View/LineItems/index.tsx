@@ -36,7 +36,7 @@ const columns: TableColumnsType<any> = [
     width:240,
   },
   { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
-  { key: "unitPrice", dataIndex: "unitPrice", title: "M.R.P.", render(value, record, index) {
+  { key: "mrp", dataIndex: "mrp", title: "M.R.P.", render(value, record, index) {
     return (
       <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )

@@ -149,8 +149,8 @@ const LineItemsComponent = memo(() => {
     },
     {
       title: "M.R.P.",
-      dataIndex: "unitPrice",
-      key: "unitPrice",
+      dataIndex: "mrp",
+      key: "mrp",
       render: (value: any, record: any) => {
         return (
           <div className="w-28">
@@ -458,7 +458,7 @@ const LineItemsComponent = memo(() => {
             } else {
               let discountAmount =
                 product.quantity *
-                product.unitPrice *
+                product.mrp *
                 (product.discountInfo.discount / 100);
               count += discountAmount;
               return;

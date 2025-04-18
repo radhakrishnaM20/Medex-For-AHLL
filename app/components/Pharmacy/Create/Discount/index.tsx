@@ -240,31 +240,31 @@ const ApplyDiscountOnOrder = (props: any) => {
           return {
             ...item,
             taxAfterDiscount: roundToTwo(
-              ((Number(item.unitPrice) *
+              ((Number(item.mrp) *
                 item.quantity *
                 Number(item.batchInfo.gstPer)) /
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             totalAfterDiscount: roundToTwo(
-              (Number(item.unitPrice) * item.quantity) *
+              (Number(item.mrp) * item.quantity) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
             priceAfterDiscount: roundToTwo(
-              (Number(item.unitPrice) * item.quantity) * ((100 - item.discountInfo.discount) / 100)
+              (Number(item.mrp) * item.quantity) * ((100 - item.discountInfo.discount) / 100)
             ),
           };
         } else {
           return {
             ...item,
             priceAfterDiscount: roundToTwo(
-              (Number(item.unitPrice) * item.quantity) - item.discountInfo.discount
+              (Number(item.mrp) * item.quantity) - item.discountInfo.discount
             ),
             taxAfterDiscount: roundToTwo(
-              (((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
+              (((Number(item.mrp) * item.quantity) - item.discountInfo.discount) * (Number(item.batchInfo.gstPer) / 100))
             ),
             totalAfterDiscount: roundToTwo(
-              ((Number(item.unitPrice) * item.quantity) - item.discountInfo.discount)
+              ((Number(item.mrp) * item.quantity) - item.discountInfo.discount)
             )
           };
           
@@ -354,12 +354,12 @@ const ApplyDiscountOnOrder = (props: any) => {
           discountRule: [],
         },
         taxAfterDiscount: roundToTwo(
-          (item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) / 100
+          (item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100
         ),
         totalAfterDiscount: roundToTwo(
-          item.unitPrice * item.quantity),
+          item.mrp * item.quantity),
         priceAfterDiscount: roundToTwo(
-          item.unitPrice * item.quantity),
+          item.mrp * item.quantity),
       };
     });
     discountDispatch({ type: null });
@@ -381,16 +381,16 @@ const ApplyDiscountOnOrder = (props: any) => {
         ...item,
         discountInfo: { ...discountInfo },
         taxAfterDiscount: roundToTwo(
-          ((item.unitPrice * item.quantity * Number(item.batchInfo.gstPer)) /
+          ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) /
             100) *
             ((100 - discountInfo.discount) / 100)
         ),
         totalAfterDiscount: roundToTwo(
-          (item.unitPrice * item.quantity) *
+          (item.mrp * item.quantity) *
             ((100 - discountInfo.discount) / 100)
         ),
         priceAfterDiscount: roundToTwo(
-          (item.unitPrice * item.quantity) * ((100 - discountInfo.discount) / 100)
+          (item.mrp * item.quantity) * ((100 - discountInfo.discount) / 100)
         ),
       };
     });
