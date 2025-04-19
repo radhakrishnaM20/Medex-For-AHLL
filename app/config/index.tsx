@@ -483,6 +483,7 @@ class CONFIG {
 
         procedure: {
           transition: 'Procedure/transition',
+          departmentList: 'Procedure/departments/list',
           addProcedurereport: 'Procedure/addProcedurereport',
           procedureTestByReportId: 'Procedure/procedureTestByReportId',
           procedureTests: 'Procedure/procedureTests',

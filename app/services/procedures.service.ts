@@ -32,7 +32,7 @@ class ProcedureService {
   }
 
   procedureTests(data: any) {
-    const { search, skip, limit, facilityId, status, from, to, orderBillId, conductingDoctorId } = data;
+    const { search, skip, limit, facilityId, status, from, to, orderBillId, conductingDoctorId, orderType } = data;
     // Create a new URLSearchParams object
     const params: any = new URLSearchParams();
     // Append parameters only if they exist
@@ -40,6 +40,7 @@ class ProcedureService {
     if (search) params.append("search", search);
     if (skip) params.append("page", skip);
     if (facilityId) params.append("facilityId", facilityId);
+    if (orderType) params.append("department", orderType);
     if (status) params.append("status", status);
     if (from) params.append("from", from);
     if (to) params.append("to", to);
@@ -58,6 +59,13 @@ class ProcedureService {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.procedure.nextEvents}/${status}`,
+    });
+  }
+
+  getDepartmentsList() {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.procedure.departmentList}`,
     });
   }
   

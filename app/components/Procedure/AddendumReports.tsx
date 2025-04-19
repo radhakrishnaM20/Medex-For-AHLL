@@ -117,6 +117,7 @@ const AddendumComponent = () => {
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
+  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -350,8 +351,7 @@ const AddendumComponent = () => {
           style={{ width: "200px" }}
           className="rounded-md shadow-sm text-sm"
           options={[
-            // { label: "Retail", value: "pharmacy" },
-            // { label: "Corporate", value: "pharmacy-sponsor" },
+            ...departments
           ]}
         ></Select>
         <Select
@@ -465,7 +465,11 @@ const AddendumComponent = () => {
   }
 
   useEffect(() => {
-    (() => {
+    (async() => {
+      let departs: any = await procedureService.getDepartmentsList();
+      let data: any = departs.data.data.departments;
+      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
+      setDepartments(data);
       debouncedFetchProcedures({
         from: filters.dateRange[0],
         to: filters.dateRange[1],

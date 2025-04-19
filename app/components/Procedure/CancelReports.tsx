@@ -1,4 +1,5 @@
 import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   DatePicker,
@@ -9,12 +10,12 @@ import {
   TableProps,
   Tooltip,
 } from "antd";
-import moment from "moment";
 import {
   ArrowCircleRightIcon,
   SearchIcon,
   XIcon,
 } from "@heroicons/react/outline";
+import moment from "moment";
 
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { disableFutureDates, getDirtyValues } from "../../utilities/commons";
@@ -115,6 +116,8 @@ const paginationReducerFn = (state: any, action: any) => {
 const CancelReportsComponent = () => {
   const { Option } = Select;
   const { RangePicker } = DatePicker;
+  const router: NextRouter = useRouter();
+  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -133,6 +136,7 @@ const CancelReportsComponent = () => {
     data.forEach((item: any) => {
       let obj: any = {
         id: item.fulfillmentId,
+        reportId: item.reportId,
         visitId: item.orderInfo.visitDisplayId,
         billNo: item.orderInfo.orderBillId,
         uhid: item.customerInfo.appUserDisplayId,
@@ -166,15 +170,14 @@ const CancelReportsComponent = () => {
         from: dateRange[0],
         to: dateRange[1],
         search: inputSearch,
-        status: CardiologyStatus.PENDING,
-        billType: selectType,
+        status: selectType,
         orderType: orderType,
       };
     } else {
       payload = {
         from: filters.dateRange[0],
         to: filters.dateRange[1],
-        status: CardiologyStatus.PENDING,
+        status: filters.selectType,
         limit: paginationState.pageSize,
         skip: paginationState.currentPage,
       };
@@ -190,7 +193,7 @@ const CancelReportsComponent = () => {
     debouncedFetchProcedures({
       from: filters.dateRange[0],
       to: filters.dateRange[1],
-      status: CardiologyStatus.PENDING,
+      status: filters.selectType,
       limit: paginationState.pageSize,
       skip: paginationState.currentPage,
     });
@@ -270,6 +273,7 @@ const CancelReportsComponent = () => {
                 className="flex items-center justify-center w-20"
                 type="text"
                 icon={<ArrowCircleRightIcon width={24} height={24} />}
+                onClick={() => router.push(`/procedure/procedure?reportId=${record.reportId}&isRequired=false`)}
               ></Button>
             </Tooltip>
         );
@@ -347,25 +351,24 @@ const CancelReportsComponent = () => {
           style={{ width: "200px" }}
           className="rounded-md shadow-sm text-sm"
           options={[
-            { label: "Retail", value: "pharmacy" },
-            { label: "Corporate", value: "pharmacy-sponsor" },
+            ...departments
           ]}
         ></Select>
         <Select
           size="middle"
           value={filterState.selectType}
           allowClear
-          disabled
           popupClassName="overflow-x-auto"
           placeholder="Select Status"
+          disabled
           onChange={(e: any) =>
             filterDispatch({
               type: "selectType",
               value: e === undefined ? null : e,
             })
           }
-          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
-          style={{ width: "160px" }}
+          onSelect={(e) => { debugger; filterDispatch({ type: "selectType", value: e })}}
+          style={{ width: "180px" }}
           className="rounded-md shadow-sm text-sm"
         >
           {selectOptions.map((item) => (
@@ -421,6 +424,28 @@ const CancelReportsComponent = () => {
   const showTotal: PaginationProps["showTotal"] = (total: number) =>
     `Total ${total} items`;
 
+  const handleChange = (page: any, pageSize: any): void => {
+      const { dateRange, inputSearch, selectType, orderType } = filterState;
+      let payload: any = {};
+      if (getDirtyValues(filterState, filters)) {
+        payload = {
+          limit: pageSize,
+          skip: page,
+          from: dateRange[0],
+          to: dateRange[1],
+          search: inputSearch,
+          status: selectType,
+          orderType: orderType
+        };
+      } else {
+        payload = { from: filters.dateRange[0], to: filters.dateRange[1], status: filters.selectType, skip: page, limit: pageSize };
+      }
+      setLoading(true);
+      debouncedFetchProcedures(payload);
+      paginationDispatch({ type: "currentPage", value: page });
+      paginationDispatch({ type: "pageSize", value: pageSize });
+    };
+
   function footer() {
     return (
       <div className="bg-gray-200 p-2">
@@ -431,7 +456,7 @@ const CancelReportsComponent = () => {
           className="flex justify-center"
           responsive={true}
           showTotal={showTotal}
-          //   onChange={handleChange}
+            onChange={handleChange}
           showLessItems={true}
           showSizeChanger
         />
@@ -440,12 +465,15 @@ const CancelReportsComponent = () => {
   }
 
   useEffect(() => {
-    clearFilters();
     (async() => {
-      await debouncedFetchProcedures({
+      let departs: any = await procedureService.getDepartmentsList();
+      let data: any = departs.data.data.departments;
+      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
+      setDepartments(data);
+      debouncedFetchProcedures({
         from: filters.dateRange[0],
         to: filters.dateRange[1],
-        status: CardiologyStatus.PENDING,
+        status: filters.selectType,
         skip: 1,
         limit: 10,
       });

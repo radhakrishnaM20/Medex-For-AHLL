@@ -297,7 +297,7 @@ function StatusActionCenter({
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
               <dd className="text-secondary-900">
-                <StatusBadge status={cardiologyData.status} />
+                <StatusBadge status={cardiologyData?.status} />
               </dd>
             </div>
 
