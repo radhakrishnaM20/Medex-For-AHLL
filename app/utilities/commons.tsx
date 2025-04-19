@@ -387,13 +387,14 @@ export const getTodayDate = () => {
   return new Date().toISOString().split("T")[0];
 };
 
-export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
+export async function convertIntoOrderObj(data: any, referredDoctor?: any, careCenterInfo?: any) {
   let obj = {
     agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",
     cancelInfo: data.cancelInfo || {},
     capAppointmentId: "",
+    careCenterInfo: data?.careCenterInfo || careCenterInfo,
     changelog: data.changelog || [],
     clientId: data.clientId,
     orderRefId: data.orderRefId || "",

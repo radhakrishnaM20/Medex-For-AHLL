@@ -21,6 +21,7 @@ import PharmacyOrdersService from "../../../../../services/pharmacyOrders.servic
 import PharmacyUsersService from "../../../../../services/pharmacyUsers.service";
 import {
   addActiveOrder,
+  addCareCenterInfo,
   addProductsToOrder,
 } from "../../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
@@ -48,14 +49,13 @@ const ProductData = (props: ProductDataPropType) => {
   } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { decodedTokenInfo } = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
+  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   const {
     products,
     customerInfo,
     activeOrder,
     referredDoctor,
+    careCenterInfo,
     selectedAgreement,
   } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
@@ -448,6 +448,10 @@ const ProductData = (props: ProductDataPropType) => {
       });
       if (result?.items_data) {
         let finalProducts: any[] = [];
+        let care_center_info = {
+            storeName: result?.store_name || "", storeTin: result?.store_tin || "", centerTin: result?.care_center_tin || "", DLNo: result?.drug_license || ""
+        };
+        dispatch(addCareCenterInfo(care_center_info));
         let productsList = lineItemsFormat(result.items_data);
         let productQuantites: any = {};
         for (const productItem of productsList) {
@@ -799,7 +803,8 @@ const ProductData = (props: ProductDataPropType) => {
 
         let resultForOrder: any = await convertIntoOrderObj(
           payload,
-          referredDoctor
+          referredDoctor,
+          careCenterInfo
         );
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
         let orderResult: any = await pharmacyOrdersService.getOrders({orderId: result.orderId});
