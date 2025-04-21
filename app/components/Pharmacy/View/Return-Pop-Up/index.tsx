@@ -495,241 +495,121 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }
 
   async function onSubmit(values: any) {
-    setDisableReturn(true);
-    form.validateFields();
-    let totalRefundAmount: number = 0;
-    let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
-    let lineitems: any[] = [];
-    for (let item of lineItemsList) {
-      let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
-      let findQtyValue = values[key];
-      if (findQtyValue) {
-        let amount = findQtyValue * item.mrp;
-        let refundAmount = 0;
-        if (
-          item.discountInfo.isDiscountApplicable &&
-          item.discountInfo.discount > 0
-        ) {
-          if (item.discountInfo.discountType === "RUPEE") {
-            refundAmount =
-              item.totalAfterDiscount * (findQtyValue / item.quantity);
-            totalRefundAmount += refundAmount;
+    try {
+      setDisableReturn(true);
+      form.validateFields();
+      let totalRefundAmount: number = 0;
+      let lineItemsList = JSON.parse(JSON.stringify([...orderInfo.lineItems]));
+      let lineitems: any[] = [];
+      for (let item of lineItemsList) {
+        let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+        let findQtyValue = values[key];
+        if (findQtyValue) {
+          let amount = findQtyValue * item.mrp;
+          let refundAmount = 0;
+          if (
+            item.discountInfo.isDiscountApplicable &&
+            item.discountInfo.discount > 0
+          ) {
+            if (item.discountInfo.discountType === "RUPEE") {
+              refundAmount =
+                item.totalAfterDiscount * (findQtyValue / item.quantity);
+              totalRefundAmount += refundAmount;
+            } else {
+              totalRefundAmount +=
+                amount * ((100 - item.discountInfo.discount) / 100);
+              refundAmount = amount * ((100 - item.discountInfo.discount) / 100);
+            }
           } else {
-            totalRefundAmount +=
-              amount * ((100 - item.discountInfo.discount) / 100);
-            refundAmount = amount * ((100 - item.discountInfo.discount) / 100);
+            totalRefundAmount += amount;
+            refundAmount += amount;
           }
+          let returnedQuantityInfo = {
+            refundQuantity: findQtyValue,
+            status: MedexOrderStatus.PENDING,
+            refundAmount: roundToTwo(refundAmount),
+            raisedBy: loggedInUser.resourceId,
+            raisedAt: moment().unix(),
+          };
+          if (item?.returnedQuantityInfo) {
+            let refundArr = [...item.returnedQuantityInfo];
+            refundArr.push(returnedQuantityInfo);
+            item.returnedQuantityInfo = [...refundArr];
+          } else {
+            item["returnedQuantityInfo"] = [{ ...returnedQuantityInfo }];
+          }
+          lineitems.push({ ...item, status: LineItemStatus.CANCEL_REQUESTED });
         } else {
-          totalRefundAmount += amount;
-          refundAmount += amount;
+          lineitems.push({ ...item });
         }
-        let returnedQuantityInfo = {
-          refundQuantity: findQtyValue,
-          status: MedexOrderStatus.PENDING,
-          refundAmount: roundToTwo(refundAmount),
-          raisedBy: loggedInUser.resourceId,
-          raisedAt: moment().unix(),
-        };
-        if (item?.returnedQuantityInfo) {
-          let refundArr = [...item.returnedQuantityInfo];
-          refundArr.push(returnedQuantityInfo);
-          item.returnedQuantityInfo = [...refundArr];
-        } else {
-          item["returnedQuantityInfo"] = [{ ...returnedQuantityInfo }];
-        }
-        lineitems.push({ ...item, status: LineItemStatus.CANCEL_REQUESTED });
-      } else {
-        lineitems.push({ ...item });
       }
-    }
-    let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
-    if (values.refundMode === "Refundable") {
-      payload.approvalLog.approvalType =
-        ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-      if (values.paymentMode === "neft") {
-        payload.approvalLog.sourceInfo.refundInfo = {
-          ...payload.approvalLog.sourceInfo.refundInfo,
-          accountName: values.accountHolderName,
-          accountNo: values.accountNumber,
-          ifsc: values.ifscCode,
-          bankName: values.bankName,
-          accountType: values.accountType,
-          paymentMode: values.paymentMode,
-        };
-      } else if (values.paymentMode.includes("upi")) {
-        payload.approvalLog.sourceInfo.refundInfo = {
-          ...payload.approvalLog.sourceInfo.refundInfo,
-          paymentMode: values.paymentMode,
-          referenceNo: values.referenceNo,
-          upiDetails: {
-            referenceNo: values.referenceNo,
+      let payload = convertApprovalHeirarchyObject(orderInfo, lineitems, values);
+      if (values.refundMode === "Refundable") {
+        payload.approvalLog.approvalType =
+          ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+        if (values.paymentMode === "neft") {
+          payload.approvalLog.sourceInfo.refundInfo = {
+            ...payload.approvalLog.sourceInfo.refundInfo,
+            accountName: values.accountHolderName,
+            accountNo: values.accountNumber,
+            ifsc: values.ifscCode,
             bankName: values.bankName,
-          },
-        };
-      } else if (values.paymentMode.includes("card")) {
-        payload.approvalLog.sourceInfo.refundInfo = {
-          ...payload.approvalLog.sourceInfo.refundInfo,
-          paymentMode: values.paymentMode,
-          referenceNo: values.referenceNo,
-          cardDetails: {
+            accountType: values.accountType,
+            paymentMode: values.paymentMode,
+          };
+        } else if (values.paymentMode.includes("upi")) {
+          payload.approvalLog.sourceInfo.refundInfo = {
+            ...payload.approvalLog.sourceInfo.refundInfo,
+            paymentMode: values.paymentMode,
             referenceNo: values.referenceNo,
-            cardType: values.cardType,
-            cardNo: values.cardNo,
-          },
-        };
-      } else {
-        payload.approvalLog.sourceInfo.refundInfo = {
-          ...payload.approvalLog.sourceInfo.refundInfo,
-          paymentMode: values.paymentMode,
-          referenceNo: values.referenceNo,
-        };
-      }
-    }
-    payload.approvalLog.sourceInfo.status =
-      MedexOrderStatus.CANCELLATION_IN_PROGRESS;
-    payload.approvalLog.sourceInfo.refundInfo = {
-      ...payload.approvalLog.sourceInfo.refundInfo,
-      refundMode: values?.refundMode,
-      documents: [
-        ...fileList.map((item: any) => {
-          return { ...item, documentName: item.name };
-        }),
-      ],
-      refundRemarks: values.refundRemarks,
-    };
-    payload.approvalLog.sourceInfo.cancelInfo = {
-      cancelledRequestedAt: moment().unix(),
-      cancelledBy: loggedInUser.resourceId,
-      cancelReason: reasonList.find(
-        (item: any) => item.value === values.refundType
-      ).label,
-      description: "",
-    };
-    payload.approvalLog.sourceInfo.refundableAmount =
-      roundToTwo(totalRefundAmount);
-    payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
-    if (orderInfo.status === "credit_bill") {
-      // Assuming `lineitems` is an array of items and the service call is asynchronous
-      lineitems = await Promise.all(
-        lineitems.map(async (item: any) => {
-          if (item.status === "cancel_requested") {
-            const returnedInfo = item.returnedQuantityInfo;
-            const returnObj = await pharamcyUsersService.returnQtyForItem({
-              order_id: activeOrder.orderRefId,
-              remarks: "return quantity",
-              return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
-              care_center_id:
-                loggedInUser?.decodedTokenInfo.facility.facilityId,
-              return_bill_number: null,
-              item_id: item.itemId,
-              gst_per: item.batchInfo.gstPer,
-              cgst: item.batchInfo.cgst,
-              sgst: item.batchInfo.sgst,
-              igst: item.batchInfo.igst,
-              mrp: item.batchInfo.mrp,
-              unit_cost: item.batchInfo.unitCost,
-              expiry_date: item.batchInfo.expiryDate,
-              batch_no: item.batchInfo.batchNo,
-            });
-            // Update the status of the returned item
-            returnedInfo[returnedInfo.length - 1] = {
-              ...returnedInfo[returnedInfo.length - 1],
-              status: "approved",
-            };
-            // Return a new item with the updated status
-            return { ...item, returnedQuantityInfo: returnedInfo };
-          }
-          // For items that do not require processing, return them unchanged
-          return { ...item };
-        })
-      );
-      let updateOrderObj = {
-        dueAmount:
-          orderInfo?.dueAmount > totalRefundAmount
-            ? roundToTwo(
-                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-              )
-            : roundToTwo(
-                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-              ),
-        lineItems: [...lineitems],
-        refundableAmount:
-          orderInfo?.dueAmount > totalRefundAmount
-            ? roundToTwo(
-                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-              )
-            : roundToTwo(
-                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-              ),
-        customerToPay:
-          orderInfo?.dueAmount > totalRefundAmount
-            ? roundToTwo(
-                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-              )
-            : roundToTwo(
-                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-              ),
-        status: orderInfo.status,
-        refundAmount:
-          orderInfo?.dueAmount > totalRefundAmount
-            ? roundToTwo(
-                roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
-              )
-            : roundToTwo(
-                roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
-              ),
-        cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
-        refundInfo: payload.approvalLog.sourceInfo.refundInfo,
-        changelog: [
-          ...orderInfo.changelog,
-          {
-            status: "Cancelled",
-            updatedBy: loggedInUser.resourceId,
-            emailId: loggedInUser.email,
-            updatedAt: moment().unix(),
-          },
-        ],
-      };
-      let count = 0;
-      lineitems = lineitems.map((item: any) => {
-        if (item.returnedQuantityInfo) {
-          let totalreturnQty = item.returnedQuantityInfo.reduce(
-            (accm: number, child: any) => accm + child.refundQuantity,
-            0
-          );
-          if (totalreturnQty === item.quantity) {
-            count++;
-            return { ...item, status: "cancelled" };
-          } else {
-            return { ...item };
-          }
+            upiDetails: {
+              referenceNo: values.referenceNo,
+              bankName: values.bankName,
+            },
+          };
+        } else if (values.paymentMode.includes("card")) {
+          payload.approvalLog.sourceInfo.refundInfo = {
+            ...payload.approvalLog.sourceInfo.refundInfo,
+            paymentMode: values.paymentMode,
+            referenceNo: values.referenceNo,
+            cardDetails: {
+              referenceNo: values.referenceNo,
+              cardType: values.cardType,
+              cardNo: values.cardNo,
+            },
+          };
+        } else {
+          payload.approvalLog.sourceInfo.refundInfo = {
+            ...payload.approvalLog.sourceInfo.refundInfo,
+            paymentMode: values.paymentMode,
+            referenceNo: values.referenceNo,
+          };
         }
-      });
-      if (count === lineitems.length) {
-        updateOrderObj = {
-          ...updateOrderObj,
-          status: MedexOrderStatus.CANCELLED,
-        };
       }
-      let result: any = await pharamcyOrdersService.updateCreditBillOrder(
-        updateOrderObj,
-        orderInfo.orderId
-      );
-      if (result) {
-        success("Order Returned Successfully");
-        form.resetFields();
-        setShowReturnPopup(false);
-        setTimeout(() => {
-          router.reload();
-        }, 500);
-      }
-    } else {
-      if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
-        payload.approvalLog.sourceInfo.dueAmount = roundToTwo(
-          orderInfo.dueAmount - roundToTwo(totalRefundAmount)
-        );
-        payload.approvalLog.sourceInfo.refundableAmount = 0;
-        payload.approvalLog.sourceInfo.refundAmount = 0;
+      payload.approvalLog.sourceInfo.status =
+        MedexOrderStatus.CANCELLATION_IN_PROGRESS;
+      payload.approvalLog.sourceInfo.refundInfo = {
+        ...payload.approvalLog.sourceInfo.refundInfo,
+        refundMode: values?.refundMode,
+        documents: [
+          ...fileList.map((item: any) => {
+            return { ...item, documentName: item.name };
+          }),
+        ],
+        refundRemarks: values.refundRemarks,
+      };
+      payload.approvalLog.sourceInfo.cancelInfo = {
+        cancelledRequestedAt: moment().unix(),
+        cancelledBy: loggedInUser.resourceId,
+        cancelReason: reasonList.find(
+          (item: any) => item.value === values.refundType
+        ).label,
+        description: "",
+      };
+      payload.approvalLog.sourceInfo.refundableAmount =
+        roundToTwo(totalRefundAmount);
+      payload.approvalLog.sourceInfo.refundAmount = roundToTwo(totalRefundAmount);
+      if (orderInfo.status === "credit_bill") {
         // Assuming `lineitems` is an array of items and the service call is asynchronous
         lineitems = await Promise.all(
           lineitems.map(async (item: any) => {
@@ -738,8 +618,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               const returnObj = await pharamcyUsersService.returnQtyForItem({
                 order_id: activeOrder.orderRefId,
                 remarks: "return quantity",
-                return_qty:
-                  returnedInfo[returnedInfo.length - 1].refundQuantity,
+                return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
                 care_center_id:
                   loggedInUser?.decodedTokenInfo.facility.facilityId,
                 return_bill_number: null,
@@ -759,19 +638,47 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 status: "approved",
               };
               // Return a new item with the updated status
-              return { ...item, status: "cancelled" };
+              return { ...item, returnedQuantityInfo: returnedInfo };
             }
             // For items that do not require processing, return them unchanged
             return { ...item };
           })
         );
         let updateOrderObj = {
-          dueAmount: roundToTwo(
-            orderInfo.dueAmount - roundToTwo(totalRefundAmount)
-          ),
+          dueAmount:
+            orderInfo?.dueAmount > totalRefundAmount
+              ? roundToTwo(
+                  roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+                )
+              : roundToTwo(
+                  roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+                ),
           lineItems: [...lineitems],
-          refundableAmount: 0,
-          refundAmount: 0,
+          refundableAmount:
+            orderInfo?.dueAmount > totalRefundAmount
+              ? roundToTwo(
+                  roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+                )
+              : roundToTwo(
+                  roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+                ),
+          customerToPay:
+            orderInfo?.dueAmount > totalRefundAmount
+              ? roundToTwo(
+                  roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+                )
+              : roundToTwo(
+                  roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+                ),
+          status: orderInfo.status,
+          refundAmount:
+            orderInfo?.dueAmount > totalRefundAmount
+              ? roundToTwo(
+                  roundToTwo(orderInfo.dueAmount) - roundToTwo(totalRefundAmount)
+                )
+              : roundToTwo(
+                  roundToTwo(totalRefundAmount) - roundToTwo(orderInfo.dueAmount)
+                ),
           cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
           refundInfo: payload.approvalLog.sourceInfo.refundInfo,
           changelog: [
@@ -784,15 +691,31 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             },
           ],
         };
-        let result: any = await pharamcyOrdersService.updateOrder(
+        let count = 0;
+        lineitems = lineitems.map((item: any) => {
+          if (item.returnedQuantityInfo) {
+            let totalreturnQty = item.returnedQuantityInfo.reduce(
+              (accm: number, child: any) => accm + child.refundQuantity,
+              0
+            );
+            if (totalreturnQty === item.quantity) {
+              count++;
+              return { ...item, status: "cancelled" };
+            } else {
+              return { ...item };
+            }
+          }
+        });
+        if (count === lineitems.length) {
+          updateOrderObj = {
+            ...updateOrderObj,
+            status: MedexOrderStatus.CANCELLED,
+          };
+        }
+        let result: any = await pharamcyOrdersService.updateCreditBillOrder(
           updateOrderObj,
           orderInfo.orderId
         );
-        let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
-          orderInfo.checkoutId,
-          { lineItems: lineitems }
-        );
-
         if (result) {
           success("Order Returned Successfully");
           form.resetFields();
@@ -802,67 +725,15 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           }, 500);
         }
       } else {
-        payload.approvalLog.sourceInfo.dueAmount = 0;
-        payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(
-          roundToTwo(totalRefundAmount) - orderInfo.dueAmount
-        );
-        payload.approvalLog.sourceInfo.refundAmount = roundToTwo(
-          roundToTwo(totalRefundAmount) - orderInfo.dueAmount
-        );
-        if (values.refundMode === "Refundable") {
-          payload.approvalLog.approvalType =
-            ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
-          if (values.paymentMode === "neft") {
-            payload.approvalLog.sourceInfo.refundInfo = {
-              ...payload.approvalLog.sourceInfo.refundInfo,
-              accountName: values.accountHolderName,
-              accountNo: values.accountNumber,
-              ifsc: values.ifscCode,
-              bankName: values.bankName,
-              accountType: values.accountType,
-              paymentMode: values.paymentMode,
-            };
-          } else if (values.paymentMode.includes("upi")) {
-            payload.approvalLog.sourceInfo.refundInfo = {
-              ...payload.approvalLog.sourceInfo.refundInfo,
-              paymentMode: values.paymentMode,
-              referenceNo: values.referenceNo,
-              upiDetails: {
-                referenceNo: values.referenceNo,
-                bankName: values.bankName,
-              },
-            };
-          } else if (values.paymentMode.includes("card")) {
-            payload.approvalLog.sourceInfo.refundInfo = {
-              ...payload.approvalLog.sourceInfo.refundInfo,
-              paymentMode: values.paymentMode,
-              referenceNo: values.referenceNo,
-              cardDetails: {
-                referenceNo: values.referenceNo,
-                cardType: values.cardType,
-                cardNo: values.cardNo,
-              },
-            };
-          } else {
-            payload.approvalLog.sourceInfo.refundInfo = {
-              ...payload.approvalLog.sourceInfo.refundInfo,
-              paymentMode: values.paymentMode,
-              referenceNo: values.referenceNo,
-            };
-          }
-        }
-        let result = await ordersService.createApprovallog(payload);
-        if (result.data.approvalHierarchyLog.message !== "no approvals found") {
-          let message = result.data.approvalHierarchyLog.message;
-          success(message);
-          form.resetFields();
-          setShowReturnPopup(false);
-          setTimeout(() => {
-            router.reload();
-          }, 500);
-        } else {
-          let lineitemsArr = await Promise.all(
-            payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
+        if (orderInfo.dueAmount - roundToTwo(totalRefundAmount) > 0) {
+          payload.approvalLog.sourceInfo.dueAmount = roundToTwo(
+            orderInfo.dueAmount - roundToTwo(totalRefundAmount)
+          );
+          payload.approvalLog.sourceInfo.refundableAmount = 0;
+          payload.approvalLog.sourceInfo.refundAmount = 0;
+          // Assuming `lineitems` is an array of items and the service call is asynchronous
+          lineitems = await Promise.all(
+            lineitems.map(async (item: any) => {
               if (item.status === "cancel_requested") {
                 const returnedInfo = item.returnedQuantityInfo;
                 const returnObj = await pharamcyUsersService.returnQtyForItem({
@@ -889,17 +760,23 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   status: "approved",
                 };
                 // Return a new item with the updated status
-                return { ...item, status: "cancel_requested" };
+                return { ...item, status: "cancelled" };
               }
               // For items that do not require processing, return them unchanged
               return { ...item };
             })
           );
-          payload.approvalLog.sourceInfo = {
-            ...payload.approvalLog.sourceInfo,
-            lineItems: lineitemsArr,
+          let updateOrderObj = {
+            dueAmount: roundToTwo(
+              orderInfo.dueAmount - roundToTwo(totalRefundAmount)
+            ),
+            lineItems: [...lineitems],
+            refundableAmount: 0,
+            refundAmount: 0,
+            cancelInfo: payload.approvalLog.sourceInfo.cancelInfo,
+            refundInfo: payload.approvalLog.sourceInfo.refundInfo,
             changelog: [
-              ...payload.approvalLog.sourceInfo.changelog,
+              ...orderInfo.changelog,
               {
                 status: "Cancelled",
                 updatedBy: loggedInUser.resourceId,
@@ -907,25 +784,153 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 updatedAt: moment().unix(),
               },
             ],
-            status: MedexOrderStatus.CANCELLED,
           };
           let result: any = await pharamcyOrdersService.updateOrder(
-            payload.approvalLog.sourceInfo,
+            updateOrderObj,
             orderInfo.orderId
           );
-          if (payload.approvalLog.sourceInfo.refundAmount > 0) {
-            let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
-          } 
+          let checkout: any = await checkoutService.updateCheckOutByCheckoutId(
+            orderInfo.checkoutId,
+            { lineItems: lineitems }
+          );
+  
           if (result) {
-            message.success("Order Returned Successfully.", 2);
+            success("Order Returned Successfully");
             form.resetFields();
             setShowReturnPopup(false);
             setTimeout(() => {
               router.reload();
             }, 500);
           }
+        } else {
+          payload.approvalLog.sourceInfo.dueAmount = 0;
+          payload.approvalLog.sourceInfo.refundableAmount = roundToTwo(
+            roundToTwo(totalRefundAmount) - orderInfo.dueAmount
+          );
+          payload.approvalLog.sourceInfo.refundAmount = roundToTwo(
+            roundToTwo(totalRefundAmount) - orderInfo.dueAmount
+          );
+          if (values.refundMode === "Refundable") {
+            payload.approvalLog.approvalType =
+              ApprovalFlowTypes.PHARMACY_REFUND_APPROVAL;
+            if (values.paymentMode === "neft") {
+              payload.approvalLog.sourceInfo.refundInfo = {
+                ...payload.approvalLog.sourceInfo.refundInfo,
+                accountName: values.accountHolderName,
+                accountNo: values.accountNumber,
+                ifsc: values.ifscCode,
+                bankName: values.bankName,
+                accountType: values.accountType,
+                paymentMode: values.paymentMode,
+              };
+            } else if (values.paymentMode.includes("upi")) {
+              payload.approvalLog.sourceInfo.refundInfo = {
+                ...payload.approvalLog.sourceInfo.refundInfo,
+                paymentMode: values.paymentMode,
+                referenceNo: values.referenceNo,
+                upiDetails: {
+                  referenceNo: values.referenceNo,
+                  bankName: values.bankName,
+                },
+              };
+            } else if (values.paymentMode.includes("card")) {
+              payload.approvalLog.sourceInfo.refundInfo = {
+                ...payload.approvalLog.sourceInfo.refundInfo,
+                paymentMode: values.paymentMode,
+                referenceNo: values.referenceNo,
+                cardDetails: {
+                  referenceNo: values.referenceNo,
+                  cardType: values.cardType,
+                  cardNo: values.cardNo,
+                },
+              };
+            } else {
+              payload.approvalLog.sourceInfo.refundInfo = {
+                ...payload.approvalLog.sourceInfo.refundInfo,
+                paymentMode: values.paymentMode,
+                referenceNo: values.referenceNo,
+              };
+            }
+          }
+          let result = await ordersService.createApprovallog(payload);
+          if (result.data.approvalHierarchyLog.message !== "no approvals found") {
+            let message = result.data.approvalHierarchyLog.message;
+            success(message);
+            form.resetFields();
+            setShowReturnPopup(false);
+            setTimeout(() => {
+              router.reload();
+            }, 500);
+          } else {
+            let lineitemsArr = await Promise.all(
+              payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
+                if (item.status === "cancel_requested") {
+                  const returnedInfo = item.returnedQuantityInfo;
+                  const returnObj = await pharamcyUsersService.returnQtyForItem({
+                    order_id: activeOrder.orderRefId,
+                    remarks: "return quantity",
+                    return_qty:
+                      returnedInfo[returnedInfo.length - 1].refundQuantity,
+                    care_center_id:
+                      loggedInUser?.decodedTokenInfo.facility.facilityId,
+                    return_bill_number: null,
+                    item_id: item.itemId,
+                    gst_per: item.batchInfo.gstPer,
+                    cgst: item.batchInfo.cgst,
+                    sgst: item.batchInfo.sgst,
+                    igst: item.batchInfo.igst,
+                    mrp: item.batchInfo.mrp,
+                    unit_cost: item.batchInfo.unitCost,
+                    expiry_date: item.batchInfo.expiryDate,
+                    batch_no: item.batchInfo.batchNo,
+                  });
+                  // Update the status of the returned item
+                  returnedInfo[returnedInfo.length - 1] = {
+                    ...returnedInfo[returnedInfo.length - 1],
+                    status: "approved",
+                  };
+                  // Return a new item with the updated status
+                  return { ...item, status: "cancel_requested" };
+                }
+                // For items that do not require processing, return them unchanged
+                return { ...item };
+              })
+            );
+            payload.approvalLog.sourceInfo = {
+              ...payload.approvalLog.sourceInfo,
+              lineItems: lineitemsArr,
+              changelog: [
+                ...payload.approvalLog.sourceInfo.changelog,
+                {
+                  status: "Cancelled",
+                  updatedBy: loggedInUser.resourceId,
+                  emailId: loggedInUser.email,
+                  updatedAt: moment().unix(),
+                },
+              ],
+              status: MedexOrderStatus.CANCELLED,
+            };
+            let result: any = await pharamcyOrdersService.updateOrder(
+              payload.approvalLog.sourceInfo,
+              orderInfo.orderId
+            );
+            if (payload.approvalLog.sourceInfo.refundAmount > 0) {
+              let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
+            } 
+            if (result) {
+              message.success("Order Returned Successfully.", 2);
+              form.resetFields();
+              setShowReturnPopup(false);
+              setTimeout(() => {
+                router.reload();
+              }, 500);
+            }
+          }
         }
       }
+    } catch (error: any) {
+      console.error(error);
+      message.error(error.message, 5);
     }
   }
 

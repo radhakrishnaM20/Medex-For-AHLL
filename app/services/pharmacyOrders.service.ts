@@ -120,6 +120,7 @@ class PharmacyOrdersService {
       return result.data;
     } catch (error: any) {
       console.error(error);
+      throw new Error('Failed top Create Order');
       return error;
     }
   };
@@ -131,6 +132,7 @@ class PharmacyOrdersService {
       return result.data;
     } catch (error: any) {
       console.error(error);
+      throw new Error('Failed to Create Credit Bill order');
       return error;
     }
   };
@@ -142,6 +144,7 @@ class PharmacyOrdersService {
       return result.data;
     } catch (error: any) {
       console.error(error);
+      throw new Error('Failed to update Order');
       return error;
     }
   };
@@ -153,6 +156,7 @@ class PharmacyOrdersService {
       return result.data;
     } catch (error: any) {
       console.error(error);
+      throw new Error('Failed to update Credit Bill');
       return error;
     }
   };
