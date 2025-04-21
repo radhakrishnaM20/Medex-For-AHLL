@@ -598,7 +598,7 @@ const PharmacyInvoicepdf = ({
                   ?.address
               : "--",
           ],
-          ["Store Name", "--"],
+          ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
         ],
         styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
         theme: "grid",
@@ -619,8 +619,8 @@ const PharmacyInvoicepdf = ({
         margin: { left: marginX + tableWidth },
         tableWidth,
         body: [
-          ["DLNo", "--"],
-          ["GSTIN", facilityInfo.gstin],
+          ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
+          ["GSTIN", facilityInfo.gstin || ""],
           [
             "Bill No",
             objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",

@@ -334,8 +334,8 @@ export function lineItemsFormat(data: any) {
       let obj = {
         batchInfo: {
           batchNo: item.batch_no,
-          mrp: roundToTwo(Number(item.mrp)),
-          unitCost: roundToTwo(Number(item.unit_cost)),
+          mrp: item.mrp,
+          unitCost: (item.unit_cost),
           gstPer: Number(item.gst_per),
           igst: 0,
           sgst: item.igst > 0 ? item.gst_per/2 : item.sgst,
@@ -387,13 +387,14 @@ export const getTodayDate = () => {
   return new Date().toISOString().split("T")[0];
 };
 
-export async function convertIntoOrderObj(data: any, referredDoctor?: any) {
+export async function convertIntoOrderObj(data: any, referredDoctor?: any, careCenterInfo?: any) {
   let obj = {
     agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
     billType: data.billType || "",
     cancelInfo: data.cancelInfo || {},
     capAppointmentId: "",
+    careCenterInfo: data?.careCenterInfo || careCenterInfo,
     changelog: data.changelog || [],
     clientId: data.clientId,
     orderRefId: data.orderRefId || "",
@@ -535,41 +536,6 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
     lineItems.push(obj);
   });
   return { lineItems: lineItems, user: userData };
-}
-
-export function calculateFunction(value: any, type: string) {
-  switch (type) {
-    case "tax": {
-      let count: number = 0;
-      // Calculate tax amount (as a number, not string)
-      let taxAmt: number =
-        Number(value.unit_cost) *
-        (Number(value.gst_per) / 100) *
-        value.quantity;
-      count += taxAmt;
-      return count.toFixed(2); // return the tax amount rounded to 2 decimals
-    }
-
-    case "mrp": {
-      let count: number = 0;
-      // Calculate tax amount (as a number)
-      count += Number(value.unit_cost) * value.quantity;
-      return count.toFixed(2); // return the MRP after subtracting the tax, rounded to 2 decimals
-    }
-
-    case "total": {
-      let count: number = 0;
-      // Calculate tax amount (as a number)
-      let taxAmt: number =
-        Number(value.unit_cost) *
-        (Number(value.gst_per) / 100) *
-        value.quantity;
-      count += taxAmt + Number(value.unit_cost) * value.quantity;
-      return count.toFixed(2); // return the total including tax, rounded to 2 decimals
-    }
-    default:
-      break;
-  }
 }
 
 export function roundToTwo(value: number) {

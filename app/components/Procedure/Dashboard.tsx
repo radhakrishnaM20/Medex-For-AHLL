@@ -38,7 +38,6 @@ const ProcedureDashboardComponent = () => {
       let preferences = getScopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
       let tabPreferences = preferences?.preferenceInfo?.procedureDashBoard?.config;
       let tabsNew = tabLists.filter((item: any) => tabPreferences[item.accessName]);
-      
       setAccessedTabs(tabsNew);
     },[]);
 
@@ -56,6 +55,7 @@ const ProcedureDashboardComponent = () => {
         tabPosition={"top"}
         type="card"
         items={accessedTabs}
+        destroyInactiveTabPane
       />
     </>
   );

@@ -481,6 +481,17 @@ class CONFIG {
           cardiologyTestByFulfillmentId: 'Cardiology/cardiologyTestByfulfillmentDisplayId',
         },
 
+        procedure: {
+          transition: 'Procedure/transition',
+          departmentList: 'Procedure/departments/list',
+          addProcedurereport: 'Procedure/addProcedurereport',
+          procedureTestByReportId: 'Procedure/procedureTestByReportId',
+          procedureTests: 'Procedure/procedureTests',
+          nextEvents: 'Procedure/next-events',
+          machineMetaInfo: 'Procedure/getMetaData',
+          procedureTestByFulfillmentId: 'Procedure/procedureTestByfulfillmentDisplayId',
+        },
+
         invoice: {
           getInvoiceList: 'invoices/list'
         },
