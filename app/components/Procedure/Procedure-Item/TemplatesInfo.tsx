@@ -116,6 +116,8 @@ function TemplatesInfo({
       setLogo(Logo);
     }
   };
+
+  console.log(oneHubUserPreferences);
   // console.log(
   //   cardiologyData?.reportNotes?.length > 0 || apiBody?.reportNotes?.length > 0,
   //   "hello"
@@ -429,7 +431,7 @@ function TemplatesInfo({
   const printAll = () => {
 
     // Opening a new window with the appropriate parameters
-    window.open(`/print/cardiologyPdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${cardiologyData?.facilityInfo?.facilityId}`);
+    window.open(`/print/procedurePdf?reportRefId=${cardiologyData?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${headerAndFooterState}&facilityId=${cardiologyData?.facilityInfo?.facilityId}`);
   };
 
   const editDoctor = () => {
@@ -1162,7 +1164,7 @@ position:absolute;
                 </div>
               </div>
             </div>
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               {
                 isPacs === "true" ? <>
                   <div className="">
@@ -1194,8 +1196,8 @@ position:absolute;
                     <div>
                       {/* {cardiologyData} */}
 
-                      {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                        .isCardiologyChooseTemplateEnable ? (
+                      {oneHubUserPreferences?.preferenceInfo.procedureActions.config
+                        .isProcedureChooseTemplateEnable ? (
                         cardiologyData?.status ===
                           CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||
                           (apiBody?.reportNotes?.length === 0 &&
@@ -1206,7 +1208,7 @@ position:absolute;
                               <Loader />
                             ) : (
                               <button
-                                className="float inline-flex  border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="float inline-flex w-max p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 onClick={editTemplatePreview}
                               >
                                 Choose Template
@@ -1216,7 +1218,7 @@ position:absolute;
                         ) : (
                           <div className="">
                             <button
-                              className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              className="float inline-flex w-max p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                               onClick={editTemplatePreview}
                               disabled={true}
                             >
@@ -1228,12 +1230,12 @@ position:absolute;
                     </div>
 
                     <div>
-                      {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                        .isCardiologyPrintReportEnable ? (
+                      {oneHubUserPreferences?.preferenceInfo.procedureActions.config
+                        .isProcedurePrintReportEnable ? (
                         printButton ? (
                           <div className="">
                             <button
-                              className=" border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              className="w-max p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               onClick={() => printAll()}
                             >
                               Print Report
@@ -1242,7 +1244,7 @@ position:absolute;
                         ) : (
                           <div className="">
                             <button
-                              className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              className="w-max p-2 float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                               onClick={() => printAll()}
                               disabled={true}
                             >
@@ -1252,11 +1254,11 @@ position:absolute;
                         )
                       ) : null}
                     </div>
-                    {oneHubUserPreferences?.preferenceInfo.cardiologyActions.config
-                      .isCardiologyViewRemarksEnable ? (
+                    {oneHubUserPreferences?.preferenceInfo.procedureActions.config
+                      .isProcedureViewRemarksEnable ? (
                       <div className="">
                         <button
-                          className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          className="float w-max p-2 inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           onClick={viewRemarksHandler}
                         >
                           View Remarks

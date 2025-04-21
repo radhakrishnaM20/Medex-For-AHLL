@@ -72,19 +72,19 @@ function StatusActionCenter({
       );
 
       // console.log(
-      //   userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable
+      //   userPreferences?.preferenceInfo?.procedureActions?.config?.isCardiologyCancelTestEnable
       //   , events,
       //   `userPreferencesradiology`
       // );
       if (isPacs === "true") {
-        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyCancelTestEnable === true) {
+        if (userPreferences?.preferenceInfo?.radiologyActions?.config?.isProcedureCancelTestEnable === true) {
           events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED || status === CardiologyStatus?.CANCELLED);
         }
         else {
           events = events?.filter((status: any) => status === CardiologyStatus?.PATIENT_ARRIVED);
         }
       } else {
-        if (userPreferences?.preferenceInfo?.cardiologyActions?.config?.isCardiologyCancelTestEnable === true) {
+        if (userPreferences?.preferenceInfo?.procedureActions?.config?.isProcedureCancelTestEnable === true) {
         }
         else {
           events = events?.filter((status: any) => status !== CardiologyStatus?.CANCELLED);
@@ -92,8 +92,8 @@ function StatusActionCenter({
       }
 
       setUpdateStatusVisible(
-        userPreferences?.preferenceInfo?.cardiologyActions?.config
-          ?.isCardiologyUpdateStatusEnable
+        userPreferences?.preferenceInfo?.procedureActions?.config
+          ?.isProcedureUpdateStatusEnable
       );
     }
     setNextPossibleEvents(events);

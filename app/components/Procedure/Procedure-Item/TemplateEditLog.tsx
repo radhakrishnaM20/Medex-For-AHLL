@@ -198,8 +198,8 @@ function TemplateEditLog({
                     >
                       Updated Notes
                     </th>
-                    {oneHubUserPreferences?.preferenceInfo?.cardiologyActions
-                      ?.config?.isCardiologyEdittemplateEnable ? (
+                    {oneHubUserPreferences?.preferenceInfo?.procedureActions
+                      ?.config?.isProcedureEdittemplateEnable ? (
                       <th
                         scope="col"
                         className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
@@ -259,8 +259,8 @@ function TemplateEditLog({
                           <ShortenedText text={notes?.notes} />
                         </div>
                       </td>
-                      {oneHubUserPreferences?.preferenceInfo?.cardiologyActions
-                        ?.config?.isCardiologyEdittemplateEnable ? (
+                      {oneHubUserPreferences?.preferenceInfo?.procedureActions
+                        ?.config?.isProcedureEdittemplateEnable ? (
                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           <div>
                             {idx === 0 &&
