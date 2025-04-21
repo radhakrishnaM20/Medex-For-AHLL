@@ -549,8 +549,8 @@ const ProductData = (props: ProductDataPropType) => {
           let consumePayload: any = {
             item_id: lineItem.itemId,
             quantity: quantity,
-            mrp: lineItem.mrp,
-            unit_cost: lineItem.unitPrice,
+            mrp: lineItem.batchInfo.mrp,
+            unit_cost: lineItem.batchInfo.unitCost,
             expiry_date: lineItem.batchInfo.expiryDate,
             care_center_id: decodedTokenInfo.facility.facilityId,
             batch_no: lineItem.batchInfo.batchNo,
