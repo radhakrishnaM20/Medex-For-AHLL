@@ -149,6 +149,7 @@ export const SampleTransfer = () => {
       setDateFilters({});
     }
   };
+
   const addDateFilter = async () => {
     const dates = selectedDateRanges;
     let dateFilters;
@@ -175,8 +176,6 @@ export const SampleTransfer = () => {
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
 
   };
-
-  // console.log(dateFilters.from, "date");
 
   const onDaterangeCancel = () => {
     setOpenCalendar(false);

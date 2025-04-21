@@ -97,7 +97,7 @@ function TemplateEditLog({
     if (userPreferences?.length > 0) {
       let Logo = userPreferences?.find(
         (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.PRINT_LOGOS
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.PROCEDURE_PRINT_LOGOS
       );
       setLogo(Logo);
     }

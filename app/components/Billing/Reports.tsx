@@ -51,7 +51,7 @@ const Reports = ({ medexUser }: any) => {
     setLoading(true)
 
     let body = {
-      visitId: contest?.additionalParams?.visitDisplayId,
+      visitId: contest?.reportData?.sampleId ? contest?.reportData?.sampleId : contest?.additionalParams?.visitDisplayId,
       fulfillmentDisplayId: contest?.reportRefId,
       withHeader: header
     }
@@ -113,18 +113,18 @@ const Reports = ({ medexUser }: any) => {
                           >
                             Bill No
                           </th>
-                          {/* <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Report Id
-                      </th> */}
-                          {/* <th
-                        scope="col"
-                        className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        Visit Id
-                      </th> */}
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Test Name
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                          >
+                            Sample Id
+                          </th>
                           <th
                             scope="col"
                             className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -165,9 +165,12 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.additionalParams?.orderBillId ? contest?.additionalParams?.orderBillId : contest?.reportRefId}
                                 </td>
 
-                                {/* <td className="text-left py-4 px-3">
-                              {contest?.additionalParams?.visitDisplayId}
-                            </td> */}
+                                <td className="text-left py-4 px-3">
+                                  {contest?.reportData?.test}
+                                </td>
+                                <td className="text-left py-4 px-3">
+                                  {contest?.reportData?.sampleId}
+                                </td>
                                 <td className="text-left py-4 px-3">
                                   {contest.reportType}
                                 </td>

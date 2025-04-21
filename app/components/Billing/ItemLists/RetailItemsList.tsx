@@ -935,9 +935,6 @@ const RetailItemsList = ({
                                   onChange={(e) => {
                                     settingTotalAmount(e, contest, idx);
                                   }}
-                                // onKeyUp={(e) => {
-                                //   consultationFeeEditableValidationHandler(e, contest, idx);
-                                // }}
                                 />
                                 {contest?.baseUnitPrice > contest?.unitPrice ? (
                                   <p className="text-xs py-1 text-red-600">

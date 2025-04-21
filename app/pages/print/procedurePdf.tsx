@@ -35,7 +35,7 @@ export const getServerSideProps = async (context: any) => {
     getData = getDataPromise;
     // console.log(getData,"getDataPromisegetDataPromisegetDataPromise");
     const getScopes = await iamService.getPreferenceByPreferenceType(
-      PREFERENCE_TYPES?.PRINT_LOGOS,
+      PREFERENCE_TYPES?.PROCEDURE_PRINT_LOGOS,
       context?.query?.authToken,
       context?.query?.facilityId
     );
