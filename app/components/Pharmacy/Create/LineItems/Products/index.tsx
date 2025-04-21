@@ -598,7 +598,7 @@ const ProductData = (props: ProductDataPropType) => {
       }
     } catch (error: any) {
       console.error(error);
-      throw Error(error);
+      throw Error(error.message);
     }
   }
 

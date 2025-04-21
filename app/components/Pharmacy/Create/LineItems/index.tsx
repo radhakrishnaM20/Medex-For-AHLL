@@ -49,51 +49,56 @@ const LineItemsComponent = memo(() => {
   const pharmacyOrdersService = new PharmacyOrdersService();
 
   async function clearProduct(record: any) {
-    let productList: any[] = store.getState().pharmacyOrders.products;
-    if (productList.length !== 1) {
-      let returnRecordQty: boolean =
-        await pharmacyUsersService.returnQtyForItem({
-          care_center_id: decodedTokenInfo.facility.facilityId,
-          return_bill_number: null,
-          item_id: record.itemId,
-          return_qty: record.quantity,
-          order_id: activeOrder.orderRefId,
-          remarks: "return quantity",
-          gst_per: record.batchInfo.gstPer,
-          cgst: record.batchInfo.cgst,
-          sgst: record.batchInfo.sgst,
-          igst: record.batchInfo.igst,
-          mrp: record.batchInfo.mrp,
-          unit_cost: record.batchInfo.unitCost,
-          expiry_date: record.batchInfo.expiryDate,
-          batch_no: record.batchInfo.batchNo,
-        });
-      if (returnRecordQty) {
-        console.log(`returned-${record.quantity}`);
-        let filterProds = productList.filter((item: any) => {
-          if (
-            item.itemCode === record.itemCode &&
-            item.batchInfo.batchNo === record.batchInfo.batchNo && item.batchInfo.expiryDate === record.batchInfo.expiryDate && item.batchInfo.unitCost === record.batchInfo.unitCost && item.batchInfo.mrp === record.batchInfo.mrp
-          ) {
-            return false;
+    try {
+      let productList: any[] = store.getState().pharmacyOrders.products;
+      if (productList.length !== 1) {
+        let returnRecordQty: boolean =
+          await pharmacyUsersService.returnQtyForItem({
+            care_center_id: decodedTokenInfo.facility.facilityId,
+            return_bill_number: null,
+            item_id: record.itemId,
+            return_qty: record.quantity,
+            order_id: activeOrder.orderRefId,
+            remarks: "return quantity",
+            gst_per: record.batchInfo.gstPer,
+            cgst: record.batchInfo.cgst,
+            sgst: record.batchInfo.sgst,
+            igst: record.batchInfo.igst,
+            mrp: record.batchInfo.mrp,
+            unit_cost: record.batchInfo.unitCost,
+            expiry_date: record.batchInfo.expiryDate,
+            batch_no: record.batchInfo.batchNo,
+          });
+        if (returnRecordQty) {
+          console.log(`returned-${record.quantity}`);
+          let filterProds = productList.filter((item: any) => {
+            if (
+              item.itemCode === record.itemCode &&
+              item.batchInfo.batchNo === record.batchInfo.batchNo && item.batchInfo.expiryDate === record.batchInfo.expiryDate && item.batchInfo.unitCost === record.batchInfo.unitCost && item.batchInfo.mrp === record.batchInfo.mrp
+            ) {
+              return false;
+            }
+            return true;
+          });
+          let payload: any = {};
+          if (activeOrder && activeOrder?.orderId?.length > 0) {
+            payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
           }
-          return true;
-        });
-        let payload: any = {};
-        if (activeOrder && activeOrder?.orderId?.length > 0) {
-          payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
+          let resultForOrder: any = await convertIntoOrderObj(payload, {});
+          let result = await pharmacyOrdersService.createOrder(resultForOrder);
+          let activeOne = await pharmacyOrdersService.getOrders({ orderId: result.orderId });
+          dispatch(addActiveOrder(activeOne));
+          dispatch(addProductsToOrder(activeOne.lineItems));
         }
-        let resultForOrder: any = await convertIntoOrderObj(payload, {});
-        let result = await pharmacyOrdersService.createOrder(resultForOrder);
-        let activeOne = await pharmacyOrdersService.getOrders({ orderId: result.orderId });
-        dispatch(addActiveOrder(activeOne));
-        dispatch(addProductsToOrder(activeOne.lineItems));
+      } else {
+        message.error(
+          "One line item is required in the order; you cannot leave line items empty.",
+          5
+        );
       }
-    } else {
-      message.error(
-        "One line item is required in the order; you cannot leave line items empty.",
-        5
-      );
+    } catch (error: any) {
+      console.error(error);
+      message.error('Failed to Remove the Line Item', 5);
     }
   }
 
