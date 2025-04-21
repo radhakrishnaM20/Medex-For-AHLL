@@ -93,7 +93,7 @@ class PharmacyUsersService {
        return false;
     } catch (error: any) {
       console.error(error);
-      throw Error('Failed to Consume the Qty',error);
+      throw new Error('Failed to Consume the Qty',error);
     }
   };
 
@@ -112,7 +112,7 @@ class PharmacyUsersService {
        return false;
     } catch (error: any) {
       console.error(error);
-      throw Error( 'Failed to Return the Qty',error);
+      throw new Error( 'Failed to Return the Qty',error);
     }
   }
 
