@@ -319,7 +319,7 @@ function TransferSamplesPage() {
     try {
       const response = await ordersService.getUHIDfromSequenceNumber(
         loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        "SAMPLE_TYPE",databyOrderId?.orderData?.customerInfo?.appUserDisplayId, 
+        "SAMPLE_TYPE", databyOrderId?.orderData?.customerInfo?.appUserDisplayId,
         databyOrderId?.orderData?.customerInfo?.fullName
       );
 
@@ -504,7 +504,7 @@ function TransferSamplesPage() {
     });
 
     await phleboservice
-      .collectSample(body,sampleStatus)
+      .collectSample(body, sampleStatus)
       .then((response: any) => { })
       .catch((err) => {
         const message = `Error Updating fulfillment status`;
@@ -1223,8 +1223,26 @@ function TransferSamplesPage() {
     }
   }
 
-  const ReSendSamples = async () => {
+  const ReSendLabSamplesToITDOSE = async () => {
     setLoading(true)
+    if (collectedIds?.length === 0) {
+      setAlertMessage("Please select Test(s).");
+      setOpen(true);
+      setLoading(false);
+      return;
+    }
+    debugger;
+    for (let objcol of collectedIds) {
+      debugger;
+      if (getOrders?.filter((contest) => ((contest?.sampleId === null || contest?.sampleId === "") && contest?.sampleCollectionItemId === objcol))?.length > 0) {
+        setAlertMessage("Kindly unselect the tests that are missing a sample Id");
+        setOpen(true);
+        setLoading(false);
+        return;
+      }
+    }
+
+
     let updatedSamples: any = await phleboservice.resendSamplesByBillNo(collectedIds)
     // console.log(updatedSamples, "updatedSamples")
     const message = updatedSamples?.data?.message;
@@ -1242,10 +1260,10 @@ function TransferSamplesPage() {
     }
   }
 
-  const selectAllLabSample = (e,getOrders) => {
-    // console.log(getOrders, "getOrders")
+  const selectAllLabSample = (e, getOrders) => {
+    console.log(getOrders, "getOrders")
     if (e?.target?.checked) {
-      const allIds = getOrders.map(contest => contest.sampleCollectionItemId);
+      const allIds = getOrders?.map(contest => contest.sampleCollectionItemId);
       setCollectedIds(allIds);
     } else {
       setCollectedIds([]);
@@ -1338,7 +1356,7 @@ function TransferSamplesPage() {
                 <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
                   <button
                     className="bg-transparent text-sm hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3"
-                    onClick={ReSendSamples}
+                    onClick={ReSendLabSamplesToITDOSE}
                   >
                     Resend Sample
                   </button>
