@@ -203,8 +203,8 @@ const TemplatesModal = ({
                       ) : (
                         <>
                           {oneHubUserPreferences?.preferenceInfo
-                            ?.cardiologyActions.config
-                            .isCardiologyEdittemplateEnable ? (
+                            ?.procedureActions.config
+                            .isProcedureEdittemplateEnable ? (
                             <>
                               <div className="flex justify-between">
                                 <div>
@@ -217,11 +217,11 @@ const TemplatesModal = ({
                                 </div>
                                 <div>
                                   {oneHubUserPreferences?.preferenceInfo
-                                    .cardiologyActions.config
-                                    .isCardiologySaveTemplateEnable ||
+                                    .procedureActions.config
+                                    .isProcedureSaveTemplateEnable ||
                                     oneHubUserPreferences?.preferenceInfo
-                                      .cardiologyActions.config
-                                      .isCardiologySaveTemplateEnable ? (
+                                      .procedureActions.config
+                                      .isProcedureSaveTemplateEnable ? (
                                     <button
                                       onClick={(event) => {
                                         if (!disableSaveButton) {

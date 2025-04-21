@@ -28,7 +28,7 @@ const tabLists: any[] = [
   { key: "7", label: "Addendum Reports", children: <AddendumComponent />, accessName: "isProcedureAddendumReportsEnable" },
   { key: "8", label: "Amendment Reports", children: <AmendmentComponent />, accessName: "isProcedureAmendmentReportsEnable" },
   { key: "9", label: "Rejected Reports", children: <RejectedReportsComponent />, accessName: "isProcedureRejectedReportsEnable" },
-  { key: "10", label: "Cancel Reports", children: <CancelReportsComponent />, accessName: "" },
+  { key: "10", label: "Cancel Reports", children: <CancelReportsComponent />, accessName: "isProcedureCancelTestEnable" },
 ];
 const ProcedureDashboardComponent = () => {
     const getScopes = useAppSelector((state: RootState) => state.preferences);
@@ -36,8 +36,12 @@ const ProcedureDashboardComponent = () => {
 
     useEffect(() => {
       let preferences = getScopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let cancelTabPreference = preferences?.preferenceInfo?.procedureActions?.config?.isProcedureCancelTestEnable;
       let tabPreferences = preferences?.preferenceInfo?.procedureDashBoard?.config;
       let tabsNew = tabLists.filter((item: any) => tabPreferences[item.accessName]);
+      if (cancelTabPreference) {
+        tabsNew.push({ key: "10", label: "Cancel Reports", children: <CancelReportsComponent />, accessName: "isProcedureCancelTestEnable" });
+      }
       setAccessedTabs(tabsNew);
     },[]);
 
