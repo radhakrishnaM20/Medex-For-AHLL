@@ -3,14 +3,14 @@ import { forwardRef, Fragment, useEffect, useRef, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import TemplateEdit from "./TemplateEdit";
 import moment from "moment";
-import Loader from "../Billing/Loader";
-import { useAppSelector } from "../../redux/hooks";
-import { PREFERENCE_TYPES } from "../../constants";
-import ordersService from "../../services/orders.service";
 import cardiologyService from "../../services/cardiology.service";
 import { toast } from "react-toastify";
-import { CardiologyStatus } from "../../schemaFiles/cardiologySchema";
 import procedureService from "../../../services/procedures.service";
+import Loader from "./Loader";
+import { useAppSelector } from "../../../redux/hooks";
+import { PREFERENCE_TYPES } from "../../../constants";
+import ordersService from "../../../services/orders.service";
+import { CardiologyStatus } from "../../../schemaFiles/cardiologySchema";
 
 const TemplatesPreviewModal = ({
   open,

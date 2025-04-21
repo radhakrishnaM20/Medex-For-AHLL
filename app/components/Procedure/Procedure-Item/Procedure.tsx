@@ -26,10 +26,10 @@ import emrService from "../../../services/emr.service";
 import Model from "../../Billing/model";
 import AlertMesseages from "../../Billing/AlertMesseages";
 import iamService from "../../../services/iam.service";
-import TemplatesInfo from "../../Cardiology/TemplatesInfo";
-import TemplateEditLog from "../../Cardiology/TemplateEditLog";
 import procedureService from "../../../services/procedures.service";
 import StatusActionCenter from "./StatusActionCenter";
+import TemplatesInfo from "./TemplatesInfo";
+import TemplateEditLog from "./TemplateEditLog";
 
 function ProcedureComponent() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);

@@ -18,6 +18,7 @@ import GoBackPopUp from "../../GoBackUp";
 import { dobInEpochToAge, calculateAge } from "../../../utilities/commons";
 import procedureService from "../../../services/procedures.service";
 import StatusBadge from "../../../common/Status/StatusBadge";
+import { HomeIcon, IdentificationIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
 function StatusActionCenter({
   cardiologyData,
@@ -291,9 +292,9 @@ function StatusActionCenter({
 
   return (
     <div className="border-b border-gray-200 ">
-      <div className="border-b border-gray-200 p-2">
+      <div className="border-b border-gray-200 py-2">
         <div className="px-2">
-          <div className="pr-8 grid grid-cols-1 gap-y-4 sm:grid-cols-5">
+          <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-5 items-center">
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-secondary-500">Status</dt>
               <dd className="text-secondary-900">
@@ -301,7 +302,7 @@ function StatusActionCenter({
               </dd>
             </div>
 
-            <div className="sm:col-span-1 ml-[2rem] whitespace-nowrap">
+            <div className="sm:col-span-1 whitespace-nowrap">
               <dt className="text-sm font-medium text-secondary-500">
                 Visit Id
               </dt>
@@ -311,7 +312,7 @@ function StatusActionCenter({
                   : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1 ml-[2rem] whitespace-nowrap">
+            <div className="sm:col-span-1 whitespace-nowrap">
               <dt className="text-sm font-medium text-secondary-500">
                 Bill No
               </dt>
@@ -321,20 +322,19 @@ function StatusActionCenter({
                   : "--"}
               </dd>
             </div>
-            <div className="sm:col-span-1"></div>
             {/* {console.log("updateStatusVisible", cardiologyData)} */}
-            <div className="flex">
-              <div className="-ml-[16rem] -mt-[1rem]">
+            <div className="flex items-center gap-2">
+              <div className="">
                 {
                   cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.subStatus ?
-                    <td className="whitespace-nowrap text-left px-3 py-6 text-sm text-gray-500">
+                    <td className="whitespace-nowrap text-left text-sm text-gray-500">
                       {
                         cardiologyData?.statusLog[
                           cardiologyData?.statusLog?.length - 1
                         ].subStatus
                       }
                     </td> :
-                    <td className="whitespace-nowrap text-left px-3 py-4 text-sm text-gray-500">
+                    <td className="whitespace-nowrap text-left text-sm text-gray-700">
                       <div className="">
                         <select
                           className="w-48 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
@@ -398,7 +398,7 @@ function StatusActionCenter({
                         <Loader />
                       ) : (
                         <select id="reportStatus"
-                          className="z-10 ml-[1rem] w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 rounded-lg shadow dark:bg-gray-700"
+                          className="z-10 w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 border-gray-300 rounded-lg shadow dark:bg-gray-700"
                           onChange={(e) => updateStatus(e)}
                         >
                           <option key={0} value="" hidden>
@@ -421,17 +421,18 @@ function StatusActionCenter({
       </div>
 
       <div className="bg-surface">
-        <div className=" px-4 py-4">
+        <div className=" px-4 py-2">
           <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-4">
             <div>
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Customer
                 </dt>
-                <dd className="mt-1 text-sm text-secondary-900">
+                <dd className="flex flex-col text-md font-semibold text-secondary-900">
                   {cardiologyData?.customerInfo?.fullName
                     ? cardiologyData?.customerInfo?.fullName
                     : "--"}{" "}
+                    <span className="text-xs font-normal">
                   (
                   {calculateAge(cardiologyData?.customerInfo?.appUserInfo?.ageDay,cardiologyData?.customerInfo?.appUserInfo?.ageMonth,cardiologyData?.customerInfo?.appUserInfo?.ageYear)
                   }{" "}
@@ -440,6 +441,7 @@ function StatusActionCenter({
                     ? cardiologyData?.customerInfo?.gender
                     : "--"}
                   )
+                    </span>
                 </dd>
               </div>
               <div className=" grid grid-cols-6">
@@ -542,7 +544,8 @@ function StatusActionCenter({
               <dt className="text-sm font-medium text-secondary-500">
                 Customer Identifier
               </dt>
-              <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+              <dd className="mr-4 text-md font-semibold flex items-center gap-1 underline text-blue-800">
+                <IdentificationIcon width={18} height={18} />
                 <button
                   onClick={() =>
                     Router.push(
@@ -561,17 +564,19 @@ function StatusActionCenter({
               <dt className="text-sm font-medium text-secondary-500">
                 Contact Info
               </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
-                {" "}
+              <dd className="text-sm text-secondary-900 flex flex-col gap-1">
+                <div className="flex items-center gap-1">
+                  <PhoneIcon width={16} height={16} />
                 {cardiologyData?.customerInfo?.phone
                   ? cardiologyData?.customerInfo?.phone
-                  : "--"}{" "}
-                <span className="lg:break-all">
+                  : "--"}
+                </div>
+                <div className="flex items-center gap-1">
+                  <MailIcon width={16} height={16} />
                   {cardiologyData?.customerInfo?.email
-                    ? cardiologyData?.customerInfo?.customerInfo
-                      ?.email
+                    ? cardiologyData?.customerInfo?.email
                     : "--"}
-                </span>
+                </div>
               </dd>
             </div>
 
@@ -579,7 +584,8 @@ function StatusActionCenter({
               <dt className="text-sm font-medium text-secondary-500">
                 Address
               </dt>
-              <dd className="mt-1 text-sm text-secondary-900">
+              <dd className="mt-1 text-sm flex items-start gap-1 text-secondary-900">
+                <HomeIcon width={24} height={24} />
                 {cardiologyData?.customerInfo?.address
                   ? cardiologyData?.customerInfo?.address
                   : "--"}

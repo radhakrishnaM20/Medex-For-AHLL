@@ -1094,15 +1094,15 @@ position:absolute;
           ></iframe>
         </div>
       </PatientConsentFormModal>
-      <div className="border-b border-gray-200 px-4 ">
-        <div className="border-b border-gray-200 p-2">
-          <div className=" px-2 flex justify-between">
+      <div className="border-b border-gray-200 px-4 py-2">
+        <div className="">
+          <div className="flex justify-between items-center">
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
               <div className="sm:col-span-1">
                 <dt className="text-sm font-medium text-secondary-500">
                   Test Name
                 </dt>
-                <dd className="mt-1 text-sm text-secondary-900">
+                <dd className="text-sm font-semibold text-secondary-700">
                   {cardiologyData?.testName}
                 </dd>
               </div>
@@ -1111,7 +1111,7 @@ position:absolute;
                 <dt className="text-sm font-medium text-secondary-500">
                   Department
                 </dt>
-                <dd className="mt-1 text-sm text-secondary-900">
+                <dd className="text-sm font-semibold text-secondary-700">
                   {cardiologyData?.departmentInfo?.departmentName}
                 </dd>
               </div>
@@ -1121,9 +1121,9 @@ position:absolute;
                   Conducting Doctor
                 </dt>
 
-                <div className="flex">
-                  <div>
-                    <dd className="mt-1 px-1 text-sm text-secondary-900">
+                <div className="flex items-center gap-1">
+                  <div className="flex items-center">
+                    <dd className="text-sm font-semibold m-0 text-secondary-900">
                       {cardiologyData?.conductingDoctorInfo?.conductedByName
                         ? cardiologyData?.conductingDoctorInfo?.conductedByName
                         : "--"}
@@ -1131,7 +1131,7 @@ position:absolute;
                   </div>
                   {cardiologyData?.conductingDoctorInfo?.conductedByName ? (
                     // || (cardiologyData?.status === CardiologyStatus.ASSIGNED_TO_DOCTOR ||cardiologyData?.status === CardiologyStatus.REPORT_REVERTED_FOR_ADDENDUM ||cardiologyData?.status === CardiologyStatus.REPORT_REVERTED_FOR_AMENDMENT) ?
-                    <div>
+                    <div className="flex items-center">
                       <button
                         className="bg-red"
                         onClick={() => editDoctor()}
@@ -1148,7 +1148,7 @@ position:absolute;
                           viewBox="0 0 24 24"
                           strokeWidth="1.5"
                           stroke="currentColor"
-                          className="w-6 h-6"
+                          className="w-5 h-5"
                         >
                           <path
                             strokeLinecap="round"
@@ -1162,7 +1162,7 @@ position:absolute;
                 </div>
               </div>
             </div>
-            <div className="flex justify-between items-end">
+            <div className="flex justify-between items-center">
               {
                 isPacs === "true" ? <>
                   <div className="">
@@ -1206,7 +1206,7 @@ position:absolute;
                               <Loader />
                             ) : (
                               <button
-                                className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                className="float inline-flex  border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                 onClick={editTemplatePreview}
                               >
                                 Choose Template
@@ -1216,7 +1216,7 @@ position:absolute;
                         ) : (
                           <div className="">
                             <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                               onClick={editTemplatePreview}
                               disabled={true}
                             >
@@ -1233,7 +1233,7 @@ position:absolute;
                         printButton ? (
                           <div className="">
                             <button
-                              className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              className=" border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               onClick={() => printAll()}
                             >
                               Print Report
@@ -1242,7 +1242,7 @@ position:absolute;
                         ) : (
                           <div className="">
                             <button
-                              className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
+                              className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md  bg-gray-400  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-300"
                               onClick={() => printAll()}
                               disabled={true}
                             >
@@ -1256,7 +1256,7 @@ position:absolute;
                       .isCardiologyViewRemarksEnable ? (
                       <div className="">
                         <button
-                          className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          className="float inline-flex border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           onClick={viewRemarksHandler}
                         >
                           View Remarks
@@ -1270,7 +1270,7 @@ position:absolute;
               {
                 cardiologyData?.status === CardiologyStatus?.REPORT_CANCELLED ?
                   <>{
-                    <div className="float inline-flex m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    <div className="float inline-flex p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       {
                         cardiologyData?.consentDocumentUrl ?
