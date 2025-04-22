@@ -33,6 +33,7 @@ import {
   tagUserToOrder,
 } from "../../../../redux/slices/pharmacyorders";
 import {
+  compareOrderInfo,
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
   convertResourceDocToReferrals,
@@ -349,138 +350,159 @@ const CustomerDataComponent = () => {
   }
 
   async function CreateOrder(orderType: string): Promise<void> {
-    let payload: any = {
-      clientId: loggedInUser.decodedTokenInfo.azp,
-      facilityInfo: loggedInUser.decodedTokenInfo.facility,
-      transactionSource: TransactionSource.PHARMACY,
-      orderRefId: "",
-      lineItems: products,
-      successCallback: "",
-      failureCallback: "",
-      webhookUrl: pharmacyOrdersService.successCallback(),
-      customerInfo: {
-        ...customerInfo,
-      },
-      checkoutAmount: generateTotal(),
-      checkoutStatus: "Initiated",
-      isAllowPartialPayment: allowBtns.allowPartial,
-      totalDiscountAmount: 0,
-      totalGSTAmount: products.reduce(
-        (acc: any, item: any) => acc + Number(item.taxAmount),
-        0
-      ),
-    };
-    if (activeOrder && activeOrder?.orderId?.length > 0) {
-      payload = { ...payload, ...activeOrder, lineItems: [...products] };
-    }
-    let resultForOrder: any = await convertIntoOrderObj(
-      payload,
-      referredDoctor
-    );
-    if (orderType === "discount_approval") {
-      resultForOrder.status = DiscountStatus.pending;
-    }
-    if (orderType === "creditbill") {
-      let getTotalCreditAmt: any = await pharmacyOrdersService.getOrders({
-        search: customerInfo.phUserId,
-        orderType: "credit_bill",
-      });
-      let amt: any = roundToTwo(
-        getTotalCreditAmt.list.reduce(
-          (accm: number, item: any) => accm + item.totalAfterDiscount,
-          0
-        )
-      );
-      amt += generateTotal();
-      if (amt > allowBtns.creditLimit) {
-        message.error(
-          "Your Self Credit limit is Reached. Clear the Old bills to continue."
-        );
-        return;
-      }
-      resultForOrder.status = "credit_bill";
-      resultForOrder.changelog = [
-        ...resultForOrder.changelog,
-        {
-          status: "Credit_Bill_Created",
-          updatedBy: loggedInUser.email,
-          emailId: loggedInUser.email,
-          updatedAt: moment().unix(),
+    try {
+      await compareOrderInfo(activeOrder);
+      let payload: any = {
+        clientId: loggedInUser.decodedTokenInfo.azp,
+        facilityInfo: loggedInUser.decodedTokenInfo.facility,
+        transactionSource: TransactionSource.PHARMACY,
+        orderRefId: "",
+        lineItems: products,
+        successCallback: "",
+        failureCallback: "",
+        webhookUrl: pharmacyOrdersService.successCallback(),
+        customerInfo: {
+          ...customerInfo,
         },
-      ];
-    }
-    switch (orderType) {
-      case "checkout": {
-        let result = await pharmacyOrdersService.createOrder(resultForOrder);
-        payload.orderRefId = result.orderId;
-        payload.customerInfo = {
-          appUserDisplayId: customerInfo?.appUserDisplayId,
-          customerId: customerInfo?.appUserId,
-          firstName: customerInfo?.appUserInfo?.firstName,
-          lastName: customerInfo?.appUserInfo?.lastName,
-          middleName: customerInfo?.appUserInfo?.middleName,
-          age: customerInfo?.appUserInfo?.dobInEpoch,
-          gender: customerInfo?.appUserInfo?.gender,
-          address: customerInfo?.appUserInfo?.temporaryAddress
-            ? customerInfo?.appUserInfo?.temporaryAddress
-            : customerInfo?.appUserInfo?.permanentAddress,
-          email: customerInfo?.appUserInfo?.email,
-          phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
-        };
-        payload.checkoutAmount = payload.checkoutAmount
-          ? payload.checkoutAmount * 100
-          : payload.totalAmount * 100;
-        payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
-        payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
-        payload.checkoutId = null;
-        let response: any = await checkoutService.paymentCheckoutCreate(
-          payload
-        );
-        if (response) {
-          let updateOrder: any = await pharmacyOrdersService.updateOrder(
-            { checkoutId: response?.data?.checkoutId },
-            result
-          );
-          if (updateOrder) {
-            let link: string = checkoutService.connectRazorpaygateway(
-              response?.data?.checkoutId,
-              customerInfo?.appUserInfo?.mobileNumber,
-              customerInfo?.appUserInfo?.email,
-              customerInfo?.medexUID,
-              customerInfo?.appUserId,
-              "pharmacy"
-            );
-            router.push(link);
-          }
-        }
-        break;
+        checkoutAmount: generateTotal(),
+        checkoutStatus: "Initiated",
+        isAllowPartialPayment: allowBtns.allowPartial,
+        totalDiscountAmount: 0,
+        totalGSTAmount: products.reduce(
+          (acc: any, item: any) => acc + Number(item.taxAmount),
+          0
+        ),
+      };
+      if (activeOrder && activeOrder?.orderId?.length > 0) {
+        payload = { ...payload, ...activeOrder, lineItems: [...products] };
       }
-      case "discount_approval": {
-        let getData: any = await pharmacyOrdersService.getOrders({
-          orderId: activeOrder.orderId,
+      let resultForOrder: any = await convertIntoOrderObj(
+        payload,
+        referredDoctor
+      );
+      if (orderType === "discount_approval") {
+        resultForOrder.status = DiscountStatus.pending;
+      }
+      if (orderType === "creditbill") {
+        let getTotalCreditAmt: any = await pharmacyOrdersService.getOrders({
+          search: customerInfo.phUserId,
+          orderType: "credit_bill",
         });
-        let hierarchyData: any = convertApprovalHeirarchyObject(
-          getData,
-          getData.lineItems
+        let amt: any = roundToTwo(
+          getTotalCreditAmt.list.reduce(
+            (accm: number, item: any) => accm + item.totalAfterDiscount,
+            0
+          )
         );
-        hierarchyData.approvalLog.approvalType =
-          ApprovalType.PHARMACY_DISCOUNT_APPROVAL;
-        if (activeDiscount.planName === "Discretionary Discount") {
-          hierarchyData.approvalLog.approvalType =
-            ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL;
-          hierarchyData.approvalLog["approverInfo"] = {
-            ...activeDiscount.approverInfo,
-          };
-        }
-        let heirarchy: any = await ordersService.createApprovallog(
-          hierarchyData
-        );
-        if (heirarchy && heirarchy?.data?.approvalHierarchyLog?.message !== "no approvals found") {
-          let result = await pharmacyOrdersService.createOrder(resultForOrder);
-          message.success(
-            `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-            2000
+        amt += generateTotal();
+        if (amt > allowBtns.creditLimit) {
+          message.error(
+            "Your Self Credit limit is Reached. Clear the Old bills to continue."
           );
+          return;
+        }
+        resultForOrder.status = "credit_bill";
+        resultForOrder.changelog = [
+          ...resultForOrder.changelog,
+          {
+            status: "Credit_Bill_Created",
+            updatedBy: loggedInUser.email,
+            emailId: loggedInUser.email,
+            updatedAt: moment().unix(),
+          },
+        ];
+      }
+      switch (orderType) {
+        case "checkout": {
+          let result = await pharmacyOrdersService.createOrder(resultForOrder);
+          payload.orderRefId = result.orderId;
+          payload.customerInfo = {
+            appUserDisplayId: customerInfo?.appUserDisplayId,
+            customerId: customerInfo?.appUserId,
+            firstName: customerInfo?.appUserInfo?.firstName,
+            lastName: customerInfo?.appUserInfo?.lastName,
+            middleName: customerInfo?.appUserInfo?.middleName,
+            age: customerInfo?.appUserInfo?.dobInEpoch,
+            gender: customerInfo?.appUserInfo?.gender,
+            address: customerInfo?.appUserInfo?.temporaryAddress
+              ? customerInfo?.appUserInfo?.temporaryAddress
+              : customerInfo?.appUserInfo?.permanentAddress,
+            email: customerInfo?.appUserInfo?.email,
+            phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
+          };
+          payload.checkoutAmount = payload.checkoutAmount
+            ? payload.checkoutAmount * 100
+            : payload.totalAmount * 100;
+          payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
+          payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
+          payload.checkoutId = null;
+          let response: any = await checkoutService.paymentCheckoutCreate(
+            payload
+          );
+          if (response) {
+            let updateOrder: any = await pharmacyOrdersService.updateOrder(
+              { checkoutId: response?.data?.checkoutId },
+              result
+            );
+            if (updateOrder) {
+              let link: string = checkoutService.connectRazorpaygateway(
+                response?.data?.checkoutId,
+                customerInfo?.appUserInfo?.mobileNumber,
+                customerInfo?.appUserInfo?.email,
+                customerInfo?.medexUID,
+                customerInfo?.appUserId,
+                "pharmacy"
+              );
+              router.push(link);
+            }
+          }
+          break;
+        }
+        case "discount_approval": {
+          let getData: any = await pharmacyOrdersService.getOrders({
+            orderId: activeOrder.orderId,
+          });
+          let hierarchyData: any = convertApprovalHeirarchyObject(
+            getData,
+            getData.lineItems
+          );
+          hierarchyData.approvalLog.approvalType =
+            ApprovalType.PHARMACY_DISCOUNT_APPROVAL;
+          if (activeDiscount.planName === "Discretionary Discount") {
+            hierarchyData.approvalLog.approvalType =
+              ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL;
+            hierarchyData.approvalLog["approverInfo"] = {
+              ...activeDiscount.approverInfo,
+            };
+          }
+          let heirarchy: any = await ordersService.createApprovallog(
+            hierarchyData
+          );
+          if (heirarchy && heirarchy?.data?.approvalHierarchyLog?.message !== "no approvals found") {
+            let result = await pharmacyOrdersService.createOrder(resultForOrder);
+            message.success(
+              `${heirarchy?.data?.approvalHierarchyLog?.message}`,
+              2000
+            );
+            if (router.query.orderId) {
+              router.reload();
+            } else {
+              router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
+              setTimeout(() => {
+                router.reload();
+              }, 100); // Delay reload by 100ms (you can adjust this value)
+            }
+          } else {
+            message.error(
+              `${heirarchy?.data?.approvalHierarchyLog?.message}`,
+              2000
+            );
+          }
+          break;
+        }
+        case "draft":
+          let result = await pharmacyOrdersService.createOrder(resultForOrder);
+          message.success("Order Saved as a Draft Successfully.", 2);
           if (router.query.orderId) {
             router.reload();
           } else {
@@ -489,35 +511,19 @@ const CustomerDataComponent = () => {
               router.reload();
             }, 100); // Delay reload by 100ms (you can adjust this value)
           }
-        } else {
-          message.error(
-            `${heirarchy?.data?.approvalHierarchyLog?.message}`,
-            2000
-          );
+          break;
+        case "creditbill": {
+          let result = await pharmacyOrdersService.createOrder(resultForOrder);
+          await pharmacyOrdersService.createCreditBillOrder(result.orderId);
+          message.success("Order Created Successfully.", 2);
+          router.push("/pharmacy/orders");
+          break;
         }
-        break;
+        default:
+          break;
       }
-      case "draft":
-        let result = await pharmacyOrdersService.createOrder(resultForOrder);
-        message.success("Order Saved as a Draft Successfully.", 2);
-        if (router.query.orderId) {
-          router.reload();
-        } else {
-          router.push(`/pharmacy/orders/create?orderId=${result.orderId}`);
-          setTimeout(() => {
-            router.reload();
-          }, 100); // Delay reload by 100ms (you can adjust this value)
-        }
-        break;
-      case "creditbill": {
-        let result = await pharmacyOrdersService.createOrder(resultForOrder);
-        await pharmacyOrdersService.createCreditBillOrder(result.orderId);
-        message.success("Order Created Successfully.", 2);
-        router.push("/pharmacy/orders");
-        break;
-      }
-      default:
-        break;
+    } catch (error: any) {
+      message.error(error.message, 5);
     }
   }
 
@@ -551,50 +557,55 @@ const CustomerDataComponent = () => {
   }
 
   async function cancelDraftOrder() {
-    let payload: any = { ...activeOrder };
-    payload.status = MedexOrderStatus.CANCELLED;
-    payload.lineItems = payload.lineItems.map((item: any) => {
-      return { ...item, status: MedexOrderStatus.CANCELLED };
-    });
-
-    for (const lineItem of payload.lineItems) {
-      await pharmacyUsersService.returnQtyForItem({
-        return_qty: lineItem.quantity,
-        return_bill_number: null,
-        remarks: "return quantity",
-        order_id: activeOrder.orderRefId,
-        care_center_id: loggedInUser.decodedTokenInfo.facility.facilityId,
-        item_id: lineItem.itemId,
-        gst_per: lineItem.batchInfo.gstPer,
-        cgst: lineItem.batchInfo.cgst,
-        sgst: lineItem.batchInfo.sgst,
-        igst: lineItem.batchInfo.igst,
-        mrp: lineItem.batchInfo.mrp,
-        unit_cost: lineItem.batchInfo.unitCost,
-        expiry_date: lineItem.batchInfo.expiryDate,
-        batch_no: lineItem.batchInfo.batchNo,
+    try {
+      await compareOrderInfo(activeOrder);
+      let payload: any = { ...activeOrder };
+      payload.status = MedexOrderStatus.CANCELLED;
+      payload.lineItems = payload.lineItems.map((item: any) => {
+        return { ...item, status: MedexOrderStatus.CANCELLED };
       });
-    }
-    payload.closedInfo = {
-      closedAt: moment().unix(),
-      closedBy: loggedInUser.resourceId,
-    };
-    payload.changelog = [
-      ...payload.changelog,
-      {
-        status: "Cancelled_From_Draft",
-        updatedBy: loggedInUser.email,
-        emailId: loggedInUser.email,
-        updatedAt: moment().unix(),
-      },
-    ];
-    let result: any = await pharmacyOrdersService.updateOrder(
-      { ...payload },
-      payload.orderId
-    );
-    if (result) {
-      message.success("Order Cancelled Successfully", 2);
-      router.push("/pharmacy/orders");
+  
+      for (const lineItem of payload.lineItems) {
+        await pharmacyUsersService.returnQtyForItem({
+          return_qty: lineItem.quantity,
+          return_bill_number: null,
+          remarks: "return quantity",
+          order_id: activeOrder.orderRefId,
+          care_center_id: loggedInUser.decodedTokenInfo.facility.facilityId,
+          item_id: lineItem.itemId,
+          gst_per: lineItem.batchInfo.gstPer,
+          cgst: lineItem.batchInfo.cgst,
+          sgst: lineItem.batchInfo.sgst,
+          igst: lineItem.batchInfo.igst,
+          mrp: lineItem.batchInfo.mrp,
+          unit_cost: lineItem.batchInfo.unitCost,
+          expiry_date: lineItem.batchInfo.expiryDate,
+          batch_no: lineItem.batchInfo.batchNo,
+        });
+      }
+      payload.closedInfo = {
+        closedAt: moment().unix(),
+        closedBy: loggedInUser.resourceId,
+      };
+      payload.changelog = [
+        ...payload.changelog,
+        {
+          status: "Cancelled_From_Draft",
+          updatedBy: loggedInUser.email,
+          emailId: loggedInUser.email,
+          updatedAt: moment().unix(),
+        },
+      ];
+      let result: any = await pharmacyOrdersService.updateOrder(
+        { ...payload },
+        payload.orderId
+      );
+      if (result) {
+        message.success("Order Cancelled Successfully", 2);
+        router.push("/pharmacy/orders");
+      }
+    } catch (error: any) {
+      message.error(error.message, 5);
     }
   }
 

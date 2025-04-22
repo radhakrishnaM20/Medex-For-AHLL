@@ -18,6 +18,7 @@ import { nanoid } from "nanoid";
 import moment from "moment";
 
 import {
+  compareOrderInfo,
   convertApprovalHeirarchyObject,
   convertString,
   returnPaymentType,
@@ -310,7 +311,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
-                  debugger
                   if (record.returnedQuantityInfo) {
                     let presentTotalQty = roundToTwo(record.returnedQuantityInfo.reduce(
                       (accm: number, item: any) => {
@@ -320,7 +320,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                       },
                       0
                     ));
-                    
+
                     if ((value && value > 0) && value <= roundToTwo(record.quantity - presentTotalQty)) {
                       return Promise.resolve();
                     } else {
@@ -536,6 +536,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   async function onSubmit(values: any) {
     try {
+      await compareOrderInfo(activeOrder);
       setDisableReturn(true);
       form.validateFields();
       let totalRefundAmount: number = 0;

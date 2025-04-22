@@ -19,6 +19,7 @@ import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../redux/store";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
 import {
+  compareOrderInfo,
   convertIntoOrderObj,
   lineItemsFormat,
 } from "../../../../utilities/commons";
@@ -50,6 +51,7 @@ const LineItemsComponent = memo(() => {
 
   async function clearProduct(record: any) {
     try {
+      let check = await compareOrderInfo(activeOrder);
       let productList: any[] = store.getState().pharmacyOrders.products;
       if (productList.length !== 1) {
         let returnRecordQty: boolean =

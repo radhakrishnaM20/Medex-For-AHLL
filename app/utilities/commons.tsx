@@ -9,6 +9,7 @@ import {
   DiscountStatus,
 } from "../models/MedexOrder";
 import referralService from "../services/referrals.service";
+import PharmacyOrdersService from "../services/pharmacyOrders.service";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -521,6 +522,19 @@ export async function convertIntoOrderObj(data: any, referredDoctor?: any, careC
   }
   return obj;
 }
+
+export async function compareOrderInfo(activeOrder: any) {
+  try {
+    const pharmacyOrdersService = new PharmacyOrdersService();
+    let orderInfo: any = await pharmacyOrdersService.getOrders({ orderId: activeOrder.orderId });
+    if (activeOrder.metaInfo.updatedAt !== orderInfo.metaInfo.updatedAt) {
+      throw new Error("Invalid Operation. Reload and try again.");
+    }
+  } catch (error: any) {
+    console.error(error);
+    throw new Error("Invalid Operation. Reload and try again.");
+  }
+};
 
 export async function convertOrderObjIntoUserAndOrder(data: any) {
   const pharmacyUsers = new PharmacyUsersService();
