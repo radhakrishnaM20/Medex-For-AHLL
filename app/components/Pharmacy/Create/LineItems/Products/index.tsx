@@ -12,6 +12,7 @@ import {
 
 import DataTable from "../../../../../common/DataTable/DataTableComponent";
 import {
+  compareOrderInfo,
   convertIntoOrderObj,
   getTodayDate,
   lineItemsFormat,
@@ -646,11 +647,11 @@ const ProductData = (props: ProductDataPropType) => {
   // Refactored async function to add/update line items in the order
   async function addLineItemsToOrder(): Promise<void> {
     try {
+      if (activeOrder.orderId) {
+        await compareOrderInfo(activeOrder);
+      }
       let productPayload: any[] = [...store.getState().pharmacyOrders.products];
-      const orderRefId: string =
-        activeOrder && activeOrder?.orderRefId
-          ? activeOrder?.orderRefId
-          : generateId();
+      const orderRefId: string = activeOrder && activeOrder?.orderRefId ? activeOrder?.orderRefId : generateId();
       if (quantities && Object.keys(quantities).length > 0) {
         const consumePromises = Object.keys(quantities).map(async (item) => {
           const [code, batch, expiryDate, unitCost, mrp] = item.split("+");
@@ -661,7 +662,6 @@ const ProductData = (props: ProductDataPropType) => {
                 product.itemCode === itemPresent.itemCode &&
                 product.batchInfo.batchNo === itemPresent.batchInfo.batchNo && product.batchInfo.expiryDate === expiryDate && product.batchInfo.unitCost === unitCost && product.batchInfo.mrp === mrp
             );
-
             // Calculate pricing details
             const pricingDetails = calculatePricingDetails(
               itemPresent.batchInfo.mrp,
@@ -669,7 +669,6 @@ const ProductData = (props: ProductDataPropType) => {
               Number(itemPresent.batchInfo?.gstPer),
               itemPresent.discountInfo
             );
-
             // If item not found in productPayload, create and add new item
             if (findIndex === -1) {
               let newItem = {
