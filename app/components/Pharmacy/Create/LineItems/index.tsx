@@ -51,7 +51,7 @@ const LineItemsComponent = memo(() => {
 
   async function clearProduct(record: any) {
     try {
-      let check = await compareOrderInfo(activeOrder);
+      await compareOrderInfo(activeOrder);
       let productList: any[] = store.getState().pharmacyOrders.products;
       if (productList.length !== 1) {
         let returnRecordQty: boolean =
@@ -101,6 +101,9 @@ const LineItemsComponent = memo(() => {
     } catch (error: any) {
       console.error(error);
       message.error('Failed to Remove the Line Item', 5);
+      setTimeout(() => {
+        router.reload();
+      }, 500);
     }
   }
 
