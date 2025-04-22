@@ -766,7 +766,7 @@ position:absolute;
     }
   }
 </style>
-      <body class="content">
+     <body class="content" style="background: #fff;">
       <div style="overflow-y: scroll; height: 700px;">
           <div id="myNav" class="overlay">
               <div class="overlay-content">
@@ -877,11 +877,6 @@ position:absolute;
         </tr>
     </tfoot>
 </table>
-
-          
-  
-         
-  
           <script>
               var today = new Date().toLocaleString("en-US");
               document.getElementById("todaysDate").textContent = today;
@@ -1272,7 +1267,7 @@ position:absolute;
               {
                 cardiologyData?.status === CardiologyStatus?.REPORT_CANCELLED ?
                   <>{
-                    <div className="float inline-flex p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                    <div className="float inline-flex p-1 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                     >
                       {
                         cardiologyData?.consentDocumentUrl ?
