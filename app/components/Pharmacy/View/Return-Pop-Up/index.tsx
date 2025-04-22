@@ -184,17 +184,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       },
     },
     {
-      title: "Batch No",
-      dataIndex: "batchNo",
-      key: "batchNo",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
-      },
-    },
-    {
-      title: "Expiry Date",
-      dataIndex: "expiryDate",
-      key: "expiryDate",
+      title: "M.R.P.",
+      dataIndex: "mrp",
+      key: "mrp",
       render: (value: any) => {
         return <div style={{ width: "94px" }}>{value}</div>;
       },
@@ -208,11 +200,25 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       },
     },
     {
-      title: "M.R.P.",
-      dataIndex: "mrp",
-      key: "mrp",
-      render: (value: any) => {
-        return <div style={{ width: "94px" }}>{value}</div>;
+      title: "Returned Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "80px" }}>{record?.returnedQuantityInfo?.reduce(
+          (accm: number, i: any) => i.status === "approved" ? accm + i.refundQuantity : accm,
+          0
+        ) || 0}</div>;
+      },
+    },
+    {
+      title: "Balance Quantity",
+      dataIndex: "quantity",
+      key: "quantity",
+      render: (value: any, record: any) => {
+        return <div style={{ width: "80px" }}>{roundToTwo(record.quantity - roundToTwo(record?.returnedQuantityInfo?.reduce(
+          (accm: number, i: any) => i.status === "approved" ? accm + i.refundQuantity : accm,
+          0
+        ) || 0))}</div>;
       },
     },
     {
@@ -234,15 +240,25 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
         const handleInputChange = (newValue: number) => {
           if (record.returnedQuantityInfo) {
-            let presentTotalQty = record.returnedQuantityInfo.reduce(
+            let presentTotalQty = roundToTwo(record.returnedQuantityInfo.reduce(
               (accm: number, item: any) => {
                 return item.status !== "rejected"
                   ? accm + item.refundQuantity
                   : accm + 0;
               },
               0
-            );
-            if (newValue && newValue <= record.quantity - presentTotalQty) {
+            ));
+            if (!newValue && newValue <= 0) {
+              setQuantities((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+              }));
+              setError((prev: any) => ({
+                ...prev,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
+              }));
+              return;
+            } else if (newValue && newValue <= roundToTwo(record.quantity - presentTotalQty)) {
               setQuantities((prev: any) => ({
                 ...prev,
                 [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
@@ -250,6 +266,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
               setError(errObj);
+              return;
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
@@ -259,6 +276,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 ...prev,
                 [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
+              return;
             }
           } else {
             if (newValue && newValue <= record.quantity) {
@@ -269,6 +287,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
               setError(errObj);
+              return;
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
@@ -278,6 +297,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 ...prev,
                 [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: true,
               }));
+              return;
             }
           }
         };
@@ -290,22 +310,24 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 message: "Invalid",
                 validator: (_, value: any) => {
+                  debugger
                   if (record.returnedQuantityInfo) {
-                    let presentTotalQty = record.returnedQuantityInfo.reduce(
+                    let presentTotalQty = roundToTwo(record.returnedQuantityInfo.reduce(
                       (accm: number, item: any) => {
                         return item.status !== "rejected"
                           ? accm + item.refundQuantity
                           : accm + 0;
                       },
                       0
-                    );
-                    if (value && value <= record.quantity - presentTotalQty) {
+                    ));
+                    
+                    if ((value && value > 0) && value <= roundToTwo(record.quantity - presentTotalQty)) {
                       return Promise.resolve();
                     } else {
                       return Promise.reject("Some message here");
                     }
                   } else {
-                    if (value && value <= record.quantity) {
+                    if ((value && value > 0) && value <= record.quantity) {
                       return Promise.resolve();
                     } else {
                       return Promise.reject("Some message here");
@@ -318,9 +340,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
               disabled={disabled}
-              onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
+              precision={2}
+              step={0.01}
+              onChange={(e: any) => handleInputChange(e)}
               style={{ width: "64px" }}
-              min={0.1}
               className={`rounded-md border-gray-200 ${
                 error[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`] &&
                 "border-red-500"
@@ -331,6 +354,22 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             />
           </Form.Item>
         );
+      },
+    },
+    {
+      title: "Batch No",
+      dataIndex: "batchNo",
+      key: "batchNo",
+      render: (value: any) => {
+        return <div style={{ width: "94px" }}>{value}</div>;
+      },
+    },
+    {
+      title: "Expiry Date",
+      dataIndex: "expiryDate",
+      key: "expiryDate",
+      render: (value: any) => {
+        return <div style={{ width: "94px" }}>{value}</div>;
       },
     },
     {
@@ -347,6 +386,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         );
       },
     },
+    
   ];
 
   useEffect(() => {
@@ -852,6 +892,40 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               };
             }
           }
+          let lineitemsArr = await Promise.all(
+            payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
+              if (item.status === "cancel_requested") {
+                const returnedInfo = item.returnedQuantityInfo;
+                const returnObj = await pharamcyUsersService.returnQtyForItem({
+                  order_id: activeOrder.orderRefId,
+                  remarks: "return quantity",
+                  return_qty:
+                    returnedInfo[returnedInfo.length - 1].refundQuantity,
+                  care_center_id:
+                    loggedInUser?.decodedTokenInfo.facility.facilityId,
+                  return_bill_number: null,
+                  item_id: item.itemId,
+                  gst_per: item.batchInfo.gstPer,
+                  cgst: item.batchInfo.cgst,
+                  sgst: item.batchInfo.sgst,
+                  igst: item.batchInfo.igst,
+                  mrp: item.batchInfo.mrp,
+                  unit_cost: item.batchInfo.unitCost,
+                  expiry_date: item.batchInfo.expiryDate,
+                  batch_no: item.batchInfo.batchNo,
+                });
+                // Update the status of the returned item
+                returnedInfo[returnedInfo.length - 1] = {
+                  ...returnedInfo[returnedInfo.length - 1],
+                  status: "approved",
+                };
+                // Return a new item with the updated status
+                return { ...item, status: "cancel_requested" };
+              }
+              // For items that do not require processing, return them unchanged
+              return { ...item };
+            })
+          );
           let result = await ordersService.createApprovallog(payload);
           if (result.data.approvalHierarchyLog.message !== "no approvals found") {
             let message = result.data.approvalHierarchyLog.message;
@@ -862,40 +936,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               router.reload();
             }, 500);
           } else {
-            let lineitemsArr = await Promise.all(
-              payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
-                if (item.status === "cancel_requested") {
-                  const returnedInfo = item.returnedQuantityInfo;
-                  const returnObj = await pharamcyUsersService.returnQtyForItem({
-                    order_id: activeOrder.orderRefId,
-                    remarks: "return quantity",
-                    return_qty:
-                      returnedInfo[returnedInfo.length - 1].refundQuantity,
-                    care_center_id:
-                      loggedInUser?.decodedTokenInfo.facility.facilityId,
-                    return_bill_number: null,
-                    item_id: item.itemId,
-                    gst_per: item.batchInfo.gstPer,
-                    cgst: item.batchInfo.cgst,
-                    sgst: item.batchInfo.sgst,
-                    igst: item.batchInfo.igst,
-                    mrp: item.batchInfo.mrp,
-                    unit_cost: item.batchInfo.unitCost,
-                    expiry_date: item.batchInfo.expiryDate,
-                    batch_no: item.batchInfo.batchNo,
-                  });
-                  // Update the status of the returned item
-                  returnedInfo[returnedInfo.length - 1] = {
-                    ...returnedInfo[returnedInfo.length - 1],
-                    status: "approved",
-                  };
-                  // Return a new item with the updated status
-                  return { ...item, status: "cancel_requested" };
-                }
-                // For items that do not require processing, return them unchanged
-                return { ...item };
-              })
-            );
             payload.approvalLog.sourceInfo = {
               ...payload.approvalLog.sourceInfo,
               lineItems: lineitemsArr,

@@ -137,7 +137,17 @@ const ProductData = (props: ProductDataPropType) => {
             key: "qunatity",
             render(value: any, record: any, index: any) {
               const handleInputChange = (newValue: number) => {
-                if (newValue <= record.batchInfo.availableQuantity) {
+                if (!newValue || newValue <= 0) {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
+                      newValue,
+                  }));
+                  setError((prev: any) => ({
+                    ...prev,
+                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
+                  }));
+                } else if (newValue <= record.batchInfo.availableQuantity) {
                   setQuantities((prev: any) => ({
                     ...prev,
                     [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
@@ -163,9 +173,10 @@ const ProductData = (props: ProductDataPropType) => {
               return (
                 <InputNumber
                   key={index}
-                  onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
+                  onChange={(e: any) => handleInputChange(e)}
                   style={{ width: "64px" }}
-                  min={0.1}
+                  step={0.01}
+                  precision={2}
                   className={`rounded-md border-gray-200 ${
                     error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
                       ? "border-red-500"
@@ -666,7 +677,6 @@ const ProductData = (props: ProductDataPropType) => {
                 quantity: quantities[item],
                 ...pricingDetails,
               };
-
               const consume = await consumeOrReturnQtysForItem(
                 "consume",
                 newItem,
@@ -690,7 +700,7 @@ const ProductData = (props: ProductDataPropType) => {
             } else {
               let consumeRemaining: any;
               let quantityToCheck: number =
-                productPayload[findIndex].quantity - quantities[item];
+              roundToTwo(productPayload[findIndex].quantity - quantities[item]);
               if (quantityToCheck > 0) {
                 // If item exists, handle return and update with new quantity
                 const returnItem = await consumeOrReturnQtysForItem(
