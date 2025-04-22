@@ -524,6 +524,9 @@ const CustomerDataComponent = () => {
       }
     } catch (error: any) {
       message.error(error.message, 5);
+      setTimeout(() => {
+        router.reload();
+      }, 500);
     }
   }
 
@@ -606,6 +609,9 @@ const CustomerDataComponent = () => {
       }
     } catch (error: any) {
       message.error(error.message, 5);
+      setTimeout(() => {
+        router.reload();
+      }, 500);
     }
   }
 

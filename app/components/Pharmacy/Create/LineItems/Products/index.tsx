@@ -837,6 +837,11 @@ const ProductData = (props: ProductDataPropType) => {
     } catch (error: any) {
       console.error(error);
       message.error(`An error occurred: ${error.message}`, 2);
+      if (error.message === "Invalid Operation.") {
+        setTimeout(() => {
+          router.reload();
+        }, 500);
+      }
     }
   }
 

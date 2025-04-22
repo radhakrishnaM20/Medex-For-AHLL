@@ -532,7 +532,7 @@ export async function compareOrderInfo(activeOrder: any) {
     }
   } catch (error: any) {
     console.error(error);
-    throw new Error("Invalid Operation. Reload and try again.");
+    throw new Error("Invalid Operation.");
   }
 };
 

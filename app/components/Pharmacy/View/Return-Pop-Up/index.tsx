@@ -972,6 +972,11 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     } catch (error: any) {
       console.error(error);
       message.error(error.message, 5);
+      if (error.message === "Invalid Operation.") {
+        setTimeout(() => {
+          router.reload();
+        }, 500);
+      }
     }
   }
 
