@@ -68,6 +68,7 @@ function LabSampleCollection() {
       getAhllAppScopes();
     }
   }, [userPreferences]);
+
   const getAhllAppScopes = async () => {
     if (userPreferences?.length > 0) {
       let preferneces = userPreferences?.find(
@@ -93,9 +94,8 @@ function LabSampleCollection() {
   let orderDisplayId = router?.query?.orderDisplayId;
 
   const printAll = async () => {
-    // console.log(`printAllBarcodesArray====>`, printAllBarcodesArray)
 
-    const url = "http://localhost:5050/api/device/GetPrintXpml"
+    const url = process.env.NEXT_PUBLIC_BARCODE_PRINTER_URL || "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
 
     printAllBarcodesArray?.map((print) => {
@@ -112,28 +112,15 @@ function LabSampleCollection() {
           "age": getAgeFromEpoch(print?.customerInfo?.dobInEpoch),
           "Gender": print?.customerInfo?.gender === "Male" ? "M" : (print?.customerInfo?.gender === "Female" ? "F" : "O")
 
-
-          // {`${contest?.sampleType} - ${contest?.department}`.slice(0, 30)}
         })
       }
 
     })
 
-
-    // console.log(`data====>`, data)
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
-    // // printArray();
 
-    // const printContents = document.getElementById("printAllBarcodes").innerHTML;
-    // console.log(printContents, "printContents")
-    // // alert(JSON.stringify(printContents));
-    // // const originalContents = document.body.innerHTML;
-    // document.body.innerHTML = printContents;
-    // window.print();
-    // // document.body.innerHTML = originalContents;
-    // location.reload();
   };
 
   const printOne = async (sample) => {
@@ -207,7 +194,7 @@ function LabSampleCollection() {
     );
     setDataByOrderId({ ...databyOrderId, orderData: res?.data?.order });
   };
- 
+
   let checked: boolean;
 
   const checkAll = (e: any, allSamples: any) => {
@@ -356,80 +343,74 @@ function LabSampleCollection() {
   // console.log(selectedTests, "selectedTests");
 
   const settingBarcodeId = async (sampleStatusType: string) => {
-    setDisableBarCode(()=>true);
+    setDisableBarCode(() => true);
     let samplestatus = false;
-    const currentDate = new Date(); 
+    const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
     const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
 
     for (const selItems of selectedTests) {
       const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
-      // console.log(labSampleCollection?.data?.sampleCollectionItems, "sampleCollectionItemssampleCollectionItems");
-      // if (labSampleCollection?.data?.sampleCollectionItems?.length > 0) {
-      //   if (labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === null || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === undefined || labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId === "") {
 
-      //   } else {
-      //     setAlertMessage("Sample Number already generated.Please refresh the page once....!!!");
-      //     setOpen(true);
-      //     samplestatus = true;
-      //     return;
-      //   }
-      // }
-      if (objSampleType) {
-        const barcodeExist = selectedTests?.filter(
-          (orderSample: any) =>
-            orderSample?.sampleType === selItems?.sampleType &&
-            orderSample?.sampleId !== null
-        );
-        if (barcodeExist?.length > 0) {
-          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
-            if (selItems?.department === "Clinical Pathology") {
-              const nanoId = barcodeId(6);
-              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+      //  console.log(labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId, "sampleCollectionItems");
+      if (!labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId) {
+
+        if (objSampleType) {
+          const barcodeExist = selectedTests?.filter(
+            (orderSample: any) =>
+              orderSample?.sampleType === selItems?.sampleType &&
+              orderSample?.sampleId !== null
+          );
+          if (barcodeExist?.length > 0) {
+            if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+              if (selItems?.department === "Clinical Pathology") {
+                const nanoId = barcodeId(6);
+                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              } else {
+                const nanoId = barcodeId(7);
+                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              }
             } else {
-              const nanoId = barcodeId(7);
-              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              selItems.sampleId = barcodeExist[0]?.sampleId;
             }
           } else {
-            selItems.sampleId = barcodeExist[0]?.sampleId;
-          }
-        } else {
-          if (selItems?.department === "Clinical Pathology") {
-            const nanoId = barcodeId(6);
-            selItems.sampleId = await generateSampleId(selItems?.testId);
-          } else {
-            const nanoId = barcodeId(7);
-            selItems.sampleId = await generateSampleId(selItems?.testId);
-          }
-        }
-
-      } else {
-        const barcodeExist = selectedTests?.filter(
-          (orderSample: any) =>
-            orderSample?.department === selItems?.department &&
-            orderSample?.sampleType === selItems?.sampleType &&
-            orderSample?.sampleId !== null
-        );
-
-        if (barcodeExist?.length > 0) {
-          if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
             if (selItems?.department === "Clinical Pathology") {
               const nanoId = barcodeId(6);
-              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              selItems.sampleId = await generateSampleId(selItems?.testId);
             } else {
               const nanoId = barcodeId(7);
-              selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              selItems.sampleId = await generateSampleId(selItems?.testId);
+            }
+          }
+
+        } else {
+          const barcodeExist = selectedTests?.filter(
+            (orderSample: any) =>
+              orderSample?.department === selItems?.department &&
+              orderSample?.sampleType === selItems?.sampleType &&
+              orderSample?.sampleId !== null
+          );
+
+          if (barcodeExist?.length > 0) {
+            if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+              if (selItems?.department === "Clinical Pathology") {
+                const nanoId = barcodeId(6);
+                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              } else {
+                const nanoId = barcodeId(7);
+                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+              }
+            } else {
+              selItems.sampleId = barcodeExist[0]?.sampleId;
             }
           } else {
-            selItems.sampleId = barcodeExist[0]?.sampleId;
-          }
-        } else {
-          if (selItems?.department === "Clinical Pathology") {
-            const nanoId = barcodeId(6);
-            selItems.sampleId = await generateSampleId(selItems?.testId);
-          } else {
-            const nanoId = barcodeId(7);
-            selItems.sampleId = await generateSampleId(selItems?.testId);
+            if (selItems?.department === "Clinical Pathology") {
+              const nanoId = barcodeId(6);
+              selItems.sampleId = await generateSampleId(selItems?.testId);
+            } else {
+              const nanoId = barcodeId(7);
+              selItems.sampleId = await generateSampleId(selItems?.testId);
+            }
           }
         }
       }
@@ -456,9 +437,9 @@ function LabSampleCollection() {
   const collectSamples = async (sampleStatus) => {
     let body: any[] = [];
     for (const contest of selectedTests) {
-      if(contest?.sampleId===null ||contest?.sampleId===undefined||contest?.sampleId===''||contest?.sampleId===' '){
+      if (contest?.sampleId === null || contest?.sampleId === undefined || contest?.sampleId === '' || contest?.sampleId === ' ') {
 
-      }else{
+      } else {
         body.push({
           sampleCollectionItemId: contest?.sampleCollectionItemId,
           sampleId: contest?.sampleId,
@@ -1800,16 +1781,16 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isGenerateBarcodesEnable && (
-                        disableBarCode===false?
-                        <button
-                          onClick={() => {
-                            settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
-                          }}
-                          type="button"
-                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Generate Barcode
-                        </button>:null
+                        disableBarCode === false ?
+                          <button
+                            onClick={() => {
+                              settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_GENERATED);
+                            }}
+                            type="button"
+                            className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-orange-700 bg-orange-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Generate Barcode
+                          </button> : null
                       )}
                   </div>
                 )}
@@ -1817,17 +1798,17 @@ position:absolute;
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isCollectBarcodesEnable && (
-                        disableBarCode===false?
-                        <button
-                          onClick={() => {
+                        disableBarCode === false ?
+                          <button
+                            onClick={() => {
                               settingBarcodeId(SAMPLE_COLLECTION_STATUS?.SAMPLE_COLLECTED);
-                            
-                          }}
-                          type="button"
-                          className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        >
-                          Generate And Collect Sample
-                        </button> : null
+
+                            }}
+                            type="button"
+                            className="inline-flex items-center p-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-blue-700 bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          >
+                            Generate And Collect Sample
+                          </button> : null
                       )}
                   </div>
                 )}
@@ -2035,7 +2016,7 @@ position:absolute;
                                   name="substatus"
                                   id="substatus"
                                   // value={updatedSampleTestName}
-                                  disabled={contest.status === "cancelled"||contest.status === "sample transferred"}
+                                  disabled={contest.status === "cancelled" || contest.status === "sample transferred"}
                                   onChange={(e) => updatingSampleTypeName(e, contest?.testId, idx)}
                                 >
                                   <option key={contest?.testId} value={contest?.sampleType} selected>{contest?.sampleType}</option>

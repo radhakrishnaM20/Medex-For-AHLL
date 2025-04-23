@@ -1231,9 +1231,7 @@ function TransferSamplesPage() {
       setLoading(false);
       return;
     }
-    debugger;
     for (let objcol of collectedIds) {
-      debugger;
       if (getOrders?.filter((contest) => ((contest?.sampleId === null || contest?.sampleId === "") && contest?.sampleCollectionItemId === objcol))?.length > 0) {
         setAlertMessage("Kindly unselect the tests that are missing a sample Id");
         setOpen(true);

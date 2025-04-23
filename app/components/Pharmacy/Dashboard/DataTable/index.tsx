@@ -162,24 +162,23 @@ const DataTableComponent = () => {
       ),
       fixed: "left",
     },
-    // {
-    //   title: "Order Id",
-    //   dataIndex: "orderDisplayId",
-    //   key: "orderDisplayId",
-    //   render: (value: any, record: any) => (
-    //     <div className="w-32">{record.orderDisplayId}</div>
-    //   ),
-    //   fixed: "left",
-    // },
     {
       title: "Invoice Id",
       dataIndex: "billId",
       key: "billId",
-      render: (value: any, record: any) => (
-        <div className="min-w-20 max-w-44">
+      render: (value: any, record: any) => {
+        function handleRouteChange() {
+          if (record.payment === "new") {
+            router.push(`orders/create?orderId=${record.orderId}`);
+          } else {
+            router.push(`orders/view/${record.orderId}`);
+          }
+        }
+        return (
+        <Button type="text" className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0" onClick={() => handleRouteChange()}>
           {value || "--"}
-        </div>
-      ),
+        </Button>
+      )},
       fixed: "left",
     },
     {
@@ -187,14 +186,29 @@ const DataTableComponent = () => {
       dataIndex: "mobileNumber",
       key: "mobileNumber",
       width: 140,
-      render: (text) => <>{text || "--"}</>,
+      render: (text: string, record: any) => {
+        if (record.prismUHID && record?.prismUHID.length > 0) {
+          return (
+            <Tooltip title={text}>
+              <Button
+                type="text"
+                className="w-32 overflow-hidden text-left text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
+                onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
+                {text}
+              </Button>
+            </Tooltip>
+          );
+        }
+        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+        onClick={() => router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)}>{text}</div>;
+      },
     },
     {
       title: "Date",
       dataIndex: "date",
       key: "date",
       render: (text) => (
-        <div className="min-w-24 w-24">{formatUnixToDDMMYYYY(text)}</div>
+        <div className="min-w-28 w-28">{formatUnixToDDMMYYYYWithTime(text)}</div>
       ),
     },
     {
@@ -206,15 +220,16 @@ const DataTableComponent = () => {
         if (record.prismUHID && record?.prismUHID.length > 0) {
           return (
             <Tooltip title={text}>
-              <div
-                className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+              <Button
+                type="text"
+                className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
                 onClick={() => router.push(`/pharmacy/customers?prismUHID=${record.prismUHID}`)}>
                 {text}
-              </div>
+              </Button>
             </Tooltip>
           );
         }
-        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer"
+        return <div className="w-32 overflow-hidden text-ellipsis whitespace-nowrap text-blue-500 cursor-pointer p-0"
         onClick={() => router.push(`/pharmacy/customers?appUserId=${record.appUserId}`)}>{text}</div>;
       },
     },

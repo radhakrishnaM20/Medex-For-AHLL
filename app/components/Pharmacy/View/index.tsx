@@ -589,7 +589,9 @@ const OrderViewComponent = () => {
                 ) : (
                   <Breadcrumb.Item key={`${orderInfo?.orderDisplayId}`}>
                     <Link href={`/pharmacy/orders/view/${orderInfo?.orderId}`}>
+                    <Tooltip title={orderInfo?.orderRefId}>
                       <span>{orderInfo?.orderDisplayId}</span>
+                    </Tooltip>
                     </Link>
                   </Breadcrumb.Item>
                 )}
@@ -898,7 +900,7 @@ const OrderViewComponent = () => {
                   </Col>
                 </>
               )}
-              {orderInfo.refundAmount > 0.00 && (
+              {creditNoteSum > 0.00 && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>

@@ -58,8 +58,7 @@ RUN echo NEXT_PUBLIC_EMR_CMS_API_TOKEN=c6ca1d3e1f1c25135c241a1e9730540f304bba131
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://65.2.115.179:8080/ >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_API=https://mis.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_REPORTS_SCHEMA=ahll_reports >> .env.local
-
-
+RUN echo NEXT_PUBLIC_BARCODE_PRINTER_URL=http://localhost:5050/api/device/GetPrintXpml >> .env.local
 RUN echo NEXT_PUBLIC_IS_PROHEALTH_ENABLED=1 >> .env.local
 RUN npm run-script build
 

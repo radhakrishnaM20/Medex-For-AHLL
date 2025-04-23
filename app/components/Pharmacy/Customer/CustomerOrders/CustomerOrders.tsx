@@ -17,9 +17,10 @@ import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { formatUnixToDDMMYYYY } from "../../../../utilities/commons";
 
 import "antd/dist/antd.css";
+import StatusBadge from "../../../../common/Status/StatusBadge";
 
 const CustomerOrders = (props: any) => {
-  const { customerInfo } = props;
+  const { customerInfo, type } = props;
   const router: NextRouter = useRouter();
 
   function handleRouteChange(record: any) {
@@ -58,17 +59,66 @@ const CustomerOrders = (props: any) => {
     },
     { key: "lineItems", dataIndex: "lineItems", title: "Line Items", render(value: any) { return <div className="w-20">{value}</div> }  },
     { key: "status", dataIndex: "status", title: "Status", render(value: any) {
-        switch (value) {
-            case "new":
-                return <Badge text="Draft" status="processing" className="border-2 w-max border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md" />
-            case "Discount_Pending":
-            case "partial_paid":
-                return <Badge text={value === "partial_paid" ?"Partial Paid" : "Discount Approval Pending"} color="yellow" className={`border-2 ${value === "partial_paid" ? "w-max" : "w-36"} border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md`} />
-            case "credit_bill":
-                return <Badge color="#a855f7" text={"Self Credit"} className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md" />
-            default:
-                return <></>;
-        }
+      switch (value) {
+        case "Discount_Pending":
+        case "partial_paid":
+          return (
+            <Badge
+              color="yellow"
+              text={
+                value === "partial_paid"
+                  ? "Partial Paid"
+                  : "Discount Approval Pending"
+              }
+              className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${
+                value === "partial_paid" ? "w-max" : "w-36"
+              }`}
+            />
+          );
+        case "credit_bill":
+          return (
+            <Badge
+              color="#a855f7"
+              text={"Self Credit"}
+              className="border-2 border-purple-500 px-2 bg-purple-50 text-purple-500 rounded-md"
+            />
+          );
+        case "Cancellation_In_Progress":
+          return (
+            <Badge
+              status="warning"
+              text="Return In Progress"
+              className="border-2 w-max border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
+            />
+          );
+        case "closed":
+        case "cancelled":
+          return (
+            <Badge
+              status="error"
+              text="Returned"
+              className="border-2 w-max border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
+            />
+          );
+        case "success":
+          return (
+            <Badge
+              status="success"
+              text="Completed"
+              className="border-2 w-max border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
+            />
+          );
+        case "new":
+          return (
+            <Badge
+              status="processing"
+              text="Draft"
+              className="border-2 w-max border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
+            />
+          );
+        default:
+          break;
+      }
     } },
     {
       key: "amountPaid",
@@ -140,7 +190,8 @@ const CustomerOrders = (props: any) => {
   async function fetchProducts() {
     try {
       let result: any = await pharmacyOrdersService.getCustomerDueOrders(
-        customerInfo.appUserInfo.mobileNumber
+        customerInfo.appUserInfo.mobileNumber,
+        type
       );
       let data: any[] = convertDataToTable(result);
       setTableData(data);
@@ -171,13 +222,14 @@ const CustomerOrders = (props: any) => {
   };
 
   return (
+    <>
     <ConfigProvider renderEmpty={renderEmpty}>
       <Table
         columns={columns}
         loading={loading}
         pagination={false}
         dataSource={tableData}
-        scroll={{ y: 500, x: "max-content" }}
+        scroll={{ y: 400, x: "max-content" }}
         locale={{
           emptyText: (
             <Empty
@@ -189,6 +241,7 @@ const CustomerOrders = (props: any) => {
         bordered
       ></Table>
     </ConfigProvider>
+    </>
   );
 };
 

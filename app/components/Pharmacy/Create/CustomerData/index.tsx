@@ -285,7 +285,8 @@ const CustomerDataComponent = () => {
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(
-        customerInfo.appUserInfo.mobileNumber
+        customerInfo.appUserInfo.mobileNumber,
+        "Due"
       );
       if (agreeementsList && agreeementsList.length > 0) {
         setAgreements(
@@ -718,9 +719,11 @@ const CustomerDataComponent = () => {
                       : "/pharmacy/orders/create"
                   } `}
                 >
+                  <Tooltip title={`${activeOrder?.orderRefId}`}>
                   <span>
-                    {activeOrder?.orderId ? "Draft Order" : "New Order"}
+                    {activeOrder?.orderId ? `Draft Order [${activeOrder?.orderDisplayId}]` : "New Order"}
                   </span>
+                  </Tooltip>
                 </Link>
               </Breadcrumb.Item>
             )}
