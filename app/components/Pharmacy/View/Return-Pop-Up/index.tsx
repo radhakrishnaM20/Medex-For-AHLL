@@ -271,7 +271,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               setError((prev: any) => ({
                 ...prev,
@@ -292,7 +292,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
               }));
               setError((prev: any) => ({
                 ...prev,

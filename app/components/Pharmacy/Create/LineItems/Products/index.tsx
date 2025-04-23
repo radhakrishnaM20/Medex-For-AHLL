@@ -129,7 +129,7 @@ const ProductData = (props: ProductDataPropType) => {
             render: (value: any, record: any) => {
               return (
                 <div style={{ width: "94px" }}>
-                  {record.batchInfo.availableQuantity}
+                  {roundToTwo(record.batchInfo.availableQuantity)}
                 </div>
               );
             },
@@ -145,7 +145,7 @@ const ProductData = (props: ProductDataPropType) => {
                 if (!newValue || newValue <= 0 || isNaN(newValue)) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [key]: roundToTwo(newValue),
+                    [key]: newValue || 0,
                   }));
                   setError((prev: any) => ({
                     ...prev,
@@ -168,7 +168,7 @@ const ProductData = (props: ProductDataPropType) => {
                 else {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [key]: roundToTwo(newValue),
+                    [key]: newValue || 0,
                   }));
                   setError((prev: any) => ({
                     ...prev,
@@ -383,7 +383,7 @@ const ProductData = (props: ProductDataPropType) => {
                 else {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [key]: roundToTwo(newValue),
+                    [key]: newValue || 0,
                   }));
                   setError((prev: any) => ({
                     ...prev,
