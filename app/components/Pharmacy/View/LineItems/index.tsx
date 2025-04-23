@@ -25,7 +25,7 @@ const columns: TableColumnsType<any> = [
     dataIndex: "key",
     fixed: "left",
     render(value: any, record: any, index: number) {
-      return <div>{index + 1}</div>;
+      return <div className="w-12">{index + 1}</div>;
     },
   },
   {
@@ -35,16 +35,31 @@ const columns: TableColumnsType<any> = [
     fixed: "left",
     width:240,
   },
-  { key: "itemCode", dataIndex: "itemCode", title: "Item Code" },
+  { key: "itemCode", dataIndex: "itemCode", title: "Item Code", render(value, record, index) {
+    return <div className="w-20">{value}</div>
+  }, },
   { key: "mrp", dataIndex: "mrp", title: "M.R.P.", render(value, record, index) {
     return (
       <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
     )
   }, },
-  { key: "batchNo", dataIndex: "batchNo", title: "Batch No" },
+  { key: "batchNo", dataIndex: "batchNo", title: "Batch No", render(value, record, index) {
+    return <div className="w-20">{value}</div>
+  }, },
   { key: "expiryDate", dataIndex: "expiryDate", title: "Expiry Date" },
-  { key: "quantity", dataIndex: "quantity", title: "Quantity" },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A") },
+  { key: "quantity", dataIndex: "quantity", title: "Quantity", render(value, record, index) {
+    return <div className="w-20">{value}</div>
+  }, },
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => {
+    return (
+      <div className="w-20">
+        {
+          (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A")
+        }
+      </div>
+    )
+  }
+     },
   // { key: "status",  dataIndex: "status", title: "Status", render(value, record, index) {
 
   //   switch (value) {
@@ -62,7 +77,7 @@ const columns: TableColumnsType<any> = [
   //   }
   // }, },
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
-    return <div>{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span>{value.discount}</span></div>: <>{value.discount}%</>}</div>
+    return <div className="w-20">{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span className="w-full">{value.discount}</span></div>: <>{value.discount}%</>}</div>
   }, },
   // { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
   //   return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />
@@ -74,7 +89,7 @@ const columns: TableColumnsType<any> = [
     return <Statistic value={record.batchInfo.sgst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"} />
   }, },
   { key: "taxAfterDiscount", dataIndex: "taxAfterDiscount", title: "Total Tax Amount", render(value, record, index) {
-    return <Statistic prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
+    return <Statistic className="w-20" prefix={"₹"} valueStyle={{ fontSize: "14px" }} value={value} precision={2} />
   }, },
   { key: "totalAfterDiscount", dataIndex: "totalAfterDiscount", title: "Total", fixed: "right", render(value, record, index) {
     return (
@@ -160,7 +175,7 @@ const LineItems = (props: LineItemsProps) => {
         showHeader={true}
         rowKey={(record: any) => `${record.key}`}
         bordered
-        scroll={{ x: "max-content" }}
+        scroll={{ x: "max-content", y: 68 * 5 }}
         pagination={false}
         dataSource={tableData}
         rowClassName={""}
