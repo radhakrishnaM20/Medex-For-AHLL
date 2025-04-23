@@ -898,7 +898,7 @@ const OrderViewComponent = () => {
                   </Col>
                 </>
               )}
-              {orderInfo.refundAmount > 0.00 && (
+              {creditNoteSum > 0.00 && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>
