@@ -1,4 +1,4 @@
-import { useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import { Button, Input, Modal } from "antd";
 
@@ -43,6 +43,7 @@ const CustomerModal = ({
   const appDispatch: AppDispatch = useAppDispatch();
   const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
+  const inputRef = useRef<any>(null);
   const [modalState, dispatch] = useReducer(reducerFn, {
     isLoading: false,
     usersList: [],
@@ -115,6 +116,15 @@ const CustomerModal = ({
     return <></>;
   };
 
+  // Auto-select text when modal opens
+  useEffect(() => {
+    if (isModalOpen && inputRef.current) {
+      // Wait for the modal to render completely
+      setTimeout(() => {
+        inputRef.current.focus({ cursor: 'all' }); // or .select() for full selection
+      }, 100);
+    }
+  }, [isModalOpen]);
   
 
   return (
@@ -127,6 +137,7 @@ const CustomerModal = ({
       >
         <Search
           value={modalState.searchInput}
+          ref={inputRef}
           allowClear
           onChange={(e: any) => {
             dispatch({ type: "input", value: e.target.value });

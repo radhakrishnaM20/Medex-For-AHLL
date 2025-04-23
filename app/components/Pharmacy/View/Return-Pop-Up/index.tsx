@@ -252,7 +252,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (!newValue && newValue <= 0) {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: 0,
               }));
               setError((prev: any) => ({
                 ...prev,
@@ -262,7 +262,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             } else if (newValue && newValue <= roundToTwo(record.quantity - presentTotalQty)) {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
               }));
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
@@ -271,7 +271,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
               }));
               setError((prev: any) => ({
                 ...prev,
@@ -283,7 +283,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             if (newValue && newValue <= record.quantity) {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
               }));
               let errObj = JSON.parse(JSON.stringify(error));
               delete errObj[`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`];
@@ -292,7 +292,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             } else {
               setQuantities((prev: any) => ({
                 ...prev,
-                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: newValue,
+                [`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`]: roundToTwo(newValue),
               }));
               setError((prev: any) => ({
                 ...prev,
@@ -340,8 +340,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             <InputNumber
               key={`${record.itemCode}+${record.batchNo}+${record.expiryDate}+${record.unitCost}+${record.mrp}`}
               disabled={disabled}
-              precision={2}
-              step={0.01}
+              controls={false}
               onChange={(e: any) => handleInputChange(e)}
               style={{ width: "64px" }}
               className={`rounded-md border-gray-200 ${
@@ -376,6 +375,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       title: "Total",
       dataIndex: "netValue",
       key: "netValue",
+      fixed: 'right',
       render: (value: any) => {
         return (
           <Statistic
@@ -544,9 +544,9 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let lineitems: any[] = [];
       for (let item of lineItemsList) {
         let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
-        let findQtyValue = values[key];
+        let findQtyValue = roundToTwo(values[key]);
         if (findQtyValue) {
-          let amount = findQtyValue * item.mrp;
+          let amount = roundToTwo(findQtyValue * item.mrp);
           let refundAmount = 0;
           if (
             item.discountInfo.isDiscountApplicable &&

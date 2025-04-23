@@ -367,7 +367,7 @@ const ReportSignedOffComponent = () => {
               value: e === undefined ? null : e,
             })
           }
-          onSelect={(e) => { debugger; filterDispatch({ type: "selectType", value: e })}}
+          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
           style={{ width: "180px" }}
           className="rounded-md shadow-sm text-sm"
         >

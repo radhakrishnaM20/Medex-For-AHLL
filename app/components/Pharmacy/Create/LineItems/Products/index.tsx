@@ -50,7 +50,9 @@ const ProductData = (props: ProductDataPropType) => {
   } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
-  const { decodedTokenInfo } = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const { decodedTokenInfo } = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   const {
     products,
     customerInfo,
@@ -138,48 +140,53 @@ const ProductData = (props: ProductDataPropType) => {
             key: "qunatity",
             render(value: any, record: any, index: any) {
               const handleInputChange = (newValue: number) => {
-                if (!newValue || newValue <= 0) {
+                const key = `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`;
+                // If invalid or non-positive
+                if (!newValue || newValue <= 0 || isNaN(newValue)) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
-                      newValue,
+                    [key]: roundToTwo(newValue),
                   }));
                   setError((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
+                    [key]: true,
                   }));
-                } else if (newValue <= record.batchInfo.availableQuantity) {
+                }
+                // If within available quantity
+                else if (newValue <= record.batchInfo.availableQuantity) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
-                      newValue,
+                    [key]: roundToTwo(newValue),
                   }));
-                  let errObj = JSON.parse(JSON.stringify(error));
-                  delete errObj[
-                    `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
-                  ];
-                  setError(errObj);
-                } else {
+
+                  // Remove error for this key
+                  const updatedError = { ...error };
+                  delete updatedError[key];
+                  setError(updatedError);
+                }
+                // If exceeds available quantity
+                else {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
-                      newValue,
+                    [key]: roundToTwo(newValue),
                   }));
                   setError((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
+                    [key]: true,
                   }));
                 }
               };
+
               return (
                 <InputNumber
                   key={index}
+                  controls={false}
                   onChange={(e: any) => handleInputChange(e)}
                   style={{ width: "64px" }}
-                  step={0.01}
-                  precision={2}
                   className={`rounded-md border-gray-200 ${
-                    error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
+                    error[
+                      `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
+                    ]
                       ? "border-red-500"
                       : ""
                   }`}
@@ -348,38 +355,53 @@ const ProductData = (props: ProductDataPropType) => {
             key: "qunatity",
             render(value: any, record: any, index: any) {
               const handleInputChange = (newValue: number) => {
-                if (newValue <= record.batchInfo.availableQuantity) {
+                const key = `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`;
+                // If invalid or non-positive
+                if (!newValue || newValue <= 0 || isNaN(newValue)) {
                   setQuantities((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
-                      newValue,
-                  }));
-                  let errObj = JSON.parse(JSON.stringify(error));
-                  delete errObj[
-                    `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
-                  ];
-                  setError(errObj);
-                } else {
-                  setQuantities((prev: any) => ({
-                    ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]:
-                      newValue,
+                    [key]: newValue || 0,
                   }));
                   setError((prev: any) => ({
                     ...prev,
-                    [`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]: true,
+                    [key]: true,
+                  }));
+                }
+                // If within available quantity
+                else if (newValue <= record.batchInfo.availableQuantity) {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [key]: roundToTwo(newValue),
+                  }));
+
+                  // Remove error for this key
+                  const updatedError = { ...error };
+                  delete updatedError[key];
+                  setError(updatedError);
+                }
+                // If exceeds available quantity
+                else {
+                  setQuantities((prev: any) => ({
+                    ...prev,
+                    [key]: roundToTwo(newValue),
+                  }));
+                  setError((prev: any) => ({
+                    ...prev,
+                    [key]: true,
                   }));
                 }
               };
+
               return (
                 <InputNumber
                   key={index}
-                  keyboard={true}
-                  onChange={(e: any) => handleInputChange(e === null ? 0.1 : e)}
+                  controls={false}
+                  onChange={(e: any) => handleInputChange(e)}
                   style={{ width: "64px" }}
-                  min={0.1}
                   className={`rounded-md border-gray-200 ${
-                    error[`${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`]
+                    error[
+                      `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`
+                    ]
                       ? "border-red-500"
                       : ""
                   }`}
@@ -461,7 +483,10 @@ const ProductData = (props: ProductDataPropType) => {
       if (result?.items_data) {
         let finalProducts: any[] = [];
         let care_center_info = {
-            storeName: result?.store_name || "", storeTin: result?.store_tin || "", centerTin: result?.care_center_tin || "", DLNo: result?.drug_license || ""
+          storeName: result?.store_name || "",
+          storeTin: result?.store_tin || "",
+          centerTin: result?.care_center_tin || "",
+          DLNo: result?.drug_license || "",
         };
         dispatch(addCareCenterInfo(care_center_info));
         let productsList = lineItemsFormat(result.items_data);
@@ -484,7 +509,10 @@ const ProductData = (props: ProductDataPropType) => {
           let existingProduct: any = products.find(
             (product: any) =>
               product.itemCode === item.itemCode &&
-              product.batchInfo.batchNo === item.batchInfo.batchNo && product.batchInfo.expiryDate === item.batchInfo.expiryDate && item.batchInfo.unitCost === product.batchInfo.unitCost && item.batchInfo.mrp === product.batchInfo.mrp
+              product.batchInfo.batchNo === item.batchInfo.batchNo &&
+              product.batchInfo.expiryDate === item.batchInfo.expiryDate &&
+              item.batchInfo.unitCost === product.batchInfo.unitCost &&
+              item.batchInfo.mrp === product.batchInfo.mrp
           );
           if (existingProduct) {
             productQuantites[
@@ -514,10 +542,13 @@ const ProductData = (props: ProductDataPropType) => {
           }
           finalProducts.push(item);
         }
-        finalProducts = finalProducts.filter((item: any) => item.batchInfo.availableQuantity);
+        finalProducts = finalProducts.filter(
+          (item: any) => item.batchInfo.availableQuantity
+        );
         products.forEach((item: any) => {
-          productQuantites[`${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`] =
-            item.quantity;
+          productQuantites[
+            `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`
+          ] = item.quantity;
         });
         setQuantities(productQuantites);
         setAvailableProducts(finalProducts);
@@ -651,16 +682,30 @@ const ProductData = (props: ProductDataPropType) => {
         await compareOrderInfo(activeOrder);
       }
       let productPayload: any[] = [...store.getState().pharmacyOrders.products];
-      const orderRefId: string = activeOrder && activeOrder?.orderRefId ? activeOrder?.orderRefId : generateId();
+      const orderRefId: string =
+        activeOrder && activeOrder?.orderRefId
+          ? activeOrder?.orderRefId
+          : generateId();
       if (quantities && Object.keys(quantities).length > 0) {
         const consumePromises = Object.keys(quantities).map(async (item) => {
           const [code, batch, expiryDate, unitCost, mrp] = item.split("+");
-          const itemPresent: any = availableProducts.find((product: any) => product.itemCode === code && product.batchInfo?.batchNo === batch && product.batchInfo.expiryDate === expiryDate && product.batchInfo.unitCost === unitCost && product.batchInfo.mrp === mrp) || null;
+          const itemPresent: any =
+            availableProducts.find(
+              (product: any) =>
+                product.itemCode === code &&
+                product.batchInfo?.batchNo === batch &&
+                product.batchInfo.expiryDate === expiryDate &&
+                product.batchInfo.unitCost === unitCost &&
+                product.batchInfo.mrp === mrp
+            ) || null;
           if (itemPresent && quantities[item] > 0) {
             const findIndex = productPayload.findIndex(
               (product: any) =>
                 product.itemCode === itemPresent.itemCode &&
-                product.batchInfo.batchNo === itemPresent.batchInfo.batchNo && product.batchInfo.expiryDate === expiryDate && product.batchInfo.unitCost === unitCost && product.batchInfo.mrp === mrp
+                product.batchInfo.batchNo === itemPresent.batchInfo.batchNo &&
+                product.batchInfo.expiryDate === expiryDate &&
+                product.batchInfo.unitCost === unitCost &&
+                product.batchInfo.mrp === mrp
             );
             // Calculate pricing details
             const pricingDetails = calculatePricingDetails(
@@ -698,8 +743,9 @@ const ProductData = (props: ProductDataPropType) => {
               }
             } else {
               let consumeRemaining: any;
-              let quantityToCheck: number =
-              roundToTwo(productPayload[findIndex].quantity - quantities[item]);
+              let quantityToCheck: number = roundToTwo(
+                productPayload[findIndex].quantity - quantities[item]
+              );
               if (quantityToCheck > 0) {
                 // If item exists, handle return and update with new quantity
                 const returnItem = await consumeOrReturnQtysForItem(
@@ -816,7 +862,9 @@ const ProductData = (props: ProductDataPropType) => {
           careCenterInfo
         );
         let result = await pharmacyOrdersService.createOrder(resultForOrder);
-        let orderResult: any = await pharmacyOrdersService.getOrders({orderId: result.orderId});
+        let orderResult: any = await pharmacyOrdersService.getOrders({
+          orderId: result.orderId,
+        });
         dispatch(addActiveOrder(orderResult));
         if (modalType === "lead") {
           let updateLeadInfo: any = await pharmacyOrdersService.updateEMRLead({
@@ -885,11 +933,31 @@ const ProductData = (props: ProductDataPropType) => {
   function renderQuantity(): number {
     let count: number = 0;
     availableProducts.forEach((product: any) => {
-      count += quantities[product.itemCode + "+" + product.batchInfo.batchNo + "+" + product.batchInfo.expiryDate + "+" + product.batchInfo.unitCost + "+" + product.batchInfo.mrp]
-        ? quantities[product.itemCode + "+" + product.batchInfo.batchNo + "+" + product.batchInfo.expiryDate + "+" + product.batchInfo.unitCost + "+" + product.batchInfo.mrp]
+      count += quantities[
+        product.itemCode +
+          "+" +
+          product.batchInfo.batchNo +
+          "+" +
+          product.batchInfo.expiryDate +
+          "+" +
+          product.batchInfo.unitCost +
+          "+" +
+          product.batchInfo.mrp
+      ]
+        ? quantities[
+            product.itemCode +
+              "+" +
+              product.batchInfo.batchNo +
+              "+" +
+              product.batchInfo.expiryDate +
+              "+" +
+              product.batchInfo.unitCost +
+              "+" +
+              product.batchInfo.mrp
+          ]
         : 0;
     });
-    return count;
+    return roundToTwo(count);
   }
 
   function renderHeader() {
