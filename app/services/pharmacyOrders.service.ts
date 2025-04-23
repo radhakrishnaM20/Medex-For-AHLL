@@ -87,9 +87,9 @@ class PharmacyOrdersService {
   }
 
   // get customer due orders list
-  async getCustomerDueOrders(mobile: string) {
+  async getCustomerDueOrders(mobile: string, type: string) {
     try {
-      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getDueOrders}/${mobile}` });
+      let result: any = await axios({ method: HTTP_METHODS.GET, url: `${this.#usersConfig.url}/${this.#usersConfig.path.pharmacyOrders.getDueOrders}/${mobile}/${type}` });
       return result.data;
     } catch (error: any) {
       console.error(error);

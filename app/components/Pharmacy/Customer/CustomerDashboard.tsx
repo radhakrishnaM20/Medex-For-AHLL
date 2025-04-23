@@ -55,7 +55,7 @@ const CustomerDashboard = () => {
         showUserModal={editUserPopUp}
         setShowUserModal={setEditUserPopUp}
       />
-      <div className="bg-background p-4 h-full w-full flex flex-col gap-4">
+      <div className="bg-background p-4 w-full flex flex-col gap-4">
         <Row gutter={16}>
           <Col xs={24} sm={8} md={8} lg={8}>
             <div className="shadow-md bg-white flex items-center justify-between rounded-md h-28 p-2">
@@ -136,7 +136,11 @@ const CustomerDashboard = () => {
         </Row>
         <div className="shadow-md bg-white rounded-md p-2">
           <div className="text-base font-semibold my-2">Due Orders</div>
-          <CustomerOrders customerInfo={customerInfo} />
+          <CustomerOrders customerInfo={customerInfo} type="Due" />
+        </div>
+        <div className="shadow-md bg-white rounded-md p-2">
+          <div className="text-base font-semibold my-2">Closed/ Cancelled Orders</div>
+          <CustomerOrders customerInfo={customerInfo} type="Non-Due" />
         </div>
       </div>
     </>
