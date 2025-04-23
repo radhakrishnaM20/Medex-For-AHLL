@@ -1614,39 +1614,39 @@ const OrderStatus = () => {
               ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
               : orderTypeCountTotalAmount?.corporate + '.00'}`,
           },
-          {
-            value: `${orderTypeCount?.corporate}`,
-            itemStyle: {
-              color: "#3498DB",
-              shadowBlur: 3,
-              shadowColor: "#3498DB"
-            },
-            name: `${MedexOrderType.PHARMACY_RETAIL} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
-              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
-              : orderTypeCountTotalAmount?.corporate + '.00'}`,
-          },
-          {
-            value: `${orderTypeCount?.corporate}`,
-            itemStyle: {
-              color: "#3498DB",
-              shadowBlur: 3,
-              shadowColor: "#3498DB"
-            },
-            name: `${MedexOrderType.PHARMACY_CORPORATE} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
-              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
-              : orderTypeCountTotalAmount?.corporate + '.00'}`,
-          },
-          {
-            value: `${orderTypeCount?.corporate}`,
-            itemStyle: {
-              color: "#3498DB",
-              shadowBlur: 3,
-              shadowColor: "#3498DB"
-            },
-            name: `${MedexOrderType.PHARMACY_SELF_CREDIT} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
-              ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
-              : orderTypeCountTotalAmount?.corporate + '.00'}`,
-          },
+          // {
+          //   value: `${orderTypeCount?.corporate}`,
+          //   itemStyle: {
+          //     color: "#3498DB",
+          //     shadowBlur: 3,
+          //     shadowColor: "#3498DB"
+          //   },
+          //   name: `${MedexOrderType.PHARMACY_RETAIL} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+          //     ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+          //     : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          // },
+          // {
+          //   value: `${orderTypeCount?.corporate}`,
+          //   itemStyle: {
+          //     color: "#3498DB",
+          //     shadowBlur: 3,
+          //     shadowColor: "#3498DB"
+          //   },
+          //   name: `${MedexOrderType.PHARMACY_CORPORATE} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+          //     ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+          //     : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          // },
+          // {
+          //   value: `${orderTypeCount?.corporate}`,
+          //   itemStyle: {
+          //     color: "#3498DB",
+          //     shadowBlur: 3,
+          //     shadowColor: "#3498DB"
+          //   },
+          //   name: `${MedexOrderType.PHARMACY_SELF_CREDIT} Rs.${isFloat(orderTypeCountTotalAmount?.corporate)
+          //     ? Number(orderTypeCountTotalAmount?.corporate).toFixed(2)
+          //     : orderTypeCountTotalAmount?.corporate + '.00'}`,
+          // },
           {
             value: `${orderTypeCount?.depositHistory}`,
             itemStyle: {
@@ -2522,11 +2522,11 @@ const OrderStatus = () => {
                     <Statistic value={totalOrderList?.data?.orders?.length > 0 ? totalOrderList?.data?.orders?.length : "0"} />
                   </Card>
               </Col>
-              <Col span={4} className="pl-0 pr-4">
+              {/* <Col span={4} className="pl-0 pr-4">
                   <Card className="w-full h-max h-20 rounded-md" bordered title="Pharmacy Orders">
                   <Statistic value={0} />
                   </Card>
-              </Col>
+              </Col> */}
               <Col span={5} className="px-0 pr-4">
                   <Card className="w-full h-max h-20 rounded-md" bordered title="Deposit Service">
                   <Statistic value={totalDepositServiceCount > 0 ? totalDepositServiceCount : "0"} />
