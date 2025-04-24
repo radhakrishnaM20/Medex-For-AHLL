@@ -343,7 +343,7 @@ const OrderViewComponent = () => {
             return true;
           case "cancelled":
             let check: any = orderInfo.changelog.some(
-              (item: any) => item.status === "Cancelled_From_Draft"
+              (item: any) => item.remarks === "daily Scheduler"
             );
             if (orderInfo.dueAmount - orderInfo.amountPaid > 0 && !check) {
               return true;
@@ -364,9 +364,13 @@ const OrderViewComponent = () => {
           return false;
         }
       case "viewTransactions":
-        return showBtns.viewTransactions;
+        return showBtns.viewTransactions && !orderInfo?.changelog?.some(
+          (item: any) => item.remarks === "daily Scheduler"
+        );
       case "missedTransactions":
-        return showBtns.missedTransactions;
+        return showBtns.missedTransactions && !orderInfo?.changelog?.some(
+          (item: any) => item.remarks === "daily Scheduler"
+        );
       default:
         return false;
     }
@@ -675,8 +679,10 @@ const OrderViewComponent = () => {
                   </div>
                 )}
                 <div className="flex items-center">
-                  {orderInfo?.cancelInfo &&
-                    Object.keys(orderInfo?.cancelInfo).length > 0 && (
+                  {(orderInfo?.cancelInfo &&
+                    Object.keys(orderInfo?.cancelInfo).length > 0 )&& !orderInfo?.changelog.some(
+                      (item: any) => item.remarks === "daily Scheduler"
+                    ) && (
                       <Button
                         onClick={() => {
                           setSelection("cancelInfo");
