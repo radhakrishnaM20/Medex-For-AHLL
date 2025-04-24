@@ -55,11 +55,32 @@ const InfoPopUp = (props: any) => {
             <TransactionHistory apiSchemaData={orderInfo} />
           </div>
         );
-      case "logInfo":
+      case "auditLogInfo":
         return (
-          <div className="w-full">
+          <div className="w-full" style={{ maxHeight: '70vh', overflowY: 'auto' }}>
             <AuditLogTable collection={'pharmacyorders'} documentId={orderInfo.orderId} />
           </div>
+        )
+      case "logInfo":
+        return (
+          <div className="">
+          <div className="grid grid-cols-5 gap-4 font-semibold border-b pb-2 mb-2">
+            <div>S.No</div>
+            <div>Order Status</div>
+            <div>Email ID</div>
+            <div>Comments</div>
+            <div>Updated Date</div>
+          </div>
+          {orderInfo?.changelog?.map((item: any, index: number) => (
+            <div key={`${index + 1}`} className="grid grid-cols-5 gap-4 py-2 border-b">
+              <div>{index + 1}</div>
+              <div>{renderStatus(item.status)}</div>
+              <div>{item.emailId}</div>
+              <div>{item.remarks || "-"}</div>
+              <div>{formatUnixToDDMMYYYY(item.updatedAt)}</div>
+            </div>
+          ))}
+        </div>
         )
       default:
         return <></>;
@@ -72,7 +93,8 @@ const InfoPopUp = (props: any) => {
         selection === "cancelInfo" ? "Return Details" : (selection === "transactions" ? "Transactions Info" : "Log Details")
       }`}
       open={showModal}
-      className="w-max"
+      destroyOnClose={true}
+      className={selection === 'auditLogInfo' ? 'w-full' : "w-max"}
       footer={""}
       onCancel={() => {
         setSelection("");

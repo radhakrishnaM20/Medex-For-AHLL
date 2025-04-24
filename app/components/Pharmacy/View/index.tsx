@@ -702,6 +702,15 @@ const OrderViewComponent = () => {
                   >
                     View Log Info
                   </Button>
+                  <Button
+                    onClick={() => {
+                      setSelection("auditLogInfo");
+                      setShowInfoPopup(true);
+                    }}
+                    type="link"
+                  >
+                    View Audit Log Info
+                  </Button>
                 </div>
               </div>
               <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
