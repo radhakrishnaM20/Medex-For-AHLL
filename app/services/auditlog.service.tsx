@@ -8,7 +8,6 @@ class AuditLogsService {
   constructor() {
     this.#usersConfig = configService.orders();
   }
-
   async getAuditLogItem(payload: any) {
     try {
         const { collection, documentId } = payload;
