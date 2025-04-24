@@ -257,6 +257,9 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
       //  url: "http://localhost:3001",
       path: {
+        auditLogs: {
+          getAuditLogs: "audit-logs"
+        },
         fulfillments: {
           listFulfillments: "fulfillments/list",
           fulfillmentUpdate: "fulfillments",

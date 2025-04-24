@@ -26,7 +26,6 @@ import Envelope from "../../../../public/images/envelope.svg";
 
 import {
   disableFutureDates,
-  formatUnixToDDMMYYYY,
   formatUnixToDDMMYYYYWithTime,
   getDirtyValues,
 } from "../../../../utilities/commons";
@@ -143,7 +142,7 @@ const DataTableComponent = () => {
         return true;
       case "cancelled": {
         let check: boolean = record.changelog.some(
-          (item: any) => item.status === "Cancelled_From_Draft"
+          (item: any) => item.remarks === "daily Scheduler"
         );
         return !check;
       }
