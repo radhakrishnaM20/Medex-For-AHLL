@@ -24,7 +24,7 @@ class AuditLogsService {
       return result.data;
     } catch (error: any) {
       console.error(error);
-      throw new Error(error);
+      throw new Error(error.message);
     }
   }
 };
