@@ -233,7 +233,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               {
                 record.returnedQuantityInfo.find(
                   (item: any) => item.status === "pending"
-                ).refundQuantity
+                )?.refundQuantity || 0
               }
             </div>
           );
