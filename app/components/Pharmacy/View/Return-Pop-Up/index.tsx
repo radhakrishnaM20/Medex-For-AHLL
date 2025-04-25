@@ -896,7 +896,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           let lineitemsArr = await Promise.all(
             payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
               if (item.status === "cancel_requested") {
-                const returnedInfo = item.returnedQuantityInfo;
+                const returnedInfo = item?.returnedQuantityInfo;
                 const returnObj = await pharamcyUsersService.returnQtyForItem({
                   order_id: activeOrder.orderRefId,
                   remarks: "return quantity",
@@ -918,7 +918,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 // Update the status of the returned item
                 returnedInfo[returnedInfo.length - 1] = {
                   ...returnedInfo[returnedInfo.length - 1],
-                  status: "approved",
+                  status: "pending",
                 };
                 // Return a new item with the updated status
                 return { ...item, status: "cancel_requested" };
@@ -939,7 +939,21 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           } else {
             payload.approvalLog.sourceInfo = {
               ...payload.approvalLog.sourceInfo,
-              lineItems: lineitemsArr,
+              lineItems: lineitemsArr.map((item: any) => {
+                if (item.status === "cancel_requested") {
+                  const returnedInfo = item?.returnedQuantityInfo;
+                  if (returnedInfo) {
+                    if (returnedInfo[returnedInfo.length - 1]?.status === 'pending') {
+                      returnedInfo[returnedInfo.length - 1] = {
+                        ...returnedInfo[returnedInfo.length - 1],
+                        status: "approved",
+                      };
+                    }
+                  }
+                  return { ...item, returnedQuantityInfo: returnedInfo, status: "cancelled" };
+                }
+                return { ...item };
+              }),
               changelog: [
                 ...payload.approvalLog.sourceInfo.changelog,
                 {
