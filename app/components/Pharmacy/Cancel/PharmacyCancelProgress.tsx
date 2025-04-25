@@ -260,11 +260,13 @@ const PharmacyCancelProgress = () => {
   const [activeSelection, setActiveSelection] = useState<string>("");
   const [showError, setShowError] = useState<boolean>(false);
   const [rejectInfo, setRejectInfo] = useState<string>("");
+  const [disableBtn, setDisableBtn] = useState<boolean>(false);
 
   async function handleApproval(approvalType: string) {
     if (approvalType !== "approve" && rejectInfo.length === 0) {
       setShowError(true);
     } else {
+      setDisableBtn(true);
       let result: any;
       if (approvalType === "approve") {
         result = await ordersService.updateApproval(
@@ -445,6 +447,7 @@ const PharmacyCancelProgress = () => {
                 placement="bottomLeft"
                 className="rounded-md w-max"
                 menu={menuProps}
+                disabled={disableBtn}
                 overlayClassName="shadow-md bg-white rounded-md"
                 onClick={() => handleApproval("approve")}
                 overlayStyle={{ width: "128px" }}
