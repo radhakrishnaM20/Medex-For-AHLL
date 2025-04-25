@@ -27,7 +27,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
   headerPref,
   footerContentPref, creditNote,
   creditNoteLineItemData,
-  totalCreditAmt, ApiData }: any) => {
+  totalCreditAmt, ApiData, printFormat }: any) => {
   const [loading, setLoading] = useState(false);
   const { orderId, paymentId, authToken, facilityId, invoiceDownload }: any =
     useRouter().query;
@@ -421,7 +421,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
         {`@media print{
     @page{ 
         margin: 0;
-        size: A5 landscape;
+        size: ${printFormat};
     }
     .lg-text-xs {
       font-size: 0.75rem;
