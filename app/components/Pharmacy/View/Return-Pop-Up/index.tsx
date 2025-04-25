@@ -403,7 +403,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       );
       let availableModes: any[] =
         paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-          (item: any) => item.isEnabled
+          (item: any) => item.isEnabled && item.gatewayName !== 'patient_deposit'
         );
       setPaymentModeOptions(availableModes);
     }
