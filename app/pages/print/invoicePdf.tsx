@@ -15,7 +15,7 @@ const invoicePdf = ( { usersignature,
   headerPref,
   footerPref, creditNote,
   creditNoteLineItemData,
-  totalCreditAmt }: any) => {
+  totalCreditAmt, printFormat }: any) => {
   
   return <Invoicepdf userSignature={usersignature}
   objOrderData={objOrderData}
@@ -25,7 +25,7 @@ const invoicePdf = ( { usersignature,
   headerPref={headerPref}
   footerContentPref={footerPref} creditNote={creditNote}
   creditNoteLineItemData={creditNoteLineItemData}
-  totalCreditAmt={totalCreditAmt}  />;
+  totalCreditAmt={totalCreditAmt} printFormat={printFormat}  />;
 };
 
 export default invoicePdf;
@@ -46,6 +46,7 @@ export const getServerSideProps=async(context: any)=> {
   let creditNote;
   let creditNoteLineItemData;
   let totalCreditAmt=0;
+  let printFormat = 'A4 landscape';
 
   await ordersService.getOrderByOrderId(context.query?.orderId, context.query?.facilityId,
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -73,6 +74,11 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.PRINT_LOGOS,
     context.query?.authToken, context.query?.facilityId
   );
+  const printScopes = await iamService.getPreferenceByPreferenceType(
+    PREFERENCE_TYPES.INVOICE_PRINTER_CONFIG,
+    context.query?.authToken, context.query?.facilityId
+  );
+  printFormat = printScopes?.preferenceInfo?.printerFormat || 'A4 landscape';
   // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo;
   footerPref = getScopes?.preferenceInfo?.footerLogo;
@@ -128,7 +134,8 @@ export const getServerSideProps=async(context: any)=> {
       footerPref,
       creditNote,
       creditNoteLineItemData,
-      totalCreditAmt
+      totalCreditAmt,
+      printFormat
     }
   }
 }
