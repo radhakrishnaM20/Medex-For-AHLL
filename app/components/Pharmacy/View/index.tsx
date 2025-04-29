@@ -412,9 +412,7 @@ const OrderViewComponent = () => {
       ) {
         return orderInfo.dueAmount;
       } else {
-        return roundToTwo(
-          orderInfo?.totalAfterDiscount - orderInfo?.amountPaid
-        ).toFixed(2);
+        return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid);
       }
     } else {
       return creditNoteSum;
