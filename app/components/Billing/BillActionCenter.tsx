@@ -203,7 +203,7 @@ const BillActionCenter = ({
     if (userPreferences) {
       getAhllAppScopes();
     }
-  }, [userPreferences, itemSelectedForValueTrnasfer,ApiData?.visitDisplayId]);
+  }, [userPreferences, itemSelectedForValueTrnasfer, ApiData?.visitDisplayId]);
   // console.log(itemSelectedForValueTrnasfer, "itemSelectedForValueTrnasfer")
   const getAhllAppScopes = async () => {
     // debugger;
@@ -230,7 +230,7 @@ const BillActionCenter = ({
             },
           ];
         });
-        
+
       } else if ((ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
         setCheckoutOption((prevVal: any) => {
           if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
@@ -245,7 +245,7 @@ const BillActionCenter = ({
             },
           ];
         });
-        
+
       } else {
         setCheckoutOption([checkoutOptions[0]])
       }
@@ -789,6 +789,21 @@ const BillActionCenter = ({
         setOpenModal(() => false);
         return;
       }
+    }
+    // alert('hello');
+    let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
+      const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
+      return accumulator + totalAfterDisc;
+    }, 0);
+
+    // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
+
+    if ((Number(ApiData?.totalAfterDiscount) > Number(objLineItemsTotalAfterDisocunt)) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt))) {
+      setAlertMessage('Amount is not matched.Please try again....!!!');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setOpenModal(() => false);
+      return;
     }
 
     setCheckOutButtonDisbale(() => true);
@@ -3417,7 +3432,7 @@ const BillActionCenter = ({
                   </div>
                 ) : null
               ) : null}
-              
+
               {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
                 <button
                   onClick={(e) => depositServicePrint(ApiData?.depositId)}
