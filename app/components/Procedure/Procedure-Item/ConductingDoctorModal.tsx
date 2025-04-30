@@ -77,7 +77,7 @@ const ConductingDoctorModal = ({
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
-      ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
+      ahllServiceTypes.AHLL_PROCEDURE
     );
     // console.log(doctorFromIam?.data?.ratecards, "doctors");
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
@@ -101,7 +101,7 @@ const ConductingDoctorModal = ({
             const doctorWithServiceType = doctorList.find(
               (item: { doctorId: any; serviceType: string }) =>
                 item.doctorId === doctorId &&
-                item.serviceType === ahllServiceTypes.AHLL_CARDIOLOGY_CONSULTATION
+                item.serviceType === ahllServiceTypes.AHLL_PROCEDURE
             );
             return doctorWithServiceType;
           })
