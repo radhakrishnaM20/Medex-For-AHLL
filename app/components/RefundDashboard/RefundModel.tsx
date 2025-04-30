@@ -161,6 +161,9 @@ const RefundModel = ({}: any) => {
             (item: any) => !(item.value === "patient_deposit")
           );
         }
+        if (res?.data?.CreditNote?.orderType === "pharmacy") {
+          availableModes = availableModes.filter((item: any) => item.value !== 'patient_deposit');
+        }
         setPaymentModesList(availableModes);
         // console.log(" res?.data?.CreditNote", res?.data?.CreditNote)
         setCusomerDetails(() => res?.data?.CreditNote?.customerInfo);

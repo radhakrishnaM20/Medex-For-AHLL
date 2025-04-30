@@ -190,7 +190,7 @@ const CustomerOrders = (props: any) => {
   async function fetchProducts() {
     try {
       let result: any = await pharmacyOrdersService.getCustomerDueOrders(
-        customerInfo.appUserInfo.mobileNumber,
+        customerInfo.appUserDisplayId,
         type
       );
       let data: any[] = convertDataToTable(result);

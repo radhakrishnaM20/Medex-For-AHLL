@@ -464,7 +464,7 @@ const CustomerDataComponent = () => {
             orderId: activeOrder.orderId,
           });
           let hierarchyData: any = convertApprovalHeirarchyObject(
-            getData,
+            resultForOrder,
             getData.lineItems
           );
           hierarchyData.approvalLog.approvalType =
