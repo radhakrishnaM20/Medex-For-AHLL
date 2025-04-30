@@ -81,7 +81,6 @@ const TechnicianNotes = ({
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       searchText,
-      ahllServiceTypes.AHLL_PROCEDURE
     );
     // console.log(doctorFromIam?.data, "doctors");
     // let doctorList:any = new Set(doctorFromIam?.data?.ratecards)
@@ -104,8 +103,7 @@ const TechnicianNotes = ({
           .map((doctorId) => {
             const doctorWithServiceType = doctorList.find(
               (item: { doctorId: any; serviceType: string }) =>
-                item.doctorId === doctorId &&
-                item.serviceType === ahllServiceTypes.AHLL_PROCEDURE
+                item.doctorId === doctorId
             );
             return doctorWithServiceType;
           })
