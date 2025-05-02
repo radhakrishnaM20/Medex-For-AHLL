@@ -506,6 +506,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
 
   function onReset() {
     form.resetFields();
+    setDisableReturn(false);
   }
 
   // render custom footer component
@@ -544,8 +545,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
       let lineitems: any[] = [];
       for (let item of lineItemsList) {
         let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
-        let findQtyValue = roundToTwo(values[key]);
-        if (findQtyValue) {
+        if (values[key]) {
+          let findQtyValue = roundToTwo(values[key]);
           let amount = roundToTwo(findQtyValue * item.mrp);
           let refundAmount = 0;
           if (
