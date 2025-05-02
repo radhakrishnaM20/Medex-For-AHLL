@@ -142,7 +142,7 @@ const DataTableComponent = () => {
         return true;
       case "cancelled": {
         let check: boolean = record.changelog.some(
-          (item: any) => item.remarks === "daily Scheduler"
+          (item: any) => item.remarks === "daily Scheduler" || item.status === 'Cancelled_From_Draft'
         );
         return !check;
       }
