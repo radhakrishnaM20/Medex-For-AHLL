@@ -64,6 +64,7 @@ const ProductData = (props: ProductDataPropType) => {
   // component variables
   const [quantities, setQuantities] = useState<any>({});
   const [error, setError] = useState<any>({});
+  const [disableBtns, setDisableBtns] = useState<boolean>(false);
   const [availableProducts, setAvailableProducts] = useState<any>([]);
   const pharmacyService = new PharmacyUsersService();
   const pharmacyOrdersService = new PharmacyOrdersService();
@@ -151,6 +152,7 @@ const ProductData = (props: ProductDataPropType) => {
                     ...prev,
                     [key]: true,
                   }));
+                  setDisableBtns(true);
                 }
                 // If within available quantity
                 else if (newValue <= record.batchInfo.availableQuantity) {
@@ -163,6 +165,7 @@ const ProductData = (props: ProductDataPropType) => {
                   const updatedError = { ...error };
                   delete updatedError[key];
                   setError(updatedError);
+                  setDisableBtns(false);
                 }
                 // If exceeds available quantity
                 else {
@@ -174,6 +177,7 @@ const ProductData = (props: ProductDataPropType) => {
                     ...prev,
                     [key]: true,
                   }));
+                  setDisableBtns(true);
                 }
               };
 
@@ -366,6 +370,7 @@ const ProductData = (props: ProductDataPropType) => {
                     ...prev,
                     [key]: true,
                   }));
+                  setDisableBtns(true);
                 }
                 // If within available quantity
                 else if (newValue <= record.batchInfo.availableQuantity) {
@@ -378,6 +383,7 @@ const ProductData = (props: ProductDataPropType) => {
                   const updatedError = { ...error };
                   delete updatedError[key];
                   setError(updatedError);
+                  setDisableBtns(false);
                 }
                 // If exceeds available quantity
                 else {
@@ -389,6 +395,7 @@ const ProductData = (props: ProductDataPropType) => {
                     ...prev,
                     [key]: true,
                   }));
+                  setDisableBtns(true);
                 }
               };
 
@@ -576,6 +583,7 @@ const ProductData = (props: ProductDataPropType) => {
   function clearData(): void {
     setAvailableProducts([]);
     setError({});
+    setDisableBtns(false);
     setQuantities({});
   }
 
@@ -677,6 +685,7 @@ const ProductData = (props: ProductDataPropType) => {
 
   // Refactored async function to add/update line items in the order
   async function addLineItemsToOrder(): Promise<void> {
+    setDisableBtns(true);
     try {
       if (activeOrder.orderId) {
         await compareOrderInfo(activeOrder);
@@ -918,11 +927,11 @@ const ProductData = (props: ProductDataPropType) => {
         </Button>
         <Button
           className={`rounded-md bg-primary-500 text-white border-primary-500 ${
-            Object.keys(error).length > 0 ? "opacity-50" : ""
+            disableBtns ? "opacity-50" : ""
           }`}
           onClick={() => addLineItemsToOrder()}
           style={{ height: "36px" }}
-          disabled={Object.keys(error).length > 0}
+          disabled={disableBtns}
         >
           Add
         </Button>

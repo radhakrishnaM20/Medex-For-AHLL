@@ -632,7 +632,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         MedexOrderStatus.CANCELLATION_IN_PROGRESS;
       payload.approvalLog.sourceInfo.refundInfo = {
         ...payload.approvalLog.sourceInfo.refundInfo,
-        refundMode: values?.refundMode,
+        refundMode: values?.refundMode || "",
         documents: [
           ...fileList.map((item: any) => {
             return { ...item, documentName: item.name };

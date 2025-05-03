@@ -43,7 +43,7 @@ const InfoPopUp = (props: any) => {
               <div>Refund Remarks</div>
             </div>
               <div className="grid grid-cols-3 gap-4 py-2 border-b">
-                <div>{orderInfo?.refundInfo.refundMode.includes("Cancel") ? "Return-Without-Refund" : orderInfo?.refundInfo.refundMode}</div>
+                <div>{orderInfo?.refundInfo?.refundMode?.includes("Cancel") ? "Return-Without-Refund" : orderInfo?.refundInfo?.refundMode === "" ? "Self Credit Return" : orderInfo?.refundInfo?.refundMode}</div>
                 <div>{orderInfo?.cancelInfo.cancelReason}</div>
                 <div>{orderInfo?.refundInfo.refundRemarks}</div>
               </div>
