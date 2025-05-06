@@ -655,7 +655,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         // Assuming `lineitems` is an array of items and the service call is asynchronous
         lineitems = await Promise.all(
           lineitems.map(async (item: any) => {
-            if (item.status === "cancel_requested") {
+            let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+            if (values[key] && item.status === "cancel_requested") {
               const returnedInfo = item.returnedQuantityInfo;
               const returnObj = await pharamcyUsersService.returnQtyForItem({
                 order_id: activeOrder.orderRefId,
@@ -681,9 +682,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               };
               // Return a new item with the updated status
               return { ...item, returnedQuantityInfo: returnedInfo };
+            } else {
+              // For items that do not require processing, return them unchanged
+              return { ...item };
             }
-            // For items that do not require processing, return them unchanged
-            return { ...item };
           })
         );
         let updateOrderObj = {
@@ -776,7 +778,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           // Assuming `lineitems` is an array of items and the service call is asynchronous
           lineitems = await Promise.all(
             lineitems.map(async (item: any) => {
-              if (item.status === "cancel_requested") {
+              let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+              if (values[key] && item.status === "cancel_requested") {
                 const returnedInfo = item.returnedQuantityInfo;
                 const returnObj = await pharamcyUsersService.returnQtyForItem({
                   order_id: activeOrder.orderRefId,
@@ -803,9 +806,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 };
                 // Return a new item with the updated status
                 return { ...item, status: "cancelled" };
+              } else {
+                // For items that do not require processing, return them unchanged
+                return { ...item };
               }
-              // For items that do not require processing, return them unchanged
-              return { ...item };
             })
           );
           let updateOrderObj = {
@@ -906,7 +910,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
           } else {
             let lineitemsArr = await Promise.all(
               payload.approvalLog.sourceInfo.lineItems.map(async (item: any) => {
-                if (item.status === "cancel_requested") {
+                let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+                if (values[key] && item.status === "cancel_requested") {
                   const returnedInfo = item?.returnedQuantityInfo;
                   const returnObj = await pharamcyUsersService.returnQtyForItem({
                     order_id: activeOrder.orderRefId,
@@ -933,9 +938,10 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                   };
                   // Return a new item with the updated status
                   return { ...item, status: "cancel_requested" };
+                } else {
+                  // For items that do not require processing, return them unchanged
+                  return { ...item };
                 }
-                // For items that do not require processing, return them unchanged
-                return { ...item };
               })
             );
             payload.approvalLog.sourceInfo = {
