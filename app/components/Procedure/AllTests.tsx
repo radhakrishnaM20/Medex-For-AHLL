@@ -170,7 +170,7 @@ const AllTestsComponent = () => {
         from: dateRange[0],
         to: dateRange[1],
         search: inputSearch,
-        billType: selectType,
+        status: selectType,
         orderType: orderType,
       };
     } else {
