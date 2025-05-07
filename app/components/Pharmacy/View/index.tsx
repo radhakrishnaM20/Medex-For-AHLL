@@ -274,6 +274,7 @@ const OrderViewComponent = () => {
     payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
     payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${orderInfo.orderId}`;
     payload.checkoutId = orderInfo.checkoutId;
+    payload.isFromOrders = true;
     let response: any = await checkoutService.paymentCheckoutCreate(payload);
     if (response) {
       let updateOrder: any = await pharmacyOrdersService.updateOrder(
@@ -340,7 +341,10 @@ const OrderViewComponent = () => {
           case "new":
           case "credit_bill":
           case "partial_paid":
-            return true;
+            if (orderInfo.dueAmount > 0) {
+              return true;
+            }
+            return false;
           case "cancelled":
             let check: any = orderInfo.changelog.some(
               (item: any) => item.remarks === "daily Scheduler" || item.status === "Cancelled_From_Draft"
@@ -896,7 +900,7 @@ const OrderViewComponent = () => {
                   </div>
                 )}
               </Col>
-              {(orderInfo.status === "partial_paid" || orderInfo?.status === "credit_bill") && (
+              {((orderInfo.status === "partial_paid" && orderInfo.dueAmount > 0) || orderInfo?.status === "credit_bill") && (
                 <>
                   <Divider className="h-16 bg-gray-200" type="vertical" />
                   <Col style={{ textAlign: "right" }}>
