@@ -566,6 +566,7 @@ const RetailBill = () => {
           accountType: "",
           refundMode: "",
           documents: [],
+          refundRemarks:""
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.discountInfo = {};
@@ -823,6 +824,7 @@ const RetailBill = () => {
           accountType: "",
           refundMode: "",
           documents: [],
+          refundRemarks:""
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.refundInfo = refundInfoSchema;

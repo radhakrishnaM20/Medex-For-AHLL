@@ -71,7 +71,7 @@ const ItemsList = ({
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
             )?.preferenceInfo?.taxTypes;
-            console.log("taxTypes", taxTypes);
+            // console.log("taxTypes", taxTypes);
             let objtaxAmounts = { taxAmount: 0, taxGroup: {}, taxAfterDiscount: 0, taxAmounts: [] }
 
             const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
