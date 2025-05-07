@@ -58,7 +58,7 @@ const CancelRemarksDialogBox = ({
     accountType: "",
     refundMode: "",
     paymentMode: "neft",
-    documents: [],
+    documents: []
   });
   const [controlDisbale, setControlDisbale] = useState(false);
   const [paymentModes, setPaymentModes] = useState<any[]>([]);
@@ -138,7 +138,7 @@ const CancelRemarksDialogBox = ({
     }
   };
 
-  console.log(disabled, "disbaleddisbaleddisbaleddisbaleddisbaled");
+  // console.log(disabled, refundDetailsBank, "disbaleddisbaleddisbaleddisbaleddisbaled");
   useEffect(() => {
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
@@ -224,10 +224,10 @@ const CancelRemarksDialogBox = ({
           refundDetailsBank?.paymentMode.includes("card") &&
           ((refundDetailsBank?.referenceNo === "" ||
             refundDetailsBank?.referenceNo === undefined) ||
-          (refundDetailsBank?.cardNo === "" ||
-            refundDetailsBank?.cardNo === undefined) ||
-          (refundDetailsBank?.cardType === "" ||
-            refundDetailsBank?.cardType === undefined))
+            (refundDetailsBank?.cardNo === "" ||
+              refundDetailsBank?.cardNo === undefined) ||
+            (refundDetailsBank?.cardType === "" ||
+              refundDetailsBank?.cardType === undefined))
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -236,8 +236,8 @@ const CancelRemarksDialogBox = ({
           refundDetailsBank?.paymentMode.includes("upi") &&
           ((refundDetailsBank?.referenceNo === "" ||
             refundDetailsBank?.referenceNo === undefined) ||
-          (refundDetailsBank?.selectBank === "" ||
-            refundDetailsBank?.selectBank === undefined))
+            (refundDetailsBank?.selectBank === "" ||
+              refundDetailsBank?.selectBank === undefined))
         ) {
           setAlertMessage("Please enter all details accordingly...");
           setAlertMessageStatus(true);
@@ -510,7 +510,7 @@ const CancelRemarksDialogBox = ({
                             <div>{refBillDetail?.dueAmount}</div>
                           </div>
                         ) : ApiData?.status ===
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
+                          MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                           refBillNo &&
                           !refBillDetail ? (
                           "Bill No is not validated"
@@ -528,7 +528,7 @@ const CancelRemarksDialogBox = ({
                         <div className="grid grid-cols-2 gap-4 items-center">
                           {/* Refund Mode */}
                           <div className="grid grid-cols-2 gap-4 mt-2">
-                            { ApiData?.status !== MedexOrderStatus.SELFCREDIT && <div>
+                            {ApiData?.status !== MedexOrderStatus.SELFCREDIT && <div>
                               <label className="text-sm">
                                 Refund Mode{" "}
                                 <span className="text-red-600 pr-2">*</span>
@@ -552,9 +552,9 @@ const CancelRemarksDialogBox = ({
                                 </option>
                                 {cancelRequestedCount ===
                                   ApiData?.lineItems?.length ||
-                                (cancelRequestedCount ===
-                                  ApiData?.lineItems?.length &&
-                                  ApiData?.status !==
+                                  (cancelRequestedCount ===
+                                    ApiData?.lineItems?.length &&
+                                    ApiData?.status !==
                                     MedexOrderStatus?.CLOSED) ? (
                                   <option value="cancelWithoutRefundable">
                                     Cancel-Without-Refund
@@ -711,7 +711,7 @@ const CancelRemarksDialogBox = ({
                             <div>{refBillDetail?.dueAmount}</div>
                           </div>
                         ) : ApiData?.status ===
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
+                          MedexOrderStatus?.CANCELLATION_IN_PROGRESS &&
                           refBillNo &&
                           !refBillDetail ? (
                           "Bill No is not validated"
@@ -742,18 +742,22 @@ const CancelRemarksDialogBox = ({
                           disabled={
                             (reason === undefined ||
                               reason === null ||
-                              reason === "") &&
+                              reason === "") ||
                             (refBillNo === undefined ||
                               refBillNo === null ||
-                              refBillNo === "")
+                              refBillNo === "") || (
+                              refundDetailsBank?.refundMode === "" || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined
+                            )
                           }
                           className={
                             (reason === undefined ||
                               reason === null ||
-                              reason === "") &&
-                            (refBillNo === undefined ||
-                              refBillNo === null ||
-                              refBillNo === "")
+                              reason === "") ||
+                              (refBillNo === undefined ||
+                                refBillNo === null ||
+                                refBillNo === "") || (
+                                refundDetailsBank?.refundMode === "" || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined
+                              )
                               ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                               : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           }

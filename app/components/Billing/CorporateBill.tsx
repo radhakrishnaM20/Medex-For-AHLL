@@ -365,7 +365,8 @@ const CorporateBill = () => {
           refundRemarks: "",
           accountType: "",
           refundMode: "",
-          documents: []
+          documents: [],
+          refundRemarks:""
         };
         apiSchemaFormat.refundInfo = refundInfoSchema;
 
@@ -603,6 +604,7 @@ const CorporateBill = () => {
           accountType: "",
           refundMode: "",
           documents: [],
+          refundRemarks:""
         };
 
         apiSchemaFormat.discountInfo = {};
