@@ -15,7 +15,7 @@ const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;
 
   async function addUserToOrder(user: any): Promise<void> {
-    if (user && user?.employerInfo) {
+    if (user && (user?.employerInfo && user?.employerInfo?.employerId.length > 0)) {
       let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(
         user?.employerInfo?.employerId
       );
