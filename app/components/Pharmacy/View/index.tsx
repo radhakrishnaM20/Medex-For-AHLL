@@ -232,6 +232,9 @@ const OrderViewComponent = () => {
   }
 
   async function checkoutPartialAmount() {
+    let orderPayload = {
+      'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
+    };
     let payload: any = {
       clientId: loggedInUser.decodedTokenInfo.azp,
       facilityInfo: loggedInUser.decodedTokenInfo.facility,
@@ -278,7 +281,7 @@ const OrderViewComponent = () => {
     let response: any = await checkoutService.paymentCheckoutCreate(payload);
     if (response) {
       let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: response?.data?.checkoutId },
+        { checkoutId: response?.data?.checkoutId, ...orderPayload },
         orderInfo.orderId
       );
       if (updateOrder) {
