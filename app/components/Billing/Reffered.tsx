@@ -66,8 +66,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           (item: any) => item.referralId === ApiData?.referralInfo?.referralId
         );
         setReferralValue({
-          label: referredVal.referralName,
-          value: referredVal.referralId,
+          label: referredVal?.referralName,
+          value: referredVal?.referralId,
         });
         setData(list?.data?.referrals);
       } else if (
@@ -81,8 +81,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
           (item: any) => item.resourceId === ApiData?.referralInfo?.referralId
         );
         setReferralValue({
-          label: referredVal.user_metadata.fullName,
-          value: referredVal.resourceId,
+          label: referredVal?.user_metadata.fullName,
+          value: referredVal?.resourceId,
         });
         setData(list?.data?.data);
       } else if (
