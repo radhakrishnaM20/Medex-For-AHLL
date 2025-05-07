@@ -89,6 +89,12 @@ const PatientDepositDialog = ({
 
   const handleValidation = () => {
    
+    if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+      setAlertMessage("Please Select Refund Mode");
+      setAlertMessageStatus(true);
+      return;
+    }
+    
     if (refundDetailsBank?.refundMode === "refundable") {
       if (
         (refundDetailsBank?.paymentMode === "neft" &&

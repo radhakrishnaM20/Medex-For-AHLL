@@ -649,7 +649,8 @@ const ProductData = (props: ProductDataPropType) => {
       }
     } catch (error: any) {
       console.error(error);
-      throw new Error(error.message);
+      return false;
+      // throw new Error(error.message);
     }
   }
 
@@ -723,7 +724,7 @@ const ProductData = (props: ProductDataPropType) => {
               Number(itemPresent.batchInfo?.gstPer),
               itemPresent.discountInfo
             );
-            // If item not found in productPayload, create and add new item
+            // If item not found in productPayload, try to consume and add
             if (findIndex === -1) {
               let newItem = {
                 ...itemPresent,
@@ -751,12 +752,11 @@ const ProductData = (props: ProductDataPropType) => {
                 );
               }
             } else {
-              let consumeRemaining: any;
-              let quantityToCheck: number = roundToTwo(
+              let success = true;
+              const quantityToCheck: number = roundToTwo(
                 productPayload[findIndex].quantity - quantities[item]
               );
               if (quantityToCheck > 0) {
-                // If item exists, handle return and update with new quantity
                 const returnItem = await consumeOrReturnQtysForItem(
                   "return",
                   productPayload[findIndex],
@@ -764,12 +764,13 @@ const ProductData = (props: ProductDataPropType) => {
                 );
                 if (!returnItem) {
                   message.error(
-                    `Error while returning the item quantity - ${quantityToCheck}`,
+                    `Error while returning item quantity - ${quantityToCheck}`,
                     2
                   );
+                  success = false;
                 }
               } else if (quantityToCheck < 0) {
-                consumeRemaining = await consumeOrReturnQtysForItem(
+                const consumeRemaining = await consumeOrReturnQtysForItem(
                   "consume",
                   productPayload[findIndex],
                   Math.abs(quantityToCheck),
@@ -777,38 +778,44 @@ const ProductData = (props: ProductDataPropType) => {
                 );
                 if (!consumeRemaining) {
                   message.error(
-                    `Error while consuming the item quantity - ${Math.abs(
+                    `Error while consuming additional quantity - ${Math.abs(
                       quantityToCheck
                     )}`,
                     2
                   );
+                  success = false;
                 }
               }
 
-              productPayload[findIndex] = {
-                ...productPayload[findIndex],
-                quantity: quantities[item],
-                batchInfo: {
-                  ...productPayload[findIndex].batchInfo,
-                },
-                ...pricingDetails,
-              };
-              // Handle discount logic if applicable
-              const discountInfo = productPayload[findIndex]?.discountInfo;
-              if (
-                discountInfo?.isDiscountApplicable &&
-                discountInfo.discountRule?.length > 0
-              ) {
-                const discountDetails = calculatePricingDetails(
-                  productPayload[findIndex].batchInfo.mrp,
-                  quantities[item],
-                  productPayload[findIndex].batchInfo?.gstPer,
-                  discountInfo
-                );
+              if (success) {
                 productPayload[findIndex] = {
                   ...productPayload[findIndex],
-                  ...discountDetails,
+                  quantity: quantities[item],
+                  batchInfo: {
+                    ...productPayload[findIndex].batchInfo,
+                  },
+                  ...pricingDetails,
                 };
+
+                const discountInfo = productPayload[findIndex]?.discountInfo;
+                if (
+                  discountInfo?.isDiscountApplicable &&
+                  discountInfo.discountRule?.length > 0
+                ) {
+                  const discountDetails = calculatePricingDetails(
+                    productPayload[findIndex].batchInfo.mrp,
+                    quantities[item],
+                    productPayload[findIndex].batchInfo?.gstPer,
+                    discountInfo
+                  );
+                  productPayload[findIndex] = {
+                    ...productPayload[findIndex],
+                    ...discountDetails,
+                  };
+                }
+              } else {
+                // remove failed item from payload
+                productPayload.splice(findIndex, 1);
               }
             }
           }

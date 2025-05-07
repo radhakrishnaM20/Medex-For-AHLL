@@ -37,7 +37,13 @@ const RetailValueTransferModal = ({
   // console.log(apiData, "apiSchemaDataapiSchemaData-11111");
   const handleValidation = async () => {
     let patientDepositExists = false;
+    
     if (collectRefundDetails) {
+      if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+        setAlertMessage("Please Select Refund Mode");
+        setAlertMessageStatus(true);
+        return;
+      }
       if (refundDetailsBank?.refundMode === "nonRefundable") {
         await patientDepositService
           .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
