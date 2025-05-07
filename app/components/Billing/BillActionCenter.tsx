@@ -798,7 +798,7 @@ const BillActionCenter = ({
 
     // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(objLineItemsTotalAfterDisocunt)) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt))) {
+    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2))) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt))) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
