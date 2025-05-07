@@ -619,8 +619,8 @@ const PharmacyCancelProgress = () => {
                   )}
                 </Col>
 
-                <Divider className="h-16 bg-gray-200" type="vertical" />
-                <Col style={{ textAlign: "right" }}>
+                {/* <Divider className="h-16 bg-gray-200" type="vertical" /> */}
+                {/* <Col style={{ textAlign: "right" }}>
                   {loading ? (
                     <Skeleton.Button active />
                   ) : (
@@ -634,7 +634,7 @@ const PharmacyCancelProgress = () => {
                       precision={2}
                     />
                   )}
-                </Col>
+                </Col> */}
 
                 {orderInfo.status === "Cancellation_In_Progress" && (
                   <>

@@ -31,8 +31,9 @@ const StatusBadge = (props: {status: string}) => {
           case CardiologyStatus.CANCELLED:
           case MedexOrderStatus?.CANCELLED:
             return <Badge text={"Cancelled"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
+          case CardiologyStatus.REPORT_REJECTED:
           case CardiologyStatus.REPORT_CANCELLED:
-            return <Badge text={"Report Cancelled"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
+            return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case MedexOrderStatus?.CANCELLATION_IN_PROGRESS:
             return <Badge text={"Cancellation in Progress"} color="orange" className="bg-orange-50 px-2 border-orange-500 border-2 rounded-md" />;
           case MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING:

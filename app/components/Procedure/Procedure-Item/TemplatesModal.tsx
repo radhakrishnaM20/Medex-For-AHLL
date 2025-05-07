@@ -123,7 +123,7 @@ const TemplatesModal = ({
     let cardiologyData = apiBody;
     // console.log(cardiologyData?.reportNotes, "updated template info");
     await procedureService
-      .addProcedureReport({ cardiologyData })
+      .addProcedureReport({ ProcedureData: cardiologyData })
       .then((response: any) => {
         // console.log("next response", response);
         const message = "Updated Successfully";
