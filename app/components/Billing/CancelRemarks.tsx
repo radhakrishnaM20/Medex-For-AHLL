@@ -187,6 +187,12 @@ const CancelRemarksDialogBox = ({
     ) {
       cancelPackage();
     } else {
+      if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+        setAlertMessage("Please Select Refund Mode");
+        setAlertMessageStatus(true);
+        setOpenModal(() => false);
+        return;
+      }
       if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(ApiData?.customerInfo?.appUserId)
@@ -745,9 +751,7 @@ const CancelRemarksDialogBox = ({
                               reason === "") ||
                             (refBillNo === undefined ||
                               refBillNo === null ||
-                              refBillNo === "") || (
-                              refundDetailsBank?.refundMode === "" || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined
-                            )
+                              refBillNo === "")
                           }
                           className={
                             (reason === undefined ||
@@ -755,9 +759,7 @@ const CancelRemarksDialogBox = ({
                               reason === "") ||
                               (refBillNo === undefined ||
                                 refBillNo === null ||
-                                refBillNo === "") || (
-                                refundDetailsBank?.refundMode === "" || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined
-                              )
+                                refBillNo === "")
                               ? "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-400"
                               : "mb-10 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                           }
