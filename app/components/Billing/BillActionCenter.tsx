@@ -773,6 +773,7 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    // debugger;
     setOpenModal(() => true);
     if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
       setAlertMessage('Please Select Referral Type');
@@ -796,9 +797,9 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
+    console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt?.toFixed(2)),"objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(objLineItemsTotalAfterDisocunt)) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt))) {
+    if ((Number(ApiData?.totalAfterDiscount) > Number(objLineItemsTotalAfterDisocunt?.toFixed(2))) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt?.toFixed(2)))) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1045,7 +1046,8 @@ const BillActionCenter = ({
     setCleardiscountButtonDisbale(() => true);
     if (
       ApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.ServiceWise_Discount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
       if (!authorityApproverForDiscretionary?.email) {
@@ -1083,7 +1085,8 @@ const BillActionCenter = ({
       let objApproval: any = null
       if (
         ApiData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount
+        DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount
       ) {
         objApproval = await iamService.getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
@@ -1114,7 +1117,8 @@ const BillActionCenter = ({
 
       if (
         ApiData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount
+        DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount
       ) {
         ApiData.discountInfo.approverInfo = discountApprover;
         approvalLog = {

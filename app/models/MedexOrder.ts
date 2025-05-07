@@ -221,7 +221,8 @@ export class DepositStatus {
 }
 
 export class DISCOUNT_TYPES {
-  static LINE_ITEM_WISE = "LINE_ITEM_WISE_DISCOUNT";
+  static SERVICE_WISE = "SERVICE_WISE";
+  static DISCOUNT_PLANS = "DISCOUNT_PLANS";
   static DISCRETIONARY = "DISCRETIONARY_DISCOUNT"
 }
 
@@ -236,6 +237,7 @@ export class DiscountApplyingAs {
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
   static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
+  static ServiceWise_Discount = "SERVICE_WISE";
 }
 
 export class DISCOUNT_APPLICABLE_TYPE {

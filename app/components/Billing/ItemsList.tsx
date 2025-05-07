@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderType } from "../../models/MedexOrder";
+import { DISCOUNT_TYPES, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
@@ -36,7 +36,12 @@ const ItemsList = ({
   discountInfo,
   // applyDiscountForDiscretionaryDiscount,
   setCheckOutButtonDisbale,
-  setLoading, setShown
+  setLoading, setShown, serviceWiseDiscount,
+  discretionaryPercentage,
+  setDiscretionaryPercentage,
+  discretionaryDiscountable,
+  setDiscretionaryDiscountable,
+  setAuthorityApproverForDiscretionary
 }: any) => {
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
@@ -66,6 +71,7 @@ const ItemsList = ({
 
 
         for (const data of tableItemData) {
+          // debugger;
           if (data) {
             let taxTypes = getScopes?.find(
               (AllScopes: any) =>
@@ -133,7 +139,7 @@ const ItemsList = ({
                 data.sponsorshipAmount = Number(Number((Number(data?.sponsorshipAmount) * Number(data?.discountInfo?.discount / 100)))?.toFixed(2));
                 data.customerAmount = Number((Number(data?.totalAfterDiscount) - Number((data?.sponsorshipAmount)))?.toFixed(2));
               }
-              else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected && data.itemType !== Sku_Type.REGISTRATION) {
+              else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount&& ApiData?.discountInfo?.planName===DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected && data.itemType !== Sku_Type.REGISTRATION) {
                 console.log(data, "without discount plan");
                 data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount ? data?.sponsorTaxAmount : 0)) * (100 - Number(ApiData?.discountInfo?.discountInfo?.discountValue))) / 100)?.toFixed(2));
                 data.sponsorTaxAmount = Number(Number((taxAfterDiscount * data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2);
@@ -279,6 +285,7 @@ const ItemsList = ({
           setCancelledItems={setCancelledItems}
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+          serviceWiseDiscount={serviceWiseDiscount}
         />
       ) : (
         ""
@@ -309,6 +316,12 @@ const ItemsList = ({
           // applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           setLoading={setLoading}
+          serviceWiseDiscount={serviceWiseDiscount}
+          discretionaryPercentage={discretionaryPercentage}
+          setDiscretionaryPercentage={setDiscretionaryPercentage}
+          discretionaryDiscountable={discretionaryDiscountable}
+          setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+         
         />
       ) : (
         ""

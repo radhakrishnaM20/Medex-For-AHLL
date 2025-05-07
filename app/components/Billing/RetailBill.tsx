@@ -80,6 +80,14 @@ const RetailBill = () => {
   let objOrderId: any = router?.query?.orderId;
   let commanApprovalStatus = router.query?.commanApproval
 
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+    const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
+  const [serviceWiseDiscount,setServiceWiseDiscount]=useState({serviceWiseType:null,discountMode:null});
+
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
@@ -2557,6 +2565,12 @@ const RetailBill = () => {
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
             setShown={setShown}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable} 
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
@@ -2579,6 +2593,12 @@ const RetailBill = () => {
               setCheckOutButtonDisbale={setCheckOutButtonDisbale}
               setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
               cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+              setServiceWiseDiscount={setServiceWiseDiscount}
+              serviceWiseDiscount={serviceWiseDiscount}
+              discretionaryPercentage={discretionaryPercentage}
+              setDiscretionaryPercentage={setDiscretionaryPercentage}
+              discretionaryDiscountable={discretionaryDiscountable} 
+              setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             />
           ) : null}
 
