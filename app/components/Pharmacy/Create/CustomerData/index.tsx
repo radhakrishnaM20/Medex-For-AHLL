@@ -437,12 +437,16 @@ const CustomerDataComponent = () => {
           payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
           payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
           payload.checkoutId = null;
+          payload.isFromOrders = true;
+          let orderPayload = {
+            'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
+          }
           let response: any = await checkoutService.paymentCheckoutCreate(
             payload
           );
           if (response) {
             let updateOrder: any = await pharmacyOrdersService.updateOrder(
-              { checkoutId: response?.data?.checkoutId },
+              { checkoutId: response?.data?.checkoutId, ...orderPayload },
               result
             );
             if (updateOrder) {
@@ -591,6 +595,7 @@ const CustomerDataComponent = () => {
         closedAt: moment().unix(),
         closedBy: loggedInUser.resourceId,
       };
+
       payload.changelog = [
         ...payload.changelog,
         {
@@ -601,7 +606,7 @@ const CustomerDataComponent = () => {
         },
       ];
       let result: any = await pharmacyOrdersService.updateOrder(
-        { ...payload },
+        { ...payload, 'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix() },
         payload.orderId
       );
       if (result) {

@@ -118,7 +118,8 @@ const EditPaymentModeComponent = (props: any) => {
         }
       });
       let payload = {
-        changelog: [...data.changelog, { status: "Payment mode updated", updatedAt: moment().unix(), updatedBy: decodedTokenInfo.sub, emailId: decodedTokenInfo.email, remarks: changeLogText }],
+        "metaInfo.updatedAt": moment().tz('Asia/Kolkata').unix(),
+        changelog: [...data.changelog, { status: "Payment mode updated", updatedAt: moment().tz('Asia/Kolkata').unix(), updatedBy: decodedTokenInfo.sub, emailId: decodedTokenInfo.email, remarks: changeLogText }],
         payments: [...paymentsInfo]
       };
       let result: any;
