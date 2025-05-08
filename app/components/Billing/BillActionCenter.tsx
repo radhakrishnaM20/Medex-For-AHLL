@@ -773,7 +773,7 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
-    debugger;
+    // debugger;
     setOpenModal(() => true);
     if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
       setAlertMessage('Please Select Referral Type');

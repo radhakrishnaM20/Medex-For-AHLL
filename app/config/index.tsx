@@ -440,6 +440,7 @@ class CONFIG {
           updateSampleType: "lab-sample-collection",
           resendSamplesByBillNo: "lab-sample-collection/resendLanSamplesToITDose",
           getTestByTestId: "lab-sample-collection/testByTestId",
+          generateBarCodeBySample:"lab-sample-collection/generateBarCodeBySample"
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
