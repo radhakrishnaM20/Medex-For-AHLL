@@ -61,7 +61,7 @@ const ItemsList = ({
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData?.length > 0) {
+      if (tableItemData?.length > 0 && ApiData?.visitId) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
 
