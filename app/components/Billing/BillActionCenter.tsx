@@ -1157,25 +1157,44 @@ const BillActionCenter = ({
           // console.log(res, ApiData, `createApprovallog discounts`);
           setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
           setOpen(true);
+          // debugger;
           if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-            router.push({
-              pathname: "/billing/retailBill",
-              query: {
-                orderId: ApiData?.orderId
-                  ? ApiData?.orderId
-                  : res?.data?.approvalHierarchyLog?.referenceId,
-              },
-            });
+            if(res?.data?.approvalHierarchyLog?.referenceId||ApiData?.orderId){
+              router.push({
+                pathname: "/billing/retailBill",
+                query: {
+                  orderId: ApiData?.orderId
+                    ? ApiData?.orderId
+                    : res?.data?.approvalHierarchyLog?.referenceId,
+                },
+              });
+            }else{
+              router.push({
+                pathname: "/billing/retailBill",
+                query: {
+                  visitId: ApiData?.visitId
+                },
+              });
+            }
           }
           if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-            router.push({
-              pathname: "/billing/corporatebill",
-              query: {
-                orderId: ApiData?.orderId
-                  ? ApiData?.orderId
-                  : res?.data?.approvalHierarchyLog?.referenceId,
-              },
-            });
+            if(ApiData?.orderId||res?.data?.approvalHierarchyLog?.referenceId){
+              router.push({
+                pathname: "/billing/corporatebill",
+                query: {
+                  orderId: ApiData?.orderId
+                    ? ApiData?.orderId
+                    : res?.data?.approvalHierarchyLog?.referenceId,
+                },
+              });
+            }else{
+              router.push({
+                pathname: "/billing/corporatebill",
+                query: {
+                  visitId: ApiData?.visitId
+                },
+              });
+            }
           }
 
         });
