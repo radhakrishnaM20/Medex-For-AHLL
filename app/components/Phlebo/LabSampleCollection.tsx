@@ -97,7 +97,9 @@ function LabSampleCollection() {
 
     const url = process.env.NEXT_PUBLIC_BARCODE_PRINTER_URL || "http://localhost:5050/api/device/GetPrintXpml"
     let data = []
-
+    // debugger;
+    await settingBarcodeId("Print", selectedTests, orderDisplayId);
+    
     printAllBarcodesArray?.map((print) => {
       if (print?.sampleId) {
         data.push({
@@ -116,7 +118,7 @@ function LabSampleCollection() {
       }
 
     })
-
+    // debugger;
     const res = await axios.post(url, data);
     setAlertMessage(res?.data);
     setOpen(true);
@@ -168,7 +170,7 @@ function LabSampleCollection() {
       filter
     );
 
-    setGetOrders(labSampleCollection?.data?.sampleCollectionItems);
+    setGetOrders(() => labSampleCollection?.data?.sampleCollectionItems);
     setOrderDataByFilter(labSampleCollection?.data?.sampleCollectionItems?.sort((a: any, b: any) => {
       return statusOrder[a.status] - statusOrder[b.status];
     }));
@@ -281,6 +283,7 @@ function LabSampleCollection() {
     }
     setDisableBarCode(() => false);
   };
+
   const hidingPrintBarcodeButton = () => {
     let tests;
 
@@ -347,76 +350,95 @@ function LabSampleCollection() {
     let samplestatus = false;
     const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
-    const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
 
-    for (const selItems of selectedTests) {
-      const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
+    const labSampleCollection: any = await phleboservice.generateBarCodeBySample(selectedTests, orderDisplayId, sampleStatusType);
 
-      //  console.log(labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId, "sampleCollectionItems");
-      if (!labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId) {
-
-        if (objSampleType) {
-          const barcodeExist = selectedTests?.filter(
-            (orderSample: any) =>
-              orderSample?.sampleType === selItems?.sampleType &&
-              orderSample?.sampleId !== null
-          );
-          if (barcodeExist?.length > 0) {
-            if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
-              if (selItems?.department === "Clinical Pathology") {
-                const nanoId = barcodeId(6);
-                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
-              } else {
-                const nanoId = barcodeId(7);
-                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
-              }
-            } else {
-              selItems.sampleId = barcodeExist[0]?.sampleId;
-            }
-          } else {
-            if (selItems?.department === "Clinical Pathology") {
-              const nanoId = barcodeId(6);
-              selItems.sampleId = await generateSampleId(selItems?.testId);
-            } else {
-              const nanoId = barcodeId(7);
-              selItems.sampleId = await generateSampleId(selItems?.testId);
-            }
-          }
-
-        } else {
-          const barcodeExist = selectedTests?.filter(
-            (orderSample: any) =>
-              orderSample?.department === selItems?.department &&
-              orderSample?.sampleType === selItems?.sampleType &&
-              orderSample?.sampleId !== null
-          );
-
-          if (barcodeExist?.length > 0) {
-            if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
-              if (selItems?.department === "Clinical Pathology") {
-                const nanoId = barcodeId(6);
-                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
-              } else {
-                const nanoId = barcodeId(7);
-                selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
-              }
-            } else {
-              selItems.sampleId = barcodeExist[0]?.sampleId;
-            }
-          } else {
-            if (selItems?.department === "Clinical Pathology") {
-              const nanoId = barcodeId(6);
-              selItems.sampleId = await generateSampleId(selItems?.testId);
-            } else {
-              const nanoId = barcodeId(7);
-              selItems.sampleId = await generateSampleId(selItems?.testId);
-            }
-          }
-        }
+    if (labSampleCollection?.data?.sampleId?.length === 0) {
+      setAlertMessage(labSampleCollection?.data?.message);
+      setOpen(true);
+      return;
+    } else {
+      if(sampleStatusType!=="Print"){
+        setAlertMessage(labSampleCollection?.data?.message);
+        setOpen(true);
       }
+      setSelectedTests([...labSampleCollection?.data?.sampleId]);;
     }
 
-    setSelectedTests([...selectedTests]);
+    //#region  this code is moved to Above API
+
+    // const objSampleType = process.env.NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE || false;
+
+    // for (const selItems of selectedTests) {
+    //   const labSampleCollection: any = await phleboservice.getTestByTestId(selItems?.testId, orderDisplayId);
+
+    //   //  console.log(labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId, "sampleCollectionItems");
+    //   if (!labSampleCollection?.data?.sampleCollectionItems?.[0]?.sampleId) {
+
+    //     if (objSampleType) {
+    //       const barcodeExist = selectedTests?.filter(
+    //         (orderSample: any) =>
+    //           orderSample?.sampleType === selItems?.sampleType &&
+    //           orderSample?.sampleId !== null
+    //       );
+    //       if (barcodeExist?.length > 0) {
+    //         if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+    //           if (selItems?.department === "Clinical Pathology") {
+    //             const nanoId = barcodeId(6);
+    //             selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+    //           } else {
+    //             const nanoId = barcodeId(7);
+    //             selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+    //           }
+    //         } else {
+    //           selItems.sampleId = barcodeExist[0]?.sampleId;
+    //         }
+    //       } else {
+    //         if (selItems?.department === "Clinical Pathology") {
+    //           const nanoId = barcodeId(6);
+    //           selItems.sampleId = await generateSampleId(selItems?.testId);
+    //         } else {
+    //           const nanoId = barcodeId(7);
+    //           selItems.sampleId = await generateSampleId(selItems?.testId);
+    //         }
+    //       }
+
+    //     } else {
+    //       const barcodeExist = selectedTests?.filter(
+    //         (orderSample: any) =>
+    //           orderSample?.department === selItems?.department &&
+    //           orderSample?.sampleType === selItems?.sampleType &&
+    //           orderSample?.sampleId !== null
+    //       );
+
+    //       if (barcodeExist?.length > 0) {
+    //         if (barcodeExist[0]?.sampleId === null || barcodeExist[0]?.sampleId === undefined) {
+    //           if (selItems?.department === "Clinical Pathology") {
+    //             const nanoId = barcodeId(6);
+    //             selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+    //           } else {
+    //             const nanoId = barcodeId(7);
+    //             selItems.sampleId = await generateSampleId(barcodeExist?.[0]?.testId);
+    //           }
+    //         } else {
+    //           selItems.sampleId = barcodeExist[0]?.sampleId;
+    //         }
+    //       } else {
+    //         if (selItems?.department === "Clinical Pathology") {
+    //           const nanoId = barcodeId(6);
+    //           selItems.sampleId = await generateSampleId(selItems?.testId);
+    //         } else {
+    //           const nanoId = barcodeId(7);
+    //           selItems.sampleId = await generateSampleId(selItems?.testId);
+    //         }
+    //       }
+    //     }
+    //   }
+    // }
+
+    //#endregion
+
+
 
     const updatedPrintAllBarcodesArray = [...printAllBarcodesArray];
     orderDataByFilter?.forEach((item: any) => {
@@ -435,25 +457,28 @@ function LabSampleCollection() {
   };
 
   const collectSamples = async (sampleStatus) => {
-    let body: any[] = [];
-    for (const contest of selectedTests) {
-      if (contest?.sampleId === null || contest?.sampleId === undefined || contest?.sampleId === '' || contest?.sampleId === ' ') {
 
-      } else {
-        body.push({
-          sampleCollectionItemId: contest?.sampleCollectionItemId,
-          sampleId: contest?.sampleId,
-        });
-      }
-    }
+    // below code is already implemented in backend API while generating sample Number
+    // let body: any[] = [];
+    // for (const contest of selectedTests) {
+    //   if (contest?.sampleId === null || contest?.sampleId === undefined || contest?.sampleId === '' || contest?.sampleId === ' ') {
 
-    try {
-      await phleboservice.collectSample(body, sampleStatus);
-      // Handle success if needed
-    } catch (err) {
-      const message = `Error Updating fulfillment status`;
-      // Handle error, e.g., toast.error(message);
-    }
+    //   } else {
+    //     body.push({
+    //       sampleCollectionItemId: contest?.sampleCollectionItemId,
+    //       sampleId: contest?.sampleId,
+    //     });
+    //   }
+    // }
+    // if(body?.length>0){
+    //   try {
+    //     await phleboservice.collectSample(body, sampleStatus);
+    //     // Handle success if needed
+    //   } catch (err) {
+    //     const message = `Error Updating fulfillment status`;
+    //     // Handle error, e.g., toast.error(message);
+    //   }
+    // }
 
     setSelectedTests([]);
     AllTestSamples();
@@ -1813,7 +1838,7 @@ position:absolute;
                   </div>
                 )}
 
-                {selectedTests?.sampleId !== "null" && hidePrintAll && (
+                {!selectedTests?.some((objSample: any) => (objSample?.sampleId === null || objSample?.sampleId === '')) && hidePrintAll && (
                   <div>
                     {oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboPage?.config
                       ?.isPrintBarcodesEnable && (
