@@ -773,6 +773,7 @@ const BillActionCenter = ({
   };
 
   const handleChange = async (e: any) => {
+    debugger;
     setOpenModal(() => true);
     if (ApiData?.referralInfo?.referralTypeId === "" || ApiData?.referralInfo?.referralTypeId === null || ApiData?.referralInfo?.referralTypeId === undefined) {
       setAlertMessage('Please Select Referral Type');
@@ -798,7 +799,7 @@ const BillActionCenter = ({
 
     // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2))) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt))) {
+    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
@@ -963,6 +964,22 @@ const BillActionCenter = ({
     }
 
     if (e.title === CheckoutType?.SELF_CREDIT) {
+
+       // alert('hello');
+    let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
+      const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
+      return accumulator + totalAfterDisc;
+    }, 0);
+
+    // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
+
+    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+      setAlertMessage('Amount is not matched.Please try again....!!!');
+      setAlertMessageStatus(true);
+      setLoading(false);
+      setOpenModal(() => false);
+      return;
+    }
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
       );
