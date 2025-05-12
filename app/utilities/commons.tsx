@@ -262,14 +262,15 @@ export function getDifferences(obj1: any, obj2: any) {
 }
 
 export function convertStringToEpoch(dateString: string) {
-  // Convert to a Date object
-  const date: any = new Date(dateString);
+  // Convert the dateString to a moment object
+  const date = moment(dateString);
 
   // Format the date to DD/MM/YYYY
-  const formattedDate = date.toLocaleDateString("en-GB"); // 'en-GB' formats as DD/MM/YYYY
+  const formattedDate = date.format("DD/MM/YYYY");
 
   // Get the epoch time (milliseconds since Jan 1, 1970)
-  const epochTime = date.getTime();
+  const epochTime = date.unix(); // returns seconds
+
   return { formattedDate, epochTime };
 }
 

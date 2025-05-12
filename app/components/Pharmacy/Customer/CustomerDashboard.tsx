@@ -87,7 +87,7 @@ const CustomerDashboard = () => {
                   </div>
                 </div>
               </div>
-              { !customerInfo.prismUHID && <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>}
+              { customerInfo?.userType === "pharmacy" && <Button className="flex justify-center items-center" onClick={() => setEditUserPopUp(true)} type="text" icon={<PencilAltIcon width={24} height={24} />}></Button>}
             </div>
           </Col>
           <Col xs={24} sm={8} md={8} lg={8}>
