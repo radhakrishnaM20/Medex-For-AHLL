@@ -26,7 +26,6 @@ import GenerateSummaryReportPopup from "./GenerateSummaryReportPopup";
 import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
 import { saveAs } from 'file-saver';  // Import FileSaver.js
-import reportsfilterData from "./reportsData.json";
 import blobService from "../../services/blob.service";
 import configService from "../../config";
 
@@ -123,41 +122,41 @@ function OrdersReports() {
       .map((date) => date.trim()); // Trim whitespace around each item
   };
 
-  const getDateFilters = (reportName, filterKey = "datefilter1") => {
-    // Find the report by name
-    const report = reportsfilterData.find((item) => item.reportname === reportName);
+  // const getDateFilters = (reportName, filterKey = "datefilter1") => {
+  //   // Find the report by name
+  //   const report = reportsfilterData.find((item) => item.reportname === reportName);
 
-    if (!report) {
-      console.warn(`Report name "${reportName}" not found.`);
-      return [];
-    }
+  //   if (!report) {
+  //     console.warn(`Report name "${reportName}" not found.`);
+  //     return [];
+  //   }
 
-    // Access the specified filter (this will be a string)
-    const filterValue = report[filterKey];
+  //   // Access the specified filter (this will be a string)
+  //   const filterValue = report[filterKey];
 
-    if (!filterValue) {
-      console.warn(`Filter "${filterKey}" not found.`);
-      return [];
-    }
+  //   if (!filterValue) {
+  //     console.warn(`Filter "${filterKey}" not found.`);
+  //     return [];
+  //   }
 
-    // Parse the filter string into an array
-    return parseDateFilter(filterValue);
-  };
+  //   // Parse the filter string into an array
+  //   return parseDateFilter(filterValue);
+  // };
 
 
-  const getTableColumns = (view_name) => {
-    console.log(`reportName`, view_name, reportsData)
-    // Find the report by name
-    const report = reportsfilterData.find((item) => item.view_name == view_name);
+  // const getTableColumns = (view_name) => {
+  //   console.log(`reportName`, view_name, reportsData)
+  //   // Find the report by name
+  //   const report = reportsfilterData.find((item) => item.view_name == view_name);
 
-    if (!report) {
-      console.warn(`Report name "${view_name}" not found.`);
-      return [];
-    }
+  //   if (!report) {
+  //     console.warn(`Report name "${view_name}" not found.`);
+  //     return [];
+  //   }
 
-    // Parse the datefilter field into an array
-    return report?.coloumns
-  };
+  //   // Parse the datefilter field into an array
+  //   return report?.coloumns
+  // };
   interface QueryData {
     reporttype: string;
     reportname: string;
@@ -177,25 +176,26 @@ function OrdersReports() {
       let availableFields: { name: string }[] = [];
 
       if (queryData?.reporttype === "Financial") {
-        const datefilters = getDateFilters(queryData.reportname);
+        let datefilters = await misReportsService.getDateFilters(queryData.reportname);
+        datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
 
         setDateParams(dateArray);
 
-        const response = await getTableColumns(queryData.view_name);
+        const response = await misReportsService.getTableColumns(queryData.view_name);
         const toRemove = [];
         // new Set(
-        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-        // );
-
-        availableFields = response
+          //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
+          // );
+          
+          availableFields = response
           .filter(
             (field) =>
               !Array.from(toRemove).some((date) =>
                 field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
-              )
           )
-          .map((item) => ({ name: item.column_name }));
+        )
+        .map((item) => ({ name: item.column_name }));
       } else if (queryData?.reporttype === "scm") {
         const dateQuery = {
           query: `query MyQuery {
@@ -1237,7 +1237,7 @@ function OrdersReports() {
                             viewBox="0 0 24 24"
                             stroke-width="1.5"
                             stroke="currentColor"
-                            class="w-4 h-4"
+                            className="w-4 h-4"
                           >
                             <path
                               stroke-linecap="round"
