@@ -270,7 +270,6 @@ function OpenBill() {
 
   const FilterByOrderStatus = (e) => {
     setOrderStatus(() => e.target.value);
-    // AllFilters(orderFilterBy, e.target.value, user, patientName);
   };
   const FilterByOrderType = (e) => {
     setOrderFilterBy(() => e.target.value);
@@ -615,6 +614,7 @@ function OpenBill() {
                 </option>
                 <option value={MedexOrderStatus.CANCELLED}>Cancelled</option>
                 <option value={MedexOrderStatus.CLOSED}>Closed</option>
+                <option value={MedexOrderStatus.SELFCREDIT}>Self-Credit</option>
               </select>
             </div>
 

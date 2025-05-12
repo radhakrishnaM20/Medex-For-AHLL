@@ -67,6 +67,7 @@ const ItemsList = ({
 
         for (const data of tableItemData) {
           if (data) {
+            // debugger;
             let taxTypes = getScopes?.find(
               (AllScopes: any) =>
                 AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
