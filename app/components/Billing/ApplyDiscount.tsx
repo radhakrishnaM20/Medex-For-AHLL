@@ -450,9 +450,6 @@ function ApplyDiscount({
       }
     });
 
-
-
-
     setCheckOutButtonDisbale(() => false);
     // console.log("tempTableItemData33", tempTableItemData)
     setSelectedItem(() => "");
@@ -499,6 +496,7 @@ function ApplyDiscount({
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+    tempDiscountInfo.planCategory=planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;
