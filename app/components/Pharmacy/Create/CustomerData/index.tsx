@@ -447,7 +447,7 @@ const CustomerDataComponent = () => {
           if (response) {
             let updateOrder: any = await pharmacyOrdersService.updateOrder(
               { checkoutId: response?.data?.checkoutId, ...orderPayload },
-              result
+              result.orderId
             );
             if (updateOrder) {
               let link: string = checkoutService.connectRazorpaygateway(
@@ -606,7 +606,7 @@ const CustomerDataComponent = () => {
         },
       ];
       let result: any = await pharmacyOrdersService.updateOrder(
-        { ...payload, 'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix() },
+        { ...payload, metaInfo: { ...payload.metaInfo, updatedAt:moment().tz('Asia/Kolkata').unix() } },
         payload.orderId
       );
       if (result) {
