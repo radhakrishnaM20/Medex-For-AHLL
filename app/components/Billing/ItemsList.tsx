@@ -64,7 +64,6 @@ const ItemsList = ({
       if (tableItemData?.length > 0 && ApiData?.visitId) {
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
-
         for (const data of tableItemData) {
           if (data) {
             // debugger;

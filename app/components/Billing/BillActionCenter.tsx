@@ -965,21 +965,21 @@ const BillActionCenter = ({
 
     if (e.title === CheckoutType?.SELF_CREDIT) {
 
-       // alert('hello');
-    let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
-      const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
-      return accumulator + totalAfterDisc;
-    }, 0);
+      // alert('hello');
+      let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
+        const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
+        return accumulator + totalAfterDisc;
+      }, 0);
 
-    // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
+      // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
-      setAlertMessage('Amount is not matched.Please try again....!!!');
-      setAlertMessageStatus(true);
-      setLoading(false);
-      setOpenModal(() => false);
-      return;
-    }
+      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+        setAlertMessage('Amount is not matched.Please try again....!!!');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        setOpenModal(() => false);
+        return;
+      }
       const billInstructionsRequired = billInstructionsForValidation?.filter(
         (instruction: any) => instruction?.isDocumentRequired === true
       );
@@ -1159,7 +1159,7 @@ const BillActionCenter = ({
           setOpen(true);
           // debugger;
           if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-            if(res?.data?.approvalHierarchyLog?.referenceId||ApiData?.orderId){
+            if (res?.data?.approvalHierarchyLog?.referenceId || ApiData?.orderId) {
               router.push({
                 pathname: "/billing/retailBill",
                 query: {
@@ -1168,7 +1168,7 @@ const BillActionCenter = ({
                     : res?.data?.approvalHierarchyLog?.referenceId,
                 },
               });
-            }else{
+            } else {
               router.push({
                 pathname: "/billing/retailBill",
                 query: {
@@ -1178,7 +1178,7 @@ const BillActionCenter = ({
             }
           }
           if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-            if(ApiData?.orderId||res?.data?.approvalHierarchyLog?.referenceId){
+            if (ApiData?.orderId || res?.data?.approvalHierarchyLog?.referenceId) {
               router.push({
                 pathname: "/billing/corporatebill",
                 query: {
@@ -1187,7 +1187,7 @@ const BillActionCenter = ({
                     : res?.data?.approvalHierarchyLog?.referenceId,
                 },
               });
-            }else{
+            } else {
               router.push({
                 pathname: "/billing/corporatebill",
                 query: {
@@ -2710,9 +2710,10 @@ const BillActionCenter = ({
 
 
   const approvalHierarchyCheck = async () => {
-
+    // debugger;
     const WorkFlowStatus = await ordersService.getWorkFlowStatusByOrderId(apiSchemaData?.orderId);
-    // console.log(WorkFlowStatus, "WorkFlowStatus");
+    // debugger;
+    console.log(WorkFlowStatus, "WorkFlowStatus");
     if (WorkFlowStatus?.data?.status?.name !== 'COMPLETED') {
       setAlertMessage(
         `Fulfillments are in progress. Please wait...`
