@@ -135,7 +135,7 @@ const AddCustomer = ({
           lastName: data.lastName,
           fullName: `${data.salutation} ${data.firstName} ${data.lastName}`,
           dob: dateVals.formattedDate,
-          dobEpoch: dateVals.epochTime,
+          dobInEpoch: dateVals.epochTime,
           mobileNumber: data.phoneNumber,
           temporaryAddress: {
             address: data.pincode

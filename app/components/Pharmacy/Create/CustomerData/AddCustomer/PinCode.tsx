@@ -17,6 +17,7 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
   const [locationData, setLocationData] = useState<any[]>([]);
   const [pincodeData, setPincodeData] = useState<any[]>([]);
   const addressFields: AddressFieldsType[] = [
+    { label: "location", value: "location" },
     { label: "pincode", value: "pincode" },
     { label: "area", value: "localityName" },
     { label: "city", value: "district" },
@@ -28,7 +29,7 @@ const PinCodeComponent = forwardRef((props: any, ref: any) => {
     if (mode === "edit") {
       addressFields.forEach((item: any) => {
         if (item.label === "pincode") {
-          setPincode(customerInfo?.appUserInfo?.temporaryAddress?.[item.label] ? customerInfo?.appUserInfo?.temporaryAddress?.[item.label].toString() : null);
+          setPincode(customerInfo?.appUserInfo?.temporaryAddress?.[item.label] ? customerInfo?.appUserInfo?.temporaryAddress?.[item.label] : null);
         }
         setValue(item.label, customerInfo?.appUserInfo?.temporaryAddress?.[item.label] ? customerInfo?.appUserInfo?.temporaryAddress?.[item.label].toString() : null)
       })
