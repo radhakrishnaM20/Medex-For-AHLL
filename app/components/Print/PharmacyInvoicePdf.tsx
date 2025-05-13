@@ -423,7 +423,7 @@ const PharmacyInvoicepdf = ({
       Number(lineItem.batchInfo.mrp).toFixed(2),
       Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
       renderDiscountedAmount(lineItem, "qty"),
-      renderTax("taxRate", lineItem, "rate"),
+      'Yes',  // renderTax("taxRate", lineItem, "rate"),
       lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
       renderTax("tax", lineItem, "rate"),
       isFloat(Number(lineItem?.totalAfterDiscount))
