@@ -126,6 +126,7 @@ function ApplyDiscount({
   }, [discretionaryPercentage])
 
   const discountChangeHandler = (e) => {
+    // debugger;
     // console.log("discount type selected", e.target.value)
     if (e.target.value != "") {
       if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {

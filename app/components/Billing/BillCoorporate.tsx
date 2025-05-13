@@ -185,6 +185,7 @@ const BillInfo = ({
       cntRateCards: objCntRateCardsByFacility, //agreement?.cntRateCards,
       discountPlans: agreement?.discountPlans,
       rateCards: objRateCardsByFacility, // agreement?.rateCards
+      isdiscretionaryDiscount: agreement?.isDiscretionaryDiscount,
     };
     let tempDiscountInfo = {
       discountInfo: {
