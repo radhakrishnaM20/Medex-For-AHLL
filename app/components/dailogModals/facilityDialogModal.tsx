@@ -171,8 +171,8 @@ function FacilityDialogModalComponent({
                 {/*content*/}
                 <div className="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-white outline-none focus:outline-none">
                   {/*header*/}
-                  <div className="flex items-start justify-between p-5 border-b bg-surface border-solid border-blueGray-200 rounded-t">
-                    <h5 className="text-xl font-medium leading-normal text-gray-800">
+                  <div className="flex items-start justify-between px-4 py-3 border-b bg-surface border-solid border-blueGray-200 rounded-t">
+                    <h5 className="text-xl font-medium leading-normal text-gray-800 m-0">
                       {modalTitle}
                     </h5>
                     <button
@@ -198,9 +198,9 @@ function FacilityDialogModalComponent({
                     </button>
                   </div>
                   {/*body*/}
-                  <div className="relative p-12 flex-auto">
+                  <div className="relative p-4 flex-auto">
                     {/* dropdown */}
-                    <Select className='rounded-md relative pt-1 mb-4 w-60' showSearch
+                    <Select className='rounded-md relative pt-1 mb-4 w-full text-left' showSearch
                       optionFilterProp="children"
                       onChange={(e: any) =>setSelected(dropdownOptionsList[e -1])}
                       filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
@@ -232,9 +232,9 @@ function FacilityDialogModalComponent({
                     </div>
                   </div>
                   {/*footer*/}
-                  <div className="modal-footer flex flex-shrink-0 flex-wrap items-center justify-end p-4 border-t border-gray-200 rounded-b-md">
+                  <div className="modal-footer flex flex-shrink-0 flex-wrap items-center justify-end px-4 py-2 border-t border-gray-200 rounded-b-md">
                     <button
-                      type="button"
+                      type="button" 
                       className="px-6
                                 py-2.5
                                 bg-indigo-600
