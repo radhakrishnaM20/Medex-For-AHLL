@@ -797,7 +797,7 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
+    console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt?.toFixed(2)),"objLineItemsTotalAfterDisocunt");
 
     if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(objLineItemsTotalAfterDisocunt) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
@@ -1062,7 +1062,8 @@ const BillActionCenter = ({
     setCleardiscountButtonDisbale(() => true);
     if (
       ApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.ServiceWise_Discount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
       if (!authorityApproverForDiscretionary?.email) {
@@ -1100,7 +1101,8 @@ const BillActionCenter = ({
       let objApproval: any = null
       if (
         ApiData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount
+        DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount
       ) {
         objApproval = await iamService.getApprovalAuthorityList(
           ApiData?.facilityInfo?.facilityId,
@@ -1131,7 +1133,8 @@ const BillActionCenter = ({
 
       if (
         ApiData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount
+        DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount
       ) {
         ApiData.discountInfo.approverInfo = discountApprover;
         approvalLog = {

@@ -56,7 +56,10 @@ function ApplyDiscount({
   setCheckOutButtonDisbale,
   cleardiscountButtonDisbale,
   setCleardiscountButtonDisbale,
-  selectedAgreement
+  selectedAgreement,
+  setServiceWiseDiscount, serviceWiseDiscount,
+  discretionaryPercentage, setDiscretionaryPercentage,
+  discretionaryDiscountable, setDiscretionaryDiscountable
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -80,11 +83,13 @@ function ApplyDiscount({
   ] = useState(0);
   const [twoPercentOfRevenueForThisMonth, setTwoPercentOfRevenueForThisMonth] =
     useState(100000);
-  const [discretionaryPercentage, setDiscretionaryPercentage] =
-    useState<any>(0);
+  // const [discretionaryPercentage, setDiscretionaryPercentage] =
+  //   useState<any>(0);
+
   const [discountDetails, setDiscountDetails] = useState({});
   const [selectedItem, setSelectedItem] = useState("");
   const [selectedDiscountType, setSelectedDiscountType] = useState("");
+  const [selectedDiscountPercentageType, setSelectedDiscountPercentageType] = useState("");
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
   // const discretionaryDiscountApprovers=
   // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
@@ -94,15 +99,29 @@ function ApplyDiscount({
 
   const discretionaryPercentageRef = useRef(null);
 
+  const discountPercentages = [
+    {
+      discountType: "Amount",
+      discountTypeId: "rupee"
+    }, {
+      discountType: "Percentage",
+      discountTypeId: "percentage"
+    }
+  ]
+
   const discountTypes = [
     {
       discountName: "Discount Plans", //Line Item Wise Discount
-      discountId: DISCOUNT_TYPES.LINE_ITEM_WISE
+      discountId: DISCOUNT_TYPES.DISCOUNT_PLANS
     },
     {
-      discountName: "Discretionary Discount",
+      discountName: "Discretionary Bill Wise", //"Discretionary Discount",
       discountId: DISCOUNT_TYPES.DISCRETIONARY
-    }
+    },
+    // {
+    //   discountName: "Discretionary Service Wise",
+    //   discountId: DISCOUNT_TYPES.SERVICE_WISE
+    // }
   ]
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
@@ -125,11 +144,27 @@ function ApplyDiscount({
     }
   }, [discretionaryPercentage])
 
+  const discountPercentageType = (e) => {
+    // debugger;
+    setSelectedDiscountPercentageType(() => e.target.value)
+    setDiscretionaryDiscountable(() => 0);
+    clearDiscount(false)
+    apiSchemaData.discountInfo = {}
+    setDiscretionaryPercentage(0)
+    setDiscountApprover()
+    setSelectedItem("")
+    setDiscountInfo({})
+    setApiSchemaData(() => apiSchemaData)
+
+    setServiceWiseDiscount((objDisc: any) => ({ ...objDisc, serviceWiseType: selectedDiscountType, discountMode: e.target.value }));
+
+  }
+
   const discountChangeHandler = (e) => {
     // debugger;
     // console.log("discount type selected", e.target.value)
     if (e.target.value != "") {
-      if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount) {
+      if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount || e.target.value === DiscountApplyingAs.ServiceWise_Discount) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           if (selectedAgreement?.isdiscretionaryDiscount === true) {
             setIsSelectedDiscretionaryDisocunt(true);
@@ -153,13 +188,17 @@ function ApplyDiscount({
       setSelectedItem("")
       setDiscountInfo({})
       setApiSchemaData(() => apiSchemaData)
-      setSelectedDiscountType(() => e.target.value)
-
+      setSelectedDiscountType(() => e.target.value);
+      setSelectedDiscountPercentageType("")
+      setServiceWiseDiscount((objDisc: any) => ({ ...objDisc, serviceWiseType: e.target.value, discountMode: selectedDiscountPercentageType }));
     }
     else {
       setSelectedDiscountType("")
+      setSelectedDiscountPercentageType("")
     }
   }
+
+  console.log(selectedDiscountType,"selectedDiscountTypeselectedDiscountType")
 
   const getSelectedDiscretionaryDiscountApprover = (item: any) => {
     // console.log("selected discretionary approver", item)
@@ -175,6 +214,7 @@ function ApplyDiscount({
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
+
   const callDiscountPlans = async () => {
     let discountPlans: any = [];
     if (apiSchemaData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
@@ -202,32 +242,64 @@ function ApplyDiscount({
   };
 
   const onChangePercentageHandler = (event: any) => {
-    // clearDiscount(false)
+    // debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
     const MAX_PERCENTAGE_VALUE = 100;
     const MAX_PERCENTAGE_LENGTH = 3;
-    let value = event.target.value;
 
-    if (Number(value) <= MAX_PERCENTAGE_VALUE) {
-      if (Number(value) === MAX_PERCENTAGE_VALUE) {
-        setDiscretionaryPercentage(() => MAX_PERCENTAGE_VALUE);
-        return;
-      }
-      var decimals = value.split(".")[1];
+    let value = event.target.value
+      .replace(/[^0-9.]/g, '')
+      .replace(/(\..*?)\..*/g, '$1');
+    value = value ? value : 0;
 
-      if (decimals === "" || Number(decimals) >= 0) {
-        if (
-          Number(decimals) < MAX_PERCENTAGE_VALUE &&
-          decimals.length < MAX_PERCENTAGE_LENGTH
-        ) {
-          setDiscretionaryPercentage(() => value);
+    if (selectedDiscountPercentageType?.toString().toLocaleUpperCase() === DiscountType?.RUPEE) {
+
+      if (Number(value)) {
+        console.log(Number(value), "Number(value)");
+        if (Number(apiSchemaData?.totalAmount) >= Number(value)) {
+          let objPerntg = Number(Number(value) / Number(apiSchemaData?.totalAmount)) * 100;
+          setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+          setDiscretionaryDiscountable(() => value);
+        }
+        else {
+          setOpen(true);
+          setAlertMessage("discount amount is exceeded then total amount of the bill");
+          setDiscretionaryPercentage(() => 0)
+          setDiscretionaryDiscountable(() => 0);
+          return;
         }
       } else {
-        setDiscretionaryPercentage(() => Number(value));
+        setDiscretionaryPercentage(() => 0)
+        setDiscretionaryDiscountable(() => 0);
       }
     }
+    if (selectedDiscountPercentageType?.toString().toLocaleUpperCase() === DiscountType?.PERCENTAGE) {
+      // debugger;
+      if (Number(value) <= MAX_PERCENTAGE_VALUE) {
+        if (Number(value) === MAX_PERCENTAGE_VALUE) {
+          setDiscretionaryPercentage(() => MAX_PERCENTAGE_VALUE);
+          setDiscretionaryDiscountable(() => MAX_PERCENTAGE_VALUE);
+          return;
+        }
+        var decimals = value?.split(".")?.length > 1 ? value : value?.split(".")[1];
+
+        if (decimals === "" || Number(decimals) >= 0) {
+          if (
+            Number(decimals) < MAX_PERCENTAGE_VALUE &&
+            decimals?.length < MAX_PERCENTAGE_LENGTH
+          ) {
+            setDiscretionaryPercentage(() => value);
+            setDiscretionaryDiscountable(() => value);
+          }
+        } else {
+          setDiscretionaryPercentage(() => Number(value));
+          setDiscretionaryDiscountable(() => Number(value));
+        }
+      }
+    }
+
     if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
       apiSchemaData.discountInfo.discountInfo.discountValue =
         Number(value) || 0;
@@ -528,7 +600,7 @@ function ApplyDiscount({
       }
       // return item;
     }
-    
+
     // for (const lineItem of tableItemData) {
     //   console.log(lineItem?.discountInfo, "lineItem.discountInfolineItem.discountInfo");
     //   if (lineItem?.discountInfo?.isDiscountApplicable === true) {
@@ -553,7 +625,7 @@ function ApplyDiscount({
     if (appliedDiscountRuleCount) {
       let priceOfItemLessThanDiscount = false;
 
-      tableItemData?.map((res:any) => {
+      tableItemData?.map((res: any) => {
         if (res?.itemType == Sku_Type.REGISTRATION && res?.isWaivedOff === true) {
           res.isDiscountApplicable = true;
           res.discountInfo.discountType = DiscountType.PERCENTAGE;
@@ -652,6 +724,7 @@ function ApplyDiscount({
 
 
   const getApprovers = async () => {
+    // debugger;
     setIsDiscountCleared(() => false)
 
     await discretionaryDiscountService.getDiscountGivenForThisMonth().then((res: any) => {
@@ -699,18 +772,20 @@ function ApplyDiscount({
           discountStatus: DiscountStatus.pending,
           isApprovalRequired: true,
           isDocumentsRequired: false,
-          planId: DiscountApplyingAs.DiscretionaryDiscount,
-          planName: "Discretionary Discount",
-          planCategory: DiscountApplyingAs.DiscretionaryDiscount,
+          planId: serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ? DiscountApplyingAs.ServiceWise_Discount : DiscountApplyingAs.DiscretionaryDiscount,
+          planName: serviceWiseDiscount?.serviceWiseType, //"Discretionary Discount",
+          planCategory: serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ? DiscountApplyingAs.ServiceWise_Discount : DiscountApplyingAs.DiscretionaryDiscount,//DiscountApplyingAs.DiscretionaryDiscount,
           approverInfo: discountApprover
         };
-
+        // debugger;
         setDiscretionaryDiscountApprovers([...tempApproverListWithCount]);
         apiSchemaData.discountInfo = tempDiscountInfo
         setApiSchemaData({ ...apiSchemaData })
         // console.log("disc info discr disco", tempDiscountInfo)
+        // if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY) {
+        //   applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
+        // }
 
-        applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
       }
     }
   };
@@ -808,44 +883,43 @@ function ApplyDiscount({
   };
 
 
-  const getApproversForDiscretionaryDiscount = async () => {
-    setIsSelectedDiscretionaryDisocunt(true);
-    const getApproverList = await iamService.getApprovalAuthorityList(
-      apiSchemaData?.facilityInfo?.facilityId,
-      ApprovalType.DISCRETIONARY_DISCOUNT
-    );
-    let tempApproverListWithCount = getApproverList?.data?.list?.hierarchyList;
+  // const getApproversForDiscretionaryDiscount = async () => {
+  //   setIsSelectedDiscretionaryDisocunt(true);
+  //   const getApproverList = await iamService.getApprovalAuthorityList(
+  //     apiSchemaData?.facilityInfo?.facilityId,
+  //     ApprovalType.DISCRETIONARY_DISCOUNT
+  //   );
+  //   let tempApproverListWithCount = getApproverList?.data?.list?.hierarchyList;
 
-    if (!tempApproverListWithCount?.length) {
-      setAlertMessage(
-        "No approver for selected discount, please select another discount"
-      );
-      setOpen(true);
-      // clearDiscount()
-      return;
-    }
+  //   if (!tempApproverListWithCount?.length) {
+  //     setAlertMessage(
+  //       "No approver for selected discount, please select another discount"
+  //     );
+  //     setOpen(true);
+  //     // clearDiscount()
+  //     return;
+  //   }
 
-    for (let i = 0; i < tempApproverListWithCount?.length; i++) {
-      const getCount = await ordersService.isApproverAllowedToApprove(
-        tempApproverListWithCount[i]?.email,
-        tempApproverListWithCount[i]?.count
-      );
-      tempApproverListWithCount[i].countsUsed =
-        getCount?.data?.result?.countUsed;
-      tempApproverListWithCount[i].countsRemaining =
-        getCount?.data?.result?.countRemaining;
-      tempApproverListWithCount[i].isCapableToApprove =
-        getCount?.data?.result?.isCapableToApprove;
-    }
+  //   for (let i = 0; i < tempApproverListWithCount?.length; i++) {
+  //     const getCount = await ordersService.isApproverAllowedToApprove(
+  //       tempApproverListWithCount[i]?.email,
+  //       tempApproverListWithCount[i]?.count
+  //     );
+  //     tempApproverListWithCount[i].countsUsed =
+  //       getCount?.data?.result?.countUsed;
+  //     tempApproverListWithCount[i].countsRemaining =
+  //       getCount?.data?.result?.countRemaining;
+  //     tempApproverListWithCount[i].isCapableToApprove =
+  //       getCount?.data?.result?.isCapableToApprove;
+  //   }
 
-    setDiscretionaryDiscountApprovers(tempApproverListWithCount);
-  };
+  //   setDiscretionaryDiscountApprovers(tempApproverListWithCount);
+  // };
 
   return (
     <div className="border-t bg-onPrimary ml-2">
 
-
-      <div className="p-2 grid grid-cols-5">
+      <div className="p-2 grid grid-cols-6">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
           apiSchemaData?.status === MedexOrderStatus.NEW) &&
           // !disable &&
@@ -862,14 +936,14 @@ function ApplyDiscount({
           // !disable &&
           apiSchemaData?.discountInfo?.discountStatus !==
           DiscountStatus.approved) ? <div>
-          <div className="align-middle">
+          <div className="col-span-1 align-middle">
             <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
-              Select Discount Type
+              Select Discount Category
             </label>
             <select
               onChange={(e: any) => discountChangeHandler(e)}
               value={selectedDiscountType}
-              className="sm:col-span-1 max-w-sm w-56 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
+              className="sm:col-span-1 max-w-sm w-40 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
             >
               <option selected value="" > Select Discount Type </option>
               {discountTypes?.map((discountType: any) => {
@@ -881,11 +955,33 @@ function ApplyDiscount({
           </div>
 
         </div> : null}
+        {
+          ((apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW) && (!apiSchemaData?.discountInfo?.discountStatus || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.canProceed) && (selectedDiscountType === DISCOUNT_TYPES?.DISCRETIONARY || selectedDiscountType === DISCOUNT_TYPES?.SERVICE_WISE)) ? <>
+            <div className="col-span-1 align-middle">
+              <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
+                Select Discount
+              </label>
+              <select
+                onChange={(e: any) => discountPercentageType(e)}
+                value={selectedDiscountPercentageType}
+                className="sm:col-span-1 max-w-sm w-40 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
+              >
+                <option selected value="" > Select Discount </option>
+                {discountPercentages?.map((discountType: any) => {
+                  return <option
+                    key={discountType?.discountTypeId}
+                    value={discountType?.discountTypeId}> {discountType?.discountType} </option>
+                })}
+              </select>
+            </div>
+          </> : null
+        }
 
         <div className="col-span-3 flex flex-col">
           <div className="flex flex-row gap-x-8 ml-7">
 
-            {selectedDiscountType === DISCOUNT_TYPES.LINE_ITEM_WISE && (apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            {selectedDiscountType === DISCOUNT_TYPES.DISCOUNT_PLANS && (apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
               apiSchemaData?.discountInfo?.discountStatus !==
               DiscountStatus.approved
@@ -911,7 +1007,7 @@ function ApplyDiscount({
             {/* discretionary starts */}
             {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
               apiSchemaData?.status === MedexOrderStatus.NEW) &&
-              (selectedDiscountType === DISCOUNT_TYPES.DISCRETIONARY) &&
+              ((selectedDiscountType === DISCOUNT_TYPES.DISCRETIONARY || selectedDiscountType === DISCOUNT_TYPES.SERVICE_WISE) && selectedDiscountPercentageType) &&
               !(
                 apiSchemaData?.discountInfo?.discountStatus ===
                 DiscountStatus.approved ||
@@ -924,14 +1020,15 @@ function ApplyDiscount({
                   {/* <p>Enter Discount Percent</p> */}
                   <div className="mr-1">
                     <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-1">
-                      Enter Discount Percent
+                      Enter Discount Value
                     </label>
                     <input
                       onChange={(e: any) => onChangePercentageHandler(e)}
-                      value={discretionaryPercentage}
+                      value={discretionaryDiscountable}
+                      disabled={serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE}
                       type="text"
                       placeholder="Enter Discount Percentage"
-                      className="w-full mt-1 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
+                      className="w-40 mt-1 mr-4 rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm capitalize"
                     />
                   </div>
                   {discretionaryPercentage > 0 ? <div
@@ -964,7 +1061,7 @@ function ApplyDiscount({
             <div className="">
               {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                 apiSchemaData?.status === MedexOrderStatus.NEW) &&
-                (selectedDiscountType === DISCOUNT_TYPES.DISCRETIONARY) &&
+                (selectedDiscountType === DISCOUNT_TYPES.DISCRETIONARY || selectedDiscountType === DISCOUNT_TYPES.SERVICE_WISE) &&
                 (apiSchemaData?.discountInfo?.discountStatus !==
                   DiscountStatus.approved) &&
                 discretionaryDiscountApprovers?.length
@@ -984,7 +1081,7 @@ function ApplyDiscount({
                         <Combobox.Input
                           type="text"
                           placeholder="Select Approver"
-                          className="block w-full border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                          className="block w-50 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                         />
                         <Combobox.Button className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none">
                           <svg

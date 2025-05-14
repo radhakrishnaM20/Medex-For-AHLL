@@ -96,6 +96,13 @@ const DiscountApproval = () => {
   const [shown, setShown] = useState(false);
   let estimateRoutingStatus = false;
 
+const [serviceWiseDiscount,setServiceWiseDiscount]=useState({serviceWiseType:null,discountMode:null});
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
   let getScopes: any = [];
 
   getScopes = useAppSelector(
@@ -334,7 +341,7 @@ const DiscountApproval = () => {
       scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((preferenceScopes: any) => {
         tempAllRateCards.push(preferenceScopes?.rateCardId);
       });
-    
+
       callRateCardItems(tempAllRateCards);
     }
 
@@ -1027,16 +1034,16 @@ const DiscountApproval = () => {
         //   updatedItem?.sku?.isDiscountApplicable &&
         //   updatedItem?.sku?.discountPercent >= 0
         // ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount =  discount?.discountInfo?.discountValue;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              discount?.discountInfo?.discountValue) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
         // }
 
@@ -1169,6 +1176,12 @@ const DiscountApproval = () => {
             setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
             setIsDiscountCleared={setIsDiscountCleared}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+            setServiceWiseDiscount={setServiceWiseDiscount}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
 
           <ItemsList
@@ -1185,6 +1198,11 @@ const DiscountApproval = () => {
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
             setShown={setShown}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
           {
             apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending ? (
