@@ -92,8 +92,8 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
                 {/*content*/}
                 <div className="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-white outline-none focus:outline-none">
                   {/*header*/}
-                  <div className="flex items-start justify-between p-5 border-b border-solid border-blueGray-200 rounded-t bg-surface">
-                    <h5 className="text-xl font-medium leading-normal text-gray-800">
+                  <div className="flex items-start justify-between px-4 py-3 border-b border-solid border-blueGray-200 rounded-t bg-surface">
+                    <h5 className="text-xl font-medium leading-normal text-gray-800 m-0">
                       Change Password
                     </h5>
                     <button
@@ -121,14 +121,14 @@ function ChangePasswordDialogModalComponent({ showModal, setShowModal }: any) {
                   {/*body*/}
                   <div className="mx-auto py-1 px-1 sm:px-4 lg:py-8 lg:px-8">
                     {/* className=' font-medium text-primary mt-2 mb-6' */}
-                    <h1 className="text-primary mt-2 mb-6">
+                    <h1 className="text-lg m-0">
                       {!isEmailSent
                         ? "We will send you reset link. 🔐"
                         : "Reset link sent to your email address. 🔐"}
                     </h1>
                     {!isEmailSent && (
                       <form
-                        className="mt-8 sm:flex"
+                        className="mt-4 sm:flex"
                         onSubmit={sendPasswordResetLink}
                       >
                         <label htmlFor="email-address" className="sr-only">
