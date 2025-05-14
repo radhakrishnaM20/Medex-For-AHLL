@@ -118,10 +118,10 @@ function ApplyDiscount({
       discountName: "Discretionary Bill Wise", //"Discretionary Discount",
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     },
-    {
-      discountName: "Discretionary Service Wise",
-      discountId: DISCOUNT_TYPES.SERVICE_WISE
-    }
+    // {
+    //   discountName: "Discretionary Service Wise",
+    //   discountId: DISCOUNT_TYPES.SERVICE_WISE
+    // }
   ]
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
