@@ -283,7 +283,7 @@ function ApplyDiscount({
           setDiscretionaryDiscountable(() => MAX_PERCENTAGE_VALUE);
           return;
         }
-        var decimals = value?.split(".")?.length > 1 ? value : value?.split(".")[1];
+        var decimals = value?.toString()?.split(".")?.length > 1 ? value : value?.toString()?.split(".")[1];
 
         if (decimals === "" || Number(decimals) >= 0) {
           if (
