@@ -22,7 +22,7 @@ import {
   PREFERENCE_TYPES,
 } from "../../constants";
 import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
-import { returnPaymentType, calculateAgeByDOB } from "../../utilities/commons";
+import { returnPaymentType, calculateAgeByDOB, getDetailedAgeFromEpoch } from "../../utilities/commons";
 import { RootState } from "../../redux/store";
 import { Tooltip } from "antd";
 import "antd/dist/antd.css";
@@ -967,6 +967,8 @@ const RefundModel = ({}: any) => {
     }
   }
 
+  console.log(customerDetails);
+
   return (
     <div className="w-full">
       <TrackApprovalsSlider
@@ -986,7 +988,7 @@ const RefundModel = ({}: any) => {
                 <dd className="text-base flex flex-col text-secondary-900">
                   {customerDetails?.fullName}
                   <span className="text-xs">
-                    ({calculateAgeByDOB(customerDetails?.dob)} |{" "}
+                    ({customerDetails?.dob ? calculateAgeByDOB(customerDetails?.dob) : getDetailedAgeFromEpoch(customerDetails?.dobInEpoch)} |{" "}
                     {customerDetails?.gender})
                   </span>
                 </dd>
@@ -1042,7 +1044,7 @@ const RefundModel = ({}: any) => {
               </div>
             </div>
           </div>
-          <div className="p-4 bg-surface font-semibold text-center">
+          <div className="p-2 bg-surface font-semibold text-base text-center">
             Credit Note Detail
           </div>
 
@@ -1053,8 +1055,8 @@ const RefundModel = ({}: any) => {
                   Status
                 </dt>
                 {creditNoteAPIData?.status ? (
-                  <dd className="w-200 bg-openStatus text-green-800 text-sm font-medium  px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize">
-                    <a>
+                  <dd className="w-max border-green-500 border-2 bg-green-50 text-green-800 text-sm font-medium  px-2.5 py-0.5 rounded-md dark:bg-green-200 dark:text-green-900 capitalize">
+                    <a className="text-gray-900 font-semibold">
                       {creditNoteAPIData?.status
                         ? creditNoteAPIData?.status
                         : null}
@@ -1176,7 +1178,7 @@ const RefundModel = ({}: any) => {
           <div className="align-middle inline-block w-full">
             {creditNoteAPIData?.lineItems?.length > 0 ? (
               <>
-                <div className="p-4 bg-surface  font-semibold text-center">
+                <div className="p-2 bg-surface text-base font-semibold text-center">
                   Package Details
                 </div>
                 <div className="border-b border-gray-200 px-4 py-2">
@@ -1492,7 +1494,7 @@ const RefundModel = ({}: any) => {
             </>
           ) : (
             <>
-              <div className="p-4 bg-surface font-semibold my-2 text-center">
+              <div className="p-2 text-base bg-surface font-semibold my-2 text-center">
                 Account Details
               </div>
               <div className="border-b border-gray-200 px-4 py-6">
@@ -1553,7 +1555,7 @@ const RefundModel = ({}: any) => {
           <>
             {creditNoteAPIData?.status !== "refunded" ? (
               <div>
-                <div className="p-4 bg-surface  font-semibold my-2 text-center">
+                <div className="p-2 text-base bg-surface  font-semibold my-2 text-center">
                   Enter Refund Details
                 </div>
                 <>

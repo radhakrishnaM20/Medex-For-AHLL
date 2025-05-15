@@ -173,6 +173,7 @@ export const SampleTransfer = () => {
 
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
+      debugger;
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
 
   };
@@ -455,7 +456,7 @@ export const SampleTransfer = () => {
                   ) : (
                     <tbody className="bg-white divide-y divide-gray-200">
                       {singleSample.length ? (
-                        singleSample.map((contest: any, idx: any) => (
+                        singleSample?.map((contest: any, idx: any) => (
                           <tr key={idx}>
                             <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                               {(currentPage - 1) * postPerPage + (idx + 1)}
