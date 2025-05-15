@@ -3,9 +3,8 @@ import { useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import FacilityDialogModal from "../../components/dailogModals/facilityDialogModal";
 import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
-import { Button, Card, Descriptions } from "antd";
+import { Card, Descriptions } from "antd";
 import { getDetailedAgeFromEpoch } from "../../utilities/commons";
-import { PencilIcon } from "@heroicons/react/outline";
 import "antd/dist/antd.css";
 
 const UserProfile: NextPage = () => {
@@ -67,111 +66,141 @@ const UserProfile: NextPage = () => {
   // console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
   return (
     <div className="bg-white overflow-hidden grid gap-2">
-      <div className="text-lg font-semibold px-2 py-4 bg-[#B8CFB5]">Profile Information</div>
-      <div className="grid gap-2 px-2 py-1">
-      <Card className="rounded-md" title="Personal Info">
-        <Descriptions>
-          <Descriptions.Item label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
-          <Descriptions.Item label="Gender">{`${loggedInUser?.gender
-            ?.charAt(0)
-            .toUpperCase()}${loggedInUser?.gender?.slice(
-            1
-          )}`}</Descriptions.Item>
-          <Descriptions.Item label="Age">{`${
-            loggedInUser?.ageInEpoch ? getDetailedAgeFromEpoch(loggedInUser?.ageInEpoch) : "--"
-          }`}</Descriptions.Item>
-          <Descriptions.Item label="Email">
-            {loggedInUser?.email || "--"}
-          </Descriptions.Item>
-          <Descriptions.Item label="Phone Number">
-            {loggedInUser?.phoneNumber || "--"}
-          </Descriptions.Item>
-          <Descriptions.Item label="Qualification">
-            {loggedInUser?.qualification || "--"}
-          </Descriptions.Item>
-          <Descriptions.Item label="Address">
-            {loggedInUser?.address?.address ?  `${loggedInUser?.address?.location ? `${loggedInUser?.address?.location}, ` : ""}${loggedInUser?.address?.address}, ${loggedInUser?.address?.district}, ${loggedInUser?.address?.state}, ${loggedInUser?.address?.country} - ${loggedInUser?.address?.pincode}` : "--"}
-          </Descriptions.Item>
-        </Descriptions>
-      </Card>
-      <Card
-        className="rounded-md"
-        id="customizeProfile"
-        title="Customize Profile"
-      >
-        <div>
-          <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt className="text-sm font-medium text-gray-500">Role</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              <div className="flex items-center justify-between capitalize">
-                {loggedInUser?.decodedTokenInfo?.role || "--"}
-                <button
-                  className="font-medium text-indigo-600 hover:text-indigo-500"
-                  onClick={() => setShowRoleModal(true)}
-                >
-                  Change Role
-                </button>
+      <div className="text-lg font-semibold px-2 py-4 bg-[#B8CFB5] shadow-md">
+        Profile Information
+      </div>
+      <div className="flex w-full">
+        {/* Left Column - Cards (70%) */}
+        <div className="w-[75%] flex flex-col gap-4 px-2 py-1">
+          <Card className="rounded-md shadow-md w-full" title="Personal Info">
+            <Descriptions>
+              <Descriptions.Item label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
+              <Descriptions.Item label="Gender">{`${loggedInUser?.gender
+                ?.charAt(0)
+                .toUpperCase()}${loggedInUser?.gender?.slice(
+                1
+              )}`}</Descriptions.Item>
+              <Descriptions.Item label="Age">{`${
+                loggedInUser?.ageInEpoch
+                  ? getDetailedAgeFromEpoch(loggedInUser?.ageInEpoch)
+                  : "--"
+              }`}</Descriptions.Item>
+              <Descriptions.Item label="Email">
+                {loggedInUser?.email || "--"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Phone Number">
+                {loggedInUser?.phoneNumber || "--"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Qualification">
+                {loggedInUser?.qualification || "--"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Address">
+                {loggedInUser?.address?.address
+                  ? `${
+                      loggedInUser?.address?.location
+                        ? `${loggedInUser?.address?.location}, `
+                        : ""
+                    }${loggedInUser?.address?.address}, ${
+                      loggedInUser?.address?.district
+                    }, ${loggedInUser?.address?.state}, ${
+                      loggedInUser?.address?.country
+                    } - ${loggedInUser?.address?.pincode}`
+                  : "--"}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+
+          <Card
+            className="rounded-md shadow-md w-full"
+            id="customizeProfile"
+            title="Customize Profile"
+          >
+            <div>
+              <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <dt className="text-sm font-medium text-gray-500">Role</dt>
+                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                  <div className="flex items-center justify-between capitalize">
+                    {loggedInUser?.decodedTokenInfo?.role || "--"}
+                    <button
+                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      onClick={() => setShowRoleModal(true)}
+                    >
+                      Change Role
+                    </button>
+                  </div>
+                </dd>
               </div>
-            </dd>
-          </div>
-          <div className="bg-white-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt className="text-sm font-medium text-gray-500">Facility</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              <div className="flex items-center justify-between">
-                {loggedInUser?.decodedTokenInfo?.facility?.facilityName || "--"}
-                <button
-                  className="font-medium text-indigo-600 hover:text-indigo-500"
-                  onClick={() => setShowFacilityModal(true)}
-                >
-                  Change Facility
-                </button>
+              <div className="bg-white-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <dt className="text-sm font-medium text-gray-500">Facility</dt>
+                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                  <div className="flex items-center justify-between">
+                    {loggedInUser?.decodedTokenInfo?.facility?.facilityName ||
+                      "--"}
+                    <button
+                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      onClick={() => setShowFacilityModal(true)}
+                    >
+                      Change Facility
+                    </button>
+                  </div>
+                </dd>
               </div>
-            </dd>
-          </div>
-          <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-            <dt className="text-sm font-medium text-gray-500">Password</dt>
-            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-              <div className="flex items-center justify-between">
-                {/* {loggedInUser?.decodedTokenInfo?.role ?? "-"} */}&nbsp;
-                <button
-                  className="font-medium text-indigo-600 hover:text-indigo-500"
-                  onClick={() => setShowPasswordModal(true)}
-                >
-                  Change Password
-                </button>
+              <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                <dt className="text-sm font-medium text-gray-500">Password</dt>
+                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                  <div className="flex items-center justify-between">
+                    &nbsp;
+                    <button
+                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      onClick={() => setShowPasswordModal(true)}
+                    >
+                      Change Password
+                    </button>
+                  </div>
+                </dd>
               </div>
-            </dd>
-          </div>
+            </div>
+          </Card>
         </div>
-      </Card>
+
+        {/* Right Column - Image (30%) */}
+        <div className="w-[25%] flex justify-center items-center p-4">
+          <img
+            src="/icons/undraw_profile-details_6fky.svg"
+            alt="Profile Icon"
+            width={200}
+            height={500}
+            className="object-contain"
+          />
+        </div>
       </div>
       {showFacilityModal && (
-            <FacilityDialogModal
-              showModal={showFacilityModal}
-              setShowModal={setShowFacilityModal}
-              modalTitle="Change Facility"
-              dropdownOptionsList={sortedFacilities ?? []}
-              defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
-              type="facility"
-            />
-          )}
+        <FacilityDialogModal
+          showModal={showFacilityModal}
+          setShowModal={setShowFacilityModal}
+          modalTitle="Change Facility"
+          dropdownOptionsList={sortedFacilities ?? []}
+          defaultSelectedOption={loggedInUser?.decodedTokenInfo?.facility}
+          type="facility"
+        />
+      )}
 
-          {showRoleModal && (
-            <FacilityDialogModal
-              showModal={showRoleModal}
-              setShowModal={setShowRoleModal}
-              modalTitle="Change Role"
-              dropdownOptionsList={sortedRole ?? []}
-              defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role}
-              type="role"
-            />
-          )}
-          {showPasswordModal && (
-            <ChangePasswordDialogModalComponent
-              showModal={showPasswordModal}
-              setShowModal={setShowPasswordModal}
-            />
-          )}
+      {showRoleModal && (
+        <FacilityDialogModal
+          showModal={showRoleModal}
+          setShowModal={setShowRoleModal}
+          modalTitle="Change Role"
+          dropdownOptionsList={sortedRole ?? []}
+          defaultSelectedOption={loggedInUser?.decodedTokenInfo?.role}
+          type="role"
+        />
+      )}
+      {showPasswordModal && (
+        <ChangePasswordDialogModalComponent
+          showModal={showPasswordModal}
+          setShowModal={setShowPasswordModal}
+        />
+      )}
     </div>
   );
 };
