@@ -782,9 +782,9 @@ function ApplyDiscount({
         apiSchemaData.discountInfo = tempDiscountInfo
         setApiSchemaData({ ...apiSchemaData })
         // console.log("disc info discr disco", tempDiscountInfo)
-        // if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY) {
-        //   applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
-        // }
+        if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY) {
+          applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
+        }
 
       }
     }

@@ -99,7 +99,7 @@ function LabSampleCollection() {
     let data = []
     // debugger;
     await settingBarcodeId("Print", selectedTests, orderDisplayId);
-    
+
     printAllBarcodesArray?.map((print) => {
       if (print?.sampleId) {
         data.push({
@@ -350,15 +350,15 @@ function LabSampleCollection() {
     let samplestatus = false;
     const currentDate = new Date();
     const dateTimeString = moment(currentDate).format('DD/MM/YYYY h:mm A');
-
+    // debugger;
     const labSampleCollection: any = await phleboservice.generateBarCodeBySample(selectedTests, orderDisplayId, sampleStatusType);
-
+    // debugger;
     if (labSampleCollection?.data?.sampleId?.length === 0) {
       setAlertMessage(labSampleCollection?.data?.message);
       setOpen(true);
       return;
     } else {
-      if(sampleStatusType!=="Print"){
+      if (sampleStatusType !== "Print") {
         setAlertMessage(labSampleCollection?.data?.message);
         setOpen(true);
       }
