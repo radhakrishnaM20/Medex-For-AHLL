@@ -481,7 +481,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
         }
         let lineItem = items.find(
           (line: any) =>
-            line.itemCode === code && line.batchInfo.batchNo === batch && line.batchInfo.expiryDate === expiryDate && line.batchInfo.unitCost === unitCost && line.batchInfo.mrp === mrp
+            line.itemCode === code && line.batchInfo.batchNo === batch && line.batchInfo.expiryDate === expiryDate && line.batchInfo.unitCost === parseFloat(unitCost) && line.batchInfo.mrp === parseFloat(mrp)
         );
         let currentBatch = lineItem?.batchInfo;
         let obj = {
@@ -662,8 +662,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 order_id: activeOrder.orderRefId,
                 remarks: "return quantity",
                 return_qty: returnedInfo[returnedInfo.length - 1].refundQuantity,
-                care_center_id:
-                  loggedInUser?.decodedTokenInfo.facility.facilityId,
+                care_center_id: loggedInUser?.decodedTokenInfo.facility.facilityId,
                 return_bill_number: null,
                 item_id: item.itemId,
                 gst_per: item.batchInfo.gstPer,
