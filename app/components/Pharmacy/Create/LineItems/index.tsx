@@ -361,7 +361,7 @@ const LineItemsComponent = memo(() => {
             <Tooltip title="Edit Item" placement="bottom">
               <Button
                 onClick={() => {
-                  setEditProduct(record.itemId);
+                  setEditProduct(`${record.itemCode}-${record.batchInfo.batchNo}-${record.batchInfo.expiryDate}-${record.batchInfo.unitCost}-${record.batchInfo.mrp}`);
                   setOpenProductSearchModal(true);
                 }}
                 disabled={record.discountInfo.discount > 0}
@@ -570,6 +570,7 @@ const LineItemsComponent = memo(() => {
       </div>
       <ProductData
         productString={editProduct}
+        openType={"edit"}
         modalType={router.query?.lead ? "lead" : "create"}
         openProductModal={openProductSearchModal}
         setOpenProductModal={setOpenProductSearchModal}

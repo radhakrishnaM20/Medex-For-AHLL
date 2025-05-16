@@ -36,6 +36,7 @@ type ProductDataPropType = {
   productString: any;
   openProductModal: boolean;
   modalType?: string;
+  openType?: string;
   setOpenProductModal: any;
   setRefChange: any;
 };
@@ -483,11 +484,11 @@ const ProductData = (props: ProductDataPropType) => {
 
   async function renderProductsView() {
     try {
-      let result = await pharmacyService.searchProductsInFacility({
-        facility: decodedTokenInfo.facility.facilityId,
-        search: productString,
-      });
-      if (result?.items_data) {
+      if (props.openType === "create") {
+        let result = await pharmacyService.searchProductsInFacility({
+          facility: decodedTokenInfo.facility.facilityId,
+          search: productString,
+        });
         let finalProducts: any[] = [];
         let care_center_info = {
           storeName: result?.store_name || "",
@@ -560,7 +561,76 @@ const ProductData = (props: ProductDataPropType) => {
         setQuantities(productQuantites);
         setAvailableProducts(finalProducts);
       } else {
-        setAvailableProducts([]);
+        let finalProducts = [];
+        let care_center_info = {
+          storeName: activeOrder?.careCenterInfo?.storeName || "",
+          storeTin: activeOrder?.careCenterInfo?.storeTin || "",
+          centerTin: activeOrder?.careCenterInfo?.centerTin || "",
+          DLNo: activeOrder?.careCenterInfo?.DLNo || "",
+        };
+        dispatch(addCareCenterInfo(care_center_info));
+        let productsList = [...activeOrder?.lineItems].filter((record: any) => `${record.itemCode}-${record.batchInfo.batchNo}-${record.batchInfo.expiryDate}-${record.batchInfo.unitCost}-${record.batchInfo.mrp}` === productString);
+        let productQuantites: any = {};
+        for (const productItem of productsList) {
+          let item: any = { ...productItem };
+          let getAvailableQty: any = await pharmacyService.getAvailableQtyForABatchInItem({
+              item_id: item.itemId,
+              mrp: item.batchInfo.mrp,
+              unit_cost: item.batchInfo.unitCost,
+              expiry_date: item.batchInfo.expiryDate,
+              care_center_id: decodedTokenInfo.facility.facilityId,
+              batch_no: item.batchInfo.batchNo,
+              gst_per: item.batchInfo.gstPer,
+              cgst: item.batchInfo.cgst,
+              sgst: item.batchInfo.sgst,
+              igst: item.batchInfo.igst,
+            });
+          let existingProduct: any = products.find(
+            (product: any) =>
+              product.itemCode === item.itemCode &&
+              product.batchInfo.batchNo === item.batchInfo.batchNo &&
+              product.batchInfo.expiryDate === item.batchInfo.expiryDate &&
+              item.batchInfo.unitCost === product.batchInfo.unitCost &&
+              item.batchInfo.mrp === product.batchInfo.mrp
+          );
+          if (existingProduct) {
+            productQuantites[
+              `${existingProduct.itemCode}+${existingProduct.batchInfo.batchNo}+${existingProduct.batchInfo.expiryDate}+${existingProduct.batchInfo.unitCost}+${existingProduct.batchInfo.mrp}`
+            ] = existingProduct.quantity;
+            item = {
+              ...item,
+              batchInfo: {
+                ...item.batchInfo,
+                availableQuantity:
+                  (getAvailableQty === undefined ? 0 : getAvailableQty) +
+                  existingProduct.quantity,
+              },
+            };
+          } else {
+            if (getAvailableQty && getAvailableQty > 0) {
+              item = {
+                ...item,
+                batchInfo: {
+                  ...item.batchInfo,
+                  availableQuantity:
+                    (getAvailableQty === undefined ? 0 : getAvailableQty) +
+                    item.quantity,
+                },
+              };
+            }
+          }
+          finalProducts.push(item);
+        }
+        finalProducts = finalProducts.filter(
+          (item: any) => item.batchInfo.availableQuantity
+        );
+        products.forEach((item: any) => {
+          productQuantites[
+            `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`
+          ] = item.quantity;
+        });
+        setQuantities(productQuantites);
+        setAvailableProducts(finalProducts);
       }
     } catch (error: any) {
       console.error(error);
@@ -705,8 +775,8 @@ const ProductData = (props: ProductDataPropType) => {
                 product.itemCode === code &&
                 product.batchInfo?.batchNo === batch &&
                 product.batchInfo.expiryDate === expiryDate &&
-                product.batchInfo.unitCost === unitCost &&
-                product.batchInfo.mrp === mrp
+                product.batchInfo.unitCost === parseFloat(unitCost) &&
+                product.batchInfo.mrp === parseFloat(mrp)
             ) || null;
           if (itemPresent && quantities[item] > 0) {
             const findIndex = productPayload.findIndex(
@@ -714,8 +784,8 @@ const ProductData = (props: ProductDataPropType) => {
                 product.itemCode === itemPresent.itemCode &&
                 product.batchInfo.batchNo === itemPresent.batchInfo.batchNo &&
                 product.batchInfo.expiryDate === expiryDate &&
-                product.batchInfo.unitCost === unitCost &&
-                product.batchInfo.mrp === mrp
+                product.batchInfo.unitCost === parseFloat(unitCost) &&
+                product.batchInfo.mrp === parseFloat(mrp)
             );
             // Calculate pricing details
             const pricingDetails = calculatePricingDetails(

@@ -64,6 +64,7 @@ const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: stri
       />
       <ProductData
         setRefChange={handleEmpty}
+        openType={"create"}
         productString={searchString}
         openProductModal={openProductModal}
         setOpenProductModal={setOpenProductModal}
