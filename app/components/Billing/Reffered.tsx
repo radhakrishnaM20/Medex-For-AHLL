@@ -48,6 +48,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   }, [userPreferences, ApiData]);
 
   useEffect(async () => {
+    // debugger;
     if (ApiData?.referralInfo?.referralType) {
       let referrals = {
         referralId: null,
@@ -55,7 +56,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       };
       let referralData: any = [];
       if (
-        ApiData?.referralInfo?.referralType?.toLowerCase() === "doctor" ||
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "referral doctor" ||
         ApiData?.referralInfo?.referralType?.toLowerCase() === "hospitals"
       ) {
         let list: any = await referralService.listReferrals(
@@ -71,7 +72,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
         });
         setData(list?.data?.referrals);
       } else if (
-        ApiData?.referralInfo?.referralType?.toLowerCase() === "internal"
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor"
       ) {
         const list: any = await referralService.listDoctors(
           ApiData?.referralInfo?.referralName
@@ -221,8 +222,9 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   }
 
   async function handleReferralChange(val: any): Promise<any[]> {
+    
     if (val && val.length >= 3) {
-      if (ApiData?.referralInfo?.referralType === "Internal") {
+      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
         let result: any = await referralService.listDoctors(val);
         setData(result?.data?.data || []);
         let referrals: any = result?.data?.data || [];
@@ -234,6 +236,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
         return [...referrals];
       } else {
         let result: any = await referralService.listReferrals(val);
+        // debugger;
         setData(result?.data?.referrals || []);
         let referrals: any = result?.data?.referrals || [];
         if (referrals.length > 0) {
@@ -249,7 +252,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   }
 
   function onSelectReferral(val: string) {
-    if (ApiData?.referralInfo?.referralType === "Internal") {
+    // debugger;
+    if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
       let referralDoc: any = {};
       if (val) {
         referralDoc = data.find((item: any) => item.resourceId === val.value);

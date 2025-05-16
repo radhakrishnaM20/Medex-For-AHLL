@@ -122,7 +122,7 @@ const UserProfile: NextPage = () => {
                   <div className="flex items-center justify-between capitalize">
                     {loggedInUser?.decodedTokenInfo?.role || "--"}
                     <button
-                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      className="font-medium text-green-600 hover:text-green-500"
                       onClick={() => setShowRoleModal(true)}
                     >
                       Change Role
@@ -137,7 +137,7 @@ const UserProfile: NextPage = () => {
                     {loggedInUser?.decodedTokenInfo?.facility?.facilityName ||
                       "--"}
                     <button
-                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      className="font-medium text-green-600 hover:text-green-500"
                       onClick={() => setShowFacilityModal(true)}
                     >
                       Change Facility
@@ -151,7 +151,7 @@ const UserProfile: NextPage = () => {
                   <div className="flex items-center justify-between">
                     &nbsp;
                     <button
-                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                      className="font-medium text-green-600 hover:text-green-500"
                       onClick={() => setShowPasswordModal(true)}
                     >
                       Change Password

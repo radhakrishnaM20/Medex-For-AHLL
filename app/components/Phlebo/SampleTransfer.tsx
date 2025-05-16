@@ -173,7 +173,7 @@ export const SampleTransfer = () => {
 
     const labSampleCollectionDate: any =
       await phleboservice.labSampleCollection(filter);
-      debugger;
+      // debugger;
     setSingleSample(labSampleCollectionDate?.data?.sampleCollectionItems);
 
   };

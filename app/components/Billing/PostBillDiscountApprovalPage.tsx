@@ -109,6 +109,16 @@ const PostBillDiscountApprovalPage = () => {
   // let getDiscountStatus;
   let getScopes: any = [];
 
+
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+
+
   getScopes = useAppSelector(
     (state: any) => state?.preferences
   );
@@ -759,7 +769,7 @@ const PostBillDiscountApprovalPage = () => {
 
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-       
+
         if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
           presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
           presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
@@ -767,7 +777,7 @@ const PostBillDiscountApprovalPage = () => {
           presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
           presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
         }
-       
+
         // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
         //   presentItem?.rateCardInfo?.rateCardId,
         //   presentItem?.itemId
@@ -779,16 +789,16 @@ const PostBillDiscountApprovalPage = () => {
         //   updatedItem?.sku?.isDiscountApplicable &&
         //   updatedItem?.sku?.discountPercent >= 0
         // ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              discount?.discountInfo?.discountValue) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
         // }
 
@@ -1081,6 +1091,12 @@ const PostBillDiscountApprovalPage = () => {
             setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
             setIsDiscountCleared={setIsDiscountCleared}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+            setServiceWiseDiscount={setServiceWiseDiscount}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
           {apiSchemaData?.postBillDiscount ?
             <PostBillDiscountDetails
@@ -1104,6 +1120,11 @@ const PostBillDiscountApprovalPage = () => {
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
             setShown={setShown}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}

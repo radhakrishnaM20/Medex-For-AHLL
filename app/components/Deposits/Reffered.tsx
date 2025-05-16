@@ -60,7 +60,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         referralName: null
       };
       let referralData: any = [];
-      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "doctor") {
+      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
         const getRefferalsData: any = await referralService.listReferrals();
         let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === ApiData?.referralInfo?.referralType);
         if (decodedTokenInfo.facility.facilityType === "franchise") {
@@ -75,7 +75,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
         setData(referralData);
         setSubFilterData(() => referralData?.sort((a: any, b: any) => a?.referralName.localeCompare(b?.referralName))?.slice(0, (limit ? limit : 20)));
       }
-      else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal") {
+      else if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
         const getRefferalsData: any = await referralService.listDoctors();
         let objData: any = getRefferalsData?.data?.data
         if (decodedTokenInfo.facility.facilityType === "franchise") {
@@ -244,7 +244,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       referralName: null
     };
     let referralData: any = [];
-    if (e.target.value?.toLowerCase() === "doctor") {
+    if (e.target.value?.toLowerCase() === "referral doctor") {
       const getRefferalsData: any = await referralService.listReferrals();
       let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value);
       if (decodedTokenInfo.facility.facilityType === "franchise") {
