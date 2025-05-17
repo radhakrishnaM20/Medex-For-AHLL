@@ -1290,7 +1290,7 @@ const ReportDashboards = (tableId: any) => {
     setSelectedReportCategoryForTableData(
       selectedReport?.data?.reportTemplate?.reportTemplateType
     );
-
+    // debugger;
     // if (loggedInUser?.roles?.[0] === "facility_manager" || loggedInUser?.roles?.[0] === "fm" || loggedInUser?.roles?.[0] === "admin" ) {
     if (
       getPreferanceRole?.preferenceInfo?.ordersChart?.config
@@ -1543,6 +1543,9 @@ const ReportDashboards = (tableId: any) => {
         selectedReport?.data?.reportTemplate?.reportTemplateType ===
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
+
+        // debugger;
+
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
         reportBody = {
           data: [
@@ -1564,6 +1567,7 @@ const ReportDashboards = (tableId: any) => {
           reportTypeeeeee,
           reportBody
         );
+        // debugger;
         let list: any = [];
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName);
@@ -1595,7 +1599,13 @@ const ReportDashboards = (tableId: any) => {
               )
             )
         );
-        let combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
+        let combineResult: any
+        if (objSelfWithdraw?.length > 0) {
+          combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
+        } else {
+          combineResult = objSkipSelfWithdraw;
+        }
+
         const uniqueItems = Array.from(new Set(list));
         // console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems);
@@ -1712,6 +1722,7 @@ const ReportDashboards = (tableId: any) => {
         setLoading(false);
       }
     } else {
+
       if (
         selectedReport?.data?.reportTemplate?.reportTemplateType ==
         PREFERENCE_TYPES?.PATIENT_DETAILS
@@ -1909,8 +1920,11 @@ const ReportDashboards = (tableId: any) => {
         selectedReport?.data?.reportTemplate?.reportTemplateType ===
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
+
         // debugger;
+
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
+
         reportBody = {
           data: [
             {
@@ -1939,7 +1953,9 @@ const ReportDashboards = (tableId: any) => {
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.fullName);
         });
-       
+
+        // debugger;
+
         let cancelledBillZRecords: any = [];
         const cancelledBill = selectedReportColumns?.data?.data?.filter(
           (record: any) =>
@@ -1947,7 +1963,7 @@ const ReportDashboards = (tableId: any) => {
         );
 
         setCancelledBill(cancelledBillZRecords);
-       
+
         const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundedInfo === null ||
@@ -1969,15 +1985,34 @@ const ReportDashboards = (tableId: any) => {
               )
             )
         );
-        const combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
-        // console.log("selectedReportColumns?.data?.data?-123", combineResult);
+
+        // debugger;
+
+        let combineResult: any;
+        if (objSelfWithdraw?.length) {
+          combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
+        } else {
+          combineResult = objSkipSelfWithdraw;
+        }
+        let userCombinations: any = [];
+        if (myTransactions === true) {
+          combineResult?.map((objCom: any) => {
+            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)) {
+              userCombinations.push(objCom);
+            }
+          });
+        } else {
+          userCombinations = combineResult;
+        }
+
+        console.log("selectedReportColumns?.data?.data?-123", userCombinations);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems);
         let transformedData: any = [];
         let transformedDataBeforeDateFilter: any = [];
         let depositData: any = [];
 
-        transformedDataBeforeDateFilter = combineResult?.flatMap(
+        transformedDataBeforeDateFilter = userCombinations?.flatMap(
           (item: any) =>
             item?.payments?.map((ele: any) => ({
               paymentDate: ele?.paymentDate,
@@ -2033,10 +2068,8 @@ const ReportDashboards = (tableId: any) => {
             objPayment?.paymentDate >= dateFilters?.from &&
             objPayment?.paymentDate <= dateFilters?.to
         );
-        // console.log("transformdata-123", dateFilters?.from, dateFilters?.to, transformedData, depositData)
-        // transformedData=transformedData?.concat(depositData);
-        // transformedData.sort((a: any, b: any) => b.paymentDate - a.paymentDate);
 
+        // debugger;
         const totalAmount = transformedData?.reduce(
           (sum: any, entry: any) => sum + entry?.receiptAmount / 100,
           0
@@ -2064,7 +2097,7 @@ const ReportDashboards = (tableId: any) => {
           })
         );
 
-        // console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
         setTotalAmountTotal(totalAmount);
         setTableDataForMapping(
           transformedData?.sort(
