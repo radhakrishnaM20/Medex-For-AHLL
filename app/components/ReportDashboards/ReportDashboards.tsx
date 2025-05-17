@@ -1561,12 +1561,14 @@ const ReportDashboards = (tableId: any) => {
             },
           ],
         };
+
         // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           reportTypeeeeee,
           reportBody
         );
+        // console.log(selectedReportColumns?.data?.data, "selectedReportColumns?.data?.data");
         // debugger;
         let list: any = [];
         selectedReportColumns?.data?.data?.filter((ele: any) => {
@@ -1609,13 +1611,6 @@ const ReportDashboards = (tableId: any) => {
         const uniqueItems = Array.from(new Set(list));
         // console.log(selectedReportColumns?.data?.data, objSelfWithdraw, "combineResultcombineResultcombineResult");
         setResourceList(uniqueItems);
-        if (myTransactions) {
-          combineResult = combineResult?.filter((item: any) => {
-            if (item.metaInfo.sub === loggedInUser.decodedTokenInfo.sub) {
-              return true;
-            }
-          });
-        }
 
         let transformedData: any = [];
         let transformedDataBeforeDateFilter: any = [];
@@ -1671,11 +1666,20 @@ const ReportDashboards = (tableId: any) => {
               userName: pays?.userName,
             }))
         );
-        transformedData = transformedDataBeforeDateFilter?.filter(
-          (objPayment: any) =>
-            objPayment?.paymentDate >= dateFilters?.from &&
-            objPayment?.paymentDate <= dateFilters?.to
-        );
+        if (myTransactions) {
+          transformedData = transformedDataBeforeDateFilter?.filter(
+            (objPayment: any) =>
+              objPayment?.paymentDate >= dateFilters?.from &&
+              objPayment?.paymentDate <= dateFilters?.to && objPayment?.userName === loggedInUser?.username
+          );
+        }
+        else {
+          transformedData = transformedDataBeforeDateFilter?.filter(
+            (objPayment: any) =>
+              objPayment?.paymentDate >= dateFilters?.from &&
+              objPayment?.paymentDate <= dateFilters?.to
+          );
+        }
         // console.log("transformdata", transformedData, depositData)
         const totalReceiptAmount = currentPostInPage
           .slice(indexOfFirstPost, indexOfLastPost)
@@ -1722,7 +1726,6 @@ const ReportDashboards = (tableId: any) => {
         setLoading(false);
       }
     } else {
-
       if (
         selectedReport?.data?.reportTemplate?.reportTemplateType ==
         PREFERENCE_TYPES?.PATIENT_DETAILS
@@ -1954,6 +1957,7 @@ const ReportDashboards = (tableId: any) => {
           list.push(ele?.fullName);
         });
 
+        console.log("selectedReportColumns?.data?.data", selectedReportColumns?.data?.data);
         // debugger;
 
         let cancelledBillZRecords: any = [];
@@ -2063,11 +2067,21 @@ const ReportDashboards = (tableId: any) => {
               userName: pays?.userName,
             }))
         );
-        transformedData = transformedDataBeforeDateFilter?.filter(
-          (objPayment: any) =>
-            objPayment?.paymentDate >= dateFilters?.from &&
-            objPayment?.paymentDate <= dateFilters?.to
-        );
+        // debugger;
+        // console.log(loggedInUser,"loggedInUserloggedInUserloggedInUser")
+        if (myTransactions === true) {
+          transformedData = transformedDataBeforeDateFilter?.filter(
+            (objPayment: any) =>
+              objPayment?.paymentDate >= dateFilters?.from &&
+              objPayment?.paymentDate <= dateFilters?.to && objPayment?.userName === loggedInUser?.username
+          );
+        } else {
+          transformedData = transformedDataBeforeDateFilter?.filter(
+            (objPayment: any) =>
+              objPayment?.paymentDate >= dateFilters?.from &&
+              objPayment?.paymentDate <= dateFilters?.to
+          );
+        }
 
         // debugger;
         const totalAmount = transformedData?.reduce(
