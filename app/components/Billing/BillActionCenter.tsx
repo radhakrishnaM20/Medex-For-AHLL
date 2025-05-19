@@ -3273,9 +3273,8 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && (ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) && tableItemData?.length > 0 && resetButtonDisable === false)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired)||(ApiData?.discountInfo?.discountStatus===DiscountStatus?.approved&&(Number(ApiData?.agreementInfo?.sponsorshipPercent)||Number(ApiData?.discountInfo?.discountInfo?.discountValue===100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
-
                         (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
@@ -3302,7 +3301,9 @@ const BillActionCenter = ({
                               create order{" "}
                             </button>
                           </div>
-                        ) : <div></div>}
+                        ) : <div>
+                          
+                          </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">

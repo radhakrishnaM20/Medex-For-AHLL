@@ -127,7 +127,7 @@ function CancellationOrdersDashboard() {
                     scope="col"
                     className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
                   >
-                    OrderId
+                    visit ID
                   </th>
                   <th
                     scope="col"
@@ -198,7 +198,7 @@ function CancellationOrdersDashboard() {
                         {(currentPage - 1) * postPerPage + (idx + 1)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {order?.orderDisplayId}
+                        {order?.visitDisplayId}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {order?.orderBillId}
