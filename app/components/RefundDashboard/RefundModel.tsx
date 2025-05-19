@@ -941,7 +941,7 @@ const RefundModel = ({}: any) => {
           uploadDocForLoyaltyPoint)) &&
       disableSubmitButton === false;
     if (paymentMode?.includes("card")) {
-      if (cardDetails.cardNo.length <= 3 || cardDetails.cardType.length === 0) {
+      if (cardDetails?.cardNo?.length <= 3 || cardDetails?.cardType?.length === 0) {
         return false;
       }
       return result;
