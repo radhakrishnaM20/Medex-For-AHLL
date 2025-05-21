@@ -66,11 +66,11 @@ const ItemsList = ({
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData?.length > 0 && ApiData?.visitId) {
+      if (tableItemData?.length > 0 ) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-
+        // debugger;
         for (const data of tableItemData) {
-          // debugger;
+          
           if (data) {
             // debugger;
             let taxTypes = getScopes?.find(
@@ -206,7 +206,7 @@ const ItemsList = ({
     })();
   }, [tableItemData, ApiData?.discountInfo]);
 
-  console.log(tableItemData, "updateMappedItemsupdateMappedItemsupdateMappedItems");
+  console.log(tableItemData,ApiData?.orderType, "updateMappedItemsupdateMappedItemsupdateMappedItems");
   const updateMappedItems = useCallback(() => {
     // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);

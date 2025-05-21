@@ -384,6 +384,7 @@ const RetailBill = () => {
         apiSchemaFormat.deletedLineItems = [];// medexOrder?.deletedLineItems;
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
+        setRemarks(()=> medexOrder?.remarks);
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setApiSchemaData({ ...apiSchemaFormat });
         let preferneces = getScopes?.find(
