@@ -113,7 +113,7 @@ const TemplatesModal = ({
       createdBy: selectedTemplate?.createdBy,
       createdAt: selectedTemplate?.createdAt,
       updatedBy: loggedInUser?.user_metadata?.fullName,
-      updatedAt: moment(new Date()).unix(),
+      updatedAt: moment(new Date()).add(5, 'hours').add(30, 'minutes').unix(),
     };
 
     // console.log("reportNotesSchema", reportNotesSchema, selectedTemplate);

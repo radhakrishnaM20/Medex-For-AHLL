@@ -15,17 +15,17 @@ const invoicePdf = ( { usersignature,
   headerPref,
   footerPref, creditNote,
   creditNoteLineItemData,
-  totalCreditAmt }: any) => {
+  totalCreditAmt, printFormat }: any) => {
   
   return <Invoicepdf userSignature={usersignature}
   objOrderData={objOrderData}
   cancelledItemsFromOrders={cancelledItemsFromOrders}
   invoiceData={invoiceData}
-  hasConsultation={hasConsultation}
+  consultation={hasConsultation}
   headerPref={headerPref}
   footerContentPref={footerPref} creditNote={creditNote}
   creditNoteLineItemData={creditNoteLineItemData}
-  totalCreditAmt={totalCreditAmt}  />;
+  totalCreditAmt={totalCreditAmt} printFormat={printFormat}  />;
 };
 
 export default invoicePdf;
@@ -46,11 +46,12 @@ export const getServerSideProps=async(context: any)=> {
   let creditNote;
   let creditNoteLineItemData;
   let totalCreditAmt=0;
+  let printFormat = 'A4 portrait';
 
   await ordersService.getOrderByOrderId(context.query?.orderId, context.query?.facilityId,
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       context.query?.authToken
-    ).then(async (response) => {
+    ).then(async (response:any) => {
       let resourceId = response?.data?.order?.metaInfo?.updatedBy ? response?.data?.order?.metaInfo?.updatedBy : response?.data?.order?.metaInfo?.createdBy
       objOrderData = response?.data?.order;
       await iamService.getSignature(resourceId, context.query?.authToken).then((res) => {
@@ -64,8 +65,7 @@ export const getServerSideProps=async(context: any)=> {
             }
           });
         }
-      })
-        .catch((err) => {
+      }).catch((err) => {
           // console.log(err);
         });
     })
@@ -74,6 +74,11 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.PRINT_LOGOS,
     context.query?.authToken, context.query?.facilityId
   );
+  const printScopes = await iamService.getPreferenceByPreferenceType(
+    PREFERENCE_TYPES.INVOICE_PRINTER_CONFIG,
+    context.query?.authToken, context.query?.facilityId
+  );
+  printFormat = printScopes?.preferenceInfo?.printerFormat || 'A4 portrait';
   // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo;
   footerPref = getScopes?.preferenceInfo?.footerLogo;
@@ -95,17 +100,16 @@ export const getServerSideProps=async(context: any)=> {
         const { invoice } = response.data;
 
         if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
-          hasConsultation = invoice.lineItems.some((item: any) => item.itemType === "consultation" && item.careProviderInfo?.visitType === "main");
+          hasConsultation = invoice?.lineItems?.some((item: any) => item?.itemType === "consultation" && item?.careProviderInfo?.visitType === "main");
         }
       }
     })
-    .catch((err) => {
-      // console.log(err);
+    .catch((err:any) => {
     });
 
   await creditNoteService
     .creditnoteByOrderId(context.query?.orderId, context.query?.authToken)
-    .then((response) => {
+    .then((response:any) => {
       creditNote = response?.data?.CreditNote;
       creditNoteLineItemData = response?.data?.CreditNote?.flatMap((item: any) => item.lineItems);
 
@@ -114,7 +118,7 @@ export const getServerSideProps=async(context: any)=> {
           Number(Amount?.creditAmount)
         ).reduce((sum: any, creditAmount: any) => sum + creditAmount)
     })
-    .catch((err) => {
+    .catch((err:any) => {
       // console.log(err);
     });
 
@@ -130,7 +134,8 @@ export const getServerSideProps=async(context: any)=> {
       footerPref,
       creditNote,
       creditNoteLineItemData,
-      totalCreditAmt
+      totalCreditAmt,
+      printFormat
     }
   }
 }

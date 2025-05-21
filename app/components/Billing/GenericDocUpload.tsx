@@ -59,9 +59,9 @@ const GenericDocUpload = ({
           routingPath={route}
         />
       </div>
-      <div className="border-t border-gray-200 space-y-3 py-1">
+      <div className="border-t border-gray-200 space-y-3 py-1 flex items-center pl-2">
         <button
-          className="underline text-blue-800 mr-2 cursor-pointer ml-5 mt-2"
+          className="underline text-blue-800 cursor-pointer"
           onClick={() => uploadHandler()}
         >Upload Generic Documents</button>
         {ApiData?.genericDocumentsUpload?.length > 0 ? (

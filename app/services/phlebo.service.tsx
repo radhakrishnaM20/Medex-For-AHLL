@@ -21,7 +21,7 @@ class PhleboService {
     });
   }
 
-  collectSample(data: any,status:string) {
+  collectSample(data: any, status: string) {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.collectSample}/${status}`,
@@ -69,8 +69,8 @@ class PhleboService {
     });
   }
 
-  
-  resendSamplesByBillNo(sampleId: any,authToken?: string) {
+
+  resendSamplesByBillNo(sampleId: any, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -81,10 +81,10 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}`,
-       data:sampleId
+      data: sampleId
     });
   }
-  getTestByTestId(testId: any,orderDisplayId:number) {
+  getTestByTestId(testId: any, orderDisplayId: number) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getTestByTestId}/${testId}/orderId/${orderDisplayId}`
@@ -92,6 +92,13 @@ class PhleboService {
     });
   }
 
+  generateBarCodeBySample(selectedTests: any, orderDisplayId: number,sampleStatusType:string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.generateBarCodeBySample}/${orderDisplayId}/status/${sampleStatusType}`,
+      data: selectedTests
+    });
+  }
 }
 
 const phleboservice = new PhleboService();

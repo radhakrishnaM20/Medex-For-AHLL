@@ -1,0 +1,902 @@
+import router, { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
+import { dateNew } from "../Billing/ReUsableFunctions";
+import Loader from "../Billing/Loader";
+import Barcode from "react-barcode";
+import { MedexOrderType } from "../../models/MedexOrder";
+import moment from "moment";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import {
+  convertImageUrlToBase64,
+  formatUnixToDDMMYYYY,
+  getImageSize,
+} from "../../utilities/commons";
+import iamService from "../../services/iam.service";
+import _ from "lodash";
+
+const PharmacyInvoicepdf = ({
+  userSignature,
+  objOrderData,
+  cancelledItemsFromOrders,
+  invoiceData,
+  headerPref,
+  footerContentPref,
+  creditNote,
+  totalCreditAmt,
+}: any) => {
+  const [loading, setLoading] = useState(false);
+  const [pageSize, setPageSize] = useState<any>("a4");
+  const [orientation, setOrientation] = useState<any>("portrait");
+  const [pdfUrl, setPdfUrl] = useState("");
+  const { orderId, authToken, facilityId }: any = useRouter().query;
+  const [facilityInfo, setFacilityInfo] = useState<any>({});
+  const loggedInUser: any = useAppSelector(
+    (state: any) => state.loggedInUserInfo
+  );
+
+  const [headingName, setHeadingName] = useState<any>();
+
+  const [consultation, setConsultation] = useState();
+
+  let localTotalPaidAmount = 0;
+
+  let date, month, year;
+
+  date = new Date().getDate();
+  month = new Date().getMonth() + 1;
+  year = new Date().getFullYear();
+
+  function number2text(value: any) {
+    var fraction = Math.round(frac(value) * 100);
+    var f_text = "";
+
+    if (fraction > 0) {
+      f_text = "And " + convert_number(fraction) + " Paise";
+    }
+
+    return convert_number(value) + " Rupee " + f_text + " Only";
+  }
+
+  function frac(f: any) {
+    return f % 1;
+  }
+
+  function convert_number(number: any) {
+    if (number < 0 || number > 999999999) {
+      return "NUMBER OUT OF RANGE!";
+    }
+    var Gn = Math.floor(number / 10000000); /* Crore */
+    number -= Gn * 10000000;
+    var kn = Math.floor(number / 100000); /* lakhs */
+    number -= kn * 100000;
+    var Hn = Math.floor(number / 1000); /* thousand */
+    number -= Hn * 1000;
+    var Dn = Math.floor(number / 100); /* Tens (deca) */
+    number = number % 100; /* Ones */
+    var tn = Math.floor(number / 10);
+    var one = Math.floor(number % 10);
+    var res = "";
+
+    if (Gn > 0) {
+      res += convert_number(Gn) + " Crore";
+    }
+    if (kn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(kn) + " Lakh";
+    }
+    if (Hn > 0) {
+      res += (res == "" ? "" : " ") + convert_number(Hn) + " Thousand";
+    }
+
+    if (Dn) {
+      res += (res == "" ? "" : " ") + convert_number(Dn) + " Hundred";
+    }
+
+    var ones = Array(
+      "",
+      "One",
+      "Two",
+      "Three",
+      "Four",
+      "Five",
+      "Six",
+      "Seven",
+      "Eight",
+      "Nine",
+      "Ten",
+      "Eleven",
+      "Twelve",
+      "Thirteen",
+      "Fourteen",
+      "Fifteen",
+      "Sixteen",
+      "Seventeen",
+      "Eighteen",
+      "Nineteen"
+    );
+    var tens = Array(
+      "",
+      "",
+      "Twenty",
+      "Thirty",
+      "Fourty",
+      "Fifty",
+      "Sixty",
+      "Seventy",
+      "Eighty",
+      "Ninety"
+    );
+
+    if (tn > 0 || one > 0) {
+      if (!(res == "")) {
+        res += " And ";
+      }
+      if (tn < 2) {
+        res += ones[tn * 10 + one];
+      } else {
+        res += tens[tn];
+        if (one > 0) {
+          res += "-" + ones[one];
+        }
+      }
+    }
+
+    if (res == "") {
+      res = "zero";
+    }
+    return res;
+  }
+
+  if (invoiceData?.payments) {
+    localTotalPaidAmount = objOrderData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
+  }
+
+  useEffect(() => {
+    (async () => {
+      if (objOrderData && _.keys(objOrderData).length > 0) {
+        let facilityId: any = objOrderData?.facilityInfo?.facilityId || "";
+        await iamService
+          .getFacilityBasedOnId(facilityId, authToken)
+          .then((res: any) => {
+            setFacilityInfo(res.data.facility);
+          })
+          .catch((err) => {
+            // console.log(err);
+          });
+      }
+    })();
+  }, [objOrderData]);
+
+  useEffect(() => {
+    let hasTaxItemsCount = 0;
+    let isTaxFoundForAnyItem = false;
+    const invoiceItems = invoiceData?.lineItems || [];
+    for (const lineItem of invoiceItems) {
+      for (const tax of lineItem?.taxGroup?.taxes || []) {
+        if (tax?.taxPercentage > 0) {
+          isTaxFoundForAnyItem = true;
+          hasTaxItemsCount++;
+          break;
+        }
+      }
+    }
+    let invoiceTitle = "";
+    if (hasTaxItemsCount === invoiceItems.length && invoiceItems.length > 0) {
+      invoiceTitle = "Tax Invoice";
+    } else if (!isTaxFoundForAnyItem) {
+      invoiceTitle = "Bill of Sale";
+    } else {
+      invoiceTitle = "Tax Invoice cum Bill of Supply";
+    }
+    setHeadingName(invoiceTitle);
+  }, [invoiceData]);
+
+  const getAgeFromEpoch = (dob: any) => {
+    let monthAge: any;
+
+    var currentDate = new Date(dob);
+    if (dob == null || dob == "") {
+      return false;
+    } else {
+      var diffYears = currentDate.getFullYear();
+      var diffMonths = currentDate.getMonth();
+      var diffDays = currentDate.getDate();
+
+      var now = new Date();
+      var currentYear = now.getFullYear();
+      var currentMonth = now.getMonth();
+      var currentDay = now.getDate();
+
+      let yearAge = currentYear - diffYears;
+
+      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+      else {
+        yearAge--;
+        monthAge = 12 + currentMonth - diffMonths;
+      }
+
+      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+      else {
+        monthAge--;
+        var dateAge = 31 + currentDay - diffDays;
+
+        if (monthAge < 0) {
+          yearAge--;
+        }
+      }
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+        monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      return age;
+    }
+  };
+
+  function isFloat(n: any) {
+    return Number(n) === n && n % 1 !== 0;
+  }
+
+  function renderTax(
+    textType: string,
+    item: any,
+    viewType?: string,
+    lineType?: string
+  ) {
+    switch (textType) {
+      case "tax":
+        return item.taxAfterDiscount;
+      case "igst":
+      case "cgst":
+      case "sgst":
+        if (lineType === "refund") {
+          if (item?.returnedQuantityInfo) {
+            let itemToCheck = [...item.returnedQuantityInfo].reverse();
+            const refundedItem = itemToCheck.find(
+              (item: any) => item.status === "approved"
+            );
+            let refundQty = refundedItem?.refundQuantity || 0;
+            let taxPercent: any = item.batchInfo[textType];
+            if (taxPercent) {
+              let taxVal: number = Number(item.mrp) * (taxPercent / 100);
+              if (viewType === "amt") {
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        refundQty *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return (taxVal * refundQty).toFixed(2);
+                }
+              } else {
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        item.quantity *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return taxVal.toFixed(2);
+                }
+              }
+            } else {
+              return "0.00";
+            }
+          } else {
+            return "0";
+          }
+        } else {
+          let taxPercent: any = item.batchInfo[textType];
+          if (taxPercent) {
+            let taxVal: number = Number(item.mrp) * (taxPercent / 100);
+            if (viewType === "amt") {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return (taxVal * item.quantity).toFixed(2);
+              }
+            } else {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return taxVal.toFixed(2);
+              }
+            }
+          } else {
+            return "0.00";
+          }
+        }
+        break;
+      default:
+        return "0.00";
+    }
+  }
+
+  function renderDiscountedAmount(item: any, type: string) {
+    if (type === "totalDiscount") {
+      let orderInfo = { ...item };
+      return (
+        (orderInfo?.totalAmount).toFixed(2) -
+        (orderInfo?.totalAfterDiscount).toFixed(2)
+      ).toFixed(2);
+    } else {
+      if (item.returnedQuantityInfo) {
+        let itemToCheck = [...item?.returnedQuantityInfo].reverse();
+        const refundItem = itemToCheck.find(
+          (item: any) => item.status === "approved"
+        );
+        if (type === "qty") {
+          console.log(refundItem?.refundQuantity);
+          return refundItem?.refundQuantity;
+        }
+        const discount = Number(item?.discountInfo?.discount || 0);
+        const totalAmount =
+          (refundItem?.refundQuantity || 0) * Number(item.mrp);
+        let finalAmount: any = 0;
+        let taxAmount = 0;
+        let discountAmt = 0;
+        if (type === "gross") {
+          return (
+            (refundItem?.refundQuantity || 0) * Number(item.mrp)
+          ).toFixed(2);
+        }
+        if (item.discountInfo.discountType === "RUPEE") {
+          discountAmt = item.discountInfo.discount;
+          taxAmount =
+            item.taxAfterDiscount *
+            ((refundItem?.refundQuantity || 0) / item.quantity);
+          finalAmount = Number(totalAmount) - discountAmt;
+        } else {
+          discountAmt = totalAmount * (discount / 100);
+          finalAmount =
+            discount === 0
+              ? totalAmount.toFixed(2)
+              : (totalAmount - discountAmt).toFixed(2);
+          taxAmount =
+            Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+        }
+        if (type === "discount") {
+          return Number(discountAmt).toFixed(2);
+        }
+
+        if (type === "total") {
+          return Number(Number(finalAmount)).toFixed(2);
+        }
+        if (type === "tax") {
+          return taxAmount.toFixed(2);
+        }
+        if (type === "netValue") {
+          return Number(finalAmount).toFixed(2);
+        }
+      } else {
+        return (item.netValue - item.totalAfterDiscount).toFixed(2);
+      }
+    }
+  }
+
+  const underscoreWordBreak = (e: any) => {
+    let item = e.replaceAll("_", " ");
+    return item;
+  };
+
+  const generatePDF = async () => {
+    const doc: any = new jsPDF({
+      orientation: orientation,
+      unit: "mm",
+      format: pageSize,
+    });
+
+    const logoBase64 = await convertImageUrlToBase64(headerPref || "");
+
+    const items = invoiceData.lineItems.map((lineItem: any, index: number) => [
+      `${index + 1}`,
+      `${lineItem.itemName}`,
+      lineItem.hsnCode,
+      lineItem.batchInfo.batchNo,
+      lineItem.batchInfo.expiryDate,
+      lineItem.quantity,
+      Number(lineItem.batchInfo.mrp).toFixed(2),
+      Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
+      renderDiscountedAmount(lineItem, "qty"),
+      'Yes',  // renderTax("taxRate", lineItem, "rate"),
+      lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
+      renderTax("tax", lineItem, "rate"),
+      isFloat(Number(lineItem?.totalAfterDiscount))
+        ? Number(lineItem?.totalAfterDiscount).toFixed(2)
+        : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
+    ]);
+
+    // HEADER
+    const { width, height } = await getImageSize(headerPref || "");
+
+    const addHeader = () => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const paddingX = 10;
+      const usableWidth = pageWidth - 2 * paddingX;
+
+      const aspectRatio = height / width;
+      const autoHeight = pageWidth * aspectRatio;
+      if (logoBase64) {
+        doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
+      }
+
+      const titleY = 10 + autoHeight + 2;
+
+      doc.setFontSize( pageSize === "a5" ? 8 : 12);
+      doc.setFont("helvetica", "bold");
+      doc.text("Pharmacy Invoice", pageWidth / 2, titleY, { align: "center" });
+
+      doc.setLineWidth(0.5);
+      doc.line(10, titleY + 4, pageWidth - 10, titleY + 4);
+
+      return titleY + 6; // for calculating where to start table
+    };
+
+    const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
+
+    // FOOTER
+
+    const footerXY = await getImageSize(footerContentPref);
+    const footerWidht = footerXY.width;
+    const footerheight = footerXY.height;
+    const aspectRatio = footerheight / footerWidht;
+    const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
+    const addFooter = (footerHeight: number) => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 10;
+
+      const pageCount = doc.internal.getNumberOfPages();
+
+      for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+
+        const imageY = pageHeight - footerHeight - 4; // where the image starts
+        if (footerLogo) {
+          // Add footer image first so text is on top (z-order)
+          doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+        }
+
+        // Signature - ABOVE the footer image, near bottom-right
+        const signatureY = imageY; // 6px above image start
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
+        doc.setFont("helvetica", "bold");
+        doc.text(
+          `Authorized Signature (${
+            userSignature?.user_metadata?.fullName || "--"
+          })`,
+          pageWidth - marginX,
+          signatureY,
+          { align: "right" }
+        );
+
+        // Note - JUST inside the bottom of image
+        const noteY = imageY + footerHeight + 2; // 6px above image bottom
+        doc.setFont("helvetica", "bold");
+        doc.text(
+          "* Note : Goods once sold will not be returned.",
+          marginX,
+          noteY
+        );
+
+        // Page Number - BOTTOM-RIGHT, just below note (or adjust as needed)
+        const pageNumberY = imageY + footerHeight + 2; // closer to edge
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
+        doc.text(
+          `Page ${i} of ${pageCount}`,
+          pageWidth - marginX,
+          pageNumberY,
+          { align: "right" }
+        );
+      }
+    };
+
+    const headerEndY = addHeader();
+
+    const drawCustomerInfoTables = (headerEndY: number) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const marginX = 10;
+      const footerBuffer = 40; // Adjust based on footer height
+      const tableWidth = (pageWidth - marginX * 2) / 2;
+      const startY = headerEndY;
+
+      let leftTableFinalY = startY;
+      let rightTableFinalY = startY;
+
+      const estimatedTableHeight = 60; // Conservative estimate for both tables
+
+      if (startY + estimatedTableHeight > pageHeight - footerBuffer) {
+        doc.addPage();
+        // If you have headers/footers, redraw here
+        addHeader();
+        addFooter(footerBuffer);
+      }
+
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX },
+        tableWidth,
+        body: [
+          [
+            "UHID",
+            invoiceData?.customerInfo?.appUserDisplayId ||
+            objOrderData?.customerInfo?.appUserDisplayId
+              ? invoiceData?.customerInfo?.appUserDisplayId ||
+                objOrderData?.customerInfo?.appUserDisplayId
+              : "--",
+          ],
+          [
+            "Name",
+            invoiceData?.customerInfo?.appUserInfo?.fullName ||
+            objOrderData?.customerInfo?.appUserInfo?.fullName
+              ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
+                objOrderData?.customerInfo?.appUserInfo?.fullName
+              : "--",
+          ],
+          [
+            "Age / Gender",
+            `${
+              invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+              objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                ? getAgeFromEpoch(
+                    dateNew(
+                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+                        objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                    )
+                  )
+                : "0"
+            } / ${
+              invoiceData?.customerInfo?.appUserInfo.gender ||
+              objOrderData?.customerInfo?.appUserInfo?.gender
+                ? invoiceData?.customerInfo?.appUserInfo?.gender ||
+                  objOrderData?.customerInfo?.appUserInfo?.gender
+                : "--"
+            }`,
+          ],
+          [
+            "Contact No",
+            invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+            objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+              ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+                objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+              : "--",
+          ],
+          [
+            "Address",
+            invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
+            objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+              ?.address !== "undefined"
+              ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
+                  ?.address ||
+                objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+                  ?.address
+              : "--",
+          ],
+          ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
+        ],
+        styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
+        theme: "grid",
+        bodyStyles: { fontStyle: "normal" },
+        didParseCell(data) {
+          if (data.section === "body" && data.column.index === 0) {
+            data.cell.styles.fontStyle = "bold";
+          }
+        },
+        showHead: "firstPage",
+        didDrawPage: () => {
+          leftTableFinalY = doc.lastAutoTable.finalY;
+        },
+      });
+
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX + tableWidth },
+        tableWidth,
+        body: [
+          ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
+          ["GSTIN", facilityInfo.gstin || ""],
+          [
+            "Bill No",
+            objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",
+          ],
+          ["Bill Date", moment(invoiceData?.createdAt).utc().format("lll")],
+          [
+            "Prescribed Doctor",
+            invoiceData?.referralInfo?.referralName ||
+            objOrderData?.referralInfo?.referralName
+              ? invoiceData?.referralInfo?.referralName ||
+                objOrderData?.referralInfo?.referralName
+              : "--",
+          ],
+          [
+            "Center",
+            invoiceData?.facilityInfo?.facilityName ||
+            objOrderData?.facilityInfo?.facilityName
+              ? invoiceData?.facilityInfo?.facilityName ||
+                objOrderData?.facilityInfo?.facilityName
+              : "--",
+          ],
+        ],
+        styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
+        theme: "grid",
+        bodyStyles: { fontStyle: "normal" },
+        didParseCell(data) {
+          if (data.section === "body" && data.column.index === 0) {
+            data.cell.styles.fontStyle = "bold";
+          }
+        },
+        showHead: "firstPage",
+        didDrawPage: () => {
+          rightTableFinalY = doc.lastAutoTable.finalY;
+        },
+      });
+
+      return Math.max(leftTableFinalY || 0, rightTableFinalY || 0);
+    };
+
+    const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
+
+    const paymentOptions = objOrderData.payments.map(
+      (payment: any, index: number) => [
+        formatUnixToDDMMYYYY(payment.paymentDate),
+        payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",
+        payment?.paymentMethod ? payment?.paymentMethod : "--",
+        payment?.paymentAmount
+          ? (payment?.paymentAmount / 100).toFixed(2)
+          : "00",
+      ]
+    );
+
+    const drawPaymentDetails = (startY: number) => {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const marginX = 10;
+      const usableWidth = pageWidth - 2 * marginX;
+
+      const leftTableWidth = usableWidth * 0.6;
+      const rightColumnX = marginX + leftTableWidth + 10;
+
+      // Payment Table - 60% width on left
+      autoTable(doc, {
+        startY,
+        margin: { left: marginX },
+        tableWidth: leftTableWidth,
+        head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
+        body: paymentOptions,
+        styles: { fontSize: pageSize === 'a5' ? 6 : 8, lineColor: 0 },
+        headStyles: {
+          fontStyle: "bold",
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          halign: "left",
+          lineWidth: 0.1,
+        },
+        columnStyles: {
+          3: { halign: "right" },
+        },
+        theme: "grid",
+        showHead: "everyPage",
+      });
+
+      const tableStartY = startY;
+      const tableEndY = doc.lastAutoTable.finalY;
+      const tableHeight = tableEndY - tableStartY;
+
+      const summaryBlockHeight = 18; // 3 lines × 6px line height
+      const summaryStartY =
+        tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
+
+      // Amount Summary - Center aligned vertically to table
+      doc.setFontSize(pageSize === 'a5' ? 6 : 8);
+      doc.setFont("helvetica", "bold");
+
+      doc.text("Bill Amount:", rightColumnX, summaryStartY);
+      doc.text(
+        `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`,
+        pageWidth - marginX,
+        summaryStartY,
+        {
+          align: "right",
+        }
+      );
+      
+
+      doc.text("Disc Amount:", rightColumnX, summaryStartY + 6);
+      doc.text(
+        `${Number(
+          objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
+        ).toFixed(2)} /-` || "0.00",
+        pageWidth - marginX,
+        summaryStartY + 6,
+        {
+          align: "right",
+        }
+      );
+
+      doc.text("Paid Amount:", rightColumnX, summaryStartY + 12);
+      doc.text(
+        `${Number(objOrderData.amountPaid).toFixed(2)} /-`,
+        pageWidth - marginX,
+        summaryStartY + 12,
+        {
+          align: "right",
+        }
+      );
+
+      // In Words - Below the full block
+      const belowBlockY =
+        Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 4;
+
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `In Words: ${number2text(Number(localTotalPaidAmount))}`,
+        marginX,
+        belowBlockY
+      );
+
+      // Footer Notes
+      // doc.setFont("helvetica", "bold");
+      // doc.text(
+      //   `Authorized Signature (${
+      //     userSignature?.user_metadata?.fullName || "--"
+      //   })`,
+      //   pageWidth - marginX,
+      //   belowBlockY + 6,
+      //   { align: "right" }
+      // );
+
+      // doc.text(
+      //   "* Note : Goods Once sold will not be returned.",
+      //   marginX,
+      //   belowBlockY + 10
+      // );
+    };
+
+    autoTable(doc, {
+      head: [
+        [
+          "#",
+          "Description of Service",
+          "HSN Code",
+          "Batch",
+          "Expiry",
+          "Qty",
+          "Rate",
+          "Gross Amt",
+          "Disc Amt",
+          "Taxable",
+          "GST %",
+          "TaxAmt",
+          "Net value",
+        ],
+      ],
+      body: items,
+      columnStyles: {
+        1: { cellWidth: pageSize === 'a5' ? 20 : 40 }, // "Description of Service"
+        // add more indexes if needed
+      },
+      styles: {
+        fontSize: pageSize === 'a5' ? 6 : 8,
+        overflow: "linebreak",
+        lineWidth: 0.1,
+        lineColor: 0,
+        cellPadding: 2,
+      },
+      startY: contentStartY + 2,
+      margin: {
+        top: headerEndY,
+        bottom: footerHeight,
+        left: 10,
+        right: 10,
+      },
+      headStyles: {
+        fillColor: [255, 255, 255], // White background (no fill)
+        textColor: 0, // Black text
+        fontStyle: "bold",
+        lineWidth: 0.1,
+        lineColor: 0,
+      },
+      theme: "grid",
+      didDrawPage: () => {
+        addHeader();
+        addFooter(footerHeight);
+      },
+    });
+
+    const paymentSectionStartY = doc.lastAutoTable.finalY + 2;
+
+    const drawPaymentDetailsSafely = (startY: number, footerHeight: number) => {
+      const pageHeight = doc.internal.pageSize.getHeight();
+
+      // Estimate height needed for payment section
+      const estimatedHeight = 40; // adjust if content grows
+      const marginBelow = 4;
+      // If not enough space, add a new page
+      if (startY + estimatedHeight + footerHeight + marginBelow > pageHeight) {
+        doc.addPage();
+        let newHeight = addHeader();
+        startY = newHeight; // top margin for new page
+      }
+
+      // Now draw the payment section
+      drawPaymentDetails(startY);
+    };
+
+    drawPaymentDetailsSafely(paymentSectionStartY, footerHeight);
+
+    addFooter(footerHeight);
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+    // setPdfUrl(url);
+  };
+
+  async function handleGeneratePDF() {
+    await generatePDF();
+  }
+
+  return (
+    <div style={{ padding: 20, fontFamily: "sans-serif" }}>
+      <div style={{ marginBottom: 10 }}>
+        <label style={{ marginRight: 10 }}>Page Size:</label>
+        <select
+          className="rounded-md h-10"
+          value={pageSize}
+          onChange={(e) => setPageSize(e.target.value)}
+        >
+          <option value="a1">A1</option>
+          <option value="a2">A2</option>
+          <option value="a3">A3</option>
+          <option value="a4">A4</option>
+          <option value="a5">A5</option>
+        </select>
+      </div>
+
+      <div style={{ marginBottom: 10 }}>
+        <label style={{ marginRight: 10 }}>Orientation:</label>
+        <select
+          value={orientation}
+          className="rounded-md h-10"
+          onChange={(e) => setOrientation(e.target.value)}
+        >
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </div>
+
+      <button
+        className="bg-blue-500 p-2 rounded-md text-white"
+        onClick={handleGeneratePDF}
+      >
+        Generate Print
+      </button>
+    </div>
+  );
+};
+
+export default PharmacyInvoicepdf;

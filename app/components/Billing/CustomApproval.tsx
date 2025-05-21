@@ -761,6 +761,7 @@ const onClickRejectionHandler = async () => {
         <div>
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
         </div>

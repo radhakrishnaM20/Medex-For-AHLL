@@ -28,7 +28,7 @@ import { DatePicker, Button } from "antd";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { PREFERENCE_TYPES } from "../../constants";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
-// import { content } from "pdfkit/js/page";
+
 import 'moment-timezone';
 
 const { RangePicker } = DatePicker;

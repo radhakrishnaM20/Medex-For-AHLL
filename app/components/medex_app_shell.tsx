@@ -1,6 +1,10 @@
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
+import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
+import PharmacyIcon from "../public/images/pharmacy.svg";
+import ProcedureIcon from "../public/icons/contract-svgrepo-com.svg";
+import packageInfo from "../package.json"
 import {
   CheckCircleIcon,
   MailIcon,
@@ -136,9 +140,16 @@ const navigation = [
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "scmDashBoard",
   },
-
   {
     key: "8",
+    label: "Pharmacy",
+    href: "/pharmacy",
+    icon: PharmacyIcon,
+    current: false,
+    value: "pharmacy"
+  },
+  {
+    key: "9",
     label: "Pending Approvals",
     href: "/cancellation/cancellationDashboard",
     icon: <ExclamationCircleIcon width={20} height={20} />,
@@ -146,14 +157,14 @@ const navigation = [
   },
 
   {
-    key: "9",
+    key: "10",
     label: "Approval Desk",
     href: "/commanApprovalDashboard/commanApproval",
     icon: <ExclamationCircleIcon width={20} height={20} />,
     value: "approvals",
   },
   {
-    key: "10",
+    key: "11",
     label: "Discount Plans",
     href: "/discountPlan/getAllDiscountPlans",
     icon: <CollectionOutline width={20} height={20} />,
@@ -161,28 +172,28 @@ const navigation = [
   },
 
   {
-    key: "11",
+    key: "12",
     label: "Orders Charts",
     href: "/billing/OrdersStatusPage",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "ordersChart",
   },
   {
-    key: "12",
+    key: "13",
     label: "Regenerate Invoice Dashboard",
     href: "/regenerateBill/regenerateBill",
     icon: <DocumentReportIcon width={20} height={20} />,
     value: "regenerateInvoice",
   },
   {
-    key: "13",
+    key: "14",
     label: "Order Cancel days",
     href: "/regenerateBill/updateCancelDay",
     icon: <DocumentReportIcon width={20} height={20} />,
     value: "updateCancelDays",
   },
   {
-    key: "14",
+    key: "15",
     label: "Regenerate Report(s) Dashboard",
     href: "/patientReports/signOffReports",
     icon: <DocumentDuplicateIcon width={20} height={20} />,
@@ -190,7 +201,7 @@ const navigation = [
   },
 
   {
-    key: "15",
+    key: "16",
     label: "Leads",
     href: "/leads/dashboard",
     icon: <UserGroupIcon width={20} height={20} />,
@@ -198,56 +209,64 @@ const navigation = [
   },
 
   {
-    key: "16",
+    key: "17",
     label: "Phlebo",
     href: "/phlebo/phleboDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "phlebo",
   },
   {
-    key: "17",
+    key: "18",
     label: "Sample Transfer",
     href: "/phlebo/sampleTransfer",
     icon: <ShoppingCartIcon width={20} height={20} />,
     value: "phlebo",
   },
   {
-    key: "18",
+    key: "19",
     label: "Radiology Dashboard",
     href: "/Radiology/radilogyDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "radiologyDashBoard",
   },
   {
-    key: "19",
+    key: "20",
     label: "Quick Enquiry",
     href: "/enquiry/quickEnquiry",
     icon: <ShoppingCartIcon width={20} height={20} />,
     value: "quickEnquiry",
   },
   {
-    key: "20",
+    key: "21",
     label: "Cardiology Dashboard",
     href: "/cardiology/cardiologyDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "cardiologyDashBoard",
   },
   {
-    key: "21",
+    key: "22",
+    label: "Procedure Dashboard",
+    href: "/procedure/dashboard",
+    icon: ProcedureIcon,
+    current: false,
+    value: "procedureDashBoard",
+  },
+  {
+    key: "23",
     label: "Sub Group Configration",
     href: "/sku/skuSubgroup",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "skuGroupConfig",
   },
   {
-    key: "22",
+    key: "24",
     label: "Reports Dashboard",
     href: "/reportDashboard/reportDashboard",
     icon: <DocumentReportIcon width={20} height={20} />,
     value: "reportsDashboard",
   },
   {
-    key: "23",
+    key: "25",
     label: "MIS Reports",
     href: "/reports/reportsExample",
     icon: <DocumentReportIcon width={20} height={20} />,
@@ -255,28 +274,28 @@ const navigation = [
   },
 
   {
-    key: "24",
+    key: "26",
     label: "Refund Dashboard",
     href: "/refundDashboard/refundDashboard",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "refundDashBoard",
   },
   {
-    key: "25",
+    key: "27",
     label: "Deposits",
     href: "/Deposits/depositDashboard",
     icon: <CollectionOutline width={20} height={20} />,
     value: "deposits",
   },
   {
-    key: "26",
+    key: "28",
     label: "Templates Dashboard",
     href: "/specialityTemplates/templatesDashboard",
     icon: <ClipboardListIcon width={20} height={20} />,
     value: "templates",
   },
   {
-    key: "27",
+    key: "29",
     label: "Scm Dashboard",
     href: "/scm/scmDashboard",
     icon: <CubeIcon width={20} height={20} />,
@@ -284,28 +303,28 @@ const navigation = [
   },
 
   {
-    key: "28",
+    key: "30",
     label: "RateCard Approval",
     href: "/rateCardApprovalDashBoard/approvalDashboard",
     icon: <CollectionOutline width={20} height={20} />,
     value: "ratecard_approvals",
   },
   {
-    key: "29",
+    key: "31",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     label: "Invoice DashBoard",
     href: "/invoiceDashBoard/invoiceDashBoard",
     value: "invoiceDashboard",
   },
   {
-    key: "30",
+    key: "32",
     icon: <ReceiptRefundIcon width={20} height={20} />,
     label: "Credit Note DashBoard",
     href: "/creditNoteDashBoard/creditNoteDashBoard",
     value: "creditNoteDashBoard",
   },
   {
-    key: "31",
+    key: "33",
     label: "Temporal",
     href: config.getTemporalInfo(),
     icon: <DocumentReportIcon width={20} height={20} />,
@@ -315,7 +334,7 @@ const navigation = [
 
 const secondaryNavigation = [
   {
-    key: "32",
+    key: "34",
     label: "Settings",
     href: "/resource/profile",
     icon: <CogIcon width={20} height={20} />,
@@ -515,9 +534,7 @@ function MedeXAppShell({
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const emrStudioHandler = async (href) => {
-    const checkResource = await emrService.getEmrResourceInfo(
-      loggedInUser?.resourceId
-    );
+    const checkResource = await emrService.getEmrResourceInfo(loggedInUser?.resourceId);
     // console.log(checkResource?.data?.data, "checkResourcecheckResource");
     if (
       checkResource?.data?.data?.some(

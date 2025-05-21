@@ -6,6 +6,7 @@ import FacilitiesSlice from './facilities';
 import LoggedInUserPreferencesSlice from './preferences';
 import LoggedInUserSlice from './loggedInUser';
 import RegistrationsSlice from "./registrations";
+import PharmacyOrdersSlice from "./pharmacyorders";
 
 export default combineReducers({
     billingSlice: BillingSlice,
@@ -14,4 +15,5 @@ export default combineReducers({
     loggedInUserInfo: LoggedInUserSlice,
     preferences: LoggedInUserPreferencesSlice,
     registrations: RegistrationsSlice,
+    pharmacyOrders: PharmacyOrdersSlice
 })

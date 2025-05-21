@@ -91,7 +91,7 @@ function Pagination({
         </div>
         <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-gray-700 m-0">
               Showing{" "}
               <span className="font-bold text-primary-800">{(currentPage - 1) * postPerPage + 1}</span>
               {" "}to{" "}

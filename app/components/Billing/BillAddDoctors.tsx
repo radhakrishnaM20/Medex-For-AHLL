@@ -6,7 +6,7 @@ import Slider from "./slider";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import Fuse from "fuse.js";
 import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { DiscountStatus, DiscountType, MedexOrderStatus, MedexOrderType, OrderType } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import ratecardService from "../../services/ratecards.service";
@@ -16,6 +16,7 @@ import SelectVisit from "./SelectVisit";
 import ConsultationForm from "./ConsultationForm";
 import SelectedDoctotVisitDetailPopUp from "./SelectedDoctorVisitDetailPopUp";
 import AlertMesseages from "./AlertMesseages";
+import loggedInUser from "../../redux/slices/loggedInUser";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -52,7 +53,12 @@ const BillAddDoctors = ({
   ApiData,
   tableItemData,
   itemsFromRateCard,
-  setItemsFromRateCard
+  setItemsFromRateCard,
+  setTableItemData,
+  setApiData,
+  setDiscountInfo,
+  discountInfo,
+  selectedAgreement
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -80,25 +86,55 @@ const BillAddDoctors = ({
   );
   useEffect(() => {
     setSelectedDoctorDetails("");
-    getConsultationRateCards();
-  }, [getScopes?.length]);
+
+    let isMounted = true;
+
+    const fetchData = async () => {
+      if (isMounted) {
+        getConsultationRateCards();
+      }
+    };
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [getScopes?.length, selectedAgreement?.cntRateCards, ApiData?.agreementInfo?.cntRateCards]);
 
   const getConsultationRateCards = async () => {
     let passingRateCards: any;
-    if (getScopes?.length > 0) {
-      const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-      scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
-        passingRateCards = id?.doctorRateCardId
-          ? passingRateCards?.length
-            ? passingRateCards + "," + id?.doctorRateCardId
-            : id?.doctorRateCardId
-          : passingRateCards?.length
-            ? passingRateCards + "," + id?.rateCardId
-            : id?.rateCardId;
-      });
+
+    if (ApiData?.orderType === OrderType?.CORPORATE_AGREEMENT) {
+
+      console.log(selectedAgreement, "selectedAgreementselectedAgreementselectedAgreement");
+      const objCntRateCards = selectedAgreement?.cntRateCards ? [...selectedAgreement?.cntRateCards] : ApiData?.agreementInfo?.cntRateCards;
+      if (objCntRateCards?.length > 0) {
+        objCntRateCards?.map((id: any) => {
+          passingRateCards = id?.doctorRateCardId
+            ? passingRateCards?.length
+              ? passingRateCards + "," + id?.doctorRateCardId
+              : id?.doctorRateCardId
+            : passingRateCards?.length
+              ? passingRateCards + "," + id?.rateCardId
+              : id?.rateCardId;
+        })
+      }
     }
-
-
+    else {
+      if (getScopes?.length > 0) {
+        const scopesFromPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+        scopesFromPreference?.[0]?.preferenceInfo?.rateCards?.map((id: any) => {
+          passingRateCards = id?.doctorRateCardId
+            ? passingRateCards?.length
+              ? passingRateCards + "," + id?.doctorRateCardId
+              : id?.doctorRateCardId
+            : passingRateCards?.length
+              ? passingRateCards + "," + id?.rateCardId
+              : id?.rateCardId;
+        });
+      }
+    }
     const doctorFromIam = await ratecardService.getDoctorsFromRatecardByText(
       passingRateCards,
       "",
@@ -106,10 +142,8 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
-    // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
+    setGetDocsFromSearch(()=>doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
-
     setRateCardIdsForDoctors(passingRateCards);
   };
 
@@ -184,30 +218,21 @@ const BillAddDoctors = ({
       setAlertMessageStatus(true)
       return;
     }
-    // console.log(getDocsFromSearch, item, "getDocsFromSearch");
 
     getDocsFromSearch?.map((doc: any) => {
       if (doc.doctorRateCardId === doctorRateCardId) {
         item.rateCardId = doc.doctorRateCardId;
         item.rateCardName = doc?.doctorRateCardName;
-        // item.serviceType = doc?.serviceType;
-        // item.skuType = item?.speciality
-        //   ? item?.speciality
-        //   : item?.specialityInfo?.specialityName;
 
         let objDocTariffs = doc?.doctorTariffs?.filter((docId: any) => docId?.doctorId === item?.doctorId);
-        // doc?.doctorTariffs?.map((docId: any) => {
-        // console.log(doc, item, objDocTariffs, "getDocsFromSearch-123");
+
         if (objDocTariffs?.length > 0) {
-          // item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-          // item.rateCardName = getDocsFromSearch?.doctorRateCardName;
           item.serviceType = objDocTariffs?.[0]?.serviceType;
           item.skuType = objDocTariffs?.[0]?.speciality
             ? objDocTariffs?.[0]?.speciality
             : objDocTariffs?.[0]?.specialityInfo?.specialityName;
         }
       }
-      // });
     });
     setSpecialityName(
       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
@@ -228,15 +253,49 @@ const BillAddDoctors = ({
       selectedDoc?.numberOfReviewsAllowed
     );
     setVisitData(visitData?.data?.visitData);
+    if (selectedAgreement?.discountPlans?.length === 1) {
+      const planInfo = await iamService.getDiscountPlanInfo(
+        selectedAgreement?.discountPlans?.[0]?.planId
+      );
+      let tempDiscountInfo = {
+        discountInfo: {
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0
+        },
+        discountStatus: "",
+        isApprovalRequired: false,
+        isDocumentsRequired: false,
+        planId: "",
+        planName: "",
+        planCategory: "",
+        discountRules: []
+      };
+      tempDiscountInfo.isApprovalRequired =
+        planInfo?.data?.discountPlan?.isApprovalRequired;
+      tempDiscountInfo.isDocumentsRequired =
+        planInfo?.data?.discountPlan?.isDocumentsRequired;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
+      tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
+      tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
+      if (tempDiscountInfo?.isApprovalRequired === true) {
+        tempDiscountInfo.discountStatus = DiscountStatus.pending;
+      } else {
+        tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
+      }
 
+      setApiData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+
+      setDiscountInfo({ ...planInfo?.data?.discountPlan });
+    }
   };
 
 
   return (
     <>
       <div className="border-t bg-onPrimary">
-        <div className="py-3 px-4 grid grid-cols-4 content-center">
-          <h3 className="pt-3 col-span-1 text-lg leading-6 font-medium text-secondary-900 items-center">
+        <div className="px-2 py-1 grid grid-cols-4 items-center">
+          <h3 className="col-span-1 text-base leading-6 font-semibold text-secondary-900 items-center m-0">
             Search Doctor
           </h3>
           <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
@@ -348,6 +407,13 @@ const BillAddDoctors = ({
             setSelectedDoctorDetails={setSelectedDoctorDetails}
             consultationData={consultationData}
             onItemSelected={onItemSelected}
+            setTableItemData={setTableItemData}
+            setApiData={setApiData}
+            apiData={ApiData}
+            tableItemData={tableItemData}
+            setDiscountInfo={setDiscountInfo}
+            discountInfo={discountInfo}
+            selectedAgreement={selectedAgreement}
           />
         ) : null}
       </div>

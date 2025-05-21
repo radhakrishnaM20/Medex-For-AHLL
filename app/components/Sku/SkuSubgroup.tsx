@@ -282,9 +282,9 @@ function SkuSubgroup() {
                                 <Select
                                     {...field}
                                     options={skuSubGroupList}
-                                    onChange={(e) => handleSkuSubGroupName(e)}
+                                    onChange={(e:any) => handleSkuSubGroupName(e)}
                                     getOptionLabel={(option: any) => option.skuSubGroupName}
-                                    getOptionValue={(option) => option.skuSubGroupId}
+                                    getOptionValue={(option:any) => option.skuSubGroupId}
                                     // value={seletcedSubGroup}
                                     hideSelectedOptions={true}
                                     closeMenuOnSelect={false}

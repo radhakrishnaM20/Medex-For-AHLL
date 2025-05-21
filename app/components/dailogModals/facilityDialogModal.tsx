@@ -5,6 +5,9 @@ import withAuthHoc from "../hoc/authHoc";
 import { toast } from "react-toastify";
 import NProgress from "nprogress";
 import { useAppSelector } from "../../redux/hooks";
+import { NextRouter, useRouter } from "next/router";
+import { Select } from "antd";
+import "antd/dist/antd.css";
 
 class ModalTypes {
   static FACILITY = "facility";
@@ -20,6 +23,7 @@ function FacilityDialogModalComponent({
   localLogin,
   type,
 }: any) {
+  const router: NextRouter = useRouter();
   const optionsList: any[] =
     dropdownOptionsList?.length > 0 ? dropdownOptionsList : [];
   const [selected, setSelected] = useState(defaultSelectedOption);
@@ -109,7 +113,13 @@ function FacilityDialogModalComponent({
       }
       NProgress.done();
       toast.success(`${type} updated successfully`);
+      setTimeout(() => {
+        router.reload();
+      } , 500);
       setShowModal(false);
+      setTimeout(() => {
+        router.reload();
+      }, 1000);
     } catch (err) {
       NProgress.done();
       const message = `Error updating ${type}`;
@@ -161,8 +171,8 @@ function FacilityDialogModalComponent({
                 {/*content*/}
                 <div className="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-white outline-none focus:outline-none">
                   {/*header*/}
-                  <div className="flex items-start justify-between p-5 border-b bg-surface border-solid border-blueGray-200 rounded-t">
-                    <h5 className="text-xl font-medium leading-normal text-gray-800">
+                  <div className="flex items-start justify-between px-4 py-3 border-b bg-surface border-solid border-blueGray-200 rounded-t">
+                    <h5 className="text-xl font-medium leading-normal text-gray-800 m-0">
                       {modalTitle}
                     </h5>
                     <button
@@ -188,63 +198,17 @@ function FacilityDialogModalComponent({
                     </button>
                   </div>
                   {/*body*/}
-                  <div className="relative p-12 flex-auto">
+                  <div className="relative p-4 flex-auto">
                     {/* dropdown */}
-                    <div>
-                      <Listbox value={selected} onChange={setSelected}>
-                        <div className="relative mt-1">
-                          <Listbox.Button className="relative w-full py-2 pl-3 pr-10 text-left bg-white rounded-lg shadow-md cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-opacity-75 focus-visible:ring-white focus-visible:ring-offset-orange-300 focus-visible:ring-offset-2 focus-visible:border-indigo-500 sm:text-sm">
-                            <span className="block truncate">
-                              {getSelectedOptionText()}
-                            </span>
-                            <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                              <SelectorIcon
-                                className="w-5 h-5 text-gray-400"
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </Listbox.Button>
-                          <Transition
-                            as={Fragment}
-                            leave="transition ease-in duration-100"
-                            leaveFrom="opacity-100"
-                            leaveTo="opacity-0"
-                          >
-                            <Listbox.Options className="absolute w-full py-1 mt-1 overflow-auto text-base bg-white rounded-md shadow-lg max-h-60 ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                              {optionsList.map((option, optionIdx) => (
-                                <Listbox.Option
-                                  key={optionIdx}
-                                  className={`cursor-default select-none relative py-2 pl-10 pr-4 ${
-                                    compareOptionWithSelectedOption(option)
-                                      ? "text-amber-900 bg-amber-100"
-                                      : "text-gray-900"
-                                  }`}
-                                  value={option}
-                                >
-                                  <span
-                                    className={`block truncate ${
-                                      compareOptionWithSelectedOption(option)
-                                        ? "font-medium"
-                                        : "font-normal"
-                                    }`}
-                                  >
-                                    {getOptionText(option)}
-                                  </span>
-                                  {compareOptionWithSelectedOption(option) ? (
-                                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-amber-600">
-                                      <CheckIcon
-                                        className="w-5 h-5"
-                                        aria-hidden="true"
-                                      />
-                                    </span>
-                                  ) : null}
-                                </Listbox.Option>
-                              ))}
-                            </Listbox.Options>
-                          </Transition>
-                        </div>
-                      </Listbox>
-                    </div>
+                    <Select className='rounded-md relative pt-1 mb-4 w-full text-left' showSearch
+                      optionFilterProp="children"
+                      onChange={(e: any) =>setSelected(dropdownOptionsList[e -1])}
+                      filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
+                      filterSort={(optionA, optionB) =>
+                        (optionA?.label ?? '').toLowerCase().localeCompare((optionB?.label ?? '').toLowerCase())
+                      } placeholder={`Select ${type}`} options={dropdownOptionsList?.map((res: any, index: number) => {
+                        return { label: type === ModalTypes.FACILITY ? res.facilityName : res, value: index + 1 }
+                      })} />
                     <br />
                     <div className="border-t border-gray-200">
                       <dl>
@@ -268,9 +232,9 @@ function FacilityDialogModalComponent({
                     </div>
                   </div>
                   {/*footer*/}
-                  <div className="modal-footer flex flex-shrink-0 flex-wrap items-center justify-end p-4 border-t border-gray-200 rounded-b-md">
+                  <div className="modal-footer flex flex-shrink-0 flex-wrap items-center justify-end px-4 py-2 border-t border-gray-200 rounded-b-md">
                     <button
-                      type="button"
+                      type="button" 
                       className="px-6
                                 py-2.5
                                 bg-indigo-600

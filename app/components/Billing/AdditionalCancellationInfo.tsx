@@ -26,18 +26,18 @@ export const AdditionalCancellationInfo = ({ apiSchemaData }: any) => {
   };
   return (
     <div>
-      <div className="w-full h-10 bg-secondary-50">
-        <div className="border-t border-gray-200 px-4 py-5 sm:px-6 ">
-          <p className="text-lg mb-8 -mt-3" style={{ fontWeight: "300" }}>
+      <div className="w-full bg-secondary-50">
+        <div className="border-t border-gray-200 p-2">
+          <p className="text-base font-semibold m-0 mb-2" style={{ fontWeight: "300" }}>
             Additional Info:
           </p>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6">
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-6 m-0 ml-1">
             <div className="sm:col-span-2">
               <dt className="text-sm font-medium text-gray-500">
                 Reason for cancellation
               </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <p>{apiSchemaData?.cancelInfo?.cancelReason}</p>
+              <dd className="mt-1 text-sm text-gray-900 inline-flex">
+                <p className="m-0">{apiSchemaData?.cancelInfo?.cancelReason}</p>
               </dd>
             </div>
 
@@ -45,8 +45,8 @@ export const AdditionalCancellationInfo = ({ apiSchemaData }: any) => {
               <dt className="text-sm font-medium text-gray-500">
                 Cancel Request Raised At:
               </dt>
-              <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex">
-                <p>
+              <dd className="mt-1 text-sm text-gray-900 inline-flex">
+                <p className="m-0">
                   {
                     apiSchemaData?.changelog[apiSchemaData?.changelog?.length - 1]?.updatedAt ? (
                       dateNew(apiSchemaData?.changelog[apiSchemaData?.changelog?.length - 1]?.updatedAt)
@@ -62,10 +62,10 @@ export const AdditionalCancellationInfo = ({ apiSchemaData }: any) => {
                 </p>
               </dd>
             </div>
-            <div className="sm:col-span-2 pb-10 flex justify-end">
+            <div className="sm:col-span-2 flex justify-end">
               <button
                 onClick={(e) => showTrackApprovalsSlider(e)}
-                className="underline text-blue-800 mr-2 cursor-pointer pt-2"
+                className="underline text-blue-800 cursor-pointer font-semibold"
               >
                 View Cancellation Details
               </button>

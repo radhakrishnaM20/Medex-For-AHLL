@@ -9,6 +9,7 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import { medexDepositStatusDisplayName } from "../../models/MedexOrder";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import Model from "../Billing/model";
+import StatusBadge from "../../common/Status/StatusBadge";
 function DepositsServicePanel({ medexUser }: any) {
   const [depositPanel, setDepositPanel] = useState([]);
   const [convertedOrderSum, setConvertedOrderSum] = useState(0);
@@ -190,7 +191,7 @@ function DepositsServicePanel({ medexUser }: any) {
                       </td>
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">
-                        <span
+                        {/* <span
                           className={
                             contest?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED || contest?.depositStatus === DepositStatus?.CONVERTED 
                               ? "bg-yellow-100 text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
@@ -209,7 +210,8 @@ function DepositsServicePanel({ medexUser }: any) {
                           }
                         >
                           {medexDepositStatusDisplayName(contest?.depositStatus)}
-                        </span>
+                        </span> */}
+                        <StatusBadge status={contest?.depositStatus} />
                       </td>
 
                       <td className="whitespace-nowrap  text-left  px-3 py-4 text-sm text-gray-500">

@@ -12,7 +12,6 @@ import {
   cancellationInfo,
 } from "../../schemaFiles/depositSchema";
 import { Sku_Type, Sku_Category } from "../../models/MedexSku";
-import { async } from "rxjs";
 
 const ItemsList = ({
   tableItemData,
@@ -200,7 +199,7 @@ const ItemsList = ({
   const AddIndividualItems = async () => {
     let lineItemSchemaFormat = lineItemsSchema;
     for (var j = 0; j < tableItemData?.length; j++) {
-      if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE) {
+      if (tableItemData?.[j]?.itemType !== Sku_Type?.PACKAGE && tableItemData?.[j]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
           tableItemData?.some(
             (itemData: any) => items?.itemId === itemData?.itemId
@@ -314,7 +313,7 @@ const ItemsList = ({
 
           selectedOrderItems.push(lineItemSchemaFormat);
         }
-      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE) {
+      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[j]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
           tableItemData?.some(
             (itemData: any) => items?.itemId === itemData?.skuId
@@ -558,16 +557,16 @@ const ItemsList = ({
 
   const itemId = localStorage?.getItem("itemId")
 
-  const routeFun = () => {
-    window.open(`/print/depositServicePrint`)
+  const routeFun = (depositId:any) => {
+    window.open(`/print/depositServicePrint?depositId=${depositId}&&authToken=${localStorage.getItem("exchangeToken")}`)
   }
 
   return (
     <>
       {
         tableItemData?.[0]?.packageCategory ===
-          Sku_Category?.MULTI_VISIT_PACKAGE && (ApiData?.depositStatus === DepositStatus?.DEPOSITED || ApiData?.depositStatus === DepositStatus?.CONVERTED || ApiData?.depositStatus === DepositStatus?.CANCELLED || ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED) ? <div>
-          <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun()}>
+          Sku_Category?.MULTI_VISIT_PACKAGE && (ApiData?.depositStatus === DepositStatus?.DEPOSITED || ApiData?.depositStatus === DepositStatus?.CLOSED || ApiData?.depositStatus === DepositStatus?.CONVERTED || ApiData?.depositStatus === DepositStatus?.CANCELLED || ApiData?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED) ? <div>
+          <h2 className="underline text-primary-500 w-44 cursor-pointer" onClick={() => routeFun(ApiData?.depositId)}>
             Deposit Service Print
           </h2>
         </div> : null
@@ -857,8 +856,21 @@ const ItemsList = ({
                     })
                   ) : (
                     <tr>
-                      <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                        No Items Added
+                      <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   )}
@@ -1009,7 +1021,7 @@ const ItemsList = ({
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
-                                    (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
+                                    ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
                                         disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel === true) ? true : false}
@@ -1025,9 +1037,22 @@ const ItemsList = ({
                           })
                         ) : (
                           <tr>
-                            <td className="pl-5 pr-5 pb-5 text-end block text-md font-large text-gray-800 sm:mt-px sm:pt-4">
-                              No Items Added
-                            </td>
+                            <td
+                        colSpan={100} // Ensures it spans the full table width
+                        className="px-5 py-5 h-20 text-center text-md font-semibold text-gray-800"
+                      >
+                        <div className="flex flex-col items-center justify-center my-4">
+                          <img
+                            src="/icons/emptystate.svg"
+                            alt="Empty Icon"
+                            width={100}
+                            height={100}
+                          />
+                          <span className="font-semibold mt-2 text-gray-900">
+                            No Items Added
+                          </span>
+                        </div>
+                      </td>
                           </tr>
                         )}
                       </tbody>
@@ -1035,8 +1060,18 @@ const ItemsList = ({
                   </div>
                 </div>
               </div>
-            </> : null
-          ) : null
+            </> : <><div className="flex flex-col items-center justify-center my-4">
+            <img
+              src="/icons/emptystate.svg"
+              alt="Empty Icon"
+              width={100}
+              height={100}
+            />
+            <span className="font-semibold mt-2 text-gray-900">
+              No Items Added
+            </span>
+          </div></>
+          ) : <></>
 
 
         }

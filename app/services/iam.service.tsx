@@ -61,6 +61,22 @@ class IAM {
       url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacilities}`,
     });
   }
+
+  async getFacilityBasedOnId(id: string, authToken: string) {
+    console.log(authToken);
+    let headers: any = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
+    return await axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.iamConfig.url}/${this.iamConfig.path.facilities.getFacility}?facilityId=${id}`,
+      headers
+    });
+  }
+
   async postFamilyTags(data: any) {
     return await axios({
       method: HTTP_METHODS.POST,

@@ -186,7 +186,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                       patientDepositHistory?.length ? (
                         patientDepositHistory?.sort((a: any, b: any) => b?.metaInfo?.createdAt - a?.metaInfo?.createdAt)?.map((history: any, idx: any) => (
                           paymentSummary = 0,
-                          history?.paymentInfo ? history?.paymentInfo?.map((objPaymodes: any, objIdx: any) => (
+                          history?.refundInfo ? history?.refundInfo?.map((objPaymodes: any, objIdx: any) => (
                             paymentSummary = Number(paymentSummary) + Number(objPaymodes?.paymentAmount / 100),
                             mainserialNo = mainserialNo + 1,
                             <tr key={objIdx}>

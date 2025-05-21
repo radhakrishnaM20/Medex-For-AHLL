@@ -121,6 +121,7 @@ export const SearchCommandPalette = ({
   }, [searchedValue]);
 
   const searchingHandler = async () => {
+    // debugger;
     let phoneNumber = searchedValue;
     clearLocalStorage();
     setUserDataOnClick(() => {});
@@ -131,11 +132,8 @@ export const SearchCommandPalette = ({
     setQuery(searchedValue);
     setSearchMno(searchedValue);
     setPhnNumber(searchedValue);
-    if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(
-        phoneNumber,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
+    if ((phoneNumber?.length >= 10 && !isNaN(phoneNumber)) || (phoneNumber?.includes("+"))) {
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber?.includes("+") ? encodeURIComponent(phoneNumber) : phoneNumber, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -155,9 +153,9 @@ export const SearchCommandPalette = ({
       }
 
       SetDpPhoto(
-        users?.data?.user?.appUserInfo?.dp ||
-          users?.data?.user?.appUserInfo?.capturePicture ||
-          "../images/df.png"
+      users?.data?.user?.appUserInfo?.dp ||
+      users?.data?.user?.appUserInfo?.capturePicture ||
+        "../images/df.png"
       );
       setSearchByUHID(false);
     } else if (searchedValue.length > 9 || regex1.test(searchedValue)) {
@@ -180,8 +178,10 @@ export const SearchCommandPalette = ({
       );
       setSearchByUHID(true);
     }
-    var regex = /^[0-9]*$/;
-    let isValid = regex.test(searchedValue ? searchedValue : null);
+    var regex = /^\+?[0-9()\-]+(?: [0-9()\-]+)*$/;
+    let isValid = regex.test(
+      searchedValue ? searchedValue : null
+    );
     if (isValid === true) {
       setNewRegistrationBtn(false);
     } else {
@@ -190,6 +190,9 @@ export const SearchCommandPalette = ({
 
     if (searchedValue?.length < 10) {
       setUsersData([]);
+      setAlertMessage("Please enter minimum 10 digits");
+      setAlertMessageStatus(true);
+      return;
     }
     setShowLoader(false);
   };
@@ -203,10 +206,7 @@ export const SearchCommandPalette = ({
     //clearLocalStorage();
 
     if (phoneNumber?.length === 10 && !isNaN(phoneNumber)) {
-      const users = await usersService.searchUserByPhoneNumber(
-        phoneNumber,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      );
+      const users = await usersService.searchUserByPhoneNumber(phoneNumber);
       users.sort(function (a, b) {
         if (a.firstName < b.firstName) {
           return -1;
@@ -391,8 +391,10 @@ export const SearchCommandPalette = ({
   const exchangeToken = localStorage.getItem("exchangeToken");
 
   useEffect(() => {
-    relationMapping();
-    setUserDataOnClick(() => {});
+    setTimeout(() => {
+      relationMapping();
+    },1000);
+    setUserDataOnClick(() => { });
   }, []);
   useEffect(() => {
     if (exchangeToken) {
@@ -420,8 +422,11 @@ export const SearchCommandPalette = ({
           return () => clearTimeout(timeout);
         }
         event.preventDefault();
-      } else if (event.key === "Escape" || event.keyCode === 27) {
-        usersData.length && setUsersData([]);
+      } else if (
+        event.key === "Escape" ||
+        event.keyCode === 27
+      ) {
+        usersData?.length && setUsersData([]);
       }
     }
   };
@@ -461,7 +466,7 @@ export const SearchCommandPalette = ({
   const addnewpatient = async (e: any) => {
     setShow(false);
     setUsersData(() => []);
-    var regex = /^[0-9]*$/;
+    var regex = /^\+?[0-9()\-]+(?: [0-9()\-]+)*$/;
     let isValid = regex.test(phnNumber ? phnNumber : capPhoneNumber);
     if (isValid === true) {
       if (registrationType === "newBookAppointment") {

@@ -363,7 +363,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                       </div>
                       <div className=" text-center ml-8">
                         <div className="font-black lg:text-xl print:text-[0.875rem] lg:pt-8 print:pt-6 underline underline-offset-8 decoration-4  font-serif">
-                          Refunded Receipt
+                          { creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited Receipt" : 'Refunded Receipt'}
                         </div>
                       </div>
                     </div>
@@ -453,7 +453,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                               </div>)}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
-                                {"GENERAL"}
+                                { creditNote?.orderType === "pharmacy" ? "PHARMACY" : "GENERAL"}
                               </div>
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.employerInfo?.employerName
@@ -484,7 +484,7 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   :
                                 </span>
                               </div>
-                              {creditNote?.patientDepositId ? null : (
+                              {creditNote?.patientDepositId || creditNote?.orderType === "pharmacy" ? null : (
                                 <div className="font-semibold  lg:text-xs print:text-[.65rem] font-serif">
                                   Visit ID
                                   <span className="font-serif lg:lg:text-xs print:text-[.65rem] print:text-[.5rem]">
@@ -527,11 +527,11 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                   : "--"}
                               </div>
 
-                              <div className="lg:text-xs print:text-[.65rem]  font-serif">
+                              { !(creditNote?.orderType === "pharmacy") && <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.visitId
                                   ? creditNote?.visitId
                                   : creditNote?.visitDisplayId}
-                              </div>
+                              </div>}
 
                               <div className="lg:text-xs print:text-[.65rem]  font-serif">
                                 {creditNote?.facilityInfo?.facilityName
@@ -550,20 +550,20 @@ var tens = Array("", "", "Twenty", "Thirty", "Fourty", "Fifty", "Sixty","Seventy
                                 #
                               </th>
                               <th className=" text-center break-words font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Refunded Mode
+                                {creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited" : "Refunded"} Mode
                               </th>
                               <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Refunded Amount
+                                {creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited" : "Refunded"} Amount
                               </th>
 
                               <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Refund Transaction ID
+                                {creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"} Transaction ID
                               </th>
                               <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Refund Transaction Date
+                                {creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"} Transaction Date
                               </th>
                               <th className="text-center font-semibold lg:text-xs print:text-[.65rem] font-serif">
-                                Refund Remarks
+                                { creditNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund" } Remarks
                               </th>
                             </tr>
                           </thead>

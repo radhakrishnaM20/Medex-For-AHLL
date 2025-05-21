@@ -127,9 +127,9 @@ const TemplatesPreviewModal = ({
       noteId: selectedTemplate?.templateId ? selectedTemplate?.templateId : "",
       notes: templateContent,
       createdBy: loggedInUser?.user_metadata?.fullName,
-      createdAt: moment(new Date()).unix(),
+      createdAt: moment().tz('Asia/Kolkata').unix(),
       updatedBy: loggedInUser?.user_metadata?.fullName,
-      updatedAt: moment(new Date()).unix(),
+      updatedAt: moment().tz('Asia/Kolkata').unix(),
     };
     if (radiologyData?.status === RadiologyStatus.PATIENT_ARRIVED) {
       tempReportNotes.push(reportNotesSchema);

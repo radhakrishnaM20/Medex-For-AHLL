@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
 import { saveAs } from "file-saver";
 import ordersService from "../../services/orders.service";
-import { dobInEpochToAge } from "../../utilities/commons";
+import { dobInEpochToAge,calculateAge,calculateAgeByDOB } from "../../utilities/commons";
 import emrService from "../../services/emr.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
 import Loader from "../Billing/Loader";
@@ -301,7 +301,7 @@ const RadiologyPdf = ({radiologyData,headerPref,footerContentPref,getEmrResource
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                                                {radiologyData?.customerInfo?.dobInEpoch?dobInEpochToAge(dateNew(radiologyData?.customerInfo?.dobInEpoch)):'--'}
+                                                                {radiologyData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(radiologyData?.customerInfo?.appUserInfo?.dob) :radiologyData?.customerInfo?.dobInEpoch?calculateAge(radiologyData?.customerInfo?.appUserInfo?.ageDay,radiologyData?.customerInfo?.appUserInfo?.ageMonth,radiologyData?.customerInfo?.appUserInfo?.ageYear):'--'}
                                                             </td>
                                                         </tr>
                                                         <tr>

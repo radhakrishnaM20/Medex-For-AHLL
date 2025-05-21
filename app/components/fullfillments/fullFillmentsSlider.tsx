@@ -83,9 +83,9 @@ const statusLogOriginal = selectedTrackingItem?.statusLog || [];
               >
                 <Dialog.Panel className="pointer-logs-auto w-screen max-w-2xl">
                   <div className="flex h-full flex-col overflow-y-scroll scrollbar-hide bg-white shadow-xl">
-                    <div className="bg-surface px-4 sm:px-6">
+                    <div className="bg-surface px-6 py-4 flex items-center">
                       <div className="flex items-center justify-between">
-                        <Dialog.Title className="text-lg font-medium text-gray-700 pt-4">
+                        <Dialog.Title className="text-lg font-medium text-gray-700 m-0">
                           Track Your Item!
                         </Dialog.Title>
                       </div>
@@ -323,7 +323,7 @@ const statusLogOriginal = selectedTrackingItem?.statusLog || [];
                         </div>
 
                         {/* Action buttons */}
-                        <div className="flex-shrink-0 border-t border-gray-200 px-4 py-5 sm:px-6">
+                        <div className="flex-shrink-0 border-t border-gray-200 p-4">
                           <div className="flex justify-end space-x-3">
                             <button
                               type="button"

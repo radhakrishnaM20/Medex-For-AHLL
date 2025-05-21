@@ -39,6 +39,9 @@ class CONFIG {
     return process.env.NEXT_PUBLIC_IAM_URI;
   }
 
+  getReportsSchema() {
+    return process.env.NEXT_PUBLIC_REPORTS_SCHEMA;
+  }
 
 
   iamMaster() {
@@ -56,7 +59,8 @@ class CONFIG {
           getPackagesByAgreementIdAndPackages: "sponsor/agreements/getPackagesByAgreement",
         },
         discounts: {
-          getDiscountPlanInfo: "discount/plans/"
+          getDiscountPlanInfo: "discount/plans/",
+          getPharmacyDiscountPlans: "discount/plans/pharmacy"
         },
 
         ratecards: {
@@ -66,7 +70,8 @@ class CONFIG {
           skuSubGroup: "ratecards/skuSubGroups",
         },
         referrals: {
-          listReferrals: "referrals"
+          listReferrals: "referrals",
+          addReferral:"referrals/add"
         },
 
         sku: {
@@ -138,7 +143,8 @@ class CONFIG {
 
         },
         facilities: {
-          getFacilities: "facilities"
+          getFacilities: "facilities",
+          getFacility: "facilities/get"
         },
         users: {
           addUser: "users/add",
@@ -152,6 +158,10 @@ class CONFIG {
           family: "users/family/tags/add",
           getFamilyMember: "users/family/tags"
 
+        },
+        pharmacyUsers: {
+          addUser: "pharmacyusers/add",
+          getUsers: "pharmacyusers"
         },
         familyTags: {
           tagsAdd: "tags/add",
@@ -247,6 +257,9 @@ class CONFIG {
       url: process.env.NEXT_PUBLIC_ORDERS_URI,
       //  url: "http://localhost:3001",
       path: {
+        auditLogs: {
+          getAuditLogs: "audit-logs"
+        },
         fulfillments: {
           listFulfillments: "fulfillments/list",
           fulfillmentUpdate: "fulfillments",
@@ -269,6 +282,7 @@ class CONFIG {
         orders: {
           createOrder: "orders/create",
           updateOrder: "orders/update",
+          updatePaymentMode: "orders/updatepaymentmode",
           getOrder: "orders/list",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
@@ -318,6 +332,7 @@ class CONFIG {
           orderCharts: 'orders/orderCharts',
           updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
           getOrdersCharts: 'orders/customer/orderchart',
+          updateReferralInfo: 'orders/updateReferralInfo'
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -366,6 +381,7 @@ class CONFIG {
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
           updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl",
           getDepositHistories: "deposits/getDepositHistories",
+          updateReferralInfo: 'deposits/updateReferralInfo'
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -425,6 +441,7 @@ class CONFIG {
           updateSampleType: "lab-sample-collection",
           resendSamplesByBillNo: "lab-sample-collection/resendLanSamplesToITDose",
           getTestByTestId: "lab-sample-collection/testByTestId",
+          generateBarCodeBySample:"lab-sample-collection/generateBarCodeBySample"
         },
         discretionaryDiscount: {
           getTotalDiscountGiverForThisMonth: 'discretionaryDiscount/getDiscretionaryDiscountForThisMonth'
@@ -469,6 +486,17 @@ class CONFIG {
           cardiologyTestByFulfillmentId: 'Cardiology/cardiologyTestByfulfillmentDisplayId',
         },
 
+        procedure: {
+          transition: 'Procedure/transition',
+          departmentList: 'Procedure/departments/list',
+          addProcedurereport: 'Procedure/addProcedurereport',
+          procedureTestByReportId: 'Procedure/procedureTestByReportId',
+          procedureTests: 'Procedure/procedureTests',
+          nextEvents: 'Procedure/next-events',
+          machineMetaInfo: 'Procedure/getMetaData',
+          procedureTestByFulfillmentId: 'Procedure/procedureTestByfulfillmentDisplayId',
+        },
+
         invoice: {
           getInvoiceList: 'invoices/list'
         },
@@ -480,6 +508,21 @@ class CONFIG {
         },
         emrResource: {
           getResourceFromEMR: 'emr/list?'
+        },
+        pharmacyOrders: {
+          getOrders: "pharmacyorders",
+          getEMRLeads: "pharmacyorders/leads",
+          updateEMRleads: "pharmacyorders/leads",
+          getDueOrders: "pharmacyorders/due",
+          getStatistics: "pharmacyorders/statistics",
+          createOrder: "pharmacyorders/create",
+          updateOrder: "pharmacyorders/update",
+          cancelOrder: "pharmacyorders/cancel",
+          createCreditBill: "pharmacyorders/create/credit-bill",
+          updateCreditBill: "pharmacyorders/update/credit-bill"
+        },
+        pharmacyOrderWebhook: {
+          checkoutWebhook: "pharmacyorders-webhook/checkout"
         }
       }
     };
@@ -521,7 +564,9 @@ class CONFIG {
       path: {
         uploadBlob: "blob/upload",
         linkToPdf: "reports/linkToPdf",
-        urlToBlobLink: "reports/urlToBlobLink"
+        urlToBlobLink: "reports/urlToBlobLink",
+        deleteBlob: "files",
+
       },
     };
   }
@@ -556,7 +601,18 @@ class CONFIG {
         consume_inventory: "individual_inv_consumption/",
         report_columns: "SupplyChainManagement/report_columns",
         report_data: "SupplyChainManagement/report_data",
-        emp_access_stores: "/SupplyChainManagement/emp_access_stores"
+        emp_access_stores: "/SupplyChainManagement/emp_access_stores",
+        pharmacy_item_by_location: "get_item_masters_by_location",
+        pharmacy_item_search_by_location: "get_item_masters_by_loc_search",
+        pharmacy_available_item_quantity: "available_item_qty",
+        pharmacy_item_consumption: "consumption_item_qty",
+        pharmacy_item_return: "consumption_upon_return",
+        emp_main_access_stores: "/SupplyChainManagement/emp_main_access_stores",
+        emp_sub_access_stores:"/SupplyChainManagement/emp_sub_access_stores",
+        emp_carecenters_access:"/SupplyChainManagement/emp_carecenters_access",
+        emp_stores_access:"/SupplyChainManagement/emp_stores_access",
+
+
       },
     };
   }

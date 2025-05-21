@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+
 module.exports = {
   eslint: {
     ignoreDuringBuilds: true,
@@ -7,11 +8,21 @@ module.exports = {
   experimental: {
     outputStandalone: true,
   },
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.svg$/i,
+      issuer: /\.[jt]sx?$/,
+      use: ['@svgr/webpack'],
+    })
+
+    return config
+  },
   images: {
     domains: [
       "https://blob.play.medeintegra.dev/",
       "blob.play.medeintegra.dev",
     ],
+    dangerouslyAllowSVG: true,
     rewrites: async () => [
       {
         source: "/public/invoice.html",

@@ -16,6 +16,14 @@ class OrdersService {
     });
   }
 
+  async updatePaymentMode(orderId: string, data: any) {
+    return axios({
+      method: HTTP_METHODS.PUT,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updatePaymentMode}/${orderId}`,
+      data
+    });
+  }
+
   uploadGenericDocument(data: any, orderId: any) {
     return axios({
       method: HTTP_METHODS.PATCH,
@@ -372,7 +380,7 @@ class OrdersService {
     else {
       return axios({
         method: HTTP_METHODS.PATCH,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}`
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.updateApprovals}?approvalHierarchyId=${approvalHierarchyId}&email=${emailId}&status=${status}&rejectionReason=${rejectionReason}`
       })
     }
 
@@ -667,6 +675,13 @@ class OrdersService {
       return error;
     }
   }
+  async updateReferralInfo(orderId: string, data: any) {
+    return await axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateReferralInfo}/${orderId}`,
+      data
+    });
+  };
 
 }
 const ordersService = new OrdersService();

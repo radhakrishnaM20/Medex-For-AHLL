@@ -28,7 +28,7 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
   };
   return (
     <Transition.Root show={open} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={setOpen}>
+      <Dialog as="div" className="relative" style={{ zIndex: 9999 }} onClose={setOpen}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -41,7 +41,7 @@ const DailogBox = ({ open, setOpen, titleDataValue }: any) => {
           <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
         </Transition.Child>
 
-        <div className="fixed z-10 inset-0 overflow-y-auto">
+        <div className="fixed inset-0 overflow-y-auto" style={{ zIndex: 9999 }}>
           <div className="flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0">
             <Transition.Child
               as={Fragment}

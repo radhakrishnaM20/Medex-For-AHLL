@@ -3,20 +3,25 @@ import Router from "next/router";
 import { dateNew } from "../Billing/ReUsableFunctions";
 import { useState } from "react";
 import { PatientTypeTags } from "../../models/medexUser";
+import {
+  dobInEpochToAge,
+  calculateAge,
+  calculateAgeByDOB,
+} from "../../utilities/commons";
+import { Tooltip } from "antd";
+import { HomeIcon, IdentificationIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
 
 const BillCustomerInfo = ({ customerDetails }: any) => {
-  // identificationDetails
+  // identificationDetail
   let customerType:any = [];
-
-  // console.log(customerDetails, "thisCustomerDetails")
 
   useEffect(() => {
     if (customerDetails?.customerInfo?.dobInEpoch) {
       getAgeFromEpoch(customerDetails?.customerInfo?.dobInEpoch);
       customerType = customerDetails?.customerInfo?.appUserInfo?.fdeFeedback;
     }
-  }, [customerDetails?.customerInfo])
-
+  }, [customerDetails?.customerInfo]);
+  // console.log(customerType,customerDetails?.customerInfo?.appUserInfo,"customerTypecustomerTypecustomerType");
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -48,12 +53,12 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge === -1 ? 11 : monthAge
-        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
+        monthAge === -1 ? 11 : monthAge
+      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
-
 
   return (
     <div className="bg-slate-300 border-b">
@@ -86,34 +91,24 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                   : null
               )}
               <div>
-                {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
-                  ?.isCustomerInternational ? (
-                  <>
-                    <div
-                      className="relative before:z-10 before:absolute before:left-6 before:-top-3 before:w-max before:max-w-xs before:-translate-x-10 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-6 after:-top-3 after:h-0 after:w-0 after:-translate-x-4 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                      data-tip="International"
-                    >
-                      <img
-                        className="h-8 w-auto px-1 mt-1"
-                        src="/customerType/international.png"
-                        alt="AHLL"
-                      />
-                    </div>
-                  </>
+                {customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerInternational ? (
+                  <Tooltip placement="right" title={"International"}>
+                    <img
+                      className="h-auto w-auto px-1 mt-1"
+                      src="/customerType/international.png"
+                      alt="AHLL"
+                    />
+                  </Tooltip>
                 ) : customerDetails?.customerInfo?.appUserInfo
-                  ?.identificationDetails?.isCustomerDomestic ? (
-                  <>
-                    <div
-                      className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                      data-tip="domestic"
-                    >
-                      <img
-                        className="h-8 w-auto px-1"
-                        src="/customerType/domestic.png"
-                        alt="AHLL"
-                      />
-                    </div>
-                  </>
+                    ?.identificationDetails?.isCustomerDomestic ? (
+                  <Tooltip placement="right" className="rounded-md" title={"Domestic"}>
+                    <img
+                      className="h-auto w-auto px-1"
+                      src="/customerType/domestic.png"
+                      alt="AHLL"
+                    />
+                  </Tooltip>
                 ) : null}
               </div>
 
@@ -125,7 +120,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                     data-tip="MLC"
                   >
                     <img
-                      className="h-8 w-auto px-1"
+                      className="h-auto w-auto px-1"
                       src="/customerType/mlc.png"
                       alt="AHLL"
                     />
@@ -159,7 +154,8 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                 <dt className="text-sm font-medium text-secondary-500">
                   Customer Identifier
                 </dt>
-                <dd className="mt-1 mr-4 text-sm inline-flex underline text-blue-800">
+                <dd className="mt-1 mr-4 text-sm inline-flex gap-1 underline font-semibold text-blue-900">
+                  <IdentificationIcon width={20} height={20} />
                   <button
                     onClick={() =>
                       Router.push(
@@ -181,9 +177,12 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               Contact Info
             </dt>
             <dd className="mt-1 text-sm text-secondary-900">
-              +91 {customerDetails?.customerInfo?.phone} 
-              <br></br>
-              <span className="lg:break-all">
+              <span className="flex items-center gap-1">
+              <PhoneIcon width={18} height={18} />
+              {customerDetails?.customerInfo?.phone}
+              </span>
+              <span className="flex items-center gap-1 lg:break-all">
+                <MailIcon width={18} height={18} />
                 {customerDetails?.customerInfo?.email}
               </span>
             </dd>
@@ -192,7 +191,10 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           <div className="sm:col-span-1">
             <dt className="text-sm font-medium text-secondary-500">Address</dt>
             <dd className="mt-1 text-sm text-secondary-900">
+              <span className="flex items-start gap-1">
+                <HomeIcon width={20} height={20} />
               {customerDetails?.customerInfo?.address}
+              </span>
             </dd>
           </div>
         </div>

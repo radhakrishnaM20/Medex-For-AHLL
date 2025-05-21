@@ -9,6 +9,10 @@ export class MedexOrderType {
   static DEPOSIT_PATIENT_HISTORY = "deposit patient history";
   static CANCELLED_REFUNDED = "Cancelled/Refunded";
   static DEPOSIT_ADJUSTED = "Deposit Adjusted";
+  static PHARMACY = 'pharmacy';
+  static PHARMACY_RETAIL = 'Pharmacy Retail';
+  static PHARMACY_CORPORATE = 'Pharmacy Corporate';
+  static PHARMACY_SELF_CREDIT = 'Pharmacy Self Credit';
 }
 export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
@@ -77,6 +81,7 @@ export class MedexOrderStatus {
   static NEW = 'New Visit';
   static OPEN = "open";
   static CLOSED = "closed";
+  static SELFCREDIT = 'Self_Credit';
   static PARTIALLY_CANCELLED = "partially_cancelled";
   static CANCELLED = "cancelled";
   static HIDDEN = false;
@@ -119,6 +124,13 @@ export class ApprovalType {
   static VALUE_TRANSFER = 'value_transfer';
   static POSTBILL_DISCOUNT = 'postBill_approval';
   static RATECARD_APPROVAL = 'ratecard_approval';
+  static PHARMACY_APPROVAL = 'pharmacy_approval';
+  static PHARMACY_REFUND_APPROVAL ='pharmacy_refund_approval';
+  static PHARMACY_NON_REFUND_APPROVAL ='pharmacy_non_refund_approval';
+  static PHARMACY_CANCELLATION_APPROVAL ='pharmacy_cancellation_approval';
+  static PHARMACY_ZERO_REFUND_APPROVAL='pharmacy_zero_refund_approval'
+  static PHARMACY_DISCOUNT_APPROVAL = 'pharmacy_discount_approval';
+  static PHARMACY_DISCRETIONARY_APPROVAL = 'pharmacy_discretionary_approval';
 }
 
 export class ApprovalStatus {
@@ -210,7 +222,8 @@ export class DepositStatus {
 }
 
 export class DISCOUNT_TYPES {
-  static LINE_ITEM_WISE = "LINE_ITEM_WISE_DISCOUNT";
+  static SERVICE_WISE = "SERVICE_WISE";
+  static DISCOUNT_PLANS = "DISCOUNT_PLANS";
   static DISCRETIONARY = "DISCRETIONARY_DISCOUNT"
 }
 
@@ -225,6 +238,7 @@ export class DiscountApplyingAs {
   static Employee = "EMPLOYEE_DISCOUNT";
   static EmployeeDependent = "EMPLOYEE_DEPENDANT_DISCOUNT";
   static DiscretionaryDiscount = 'DISCRETIONARY_DISCOUNT'
+  static ServiceWise_Discount = "SERVICE_WISE";
 }
 
 export class DISCOUNT_APPLICABLE_TYPE {
@@ -232,6 +246,7 @@ export class DISCOUNT_APPLICABLE_TYPE {
   static SKU_GROUP = "SKU_GROUP";
   static SKU_SUB_GROUP = "SKU_SUB_GROUP";
   static SKU = "SKU";
+  static PHARMACY = "PHARMACY";
 }
 
 export class ValueTransferItemStatus {
@@ -296,6 +311,8 @@ export function medexOrderTypeDisplayName(type: MedexOrderType) {
 
 export function medexOrderStatusDisplayName(status: MedexOrderStatus) {
   switch (status) {
+    case "success":
+      return "Success";
     case MedexOrderStatus.NEW:
       return "New Visit";
     case MedexOrderStatus.OPEN:
@@ -406,6 +423,7 @@ export class patientActionButtonTypes {
 
 export class OrderType {
   static CUSTOM = 'custom'; // Items and Price defined by the user at the time of billing
+  static PHARMACY = 'pharmacy';
   static RETAIL = 'retail'; // Items and Price Based on Rate Card
   static CORPORATE_AGREEMENT = "corporate_agreement"; // Items and Price Based on Agreement with Coorporate
 }
@@ -441,6 +459,7 @@ export class TransactionSource {
   static DEPOSIT = "Deposit";
   static PATIENT_DEPOSIT = "Patient_Deposit";
   static PATIENT_WALLET = "Patient_Wallet";
+  static PHARMACY = "Pharmacy";
 }
 
 export class RadiologyStatus {
@@ -504,6 +523,11 @@ export enum ApprovalFlowTypes {
   CORPORATE_NON_REFUNDABLE = 'corporate_non_refund_approval',
   CORPORATE_CANCEL_WITH_OUT_REFUNDABLE = 'corporate_cancellation_approval',
   CORPORATE_ZERO_REFUND = 'corporate_zero_refund_approval',
+  PHARMACY_APPROVAL = 'pharmacy_approval',
+  PHARMACY_REFUND_APPROVAL ='pharmacy_refund_approval',
+  PHARMACY_NON_REFUND_APPROVAL ='pharmacy_non_refund_approval',
+  PHARMACY_CANCELLATION_APPROVAL ='pharmacy_cancellation_approval',
+  PHARMACY_ZERO_REFUND_APPROVAL='pharmacy_zero_refund_approval'
 }
 
 

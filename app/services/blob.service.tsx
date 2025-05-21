@@ -45,6 +45,19 @@ class BLOB {
             //responseType: "blob",
         });
     }
+
+    async deleteURL(payload: any) {
+        try {
+            const { container, blob } = payload;
+            return await axios({
+                method: HTTP_METHODS.DELETE,
+                url: `${this.blobConfig.url}/${this.blobConfig.path.deleteBlob}?container=${container}&blob=${blob}`,
+            }) 
+        } catch (error: any) {
+            console.error(error);
+            return error;
+        }
+    }
 }
 
 const blobService = new BLOB();

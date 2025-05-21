@@ -37,12 +37,6 @@ function PendingDiscountForPostBill() {
         setLoading(false);
       });
 
-
-    // const getPendingDiscountForPostBill =
-    //   await AhllbillingService.getOrderByPostBillDiscountStatus();
-    // setGetOrders(getPendingDiscountForPostBill?.data?.order);
-    // setOrderDataByFilter(getPendingDiscountForPostBill?.data?.order);
-    // setLoading(false);
   };
 
   const indexOfLastPost = currentPage * postPerPage;
@@ -53,12 +47,12 @@ function PendingDiscountForPostBill() {
   );
 
   const routeHandler = (contest: any) => {
-    if (MedexOrderType.RETAIL === contest?.orderType) {
+    // if (MedexOrderType.RETAIL === contest?.orderType) {
       Router.push({
         pathname: "/billing/postBillDiscountApprovalPage",
         query: { orderId: contest?.orderId, resetButtonDisable: true },
       });
-    }
+    // }
   };
 
   useEffect(() => {

@@ -21,7 +21,7 @@ const patientInfo = ( {patientDetails} : any) => {
             </button>
         </div>
         <div className="text-start text-sm font-medium text-gray-500">Contact Info:</div>
-        <div className="text-start text-sm text-gray-900">+91 {patientDetails?.customerInfo?.phone} | {patientDetails?.customerInfo?.email}</div>
+        <div className="text-start text-sm text-gray-900">{patientDetails?.customerInfo?.phone} | {patientDetails?.customerInfo?.email}</div>
         <div className="text-start text-sm font-medium text-gray-500">Address:</div>
         <div className="text-start text-sm text-gray-900">{patientDetails?.customerInfo?.address}</div>
       </div>

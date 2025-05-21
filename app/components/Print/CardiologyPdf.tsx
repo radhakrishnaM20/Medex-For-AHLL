@@ -2,7 +2,7 @@ import router, { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import cardiologyService from "../../services/cardiology.service";
 import { useAppSelector } from "../../redux/hooks";
-import { dobInEpochToAge } from "../../utilities/commons";
+import { dobInEpochToAge,calculateAge,calculateAgeByDOB } from "../../utilities/commons";
 import emrService from "../../services/emr.service";
 
 import { saveAs } from "file-saver";
@@ -25,13 +25,13 @@ import jwtDecode from "jwt-decode";
 import radiologyService from "../../services/radiology.service";
 
 
-const CardiologyPdf = ({cardiologyData,
+const CardiologyPdf = ({ cardiologyData,
     headerPref,
     footerContentPref,
     getEmrResourceInfoFromEMR,
     getEmrDoctorInfoFromEMR, download, setDownload, open, setOpen, ApiData }: any) => {
     const [loading, setLoading] = useState(false);
-    const { reportRefId, authToken, status,facilityId }: any =
+    const { reportRefId, authToken, status, facilityId }: any =
         useRouter().query;
     const loggedInUser: any = useAppSelector(
         (state: any) => state.loggedInUserInfo
@@ -280,7 +280,7 @@ const CardiologyPdf = ({cardiologyData,
                   }
             `}
             </style>
-            <div className="scroll-to-top;" style={{ height: '100vh', overflowY: 'auto'}}>
+            <div className="scroll-to-top;" style={{ height: '100vh', overflowY: 'auto' }}>
                 <div id="data">
                     <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
                         <div className="header1">
@@ -315,7 +315,7 @@ const CardiologyPdf = ({cardiologyData,
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Age</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                                                {dobInEpochToAge(dateNew(cardiologyData?.customerInfo?.dobInEpoch))}
+                                                                {cardiologyData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(cardiologyData?.customerInfo?.appUserInfo?.dob) :calculateAge(cardiologyData?.customerInfo?.appUserInfo?.ageDay,cardiologyData?.customerInfo?.appUserInfo?.ageMonth,cardiologyData?.customerInfo?.appUserInfo?.ageYear)}
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -334,7 +334,9 @@ const CardiologyPdf = ({cardiologyData,
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Printed On</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>
                                                             <td style={{ padding: '2px', width: '30%', verticalAlign: 'top', whiteSpace: 'normal', wordBreak: 'break-word' }}>
-                                                                {moment(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000).format("DD-MM-YYYY hh:mm A")}
+                                                                {moment
+                                                                    .tz(cardiologyData?.reportNotes?.[cardiologyData?.reportNotes?.length - 1]?.updatedAt * 1000, 'Asia/Kolkata')
+                                                                    .format("DD-MM-YYYY hh:mm A")}
                                                             </td>
                                                             <td style={{ padding: '2px', width: '19%', verticalAlign: 'top' }}>Advised/Pres Doctor</td>
                                                             <td style={{ padding: '2px', width: '1%', verticalAlign: 'top' }}>:</td>

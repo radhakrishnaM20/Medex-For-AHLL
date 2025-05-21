@@ -16,21 +16,26 @@ const SelectedDoctotVisitDetailPopUp = ({
   setOpen,
   selectedDoctorDetails,
   setSelectedDoctorDetails,
-  ApiData,
   visitData,
   consultationData,
-  onItemSelected,
+  // onItemSelected,
   doctorSourcefrom,
   bookAppointmentData,
   setConsultationDoctorData,
   consultationDoctorData,
   setVisitAction,
+  setTableItemData,
+  setApiData,
+  apiData,
+  tableItemData,
+  setDiscountInfo,
+  discountInfo,selectedAgreement
 }: any) => {
   const [openVisit, setOpenVisit] = useState(false);
 
   // console.log(consultationDoctorData,"consultationDoctorDataconsultationDoctorData");
   const close = () => {
-    setOpen(()=>false);
+    setOpen(() => false);
   };
   return (
     <div>
@@ -71,18 +76,24 @@ const SelectedDoctotVisitDetailPopUp = ({
                       </label>
                       <VisitDetails
                         open={openVisit}
-                        // setOpen={setOpenVisit}
                         visitData={visitData}
                         selectedDoctorDetails={selectedDoctorDetails}
                         setSelectedDoctorDetails={setSelectedDoctorDetails}
                         setOpen={setOpen}
                         consultationData={consultationData}
-                        onItemSelected={onItemSelected}
+                        // onItemSelected={onItemSelected}
                         setConsultationDoctorData={setConsultationDoctorData}
                         consultationDoctorData={consultationDoctorData}
                         doctorSourcefrom={doctorSourcefrom}
                         bookAppointmentData={bookAppointmentData}
                         setVisitAction={setVisitAction}
+                        setTableItemData={setTableItemData}
+                        setApiSchemaData={setApiData}
+                        apiSchemaData={apiData}
+                        tableItemData={tableItemData}
+                        setDiscountInfo={setDiscountInfo}
+                        discountInfo={discountInfo}
+                        selectedAgreement={selectedAgreement}
                       />
                     </div>
                   </div>

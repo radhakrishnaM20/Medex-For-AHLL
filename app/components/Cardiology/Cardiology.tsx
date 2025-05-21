@@ -29,6 +29,7 @@ import { REPORT_TYPE } from "../../constants/index";
 import emrService from "../../services/emr.service";
 import Model from "../Billing/model";
 import AlertMesseages from "../Billing/AlertMesseages";
+import iamService from "../../services/iam.service";
 
 function Cardiology() {
   const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -146,30 +147,42 @@ function Cardiology() {
   useEffect(() => {
     setFacilityId(loggedInUser?.decodedTokenInfo?.facility?.facilityId);
     getDiagnosisItems(router?.query?.reportId);
-    if (apiBody?.conductingDoctorInfo) {
+    if (apiBody?.conductingDoctorInfo?.conductedById) {
       getDoctorInfo();
     }
   }, [router?.query?.reportId, loggedInUser]);
 
   const getDoctorInfo = async () => {
-    await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
-      // console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any = {};
-        res?.data?.data?.map(item => {
-          if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
-            ResourceInfoFromEMRSchema = {
-              qualification: item?.attributes?.qualification,
-              registrationId: item?.attributes?.registrationId,
-              fullName: item?.attributes?.fullName
-            }
-            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
-          }
-        }
-        );
+    let ResourceInfoFromEMRSchema: any;
+    await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
+      if (objDoc?.data?.resource?.length > 0) {
+        ResourceInfoFromEMRSchema = {
+          qualification: objDoc?.data?.resource?.qualification,
+          registrationId: objDoc?.data?.resource?.registrationId,
+          fullName: objDoc?.data?.resource?.user_metadata?.fullName
+        };
       }
-    })
+      // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
+      setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    });
+    // await emrService.getEmrResourceInfo(apiBody?.conductingDoctorInfo?.conductedById).then((res) => {
+    //   // console.log(res?.data?.data, `ress===>1`)
+    //   if (res?.data?.data?.length > 0) {
+    //     let ResourceInfoFromEMRSchema: any = {};
+    //     res?.data?.data?.map(item => {
+    //       if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+    //         ResourceInfoFromEMRSchema = {
+    //           qualification: item?.attributes?.qualification,
+    //           registrationId: item?.attributes?.registrationId,
+    //           fullName: item?.attributes?.fullName
+    //         }
+    //         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //         // console.log("ResourceInfoFromEMRSchema", ResourceInfoFromEMRSchema)
+    //       }
+    //     }
+    //     );
+    //   }
+    // })
   }
 
 

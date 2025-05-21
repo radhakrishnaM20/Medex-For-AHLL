@@ -13,6 +13,8 @@ import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
+import { Select } from "antd";
+import "antd/dist/antd.css";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -27,7 +29,7 @@ export default function ckEditor() {
   const [facilityList, setFacilityList] = useState([]);
   const [templateBydeptId, setTemplateByDeptId] = useState([]);
   const [testId, setTestId] = useState({ testId: null, testName: null });
-  const [selectedFacilityList, setSelectedFacilityList] = useState([]);
+  const [selectedFacilityList, setSelectedFacilityList] = useState<any>([]);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
   const [isChecked, setIsChecked] = useState(false);
@@ -67,11 +69,21 @@ export default function ckEditor() {
   //     toolbar: [ 'bold', 'italic' ]
   // };
 
+  const filterArrayByMatchingIds = (arr1: any[], arr2: any[]): any[] => {
+    const idsToMatch = arr2.map(item => item.facilityId); // Extract ids from arr2
+    return arr1.filter(item => idsToMatch.includes(item.facilityId));
+  };
+
   const getFacilityList = () => {
     iamService
       .getFacilities()
-      .then((list: any) =>
-        setFacilityList((facilityList) => list?.data?.facilities)
+      .then((list: any) => {
+        let facilities = [ ...loggedInUser.facilities ];
+        let data: any[] = [...list?.data?.facilities];
+        data = filterArrayByMatchingIds(data, facilities);
+        data.unshift({facilityName: "Select All", facilityId: "1"});
+        setFacilityList((facilityList) => data);
+      }
       );
   };
 
@@ -188,30 +200,11 @@ export default function ckEditor() {
   // };
 
   const facilitySelectionHandler = (item: any) => {
-    if (selectedFacilityList.length === 0) {
-      const facilityInfo = {
-        facilityId: item?.facilityId,
-        facilityName: item?.facilityName,
-      };
-      setSelectedFacilityList((selectedFacilityList) =>
-        selectedFacilityList.concat(facilityInfo)
-      );
+    if (item.includes("1")) {
+      let data: any = facilityList.map((item: any) => { return item.facilityId });
+      setSelectedFacilityList(data);
     } else {
-      const facilityexists = selectedFacilityList?.filter(
-        (facility: any) => facility?.facilityId === item?.facilityId
-      );
-      if (facilityexists.length > 0) {
-        setAlertMessage("Facility already exits...");
-        setShowAlert(true);
-      } else {
-        const facilityInfo = {
-          facilityId: item?.facilityId,
-          facilityName: item?.facilityName,
-        };
-        setSelectedFacilityList((selectedFacilityList) =>
-          selectedFacilityList.concat(facilityInfo)
-        );
-      }
+      setSelectedFacilityList(item);
     }
   };
 
@@ -241,11 +234,14 @@ export default function ckEditor() {
       setAlertMessage("Please enter all the required values...");
       setShowAlert(true);
     } else {
+      let facilities: any = selectedFacilityList.filter((item: any) => item !== "1");
+      facilities = facilities.map((item: any) => { return { facilityId: item } });
       let templateInfo = {
         templateId: "",
         departmentInfo: departmentInfo,
         templateName: templateName,
         templateContent: data1,
+        facilities: [...facilities],
         // facilityInfo: selectedFacilityList,
         // metaInfo: metaInfo,
         changeLog: [],
@@ -355,31 +351,24 @@ export default function ckEditor() {
                 />
               </div>
 
-              {/* <div className="ml-4 sm:mt-0 sm:col-span-1 sm:pr-5">
-                <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-                  Facility/Facilities
-                </label>
-                <MedexCombobox
-                  array={facilityList}
-                  idKey="facilityId"
-                  nameKey="facilityName"
-                  onSelect={(item: any) => facilitySelectionHandler(item)}
-                  clearOnSelection={true}
-                />
-                <div>
-                  <input
-                    // checked = {!isChecked}
-                    defaultChecked={false}
-                    checked={isChecked}
-                    type="checkbox"
-                    className="text-sm ml-1 text-blue-600 "
-                    onClick={(e) => selectAllFacilitiesHandler(e)}
-                  />
-                  <label className="text-sm mt-2 ml-1 text-blue-600 ">
-                    All Facilities
-                  </label>
-                </div>
-              </div> */}
+              <div className="sm:mt-0 sm:pr-1 sm:pl-1 ">
+            <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
+              Select Facility/Facilities
+            </label>
+            <Select
+              options={facilityList.map((item: any) => { return { label: item.facilityName, value: item.facilityId } })}
+              className="w-60"
+              mode="multiple"
+              showSearch
+              optionFilterProp="children"
+              filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
+              placeholder="Please select facility"
+              value={selectedFacilityList}
+              className='rounded-md relative pt-1 w-60'
+              onChange={(e: any) =>facilitySelectionHandler(e)}
+              maxTagCount='responsive'
+             />
+          </div>
 
               {/* Submit button */}
               <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
@@ -396,7 +385,7 @@ export default function ckEditor() {
                 </div>
               </div>
             </div>
-            {isChecked ? (
+            {/* {isChecked ? (
               <div className="ml-2 pl-2"> Added All Facilities </div>
             ) : selectedFacilityList?.length > 0 ? (
               <div className="ml-2 pl-1 py-2 text-blue-600">
@@ -434,7 +423,7 @@ export default function ckEditor() {
               </div>
             ) : (
               <div className="ml-3 pl-2 py-2"> No facilities are added.</div>
-            )}
+            )} */}
           </div>
           <div className="overflow-y-auto  max-h-[42rem]">
             {editorLoaded ? (

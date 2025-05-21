@@ -35,7 +35,7 @@ const PatientDetails = ({ getOrders }: any) => {
         <div className="sm:col-span-1">
           <dt className="text-sm font-medium text-gray-500">Contact Info</dt>
           <dd className="mt-1 text-sm text-gray-900">
-            +91 {getOrders?.[0]?.customerInfo?.phone}
+            {getOrders?.[0]?.customerInfo?.phone}
           </dd>
         </div>
         <div className="sm:col-span-1 w-44 break-words">

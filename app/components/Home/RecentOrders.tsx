@@ -16,6 +16,7 @@ import {
 import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
+import StatusBadge from "../../common/Status/StatusBadge";
 //import {MedexOrderStatus} from "../../models/MedexOrder";
 
 ChartJS.register(

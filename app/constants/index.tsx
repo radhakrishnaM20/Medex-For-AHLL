@@ -1,3 +1,5 @@
+import { pharmacyFormProps } from "../types";
+
 export enum HTTP_METHODS {
   GET = "get",
   POST = "post",
@@ -7,6 +9,7 @@ export enum HTTP_METHODS {
 }
 
 export enum PREFERENCE_TYPES {
+  ADMIN_USER_RIGHTS='ADMIN_USER_RIGHTS',
   BILLING = "BILL_WISE_DISCOUNT",//"BILLING",
   USER_PRISM_INTEGRATION = "USER_PRISM_INTEGRATION",
   DISCOUNT_PLANS = "DISCOUNT_PLANS",
@@ -31,6 +34,7 @@ export enum PREFERENCE_TYPES {
   SALUTATIONS="SALUTATIONS",
   PRINT_LOGOS="PRINT_LOGOS",
   RADIOLOGY_PRINT_LOGOS="RADIOLOGY_PRINT_LOGOS",
+  PROCEDURE_PRINT_LOGOS='PROCEDURE_PRINT_LOGOS',
   CARDIOLOGY_PRINT_LOGOS="CARDIOLOGY_PRINT_LOGOS",
   SOURCE_OF_AWARENESS="SOURCE_OF_AWARENESS",
   RELATIONS="RELATIONS",
@@ -63,13 +67,15 @@ export enum PREFERENCE_TYPES {
   CONSENT_AND_SIGNATURE="CONSENT_AND_SIGNATURE",
   SESSION_TIME_OUT="SESSION_TIME_OUT",
   IS_PACS_REQUIRED= "IS_PACS_REQUIRED",
+  PAYMENT_MODES = "PAYMENT_MODES",
+  IS_CREDITBILL_REQUIRED = 'IS_CREDITBILL_REQUIRED',
+  INVOICE_PRINTER_CONFIG='INVOICE_PRINTER_CONFIG'
   // USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 
-
 export enum PAYMENT_MODES {
   CASH = "Cash",
-  PHONEPE = "Phone pe",
+  PHONEPE = "Phonepe",
   GPAY = "G pay",
   NETBANKING = "Net Banking",
   LOYALTYPOINT = "apollo_loyalty_points",
@@ -77,8 +83,8 @@ export enum PAYMENT_MODES {
   UPI = "UPI",
   EMI = "EMI",
   DEPOSIT = "Deposit",
-  CREDIT_CARD = "CreditCard",
-  DEBIT_CARD = "DebitCard",
+  CREDIT_CARD = "Credit Card",
+  DEBIT_CARD = "Debit Card",
   REFUND = "Refund",
   NEFT = "NEFT",
   DEPOSIT_DEBIT = "debit",
@@ -92,12 +98,12 @@ export enum PAYMENT_MODES {
   EARLY_FIN = "Early Fin",
   MEDEX_WALLET = "medex_wallet",
   PAYTM = "Paytm",
-  UPIPAYMENT = "Upi Payment",
+  UPIPAYMENT = "UPI Payment",
   PATIENTFINANCE = "Patient Finance",
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
   MEDEX_PATIENTDEPOSIT="medex_patientDeposit",
-  PAYMENT_GATEWAY = "Payment GateWay"
+  PAYMENT_GATEWAY = "Payment Gateway"
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -156,3 +162,50 @@ export enum REPORT_TYPE{
   CARDIOLOGY_REPORT="CARDIOLOGY_REPORT",
   RADIOLOGY_REPORT="RADIOLOGY_REPORT"
 }
+
+export const customerDefaultValues: pharmacyFormProps = {
+  salutation: "",
+  firstName: "",
+  lastName: "",
+  dateOfBirth: "",
+  gender: "",
+  phoneNumber: "",
+  location: "",
+  pincode: "",
+  area: "",
+  city: "",
+  state: "",
+  country: "",
+};
+
+export const inputFields: {
+  id: number;
+  label: keyof pharmacyFormProps;
+  field: string;
+  type: string;
+  maxLength?: number;
+  required: boolean
+}[] = [
+  { id: 1, label: "salutation", field: "dropdown", type: "text", required: true },
+  { id: 2, label: "gender", field: "radio", type: "text", required: true },
+  { id: 3, label: "firstName", field: "input", type: "text", maxLength: 128, required: true },
+  { id: 4, label: "lastName", field: "input", type: "text", maxLength: 128, required: true },
+  { id: 5, label: "dateOfBirth", field: "datePicker", type: "text", required: false },
+  { id: 6, label: "phoneNumber", field: "input", maxLength: 10, type: "number", required: true },
+];
+export const genderFields = ["Male", "Female", "Others"];
+
+export const addressFields: {
+  id: number;
+  label: keyof pharmacyFormProps;
+  field: string;
+  maxLength?: number;
+  required: boolean;
+}[] = [
+  { id: 1, label: "location", field: "input", maxLength: 256, required: false },
+  { id: 2, label: "pincode", field: "input", maxLength: 10, required: false },
+  { id: 3, label: "area", field: "input", maxLength: 256, required: false },
+  { id: 4, label: "city", field: "input", maxLength: 256, required: false },
+  { id: 5, label: "state", field: "input", maxLength: 256, required: false },
+  { id: 6, label: "country", field: "input", maxLength: 128, required: false },
+];

@@ -39,7 +39,7 @@ export default function withAuthHoc(WrappedComponent: any) {
           logout({ returnTo: window.location.origin });
         }, SESSION_DURATION);
       }
-    }, [isAuthenticated,SESSION_DURATION, logout]);
+    }, [isAuthenticated, SESSION_DURATION, logout]);
 
     useEffect(() => {
       if (isAuthenticated) {
@@ -74,8 +74,9 @@ export default function withAuthHoc(WrappedComponent: any) {
     }
 
     const localLogin = useCallback(
-      async ({ facilityId = undefined, role = undefined }) => {
 
+      async ({ facilityId = undefined, role = undefined }) => {
+        
         const accessToken = await getAccessTokenSilently({
           audience: configService.getAudience(),
         });
@@ -89,7 +90,6 @@ export default function withAuthHoc(WrappedComponent: any) {
           role
         );
 
-
         const decodedTokenInfo = jwt_decode(response.data?.token);
         dispatch(storeLoggedInUserInfo(response?.data?.medexResource));
         dispatch(storeDecodedTokenInfo(decodedTokenInfo));
@@ -100,7 +100,7 @@ export default function withAuthHoc(WrappedComponent: any) {
         const objSession: any = prefRes.data?.preferences?.filter((objfil: any) => objfil?.preferenceType === PREFERENCE_TYPES?.SESSION_TIME_OUT);
         // console.log(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut), "objSession?.preferenceInfo?.sessionTimeOut")
         if (objSession?.length > 0) {
-          if(Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut)>0){
+          if (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) > 0) {
             setSESSION_DURATION(() => (Number(objSession?.[0]?.preferenceInfo?.sessionTimeOut) * 60 * 1000));
           }
         }
@@ -108,10 +108,12 @@ export default function withAuthHoc(WrappedComponent: any) {
       },
       []
     );
-    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
+   
     const clearLocalStorage = useCallback(() => {
       localStorage.removeItem("exchangeToken");
     }, []);
+
+    // console.log(SESSION_DURATION, "objSession?.preferenceInfo?.sessionTimeOut-123")
 
     const localLogout = useCallback(() => {
       clearLocalStorage();
@@ -119,12 +121,12 @@ export default function withAuthHoc(WrappedComponent: any) {
       logout({ returnTo: `${window.location.origin}` });
     }, []);
 
-    if (isLoading) return <MedeXLoadingOverlay />;
+     if (isLoading) return <MedeXLoadingOverlay />;
 
     // skip authentication to print page routes
     const printPageRoutePath = '/print';
     if (printPageRoutePath === router.pathname?.substring(0, printPageRoutePath.length)) {
-      return <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION * 60 * 1000)}
+      return <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
         localLogin={localLogin}
         localLogout={localLogout}
         clearLocalStorage={clearLocalStorage}
@@ -139,7 +141,7 @@ export default function withAuthHoc(WrappedComponent: any) {
 
     return (
       isAuthenticated && (
-        <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION * 60 * 1000)}
+        <WrappedComponent onClick={() => setSESSION_DURATION(SESSION_DURATION)}
           localLogin={localLogin}
           localLogout={localLogout}
           clearLocalStorage={clearLocalStorage}

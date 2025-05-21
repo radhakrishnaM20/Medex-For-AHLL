@@ -40,6 +40,7 @@ const PatientDeposit = ({ medexUser }: any) => {
     accountType: "",
     refundMode: "",
     refundRemarks: "",
+    paymentMode:"neft",
     documents: [],
   });
   const [disableSubmitButton, setDisableSubmitButton] = useState(false)

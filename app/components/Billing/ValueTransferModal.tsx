@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import moment from "moment";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, RefundTypes } from "../../models/MedexOrder";
 import ordersService from "../../services/orders.service";
 import router, { Router, useRouter } from "next/router";
 import patientDepositService from "../../services/patientDeposit.service";
@@ -44,7 +44,12 @@ const ValueTransferModal = ({
     
     let patientDepositExists = false
     if (collectRefundDetails){
-      if (refundDetailsBank?.refundMode === "nonRefundable") {
+      if(refundDetailsBank?.refundMode===null||refundDetailsBank?.refundMode===undefined|| refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' '){
+        setAlertMessage("Please Select Refund Mode");
+        setAlertMessageStatus(true);
+        return;
+      }
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(apiData?.customerInfo?.appUserId)
           .then((res) => {
@@ -52,26 +57,60 @@ const ValueTransferModal = ({
           });
       } 
   
-      if (refundDetailsBank?.refundMode === "nonRefundable" && !patientDepositExists){
+      if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE && !patientDepositExists){
         setAlertMessage(
           "Please Create Patient Deposit or Choose Another Refund Mode"
         );
         setAlertMessageStatus(true);
       }
-      else if (
-        (refundDetailsBank?.refundMode === "refundable" &&
-          (refundDetailsBank?.accountName === "" ||
-            refundDetailsBank?.accountNo === "" ||
-            refundDetailsBank?.ifsc === "" ||
-            refundDetailsBank?.bankName === "" ||
-            refundDetailsBank?.accountType === "")) ||
-        refundDetailsBank?.refundMode === ""
-      ) {
-        setAlertMessage("Please enter all details accordingly...");
-        setAlertMessageStatus(true);
-        return;
-      } 
-      else {
+      else if (refundDetailsBank?.refundMode === RefundTypes?.REFUNDABLE) {
+        if (
+          (refundDetailsBank?.paymentMode === "neft" &&
+            (refundDetailsBank?.accountName === "" ||
+              refundDetailsBank?.accountNo === "" ||
+              refundDetailsBank?.ifsc === "" ||
+              refundDetailsBank?.bankName === "" ||
+              refundDetailsBank?.accountType === "")) ||
+          refundDetailsBank?.refundMode === ""
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          return;
+        } else if (
+          refundDetailsBank?.paymentMode.includes("card") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.cardNo === "" ||
+            refundDetailsBank?.cardNo === undefined) ||
+          (refundDetailsBank?.cardType === "" ||
+            refundDetailsBank?.cardType === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+        } else if (
+          refundDetailsBank?.paymentMode.includes("upi") &&
+          ((refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined) ||
+          (refundDetailsBank?.selectBank === "" ||
+            refundDetailsBank?.selectBank === undefined))
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+        } else if (
+          refundDetailsBank?.paymentMode !== "neft" &&
+          (refundDetailsBank?.referenceNo === "" ||
+            refundDetailsBank?.referenceNo === undefined)
+        ) {
+          setAlertMessage("Please enter all details accordingly...");
+          setAlertMessageStatus(true);
+          return;
+        } else {
+          apiData.refundInfo = refundDetailsBank;
+          // console.log("refundDetailsBank", refundDetailsBank, apiData)
+          setApiSchemaData({...apiData});
+          valueTransferItem();
+        }
+      } else {
         apiData.refundInfo = refundDetailsBank;
         // console.log("refundDetailsBank", refundDetailsBank, apiData)
         setApiSchemaData({...apiData});

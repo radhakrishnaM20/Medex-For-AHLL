@@ -18,6 +18,7 @@ import * as Handlebars from "handlebars";
 import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 import blobService from "../../services/blob.service";
 import radiologyService from "../../services/radiology.service";
+import iamService from "../../services/iam.service";
 
 
 function TemplatesInfo({
@@ -99,24 +100,38 @@ function TemplatesInfo({
   }, [radiologyData?.reportNotes, apiBody?.conductingDoctorInfo]);
 
   const getProviderDetails = async () => {
-    await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
-      // console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.data?.length > 0) {
-        let ResourceInfoFromEMRSchema: any = {};
-        res?.data?.data?.map((item: any) => {
-          if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
-            ResourceInfoFromEMRSchema = {
-              qualification: item?.attributes?.qualification,
-              registrationId: item?.attributes?.registrationId,
-              fullName: item?.attributes?.fullName
-            }
-            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
-            // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
-          }
+    let ResourceInfoFromEMRSchema: any;
+    if(apiBody?.conductingDoctorInfo?.conductedById){
+      await iamService.getSignature(apiBody?.conductingDoctorInfo?.conductedById).then((objDoc: any) => {
+        if (objDoc?.data?.resource?.length > 0) {
+          ResourceInfoFromEMRSchema = {
+            qualification: objDoc?.data?.resource?.qualification,
+            registrationId: objDoc?.data?.resource?.registrationId,
+            fullName: objDoc?.data?.resource?.user_metadata?.fullName
+          };
         }
-        );
-      }
-    })
+        // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema");
+        setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+      });
+    }
+    // await emrService.getEmrResourceInfo(radiologyData?.conductingDoctorInfo?.conductedById).then((res) => {
+    //   // console.log(res?.data?.data, `ress===>1`)
+    //   if (res?.data?.data?.length > 0) {
+    //     let ResourceInfoFromEMRSchema: any = {};
+    //     res?.data?.data?.map((item: any) => {
+    //       if (apiBody?.conductingDoctorInfo?.conductedById === item?.attributes?.providerId) {
+    //         ResourceInfoFromEMRSchema = {
+    //           qualification: item?.attributes?.qualification,
+    //           registrationId: item?.attributes?.registrationId,
+    //           fullName: item?.attributes?.fullName
+    //         }
+    //         setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    //         // console.log("ResourceInfoFromEMRSchema-temp", ResourceInfoFromEMRSchema)
+    //       }
+    //     }
+    //     );
+    //   }
+    // })
   }
 
   const getAhllAppScopes = async () => {

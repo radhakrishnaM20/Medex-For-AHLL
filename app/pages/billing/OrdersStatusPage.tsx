@@ -8,7 +8,7 @@ import { useAppSelector } from "../../redux/hooks";
 
 function ordersStatusPage() {
 
-    const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -27,14 +27,14 @@ function ordersStatusPage() {
 
   };
 
-    return (
-        <div>
-            {oneHubUserPreferences?.preferenceInfo.ordersChart.isEnabled ? 
-            <OrderStatus />
-                :<div><NotAuthorized /></div>
-        }
-        </div>
-    )
+  return (
+    <div>
+      {oneHubUserPreferences?.preferenceInfo.ordersChart.isEnabled ?
+        <OrderStatus />
+        : <div><NotAuthorized /></div>
+      }
+    </div>
+  )
 }
 
 export default ordersStatusPage;

@@ -383,7 +383,7 @@ function BulkRegistration() {
               id="campName"
               options={campList}
               getOptionLabel={(option: any) => option.campName}
-              getOptionValue={(option) => option._id}
+              getOptionValue={(option:any) => option._id}
               className=" md:w-2/4 block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
             />
           )}

@@ -43,7 +43,7 @@ const PostBillDiscountApprovalPage = () => {
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
   const isResetBtnDisable = queryParams.get('resetButtonDisable') === 'true';
-
+  const [shown, setShown] = useState(false);
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
   const [showResetButtons, setShowResetButtons] = useState(!isResetBtnDisable);
 
@@ -93,6 +93,7 @@ const PostBillDiscountApprovalPage = () => {
   const [actionDisabled, setActionDisabled] = useState(false)
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
+  const [dueAmountForEmail, setDueAmountForEmail] = useState(0);
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] =
     useState(0);
   const [
@@ -107,6 +108,16 @@ const PostBillDiscountApprovalPage = () => {
   let estimateRoutingStatus = false;
   // let getDiscountStatus;
   let getScopes: any = [];
+
+
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+
 
   getScopes = useAppSelector(
     (state: any) => state?.preferences
@@ -758,29 +769,38 @@ const PostBillDiscountApprovalPage = () => {
 
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-          presentItem?.rateCardInfo?.rateCardId,
-          presentItem?.itemId
-        );
 
-        const updatedItem = getSkuData?.data?.ratecardSku;
-
-        if (
-          updatedItem?.sku?.isDiscountApplicable &&
-          updatedItem?.sku?.discountPercent >= 0
-        ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = updatedItem.sku.discountPercent;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              updatedItem.sku.discountPercent) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
-
+        if (presentItem?.discountInfo && presentItem?.discountInfo?.isDiscountApplicable === true) {
+          presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.totalAfterDiscount = Number(presentItem?.totalAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
+          presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
         }
+
+        // const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+        //   presentItem?.rateCardInfo?.rateCardId,
+        //   presentItem?.itemId
+        // );
+
+        // const updatedItem = getSkuData?.data?.ratecardSku;
+
+        // if (
+        //   updatedItem?.sku?.isDiscountApplicable &&
+        //   updatedItem?.sku?.discountPercent >= 0
+        // ) {
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+
+        // }
 
         tempTotalAfterDiscount =
           apiSchemaData?.totalAfterDiscount -
@@ -1043,6 +1063,7 @@ const PostBillDiscountApprovalPage = () => {
 
           <Reffered
             ApiData={apiSchemaData}
+            parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />
@@ -1070,6 +1091,12 @@ const PostBillDiscountApprovalPage = () => {
             setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
             setIsDiscountCleared={setIsDiscountCleared}
             applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+            setServiceWiseDiscount={setServiceWiseDiscount}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
           {apiSchemaData?.postBillDiscount ?
             <PostBillDiscountDetails
@@ -1092,6 +1119,12 @@ const PostBillDiscountApprovalPage = () => {
             setActionDisabled={setActionDisabled}
             setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setLoading={setLoading}
+            setShown={setShown}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           />
           <BillTotal
             apiSchemaData={apiSchemaData}
@@ -1109,6 +1142,7 @@ const PostBillDiscountApprovalPage = () => {
             setTotalRefundedAmount={setTotalRefundedAmount}
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
+            setDueAmountForEmail={setDueAmountForEmail}
           />
         </div>
       </div>
