@@ -1,10 +1,23 @@
-
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 
 export default function MedeXLoadingOverlay({ children }: any) {
-    return <div
-        className="fixed top-0 left-0 right-0 bottom-0 w-full h-screen z-50 overflow-hidden bg-gray-700 opacity-75 flex flex-col items-center justify-center">
-        <div className="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
-        <h2 className="text-center text-white text-xl font-semibold">Loading...</h2>
-        <p className="w-1/3 text-center text-white">This may take a few seconds.</p>
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-transparent flex flex-col items-center justify-center"
+      style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }} // semi-transparent black background only
+    >
+      <div style={{ width: 240, height: 240, marginBottom: 16 }}>
+        <DotLottieReact
+          src="/animations/Animation - 1747826134777.lottie"
+          autoplay
+          loop
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
+      <h2 className="text-center text-gray-900 text-xl font-semibold">Loading...</h2>
+      <p className="w-1/3 text-center text-gray-900">
+        This may take a few seconds.
+      </p>
     </div>
+  );
 }

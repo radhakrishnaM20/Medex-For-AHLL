@@ -1,16 +1,10 @@
 /* eslint-disable react/no-unknown-property */
 //@ts-nocheck
 import { Fragment, useEffect, useState } from "react";
-import { CheckCircleIcon, OfficeBuildingIcon } from "@heroicons/react/outline";
+import { CheckCircleIcon, OfficeBuildingIcon,  MailIcon,
+  SupportIcon, } from "@heroicons/react/outline";
 import PharmacyIcon from "../public/images/pharmacy.svg";
 import ProcedureIcon from "../public/icons/contract-svgrepo-com.svg";
-import packageInfo from "../package.json"
-import {
-  CheckCircleIcon,
-  MailIcon,
-  OfficeBuildingIcon,
-  SupportIcon,
-} from "@heroicons/react/outline";
 import packageInfo from "../package.json";
 import { Dialog, Disclosure, Transition } from "@headlessui/react";
 import {
@@ -144,7 +138,7 @@ const navigation = [
     key: "8",
     label: "Pharmacy",
     href: "/pharmacy",
-    icon: PharmacyIcon,
+    icon: <PharmacyIcon width={20} height={20} color={"#fff"} />,
     current: false,
     value: "pharmacy"
   },

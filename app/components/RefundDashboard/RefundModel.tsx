@@ -1589,7 +1589,7 @@ const RefundModel = ({}: any) => {
                                 e: React.ChangeEvent<HTMLSelectElement>
                               ) => handlePaymentMode(e)}
                               className="h-10 w-60 rounded-md border border-gray-300 shadow-sm focus-within:border-indigo-600 focus-within:ring-1 focus-within:ring-indigo-600"
-                              placeholder="Select Payment Mode"
+                              // placeholder="Select Payment Mode"
                             >
                               <option value={""}>Select Payment Mode</option>
                               {paymentModesList.map((item: any) => (

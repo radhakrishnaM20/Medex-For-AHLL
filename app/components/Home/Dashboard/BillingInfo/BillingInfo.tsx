@@ -6,9 +6,8 @@ import dayjs from "dayjs";
 import DataTableComponent from "../../../../common/DataTable/DataTable";
 import ordersService from "../../../../services/orders.service";
 
-const LazyPieChart = lazy(() =>
-  import("@ant-design/charts").then((module) => ({ default: module.Pie }))
-);
+const LazyPieChart = lazy(() => import("@ant-design/charts").then((module) => ({ default: module.Pie })));
+
 const BillingInfo = () => {
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -113,7 +112,7 @@ const BillingInfo = () => {
       <Col xs={24} sm={24} md={24} lg={7} span={7}>
         <Card className="shadow-md" style={{ height: "336px", overflow: "scroll"}}>
           <Suspense fallback={<></>}>
-            <LazyPieChart {...pieData} loading={loading} />
+           { loading ? <></>  : <LazyPieChart {...pieData} loading={loading} />}
           </Suspense>
         </Card>
       </Col>
