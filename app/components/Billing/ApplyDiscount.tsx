@@ -117,12 +117,21 @@ function ApplyDiscount({
     {
       discountName: "Discretionary Bill Wise", //"Discretionary Discount",
       discountId: DISCOUNT_TYPES.DISCRETIONARY
-    },
-    // {
-    //   discountName: "Discretionary Service Wise",
-    //   discountId: DISCOUNT_TYPES.SERVICE_WISE
-    // }
+    }
   ]
+
+  // useEffect(() => {
+  //   if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
+  //     let objService = {
+  //       discountName: "Discretionary Service Wise",
+  //       discountId: DISCOUNT_TYPES.SERVICE_WISE
+  //     }
+  //     if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
+  //       discountTypes.push({ ...objService });
+  //     }
+  //   }
+  // }, [apiSchemaData])
+
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
@@ -198,7 +207,7 @@ function ApplyDiscount({
     }
   }
 
-  console.log(selectedDiscountType,"selectedDiscountTypeselectedDiscountType")
+  console.log(selectedDiscountType, "selectedDiscountTypeselectedDiscountType")
 
   const getSelectedDiscretionaryDiscountApprover = (item: any) => {
     // console.log("selected discretionary approver", item)
@@ -569,7 +578,7 @@ function ApplyDiscount({
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-    tempDiscountInfo.planCategory=planInfo?.data?.discountPlan?.planName;
+    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;

@@ -57,6 +57,16 @@ function QuickEnquiry() {
     let divRef: any = useRef(null);
     let listRef: any = useRef(null);
 
+
+    const [discretionaryPercentage, setDiscretionaryPercentage] =
+        useState<any>(0);
+
+    const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+        useState<any>(0);
+
+    const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+
+
     const [loader, setLoader] = useState(false);
     const [selectedAgreement, setSelectedAgreement] = useState<any>({});
     const [agreementData, setAgreementData] = useState("");
@@ -362,7 +372,7 @@ function QuickEnquiry() {
     };
 
     const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-        
+
         setGetDiscountStatus(() => true);
 
         let tempTableItemData: any = [...lineItems];
@@ -1399,6 +1409,11 @@ function QuickEnquiry() {
                         setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                         setLoading={setLoading}
                         setShown={setShown}
+                        serviceWiseDiscount={serviceWiseDiscount}
+                        discretionaryPercentage={discretionaryPercentage}
+                        setDiscretionaryPercentage={setDiscretionaryPercentage}
+                        discretionaryDiscountable={discretionaryDiscountable}
+                        setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&
@@ -1422,6 +1437,12 @@ function QuickEnquiry() {
                             setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                             cleardiscountButtonDisbale={cleardiscountButtonDisbale}
                             selectedAgreement={selectedAgreement}
+                            setServiceWiseDiscount={setServiceWiseDiscount}
+                            serviceWiseDiscount={serviceWiseDiscount}
+                            discretionaryPercentage={discretionaryPercentage}
+                            setDiscretionaryPercentage={setDiscretionaryPercentage}
+                            discretionaryDiscountable={discretionaryDiscountable}
+                            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                         />
                     }
                     {

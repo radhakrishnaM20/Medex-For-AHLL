@@ -180,7 +180,7 @@ const CorporateBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
-    setSelectedAgreement(() => {});
+    setSelectedAgreement(() => { });
     let amountPaid = 0;
     setTableItemData([]);
     setMappedItems([]);
@@ -334,6 +334,7 @@ const CorporateBill = () => {
         }
         apiSchemaFormat.sponsorInfo = medexOrder?.sponsorInfo;
         apiSchemaFormat.billType = medexOrder?.billType;
+        setRemarks(() => medexOrder?.remarks);
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
@@ -442,7 +443,7 @@ const CorporateBill = () => {
         apiSchemaFormat.invoiceBlobUrl = "";
         apiSchemaFormat.billType = "";
         apiSchemaFormat.visitId = vistId;
-        setSelectedAgreement(() => {});
+        setSelectedAgreement(() => { });
         apiSchemaFormat.refundAmount = 0;
         // console.log(medexOrder?.data?.ahllVisit, "edexOrder?.data?.ahllVisit-3");
         setTableItemData(() => []);
@@ -692,10 +693,10 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = null;
-        setSelectedAgreement(() => {});
+        setSelectedAgreement(() => { });
         setApiSchemaData({ ...apiSchemaFormat });
         setTableItemData(() => []);
-        setDiscountInfo(() => {});
+        setDiscountInfo(() => { });
         const collectRateCardId = [];
         if (getScopes?.length > 0) {
           const scopesFromPreference = getScopes?.filter(
@@ -851,7 +852,7 @@ const CorporateBill = () => {
   ) {
     return Number(accumulator) + Number(item?.paymentAmount);
   },
-  0);
+    0);
 
   let cancelledAmount = tableItemData?.reduce(function (
     accumulator: any,
@@ -862,19 +863,19 @@ const CorporateBill = () => {
       ? Number(accumulator) + Number(item?.netValue)
       : Number(accumulator) + Number(0);
   },
-  0);
+    0);
 
   let sponshipAmount =
     apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT
       ? selectedAgreement?.sponsorshipPercent
         ? (Number(selectedAgreement?.sponsorshipPercent) *
-            tableItemData?.reduce(function (accumulator: any, item: any) {
-              return Number(accumulator) + Number(item?.netValue);
-            }, 0)) /
-          100
+          tableItemData?.reduce(function (accumulator: any, item: any) {
+            return Number(accumulator) + Number(item?.netValue);
+          }, 0)) /
+        100
         : apiSchemaData?.employerToPay
-        ? apiSchemaData?.employerToPay
-        : 0
+          ? apiSchemaData?.employerToPay
+          : 0
       : 0;
 
   let dueAmount =
@@ -913,9 +914,8 @@ const CorporateBill = () => {
       customerId: apiSchemaData?.customerInfo?.appUserId,
       firstName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length >= 1
-          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${
-              apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
-            }`
+          ? `${apiSchemaData?.customerInfo?.fullName?.split(" ")[0]}${apiSchemaData?.customerInfo?.fullName?.split(" ")[1]
+          }`
           : apiSchemaData?.customerInfo?.fullName,
       middleName:
         apiSchemaData?.customerInfo?.fullName?.split(" ").length > 3
@@ -1320,7 +1320,7 @@ const CorporateBill = () => {
     // console.log("medexOrdermedexOrder1111", router?.query?.visitId ? router?.query?.visitId : apiSchemaData?.visitId, medexOrder, apiSchemaData)
     if (
       medexOrder?.data?.order?.metaInfo?.updatedAt !==
-        apiSchemaData?.metaInfo?.updatedAt &&
+      apiSchemaData?.metaInfo?.updatedAt &&
       medexOrder?.data?.order !== null
     ) {
       setTitleDatavalue("Please Refresh Page");
@@ -1811,53 +1811,45 @@ const CorporateBill = () => {
                             <div class="grid-item">Date</div>
                             <div class="grid-item">:&nbsp${new Date().toLocaleDateString()}</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item">:${
-                              selectedDoctors?.departmentName === undefined ||
-                              selectedDoctors?.departmentName === null
-                                ? "--"
-                                : selectedDoctors?.departmentName
-                            }</div>
+                            <div class="grid-item">:${selectedDoctors?.departmentName === undefined ||
+        selectedDoctors?.departmentName === null
+        ? "--"
+        : selectedDoctors?.departmentName
+      }</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item">:&nbsp${
-                              apiSchemaData?.customerInfo?.fullName
-                            }</div>
+                            <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.fullName
+      }</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item">:&nbsp${
-                              selectedDoctors?.doctorName !== undefined ||
-                              selectedDoctors?.doctorName !== null
-                                ? selectedDoctors?.doctorName
-                                : "--"
-                            }</div>
+                            <div class="grid-item">:&nbsp${selectedDoctors?.doctorName !== undefined ||
+        selectedDoctors?.doctorName !== null
+        ? selectedDoctors?.doctorName
+        : "--"
+      }</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item">:&nbsp${
-                              apiSchemaData?.customerInfo?.appUserDisplayId
-                            }</div>
+                            <div class="grid-item">:&nbsp${apiSchemaData?.customerInfo?.appUserDisplayId
+      }</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item">:&nbsp${
-                              getEmrResourceInfoFromEMR?.registrationId
-                                ? getEmrResourceInfoFromEMR?.registrationId
-                                : "--"
-                            }</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.registrationId
+        ? getEmrResourceInfoFromEMR?.registrationId
+        : "--"
+      }</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item">:&nbsp${dobInEpochToAge(
-                              dateNew(apiSchemaData?.customerInfo?.dobInEpoch)
-                            )}/ ${apiSchemaData?.customerInfo?.gender}
+        dateNew(apiSchemaData?.customerInfo?.dobInEpoch)
+      )}/ ${apiSchemaData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item">:&nbsp${
-                              getEmrResourceInfoFromEMR?.qualification
-                                ? getEmrResourceInfoFromEMR?.qualification
-                                : "--"
-                            }</div>
+                            <div class="grid-item">:&nbsp${getEmrResourceInfoFromEMR?.qualification
+        ? getEmrResourceInfoFromEMR?.qualification
+        : "--"
+      }</div>
                             <div class="grid-item">Consulation Timing</div>
-                            <div class="grid-item">:&nbsp${`${
-                              new Date().getHours() % 12 || 12
-                            }:${new Date()
-                              .getMinutes()
-                              .toString()
-                              .padStart(2, "0")} ${
-                              new Date().getHours() >= 12 ? "PM" : "AM"
-                            }`}</div>
+                            <div class="grid-item">:&nbsp${`${new Date().getHours() % 12 || 12
+      }:${new Date()
+        .getMinutes()
+        .toString()
+        .padStart(2, "0")} ${new Date().getHours() >= 12 ? "PM" : "AM"
+      }`}</div>
                          </div>
                       </div>
                    </div>
@@ -2098,8 +2090,8 @@ const CorporateBill = () => {
                 id="txtRemarks"
                 disabled={
                   apiSchemaData?.status === MedexOrderStatus?.OPEN ||
-                  apiSchemaData?.status === MedexOrderStatus?.NEW ||
-                  apiSchemaData?.status === MedexOrderStatus?.PENDING
+                    apiSchemaData?.status === MedexOrderStatus?.NEW ||
+                    apiSchemaData?.status === MedexOrderStatus?.PENDING
                     ? false
                     : true
                 }
@@ -2134,9 +2126,9 @@ const CorporateBill = () => {
                 {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                   apiSchemaData?.status === MedexOrderStatus.NEW ||
                   apiSchemaData?.status === "") &&
-                (apiSchemaData?.discountInfo?.discountStatus !==
-                  DiscountStatus?.approved ||
-                  apiSchemaData?.discountInfo?.discountStatus === "") ? (
+                  (apiSchemaData?.discountInfo?.discountStatus !==
+                    DiscountStatus?.approved ||
+                    apiSchemaData?.discountInfo?.discountStatus === "") ? (
                   <BillAddItem
                     searchItemFrom={SearchItemFrom.RATE_CARD}
                     setApiSchemaData={setApiSchemaData}
@@ -2157,9 +2149,9 @@ const CorporateBill = () => {
                 {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
                   apiSchemaData?.status === MedexOrderStatus.NEW ||
                   apiSchemaData?.status === "") &&
-                (apiSchemaData?.discountInfo?.discountStatus !==
-                  DiscountStatus.approved ||
-                  apiSchemaData?.discountInfo?.discountStatus === "") ? (
+                  (apiSchemaData?.discountInfo?.discountStatus !==
+                    DiscountStatus.approved ||
+                    apiSchemaData?.discountInfo?.discountStatus === "") ? (
                   <BillAddDoctors
                     searchItemFrom={SearchItemFrom.RATE_CARD}
                     rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
@@ -2215,8 +2207,8 @@ const CorporateBill = () => {
                   "apiSchemaData?.agreementInfo?.sponsorshipPercent"
                 )}
                 {getDiscountStatus &&
-                tableItemData?.length > 0 &&
-                apiSchemaData?.totalAmount > 0 ? (
+                  tableItemData?.length > 0 &&
+                  apiSchemaData?.totalAmount > 0 ? (
                   <ApplyDiscount
                     discountInfo={discountInfo}
                     setDiscountInfo={setDiscountInfo}
@@ -2280,10 +2272,10 @@ const CorporateBill = () => {
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus?.NEW ||
-              apiSchemaData?.status === MedexOrderStatus?.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-              (apiSchemaData?.orderCategory &&
-                apiSchemaData?.orderCategory !==
+                apiSchemaData?.status === MedexOrderStatus?.OPEN ||
+                apiSchemaData?.status === MedexOrderStatus?.PENDING ||
+                (apiSchemaData?.orderCategory &&
+                  apiSchemaData?.orderCategory !==
                   MedexOrderStatus?.SELFCREDIT) ? null : (
                 <TableList
                   fulfillmentData={fulfillmentData}
