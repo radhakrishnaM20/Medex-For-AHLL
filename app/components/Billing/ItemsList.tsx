@@ -7,6 +7,7 @@ import CustomItemsList from "./ItemLists/CustomItemsList";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { Sku_Category, Sku_Type } from "../../models/MedexSku";
+import { NextRouter, useRouter } from "next/router";
 
 
 
@@ -43,6 +44,7 @@ const ItemsList = ({
   setDiscretionaryDiscountable,
   setAuthorityApproverForDiscretionary
 }: any) => {
+  const router: NextRouter = useRouter();
   const [show, setShow] = useState(false);
   const [customShow, setCustomShow] = useState(false);
   const [sliderInclusions, setSliderInclusions] = useState([]);
@@ -66,9 +68,8 @@ const ItemsList = ({
   useEffect(() => {
     let localSponshipAmount = 0;
     (async () => {
-      if (tableItemData?.length > 0 ) {//&& ApiData?.visitId
+      if (tableItemData?.length > 0 && (router.pathname.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-        // debugger;
         for (const data of tableItemData) {
           
           if (data) {
