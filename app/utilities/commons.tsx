@@ -572,7 +572,7 @@ export const getImageSize = (
     const img = new Image();
     img.crossOrigin = "anonymous"; // Needed for external images
     img.onload = () => {
-      resolve({ width: img.width, height: img.height });
+      resolve({ width: img.width, height: img.height - 10 });
     };
     img.onerror = () => {
       resolve({ width: 0, height: 0 }); // Or reject if you want to handle errors differently
