@@ -151,7 +151,7 @@ const CustomerDetails = (props: any) => {
           <Card title="General Info" bordered className="h-full mb-4">
             <div className="overflow-x-auto grid lg:grid-cols-2 md:grid-cols-1 sm:grid-cols-1 gap-4 h-full">
               <Suspense fallback={<Spin />}>
-                <LazyPieChart {...pieData} loading={loading} />
+                { loading ? <></> : <LazyPieChart {...pieData} loading={loading} />}
               </Suspense>
               <div className="ml-4 flex flex-col gap-4">
                 <Statistic

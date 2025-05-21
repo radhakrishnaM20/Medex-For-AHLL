@@ -138,7 +138,7 @@ const navigation = [
     key: "8",
     label: "Pharmacy",
     href: "/pharmacy",
-    icon: <PharmacyIcon width={20} height={20} color={"#fff"} />,
+    icon: <PharmacyIcon width={20} height={20} fill={"#fff"} />,
     current: false,
     value: "pharmacy"
   },
@@ -241,7 +241,7 @@ const navigation = [
     key: "22",
     label: "Procedure Dashboard",
     href: "/procedure/dashboard",
-    icon: ProcedureIcon,
+    icon: <ProcedureIcon width={20} height={20} fill={"#fff"} />,
     current: false,
     value: "procedureDashBoard",
   },

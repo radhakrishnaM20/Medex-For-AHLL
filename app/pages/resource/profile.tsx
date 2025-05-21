@@ -5,7 +5,6 @@ import FacilityDialogModal from "../../components/dailogModals/facilityDialogMod
 import ChangePasswordDialogModalComponent from "../../components/dailogModals/changePassword";
 import { Card, Descriptions } from "antd";
 import { getDetailedAgeFromEpoch } from "../../utilities/commons";
-import "antd/dist/antd.css";
 
 const UserProfile: NextPage = () => {
   let loggedInUser: any = useAppSelector((state) => state?.loggedInUserInfo);
@@ -19,46 +18,50 @@ const UserProfile: NextPage = () => {
   // let sortedFacilityName = loggedInUser?.facilities.sort((a:any, b:any) => a.facilityName.localeCompare(b.facilityName));
 
   function sortFacilitiesByName(facilitiesArray: any) {
-    // Create a copy of the array to avoid modifying the original array
-    const arrayCopy = [...facilitiesArray];
-
-    return arrayCopy.sort((a, b) => {
-      const nameA = a?.facilityName?.toUpperCase();
-      const nameB = b?.facilityName?.toUpperCase();
-
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    });
+    if (facilitiesArray) {
+      // Create a copy of the array to avoid modifying the original array
+      const arrayCopy = [...facilitiesArray];
+  
+      return arrayCopy.sort((a, b) => {
+        const nameA = a?.facilityName?.toUpperCase();
+        const nameB = b?.facilityName?.toUpperCase();
+  
+        if (nameA < nameB) {
+          return -1;
+        }
+        if (nameA > nameB) {
+          return 1;
+        }
+        return 0;
+      });
+    }
   }
   console.log(loggedInUser);
   const sortedFacilities = sortFacilitiesByName(loggedInUser?.facilities);
 
   function sortByRole(roles: any) {
-    // Create a copy of the array to avoid modifying the original array
-    const sortedRoles = [...roles];
-
-    // Sort the array based on the 'roles' property
-    sortedRoles?.sort((roleA, roleB) => {
-      // Extract the roles from the objects
-      const nameA = roleA?.toLowerCase();
-      const nameB = roleB?.toLowerCase();
-
-      // Compare the roles
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    });
-
-    return sortedRoles;
+    if (roles) {
+      // Create a copy of the array to avoid modifying the original array
+      const sortedRoles = [...roles];
+  
+      // Sort the array based on the 'roles' property
+      sortedRoles?.sort((roleA, roleB) => {
+        // Extract the roles from the objects
+        const nameA = roleA?.toLowerCase();
+        const nameB = roleB?.toLowerCase();
+  
+        // Compare the roles
+        if (nameA < nameB) {
+          return -1;
+        }
+        if (nameA > nameB) {
+          return 1;
+        }
+        return 0;
+      });
+  
+      return sortedRoles;
+    }
   }
 
   const sortedRole = sortByRole(loggedInUser?.roles);

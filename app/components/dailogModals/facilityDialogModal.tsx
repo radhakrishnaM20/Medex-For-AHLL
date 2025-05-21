@@ -7,7 +7,6 @@ import NProgress from "nprogress";
 import { useAppSelector } from "../../redux/hooks";
 import { NextRouter, useRouter } from "next/router";
 import { Select } from "antd";
-import "antd/dist/antd.css";
 
 class ModalTypes {
   static FACILITY = "facility";
