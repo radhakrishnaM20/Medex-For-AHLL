@@ -834,7 +834,7 @@ const PharmacyInvoicepdf = ({
       const pageHeight = doc.internal.pageSize.getHeight();
 
       // Estimate height needed for payment section
-      const estimatedHeight = 40; // adjust if content grows
+      const estimatedHeight = 10; // adjust if content grows
       const marginBelow = 4;
       // If not enough space, add a new page
       if (startY + estimatedHeight + footerHeight + marginBelow > pageHeight) {
