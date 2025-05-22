@@ -573,7 +573,7 @@ function ApplyDiscount({
       planInfo?.data?.discountPlan?.isApprovalRequired;
     tempDiscountInfo.isDocumentsRequired =
       planInfo?.data?.discountPlan?.isDocumentsRequired;
-    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
@@ -607,21 +607,6 @@ function ApplyDiscount({
       }
       // return item;
     }
-
-    // for (const lineItem of tableItemData) {
-    //   console.log(lineItem?.discountInfo, "lineItem.discountInfolineItem.discountInfo");
-    //   if (lineItem?.discountInfo?.isDiscountApplicable === true) {
-    //     const { discountType, discountValue, discountRule } =
-    //       await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
-
-    //     lineItem.discountInfo.discountType = discountType
-    //       ? discountType
-    //       : DiscountType?.PERCENTAGE;
-    //     lineItem.discountInfo.discount = discountValue ? discountValue : 0;
-    //     lineItem.discountInfo.discountRule = discountRule;
-    //     tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
-    //   }
-    // }
 
     let tempTableItemData = [...tableItemData];
     let appliedDiscountRuleCount = 0
@@ -687,7 +672,7 @@ function ApplyDiscount({
             if (!priceOfItemLessThanDiscount) {
               apiSchemaData.discountInfo = {
                 planId: item?.planId,
-                planCategory: item?.planCategory,
+                planCategory: item?.planCategory?item?.planCategory:item?.planName,
                 planName: item?.planName,
                 discountInfo: {
                   discountType: item?.discountInfo?.discountType,
