@@ -97,7 +97,7 @@ function PaginationAndFilter({
           customerName: items?.customerInfo?.fullName,
           mobileNo: items?.customerInfo?.phone,
           noOfTests: 1,
-          createdAt: items?.orderInfo?.orderClosedAt,
+          createdAt: items?.orderInfo?.orderClosedAt > 0 ? items?.orderInfo?.orderClosedAt : items?.createdAt,
           uhid: items?.customerInfo?.appUserDisplayId,
           age: items?.customerInfo?.appUserInfo?.ageYear,
           collectedAt: items?.collectedAt,
@@ -166,7 +166,7 @@ function PaginationAndFilter({
       // console.log("tempOrdersArraytempOrdersArray", tempOrdersArray)
     }
     if ((testName !== "none" && testName !== '')) {
-      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName );
+      tempOrdersArray = tempOrdersArray?.filter((objItem: any) => objItem?.testName === testName);
       result = tempOrdersArray;
       // console.log("tempOrdersArraytempOrdersArray22222", tempOrdersArray)
     }
