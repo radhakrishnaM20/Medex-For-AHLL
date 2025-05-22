@@ -210,7 +210,7 @@ const BillInfo = ({
         planInfo?.data?.discountPlan?.isApprovalRequired;
       tempDiscountInfo.isDocumentsRequired =
         planInfo?.data?.discountPlan?.isDocumentsRequired;
-      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
       tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.discountRules =
@@ -798,7 +798,7 @@ const BillInfo = ({
         if (!priceOfItemLessThanDiscount) {
           let tempDiscInfo: any = {
             planId: discountPlanInfo?.planId,
-            planCategory: discountPlanInfo?.planCategory,
+            planCategory: discountPlanInfo?.planCategory ? discountPlanInfo?.planCategory : discountPlanInfo?.planName,
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,

@@ -54,11 +54,11 @@ const ValueTransferBillInfo = ({
 }: any) => {
   const router: Router = useRouter();
   const { decodedTokenInfo } = useAppSelector(
-      (state: RootState) => state.loggedInUserInfo
-    );
-    let getScopes: any = [];
+    (state: RootState) => state.loggedInUserInfo
+  );
+  let getScopes: any = [];
 
-    getScopes = useAppSelector((state: any) => state?.preferences);
+  getScopes = useAppSelector((state: any) => state?.preferences);
   const [show, setShow] = useState(false);
   const [employeeDocuments, setEmployeeDocuments] = useState({});
   const [corporateAgreements, setCorporateAgreements] = useState();
@@ -624,7 +624,7 @@ const ValueTransferBillInfo = ({
       packageCategory: skuItem?.packageCategory,
       isZenApplicable: skuItem?.isZenApplicable,
       netValue:
-        Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity): 1),
+        Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity) : 1),
     };
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
@@ -769,7 +769,7 @@ const ValueTransferBillInfo = ({
         planInfo?.data?.discountPlan?.isApprovalRequired;
       tempDiscountInfo.isDocumentsRequired =
         planInfo?.data?.discountPlan?.isDocumentsRequired;
-      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType ? planInfo?.data?.discountPlan?.planType : planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
       tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
@@ -1086,7 +1086,7 @@ const ValueTransferBillInfo = ({
       customerAmount: 0,
       // discountRules: selectedAgreement?.discountPlan?.length === 1 ? selectedAgreement?.discountPlan?.[0]?.discountRules : []
     };
-    
+
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
 

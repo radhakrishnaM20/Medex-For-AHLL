@@ -96,7 +96,7 @@ const DiscountApproval = () => {
   const [shown, setShown] = useState(false);
   let estimateRoutingStatus = false;
 
-const [serviceWiseDiscount,setServiceWiseDiscount]=useState({serviceWiseType:null,discountMode:null});
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
   const [discretionaryPercentage, setDiscretionaryPercentage] =
     useState<any>(0);
 
@@ -767,7 +767,7 @@ const [serviceWiseDiscount,setServiceWiseDiscount]=useState({serviceWiseType:nul
     });
     apiSchemaData.discountInfo = {
       planId: item?.planId,
-      planCategory: item?.planCatagory,
+      planCategory: item?.planCatagory ? item?.planCatagory : item?.planName,
       planName: item?.planName,
       discountInfo: {
         discountType: item?.discountInfo?.discountType,

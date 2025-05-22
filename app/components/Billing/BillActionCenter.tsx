@@ -1209,7 +1209,8 @@ const BillActionCenter = ({
     // console.log(ApiData, "goToApprove Button handler");
     if (
       ApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount|| ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.ServiceWise_Discount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
       if (!authorityApproverForDiscretionary?.email) {

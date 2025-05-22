@@ -576,7 +576,7 @@ function ApplyDiscount({
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
+    // tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;
@@ -672,7 +672,7 @@ function ApplyDiscount({
             if (!priceOfItemLessThanDiscount) {
               apiSchemaData.discountInfo = {
                 planId: item?.planId,
-                planCategory: item?.planCategory?item?.planCategory:item?.planName,
+                planCategory: item?.planCategory ? item?.planCategory : item?.planName,
                 planName: item?.planName,
                 discountInfo: {
                   discountType: item?.discountInfo?.discountType,
