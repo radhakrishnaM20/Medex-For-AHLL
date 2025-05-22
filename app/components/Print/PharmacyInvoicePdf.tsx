@@ -27,8 +27,8 @@ const PharmacyInvoicepdf = ({
   totalCreditAmt,
 }: any) => {
   const [loading, setLoading] = useState(false);
-  const [pageSize, setPageSize] = useState<any>("a4");
-  const [orientation, setOrientation] = useState<any>("portrait");
+  const [pageSize, setPageSize] = useState<any>("a5");
+  const [orientation, setOrientation] = useState<any>("landscape");
   const [pdfUrl, setPdfUrl] = useState("");
   const { orderId, authToken, facilityId }: any = useRouter().query;
   const [facilityInfo, setFacilityInfo] = useState<any>({});
@@ -423,7 +423,7 @@ const PharmacyInvoicepdf = ({
       Number(lineItem.batchInfo.mrp).toFixed(2),
       Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
       renderDiscountedAmount(lineItem, "qty"),
-      'Yes',  // renderTax("taxRate", lineItem, "rate"),
+      renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No",  // renderTax("taxRate", lineItem, "rate"),
       lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
       renderTax("tax", lineItem, "rate"),
       isFloat(Number(lineItem?.totalAfterDiscount))
@@ -436,16 +436,16 @@ const PharmacyInvoicepdf = ({
 
     const addHeader = () => {
       const pageWidth = doc.internal.pageSize.getWidth();
-      const paddingX = 10;
+      const paddingX = 8;
       const usableWidth = pageWidth - 2 * paddingX;
 
       const aspectRatio = height / width;
       const autoHeight = pageWidth * aspectRatio;
       if (logoBase64) {
-        doc.addImage(logoBase64, "PNG", paddingX, 10, usableWidth, autoHeight);
+        doc.addImage(logoBase64, "PNG", paddingX, 2, usableWidth, autoHeight);
       }
 
-      const titleY = 10 + autoHeight + 2;
+      const titleY = autoHeight + 2;
 
       doc.setFontSize( pageSize === "a5" ? 8 : 12);
       doc.setFont("helvetica", "bold");
