@@ -442,7 +442,7 @@ function QuickEnquiry() {
                 if (!priceOfItemLessThanDiscount) {
                     let tempDiscInfo: any = {
                         planId: discountPlanInfo?.planId,
-                        planCategory: discountPlanInfo?.planCategory,
+                        planCategory: discountPlanInfo?.planCategory?discountPlanInfo?.planCategory:discountPlanInfo?.planName,
                         planName: discountPlanInfo?.planName,
                         isApprovalRequired: discountPlanInfo?.isApprovalRequired,
                         isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,

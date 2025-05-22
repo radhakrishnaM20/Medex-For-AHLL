@@ -142,7 +142,7 @@ const BillAddDoctors = ({
         ? consultationData?.sku?.serviceType
         : consultationData?.itemInfo?.serviceType
     );
-    setGetDocsFromSearch(()=>doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
+    setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
   };
@@ -274,7 +274,7 @@ const BillAddDoctors = ({
         planInfo?.data?.discountPlan?.isApprovalRequired;
       tempDiscountInfo.isDocumentsRequired =
         planInfo?.data?.discountPlan?.isDocumentsRequired;
-      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+      tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
       tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
       tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
