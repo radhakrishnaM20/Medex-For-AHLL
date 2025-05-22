@@ -57,6 +57,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       let referralData: any = [];
       if (
         ApiData?.referralInfo?.referralType?.toLowerCase() === "referral doctor" ||
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "referral" ||
         ApiData?.referralInfo?.referralType?.toLowerCase() === "hospitals"
       ) {
         let list: any = await referralService.listReferrals(
@@ -72,7 +73,8 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
         });
         setData(list?.data?.referrals);
       } else if (
-        ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor"
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor"||
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "internal"
       ) {
         const list: any = await referralService.listDoctors(
           ApiData?.referralInfo?.referralName
@@ -224,7 +226,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
   async function handleReferralChange(val: any): Promise<any[]> {
     
     if (val && val.length >= 3) {
-      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
+      if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor"||ApiData?.referralInfo?.referralType?.toLowerCase() === "internal") {
         let result: any = await referralService.listDoctors(val);
         setData(result?.data?.data || []);
         let referrals: any = result?.data?.data || [];
@@ -253,7 +255,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
 
   function onSelectReferral(val: string) {
     // debugger;
-    if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor") {
+    if (ApiData?.referralInfo?.referralType?.toLowerCase() === "internal doctor" ||ApiData?.referralInfo?.referralType?.toLowerCase() === "internal") {
       let referralDoc: any = {};
       if (val) {
         referralDoc = data.find((item: any) => item.resourceId === val.value);
