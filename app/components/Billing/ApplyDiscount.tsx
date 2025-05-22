@@ -1232,7 +1232,8 @@ function ApplyDiscount({
                     </p>
                   </div>
                   {apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.DiscretionaryDiscount || discretionaryPercentage > 0 ? (
+                    DiscountApplyingAs.DiscretionaryDiscount||apiSchemaData?.discountInfo?.planCategory ===
+                    DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-500 capitalize">
                         Discount : {apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage}%
