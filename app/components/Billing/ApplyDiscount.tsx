@@ -119,16 +119,16 @@ function ApplyDiscount({
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     }
   ]
-  if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
-    let objService = {
-      discountName: "Discretionary Service Wise",
-      discountId: DISCOUNT_TYPES.SERVICE_WISE
-    }
-    if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
-      // alert(apiSchemaData?.orderType);
-      discountTypes.push(objService);
-    }
-  }
+  // if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
+  //   let objService = {
+  //     discountName: "Discretionary Service Wise",
+  //     discountId: DISCOUNT_TYPES.SERVICE_WISE
+  //   }
+  //   if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
+  //     // alert(apiSchemaData?.orderType);
+  //     discountTypes.push(objService);
+  //   }
+  // }
 
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
@@ -573,10 +573,10 @@ function ApplyDiscount({
       planInfo?.data?.discountPlan?.isApprovalRequired;
     tempDiscountInfo.isDocumentsRequired =
       planInfo?.data?.discountPlan?.isDocumentsRequired;
-    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planType;
+    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
+    // tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;
@@ -687,7 +687,7 @@ function ApplyDiscount({
             if (!priceOfItemLessThanDiscount) {
               apiSchemaData.discountInfo = {
                 planId: item?.planId,
-                planCategory: item?.planCategory,
+                planCategory: item?.planCategory ? item?.planCategory : item?.planName,
                 planName: item?.planName,
                 discountInfo: {
                   discountType: item?.discountInfo?.discountType,

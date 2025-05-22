@@ -691,7 +691,7 @@ const PostBillDiscountApprovalPage = () => {
     });
     apiSchemaData.discountInfo = {
       planId: item?.planId,
-      planCategory: item?.planCatagory,
+      planCategory: item?.planCatagory ? item?.planCatagory : item?.planName,
       planName: item?.planName,
       discountInfo: {
         discountType: item?.discountInfo?.discountType,
