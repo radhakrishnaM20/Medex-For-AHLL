@@ -166,11 +166,11 @@ export const SamplesTransferred = () => {
                           {(currentPage - 1) * postPerPage + (idx + 1)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.visitDisplayId}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {contest?.orderBillId}
-                          </td>
+                          {contest?.visitDisplayId}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {contest?.orderBillId}
+                        </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {contest?.uhid}
                         </td>
@@ -185,7 +185,7 @@ export const SamplesTransferred = () => {
                           {contest?.noOfTests}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {dateNew(contest?.createdAt)}
+                          {contest?.createdAt > 0 ? dateNew(contest?.createdAt) : "--"}
                         </td>
                         <td
                           className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
