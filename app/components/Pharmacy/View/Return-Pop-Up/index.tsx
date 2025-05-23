@@ -976,7 +976,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               orderInfo.orderId
             );
             if (payload.approvalLog.sourceInfo.refundAmount > 0) {
-              let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
+                let res: any = await pharamcyOrdersService.cancelOrder({orderId: orderInfo.orderId});
             } 
             if (result) {
               message.success("Order Returned Successfully.", 2);

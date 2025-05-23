@@ -579,30 +579,33 @@ const PharmacyInvoicepdf = ({
                 : "--"
             }`,
           ],
-          [
-            "Contact No",
-            invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-            objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-              ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-                objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-              : "--",
-          ],
-          [
-            "Address",
-            invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
-            objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-              ?.address !== "undefined"
-              ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
-                  ?.address ||
-                objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-                  ?.address
-              : "--",
-          ],
-          ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
+          // [
+          //   "Contact No",
+          //   invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+          //   objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+          //     ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+          //       objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+          //     : "--",
+          // ],
+          // [
+          //   "Address",
+          //   invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
+          //   objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+          //     ?.address !== "undefined"
+          //     ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
+          //         ?.address ||
+          //       objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+          //         ?.address
+          //     : "--",
+          // ],
+          // ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
         ],
         styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
         theme: "grid",
         bodyStyles: { fontStyle: "normal" },
+        columnStyles: {
+          0: { cellWidth: 20 }
+        },
         didParseCell(data) {
           if (data.section === "body" && data.column.index === 0) {
             data.cell.styles.fontStyle = "bold";
@@ -619,8 +622,8 @@ const PharmacyInvoicepdf = ({
         margin: { left: marginX + tableWidth },
         tableWidth,
         body: [
-          ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
-          ["GSTIN", facilityInfo.gstin || ""],
+          // ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
+          // ["GSTIN", facilityInfo.gstin || ""],
           [
             "Bill No",
             objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",
@@ -634,14 +637,14 @@ const PharmacyInvoicepdf = ({
                 objOrderData?.referralInfo?.referralName
               : "--",
           ],
-          [
-            "Center",
-            invoiceData?.facilityInfo?.facilityName ||
-            objOrderData?.facilityInfo?.facilityName
-              ? invoiceData?.facilityInfo?.facilityName ||
-                objOrderData?.facilityInfo?.facilityName
-              : "--",
-          ],
+          // [
+          //   "Center",
+          //   invoiceData?.facilityInfo?.facilityName ||
+          //   objOrderData?.facilityInfo?.facilityName
+          //     ? invoiceData?.facilityInfo?.facilityName ||
+          //       objOrderData?.facilityInfo?.facilityName
+          //     : "--",
+          // ],
         ],
         styles: { fontSize: pageSize === 'a5' ? 5 : 8, lineColor: 1 },
         theme: "grid",

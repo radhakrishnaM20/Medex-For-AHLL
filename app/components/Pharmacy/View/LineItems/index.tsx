@@ -50,7 +50,7 @@ const columns: TableColumnsType<any> = [
   { key: "quantity", dataIndex: "quantity", title: "Quantity", render(value, record, index) {
     return <div className="w-20">{value}</div>
   }, },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => {
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Return Quantity", render: (value, record, index) => {
     return (
       <div className="w-20">
         {

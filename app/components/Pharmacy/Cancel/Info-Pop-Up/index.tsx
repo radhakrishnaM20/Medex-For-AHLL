@@ -1,6 +1,6 @@
 import { Modal } from "antd";
 
-import { formatUnixToDDMMYYYY } from "../../../../utilities/commons";
+import { formatUnixToDDMMYYYYWithTime } from "../../../../utilities/commons";
 import TransactionHistory from "../../../Billing/TransactionHistory";
 import { ApprovalStatus, MedexOrderStatus } from "../../../../models/MedexOrder";
 import AuditLogTable from "../../View/Audit-Log-View/AuditLogView";
@@ -77,7 +77,7 @@ const InfoPopUp = (props: any) => {
               <div>{renderStatus(item.status)}</div>
               <div>{item.emailId}</div>
               <div>{item.remarks || "-"}</div>
-              <div>{formatUnixToDDMMYYYY(item.updatedAt)}</div>
+              <div>{formatUnixToDDMMYYYYWithTime(item.updatedAt)}</div>
             </div>
           ))}
         </div>

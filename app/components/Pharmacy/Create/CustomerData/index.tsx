@@ -784,7 +784,8 @@ const CustomerDataComponent = () => {
                 ) : (
                   <Button
                     onClick={() => cancelOrderCreation()}
-                    className="rounded-md text-md border-gray-50 border-2 font-semibold bg-white text-black focus:border-white shadow-md"
+                    style={{height: "36px" }}
+                    className="rounded-md text-md border-gray-200 font-semibold bg-gray-200 text-black focus:border-white shadow-md"
                   >
                     Cancel
                   </Button>

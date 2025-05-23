@@ -63,7 +63,6 @@ const CreditNotePdf = ({
       )
       .then(async (response) => {
         setCreditNote(response?.data?.CreditNote);
-
         if (response?.data?.CreditNote?.creditFor === CreditFor.VALUETRANSFER) {
           setIsCreditNoteFromValueTransfer(true);
         }
