@@ -9,6 +9,7 @@ import { AppDispatch } from "../../../../redux/store";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 
 import "antd/dist/antd.css";
+import { roundToTwo } from "../../../../utilities/commons";
 
 type LineItemsProps = {
   loading: boolean;
@@ -77,7 +78,7 @@ const columns: TableColumnsType<any> = [
   //   }
   // }, },
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
-    return <div className="w-20">{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span className="w-full">{value.discount}</span></div>: <>{value.discount}%</>}</div>
+    return <div className="w-20">{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span className="w-full">{value.discount}</span></div>: <>{roundToTwo(value.discount)}%</>}</div>
   }, },
   // { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
   //   return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />

@@ -22,6 +22,7 @@ import {
   compareOrderInfo,
   convertIntoOrderObj,
   lineItemsFormat,
+  roundToTwo,
 } from "../../../../utilities/commons";
 import InfiniteScrollAutoComplete from "./InfiniteScrollProducts";
 import RupeeIcon from "../../../../public/images/rupee.svg";
@@ -186,13 +187,13 @@ const LineItemsComponent = memo(() => {
                 valueStyle={{ fontSize: "14px" }}
                 prefix={"₹"}
                 className="w-24"
-                value={`${record?.discountInfo.discount}`}
+                value={`${roundToTwo(record?.discountInfo.discount)}`}
               />
             ) : (
               <Statistic
                 valueStyle={{ fontSize: "14px" }}
                 className="w-24"
-                value={`${record.discountInfo.discount}`}
+                value={`${roundToTwo(record.discountInfo.discount)}`}
                 suffix="%"
               />
             )}
@@ -430,6 +431,7 @@ const LineItemsComponent = memo(() => {
       if (router.query?.lead) {
         getLeadsInfo();
       }
+      debugger
       if (
         activeDiscount.discountStatus === "Approved" ||
         activeDiscount.discountStatus === "Discount_Pending"
@@ -438,6 +440,8 @@ const LineItemsComponent = memo(() => {
       } else {
         setDisable(false);
       }
+    } else {
+      setDisable(false);
     }
 
     if (activeDiscount && Object.keys(activeDiscount).length > 0) {
@@ -447,7 +451,7 @@ const LineItemsComponent = memo(() => {
     } else {
       setColumnVals(columns);
     }
-  }, [activeOrder, activeDiscount]);
+  }, [activeOrder, activeDiscount, customerInfo]);
 
   function generateAmount(type: string): string {
     let count = 0;

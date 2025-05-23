@@ -558,7 +558,7 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
 }
 
 export function roundToTwo(value: number) {
-  return parseFloat(value.toFixed(2));
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 export const getImageSize = (

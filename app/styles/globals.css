@@ -270,6 +270,25 @@ a:hover #iconWrapper {
     border-radius: 6px !important;
 }
 
+.ant-input-group.ant-input-group-compact .ant-select .ant-select-selector {
+    border-top-left-radius: 6px !important;
+    border-bottom-left-radius: 6px !important;
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+}
+
+.discount-group-wrapper[data-error='true'] .ant-input-group.ant-input-group-compact .ant-select .ant-select-selector {
+    border-left: 1px solid red;
+    border-top: 1px solid red;
+    border-bottom: 1px solid red;
+}
+
+.discount-group-wrapper[data-error='true'] .ant-input-group.ant-input-group-compact .ant-input-affix-wrapper {
+    border-top: 1px solid red;
+    border-bottom: 1px solid red;
+    border-right: 1px solid red;
+}
+
 #pharmacy_table {
     height: calc(100vh - 156px);
     overflow: scroll;
@@ -386,4 +405,11 @@ a:hover #iconWrapper {
     .ant-card-body {
         padding: 2px 0 !important;
     }
+}
+
+.discount-error-message {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+  margin-left: 2px;
 }
