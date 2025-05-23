@@ -500,6 +500,7 @@ const ApplyDiscountOnOrder = (props: any) => {
     if (discountType.type === 'percentage' && discountType.value > 0) {
       discountDispatch({ type: "percent", value: roundToTwo(discountType.value) });
       handleDiscountChange(discountType.value, 'discretion');
+      setDiscountError({ show: false, message: "" });
     } else {
       if (parseFloat(discountType.value) > activeOrder?.dueAmount || parseFloat(discountType.value) < 0) {
         discountDispatch({
