@@ -50,12 +50,18 @@ const Reports = ({ medexUser }: any) => {
     setOpenModal(() => true);
     setLoading(true)
 
-    let body = {
-      visitId: contest?.reportData?.sampleId ? contest?.reportData?.sampleId : contest?.additionalParams?.visitDisplayId,
+    let body: any = {
+      visitId: contest?.additionalParams?.visitDisplayId,
       fulfillmentDisplayId: contest?.reportRefId,
       withHeader: header
     }
-    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) delete body?.fulfillmentDisplayId
+    if (contest?.reportData?.sampleId) {
+      body['Barcode'] = contest?.reportData?.sampleId
+    }
+    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId){
+      delete body?.fulfillmentDisplayId;
+      delete body?.Barcode
+    } 
     const res = await fulfillmentService.itDoseReportsPrint(body)
     // console.log(`resresres==>`, res?.data)
     if (res?.data?.response.retry) {
