@@ -246,7 +246,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled }: any) {
       referralName: null
     };
     let referralData: any = [];
-    if (e.target.value?.toLowerCase() === "referral doctor"||e.target.value?.toLowerCase() === "referral") {
+    if (e.target.value?.toLowerCase() === "referral doctor"||e.target.value?.toLowerCase() === "doctor") {
       const getRefferalsData: any = await referralService.listReferrals();
       let objData = getRefferalsData?.data?.referrals?.filter((types: any) => types?.referralType === e.target.value);
       if (decodedTokenInfo.facility.facilityType === "franchise") {

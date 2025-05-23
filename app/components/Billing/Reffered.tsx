@@ -57,7 +57,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
       let referralData: any = [];
       if (
         ApiData?.referralInfo?.referralType?.toLowerCase() === "referral doctor" ||
-        ApiData?.referralInfo?.referralType?.toLowerCase() === "referral" ||
+        ApiData?.referralInfo?.referralType?.toLowerCase() === "doctor" ||
         ApiData?.referralInfo?.referralType?.toLowerCase() === "hospitals"
       ) {
         let list: any = await referralService.listReferrals(
