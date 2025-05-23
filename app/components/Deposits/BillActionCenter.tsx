@@ -97,7 +97,7 @@ const BillActionCenter = ({
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
-
+  const [facilityInfo, setFacilityInfo] = useState<any>();
   const { depositId } = useRouter().query;
   const { authToken }: any = useRouter().query;
 
@@ -110,6 +110,7 @@ const BillActionCenter = ({
       getAhllAppScopes();
     }
     creditNoteData();
+
   }, [userPreferences, router?.query?.depositId]);
   const getAhllAppScopes = async () => {
 
@@ -117,10 +118,18 @@ const BillActionCenter = ({
       let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
       setOneHubUserPreferences(preferneces)
     }
+    let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+    const objFacility = await iamService
+      .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+    if (objFacility) {
+      setFacilityInfo(objFacility?.data?.facility);
+    } else {
+      console.log(`facility is not found against the - ${facilityId}`);
+    }
   };
-
-  const creditNoteData = () => {
-    creditNoteService
+  console.log(facilityInfo, "facilityInfofacilityInfofacilityInfofacilityInfo")
+  const creditNoteData = async () => {
+    await creditNoteService
       .creditnoteByDepositId(
         depositId,
         authToken
@@ -129,6 +138,7 @@ const BillActionCenter = ({
         // console.log("response", response)
         setCreditNote([response?.data?.CreditNote[0]]);
       });
+
   };
   // console.log(creditNote,ApiData?.depositStatus,DepositStatus?.NEW, "regeegrhrgehfhefdgddgf");
 
@@ -261,7 +271,7 @@ const BillActionCenter = ({
     if (router?.query?.visitId) {
       const medexVisit = await depositservice
         .getDepositByVisitId(
-          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId,ApiData?.depositId
+          router?.query?.visitId ? router?.query?.visitId : ApiData?.visitId, ApiData?.depositId
         );
       // console.log("medexVisitmedexVisit1111", medexVisit, ApiData)
 
@@ -515,7 +525,7 @@ const BillActionCenter = ({
                 </dd>
               </div>
             ) : null}
-            {ApiData?.changelog?.length>0 ? (
+            {ApiData?.changelog?.length > 0 ? (
               <div
                 className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                 data-tip="View log Details"
@@ -536,6 +546,7 @@ const BillActionCenter = ({
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
                     type="button"
+                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                     onClick={() => {
                       updateDepositToOrder()
                     }
@@ -575,6 +586,7 @@ const BillActionCenter = ({
                         {disableCheckoutBtn == false && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
                           <button
                             type="button"
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                             onClick={callingCheckout}
                             // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                             className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -595,6 +607,7 @@ const BillActionCenter = ({
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
                       <button
                         onClick={cancelbillHandler}
+                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                         type="submit"
                         className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >

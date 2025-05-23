@@ -12,6 +12,7 @@ import PatientDepositHistory from "./PatientDepositHistory";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TransactionSource } from "../../models/MedexOrder";
 import PatientDepositDialog from "./PatientDepositDialog";
+import iamService from "../../services/iam.service";
 import { v4 as uuidv4 } from "uuid";
 import moment from "moment";
 import creditNoteService from "../../services/creditNote.service";
@@ -49,6 +50,7 @@ const PatientDeposit = ({ medexUser }: any) => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [facilityInfo, setFacilityInfo] = useState<any>();
 
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
@@ -129,6 +131,14 @@ const PatientDeposit = ({ medexUser }: any) => {
           // console.log(res?.data?.singlePatientDepositData,"res?.data?.singlePatientDepositData")
         });
       setPatientAppUserId(medexUser?.appUserId);
+      let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      const objFacility = await iamService
+        .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+      if (objFacility) {
+        setFacilityInfo(objFacility?.data?.facility);
+      } else {
+        console.log(`facility is not found against the - ${facilityId}`);
+      }
     }
 
     if (getScopes?.length > 0) {
@@ -437,6 +447,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         <div className="flex items-center">
                           <button
                             onClick={patientDepositRechargehandler}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                             type="button"
                             className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                           >
@@ -449,6 +460,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                       <div className="pt-2 mt-6">
                         <button
                           type="button"
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                           onClick={() => initiateRefund()}
                           className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
@@ -464,6 +476,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                 {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
                 <button
                   onClick={createPatientDepositHandler}
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                   type="button"
                   className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >

@@ -175,6 +175,7 @@ const BillActionCenter = ({
   const [currentApprover, setCurrentApprover] = useState<any>({});
   const [checkoutOption, setCheckoutOption] = useState<any[]>([...checkoutOptions]);
   const { authToken }: any = useRouter().query;
+  const [facilityInfo, setFacilityInfo] = useState<any>();
 
   const customPriceMessage = (e: any) => {
     setCustomPriceRemarks(e.target.value);
@@ -252,6 +253,30 @@ const BillActionCenter = ({
       setOneHubUserPreferences(preferneces);
     }
   };
+  console.log(facilityInfo, "facilityInfofacilityInfofacilityInfo");
+  useEffect(() => {
+    if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+
+    const fetchData = async () => {
+      try {
+        debugger;
+        let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        const objFacility = await iamService
+          .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+        if (objFacility) {
+          setFacilityInfo(objFacility?.data?.facility);
+        } else {
+          console.log(`facility is not found against the - ${facilityId}`);
+        }
+      } catch (err) {
+        console.error('Error fetching user data:', err);
+      }
+    };
+
+    fetchData();
+  }, [loggedInUser?.decodedTokenInfo]);
+
+
 
   var windowUrl: any;
   const loggedInUser: any = useAppSelector(
@@ -797,7 +822,7 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt?.toFixed(2)),"objLineItemsTotalAfterDisocunt");
+    console.log(Number(ApiData?.totalAfterDiscount), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
 
     if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
@@ -973,7 +998,7 @@ const BillActionCenter = ({
 
       // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) <  Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
         setAlertMessage('Amount is not matched.Please try again....!!!');
         setAlertMessageStatus(true);
         setLoading(false);
@@ -1209,7 +1234,7 @@ const BillActionCenter = ({
     // console.log(ApiData, "goToApprove Button handler");
     if (
       ApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs?.DiscretionaryDiscount|| ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.ServiceWise_Discount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
@@ -3046,6 +3071,7 @@ const BillActionCenter = ({
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
+                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
                           onClick={() => cancelOrder()}
                           className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3071,6 +3097,7 @@ const BillActionCenter = ({
                         <div>
                           <button
                             onClick={saveAsDraft}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                             style={{
                               pointerEvents: "initial",
                             }}
@@ -3087,6 +3114,7 @@ const BillActionCenter = ({
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <div>
                         <button
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                           onClick={() => { setOpenModal(() => true); updateHandler() }}
                           style={{
                             pointerEvents: "initial",
@@ -3117,23 +3145,6 @@ const BillActionCenter = ({
                     {checkoutHide === true ? (
                       <div>
                         {
-                          // ApiData?.status === MedexOrderStatus?.CLOSED ||
-                          //   ApiData?.status === MedexOrderStatus?.CANCELLED ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.EMI_APPROVAL_IN_PROGRESS ||
-                          //   (ApiData?.status === MedexOrderStatus?.NEW &&
-                          //     ApiData?.orderType === MedexOrderType?.CUSTOM) ||
-                          //   ApiData?.status ===
-                          //   MedexOrderStatus?.CUSTOM_APPROVAL_IN_PROGRESS ||
-                          //   ApiData?.discountInfo?.discountStatus ===
-                          //   DiscountStatus?.pending ||
-                          //   (discountAdmin &&
-                          //     ApiData?.orderType === MedexOrderType?.RETAIL) ||
-                          //   hidecancel
-                          // ? null : (
-
                           ApiData?.discountInfo?.discountStatus ===
                             DiscountStatus?.pending ? null : (ApiData?.status ===
                               MedexOrderStatus?.NEW ||
@@ -3155,7 +3166,7 @@ const BillActionCenter = ({
                                   </button>
                                 ) : null
                               ) : null}
-                              {checkOutButtonDisbale === false ? (
+                              {checkOutButtonDisbale === false &&(facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false) ? (
                                 <Listbox
                                   value={selectedCheckout}
                                   onChange={(e) => handleChange(e)}
@@ -3207,6 +3218,7 @@ const BillActionCenter = ({
                                               (option: any) => (
                                                 <Listbox.Option
                                                   key={option.title}
+                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                                   className={({ active }) =>
                                                     classNames(
                                                       active
@@ -3274,7 +3286,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired)||(ApiData?.discountInfo?.discountStatus===DiscountStatus?.approved&&(Number(ApiData?.agreementInfo?.sponsorshipPercent)||Number(ApiData?.discountInfo?.discountInfo?.discountValue===100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && (Number(ApiData?.agreementInfo?.sponsorshipPercent) || Number(ApiData?.discountInfo?.discountInfo?.discountValue === 100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
                         (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
@@ -3295,7 +3307,7 @@ const BillActionCenter = ({
                             {/* {console.log("ApiData3434", tableItemData, ApiData)} */}
                             <button
                               onClick={createCorporateOrder}
-                              disabled={disableCreateOrder}
+                              disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
                               className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
                             >
                               {" "}
@@ -3303,8 +3315,8 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div>
-                          
-                          </div>}
+
+                        </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">
@@ -3339,6 +3351,7 @@ const BillActionCenter = ({
                         ) : (
                           <button
                             onClick={discountApprovalHandler}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                             type="submit"
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           >
@@ -3364,6 +3377,7 @@ const BillActionCenter = ({
                           ) ? null : (
                           <button
                             id="btnCancel"
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                             onClick={cancelbillHandler}
                             type="submit"
                             className=" px-4 py-2 border border-transparent text-sm font-semibold rounded-md text-white bg-red-500"
@@ -3490,6 +3504,7 @@ const BillActionCenter = ({
                 ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
                 !hidecancel ? (
                 <button
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                   onClick={() => setValueTransferModal(true)}
                   type="submit"
                   className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -3504,6 +3519,7 @@ const BillActionCenter = ({
                 !hidecancel ? (
                 <button
                   onClick={() => approvalHierarchyCheck()}
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                   type="submit"
                   className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
