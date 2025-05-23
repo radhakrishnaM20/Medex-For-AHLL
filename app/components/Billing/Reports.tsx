@@ -7,6 +7,7 @@ import { Router, useRouter } from "next/router";
 import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
 import Model from "../Billing/model";
+import { REPORT_TYPE } from "../../constants";
 
 const Reports = ({ medexUser }: any) => {
   const router = useRouter();
@@ -55,10 +56,13 @@ const Reports = ({ medexUser }: any) => {
       fulfillmentDisplayId: contest?.reportRefId,
       withHeader: header
     }
-    if (contest?.sampleId) {
-      body['Barcode'] = contest?.sampleId
+    if (contest?.reportData?.sampleId) {
+      body['Barcode'] = contest?.reportData?.sampleId
     }
-    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) delete body?.fulfillmentDisplayId
+    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) {
+      delete body?.fulfillmentDisplayId;
+      delete body?.Barcode
+    }
     const res = await fulfillmentService.itDoseReportsPrint(body)
     // console.log(`resresres==>`, res?.data)
     if (res?.data?.response.retry) {
@@ -169,10 +173,10 @@ const Reports = ({ medexUser }: any) => {
                                 </td>
 
                                 <td className="text-left py-4 px-3">
-                                  {contest?.reportData?.test}
+                                  {contest.reportType !==REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED ? contest?.reportData?.test : "--"}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  {contest?.reportData?.sampleId}
+                                  {contest.reportType !== REPORT_TYPE?.IT_DOSE_LAB_REPORT_COMBINED ? contest?.reportData?.sampleId : "--"}
                                 </td>
                                 <td className="text-left py-4 px-3">
                                   {contest.reportType}
