@@ -1039,7 +1039,7 @@ const RefundModel = ({}: any) => {
                 <dd className="mt-1 text-sm flex items-start gap-1 text-secondary-900">
                   <HomeIcon width={20} height={20} />{customerDetails?.address
                     ? customerDetails?.address
-                    : "Not Avaailable"}
+                    : "Not Available"}
                 </dd>
               </div>
             </div>

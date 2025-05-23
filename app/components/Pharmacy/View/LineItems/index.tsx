@@ -55,7 +55,7 @@ const columns: TableColumnsType<any> = [
     return (
       <div className="w-20">
         {
-          (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A")
+          (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : '0')
         }
       </div>
     )
