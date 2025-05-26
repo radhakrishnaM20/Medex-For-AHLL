@@ -63,7 +63,7 @@ class IAM {
   }
 
   async getFacilityBasedOnId(id: string, authToken: string) {
-    console.log(authToken);
+    // console.log(authToken);
     let headers: any = {
       "Content-Type": "application/json",
     };

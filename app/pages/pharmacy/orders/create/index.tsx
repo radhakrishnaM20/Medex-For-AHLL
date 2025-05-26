@@ -73,6 +73,12 @@ const CreateOrderPage = () => {
                 let customerInfo: any = await usersService.getUserByUHID(leadInfo.customerInfo.appUserDisplayId);
                 dispatch(tagUserToOrder(customerInfo));
                 dispatch(addActiveOrder(leadInfo));
+            } else if (router.query?.customer) {
+                const uhid: any = router.query?.customer;
+                let customerInfo: any = await pharmacyUsersService.searchUserByMobileNumber(uhid);
+                if (customerInfo && customerInfo.length > 0) {
+                    dispatch(tagUserToOrder(customerInfo[0]));
+                }
             }
         })();
 

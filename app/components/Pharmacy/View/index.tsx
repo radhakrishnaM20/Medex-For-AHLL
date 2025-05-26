@@ -401,7 +401,7 @@ const OrderViewComponent = () => {
       let creditNotes: any = res.data.CreditNote;
       if (creditNotes && creditNotes.length > 0) {
         let sum = creditNotes.reduce((accm: number, i: any) => {
-          if (i.transactionRequestedMode !== "Pharmacy-Credit-Bill") {
+          if (i.transactionRequestedMode !== "Pharmacy-Credit-Bill" && i.status !== 'cancel_without_refund') {
             return accm + i.creditAmount;
           }
           return accm;
@@ -484,6 +484,10 @@ const OrderViewComponent = () => {
     }
     setLoading(false);
   };
+
+  async function routeToCreateOrderPage() {
+    router.push(`/pharmacy/orders/create?customer=${activeOrder?.customerInfo?.appUserDisplayId}`)
+  }
 
   async function handleApprovalTracker() {
     let result: any = await ordersService.getApprovalLog(orderInfo.orderId);
@@ -617,6 +621,7 @@ const OrderViewComponent = () => {
               )}
             </div>
             <div className="flex gap-2">
+              <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>New Bill</Button>
               {validateConditions("checkout") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
@@ -632,7 +637,7 @@ const OrderViewComponent = () => {
                   onClick={() => setCreditNoteModelPopup(true)}
                   className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
                 >
-                  Credit Notes
+                  Returns Print
                 </Button>
               )}
               {showBtns.return && (
@@ -661,7 +666,7 @@ const OrderViewComponent = () => {
                       icon={<PrinterIcon width={20} height={20} />}
                       onClick={() => goToPrintPage()}
                     >
-                      Print
+                      Sale Print
                     </Button>
                   )}
                 </>

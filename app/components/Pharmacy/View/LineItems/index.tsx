@@ -9,6 +9,7 @@ import { AppDispatch } from "../../../../redux/store";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 
 import "antd/dist/antd.css";
+import { roundToTwo } from "../../../../utilities/commons";
 
 type LineItemsProps = {
   loading: boolean;
@@ -50,11 +51,11 @@ const columns: TableColumnsType<any> = [
   { key: "quantity", dataIndex: "quantity", title: "Quantity", render(value, record, index) {
     return <div className="w-20">{value}</div>
   }, },
-  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Refund Quantity", render: (value, record, index) => {
+  { key: "refundQuantity", dataIndex: "refundQuantity", title: "Return Quantity", render: (value, record, index) => {
     return (
       <div className="w-20">
         {
-          (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : "N/A")
+          (record.returnedQuantityInfo ? record.returnedQuantityInfo.reduce((accm: number, item: any) => {  return  item.status !== "rejected" ? (accm + item.refundQuantity) : (accm + 0) }, 0) : '0')
         }
       </div>
     )
@@ -77,7 +78,7 @@ const columns: TableColumnsType<any> = [
   //   }
   // }, },
   { key: "discountInfo", dataIndex: "discountInfo", title: "Discount", render(value, record, index) {
-    return <div className="w-20">{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span className="w-full">{value.discount}</span></div>: <>{value.discount}%</>}</div>
+    return <div className="w-20">{record.discountInfo.discountType === "RUPEE" ? <div className="flex items-center"><RupeeIcon width={12} height={12} /><span className="w-full">{value.discount}</span></div>: <>{roundToTwo(value.discount)}%</>}</div>
   }, },
   // { key: "igst", dataIndex: "igst", title: "IGST(%)", width: 100, render(value, record, index) {
   //   return <Statistic value={record.batchInfo.igst} valueStyle={{ fontSize: "14px" }} precision={2} suffix={"%"}  />

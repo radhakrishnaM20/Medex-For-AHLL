@@ -54,7 +54,7 @@ const CustomerOrders = (props: any) => {
       dataIndex: "billId",
       title: "Invoice Id",
       render(value: any) {
-        return <div className="min-w-20 w-max">{value.length > 0 ? value : "--"}</div>;
+        return <div className="min-w-20 w-max">{value?.length > 0 ? value : "--"}</div>;
       },
     },
     { key: "lineItems", dataIndex: "lineItems", title: "Line Items", render(value: any) { return <div className="w-20">{value}</div> }  },

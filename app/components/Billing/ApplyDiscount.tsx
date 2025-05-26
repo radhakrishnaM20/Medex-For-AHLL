@@ -119,16 +119,16 @@ function ApplyDiscount({
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     }
   ]
-  // if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
-  //   let objService = {
-  //     discountName: "Discretionary Service Wise",
-  //     discountId: DISCOUNT_TYPES.SERVICE_WISE
-  //   }
-  //   if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
-  //     // alert(apiSchemaData?.orderType);
-  //     discountTypes.push(objService);
-  //   }
-  // }
+  if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
+    let objService = {
+      discountName: "Discretionary Service Wise",
+      discountId: DISCOUNT_TYPES.SERVICE_WISE
+    }
+    if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
+      // alert(apiSchemaData?.orderType);
+      discountTypes.push(objService);
+    }
+  }
 
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
@@ -607,21 +607,6 @@ function ApplyDiscount({
       }
       // return item;
     }
-
-    // for (const lineItem of tableItemData) {
-    //   console.log(lineItem?.discountInfo, "lineItem.discountInfolineItem.discountInfo");
-    //   if (lineItem?.discountInfo?.isDiscountApplicable === true) {
-    //     const { discountType, discountValue, discountRule } =
-    //       await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
-
-    //     lineItem.discountInfo.discountType = discountType
-    //       ? discountType
-    //       : DiscountType?.PERCENTAGE;
-    //     lineItem.discountInfo.discount = discountValue ? discountValue : 0;
-    //     lineItem.discountInfo.discountRule = discountRule;
-    //     tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
-    //   }
-    // }
 
     let tempTableItemData = [...tableItemData];
     let appliedDiscountRuleCount = 0
@@ -1247,7 +1232,8 @@ function ApplyDiscount({
                     </p>
                   </div>
                   {apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.DiscretionaryDiscount || discretionaryPercentage > 0 ? (
+                    DiscountApplyingAs.DiscretionaryDiscount||apiSchemaData?.discountInfo?.planCategory ===
+                    DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-500 capitalize">
                         Discount : {apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage}%
