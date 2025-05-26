@@ -655,7 +655,7 @@ const ApplyDiscountOnOrder = (props: any) => {
                         <Select
                           value={discountType.type}
                           disabled={discountError.disable}
-                          onChange={(value) => setDiscountType((prevVal: any) => ({ ...prevVal, type: value }))}
+                          onChange={(value) => {setDiscountType((prevVal: any) => ({ ...prevVal, type: value, value: 0 })); discountDispatch({type: "discretionaryApprovers", value: [] });  discountDispatch({ type: "percent", value: 0 });}}
                           style={{ width: 120 }}
                         >
                           <Select.Option value="percentage">
