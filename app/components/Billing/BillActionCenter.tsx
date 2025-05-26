@@ -3166,7 +3166,7 @@ const BillActionCenter = ({
                                   </button>
                                 ) : null
                               ) : null}
-                              {checkOutButtonDisbale === false &&(facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false) ? (
+                              {(checkOutButtonDisbale === false &&(facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
                                 <Listbox
                                   value={selectedCheckout}
                                   onChange={(e) => handleChange(e)}

@@ -498,7 +498,7 @@ const ApplyDiscountOnOrder = (props: any) => {
 
   function handleDiscountValChange() {
     if (discountType.type === 'percentage' && discountType.value > 0) {
-      discountDispatch({ type: "percent", value: roundToTwo(discountType.value) });
+      discountDispatch({ type: "percent", value: roundToTwo(parseFloat(discountType.value)) });
       handleDiscountChange(discountType.value, 'discretion');
       setDiscountError({ show: false, message: "" });
     } else {
