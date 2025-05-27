@@ -502,8 +502,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     setTableItems(lineItemList);
   }, [showReturnPopup, disabled, cancelOrder]);
 
-  function returnLineitemsQuantity() {}
-
   function onReset() {
     form.resetFields();
     setDisableReturn(false);
