@@ -558,7 +558,14 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
 }
 
 export function roundToTwo(value: number) {
-  return parseFloat(value.toFixed(2));
+  return Math.trunc(value * 100) / 100;
+}
+
+export function toConstantCase(str: string) {
+  return str
+    .trim()                     // Remove leading/trailing spaces
+    .replace(/\s+/g, '_')       // Replace spaces with underscores
+    .toUpperCase();             // Convert to uppercase
 }
 
 export const getImageSize = (

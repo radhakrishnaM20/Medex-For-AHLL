@@ -81,6 +81,7 @@ const ReportDashboards = (tableId: any) => {
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  const [seelctedReport, setSelectedReport] = useState<any>(null);
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: moment
@@ -376,7 +377,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>Collection Report From <b>${moment
+      <center>${seelctedReport.includes("Pharmacy") && `Pharmacy `}Collection Report From <b>${moment
         .unix(dateFilters?.from)
         .format("DD-MM-YYYY, HH:mm:ss")}</b> to <b>${moment
           .unix(dateFilters?.to)
@@ -1273,24 +1274,23 @@ const ReportDashboards = (tableId: any) => {
   }
 
   const handleSelectReport = async (e: any) => {
-    // debugger;
     setUserListForResourceName([]);
     setReportTypeSelectedValue(e);
     setLoading(true);
     let selectedReport =
-      await masterApprovalService.getSelectedReportInputFields(
-        e.reportTemplateId
-      );
+    await masterApprovalService.getSelectedReportInputFields(
+      e.reportTemplateId
+    );
     setReportTemplateColumns(
       selectedReport?.data?.reportTemplate?.reportTemplateColumns
     );
-
+    setSelectedReport(selectedReport?.data?.reportTemplate?.reportTemplateName);
     let reportBody: any = {};
     let reportTypeeeeee: any;
     setSelectedReportCategoryForTableData(
       selectedReport?.data?.reportTemplate?.reportTemplateType
     );
-    // debugger;
+    // 
     // if (loggedInUser?.roles?.[0] === "facility_manager" || loggedInUser?.roles?.[0] === "fm" || loggedInUser?.roles?.[0] === "admin" ) {
     if (
       getPreferanceRole?.preferenceInfo?.ordersChart?.config
@@ -1348,7 +1348,7 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         let list: any = [];
@@ -1429,7 +1429,7 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         selectedReportColumns.data.data.resourceName =
@@ -1468,7 +1468,7 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         selectedReportColumns.data.data.resourceName =
@@ -1508,7 +1508,7 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
 
@@ -1544,7 +1544,7 @@ const ReportDashboards = (tableId: any) => {
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
 
-        // debugger;
+        // 
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
         reportBody = {
@@ -1565,11 +1565,11 @@ const ReportDashboards = (tableId: any) => {
         // console.log("reqbody1111111", reportTypeeeeee)
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         // console.log(selectedReportColumns?.data?.data, "selectedReportColumns?.data?.data");
-        // debugger;
+        // 
         let list: any = [];
         selectedReportColumns?.data?.data?.filter((ele: any) => {
           list.push(ele?.metaInfo?.user_metadata?.fullName);
@@ -1782,7 +1782,7 @@ const ReportDashboards = (tableId: any) => {
         }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         const transformedData = selectedReportColumns?.data?.data?.flatMap(
@@ -1832,7 +1832,7 @@ const ReportDashboards = (tableId: any) => {
         }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         setTableDataForMapping(selectedReportColumns?.data?.data);
@@ -1864,7 +1864,7 @@ const ReportDashboards = (tableId: any) => {
         }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         setTableDataForMapping(selectedReportColumns?.data?.data);
@@ -1896,7 +1896,7 @@ const ReportDashboards = (tableId: any) => {
         }
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
 
@@ -1924,7 +1924,7 @@ const ReportDashboards = (tableId: any) => {
         PREFERENCE_TYPES?.DAY_BOOK
       ) {
 
-        // debugger;
+        // 
 
         reportTypeeeeee = PREFERENCE_TYPES?.DAY_BOOK;
 
@@ -1949,7 +1949,7 @@ const ReportDashboards = (tableId: any) => {
 
         let selectedReportColumns: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
-          reportTypeeeeee,
+          selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         let list: any = [];
@@ -1958,7 +1958,7 @@ const ReportDashboards = (tableId: any) => {
         });
 
         console.log("selectedReportColumns?.data?.data", selectedReportColumns?.data?.data);
-        // debugger;
+        // 
 
         let cancelledBillZRecords: any = [];
         const cancelledBill = selectedReportColumns?.data?.data?.filter(
@@ -1990,7 +1990,7 @@ const ReportDashboards = (tableId: any) => {
             )
         );
 
-        // debugger;
+        // 
 
         let combineResult: any;
         if (objSelfWithdraw?.length) {
@@ -2067,7 +2067,7 @@ const ReportDashboards = (tableId: any) => {
               userName: pays?.userName,
             }))
         );
-        // debugger;
+        // 
         // console.log(loggedInUser,"loggedInUserloggedInUserloggedInUser")
         if (myTransactions === true) {
           transformedData = transformedDataBeforeDateFilter?.filter(
@@ -2083,7 +2083,7 @@ const ReportDashboards = (tableId: any) => {
           );
         }
 
-        // debugger;
+        // 
         const totalAmount = transformedData?.reduce(
           (sum: any, entry: any) => sum + entry?.receiptAmount / 100,
           0

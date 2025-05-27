@@ -76,7 +76,6 @@ const discountReducerFn = (state: any, action: any) => {
         },
       };
     case "discretionaryApprovers":
-      debugger
       return {
         ...state,
         discretionaryDiscount: {
@@ -85,7 +84,6 @@ const discountReducerFn = (state: any, action: any) => {
         },
       };
     case "discretionaryApprover":
-      debugger
       return {
         ...state,
         discretionaryDiscount: {
@@ -368,7 +366,7 @@ const ApplyDiscountOnOrder = (props: any) => {
   }
 
   async function getDiscretionayDiscountCheck(data: any) {
-    debugger
+    
     const getApproverList: any = await iamService.getApprovalAuthorityList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL,

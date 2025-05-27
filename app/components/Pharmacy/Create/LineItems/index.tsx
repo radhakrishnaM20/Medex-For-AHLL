@@ -431,7 +431,6 @@ const LineItemsComponent = memo(() => {
       if (router.query?.lead) {
         getLeadsInfo();
       }
-      debugger
       if (
         activeDiscount.discountStatus === "Approved" ||
         activeDiscount.discountStatus === "Discount_Pending"
