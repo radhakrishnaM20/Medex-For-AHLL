@@ -2,6 +2,7 @@ import axios from "axios";
 import { template } from "handlebars/runtime";
 import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
+import { toConstantCase } from "../utilities/commons";
 
 class OrdersService {
   ordersConfig = configService.orders();
@@ -470,7 +471,7 @@ class OrdersService {
   async getReportList(appId: any, reportType: any, body: any) {
     return await axios({
       method: HTTP_METHODS.POST,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?appId=${appId}&reportType=${reportType}`,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getReportFields}?appId=${appId}&reportType=${toConstantCase(reportType)}`,
       data: body
     });
   }

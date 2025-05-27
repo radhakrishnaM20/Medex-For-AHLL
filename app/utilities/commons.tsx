@@ -561,6 +561,13 @@ export function roundToTwo(value: number) {
   return parseFloat(value.toFixed(2));
 }
 
+export function toConstantCase(str: string) {
+  return str
+    .trim()                     // Remove leading/trailing spaces
+    .replace(/\s+/g, '_')       // Replace spaces with underscores
+    .toUpperCase();             // Convert to uppercase
+}
+
 export const getImageSize = (
   src: string
 ): Promise<{ width: number; height: number }> => {
