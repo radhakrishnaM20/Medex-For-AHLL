@@ -46,7 +46,7 @@ export const getServerSideProps=async(context: any)=> {
   let creditNote;
   let creditNoteLineItemData;
   let totalCreditAmt=0;
-  let printFormat = 'A4 portrait';
+  let printFormat = 'A5 landscape';
 
   await ordersService.getOrderByOrderId(context.query?.orderId, context.query?.facilityId,
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -78,7 +78,7 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.INVOICE_PRINTER_CONFIG,
     context.query?.authToken, context.query?.facilityId
   );
-  printFormat = printScopes?.preferenceInfo?.printerFormat || 'A4 portrait';
+  printFormat = printScopes?.preferenceInfo?.printerFormat || 'A5 landscape';
   // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo;
   footerPref = getScopes?.preferenceInfo?.footerLogo;
