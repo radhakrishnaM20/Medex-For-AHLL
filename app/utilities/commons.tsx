@@ -1,5 +1,6 @@
 import moment from "moment";
 import { store } from "../redux/store";
+import JsBarcode from "jsbarcode";
 import PharmacyUsersService from "../services/pharmacyUsers.service";
 import {
   ApprovalFlowTypes,
@@ -313,6 +314,16 @@ export function formatUnixToDDMMYYYY(unixTimestamp: any) {
 
   return date.toLocaleDateString("en-IN", options).split("/").join("/"); // Format as DD/MM/YYYY
 }
+
+export const generateBarcodeBase64 = (value: string): string => {
+  const canvas = document.createElement("canvas");
+  JsBarcode(canvas, value, {
+    format: "CODE128",
+    height: 80,
+    displayValue: false,
+  });
+  return canvas.toDataURL("image/png");
+};
 
 export function getDirtyValues(original: any, current: any): boolean {
   const dirtyValues: any = {};
