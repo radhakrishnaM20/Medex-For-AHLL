@@ -460,7 +460,7 @@ export default function MedexUid() {
       if (flowName === MedexOrderType.DEPOSITS) {
         router.push({
           pathname: "/Deposits/createDeposit",
-          query: { visitId: visitdetails.data.ahllVisitId },
+          query: { visitId: visitdetails?.data?.ahllVisitId },
         });
       }
 
@@ -468,7 +468,7 @@ export default function MedexUid() {
         //show alert without routing to billing page if chargehead info is not present
         router.push({
           pathname: "../billing/retailBill",
-          query: { visitId: visitdetails.data.ahllVisitId },
+          query: { visitId: visitdetails?.data?.ahllVisitId },
         });
 
       }
@@ -476,7 +476,7 @@ export default function MedexUid() {
       if (flowName === MedexOrderType.CORPORATE_AGREEMENT) {
         router.push({
           pathname: "../billing/corporatebill",
-          query: { visitId: visitdetails.data.ahllVisitId },
+          query: { visitId: visitdetails?.data?.ahllVisitId },
         });
       }
     }

@@ -83,10 +83,10 @@ const RetailBill = () => {
   const [discretionaryPercentage, setDiscretionaryPercentage] =
     useState<any>(0);
 
-    const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount,setServiceWiseDiscount]=useState({serviceWiseType:null,discountMode:null});
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -384,7 +384,7 @@ const RetailBill = () => {
         apiSchemaFormat.deletedLineItems = [];// medexOrder?.deletedLineItems;
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
-        setRemarks(()=> medexOrder?.remarks);
+        setRemarks(() => medexOrder?.remarks);
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setApiSchemaData({ ...apiSchemaFormat });
         let preferneces = getScopes?.find(
@@ -575,7 +575,7 @@ const RetailBill = () => {
           accountType: "",
           refundMode: "",
           documents: [],
-          refundRemarks:""
+          refundRemarks: ""
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.discountInfo = {};
@@ -771,6 +771,10 @@ const RetailBill = () => {
               sponsorshipType: "",
             },
             status: LineItemStatus.CREATED,
+            customerAmount: Number(
+              medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
+            ),
+            sponsorshipAmount: 0,
             statusLog: [],
             subGroup: {
               subGroupId: medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId ? medexOrder?.data?.ahllVisit?.skuSubGroup?.skuSubGroupId : selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId ? selectedItemData?.data?.sku?.skuSubGroup?.skuSubGroupId : "",
@@ -833,7 +837,7 @@ const RetailBill = () => {
           accountType: "",
           refundMode: "",
           documents: [],
-          refundRemarks:""
+          refundRemarks: ""
         };
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.refundInfo = refundInfoSchema;
@@ -2571,9 +2575,9 @@ const RetailBill = () => {
             serviceWiseDiscount={serviceWiseDiscount}
             discretionaryPercentage={discretionaryPercentage}
             setDiscretionaryPercentage={setDiscretionaryPercentage}
-            discretionaryDiscountable={discretionaryDiscountable} 
+            discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
-            
+
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
@@ -2600,7 +2604,7 @@ const RetailBill = () => {
               serviceWiseDiscount={serviceWiseDiscount}
               discretionaryPercentage={discretionaryPercentage}
               setDiscretionaryPercentage={setDiscretionaryPercentage}
-              discretionaryDiscountable={discretionaryDiscountable} 
+              discretionaryDiscountable={discretionaryDiscountable}
               setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             />
           ) : null}
@@ -2655,7 +2659,7 @@ const RetailBill = () => {
           {(apiSchemaData?.status === MedexOrderStatus.NEW ||
             apiSchemaData?.status === MedexOrderStatus.OPEN ||
             (apiSchemaData?.status === MedexOrderStatus.PENDING &&
-              !apiSchemaData?.isComingFromValueTransfer && apiSchemaData?.orderCategory!==MedexOrderStatus?.SELFCREDIT) ) ? null : (
+              !apiSchemaData?.isComingFromValueTransfer && apiSchemaData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) ? null : (
             <TableList
               fulfillmentData={fulfillmentData}
               orderId={objOrderId}
