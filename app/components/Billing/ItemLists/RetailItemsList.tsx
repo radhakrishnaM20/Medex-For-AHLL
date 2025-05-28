@@ -201,6 +201,8 @@ const RetailItemsList = ({
       tempTableItemData[idx].discountInfo.discount = 100;
       tempTableItemData[idx].priceAfterDiscount = 0;
       tempTableItemData[idx].totalAfterDiscount = 0;
+      tempTableItemData[idx].customerAmount = 0;
+      tempTableItemData[idx].sponshipAmount = 0;
     } else {
       tempTableItemData[idx].isWaivedOff = false;
       tempTableItemData[idx].isDiscountApplicable = false;
@@ -212,6 +214,10 @@ const RetailItemsList = ({
       tempTableItemData[idx].totalAfterDiscount = Number(
         contest?.price
       ).toFixed(2);
+      tempTableItemData[idx].customerAmount = Number(
+        contest?.price
+      ).toFixed(2);
+      tempTableItemData[idx].sponshipAmount = 0;
     }
     setTableItemData([...tempTableItemData]);
   };
