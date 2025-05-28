@@ -538,6 +538,10 @@ const CorporateBill = () => {
             netValue: Number(
               medexOrder?.data?.registrationInfo?.registrationFee
             ),
+            customerAmount: Number(
+              medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
+            ),
+            sponsorshipAmount: 0,
             orderId: "",
             price: Number(medexOrder?.data?.registrationInfo?.registrationFee),
             quantity: 1,
