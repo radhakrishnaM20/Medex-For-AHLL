@@ -3148,12 +3148,12 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
-                      {
+                      {/* {
                                 ApiData?.orderBillId && 
                                 oneHubUserPreferences?.preferenceInfo?.billing
                                 ?.billingPage?.config?.isPrintInvoiceEnable ?
                                 <PrintDropdownAction printText={"Print Bill"} orderId={orderId} authToken={exchangeToken} facilityId={facilityInfo?.facilityId} />
-                                : null}
+                                : null} */}
                     {checkoutHide === true ? (
                       <div>
                         {
