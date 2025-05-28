@@ -40,8 +40,6 @@ import ReturnPopUpComponent from "./Return-Pop-Up";
 import { RootState } from "../../../redux/store";
 import InfoPopUp from "../Cancel/Info-Pop-Up";
 import LineItems from "./LineItems";
-import TransactionsIcon from "../../../public/images/transactions.svg";
-import MissedTransactionIcon from "../../../public/images/pending-transactions.svg";
 import ordersService from "../../../services/orders.service";
 import CreditNoteModel from "../../Print/CreditNoteModel";
 import EachCreditNote from "../../Print/EachCreditNote";
@@ -83,7 +81,6 @@ const OrderViewComponent = () => {
   const [drawer, setDrawer] = useState<any>({ open: false, record: [] });
 
   useEffect(() => {
-    console.log(activeDiscount);
     if (Object.keys(activeOrder).length > 0) {
       (async () => {
         let authToken: any = localStorage.getItem("exchangeToken");
