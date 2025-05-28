@@ -2644,6 +2644,7 @@ const RetailBill = () => {
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
             creditNoteId={creditNoteId}
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
 
           />
           {

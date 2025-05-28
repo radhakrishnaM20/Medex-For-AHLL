@@ -259,7 +259,7 @@ const BillActionCenter = ({
 
     const fetchData = async () => {
       try {
-        debugger;
+        // debugger;
         let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         const objFacility = await iamService
           .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
@@ -3071,7 +3071,7 @@ const BillActionCenter = ({
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
-                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
                           onClick={() => cancelOrder()}
                           className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3166,7 +3166,7 @@ const BillActionCenter = ({
                                   </button>
                                 ) : null
                               ) : null}
-                              {(checkOutButtonDisbale === false &&(facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
+                              {(checkOutButtonDisbale === false && (facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
                                 <Listbox
                                   value={selectedCheckout}
                                   onChange={(e) => handleChange(e)}

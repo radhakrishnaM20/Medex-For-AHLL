@@ -2273,6 +2273,7 @@ const CorporateBill = () => {
                   setRefundAfterValueTransfer={setRefundAfterValueTransfer}
                   VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
                   isDiscountEnabled={getDiscountStatus}
+                  setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 />
               </div>
               {apiSchemaData?.status === MedexOrderStatus?.NEW ||
