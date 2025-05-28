@@ -54,6 +54,7 @@ import Loader from "./Loader";
 import OrderStatus from "./OrdersStatus";
 import { visitTypes } from "../../schemaFiles/consultation";
 import StatusBadge from "../../common/Status/StatusBadge";
+import PrintDropdownAction from "./PrintButtonAction";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -250,6 +251,7 @@ const BillActionCenter = ({
       } else {
         setCheckoutOption([checkoutOptions[0]])
       }
+      // debugger
       setOneHubUserPreferences(preferneces);
     }
   };
@@ -259,7 +261,7 @@ const BillActionCenter = ({
 
     const fetchData = async () => {
       try {
-        debugger;
+        // debugger;
         let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         const objFacility = await iamService
           .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
@@ -2769,6 +2771,10 @@ const BillActionCenter = ({
   };
   // { console.log(ApiData?.discountInfo, "ApiData?.discountInfo") }
 
+  function PrintSelfCreditFun() {
+    router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/billInvoice?orderId=${orderId}&authToken=${exchangeToken}&facilityId=${facilityInfo.facilityId}`)
+  };
+
   return (
     <>
       <div>
@@ -3071,7 +3077,7 @@ const BillActionCenter = ({
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
-                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
                           onClick={() => cancelOrder()}
                           className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3142,6 +3148,12 @@ const BillActionCenter = ({
                           </div>
                         </div>
                       )}
+                      {/* {
+                                ApiData?.orderBillId && 
+                                oneHubUserPreferences?.preferenceInfo?.billing
+                                ?.billingPage?.config?.isPrintInvoiceEnable ?
+                                <PrintDropdownAction printText={"Print Bill"} orderId={orderId} authToken={exchangeToken} facilityId={facilityInfo?.facilityId} />
+                                : null} */}
                     {checkoutHide === true ? (
                       <div>
                         {
@@ -3154,7 +3166,7 @@ const BillActionCenter = ({
                               !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
 
-                              {checkOutButtonDisbale === false ? (
+                              {checkOutButtonDisbale === false && !ApiData?.orderBillId ? (
                                 oneHubUserPreferences?.preferenceInfo?.billing
                                   ?.billingPage?.config
                                   ?.isPrintEstimateEnable ? (
@@ -3166,7 +3178,7 @@ const BillActionCenter = ({
                                   </button>
                                 ) : null
                               ) : null}
-                              {(checkOutButtonDisbale === false &&(facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
+                              {(checkOutButtonDisbale === false && (facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
                                 <Listbox
                                   value={selectedCheckout}
                                   onChange={(e) => handleChange(e)}

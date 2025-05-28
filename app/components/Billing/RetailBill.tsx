@@ -2141,14 +2141,14 @@ const RetailBill = () => {
     });
   };
 
-  useEffect(() => {
-    // console.log(`apiSchemaData?.status`, apiSchemaData?.status)
-    if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-      if (objOrderId) {
-        orderData(orderId)
-      };
-    }
-  }, [objOrderId]);
+  // useEffect(() => {
+  //   // console.log(`apiSchemaData?.status`, apiSchemaData?.status)
+  //   if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
+  //     if (objOrderId) {
+  //       // orderData(orderId)
+  //     };
+  //   }
+  // }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     // console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
@@ -2644,6 +2644,7 @@ const RetailBill = () => {
             setRefundAfterValueTransfer={setRefundAfterValueTransfer}
             creditNoteId={creditNoteId}
             VALUE_TRANSFER_APPROVAL_PENDING={null} // this is for applying condition for approval side,please re check it once before removing
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
 
           />
           {

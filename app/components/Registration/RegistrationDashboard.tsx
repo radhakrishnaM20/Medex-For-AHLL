@@ -2904,7 +2904,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(generalDetails?.dob,dateValue, "calculateAgecalculateAge-123456");
 
   function calculateAge(dob: any) {
-    debugger;
+    // debugger;
     if (dob == null || dob === undefined || dob==="Invalid date") {
       return;
     }

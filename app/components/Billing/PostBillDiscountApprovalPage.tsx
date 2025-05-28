@@ -1143,6 +1143,7 @@ const PostBillDiscountApprovalPage = () => {
             setRefundableAmountForEmail={setRefundableAmountForEmail}
             setTotalAfterDiscountForEmail={setTotalAfterDiscountForEmail}
             setDueAmountForEmail={setDueAmountForEmail}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           />
         </div>
       </div>

@@ -1,4 +1,4 @@
-import react, { Fragment, useCallback, useEffect, useState, useReducer } from "react";
+import react, { Fragment, useCallback, useEffect, useRef, useState, useReducer } from "react";
 import Modal from "./Modal";
 import React from "react";
 import TransactionHistory from "./TransactionHistory";
@@ -63,6 +63,7 @@ const BillTotal = ({
   setRefundAfterValueTransfer,
   creditNoteId,
   VALUE_TRANSFER_APPROVAL_PENDING,
+  setCheckOutButtonDisbale
 }: any) => {
   const [showModel, setShowModel] = useState(false);
   const [totalBillAmount, setTotalBillAmount] = useState(0);
@@ -1180,7 +1181,6 @@ const BillTotal = ({
     // setApiSchemaData((apiSchemaData: any) => ({ ...apiSchemaData, totalAfterDiscount: Number(localTotalAfterDiscount?.toFixed(2)) }));
   }
 
-
   const getTotalPaidAmount = () => {
     localTotalPaidAmount = apiSchemaData?.payments?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.paymentAmount) || 0;
@@ -1408,7 +1408,14 @@ const BillTotal = ({
     return percentage;
   };
 
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const calculatAmountDue = () => {
+    setCheckOutButtonDisbale(true);
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
     let totalPaidAmount = apiSchemaData?.payments?.length
       ? Number(
         apiSchemaData?.payments
@@ -1508,7 +1515,7 @@ const BillTotal = ({
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-    console.log(postBillPercentage,DiscretionaryPercentage,"DiscretionaryPercentageDiscretionaryPercentage")
+    console.log(postBillPercentage, DiscretionaryPercentage, "DiscretionaryPercentageDiscretionaryPercentage")
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
@@ -1534,7 +1541,16 @@ const BillTotal = ({
       localTotalDueAmount = 0;
       localTotalRefundableAmount = Number(tempDueAmount);
     }
+    timeoutRef.current = setTimeout(() => {
+      setCheckOutButtonDisbale(false);
+    }, 2000);
   };
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
 
   const postBillDiscountAmount = () => {
     if (apiSchemaData?.postBillDiscount?.discountStatus !== DiscountStatus?.rejected) {
