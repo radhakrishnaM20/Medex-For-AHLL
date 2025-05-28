@@ -206,7 +206,7 @@ const BillAddItem = ({
   }, [serviceGroup]);
 
   useEffect(() => {
-    
+
     let isMounted = true;
 
     const fetchData = async () => {
@@ -220,7 +220,7 @@ const BillAddItem = ({
     return () => {
       isMounted = false;
     };
-    
+
   }, [orderType, getScopes?.length, rateCardId]);
   useEffect(() => {
     let isMounted = true;
@@ -242,7 +242,7 @@ const BillAddItem = ({
 
     const fetchData = async () => {
       if (isMounted) {
-       await settingAllRateCard();
+        await settingAllRateCard();
       }
     };
 
@@ -809,7 +809,7 @@ const BillAddItem = ({
           : items?.sku?.skuGroup?.skuGroupName
             ? items?.sku?.skuGroup?.skuGroupName
             : "Consultation",
-        sacNumber: items?.sku?.skuGroup?.sacNumber,
+        sacNumber: items?.sku?.sacCode ? items?.sku?.sacCode : items?.sku?.skuGroup?.sacNumber,
       };
 
       const subGroup = {
@@ -1361,7 +1361,7 @@ const BillAddItem = ({
         if (!priceOfItemLessThanDiscount) {
           let tempDiscInfo: any = {
             planId: discountPlanInfo?.planId,
-            planCategory: discountPlanInfo?.planCategory?discountPlanInfo?.planCategory:discountPlanInfo?.planName,
+            planCategory: discountPlanInfo?.planCategory ? discountPlanInfo?.planCategory : discountPlanInfo?.planName,
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
