@@ -1181,7 +1181,8 @@ position:absolute;
                     <div>
                       {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
                         printButton ? (
-                          <div className="w-max m-4">
+                          <div className="w-max m-4 p-2">
+                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
                             {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
                             <button
                               className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
