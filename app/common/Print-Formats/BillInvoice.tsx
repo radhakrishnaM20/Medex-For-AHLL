@@ -15,7 +15,7 @@ import {
   getImageSize,
 } from "../../utilities/commons";
 import autoTable from "jspdf-autotable";
-import { dateNew } from "./ReUsableFunctions";
+import { dateNew } from "../../components/Billing/ReUsableFunctions";
 
 const printOptions = [
   { key: "a4-portrait", label: "A4 Portrait", value: "A4 portrait" },
