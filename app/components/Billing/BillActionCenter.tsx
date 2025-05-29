@@ -54,7 +54,8 @@ import Loader from "./Loader";
 import OrderStatus from "./OrdersStatus";
 import { visitTypes } from "../../schemaFiles/consultation";
 import StatusBadge from "../../common/Status/StatusBadge";
-import PrintDropdownAction from "./PrintButtonAction";
+import PrintDropdownAction from "../../common/Print-Formats/BillInvoice";
+import PrintInvoiceButton from "../../common/Print-Formats/Dropdown-btn";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -146,6 +147,7 @@ const BillActionCenter = ({
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
+  const [defaultFormat, setDefaultFormat] = useState<any>("A5 landscape");
   // const [selectedAgreement, setSelectedAgreement] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [openEmiDialog, setOpenEmiDialog] = useState(false);
@@ -218,6 +220,9 @@ const BillActionCenter = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
+      const printScopes = userPreferences?.find(
+        (AllScopes: any) =>AllScopes?.preferenceType === PREFERENCE_TYPES?.INVOICE_PRINTER_CONFIG);
+        setDefaultFormat(printScopes?.preferenceInfo?.printerFormat);
       if ((ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
         setCheckoutOption((prevVal: any) => {
           if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
@@ -3424,7 +3429,7 @@ const BillActionCenter = ({
                       ) : null}</>}
 
 
-                    {(ApiData?.status === MedexOrderStatus?.CLOSED &&
+                    {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                       ApiData?.payments) ||
                       (ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT &&
@@ -3440,18 +3445,18 @@ const BillActionCenter = ({
                           Download Invoice
                         </button> : null
                     ) : null} */}
-                        {/* {showPrintInvoice && !hideBillActions ? (
-                          oneHubUserPreferences?.preferenceInfo?.billing
-                            ?.billingPage?.config?.isPrintInvoiceEnable ? (
-                            <button
-                              onClick={() => printInvoiceFun()}
-                              type="submit"
-                              className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Print Invoice
-                            </button>
-                          ) : null
-                        ) : null} */}
+                        {ApiData?.orderBillId && 
+                                oneHubUserPreferences?.preferenceInfo?.billing
+                                ?.billingPage?.config?.isPrintInvoiceEnable ? (
+                                  <PrintInvoiceButton predefinedFormat={defaultFormat} orderId={orderId} authToken={exchangeToken} facilityId={facilityInfo?.facilityId} />
+                            // <button
+                            //   onClick={() => printInvoiceFun()}
+                            //   type="submit"
+                            //   className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            // >
+                            //   Print Invoice
+                            // </button>
+                          ) : null}
 
                       </div>
                     ) : null}

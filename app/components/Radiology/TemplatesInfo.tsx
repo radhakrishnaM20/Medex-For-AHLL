@@ -19,6 +19,7 @@ import PatientConsentFormModal from "../Registration/PatientConsentFormModal";
 import blobService from "../../services/blob.service";
 import radiologyService from "../../services/radiology.service";
 import iamService from "../../services/iam.service";
+import RadiologyPrint from "../../common/Print-Formats/Radiology-Print";
 
 
 function TemplatesInfo({
@@ -1180,7 +1181,8 @@ position:absolute;
                     <div>
                       {oneHubUserPreferences?.preferenceInfo?.radiologyActions?.config?.isRadiologyPrintReportEnable ? (
                         printButton ? (
-                          <div className="">
+                          <div className="w-max m-4">
+                            {/* <RadiologyPrint printText={"Print Report"} reportRefId={radiologyData?.fulfillmentDisplayId} authToken={exchangeToken} status={headerAndFooterState} facilityId={radiologyData?.facilityInfo?.facilityId} /> */}
                             <button
                               className=" m-4 p-4 py-2 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               onClick={() => printAll()}
