@@ -3440,7 +3440,7 @@ const BillActionCenter = ({
                           Download Invoice
                         </button> : null
                     ) : null} */}
-                        {showPrintInvoice && !hideBillActions ? (
+                        {/* {showPrintInvoice && !hideBillActions ? (
                           oneHubUserPreferences?.preferenceInfo?.billing
                             ?.billingPage?.config?.isPrintInvoiceEnable ? (
                             <button
@@ -3451,7 +3451,7 @@ const BillActionCenter = ({
                               Print Invoice
                             </button>
                           ) : null
-                        ) : null}
+                        ) : null} */}
 
                       </div>
                     ) : null}
