@@ -119,16 +119,16 @@ function ApplyDiscount({
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     }
   ]
-  // if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
-  //   let objService = {
-  //     discountName: "Discretionary Service Wise",
-  //     discountId: DISCOUNT_TYPES.SERVICE_WISE
-  //   }
-  //   if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
-  //     // alert(apiSchemaData?.orderType);
-  //     discountTypes.push(objService);
-  //   }
-  // }
+  if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
+    let objService = {
+      discountName: "Discretionary Service Wise",
+      discountId: DISCOUNT_TYPES.SERVICE_WISE
+    }
+    if (!discountTypes?.some((objDisc: any) => objDisc?.discountName === objService?.discountName)) {
+      // alert(apiSchemaData?.orderType);
+      discountTypes.push(objService);
+    }
+  }
 
   // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
