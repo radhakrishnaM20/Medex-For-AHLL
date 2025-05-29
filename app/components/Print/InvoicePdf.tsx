@@ -1445,6 +1445,11 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                     Amount Paid
                                   </div>
                                 ) : null}
+                                {objOrderData?.status === MedexOrderStatus.SELFCREDIT || objOrderData?.status === MedexOrderStatus?.PENDING ? (
+                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                    Due Amount
+                                  </div>
+                                ) : null}
                               </div>
                               <div className="">
                                 <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
@@ -1474,6 +1479,11 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 {/* ) : null} */}
                                 {creditNote?.length ? (
                                   <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
+                                    :
+                                  </div>
+                                ) : null}
+                                {objOrderData?.status === MedexOrderStatus.SELFCREDIT || objOrderData?.status === MedexOrderStatus?.PENDING ? (
+                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
                                     :
                                   </div>
                                 ) : null}
@@ -1585,6 +1595,14 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||
+                                      "0.00"}
+                                  </div>
+                                ) : null}
+                                {objOrderData?.status === MedexOrderStatus.SELFCREDIT || objOrderData?.status === MedexOrderStatus?.PENDING ? (
+                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                    {isFloat(Number(objOrderData?.dueAmount))
+                                      ? Number(objOrderData?.dueAmount)?.toFixed(2)
+                                      : Number(objOrderData?.dueAmount) + ".00 " ||
                                       "0.00"}
                                   </div>
                                 ) : null}

@@ -4,9 +4,17 @@ import radiologyService from "../../services/radiology.service";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import jsPDF from "jspdf";
-import { convertImageUrlToBase64, formatUnixToDDMMYYYYWithTime, getAgeFromEpoch, getImageSize } from "../../utilities/commons";
+import {
+  convertImageUrlToBase64,
+  formatUnixToDDMMYYYYWithTime,
+  getAgeFromEpoch,
+  getImageSize,
+  htmlToPlainText,
+} from "../../utilities/commons";
 import autoTable from "jspdf-autotable";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import moment from "moment";
+import { convert } from "html-to-text";
 
 const RadiologyPrint = ({
   printText,
@@ -15,7 +23,6 @@ const RadiologyPrint = ({
   status,
   facilityId,
 }: any) => {
-  console.log(authToken);
   const [loading, setLoading] = useState<boolean>(false);
 
   async function getDataFromRadiology(
@@ -89,7 +96,6 @@ const RadiologyPrint = ({
       console.error("Failed to fetch radiology data error:", error);
     }
   }
-  
 
   async function generatePDF(type: any, printInfo: any) {
     try {
@@ -109,34 +115,33 @@ const RadiologyPrint = ({
       // HEADER
       const { width, height } = await getImageSize(headerPref || "");
       const addHeader = () => {
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const paddingX = 8;
-        const usableWidth = pageWidth - 2 * paddingX;
-        // Image details
-        const aspectRatio = height / width;
-        const imageHeight = pageWidth * aspectRatio;
-        const imageY = 2;
-        // Draw logo
-        if (logoBase64) {
-          doc.addImage(
-            logoBase64,
-            "PNG",
-            paddingX,
-            imageY,
-            usableWidth,
-            imageHeight
-          );
+        if (status) {
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const paddingX = 8;
+          const usableWidth = pageWidth - 2 * paddingX;
+          // Image details
+          const aspectRatio = height / width;
+          const imageHeight = pageWidth * aspectRatio;
+          const imageY = 2;
+          // Draw logo
+          if (logoBase64) {
+            doc.addImage(
+              logoBase64,
+              "PNG",
+              paddingX,
+              imageY,
+              usableWidth,
+              imageHeight
+            );
+          }
+
+          const titleY = imageY + imageHeight + 2;
+          doc.setLineWidth(0.5);
+          doc.line(10, titleY, pageWidth - 10, titleY);
+          return titleY;
+        } else {
+          return 10;
         }
-
-        const titleY = imageY + 2;
-        doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 8 : 12);
-        doc.setFont("helvetica", "bold");
-        doc.text("Radiology Report", pageWidth / 2, titleY, { align: "center" });
-
-        doc.setLineWidth(0.5);
-        doc.line(10, titleY + 6, pageWidth - 10, titleY + 6);
-
-        return titleY + 8;
       };
       const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
       // FOOTER
@@ -145,6 +150,7 @@ const RadiologyPrint = ({
       const footerheight = footerXY.height;
       const aspectRatio = footerheight / footerWidht;
       const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
+
       const addFooter = (footerHeight: number) => {
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
@@ -154,32 +160,28 @@ const RadiologyPrint = ({
 
         for (let i = 1; i <= pageCount; i++) {
           doc.setPage(i);
-
-          const imageY = pageHeight - footerHeight - 2; // where the image starts
-          if (footerLogo) {
-            // Add footer image first so text is on top (z-order)
-            doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+          if (i === pageCount) {
+            drawDoctorInfoAboveFooter();
           }
 
-          // Signature - ABOVE the footer image, near bottom-right
-          const signatureY = imageY; // 6px above image start
-          doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8);
-          doc.setFont("helvetica", "bold");
-          doc.text(
-            `Authorized Signature (${
-              "--"
-            })`,
-            pageWidth - marginX,
-            signatureY,
-            { align: "right" }
-          );
-
-      
-
+          let imageY = pageHeight - footerHeight - 4; // where the image starts
+          if (footerLogo && status) {
+            // Add footer image first so text is on top (z-order)
+            doc.addImage(
+              footerLogo,
+              "PNG",
+              0,
+              imageY,
+              pageWidth,
+              footerHeight - 4
+            );
+          }
 
           // Page Number - BOTTOM-RIGHT, just below note (or adjust as needed)
           const pageNumberY = imageY + footerHeight + 2; // closer to edge
           doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8);
+          doc.setFont("helvetica", "normal");
+          doc.setTextColor(0, 0, 0);
           doc.text(
             `Page ${i} of ${pageCount}`,
             pageWidth - marginX,
@@ -189,68 +191,97 @@ const RadiologyPrint = ({
         }
       };
 
+      const drawDoctorInfoAboveFooter = () => {
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const rightX = doc.internal.pageSize.getWidth() - 10;
+
+        // Bottom Y position (e.g., 10 units above footer start)
+        const baseY = pageHeight - (status ? 40 : 10) - 5;
+
+        const docLines = [
+          radiologyData?.conductingDoctorInfo?.conductedByName || "--",
+          emrDoctorInfoFromEMR?.qualification || "--",
+          emrDoctorInfoFromEMR?.registrationId || "--",
+          "Radiology",
+        ];
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        doc.setTextColor(0, 0, 0);
+
+        // Draw each line from bottom up to keep above footer
+        for (let i = docLines.length - 1; i >= 0; i--) {
+          const line = docLines[i];
+          const y = baseY - (docLines.length - 1 - i) * 6;
+          doc.text(line, rightX, y, { align: "right" });
+        }
+      };
+
       const headerEndY = addHeader();
 
       const drawCustomerInfoTables = (headerEndY: number) => {
         const pageHeight = doc.internal.pageSize.getHeight();
         const pageWidth = doc.internal.pageSize.getWidth();
         const marginX = 10;
-        const footerBuffer = 40; // Adjust based on footer height
+        const footerBuffer = status ? 40 : 10;
         const tableWidth = (pageWidth - marginX * 2) / 2;
-        const startY = headerEndY - 1;
+        const startY = headerEndY + 2;
 
         let leftTableFinalY = startY;
         let rightTableFinalY = startY;
 
-        const estimatedTableHeight = 60; // Conservative estimate for both tables
-
+        const estimatedTableHeight = 60;
         if (startY + estimatedTableHeight > pageHeight - footerBuffer) {
           doc.addPage();
-          // If you have headers/footers, redraw here
           addHeader();
           addFooter(footerBuffer);
         }
-        let leftBodyInfo: any = [
+
+        const leftBodyInfo = [
           [
-            "Name:",
-            radiologyData?.customerInfo?.appUserInfo?.fullName
-              ? radiologyData?.customerInfo?.appUserInfo?.fullName
+            "Patient Name",
+            getValue(radiologyData?.customerInfo?.appUserInfo?.fullName),
+          ],
+          [
+            "UHID/MR No",
+            getValue(radiologyData?.customerInfo?.appUserDisplayId),
+          ],
+          [
+            "Age/Gender",
+            `${getAgeFromEpoch(
+              dateNew(radiologyData?.customerInfo?.appUserInfo?.dobInEpoch || 0)
+            )} / ${radiologyData?.customerInfo?.appUserInfo?.gender || "--"}`,
+          ],
+          ["Visit ID", getValue(radiologyData?.orderInfo?.visitDisplayId)],
+          ["Reffered By", getValue(radiologyData?.referralInfo?.referralName)],
+        ];
+
+        const rightBodyInfo = [
+          [
+            "Printed On",
+            moment(
+              radiologyData?.reportNotes?.[
+                radiologyData?.reportNotes?.length - 1
+              ]?.updatedAt * 1000
+            ).format("DD-MM-YYYY hh:mm A"),
+          ],
+          ["Department", "Radiology"],
+          [
+            "Advised/Pres Doctor",
+            radiologyData?.prescribedInfo?.doctorName
+              ? radiologyData?.prescribedInfo?.doctorName
               : "--",
           ],
           [
-            "Age / Gender:",
-            `${
-              radiologyData?.customerInfo?.appUserInfo?.dobInEpoch
-                ? getAgeFromEpoch(
-                    dateNew(
-                      radiologyData?.customerInfo?.appUserInfo?.dobInEpoch
-                    )
-                  )
-                : "0"
-            } / ${
-              radiologyData?.customerInfo?.appUserInfo.gender
-                ? radiologyData?.customerInfo?.appUserInfo?.gender
-                : "--"
-            }`,
-          ],
-          [
-            "Contact No:",
-            radiologyData?.customerInfo?.appUserInfo?.mobileNumber
-              ? radiologyData?.customerInfo?.appUserInfo?.mobileNumber
+            "Qualification",
+            emrResourceInfoFromEMR?.qualification
+              ? emrResourceInfoFromEMR?.qualification
               : "--",
           ],
           [
-            "UHID:",
-            radiologyData?.customerInfo?.appUserDisplayId
-              ? radiologyData?.customerInfo?.appUserDisplayId
-              : "--",
-          ],
-          [
-            "Address:",
-            radiologyData?.customerInfo?.appUserInfo?.temporaryAddress?.address
-              ?.address !== "undefined"
-              ? radiologyData?.customerInfo?.appUserInfo?.temporaryAddress
-                  ?.address
+            "Registration No.",
+            emrResourceInfoFromEMR?.registrationId
+              ? emrResourceInfoFromEMR?.registrationId
               : "--",
           ],
         ];
@@ -259,29 +290,21 @@ const RadiologyPrint = ({
           startY,
           margin: { left: marginX },
           tableWidth,
-          body: [...leftBodyInfo],
+          body: leftBodyInfo,
           theme: "plain",
           styles: {
-            fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 5 : 8,
-            lineWidth: 0,
-            cellPadding: 0, // <<< Tight layout
-            overflow: "linebreak",
+            fontSize: 8,
+            lineWidth: 0.1,
+            cellPadding: 1.5,
             valign: "top",
           },
           bodyStyles: {
-            fillColor: false,
             textColor: [0, 0, 0],
             fontStyle: "normal",
           },
           columnStyles: {
-            0: { cellWidth: 30 },
+            0: { fontStyle: "bold", cellWidth: 45 },
           },
-          didParseCell(data: any) {
-            if (data.section === "body" && data.column.index === 0) {
-              data.cell.styles.fontStyle = "bold";
-            }
-          },
-          showHead: "firstPage",
           didDrawPage: () => {
             leftTableFinalY = doc.lastAutoTable.finalY;
           },
@@ -291,74 +314,142 @@ const RadiologyPrint = ({
           startY,
           margin: { left: marginX + tableWidth },
           tableWidth,
-          body: [
-            [
-              "Bill No:",
-              radiologyData?.orderBillId ? radiologyData?.orderBillId : "--",
-            ],
-            [
-              "Bill/Reg Date:",
-              formatUnixToDDMMYYYYWithTime(
-                radiologyData?.metaInfo?.createdAt || radiologyData?.createdAt
-              ),
-            ],
-            [
-              "Referred By:",
-              radiologyData?.referralInfo?.referralName ||
-              radiologyData?.referralInfo?.referralName
-                ? radiologyData?.referralInfo?.referralName ||
-                  radiologyData?.referralInfo?.referralName
-                : "--",
-            ],
-            [
-              "Prescribed Doctor:",
-              radiologyData?.prescribedInfo?.doctorName
-                ? radiologyData?.prescribedInfo?.doctorName
-                : "--",
-            ],
-            [
-              "Emp No/ Auth Code:",
-              radiologyData?.employerInfo?.employeeId
-                ? radiologyData?.employerInfo?.employeeId
-                : "--",
-            ],
-            [
-              "Center:",
-              radiologyData?.facilityInfo?.facilityName ||
-              radiologyData?.facilityInfo?.facilityName
-                ? radiologyData?.facilityInfo?.facilityName ||
-                  radiologyData?.facilityInfo?.facilityName
-                : "--",
-            ],
-          ],
+          body: rightBodyInfo,
+          theme: "plain",
           styles: {
-            fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 5 : 8,
-            lineWidth: 0,
-            cellPadding: 0, // <<< Tight layout
-            overflow: "linebreak",
+            fontSize: 8,
+            lineWidth: 0.1,
+            cellPadding: 1.5,
             valign: "top",
           },
           bodyStyles: {
-            fillColor: false,
             textColor: [0, 0, 0],
             fontStyle: "normal",
           },
-          theme: "plain",
-          didParseCell(data: any) {
-            if (data.section === "body" && data.column.index === 0) {
-              data.cell.styles.fontStyle = "bold";
-            }
+          columnStyles: {
+            0: { fontStyle: "bold", cellWidth: 45 },
           },
-          showHead: "firstPage",
           didDrawPage: () => {
             rightTableFinalY = doc.lastAutoTable.finalY;
           },
         });
 
-        return Math.max(leftTableFinalY || 0, rightTableFinalY + 4 || 0);
+        const afterTableY =
+          Math.max(leftTableFinalY || 0, rightTableFinalY) + 4;
+
+        // Centered Title: "DEPARTMENT OF CLINICAL PATHOLOGY"
+        const title = "DEPARTMENT OF RADIOLOGY";
+        const textWidth = 51.540833333333325; // doc.getTextWidth(title) || 0;
+        const centerX = pageWidth / 2;
+        const adjustedX = centerX - textWidth / 2;
+        const adjustedY = Number(afterTableY) + 1;
+        if (!isNaN(adjustedX) && !isNaN(adjustedY)) {
+          doc.setFontSize(10);
+          doc.setFont("helvetica", "bold");
+          doc.text(title, adjustedX, adjustedY);
+          doc.setLineWidth(0.5);
+          doc.line(10, adjustedY + 1, pageWidth - 10, adjustedY + 1);
+        }
+
+        return afterTableY + 6;
       };
 
-      const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
+      const getValue = (val: any) => (val ? val : "--");
+
+      const drawReportMainContent = (startY: number) => {
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const centerX = pageWidth / 2;
+        let currentY = startY;
+
+        // 1. Watermark: Provisional Report (only if not signed off)
+        if (radiologyData?.status !== "report_signed_off") {
+          doc.setFontSize(40);
+          doc.setTextColor(200);
+          doc.setFont("helvetica", "bold");
+          doc.text("Provisional Report", centerX, pageHeight / 2 + 10, {
+            angle: 45,
+            align: "center",
+          });
+        }
+
+        // 2. Notes Section
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(0, 0, 0);
+
+        let notesText = "No Reports Available";
+        if (radiologyData?.reportNotes?.length > 0) {
+          const latestNote =
+            radiologyData.reportNotes[radiologyData.reportNotes.length - 1];
+          if (latestNote?.notes) {
+            notesText = htmlToPlainText(latestNote.notes);
+          }
+        }
+
+        const wrappedNotes = doc.splitTextToSize(notesText, pageWidth - 20);
+        wrappedNotes.forEach((line: any) => {
+          if (currentY > pageHeight - (status ? 40 : 10)) {
+            doc.addPage();
+            addHeader();
+            const afterTablesY = drawCustomerInfoTables(headerEndY);
+            if (radiologyData?.status !== "report_signed_off") {
+              doc.setFontSize(40);
+              doc.setTextColor(200);
+              doc.setFont("helvetica", "bold");
+              doc.text("Provisional Report", centerX, pageHeight / 2 + 10, {
+                angle: 45,
+                align: "center",
+              });
+            }
+            currentY = afterTablesY;
+          }
+          doc.setFontSize(10);
+          doc.setFont("helvetica", "normal");
+          doc.setTextColor(0, 0, 0);
+          doc.text(line, 10, currentY);
+          currentY += 10; // Adjust based on font size
+        });
+        // 3. "---End Of The Report---"
+        let footerHt = status ? 40 : 0;
+        if (currentY > pageHeight - footerHt) {
+          doc.addPage();
+          addHeader();
+          const afterTablesY = drawCustomerInfoTables(headerEndY);
+          if (radiologyData?.status !== "report_signed_off") {
+            doc.setFontSize(40);
+            doc.setTextColor(200);
+            doc.setFont("helvetica", "bold");
+            doc.text("Provisional Report", centerX, pageHeight / 2 + 10, {
+              angle: 45,
+              align: "center",
+            });
+          }
+          currentY = afterTablesY;
+        }
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("---End Of The Report---", centerX, currentY + 10, {
+          align: "center",
+        });
+
+        return currentY + 10; // return Y for further content
+      };
+
+      const afterTablesY = drawCustomerInfoTables(headerEndY);
+      const finalY = drawReportMainContent(afterTablesY);
+      const pageHeight = doc.internal.pageSize.getHeight();
+      if (finalY + (status ? 40 : 10) > pageHeight - (status ? 40 : 10)) {
+        doc.addPage();
+        addHeader();
+        const afterTablesY = drawCustomerInfoTables(headerEndY);
+        addFooter(status ? 40 : 10);
+      } else {
+        addFooter(status ? 40 : 10);
+      }
+      const pdfBlob = doc.output("blob");
+      const url = URL.createObjectURL(pdfBlob);
+      window.open(url, "_blank");
     } catch (error: any) {
       console.error("Failed to generate PDF:", error);
     }
@@ -483,7 +574,7 @@ const RadiologyPrint = ({
     <Button
       loading={loading}
       onClick={() => handleGeneratePDF("A4 portrait")}
-      className="float inline-flex w-full p-2 text-white font-semibold rounded-md bg-blue-700 border-blue-700"
+      className="float inline-flex w-full p-2 h-max text-white font-semibold rounded-md bg-blue-700 border-blue-700"
     >
       {printText}
     </Button>
