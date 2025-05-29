@@ -386,6 +386,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     if (router.query?.registrationType === "newBookAppointment") {
       bookAppointmentDetails();
     }
+    let preferences = preferencesList?.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+    if (preferences?.preferenceInfo?.userMobileNumber?.isEnabled) {
+      setDisabled(false);
+    }
     // templateFunc()     uncomment when consent from comes from IAM preferences
     declaringSchema();
   }, [getScopes?.length, router.query?.registrationType]);

@@ -2,7 +2,6 @@ import Invoicepdf from "../../components/Print/InvoicePdf";
 import ordersService from "../../services/orders.service";
 import creditNoteService from "../../services/creditNote.service";
 import moment from "moment";
-import { useAppSelector } from "../../redux/hooks";
 import iamService from '../../services/iam.service';
 import { LineItemStatus } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
@@ -38,15 +37,15 @@ export const getServerSideProps=async(context: any)=> {
   let usersignature;
   let objOrderData;
   let cancelledItemsFromOrders = false;
-  let invoiceData;
-  let hasConsultation;
+  let invoiceData: any = {};
+  let hasConsultation: boolean = false;
   let headerPref;
   let footerPref;
   let sum = 0;
   let creditNote;
   let creditNoteLineItemData;
   let totalCreditAmt=0;
-  let printFormat = 'A4 portrait';
+  let printFormat = context?.query?.format ? context?.query?.format.replace("%20", " ") : "A5 landscape";
 
   await ordersService.getOrderByOrderId(context.query?.orderId, context.query?.facilityId,
       //loggedInUser?.decodedTokenInfo?.facility?.facilityId,
@@ -78,7 +77,9 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.INVOICE_PRINTER_CONFIG,
     context.query?.authToken, context.query?.facilityId
   );
-  printFormat = printScopes?.preferenceInfo?.printerFormat || 'A4 portrait';
+  if (!context?.query?.format) {
+    printFormat = printScopes?.preferenceInfo?.printerFormat || ('A5 landscape');
+  }
   // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo;
   footerPref = getScopes?.preferenceInfo?.footerLogo;
@@ -86,21 +87,25 @@ export const getServerSideProps=async(context: any)=> {
   await ordersService
     .getInvoiceByOrderIdwithToken(context.query?.orderId, context.query?.authToken)
     .then((response: any) => {
-      let date = response?.data?.invoice?.createdAt;
-      var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
-      let unixdata = new Date(dateString).setMinutes(
-        new Date(dateString).getMinutes() + 330
-      );
-      response.data.invoice.createdAt = new Date(dateString).setMinutes(
-        new Date(dateString).getMinutes() + 330
-      )
-      invoiceData = response?.data?.invoice;
-
-      if (response && response.data && response.data.invoice) {
-        const { invoice } = response.data;
-
-        if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
-          hasConsultation = invoice?.lineItems?.some((item: any) => item?.itemType === "consultation" && item?.careProviderInfo?.visitType === "main");
+      let invocieData = response?.data?.invoice;
+      console.log(invocieData, "invocieDatainvocieData")
+      if (invocieData) {
+        let date = response?.data?.invoice?.createdAt;
+        var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
+        let unixdata = new Date(dateString).setMinutes(
+          new Date(dateString).getMinutes() + 330
+        );
+        response.data.invoice.createdAt = new Date(dateString).setMinutes(
+          new Date(dateString).getMinutes() + 330
+        )
+        invoiceData = response?.data?.invoice;
+  
+        if (response && response.data && response.data.invoice) {
+          const { invoice } = response.data;
+  
+          if (Array.isArray(invoice.lineItems) && invoice.lineItems.length > 0) {
+            hasConsultation = invoice?.lineItems?.some((item: any) => item?.itemType === "consultation" && item?.careProviderInfo?.visitType === "main");
+          }
         }
       }
     })
