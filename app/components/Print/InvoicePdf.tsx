@@ -435,8 +435,8 @@ const Invoicepdf = ({ userSignature, objOrderData,
       text-align: right;
   }
 
-  .font-serif {
-      font-family: serif;
+  .font-Bahnschrift {
+      font-family: Bahnschrift;
   }
 
   .text-gray-600 {
@@ -480,7 +480,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-6 print:pt-6 font-serif">
+                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-6 print:pt-6 font-Bahnschrift">
                           {headingName}
                         </div>
                       </div>
@@ -489,71 +489,71 @@ const Invoicepdf = ({ userSignature, objOrderData,
                       <div className="flex justify-between">
                         <div className="flex gap-2">
                           <div className="">
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Name
                             </div>
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift break-after-column font-semibold lg:text-xs print:text-[.5rem]">
                               Age/Gender
                             </div>
-                            <div className="font-serif font-semibold lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift font-semibold lg:text-xs print:text-[.5rem]">
                               Contact No.
                             </div>
-                            <div className="font-serif break-all font-semibold lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift break-all font-semibold lg:text-xs print:text-[.5rem]">
                               UHID
                             </div>
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
+                              <div className="font-Bahnschrift break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Corporate
                               </div>
                             ) : null}
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif break-words font-semibold lg:text-xs print:text-[.5rem]">
+                              <div className="font-Bahnschrift break-words font-semibold lg:text-xs print:text-[.5rem]">
                                 Plan
                               </div>
                             ) : null}
-                            <div className="font-serif break-after-column font-semibold lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift break-after-column font-semibold lg:text-xs print:text-[.5rem]">
                               Address
                             </div>
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
 
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
+                              <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
+                              <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             ) : null}
-                            <div className="font-serif  lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift  lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] break-words capitalize font-Bahnschrift">
                               {invoiceData?.customerInfo?.fullName
                                 ? invoiceData?.customerInfo?.fullName
                                 : "--"}
                             </div>
-                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
+                            <div className="lg:text-xs print:text-[.5rem]  font-Bahnschrift">
                               {invoiceData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(invoiceData?.customerInfo?.appUserInfo?.dob) :
                                 invoiceData?.customerInfo?.dobInEpoch ? getAgeFromEpoch(
                                   dateNew(invoiceData?.customerInfo?.dobInEpoch)
@@ -564,20 +564,20 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 ? invoiceData?.customerInfo?.gender
                                 : "--"}{" "}
                             </div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {invoiceData?.customerInfo?.phone
                                 ? invoiceData?.customerInfo?.phone
                                 : "--"}
                             </div>
 
-                            <div className="lg:text-xs print:text-[.5rem]  font-serif">
+                            <div className="lg:text-xs print:text-[.5rem]  font-Bahnschrift">
                               {invoiceData?.customerInfo?.appUserDisplayId
                                 ? invoiceData?.customerInfo?.appUserDisplayId
                                 : "--"}
                             </div>
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] line-clamp-1 w-80 break-words uppercase font-Bahnschrift">
                                 {objOrderData?.employerInfo?.employerName
                                   ? objOrderData?.employerInfo?.employerName
                                   : "--"}
@@ -585,7 +585,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             ) : null}
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? (
-                              <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] uppercase break-words w-96 font-Bahnschrift">
                                 {objOrderData?.lineItems?.[0]?.agreementInfo
                                   ?.aggrementName
                                   ? objOrderData?.lineItems?.[0]?.agreementInfo
@@ -595,7 +595,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                               </div>
                             ) : null}
 
-                            <div className="lg:text-xs print:text-[.5rem] capitalize font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] capitalize font-Bahnschrift">
                               {" "}
                               {(invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location && invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location?.trim() !== "") ?
                                 invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.location + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.area + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.city + "," + invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.state :
@@ -606,62 +606,62 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         </div>
                         <div className="pr-6 flex gap-2">
                           <div>
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Bill No.
                             </div>
-                            <div className="font-semibold break-after-column lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold break-after-column lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Bill/Reg Date
                             </div>
-                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold break-after-avoid lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Referred by
                             </div>
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <div className="font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Prescribed Doctor
                               </div>
                             )}
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Emp No/Auth Code
                             </div>
-                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Center
                             </div>
                           </div>
                           <div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="font-serif lg:text-xs print:text-[.5rem]">
+                              <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                                 :
                               </div>
                             )}
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
-                            <div className="font-serif lg:text-xs print:text-[.5rem]">
+                            <div className="font-Bahnschrift lg:text-xs print:text-[.5rem]">
                               :
                             </div>
                           </div>
                           <div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {objOrderData?.orderBillId
                                 ? objOrderData?.orderBillId
                                 : "--"}
                             </div>
 
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {moment(invoiceData?.createdAt).format("lll")}
                             </div>
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {" "}
                               {invoiceData?.referralInfo?.referralName
                                 ? invoiceData?.referralInfo?.referralName
@@ -669,20 +669,20 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             </div>
                             {objOrderData?.orderType ===
                               MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                              <div className="lg:text-xs print:text-[.5rem] font-serif">
+                              <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 {objOrderData?.prescribedInfo?.doctorName
                                   ? objOrderData?.prescribedInfo?.doctorName
                                   : "--"}
                               </div>
                             )}
-                            <div className="lg:text-xs print:text-[.5rem] font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {objOrderData?.employerInfo?.employeeId
                                 ? objOrderData?.employerInfo?.employeeId
                                 : "--"}
                             </div>
 
 
-                            <div className="lg:text-xs print:text-[.5rem] w-40 font-serif">
+                            <div className="lg:text-xs print:text-[.5rem] w-40 font-Bahnschrift">
                               {invoiceData?.facilityInfo?.facilityName
                                 ? invoiceData?.facilityInfo?.facilityName
                                 : "--"}
@@ -694,29 +694,29 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         <table className="w-full ">
                           <thead className=" border-t-2 border-b-2 border-gray-800">
                             <tr>
-                              <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
+                              <th className="font-Bahnschrift font-semibold lg:text-xs print:text-[.5rem] pt-1 pb-1 lg:text-xs print:text-[.5rem]">
                                 #
                               </th>
-                              <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" font-semibold pl-1  break-words text-left lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Department
                               </th>
-                              <th className=" break-words pl-1 text-left font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" break-words pl-1 text-left font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Description of Service
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 SAC Code
                               </th>
-                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Qty
                               </th>
-                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Rate
                               </th>
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Gross Value
                               </th>
 
-                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Discount
                               </th>
 
@@ -724,32 +724,32 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 MedexOrderType.CORPORATE_AGREEMENT ? (
                                 <th
                                   scope="col"
-                                  className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
+                                  className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift"
                                 >
                                   Sponsored Amt(%)
                                 </th>
                               ) : null}
-                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" text-right pl-3 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Tax
                               </th>
                               {/* {invoiceData?.lineItems?.taxGroup?.taxes?.map((taxItem: any, index: number) => (
-                      <th className="pl-3 font-semibold text-s font-serif">
+                      <th className="pl-3 font-semibold text-s font-Bahnschrift">
                       {taxItem.taxType}
                     </th>
                     ))} */}
-                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 CGST Rate
                               </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 CGST Amt
                               </th>
-                              <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 SGST/UTGST Rate
                               </th>
-                              <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 SGST/UTGST Amt
                               </th>
-                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                              <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                 Net Value
                               </th>
                             </tr>
@@ -758,29 +758,29 @@ const Invoicepdf = ({ userSignature, objOrderData,
                             {invoiceData?.lineItems?.map(
                               (item: any, index: number) => (
                                 <tr key={index}>
-                                  <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
+                                  <td className=" lg:text-xs print:text-[.5rem] font-Bahnschrift text-center">
                                     {index + 1}
                                   </td>
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-serif">
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-left font-Bahnschrift">
                                     {item?.chargeHeadInfo?.chargeHeadName
                                       ? item?.chargeHeadInfo?.chargeHeadName
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-serif">
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-left font-Bahnschrift">
                                     {item?.itemName
                                       ? underscoreWordBreak(item?.itemName)
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
+                                  <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-Bahnschrift">
                                     {item?.group?.sacNumber
                                       ? item?.group?.sacNumber
                                       : "--"}
                                   </td>
-                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
+                                  <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                     {item?.quantity ? item?.quantity : "--"}
                                   </td>
 
-                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
+                                  <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                     {" "}
                                     {isFloat(item?.unitPrice)
                                       ? Number(item?.unitPrice).toFixed(2)
@@ -788,7 +788,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       "0.00"}
                                   </td>
                                   {
-                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {isFloat(
                                         item?.unitPrice * item?.quantity -
                                         (item?.priceAfterDiscount
@@ -812,7 +812,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                     </td>
                                   }
 
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                     {isFloat(
                                       item?.discountAmount
                                     )
@@ -828,7 +828,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
 
                                   {objOrderData?.orderType ===
                                     MedexOrderType.CORPORATE_AGREEMENT ? (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {isFloat(item?.sponsorshipAmount)
                                         ? Number(
                                           item?.sponsorshipAmount
@@ -841,7 +841,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       </span>
                                     </td>
                                   ) : null}
-                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                  <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                     {isFloat(
                                       item?.taxAfterDiscount
                                         ? item?.taxAfterDiscount
@@ -866,7 +866,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       item?.taxGroup?.taxes.length -
                                       item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {
                                           item?.taxGroup?.taxes[
                                             item?.taxGroup?.taxes.length -
@@ -876,12 +876,12 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         %
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -893,16 +893,16 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                       item?.taxGroup?.taxes.length -
                                       item?.taxGroup?.taxes.length
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {caclculateCGSTAmt(item)}
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -916,7 +916,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {" "}
                                         {
                                           item?.taxGroup?.taxes[
@@ -928,13 +928,13 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         %
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {" "}
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {"0.00"}
                                     </td>
                                   )}
@@ -948,22 +948,22 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         ? item?.taxGroup?.taxes.length - 1
                                         : item?.taxGroup?.taxes.length - 2
                                     ].taxPercentage ? (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {" "}
                                         {calculateSGSTAmt(item)}
                                       </td>
                                     ) : (
-                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                      <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                         {" "}
                                         {"0.00"}
                                       </td>
                                     )
                                   ) : (
-                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                    <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                       {"0.00"}
                                     </td>
                                   )}
-                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
+                                  <td className="pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift text-right">
                                     {isFloat(
                                       Number(
                                         item?.totalAfterDiscount
@@ -1003,36 +1003,36 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         // &&
                         // !ordersData?.isComingFromValueTransfer
                         <div className="pt-3">
-                          {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-serif">
+                          {/* <div className="font-semibold pl-1 lg:text-s print:text-xs font-Bahnschrift">
                             Cancelled Items
                           </div> */}
                           <table className="w-full">
                             <thead className=" border-t-2 border-b-2 border-gray-800">
                               <tr>
-                                <th className="font-serif font-semibold lg:text-xs print:text-[.5rem] pb-1 lg:text-xs print:text-[.5rem]">
+                                <th className="font-Bahnschrift font-semibold lg:text-xs print:text-[.5rem] pb-1 lg:text-xs print:text-[.5rem]">
                                   #
                                 </th>
-                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" font-semibold pl-1  break-words text-center lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Department
                                 </th>
-                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" break-words pl-1 text-center font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Cancelled Items
                                 </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   SAC Code
                                 </th>
-                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" font-semibold pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Qty
                                 </th>
-                                <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Rate
                                 </th>
-                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Gross Value
                                 </th>
                                 {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                  <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                  <th className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                     Discount
                                   </th>
                                 )}
@@ -1040,27 +1040,27 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
                                   <th
                                     scope="col"
-                                    className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-serif"
+                                    className="  text-right pl-1  font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift"
                                   >
                                     Sponsored Amt(%)
                                   </th>
                                 ) : null}
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Tax
                                 </th>
-                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className=" text-right pl-1 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   CGST Rate
                                 </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   CGST Amt
                                 </th>
-                                <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-serif">
+                                <th className="pl-1 break-words font-semibold  text-right  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   SGST/UTGST Rate
                                 </th>
-                                <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-serif">
+                                <th className="pl-1 break-words font-semibold text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   SGST/UTGST Amt
                                 </th>
-                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-serif">
+                                <th className="pl-1  text-right font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                   Net Value
                                 </th>
                               </tr>
@@ -1071,10 +1071,10 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   <>
                                     {item?.status === "cancelled" ? (
                                       <tr key={index}>
-                                        <td className=" lg:text-xs print:text-[.5rem] font-serif text-center">
+                                        <td className=" lg:text-xs print:text-[.5rem] font-Bahnschrift text-center">
                                           {index + 1}
                                         </td>
-                                        <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-serif">
+                                        <td className="pl-1  lg:text-xs print:text-[.5rem] break-words text-center font-Bahnschrift">
                                           {/* {item?.itemDescription ===
                                           "Registration"
                                             ? "Registration" || item?.itemDescription
@@ -1093,7 +1093,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                               ?.chargeHeadName
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words  text-center font-Bahnschrift">
                                           {/* {item?.itemName ? (item?.itemName): "--"} */}
                                           {item?.itemName
                                             ? underscoreWordBreak(
@@ -1101,18 +1101,18 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                             )
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-serif">
+                                        <td className="pl-1 lg:text-xs print:text-[.5rem] break-words text-center font-Bahnschrift">
                                           {item?.group?.sacNumber
                                             ? item?.group?.sacNumber
                                             : "--"}
                                         </td>
-                                        <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-serif">
+                                        <td className="pl-1 text-center lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                           {item?.quantity
                                             ? item?.quantity
                                             : "--"}
                                         </td>
 
-                                        <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-serif">
+                                        <td className="pl-1 text-right  lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                           {" "}
                                           {isFloat(item?.unitPrice)
                                             ? Number(item?.unitPrice).toFixed(2)
@@ -1120,7 +1120,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                             "0.00"}
                                         </td>
                                         {
-                                          <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1  text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {isFloat(
                                               item?.unitPrice * item?.quantity -
                                               (item?.priceAfterDiscount
@@ -1149,7 +1149,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         }
                                         {objOrderData?.orderType ===
                                           MedexOrderType.CORPORATE_AGREEMENT ? null : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {isFloat(
                                               item?.price -
                                               item?.priceAfterDiscount
@@ -1169,7 +1169,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                         )}
                                         {objOrderData?.orderType ===
                                           MedexOrderType.CORPORATE_AGREEMENT ? (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {isFloat(item?.sponsorshipAmount)
                                               ? Number(
                                                 item?.sponsorshipAmount
@@ -1187,7 +1187,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                             </span>
                                           </td>
                                         ) : null}
-                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                        <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                           {isFloat(
                                             item?.taxAfterDiscount
                                               ? item?.taxAfterDiscount
@@ -1212,7 +1212,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                             item?.taxGroup?.taxes.length -
                                             item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {
                                                 item?.taxGroup?.taxes[
                                                   item?.taxGroup?.taxes.length -
@@ -1222,12 +1222,12 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                               %
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1239,16 +1239,16 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                             item?.taxGroup?.taxes.length -
                                             item?.taxGroup?.taxes.length
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {caclculateCGSTAmt(item)}
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1262,7 +1262,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                               ? item?.taxGroup?.taxes.length - 1
                                               : item?.taxGroup?.taxes.length - 2
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {" "}
                                               {
                                                 item?.taxGroup?.taxes[
@@ -1277,13 +1277,13 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                               %
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {" "}
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {"0.00"}
                                           </td>
                                         )}
@@ -1297,22 +1297,22 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                               ? item?.taxGroup?.taxes.length - 1
                                               : item?.taxGroup?.taxes.length - 2
                                           ].taxPercentage ? (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {" "}
                                               {calculateSGSTAmt(item)}
                                             </td>
                                           ) : (
-                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                            <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                               {" "}
                                               {"0.00"}
                                             </td>
                                           )
                                         ) : (
-                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-serif">
+                                          <td className="pl-1 text-right lg:text-xs print:text-[.5rem] font-Bahnschrift">
                                             {"0.00"}
                                           </td>
                                         )}
-                                        <td className="pl-1  lg:text-xs print:text-[.5rem] font-serif text-right">
+                                        <td className="pl-1  lg:text-xs print:text-[.5rem] font-Bahnschrift text-right">
                                           {isFloat(
                                             Number(
                                               item?.totalAfterDiscount > 0
@@ -1345,16 +1345,16 @@ const Invoicepdf = ({ userSignature, objOrderData,
                           <div className="flex">
                             {invoiceData?.payments?.length ? (
                               <>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 pr-5 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift border-b-2 pr-5 border-gray-800">
                                   Payments
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift border-b-2 ml-3 lg:pr-16 print:pr-20 border-gray-800">
                                   Receipt No
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift border-b-2 lg:pr-16 print:pr-14 ml-4 border-gray-800">
                                   Mode
                                 </div>
-                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-serif border-b-2 ml-2 pr-5 border-gray-800">
+                                <div className="border-t-2 font-semibold lg:text-xs print:text-[.5rem] font-Bahnschrift border-b-2 ml-2 pr-5 border-gray-800">
                                   Amount
                                 </div>
                               </>
@@ -1362,29 +1362,29 @@ const Invoicepdf = ({ userSignature, objOrderData,
                           </div>
                           {invoiceData?.payments?.length ? (
                             <>
-                              <div className=" lg:text-xs print:text-[.5rem] font-serif font-semibold text-left">
+                              <div className=" lg:text-xs print:text-[.5rem] font-Bahnschrift font-semibold text-left">
                                 Settlement
                               </div>
                               {invoiceData?.payments?.map(
                                 (data: any, idx: any) => (
                                   <div key={idx} className="flex mt-2">
-                                    <div className=" lg:text-xs print:text-[.5rem] font-serif text-left">
+                                    <div className=" lg:text-xs print:text-[.5rem] font-Bahnschrift text-left">
                                       {dateNew(data?.paymentDate)
                                         ? dateNew(data?.paymentDate)
                                         : "-"}
                                     </div>
-                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-36 lg:text-xs print:text-[.5rem] font-serif text-left">
+                                    <div className="lg:pl-8 print:pl-8 lg:w-40 print:w-36 lg:text-xs print:text-[.5rem] font-Bahnschrift text-left">
                                       {data?.paymentDisplayId
                                         ? data?.paymentDisplayId
                                         : "--"}
                                     </div>
-                                    <div className="lg:w-20 print:w-16  pl-4 lg:text-xs print:text-[.5rem] break-words font-serif text-left">
+                                    <div className="lg:w-20 print:w-16  pl-4 lg:text-xs print:text-[.5rem] break-words font-Bahnschrift text-left">
                                       {data?.paymentMethod ===
                                         "medex_patientDeposit"
                                         ? "Deposit"
                                         : data?.paymentMethod || "--"}
                                     </div>
-                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.5rem] font-serif text-right">
+                                    <div className="lg:pl-2 w-20  justify-end lg:text-xs print:text-[.5rem] font-Bahnschrift text-right">
                                       {isFloat(
                                         Number(data?.paymentAmount / 100)
                                       )
@@ -1405,78 +1405,78 @@ const Invoicepdf = ({ userSignature, objOrderData,
                           <div className="flex">
                             <div className="flex">
                               <div className="">
-                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                   Bill Amount
                                 </div>
 
 
-                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                   Total Discount
                                 </div>
 
                                 {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Corporate Due
                                   </div>
                                 ) : null}
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4 font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4 font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Patient Payment
                                   </div>
                                 ) : null}
                                 {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Patient Due
                                   </div>
                                 ) : null}
 
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem] text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Credited Amount
                                   </div>
                                 ) : null}
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Amount Paid
                                   </div>
                                 ) : null}
                               </div>
                               <div className="">
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                   :
                                 </div>
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                   :
                                 </div>
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                  <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                     :
                                   </div>
                                 ) : null}
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                  <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                     :
                                   </div>
                                 ) : null}
                                 {/* {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? ( */}
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                   :
                                 </div>
-                                <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                   :
                                 </div>
                                 {/* ) : null} */}
                                 {creditNote?.length ? (
-                                  <div className="lg:text-xs print:text-[.5rem] font-serif  text-black-800 font-serif font-bold">
+                                  <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift  text-black-800 font-Bahnschrift font-bold">
                                     :
                                   </div>
                                 ) : null}
                               </div>
                               <div>
-                                <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-2 font-bold">
+                                <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-2 font-bold">
                                   {isFloat(Number(invoiceData?.totalAmount))
                                     ? Number(invoiceData?.totalAmount).toFixed(
                                       2
@@ -1489,7 +1489,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 {/* {objOrderData?.orderType !==
                                   MedexOrderType.CORPORATE_AGREEMENT && */}
                                 {(objOrderData?.payments || invoiceData?.payments) ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {creditNote?.length
                                       ? isFloat(
                                         Number(
@@ -1524,7 +1524,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
 
                                 {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
                                         objOrderData?.employerToPay
@@ -1543,7 +1543,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   </div>
                                 ) : null}
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1552,7 +1552,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 ) : null}
                                 {objOrderData?.orderType ===
                                   MedexOrderType.CORPORATE_AGREEMENT ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {isFloat(
                                       Number(
                                         localTotalPaidAmount -
@@ -1570,7 +1570,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   </div>
                                 ) : null}
                                 {objOrderData?.payments || invoiceData?.payments ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {isFloat(Number(localTotalPaidAmount))
                                       ? Number(localTotalPaidAmount).toFixed(2)
                                       : Number(localTotalPaidAmount) + ".00 " ||
@@ -1579,7 +1579,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 ) : null}
                                 {/* credited amount */}
                                 {creditNote?.length ? (
-                                  <div className="lg-text-xs print-text-05rem text-right font-serif text-black-800 ml-4 font-bold">
+                                  <div className="lg-text-xs print-text-05rem text-right font-Bahnschrift text-black-800 ml-4 font-bold">
                                     {isFloat(Number(totalCreditAmt))
                                       ? Number(totalCreditAmt)?.toFixed(2)
                                       : Number(totalCreditAmt) + ".00 " ||
@@ -1592,26 +1592,26 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         </div>
                       </div>
                       <div className="flex justify-between mt-2 break-inside-avoid">
-                        <div className="lg:text-xs print:w-96 print:text-[.5rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
+                        <div className="lg:text-xs print:w-96 print:text-[.5rem] font-Bahnschrift">
+                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-Bahnschrift">
                             Received With Thanks:
                           </span>
                           {invoiceData?.totalAmount ===
                             invoiceData?.totalAmount - localTotalPaidAmount ? (
-                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
+                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               Zero Rupees Only
                             </span>
                           ) : (
-                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
+                            <span className="pl-3 lg:text-xs print:text-[.5rem] font-Bahnschrift">
                               {number2text(Number(localTotalPaidAmount))}
                             </span>
                           )}
                         </div>
-                        <div className="lg:text-xs print:text-[.5rem] font-serif">
-                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">
+                        <div className="lg:text-xs print:text-[.5rem] font-Bahnschrift">
+                          <span className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-Bahnschrift">
                             Authorized Signature
                           </span>
-                          <span className="pl-3 lg:text-xs print:text-[.5rem] font-serif">
+                          <span className="pl-3 lg:text-xs print:text-[.5rem] font-Bahnschrift">
                             (
                             {userSignature?.user_metadata?.fullName
                               ? userSignature?.user_metadata?.fullName
@@ -1640,7 +1640,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            {consultation ? <p className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-serif">Consultation validity is only 7 days from the date of Bill Generation</p> : null}
+            {consultation ? <p className="font-semibold lg:text-xs print:text-[.5rem] text-gray-800 font-Bahnschrift">Consultation validity is only 7 days from the date of Bill Generation</p> : null}
             <div className="flex print:max-h-[6rem] pb-4">
               <img className="print:w-[49rem]" src={footerContentPref} />
             </div>

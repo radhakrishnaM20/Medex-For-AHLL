@@ -2577,6 +2577,7 @@ const RetailBill = () => {
             setDiscretionaryPercentage={setDiscretionaryPercentage}
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            discountApprover={discountApprover}
 
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (

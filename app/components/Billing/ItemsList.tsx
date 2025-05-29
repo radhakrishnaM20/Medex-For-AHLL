@@ -42,7 +42,8 @@ const ItemsList = ({
   setDiscretionaryPercentage,
   discretionaryDiscountable,
   setDiscretionaryDiscountable,
-  setAuthorityApproverForDiscretionary
+  setAuthorityApproverForDiscretionary,
+  discountApprover
 }: any) => {
   const router: NextRouter = useRouter();
   const [show, setShow] = useState(false);
@@ -287,6 +288,7 @@ const ItemsList = ({
           setItemSelectedForValueTransfer={setItemSelectedForValueTransfer}
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           serviceWiseDiscount={serviceWiseDiscount}
+          discountApprover={discountApprover}
         />
       ) : (
         ""
@@ -322,7 +324,7 @@ const ItemsList = ({
           setDiscretionaryPercentage={setDiscretionaryPercentage}
           discretionaryDiscountable={discretionaryDiscountable}
           setDiscretionaryDiscountable={setDiscretionaryDiscountable}
-         
+          discountApprover={discountApprover}
         />
       ) : (
         ""
