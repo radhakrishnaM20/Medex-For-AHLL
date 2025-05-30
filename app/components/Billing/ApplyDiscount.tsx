@@ -1031,7 +1031,7 @@ function ApplyDiscount({
                     data-tip="Select Approvers"
                   >
                     <button
-                      onClick={()=>getApprovers()}
+                      onClick={() => getApprovers()}
                       className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
                     >
                       <svg
@@ -1238,8 +1238,11 @@ function ApplyDiscount({
                     DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
                     DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
                     <div className="mt-2">
+                      {
+                        console.log(apiSchemaData?.discountInfo?.discountInfo?.discountValue, discretionaryPercentage, "discretionaryPercentagediscretionaryPercentage")
+                      }
                       <p className="text-sm text-gray-500 capitalize">
-                        Discount : {apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage}%
+                        Discount : {discretionaryPercentage ? discretionaryPercentage : apiSchemaData?.discountInfo?.discountInfo?.discountValue}%
                       </p>
                     </div>
                   ) : null}

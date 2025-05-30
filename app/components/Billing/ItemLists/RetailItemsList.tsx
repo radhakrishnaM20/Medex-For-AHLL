@@ -181,8 +181,28 @@ const RetailItemsList = ({
       setTableItemData([...newTableItemData]);
       if (
         ApiData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount
+        DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount
       ) {
+        tableItemData?.forEach((items: any) => {
+
+          let objCalculatePercentage = Number(Number(items?.serviceWiseAmount) / (Number(items?.unitPrice) + Number(items?.taxAmount))) * Number(100);
+
+          let discountInfo: any = {
+            isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
+            discountType: DiscountType?.PERCENTAGE,
+            discount: Number(objCalculatePercentage?.toFixed(4)),
+            discountRule: {
+              applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+              applicableToId: items?.itemId,
+              applicableTo: items?.itemName,
+              discountType: DiscountType?.PERCENTAGE,
+              discountValue: Number(objCalculatePercentage?.toFixed(4)),
+              priority: 1
+            }
+          }
+          items.discountInfo = discountInfo;
+        });
         // console.log("applying disc disc")
         // applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
       } else if (discountInfo?.planId) {
@@ -472,7 +492,24 @@ const RetailItemsList = ({
         setAlertMessage("value is exceeded then unit price");
         setAlertMessageStatus(true);
         contest.serviceWiseAmount = 0;
+        let discountInfo: any = {
+          isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0,
+          discountRule: {
+            applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+            applicableToId: contest?.itemId,
+            applicableTo: contest?.itemName,
+            discountType: DiscountType?.PERCENTAGE,
+            discountValue: 0,
+            priority: 1
+          }
+        }
+        contest.discountInfo = discountInfo;
         return;
+
+        //#region 
+
         // contest.serviceWiseAmount = 0;
         // tableItemData?.forEach((items: any) => {
         //   if (
@@ -500,6 +537,8 @@ const RetailItemsList = ({
         //   }
         // });
         // return;
+        //#endregion
+
       } else {
         tableItemData?.forEach((items: any) => {
           if (
@@ -570,29 +609,31 @@ const RetailItemsList = ({
       if (Number(val) > 100) {
         setAlertMessage("value is exceeded then unit price");
         setAlertMessageStatus(true);
-        tableItemData?.forEach((items: any) => {
-          if (
-            items?.itemId === contest?.itemId &&
-            items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
-          ) {
+        contest.serviceWiseAmount = 0;
+        return;
+        // tableItemData?.forEach((items: any) => {
+        //   if (
+        //     items?.itemId === contest?.itemId &&
+        //     items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
+        //   ) {
 
-            let discountInfo: any = {
-              isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
-              discountType: DiscountType?.PERCENTAGE,
-              discount: 0,
-              discountRule: {
-                applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
-                applicableToId: contest?.itemId,
-                applicableTo: contest?.itemName,
-                discountType: DiscountType?.PERCENTAGE,
-                discountValue: 0,
-                priority: 1
-              }
-            }
-            items.serviceWiseAmount = 0;
-            items.discountInfo = discountInfo;
-          }
-        });
+        //     let discountInfo: any = {
+        //       isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+        //       discountType: DiscountType?.PERCENTAGE,
+        //       discount: 0,
+        //       discountRule: {
+        //         applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+        //         applicableToId: contest?.itemId,
+        //         applicableTo: contest?.itemName,
+        //         discountType: DiscountType?.PERCENTAGE,
+        //         discountValue: 0,
+        //         priority: 1
+        //       }
+        //     }
+        //     items.serviceWiseAmount = 0;
+        //     items.discountInfo = discountInfo;
+        //   }
+        // });
 
       } else {
         tableItemData?.forEach((items: any) => {
@@ -741,22 +782,14 @@ const RetailItemsList = ({
         return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
 
       }, 0);
-      console.log(objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
+      console.log(ApiData.discountInfo, objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
       objTotalPercentage = (Number(objTotalPercentage) / Number(ApiData?.totalAmount)) * 100;
       setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
       setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
+      if (ApiData?.discountInfo?.discountInfo?.discountValue) {
+        ApiData.discountInfo.discountInfo.discountValue = Number(objTotalPercentage?.toFixed(4));
+      }
     }
-    // if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
-    //   let objTotalPercentage = tableItemData?.reduce((accumulator: any, items: any) => {
-    //     return Number(accumulator) + Number(items?.discountInfo?.discountType === DiscountType?.PERCENTAGE ? items?.discountInfo?.discount : 0);
-
-    //   }, 0);
-    //   console.log(objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage");
-    //   objTotalPercentage = objTotalPercentage / tableItemData?.length;
-    //   setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
-    //   setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
-    // }
-
   }, [tableItemData]);
 
   useEffect(() => {
