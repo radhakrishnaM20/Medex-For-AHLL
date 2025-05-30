@@ -11,6 +11,8 @@ import {
 } from "../models/MedexOrder";
 import referralService from "../services/referrals.service";
 import PharmacyOrdersService from "../services/pharmacyOrders.service";
+import he from "he";
+import { htmlToText } from "html-to-text";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -204,11 +206,9 @@ export function convertResourceDocToReferrals(data: any[]): any[] {
         state: item?.address?.state || "",
         country: item?.address?.country || "",
       },
-      facilities: [
-        ...item.facilities
-      ],
+      facilities: [...item.facilities],
       metaInfo: {
-        ...item.metaInfo
+        ...item.metaInfo,
       },
       referralDisplayId: item.resourceDisplayId,
       referralName: item.user_metadata.fullName,
@@ -348,12 +348,12 @@ export function lineItemsFormat(data: any) {
         batchInfo: {
           availableQuantity: item?.available_quantity || 0,
           batchNo: item?.batch_no || "",
-          cgst: item?.igst > 0 ? item?.gst_per/2 : item?.cgst,
+          cgst: item?.igst > 0 ? item?.gst_per / 2 : item?.cgst,
           expiryDate: item?.expiry_date || "",
           igst: 0,
           gstPer: Number(item?.gst_per) || 0,
           mrp: item?.mrp || 0,
-          sgst: item?.igst > 0 ? item?.gst_per/2 : item?.sgst,
+          sgst: item?.igst > 0 ? item?.gst_per / 2 : item?.sgst,
           unitCost: item?.unit_cost || 0,
         },
         cancelRequestRaised: false,
@@ -404,7 +404,11 @@ export const getTodayDate = () => {
   return new Date().toISOString().split("T")[0];
 };
 
-export async function convertIntoOrderObj(data: any, referredDoctor?: any, careCenterInfo?: any) {
+export async function convertIntoOrderObj(
+  data: any,
+  referredDoctor?: any,
+  careCenterInfo?: any
+) {
   let obj = {
     agreementInfo: data?.agreementInfo || {},
     amountPaid: data.amountpaid || 0,
@@ -483,10 +487,12 @@ export async function convertIntoOrderObj(data: any, referredDoctor?: any, careC
     const doctorInfo: any = await referralService.listReferrals(
       referredDoctor.label
     );
-    const resourceDocs: any = await referralService.listDoctors(referredDoctor.label);
+    const resourceDocs: any = await referralService.listDoctors(
+      referredDoctor.label
+    );
     let docReferrals = convertResourceDocToReferrals(resourceDocs.data.data);
     let docList = doctorInfo?.data?.referrals || [];
-    docList = [...docReferrals, ...docList]
+    docList = [...docReferrals, ...docList];
     // const docList: any = store.getState().pharmacyOrders.referralDoctors;
     let docData: any = docList.find(
       (item: any) => item.referralName === referredDoctor.label
@@ -538,7 +544,9 @@ export async function convertIntoOrderObj(data: any, referredDoctor?: any, careC
 export async function compareOrderInfo(activeOrder: any) {
   try {
     const pharmacyOrdersService = new PharmacyOrdersService();
-    let orderInfo: any = await pharmacyOrdersService.getOrders({ orderId: activeOrder.orderId });
+    let orderInfo: any = await pharmacyOrdersService.getOrders({
+      orderId: activeOrder.orderId,
+    });
     if (activeOrder.metaInfo.updatedAt !== orderInfo.metaInfo.updatedAt) {
       throw new Error("Invalid Operation. Reload and try again.");
     }
@@ -546,7 +554,7 @@ export async function compareOrderInfo(activeOrder: any) {
     console.error(error);
     throw new Error("Invalid Operation.");
   }
-};
+}
 
 export async function convertOrderObjIntoUserAndOrder(data: any) {
   const pharmacyUsers = new PharmacyUsersService();
@@ -574,9 +582,9 @@ export function roundToTwo(value: number) {
 
 export function toConstantCase(str: string) {
   return str
-    .trim()                     // Remove leading/trailing spaces
-    .replace(/\s+/g, '_')       // Replace spaces with underscores
-    .toUpperCase();             // Convert to uppercase
+    .trim() // Remove leading/trailing spaces
+    .replace(/\s+/g, "_") // Replace spaces with underscores
+    .toUpperCase(); // Convert to uppercase
 }
 
 export const getImageSize = (
@@ -759,43 +767,65 @@ export function returnPaymentType(payment: string) {
   }
 }
 
-
 export const getAgeFromEpoch = (dob: any) => {
-    let monthAge: any;
+  let monthAge: any;
 
-    var currentDate = new Date(dob);
-    if (dob == null || dob == "") {
-      return false;
-    } else {
-      var diffYears = currentDate.getFullYear();
-      var diffMonths = currentDate.getMonth();
-      var diffDays = currentDate.getDate();
+  var currentDate = new Date(dob);
+  if (dob == null || dob == "") {
+    return false;
+  } else {
+    var diffYears = currentDate.getFullYear();
+    var diffMonths = currentDate.getMonth();
+    var diffDays = currentDate.getDate();
 
-      var now = new Date();
-      var currentYear = now.getFullYear();
-      var currentMonth = now.getMonth();
-      var currentDay = now.getDate();
+    var now = new Date();
+    var currentYear = now.getFullYear();
+    var currentMonth = now.getMonth();
+    var currentDay = now.getDate();
 
-      let yearAge = currentYear - diffYears;
+    let yearAge = currentYear - diffYears;
 
-      if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
-      else {
-        yearAge--;
-        monthAge = 12 + currentMonth - diffMonths;
-      }
-
-      if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
-      else {
-        monthAge--;
-        var dateAge = 31 + currentDay - diffDays;
-
-        if (monthAge < 0) {
-          yearAge--;
-        }
-      }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
-      return age;
+    if (currentMonth >= diffMonths) monthAge = currentMonth - diffMonths;
+    else {
+      yearAge--;
+      monthAge = 12 + currentMonth - diffMonths;
     }
-  };
+
+    if (currentDay >= diffDays) var dateAge = currentDay - diffDays;
+    else {
+      monthAge--;
+      var dateAge = 31 + currentDay - diffDays;
+
+      if (monthAge < 0) {
+        yearAge--;
+      }
+    }
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
+      monthAge == -1 ? 11 : monthAge
+    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    return age;
+  }
+};
+
+export function htmlToPlainText(rawHtml: string): any {
+  if (!rawHtml || typeof rawHtml !== "string") return [];
+
+  // Step 1: Decode any encoded HTML
+  const decodedHtml = he.decode(rawHtml);
+
+  // Step 2: Extract each tag block like <h3>...</h3>, <p>...</p>, etc.
+  const tagBlocks = decodedHtml.match(/<[^>]+>[\s\S]*?<\/[^>]+>/g) || [];
+
+  // Step 3: Convert each block into a clean plain text row
+  const rows = tagBlocks
+    .map((tag) =>
+      htmlToText(tag, {
+        wordwrap: false,
+        selectors: [{ selector: "strong", format: "inline" }],
+      }).trim()
+    )
+    .filter((line) => !!line); // remove empty lines
+
+  return rows;
+}
+

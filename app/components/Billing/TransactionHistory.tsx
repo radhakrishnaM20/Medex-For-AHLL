@@ -184,7 +184,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         <a
                           onClick={() => {
-                            setPaymentId(contest?.paymentDisplayId);
+                            setPaymentId(()=>contest?.paymentDisplayId);
                           }}
                           href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
                           target="_blank"
