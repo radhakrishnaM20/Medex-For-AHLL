@@ -59,7 +59,9 @@ function ApplyDiscount({
   selectedAgreement,
   setServiceWiseDiscount, serviceWiseDiscount,
   discretionaryPercentage, setDiscretionaryPercentage,
-  discretionaryDiscountable, setDiscretionaryDiscountable
+  discretionaryDiscountable, setDiscretionaryDiscountable,
+  discretionaryDiscountApprovers,
+  setDiscretionaryDiscountApprovers
 }: any) {
   const [getAllDiscountPlans, setGetAllDiscountPlans] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -74,8 +76,7 @@ function ApplyDiscount({
   const [blobUrl, setBlobUrl] = useState({});
   // const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDiscount] =
   //   useState(false);
-  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
-    useState([]);
+
 
   const [
     totalDiscretionaryDiscountGivenThisMonth,
@@ -139,6 +140,7 @@ function ApplyDiscount({
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
       setIsSelectedDiscretionaryDisocunt(() => true);
     }
+
     // alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
     // console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
@@ -465,6 +467,7 @@ function ApplyDiscount({
     setDiscountInfo(() => { });
     if (clearType === true) {
       setSelectedDiscountType(() => "");
+      setServiceWiseDiscount((serviceWiseDiscount: any) => ({ ...serviceWiseDiscount, serviceWiseType: "", discountMode: 0 }))
     }
 
     setDiscountApprover()
@@ -493,7 +496,6 @@ function ApplyDiscount({
               objItemsFromRC?.[0]?.sku?.discountPercent) /
             100
             : objItemsFromRC?.[0]?.sku?.skuPrice ? (objItemsFromRC?.[0]?.sku?.skuPrice * tableItems?.quantity) : (tableItems?.unitPrice * tableItems?.quantity);
-
         }
         if (tableItems?.serviceType === ahllServiceTypes.AHLL_OP_GP_CONSULTATION
           // && clearType
@@ -716,7 +718,7 @@ function ApplyDiscount({
 
 
   const getApprovers = async () => {
-    // debugger;
+
     setIsDiscountCleared(() => false)
 
     await discretionaryDiscountService.getDiscountGivenForThisMonth().then((res: any) => {
@@ -730,6 +732,7 @@ function ApplyDiscount({
       ApprovalType.DISCRETIONARY_DISCOUNT,
       discretionaryPercentage
     )
+    // debugger;
     tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
 
     if (!tempApproverListWithCount?.length) {
@@ -789,7 +792,7 @@ function ApplyDiscount({
     const updatedTableItemData = [];
     let registrationFee = 0;
     let tempTotalAfterDiscount = 0
-
+    // debugger;
     for (let presentItem of lineItems) {
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
         setIsSelectedDiscretionaryDisocunt(true);
@@ -1028,7 +1031,7 @@ function ApplyDiscount({
                     data-tip="Select Approvers"
                   >
                     <button
-                      onClick={(e) => getApprovers()}
+                      onClick={()=>getApprovers()}
                       className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
                     >
                       <svg
@@ -1232,7 +1235,7 @@ function ApplyDiscount({
                     </p>
                   </div>
                   {apiSchemaData?.discountInfo?.planCategory ===
-                    DiscountApplyingAs.DiscretionaryDiscount||apiSchemaData?.discountInfo?.planCategory ===
+                    DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
                     DiscountApplyingAs.ServiceWise_Discount || discretionaryPercentage > 0 ? (
                     <div className="mt-2">
                       <p className="text-sm text-gray-500 capitalize">

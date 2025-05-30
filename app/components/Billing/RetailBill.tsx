@@ -182,6 +182,8 @@ const RetailBill = () => {
 
   getScopes = useAppSelector((state: any) => state?.preferences);
 
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
 
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
@@ -2578,6 +2580,8 @@ const RetailBill = () => {
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             discountApprover={discountApprover}
+            discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
 
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
@@ -2607,6 +2611,8 @@ const RetailBill = () => {
               setDiscretionaryPercentage={setDiscretionaryPercentage}
               discretionaryDiscountable={discretionaryDiscountable}
               setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+              discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+              setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
             />
           ) : null}
 

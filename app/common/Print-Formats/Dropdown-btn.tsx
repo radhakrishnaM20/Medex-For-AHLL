@@ -5,8 +5,8 @@ import { DownOutlined } from "@ant-design/icons";
 // Available formats
 const formatOptions = [
   { key: "1", label: "A4 Portrait", value: "A4 portrait" },
-  { key: "2", label: "A4 Landscape", value: "A4 landscape" },
-  { key: "3", label: "A5 Portrait", value: "A5 portrait" },
+  // { key: "2", label: "A4 Landscape", value: "A4 landscape" },
+  // { key: "3", label: "A5 Portrait", value: "A5 portrait" },
   { key: "4", label: "A5 Landscape", value: "A5 landscape" },
 ];
 

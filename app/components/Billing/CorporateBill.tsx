@@ -150,6 +150,8 @@ const CorporateBill = () => {
     useState(false);
   const [cleardiscountButtonDisbale, setCleardiscountButtonDisbale] =
     useState(false);
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
 
   let estimateRoutingStatus = false;
 
@@ -2202,6 +2204,8 @@ const CorporateBill = () => {
                   setDiscretionaryPercentage={setDiscretionaryPercentage}
                   discretionaryDiscountable={discretionaryDiscountable}
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                  discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+                  setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                 />
               </div>
               <>
@@ -2247,6 +2251,8 @@ const CorporateBill = () => {
                     setDiscretionaryPercentage={setDiscretionaryPercentage}
                     discretionaryDiscountable={discretionaryDiscountable}
                     setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                    discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+                    setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   />
                 ) : null}
               </>

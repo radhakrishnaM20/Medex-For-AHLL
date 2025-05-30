@@ -43,7 +43,9 @@ const ItemsList = ({
   discretionaryDiscountable,
   setDiscretionaryDiscountable,
   setAuthorityApproverForDiscretionary,
-  discountApprover
+  discountApprover,
+  discretionaryDiscountApprovers,
+  setDiscretionaryDiscountApprovers
 }: any) => {
   const router: NextRouter = useRouter();
   const [show, setShow] = useState(false);
@@ -72,7 +74,7 @@ const ItemsList = ({
       if (tableItemData?.length > 0 && (router.pathname.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
         for (const data of tableItemData) {
-          
+
           if (data) {
             // debugger;
             let taxTypes = getScopes?.find(
@@ -121,7 +123,7 @@ const ItemsList = ({
               data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)?.toFixed(2)));
             }
             data.customerAmount = data?.totalAfterDiscount - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
-          //  debugger;
+            //  debugger;
             console.log(data.totalAfterDiscount, data.sponsorTaxAmount, "data.priceAfterDiscountdata.priceAfterDiscount");
             if (((data?.discountInfo?.isDiscountApplicable === true && (ApiData?.discountInfo?.planCategory?.length > 0 && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount)) || (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected))) {
               if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
@@ -141,7 +143,7 @@ const ItemsList = ({
                 data.sponsorshipAmount = Number(Number((Number(data?.sponsorshipAmount) * Number(data?.discountInfo?.discount / 100)))?.toFixed(2));
                 data.customerAmount = Number((Number(data?.totalAfterDiscount) - Number((data?.sponsorshipAmount)))?.toFixed(2));
               }
-              else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount&& ApiData?.discountInfo?.planName===DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected && data.itemType !== Sku_Type.REGISTRATION) {
+              else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected && data.itemType !== Sku_Type.REGISTRATION) {
                 console.log(data, "without discount plan");
                 data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) - Number(data?.sponsorTaxAmount ? data?.sponsorTaxAmount : 0)) * (100 - Number(ApiData?.discountInfo?.discountInfo?.discountValue))) / 100)?.toFixed(2));
                 data.sponsorTaxAmount = Number(Number((taxAfterDiscount * data?.sponsorshipInfo?.sponsorship) / 100))?.toFixed(2);
@@ -208,7 +210,7 @@ const ItemsList = ({
     })();
   }, [tableItemData, ApiData?.discountInfo]);
 
-  console.log(tableItemData,ApiData?.orderType, "updateMappedItemsupdateMappedItemsupdateMappedItems");
+  console.log(tableItemData, ApiData?.orderType, "updateMappedItemsupdateMappedItemsupdateMappedItems");
   const updateMappedItems = useCallback(() => {
     // console.log("tableItemData22222", tableItemData)
     setMappedItems([...tableItemData]);
@@ -289,6 +291,8 @@ const ItemsList = ({
           setCheckOutButtonDisbale={setCheckOutButtonDisbale}
           serviceWiseDiscount={serviceWiseDiscount}
           discountApprover={discountApprover}
+          discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+          setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
         />
       ) : (
         ""
@@ -325,6 +329,8 @@ const ItemsList = ({
           discretionaryDiscountable={discretionaryDiscountable}
           setDiscretionaryDiscountable={setDiscretionaryDiscountable}
           discountApprover={discountApprover}
+          discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+          setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
         />
       ) : (
         ""

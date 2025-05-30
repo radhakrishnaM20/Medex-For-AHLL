@@ -67,7 +67,9 @@ const RetailItemsList = ({
   setDiscretionaryPercentage,
   discretionaryDiscountable,
   setDiscretionaryDiscountable,
-  discountApprover
+  discountApprover,
+  discretionaryDiscountApprovers,
+  setDiscretionaryDiscountApprovers
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -463,6 +465,7 @@ const RetailItemsList = ({
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
+
     contest.serviceWiseAmount = val ? val : 0;
     if (val) {
       if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount))) {
@@ -498,13 +501,11 @@ const RetailItemsList = ({
         // });
         // return;
       } else {
-
         tableItemData?.forEach((items: any) => {
           if (
             items?.itemId === contest?.itemId &&
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
-
             let objCalculatePercentage = Number(Number(val) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
 
             let discountInfo: any = {
@@ -523,6 +524,7 @@ const RetailItemsList = ({
             items.serviceWiseAmount = contest.serviceWiseAmount;
             items.discountInfo = discountInfo;
           }
+
         });
       }
     }
@@ -547,9 +549,12 @@ const RetailItemsList = ({
           }
           items.serviceWiseAmount = 0;
           items.discountInfo = discountInfo;
+
         }
+
       });
     }
+    setDiscretionaryDiscountApprovers(() => []);
     setTableItemData([...tableItemData]);
 
   }
@@ -640,8 +645,8 @@ const RetailItemsList = ({
         }
       });
     }
+    setDiscretionaryDiscountApprovers(() => []);
     setTableItemData([...tableItemData]);
-
   }
 
   const settingTotalAmount = (e: any, contest: any, idx: any) => {
@@ -700,6 +705,7 @@ const RetailItemsList = ({
 
       setTableItemData([...tableItemData]);
     }
+    setDiscretionaryDiscountApprovers(() => []);
   };
 
   useEffect(() => {
@@ -729,17 +735,27 @@ const RetailItemsList = ({
     } else {
       setActionDisabled ? setActionDisabled(false) : null;
     }
-
     if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE) {
+
       let objTotalPercentage = tableItemData?.reduce((accumulator: any, items: any) => {
-        return Number(accumulator) + Number(items?.discountInfo?.discountType === DiscountType?.PERCENTAGE ? items?.discountInfo?.discount : 0);
+        return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
 
       }, 0);
-      console.log(objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage");
-      objTotalPercentage = objTotalPercentage / tableItemData?.length;
+      console.log(objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
+      objTotalPercentage = (Number(objTotalPercentage) / Number(ApiData?.totalAmount)) * 100;
       setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
       setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
     }
+    // if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+    //   let objTotalPercentage = tableItemData?.reduce((accumulator: any, items: any) => {
+    //     return Number(accumulator) + Number(items?.discountInfo?.discountType === DiscountType?.PERCENTAGE ? items?.discountInfo?.discount : 0);
+
+    //   }, 0);
+    //   console.log(objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage");
+    //   objTotalPercentage = objTotalPercentage / tableItemData?.length;
+    //   setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
+    //   setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
+    // }
 
   }, [tableItemData]);
 
@@ -1188,7 +1204,7 @@ const RetailItemsList = ({
                                         DiscountStatus?.approved &&
                                         ApiData.status === MedexOrderStatus.OPEN
                                         ? true
-                                        : false)
+                                        : false) || discountApprover
                                       ? true
                                       : !isEditable
                                   }

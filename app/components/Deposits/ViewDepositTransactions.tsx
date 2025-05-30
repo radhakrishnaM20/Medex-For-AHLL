@@ -81,6 +81,12 @@ function ViewDepositTransactions({ depositId }: any) {
                 scope="col"
                 className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
               >
+                Receipt No
+              </th>
+              <th
+                scope="col"
+                className="font-bold px-6 py-3 text-center text-[12px] text-gray-500 uppercase tracking-wider"
+              >
                 Transaction Date
               </th>
               <th
@@ -102,12 +108,12 @@ function ViewDepositTransactions({ depositId }: any) {
             {creditNote
               ? creditNote?.refundedInfo
                 ?.slice()
-                .sort((a:any, b:any) => {
+                .sort((a: any, b: any) => {
                   const dateA = new Date(a?.transactionDate || 0);
                   const dateB = new Date(b?.transactionDate || 0);
                   return dateB.getTime() - dateA.getTime();
                 })
-                .map((contest:any, idx:any) => (
+                .map((contest: any, idx: any) => (
                   <tr key={idx + 1}>
                     <td className="px-3 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                       {idx + 1}
@@ -125,7 +131,9 @@ function ViewDepositTransactions({ depositId }: any) {
                         ? Number(creditNote?.creditAmount).toFixed(2)
                         : creditNote?.creditAmount + ".00"}
                     </td>
-
+                    <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                      {contest?.paymentDisplayId ? contest?.paymentDisplayId : "--"}
+                    </td>
                     <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                       {dateNew(contest?.transactionDate)
                         ? moment
@@ -177,6 +185,9 @@ function ViewDepositTransactions({ depositId }: any) {
                                   ".00"}
                               </div>
                             )}
+                          </td>
+                          <td className="px-6 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {objPay?.paymentDisplayId ? objPay?.paymentDisplayId : "--"}
                           </td>
                           <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                             {dateNew(contest?.metaInfo?.updatedAt)
