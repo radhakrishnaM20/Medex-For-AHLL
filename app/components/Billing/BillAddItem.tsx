@@ -309,6 +309,7 @@ const BillAddItem = ({
             sku["ageRange"] = objAgeRange;
           }
         }
+        
         if (!sku?.hasOwnProperty("ageRange")) {
           let objAgeRange = {
             from: 0,
