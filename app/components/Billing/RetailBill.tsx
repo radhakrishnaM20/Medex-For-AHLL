@@ -2513,6 +2513,8 @@ const RetailBill = () => {
                   setItemsFromRateCard={setItemsFromRateCard}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
+                  discountApprover={discountApprover}
+                  setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                 // apiData = {apiSchemaData}
                 />
               ) : null}
@@ -2539,6 +2541,8 @@ const RetailBill = () => {
                 ApiData={apiSchemaData}
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
+                discountApprover={discountApprover}
+                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             ) : null}
           </div>
@@ -2582,7 +2586,6 @@ const RetailBill = () => {
             discountApprover={discountApprover}
             discretionaryDiscountApprovers={discretionaryDiscountApprovers}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount

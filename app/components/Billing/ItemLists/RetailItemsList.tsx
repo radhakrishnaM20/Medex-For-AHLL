@@ -179,14 +179,13 @@ const RetailItemsList = ({
       //#endregion
 
       setTableItemData([...newTableItemData]);
-      if (
-        ApiData?.discountInfo?.planCategory ===
+      if (ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.ServiceWise_Discount
       ) {
         tableItemData?.forEach((items: any) => {
 
-          let objCalculatePercentage = Number(Number(items?.serviceWiseAmount) / (Number(items?.unitPrice) + Number(items?.taxAmount))) * Number(100);
+          let objCalculatePercentage = Number(Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0) / (Number(items?.unitPrice) + Number(items?.taxAmount))) * Number(100);
 
           let discountInfo: any = {
             isDiscountApplicable: items?.discountInfo?.isDiscountApplicable,
@@ -203,9 +202,10 @@ const RetailItemsList = ({
           }
           items.discountInfo = discountInfo;
         });
-        // console.log("applying disc disc")
-        // applyDiscountForDiscretionaryDiscount(ApiData?.discountInfo, newTableItemData)
-      } else if (discountInfo?.planId) {
+        setDiscretionaryDiscountApprovers(() => []);
+      }
+
+      else if (discountInfo?.planId) {
         // console.log("applying line item wise disc")
         applyDiscountPlan(discountInfo, newTableItemData);
       }
@@ -226,6 +226,7 @@ const RetailItemsList = ({
       tempTableItemData[idx].totalAfterDiscount = 0;
       tempTableItemData[idx].customerAmount = 0;
       tempTableItemData[idx].sponshipAmount = 0;
+      tempTableItemData[idx].customerToPay = 0;
     } else {
       tempTableItemData[idx].isWaivedOff = false;
       tempTableItemData[idx].isDiscountApplicable = false;
@@ -241,8 +242,10 @@ const RetailItemsList = ({
         contest?.price
       ).toFixed(2);
       tempTableItemData[idx].sponshipAmount = 0;
+      tempTableItemData[idx].customerToPay = Number(tempTableItemData[idx]?.totalAfterDiscount) - Number(tempTableItemData[idx]?.sponshipAmount)
     }
     setTableItemData([...tempTableItemData]);
+    setDiscretionaryDiscountApprovers(() => []);
   };
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
@@ -563,7 +566,6 @@ const RetailItemsList = ({
             items.serviceWiseAmount = contest.serviceWiseAmount;
             items.discountInfo = discountInfo;
           }
-
         });
       }
     }
@@ -588,7 +590,6 @@ const RetailItemsList = ({
           }
           items.serviceWiseAmount = 0;
           items.discountInfo = discountInfo;
-
         }
 
       });
@@ -706,6 +707,7 @@ const RetailItemsList = ({
           items?.itemId === contest?.itemId &&
           items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
         ) {
+          // debugger;
           if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
@@ -721,6 +723,14 @@ const RetailItemsList = ({
                   : 0
               );
             items.priceAfterDiscount = Number(items?.priceAfterDiscount);
+            items.serviceWiseAmount = 0;
+            if (items?.discountInfo?.discountInfo?.discountValue) {
+              items.discountInfo.discountInfo.discountValue = 0;
+            }
+            if (items?.discountInfo?.discount?.discountRule) {
+              items.discountInfo.discount = 0;
+              items.discountInfo.discountRule.discountValue = 0;
+            }
           } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
@@ -733,12 +743,28 @@ const RetailItemsList = ({
                 ? items?.discountInfo?.discount
                 : 0);
             items.priceAfterDiscount = Number(items.priceAfterDiscount);
+            items.serviceWiseAmount = 0;
+            if (items?.discountInfo?.discountInfo?.discountValue) {
+              items.discountInfo.discountInfo.discountValue = 0;
+            }
+            if (items?.discountInfo?.discount) {
+              items.discountInfo.discount = 0;
+              items.discountInfo.discountRule.discountValue = 0;
+            }
           } else {
             items.unitPrice = Number(e.target.value)
               ? Number(e.target.value)
               : 0;
             items.price = Number(items?.quantity) * Number(items?.unitPrice);
             items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
+            items.serviceWiseAmount = 0;
+            if (items?.discountInfo?.discountInfo?.discountValue) {
+              items.discountInfo.discountInfo.discountValue = 0;
+            }
+            if (items?.discountInfo?.discount) {
+              items.discountInfo.discount = 0;
+              items.discountInfo.discountRule.discountValue = 0;
+            }
           }
           return Number(items?.maxCustomPrice);
         }
@@ -1202,9 +1228,9 @@ const RetailItemsList = ({
                                   // defaultValue={0}
                                   value={contest?.unitPrice}
                                   disabled={
-                                    ApiData?.discountInfo?.discountStatus ===
+                                    (ApiData?.discountInfo?.discountStatus ===
                                       DiscountStatus?.approved &&
-                                      ApiData.status === MedexOrderStatus.OPEN
+                                      ApiData.status === MedexOrderStatus.OPEN) || discountApprover
                                       ? true
                                       : false
                                   }
@@ -1284,7 +1310,7 @@ const RetailItemsList = ({
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
                                       Sku_Type.REGISTRATION ||
-                                      contest?.itemType === Sku_Type.SCM_PACKAGE
+                                      contest?.itemType === Sku_Type.SCM_PACKAGE || discountApprover
                                       ? true
                                       : false
                                   }
@@ -1312,7 +1338,7 @@ const RetailItemsList = ({
                                       ApiData?.status ==
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
-                                      Sku_Type.REGISTRATION
+                                      Sku_Type.REGISTRATION || discountApprover
                                       ? true
                                       : false
                                   }
@@ -1620,7 +1646,7 @@ const RetailItemsList = ({
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
                                     type="checkbox"
-                                    disabled={!isEditable}
+                                    disabled={!isEditable || discountApprover}
                                     onChange={(e) =>
                                       waveOffRegistrationFee(
                                         e.target.checked,

@@ -58,7 +58,9 @@ const BillAddDoctors = ({
   setApiData,
   setDiscountInfo,
   discountInfo,
-  selectedAgreement
+  selectedAgreement,
+  discountApprover,
+  setDiscretionaryDiscountApprovers
 }: any) => {
   const [allRateCardForFilter, setAllRateCardForFilter] = useState([]);
   const [show, setShow] = useState(false);
@@ -145,6 +147,7 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
+    setDiscretionaryDiscountApprovers(() => []);
   };
 
   const filterDoctor = async (e: any) => {
@@ -308,6 +311,7 @@ const BillAddDoctors = ({
               onChange={(item: any) => {
                 addDoctorDetails(item, getDocsFromSearch);
               }}
+              disabled={discountApprover ? true : false}
             >
               <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                 <Combobox.Input
@@ -318,6 +322,7 @@ const BillAddDoctors = ({
                     //setChangePlaceholder(placeholderData)
                     filterDoctor(e);
                   }}
+
                   autoComplete="off"
                   defaultValue={selectedDoctorDetails?.doctorName}
                 />

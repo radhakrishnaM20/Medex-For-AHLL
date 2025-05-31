@@ -58,7 +58,9 @@ const BillAddItem = ({
   selectedAgreement,
   setDiscountInfo,
   discountInfo,
-  itemTypes
+  itemTypes,
+  discountApprover,
+  setDiscretionaryDiscountApprovers
   // apiData
 }: any) => {
   const [filterData, setFilterData] = useState([]);
@@ -354,6 +356,7 @@ const BillAddItem = ({
     setFilterData(() => newSkuSchema);
     setItemsFromRateCard(() => newSkuSchema);
     setViewAllItems(() => newSkuSchema);
+    setDiscretionaryDiscountApprovers(()=>[]);
   };
 
   //================================getting group and subGroup====================================
@@ -1425,6 +1428,7 @@ const BillAddItem = ({
                   onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                   value={searchKey}
                   autoComplete="off"
+                  disabled={discountApprover?true:false}
                   id="searchBox"
                 // onBlur={()=>hideItemDropDown()}
                 />
