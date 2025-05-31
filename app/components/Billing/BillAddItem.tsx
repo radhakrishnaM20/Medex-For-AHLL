@@ -357,7 +357,7 @@ const BillAddItem = ({
     setFilterData(() => newSkuSchema);
     setItemsFromRateCard(() => newSkuSchema);
     setViewAllItems(() => newSkuSchema);
-    setDiscretionaryDiscountApprovers(()=>[]);
+    
   };
 
   //================================getting group and subGroup====================================
@@ -497,7 +497,7 @@ const BillAddItem = ({
     else {
       setFilterData(() => itemsFromRateCard);
     }
-
+    setDiscretionaryDiscountApprovers(()=>[]);
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
 
   };
