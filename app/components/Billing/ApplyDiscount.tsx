@@ -765,7 +765,7 @@ function ApplyDiscount({
       objPerntg > 0 ? objPerntg : discretionaryPercentage
     )
 
-    debugger;
+    // debugger;
 
     tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
 
@@ -876,7 +876,7 @@ function ApplyDiscount({
       100;
     tempApiData.totalAfterDiscount = tempTotalAfterDiscount ? Number(tempTotalAfterDiscount.toFixed(2)) : tempTotalAfterDiscount;
     tempApiData.discountInfo = discount;
-    
+
     if (discount?.isApprovalRequired === true) {
       discount.discountStatus = DiscountStatus.pending;
       tempApiData.discountInfo.discountStatus = DiscountStatus.pending;
