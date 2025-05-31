@@ -1442,7 +1442,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   </div>
                                 ) : null}
                                 {objOrderData?.status === MedexOrderStatus.SELFCREDIT || objOrderData?.status === MedexOrderStatus?.PENDING ? (
-                                  <div className="lg:text-xs print:text-[.5rem]  text-left mr-4  font-serif font-bold  text-gray-800 font-serif">
+                                  <div className="lg:text-xs print:text-[.8rem]  text-left mr-4  font-Bahnschrift font-bold  text-gray-800 font-Bahnschrift">
                                     Due Amount
                                   </div>
                                 ) : null}
