@@ -2148,6 +2148,7 @@ const CorporateBill = () => {
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
                     selectedAgreement={selectedAgreement}
+                    setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   />
                 ) : null}
               </div>
@@ -2174,6 +2175,7 @@ const CorporateBill = () => {
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
                     selectedAgreement={selectedAgreement}
+                    setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   />
                 ) : null}
               </div>
@@ -2206,6 +2208,7 @@ const CorporateBill = () => {
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                  
                 />
               </div>
               <>
