@@ -39,6 +39,7 @@ const CorporateItemsList = ({
   setCancelledItems,
   setItemSelectedForValueTransfer,
   cancelApproval,
+  setDiscretionaryDiscountApprovers
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -101,11 +102,13 @@ const CorporateItemsList = ({
         //   });
         // }
       }
+      setDiscretionaryDiscountApprovers(() => []);
       //#endregion
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
     }
+
   };
 
   const applyDiscount = (contest: any, e: any, idx: any) => {
