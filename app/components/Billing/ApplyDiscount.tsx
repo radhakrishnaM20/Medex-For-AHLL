@@ -748,15 +748,35 @@ function ApplyDiscount({
       setDiscretionaryDiscountable(() => discretionaryDiscountable);
     }
     else if (serviceWiseDiscount?.serviceWiseType === "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
-      // objPerntg = Number(Number(discretionaryDiscountable) / Number(apiSchemaData?.totalAmount)) * 100;
-      setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
-      setDiscretionaryDiscountable(() => discretionaryDiscountable);
+      let objServiceWiseItemsSum = tableItemData?.reduce(function (
+        accumulator: any,
+        item: any,
+      ) {
+        return Number(accumulator) +
+          Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
+      },
+        0)
+
+      objPerntg = Number(Number(objServiceWiseItemsSum) / (Number(apiSchemaData?.totalAmount))) * 100;
+      console.log(tableItemData, objPerntg, objServiceWiseItemsSum, apiSchemaData?.totalAmount, discretionaryPercentage, discretionaryDiscountable, "discretionaryDiscountablediscretionaryDiscountable");
+      setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+      setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
     } else if (serviceWiseDiscount?.serviceWiseType === "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
-      setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
-      setDiscretionaryDiscountable(() => discretionaryDiscountable);
+      let objServiceWiseItemsSum = tableItemData?.reduce(function (
+        accumulator: any,
+        item: any,
+      ) {
+        return Number(accumulator) +
+          Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
+      },
+        0)
+
+      objPerntg = Number(Number(objServiceWiseItemsSum) / (Number(apiSchemaData?.totalAmount))) * 100;
+      setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+      setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
     }
 
-    console.log(objPerntg, serviceWiseDiscount, discretionaryPercentage, discretionaryDiscountable, "discretionaryDiscountablediscretionaryDiscountable");
+
 
     let tempApproverListWithCount: any = [];
     const objApprovalList = await iamService.getApprovalAuthorityList(
@@ -848,7 +868,7 @@ function ApplyDiscount({
 
         presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
         presentItem.discountInfo.discount = discount?.discountInfo?.discountValue; //updatedItem.sku.discountPercent;
-        
+
         presentItem.totalAfterDiscount =
           presentItem?.priceAfterDiscount + presentItem?.taxAmount;
       }
