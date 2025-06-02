@@ -54,7 +54,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const CashPdfData = async () => {
 
     if (cashPdfDownload) {
-      
+      // debugger;
       const data = await ordersService
         .getOrderByOrderId(
           orderId,
@@ -90,7 +90,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               new Date(dateString).getMinutes() + 330
             );
 
-            setPayment([...paymentlist]);
+            setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
           } else {
             let result = await pharmacyOrdersService.getOrders({
               orderId: orderId,
@@ -120,7 +120,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               new Date(dateString).getMinutes() + 330
             );
 
-            setPayment([...paymentlist]);
+            setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
           }
 
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
@@ -130,7 +130,6 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           // console.log(err);
         });
     } else {
-      
       const data = await ordersService
         .getOrderByOrderId(
           orderId,
@@ -138,8 +137,9 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
           authToken
         )
         .then(async (response: any) => {
+          // debugger;
           if (response?.data?.order) {
-            
+
             await HeaderFun(response?.data?.order?.facilityInfo?.facilityId);
             const paymentlist = response?.data?.order?.payments?.filter(
               (paymentlist: any) => paymentlist
@@ -158,7 +158,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
             setPayment({ ...response?.data?.order, paymentlist });
             setCashPdfData(response?.data?.order);
             let date = paymentlist?.[0]?.paymentDate;
-            
+
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
               new Date(dateString).getMinutes() + 330
@@ -167,7 +167,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               new Date(dateString).getMinutes() + 330
             );
 
-            setPayment([...paymentlist]);
+            setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
           } else {
             let result = await pharmacyOrdersService.getOrders({
               orderId: orderId,
@@ -197,7 +197,7 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
               new Date(dateString).getMinutes() + 330
             );
 
-            setPayment([...paymentlist]);
+            setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
           }
           // alert(`${JSON.stringify(paymentlist)}-${paymentId}`);
           //sendWindowUrl()

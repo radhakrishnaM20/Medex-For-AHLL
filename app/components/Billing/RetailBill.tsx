@@ -182,6 +182,8 @@ const RetailBill = () => {
 
   getScopes = useAppSelector((state: any) => state?.preferences);
 
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
 
   const queryParams = new URLSearchParams(window.location.search);
   const isApprovalRequested = queryParams.get('commanApproval') === 'true';
@@ -2511,6 +2513,8 @@ const RetailBill = () => {
                   setItemsFromRateCard={setItemsFromRateCard}
                   tableItemData={tableItemData}
                   setTableItemData={setTableItemData}
+                  discountApprover={discountApprover}
+                  setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                 // apiData = {apiSchemaData}
                 />
               ) : null}
@@ -2537,6 +2541,8 @@ const RetailBill = () => {
                 ApiData={apiSchemaData}
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
+                discountApprover={discountApprover}
+                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             ) : null}
           </div>
@@ -2578,7 +2584,8 @@ const RetailBill = () => {
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             discountApprover={discountApprover}
-
+            discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
@@ -2607,6 +2614,8 @@ const RetailBill = () => {
               setDiscretionaryPercentage={setDiscretionaryPercentage}
               discretionaryDiscountable={discretionaryDiscountable}
               setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+              discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+              setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
             />
           ) : null}
 

@@ -1091,7 +1091,7 @@ const BillTotal = ({
     postBillDiscountAmount();
     getTotalCustomerToPayAmount();
   }, [
-    apiSchemaData,
+    // apiSchemaData,
     totalBillAmount,
     totalPaidAmount,
     totalDueAmount,
@@ -1515,7 +1515,7 @@ const BillTotal = ({
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
-    console.log(postBillPercentage, DiscretionaryPercentage, "DiscretionaryPercentageDiscretionaryPercentage")
+    console.log(postBillPercentage, DiscretionaryPercentage,activeLineItemsRegSum, "DiscretionaryPercentageDiscretionaryPercentage")
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);

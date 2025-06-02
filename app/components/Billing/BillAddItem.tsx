@@ -58,7 +58,9 @@ const BillAddItem = ({
   selectedAgreement,
   setDiscountInfo,
   discountInfo,
-  itemTypes
+  itemTypes,
+  discountApprover,
+  setDiscretionaryDiscountApprovers
   // apiData
 }: any) => {
   const [filterData, setFilterData] = useState([]);
@@ -307,6 +309,7 @@ const BillAddItem = ({
             sku["ageRange"] = objAgeRange;
           }
         }
+        
         if (!sku?.hasOwnProperty("ageRange")) {
           let objAgeRange = {
             from: 0,
@@ -354,6 +357,7 @@ const BillAddItem = ({
     setFilterData(() => newSkuSchema);
     setItemsFromRateCard(() => newSkuSchema);
     setViewAllItems(() => newSkuSchema);
+    
   };
 
   //================================getting group and subGroup====================================
@@ -493,7 +497,7 @@ const BillAddItem = ({
     else {
       setFilterData(() => itemsFromRateCard);
     }
-
+    setDiscretionaryDiscountApprovers(()=>[]);
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
 
   };
@@ -1425,6 +1429,7 @@ const BillAddItem = ({
                   onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                   value={searchKey}
                   autoComplete="off"
+                  disabled={discountApprover?true:false}
                   id="searchBox"
                 // onBlur={()=>hideItemDropDown()}
                 />
