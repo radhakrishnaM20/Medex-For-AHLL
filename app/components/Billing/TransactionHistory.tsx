@@ -11,6 +11,7 @@ import { PencilIcon } from "@heroicons/react/solid";
 import EditPaymentModeComponent from "./EditPaymentMode";
 import { useAppSelector } from "../../redux/hooks";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
+import { CreditNoteStatus } from "../../models/MedexOrder";
 
 function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [paymentId, setPaymentId] = useState();
@@ -184,7 +185,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         <a
                           onClick={() => {
-                            setPaymentId(()=>contest?.paymentDisplayId);
+                            setPaymentId(() => contest?.paymentDisplayId);
                           }}
                           href={`/print/cashPdf?orderId=${orderId}&authToken=${exchangeToken}&paymentIdDup=${contest?.paymentDisplayId}`}
                           target="_blank"
@@ -265,133 +266,135 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {/* {refundedInfoState?.map((contest: any, idx: any) => (
-                  <tr key={idx}>
-                   
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {idx + 1}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {Number(contest?.refundedAmount).toFixed(2)}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {dateNew(contest?.transactionDate)
-                        ? moment
-                          .unix(contest?.transactionDate)
-                          .format(" MMM Do, YYYY, h:mm A")
-                        : "--"}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {Number(contest?.refundedAmount).toFixed(2) +
-                        "/" +
-                        (contest?.paymentGateway === "medex_patientDeposit"
-                          ? "Deposit"
-                          : contest?.paymentGateway)}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      {contest?.status ? contest?.status : "Refunded"}
-                    </td>
-                    <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                      <a
-                        href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
-                        target="_blank"
-                        className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        rel="noreferrer"
-                      >
-                        Print
-                      </a>
-                    </td>
-                  </tr>
-                ))} */}
-                {creditNote?.map((contest: any, idx: any) => (
-                  <>
-                    {
-                      contest.transactionRequestedMode === "Pharmacy-Credit-Bill" ? <></> :
-                        <tr key={idx}>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {idx + 1}
-                          </td>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {Number(contest?.creditAmount).toFixed(2)}
-                          </td>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {dateNew(contest?.createdAt)
-                              ? moment
-                                .unix(contest?.createdAt)
-                                .format(" MMM Do, YYYY, h:mm A")
-                              : "--"}
-                          </td>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {contest?.refundedInfo?.map(
-                              (refInfo: any, idx: any) =>
-                                idx === 0
-                                  ? refInfo?.refundedMode ===
-                                    "medex_patientDeposit"
-                                    ? `${isFloat(Number(refInfo?.refundedAmount))
-                                      ? Number(
-                                        refInfo?.refundedAmount
-                                      ).toFixed(2)
-                                      : Number(refInfo?.refundedAmount) +
-                                      ".00"
-                                    } / Deposit`
-                                    : `${isFloat(Number(refInfo?.refundedAmount))
-                                      ? Number(
-                                        refInfo?.refundedAmount
-                                      ).toFixed(2)
-                                      : Number(refInfo?.refundedAmount) +
-                                      ".00"
-                                    } / ${refInfo?.refundedMode}`
-                                  : ` , ${refInfo?.refundedMode ===
-                                    "medex_patientDeposit"
-                                    ? `${isFloat(
-                                      Number(refInfo?.refundedAmount)
-                                    )
-                                      ? Number(
-                                        refInfo?.refundedAmount
-                                      ).toFixed(2)
-                                      : Number(refInfo?.refundedAmount) +
-                                      ".00"
-                                    } / Deposit`
-                                    : `${isFloat(
-                                      Number(refInfo?.refundedAmount)
-                                    )
-                                      ? Number(
-                                        refInfo?.refundedAmount
-                                      ).toFixed(2)
-                                      : Number(refInfo?.refundedAmount) +
-                                      ".00"
-                                    } / ${refInfo?.refundedMode}`
-                                  }`
-                              //  idx===0? refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`
-                              //   :` , ${refInfo?.refundedMode === "medex_patientDeposit" ? `${refInfo?.refundedAmount} / Deposit` : `${refInfo?.refundedAmount} / ${refInfo?.refundedMode}`}`
-                            )}
-                          </td>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            {contest?.status ? contest?.status : "--"}
-                          </td>
-                          <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                            <a
-                              href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
-                              target="_blank"
-                              className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              rel="noreferrer"
-                            >
-                              Print
-                            </a>
+                {
+                  refundedInfoState?.length > 0 ? <>
+                    {refundedInfoState?.map((contest: any, idx: any) => (
+                      <tr key={idx}>
 
-                            {/* <a
-                          href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.creditNoteId}&authToken=${exchangeToken}`}
-                          target="_blank"
-                          className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                          rel="noreferrer"
-                        >
-                          Print
-                        </a> */}
-                          </td>
-                        </tr>
-                    }
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {idx + 1}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {Number(contest?.refundedAmount).toFixed(2)}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {dateNew(contest?.transactionDate)
+                            ? moment
+                              .unix(contest?.transactionDate)
+                              .format(" MMM Do, YYYY, h:mm A")
+                            : "--"}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {Number(contest?.refundedAmount).toFixed(2) +
+                            "/" +
+                            (contest?.paymentGateway === "medex_patientDeposit"
+                              ? "Deposit"
+                              : contest?.paymentGateway)}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          {contest?.status ? contest?.status : "Refunded"}
+                        </td>
+                        <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                          <a
+                            href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
+                            target="_blank"
+                            className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            rel="noreferrer"
+                          >
+                            Print
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </> : <>
                   </>
-                ))}
+                }
+                {
+                  <>
+                    {creditNote?.map((contest: any, idx: any) => (
+
+                      contest?.status === CreditNoteStatus?.INITIATED ?
+                        <>
+                          {
+                            contest.transactionRequestedMode === "Pharmacy-Credit-Bill" ? <></> :
+                              <tr key={idx}>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  {idx + 1}
+                                </td>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  {Number(contest?.creditAmount).toFixed(2)}
+                                </td>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  {dateNew(contest?.createdAt)
+                                    ? moment
+                                      .unix(contest?.createdAt)
+                                      .format(" MMM Do, YYYY, h:mm A")
+                                    : "--"}
+                                </td>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.refundedInfo?.map(
+                                    (refInfo: any, idx: any) =>
+                                      idx === 0
+                                        ? refInfo?.refundedMode ===
+                                          "medex_patientDeposit"
+                                          ? `${isFloat(Number(refInfo?.refundedAmount))
+                                            ? Number(
+                                              refInfo?.refundedAmount
+                                            ).toFixed(2)
+                                            : Number(refInfo?.refundedAmount) +
+                                            ".00"
+                                          } / Deposit`
+                                          : `${isFloat(Number(refInfo?.refundedAmount))
+                                            ? Number(
+                                              refInfo?.refundedAmount
+                                            ).toFixed(2)
+                                            : Number(refInfo?.refundedAmount) +
+                                            ".00"
+                                          } / ${refInfo?.refundedMode}`
+                                        : ` , ${refInfo?.refundedMode ===
+                                          "medex_patientDeposit"
+                                          ? `${isFloat(
+                                            Number(refInfo?.refundedAmount)
+                                          )
+                                            ? Number(
+                                              refInfo?.refundedAmount
+                                            ).toFixed(2)
+                                            : Number(refInfo?.refundedAmount) +
+                                            ".00"
+                                          } / Deposit`
+                                          : `${isFloat(
+                                            Number(refInfo?.refundedAmount)
+                                          )
+                                            ? Number(
+                                              refInfo?.refundedAmount
+                                            ).toFixed(2)
+                                            : Number(refInfo?.refundedAmount) +
+                                            ".00"
+                                          } / ${refInfo?.refundedMode}`
+                                        }`
+                                  )}
+                                </td>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  {contest?.status ? contest?.status : "--"}
+                                </td>
+                                <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
+                                  <a
+                                    href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
+                                    target="_blank"
+                                    className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                                    rel="noreferrer"
+                                  >
+                                    Print
+                                  </a>
+                                </td>
+                              </tr>
+                          }
+                        </>
+                        : <></>
+                    ))}
+                  </>
+                }
+
               </tbody>
             </table>
           ) : (

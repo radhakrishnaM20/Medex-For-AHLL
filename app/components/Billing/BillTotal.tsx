@@ -1139,7 +1139,7 @@ const BillTotal = ({
 
   const getTotalAmount = () => {
     localTotalBillAmount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = item?.cancelledAtSelfCredit !== true ? Number(item?.netValue) || 0 : 0;
+      const total =  Number(item?.netValue) || 0 
       return accumulator + total;
     }, 0);
   }
@@ -1165,7 +1165,7 @@ const BillTotal = ({
 
   const getTotalAfterDiscountAmount = () => {
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = item?.cancelledAtSelfCredit !== true ? Number(item?.totalAfterDiscount) || 0 : 0;
+      const total =  Number(item?.totalAfterDiscount) || 0 
       return accumulator + total;
     }, 0);
 
