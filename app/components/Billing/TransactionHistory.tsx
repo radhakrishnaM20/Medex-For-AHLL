@@ -170,10 +170,11 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           : contest?.paymentAmount / 100 + ".00"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                        {dateNew(contest?.paymentDate)
+                        {
+                        dateNew(contest?.paymentDate)
                           ? moment
                             .unix(contest?.paymentDate)
-                            .format(" MMM Do, YYYY, h:mm A")
+                            .format(" MMM DD, YYYY, h:mm A")
                           : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">

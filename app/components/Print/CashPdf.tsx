@@ -629,18 +629,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     : "--"}
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                  {/* {dateNew(payment?.paymentlist?.paymentDate)
-                    ? moment
-                        .unix(payment?.paymentlist?.paymentDate)
-                        .format(" MMM Do, YYYY, h:mm A")
-                    : "--"} */}
-                  {/* {dateNew(new Date(payment?.paymentlist?.paymentDate))}
-                    {dateNew(payment?.paymentlist?.paymentDate)
-                    ? moment
-                        .unix(payment?.paymentlist?.paymentDate)
-                        .format(" h:mm A")
-                    : "--"} */}
-                  {moment(payment?.[0]?.paymentDate).subtract(5, 'hours').subtract(30, 'minutes').format("lll")}
+                  { 
+                      dateNew(payment?.[0]?.paymentDate)
+                        ? moment
+                          .unix(payment?.[0]?.paymentDate)
+                          .format(" MMM DD, YYYY, h:mm A")
+                        : "--"
+                  }
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif">
                   {cashPdfData?.customerInfo?.appUserDisplayId
