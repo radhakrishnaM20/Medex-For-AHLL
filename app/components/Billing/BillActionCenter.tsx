@@ -1071,12 +1071,20 @@ const BillActionCenter = ({
       ApiData.lineItems = tableItemData;
       ApiData = {
         ...ApiData,
-        orderCategory: "Self_Credit",
-        status: "Self_Credit"
+        orderCategory: CheckoutType?.SELF_CREDIT,
+        status: MedexOrderStatus?.SELFCREDIT
       };
       let result: any = await ordersService.createOrdersData(ApiData);
       if (!router?.query?.orderId) {
-        router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
+        router.replace({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId:result.data.orderId
+              ? result.data.orderId
+              : apiSchemaData?.orderId,
+          },
+        }).then(() => window.location.reload());
+        // router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
         setOpenModal(() => false);
         setSelectedCheckout(checkoutOptions[0]);
         setCheckoutOption(checkoutOptions);
