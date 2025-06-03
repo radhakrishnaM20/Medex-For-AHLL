@@ -132,7 +132,7 @@ function ApplyDiscount({
     }
   }
 
-  // console.log(discretionaryPercentage, apiSchemaData?.discountInfo, discountApprover, discountInfo, "apiSchemaData?.discountInfo-111");
+  console.log(apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
     setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage);

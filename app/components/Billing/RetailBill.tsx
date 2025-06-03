@@ -383,7 +383,7 @@ const RetailBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.deletedLineItems = [];// medexOrder?.deletedLineItems;
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems;
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -2255,23 +2255,23 @@ const RetailBill = () => {
       tempTableItemData?.map((lineItemsData: any, idx: any) => {
         if (
           lineItemsData?.discountInfo?.discountType === DiscountType.PERCENTAGE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
+          (Number(lineItemsData?.discountInfo?.discount) > 0 || Number(lineItemsData?.discountInfo?.discountValue) > 0)
           && !isDiscountCleared
         ) {
           let tempDiscountInRupees =
             (lineItemsData?.price *
               lineItemsData?.quantity *
-              Number(lineItemsData?.discountInfo?.discount)) /
+              Number(lineItemsData?.discountInfo?.discount ? lineItemsData?.discountInfo?.discount : lineItemsData?.discountInfo?.discountValue ? lineItemsData?.discountInfo?.discountValue : 0)) /
             100;
           lineItemsData.discountInRupees = returnNumberInDecimal(
             Number(tempDiscountInRupees)
           );
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
+          (Number(lineItemsData?.discountInfo?.discount) > 0 || Number(lineItemsData?.discountInfo?.discountValue) > 0)
         ) {
           lineItemsData.discountInRupees = Number(
-            lineItemsData?.discountInfo?.discount
+            lineItemsData?.discountInfo?.discount ? lineItemsData?.discountInfo?.discount : lineItemsData?.discountInfo?.discountValue ? lineItemsData?.discountInfo?.discountValue : 0
           );
         } else {
           lineItemsData.discountInRupees = 0;
@@ -2284,8 +2284,9 @@ const RetailBill = () => {
       apiSchemaData.status = MedexOrderStatus.OPEN;
 
       if (
-        apiSchemaData?.discountInfo?.planCategory ===
-        DiscountApplyingAs.DiscretionaryDiscount &&
+        (apiSchemaData?.discountInfo?.planCategory ===
+          DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
+          DiscountApplyingAs.ServiceWise_Discount) &&
         !isDiscountCleared &&
         (apiSchemaData.status == MedexOrderStatus.NEW ||
           apiSchemaData.status == MedexOrderStatus.OPEN)
@@ -2297,7 +2298,7 @@ const RetailBill = () => {
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      // console.log(apiSchemaData, "saveOrderAsDraft");
+
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         if (res?.data?.status == "Success") {
