@@ -292,10 +292,11 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                     }`}
                                 >
                                   {history?.transactionType === "credit"
-                                    ? history?.paymentInfo?.map((objPays: any, idx: any) => (
-                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT ? objPays?.paymentMethod : "Debited"}`
-                                    )
-                                    )
+                                    ? history?.paymentInfo ? history?.paymentInfo?.map((objPays: any, idx: any) => (
+                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT || objPays?.paymentMethod === 'Bill Credit' ? objPays?.paymentMethod : "Debited"}`
+                                    )) : history?.refundInfo?.map((objPays: any, idx: any) => (
+                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT || objPays?.paymentMethod === 'Bill Credit' ? objPays?.paymentMethod : "Debited"}`
+                                    ))
                                     : history?.paymentInfo?.map((objPays: any, idx: any) => (
                                       `${objPays?.paymentMethod}`
                                     )
