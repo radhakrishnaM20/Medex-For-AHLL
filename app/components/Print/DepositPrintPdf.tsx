@@ -286,6 +286,13 @@ const DepositPrintPdf = ({
       },
       0
     );
+  } else if (patientDepositData?.refundInfo) {
+    localTotalPaidAmount = patientDepositData?.refundInfo?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
   }
 
   function isFloat(n: any) {
@@ -411,7 +418,7 @@ const DepositPrintPdf = ({
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {payment?.[0]?.paymentDisplayId
                         ? payment?.[0]?.paymentDisplayId
-                        : patientDepositData?.paymentInfo?.[0]?.paymentDisplayId}
+                        : patientDepositData?.paymentInfo ? patientDepositData?.paymentInfo?.[0]?.paymentDisplayId : patientDepositData?.refundInfo?.[0]?.paymentDisplayId}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {/* {dateNew(payment?.paymentlist?.paymentDate)
@@ -490,9 +497,20 @@ const DepositPrintPdf = ({
                           ? "Deposit"
                           : paymentmethod?.paymentMethod + " , "
                     )} */}
-                    {payment?.[0]?.paymentMethod ? (payment?.[0]?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod) : patientDepositData?.paymentInfo?.map(
+                    {payment?.[0]?.paymentMethod ? (payment?.[0]?.paymentMethod === "medex_patientDeposit" ? "Deposit" : payment?.[0]?.paymentMethod) : patientDepositData?.paymentInfo ? patientDepositData?.paymentInfo?.map(
                       (paymentmethod: any, idx: any) =>
                         idx === patientDepositData?.paymentInfo?.length - 1
+                          ? paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                            ? "Deposit"
+                            : paymentmethod?.paymentMethod
+                          : paymentmethod?.paymentMethod ===
+                            "medex_patientDeposit"
+                            ? "Deposit"
+                            : paymentmethod?.paymentMethod + " , "
+                    ) : patientDepositData?.refundInfo?.map(
+                      (paymentmethod: any, idx: any) =>
+                        idx === patientDepositData?.refundInfo?.length - 1
                           ? paymentmethod?.paymentMethod ===
                             "medex_patientDeposit"
                             ? "Deposit"
