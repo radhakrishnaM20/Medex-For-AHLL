@@ -828,7 +828,9 @@ function ApplyDiscount({
         };
         // debugger;
         setDiscretionaryDiscountApprovers([...tempApproverListWithCount]);
-        apiSchemaData.discountInfo = tempDiscountInfo
+        if (!apiSchemaData?.discountInfo?.planCategory) {
+          apiSchemaData.discountInfo = tempDiscountInfo;
+        }
         setApiSchemaData({ ...apiSchemaData })
         // setIsSelectedDiscretionaryDisocunt(()=>true);
         // console.log("disc info discr disco", tempDiscountInfo)
