@@ -155,6 +155,13 @@ const PharmacyInvoicepdf = ({
       },
       0
     );
+  } else if (objOrderData?.payments) {
+    localTotalPaidAmount = objOrderData?.payments?.reduce(
+      (accumulator: any, item: any) => {
+        return Number(accumulator) + Number(item?.paymentAmount / 100);
+      },
+      0
+    );
   }
 
   useEffect(() => {
@@ -176,7 +183,7 @@ const PharmacyInvoicepdf = ({
   useEffect(() => {
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
-    const invoiceItems = invoiceData?.lineItems || [];
+    const invoiceItems = invoiceData?.lineItems || objOrderData?.lineItems;
     for (const lineItem of invoiceItems) {
       for (const tax of lineItem?.taxGroup?.taxes || []) {
         if (tax?.taxPercentage > 0) {
@@ -413,7 +420,23 @@ const PharmacyInvoicepdf = ({
 
     const logoBase64 = await convertImageUrlToBase64(headerPref || "");
 
-    const items = invoiceData.lineItems.map((lineItem: any, index: number) => [
+    const items = invoiceData?.lineItems && invoiceData?.lineItems.length > 0 ? invoiceData.lineItems.map((lineItem: any, index: number) => [
+      `${index + 1}`,
+      `${lineItem.itemName}`,
+      lineItem.hsnCode,
+      lineItem.batchInfo.batchNo,
+      lineItem.batchInfo.expiryDate,
+      lineItem.quantity,
+      Number(lineItem.batchInfo.mrp).toFixed(2),
+      Number(lineItem.batchInfo.mrp * lineItem.quantity).toFixed(2),
+      renderDiscountedAmount(lineItem, "qty"),
+      renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No",  // renderTax("taxRate", lineItem, "rate"),
+      lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
+      renderTax("tax", lineItem, "rate"),
+      isFloat(Number(lineItem?.totalAfterDiscount))
+        ? Number(lineItem?.totalAfterDiscount).toFixed(2)
+        : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
+    ]) : objOrderData.lineItems.map((lineItem: any, index: number) => [
       `${index + 1}`,
       `${lineItem.itemName}`,
       lineItem.hsnCode,
@@ -665,7 +688,7 @@ const PharmacyInvoicepdf = ({
 
     const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
 
-    const paymentOptions = objOrderData.payments.map(
+    const paymentOptions = objOrderData?.payments && objOrderData?.payments?.length > 0 ? objOrderData.payments.map(
       (payment: any, index: number) => [
         formatUnixToDDMMYYYY(payment.paymentDate),
         payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",
@@ -674,7 +697,7 @@ const PharmacyInvoicepdf = ({
           ? (payment?.paymentAmount / 100).toFixed(2)
           : "00",
       ]
-    );
+    ) : [["No Payments Found", "--", "--", "0.00"]];
 
     const drawPaymentDetails = (startY: number) => {
       const pageWidth = doc.internal.pageSize.getWidth();

@@ -221,8 +221,8 @@ const BillActionCenter = ({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
       const printScopes = userPreferences?.find(
-        (AllScopes: any) =>AllScopes?.preferenceType === PREFERENCE_TYPES?.INVOICE_PRINTER_CONFIG);
-        setDefaultFormat(printScopes?.preferenceInfo?.printerFormat);
+        (AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.INVOICE_PRINTER_CONFIG);
+      setDefaultFormat(printScopes?.preferenceInfo?.printerFormat);
       if ((ApiData?.orderType === MedexOrderType?.RETAIL && (selfCreditPreferences?.preferenceInfo?.isRetailBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
         setCheckoutOption((prevVal: any) => {
           if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
@@ -1071,12 +1071,20 @@ const BillActionCenter = ({
       ApiData.lineItems = tableItemData;
       ApiData = {
         ...ApiData,
-        orderCategory: "Self_Credit",
-        status: "Self_Credit"
+        orderCategory: CheckoutType?.SELF_CREDIT,
+        status: MedexOrderStatus?.SELFCREDIT
       };
       let result: any = await ordersService.createOrdersData(ApiData);
       if (!router?.query?.orderId) {
-        router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
+        router.replace({
+          pathname: "/billing/retailBill",
+          query: {
+            orderId: result.data.orderId
+              ? result.data.orderId
+              : apiSchemaData?.orderId,
+          },
+        }).then(() => window.location.reload());
+        // router.push(`/billing/retailBill?orderId=${result.data.orderId}`);
         setOpenModal(() => false);
         setSelectedCheckout(checkoutOptions[0]);
         setCheckoutOption(checkoutOptions);
@@ -3303,15 +3311,14 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && (Number(ApiData?.agreementInfo?.sponsorshipPercent) || Number(ApiData?.discountInfo?.discountInfo?.discountValue === 100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
+
+                      (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
+                        && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
-                        (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
-                          && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
-                        ||
-                        (ApiData?.discountInfo?.discountInfo?.discountValue === 100 && tableItemData?.length > 0
+                        ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100||parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
                           &&
-                          ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount
-                          && ApiData?.discountInfo?.discountStatus !== DiscountStatus.pending && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
+                          (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount||ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
+                          && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
                         ||
                         ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true ||
                           (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
@@ -3332,7 +3339,7 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div>
-
+                          <></>
                         </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
@@ -3445,18 +3452,18 @@ const BillActionCenter = ({
                           Download Invoice
                         </button> : null
                     ) : null} */}
-                        {ApiData?.orderBillId && 
-                                oneHubUserPreferences?.preferenceInfo?.billing
-                                ?.billingPage?.config?.isPrintInvoiceEnable ? (
-                                  <PrintInvoiceButton predefinedFormat={defaultFormat} orderId={orderId} authToken={exchangeToken} facilityId={facilityInfo?.facilityId} />
-                            // <button
-                            //   onClick={() => printInvoiceFun()}
-                            //   type="submit"
-                            //   className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            // >
-                            //   Print Invoice
-                            // </button>
-                          ) : null}
+                        {ApiData?.orderBillId &&
+                          oneHubUserPreferences?.preferenceInfo?.billing
+                            ?.billingPage?.config?.isPrintInvoiceEnable ? (
+                          <PrintInvoiceButton predefinedFormat={defaultFormat} orderId={orderId} authToken={exchangeToken} facilityId={facilityInfo?.facilityId} />
+                          // <button
+                          //   onClick={() => printInvoiceFun()}
+                          //   type="submit"
+                          //   className="inline-flex ml-6 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          // >
+                          //   Print Invoice
+                          // </button>
+                        ) : null}
 
                       </div>
                     ) : null}

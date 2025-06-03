@@ -79,7 +79,8 @@ const DiscountApproval = () => {
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
   const [refundableAmountForEmail, setRefundableAmountForEmail] = useState(0);
-
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+  useState([]);
   const [
     authorityApproverForDiscretionary,
     setAuthorityApproverForDiscretionary,
@@ -1182,6 +1183,7 @@ const DiscountApproval = () => {
             setDiscretionaryPercentage={setDiscretionaryPercentage}
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />
 
           <ItemsList

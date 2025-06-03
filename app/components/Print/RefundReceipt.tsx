@@ -93,7 +93,7 @@ const RefundReceipt = ({
           creditNote?.refundedInfo?.some(
             (item: any) => item?.transactionDisplayId === router?.query?.creditNoteId
           )
-        );        
+        );
         setParentNote(matchedCreditNote);
         // console.log(response?.data?.CreditNote, "creditNoteList")
         setCreditNoteList(response?.data?.CreditNote[0]);
@@ -119,6 +119,15 @@ const RefundReceipt = ({
               );
             }
           );
+          let resourceId = response?.data?.order?.metaInfo?.updatedBy
+          if(resourceId){
+            const sig = iamService.getSignature(resourceId).then((res) => {
+              setUserSignature(res?.data?.resource)
+            })
+            .catch((err) => {
+              // console.log(err);
+            });
+          }
           setPayment({ ...response?.data?.order, paymentlist });
           setCashPdfData(response?.data?.order);
         } else {
@@ -133,13 +142,13 @@ const RefundReceipt = ({
             );
           });
           let resourceId = result?.metaInfo?.updatedBy
-          if(resourceId){
+          if (resourceId) {
             const sig = iamService.getSignature(resourceId).then((res) => {
               setUserSignature(res?.data?.resource)
-            }) 
-            .catch((err) => {
-              // console.log(err);
-            });
+            })
+              .catch((err) => {
+                // console.log(err);
+              });
           }
           setPayment({ ...result, paymentlist });
           setCashPdfData(result);
@@ -377,9 +386,8 @@ const RefundReceipt = ({
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
       return age;
     }
   };
@@ -413,7 +421,7 @@ const RefundReceipt = ({
             </div>
             <div className=" text-center ml-8">
               <div className="font-black lg:text-xl print:text-[0.875rem] pt-8 underline underline-offset-8 decoration-4  font-serif">
-                { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Self Credit" : "Refund"}
+                {parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Self Credit" : "Refund"}
               </div>
             </div>
           </div>
@@ -477,35 +485,35 @@ const RefundReceipt = ({
                       {cashPdfData?.customerInfo?.fullName
                         ? cashPdfData?.customerInfo?.fullName
                         : cashPdfData?.customerInfo?.name
-                        ? cashPdfData?.customerInfo?.name
-                        : (cashPdfData?.customerInfo?.appUserInfo?.fullName ? cashPdfData?.customerInfo?.appUserInfo?.fullName :  "--")}
+                          ? cashPdfData?.customerInfo?.name
+                          : (cashPdfData?.customerInfo?.appUserInfo?.fullName ? cashPdfData?.customerInfo?.appUserInfo?.fullName : "--")}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {cashPdfData?.customerInfo?.dobInEpoch &&
-                      getAgeFromEpoch(
-                        dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                      )
+                        getAgeFromEpoch(
+                          dateNew(cashPdfData?.customerInfo?.dobInEpoch)
+                        )
                         ? getAgeFromEpoch(
-                            dateNew(cashPdfData?.customerInfo?.dobInEpoch)
-                          )
+                          dateNew(cashPdfData?.customerInfo?.dobInEpoch)
+                        )
                         : cashPdfData?.customerInfo?.userInfo?.dobInEpoch || cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch
-                        ? getAgeFromEpoch(
+                          ? getAgeFromEpoch(
                             dateNew(
                               cashPdfData?.customerInfo?.userInfo?.dobInEpoch || cashPdfData?.customerInfo?.appUserInfo?.dobInEpoch
                             )
                           )
-                        : "--"}{" "}
+                          : "--"}{" "}
                       /{" "}
                       {cashPdfData?.customerInfo?.gender
                         ? cashPdfData?.customerInfo?.gender
                         : cashPdfData?.customerInfo?.userInfo?.gender || cashPdfData?.customerInfo?.appUserInfo?.gender
-                        ? cashPdfData?.customerInfo?.userInfo?.gender|| cashPdfData?.customerInfo?.appUserInfo?.gender
-                        : "--"}{" "}
+                          ? cashPdfData?.customerInfo?.userInfo?.gender || cashPdfData?.customerInfo?.appUserInfo?.gender
+                          : "--"}{" "}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                    {cashPdfData?.customerInfo?.phone
-                                  ? cashPdfData?.customerInfo?.phone
-                                  : cashPdfData?.customerInfo?.phoneNumber || cashPdfData?.customerInfo?.appUserInfo?.mobileNumber ? cashPdfData?.customerInfo?.phoneNumber || cashPdfData?.customerInfo?.appUserInfo?.mobileNumber : "--"}
+                      {cashPdfData?.customerInfo?.phone
+                        ? cashPdfData?.customerInfo?.phone
+                        : cashPdfData?.customerInfo?.phoneNumber || cashPdfData?.customerInfo?.appUserInfo?.mobileNumber ? cashPdfData?.customerInfo?.phoneNumber || cashPdfData?.customerInfo?.appUserInfo?.mobileNumber : "--"}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem] capitalize font-serif">
                       {" "}
@@ -521,7 +529,7 @@ const RefundReceipt = ({
                     </div>
 
                     <div className="lg:text-xs print:text-[.6rem]  font-serif">
-                    { cashPdfData?.orderType.includes("pharmacy") ? "PHARMACY" : "GENERAL"}
+                      {cashPdfData?.orderType.includes("pharmacy") ? "PHARMACY" : "GENERAL"}
                     </div>
                     {/* <div className="lg:text-xs print:text-[.6rem]  font-serif">
                       {cashPdfData?.lineItems?.[0]?.rateCardInfo?.rateCardName
@@ -582,7 +590,7 @@ const RefundReceipt = ({
                       </span>
                     </div>
                     {cashPdfData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="font-semibold  lg:text-xs print:text-[.6rem] font-serif">
                         Emp No/Auth Code
                         <span className="font-serif lg:lg:text-xs print:text-[.6rem] print:text-[.5rem]">
@@ -613,11 +621,11 @@ const RefundReceipt = ({
                         .format(" MMM Do, YYYY, h:mm A")} */}
                       {creditNote?.[0]?.transactionDate
                         ? moment
-                            .unix(creditNote?.[0]?.transactionDate)
-                            .format(" MMM Do, YYYY, h:mm A")
+                          .unix(creditNote?.[0]?.transactionDate)
+                          .format(" MMM Do, YYYY, h:mm A")
                         : moment
-                            .unix(creditNoteList?.createdAt)
-                            .format(" MMM Do, YYYY, h:mm A")}
+                          .unix(creditNoteList?.createdAt)
+                          .format(" MMM Do, YYYY, h:mm A")}
                     </div>
                     <div className="lg:text-xs print:text-[.6rem] font-serif">
                       {cashPdfData?.orderBillId
@@ -646,7 +654,7 @@ const RefundReceipt = ({
                         : "--"}
                     </div>
                     {cashPdfData?.orderType ===
-                    MedexOrderType.CORPORATE_AGREEMENT ? (
+                      MedexOrderType.CORPORATE_AGREEMENT ? (
                       <div className="lg:text-xs print:text-[.6rem]  font-serif">
                         {" "}
                         {cashPdfData?.employerInfo?.employeeId
@@ -663,7 +671,7 @@ const RefundReceipt = ({
               <div className="">
                 <div className="flex">
                   <div className="lg:text-xs print:text-[.6rem] text-left font-serif text-gray-800 font-serif">
-                    { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited" : "Refunded"} Amount :
+                    {parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credited" : "Refunded"} Amount :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-bold font-serif text-gray-600 ml-2">
                     ₹{" "}
@@ -688,8 +696,8 @@ const RefundReceipt = ({
                         ? Number(creditNote?.[0]?.refundedAmount).toFixed(2)
                         : Number(creditNote?.[0]?.refundedAmount) + ".00"
                       : isFloat(creditNoteList?.creditAmount)
-                      ? Number(creditNoteList?.creditAmount).toFixed(2)
-                      : Number(creditNoteList?.creditAmount) + ".00"}
+                        ? Number(creditNoteList?.creditAmount).toFixed(2)
+                        : Number(creditNoteList?.creditAmount) + ".00"}
                   </div>
                 </div>
                 <div className="flex">
@@ -702,7 +710,7 @@ const RefundReceipt = ({
                 </div>
                 <div className="flex">
                   <div className=" lg:text-xs print:text-[.6rem] text-left font-serif   text-gray-800 font-serif">
-                    { parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"} Mode :
+                    {parentNote?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Credit" : "Refund"} Mode :
                   </div>
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                     {/* {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                 */}
@@ -719,7 +727,7 @@ const RefundReceipt = ({
                     {isFloat(Number(cashPdfData?.totalAfterDiscount))
                       ? "₹" + Number(cashPdfData?.totalAfterDiscount).toFixed(2)
                       : "₹" + Number(cashPdfData?.totalAfterDiscount) + ".00" ||
-                        "0.00"}
+                      "0.00"}
                   </div>
                 </div>
               </div>
@@ -749,9 +757,8 @@ const RefundReceipt = ({
                 <span className="pl-3 lg:text-xs print:text-[.6rem] font-serif">
                   (
                   {cashPdfData?.refundedInfo?.[0]?.fullName
-                    ? cashPdfData?.refundedInfo?.[0]?.fullName
-                      ? cashPdfData?.refundedInfo?.[0]?.fullName
-                      : cashPdfData?.refundedInfo?.[0]?.userName
+                    ?
+                    cashPdfData?.refundedInfo?.[0]?.userName
                     : userSignature?.user_metadata?.fullName}
                   )
                 </span>
