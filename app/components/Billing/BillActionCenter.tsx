@@ -61,7 +61,7 @@ class CheckoutType {
   static CHECKOUT = "Checkout";
   static PARTIAL_CHECKOUT = "Partial Checkout";
   static EMI_APPROVAL = "EMI Approval";
-  static SELF_CREDIT = 'Self Credit';
+  static SELF_CREDIT = 'Self_Credit';
 }
 
 const apiSchemaFormat = ordersSchema;
