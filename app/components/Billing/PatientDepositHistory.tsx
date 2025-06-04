@@ -293,7 +293,7 @@ const PatientDepositHistory = ({ appUserId, patientDepositData }: any) => {
                                 >
                                   {history?.transactionType === "credit"
                                     ? history?.paymentInfo ? history?.paymentInfo?.map((objPays: any, idx: any) => (
-                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT || objPays?.paymentMethod === 'Bill Credit' ? objPays?.paymentMethod : "Debited"}`
+                                      `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT || objPays?.paymentMethod === 'Bill Credit' ? objPays?.paymentMethod : "Credited"}`
                                     )) : history?.refundInfo?.map((objPays: any, idx: any) => (
                                       `${objPays?.paymentMethod === PAYMENT_MODES_RESPONSE?.DEPOSIT || objPays?.paymentMethod === 'Bill Credit' ? objPays?.paymentMethod : "Debited"}`
                                     ))
