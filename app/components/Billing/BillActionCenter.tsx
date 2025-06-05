@@ -430,7 +430,7 @@ const BillActionCenter = ({
     });
 
     if (
-      cancelledItems.filter(
+      cancelledItems?.filter(
         (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
       ).length > 0
     ) {
