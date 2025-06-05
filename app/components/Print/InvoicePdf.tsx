@@ -488,7 +488,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                         </div>
                       </div>
                       <div className="flex-col text-center ml-8">
-                        <div className="font-black lg:text-xl  print:text-[0.875rem] lg:pt-6 print:pt-6 font-Bahnschrift">
+                        <div className="font-black lg:text-xl  print:text-[0.975rem] lg:pt-6 print:pt-6 font-Bahnschrift">
                           {headingName}
                         </div>
                       </div>
