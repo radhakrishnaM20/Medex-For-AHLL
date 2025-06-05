@@ -172,9 +172,14 @@
     .empty-header, .empty-footer {
         height: 110px;
         }
-        .header1, .footer1 {
+        .radioheader1{
         position: fixed;
-        height:100px;
+        height: 230px;
+        }
+
+        .header, .footer1 {
+            position: fixed;
+            height: 100px;
         }
         .header1{
             top: 0;

@@ -829,3 +829,16 @@ export function htmlToPlainText(rawHtml: string): any {
   return rows;
 }
 
+export function formatDateIST(epochTimestamp: number): string {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: 'short',     // "Jun"
+    day: '2-digit',     // "02"
+    hour: 'numeric',    // "4"
+    minute: '2-digit',  // "30"
+    hour12: true        // "PM"
+  });
+
+  return formatter.format(new Date(epochTimestamp * 1000));
+}
