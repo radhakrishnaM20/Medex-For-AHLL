@@ -33,20 +33,25 @@ class CheckoutService {
         emailId: string,
         medexUID: string,
         appUserId?:string,
-        orderType?: string
+        orderType?: string,
+        idempotentKey?: string
     ) {
-        if(appUserId===undefined || appUserId===null)
-        {
-            return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
-                "exchangeToken"
-            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}&orderType=${orderType}`;
-        }
-        else{
-            return `${configService.getCheckoutAppUrl()}/?checkoutId=${checkoutId}&authToken=${localStorage.getItem(
-                "exchangeToken"
-            )}&theme=dark-theme&phone=${mobileNo}&email=${emailId}&paymentvialink=true&userReferenceId=medexUID|${medexUID}&appUserId=${appUserId}`;
-        }
-       
+        const params: any = new URLSearchParams();      
+        debugger
+        // Append parameters only if they exist
+        if (checkoutId) params.append("checkoutId", checkoutId);
+        if (mobileNo) params.append("phone", mobileNo);
+        if (emailId) params.append("email", emailId);
+        if (orderType) params.append("orderType", orderType);
+        if (medexUID) params.append("userReferenceId", `medexUID|${medexUID}`);
+        if (appUserId) params.append("appUserId", appUserId);
+        if (idempotentKey) params.append("transactionKey", idempotentKey);
+        params.append('authToken', localStorage.getItem("exchangeToken"));
+        params.append('theme', 'dark-theme');
+        params.append('paymentvialink', true);
+        // Build the request URL with query parameters
+        const queryString = params.toString() ? `?${params.toString()}` : "";
+        return `${configService.getCheckoutAppUrl()}/${queryString}`;
     }
 
    
