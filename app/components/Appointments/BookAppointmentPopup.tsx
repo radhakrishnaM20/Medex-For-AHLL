@@ -90,6 +90,8 @@ export default function BookAppointmentPopup({
   });
   let [apiSchemaData, setApiSchemaData] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
+  const [facilityInfo, setFacilityInfo] = useState<any>();
+
   const getAhllAppScopes = async () => {
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
@@ -186,6 +188,30 @@ export default function BookAppointmentPopup({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+
+  useEffect(() => {
+    if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+
+    const fetchData = async () => {
+      try {
+        // debugger;
+        let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        const objFacility = await iamService
+          .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+        if (objFacility) {
+          setFacilityInfo(objFacility?.data?.facility);
+        } else {
+          console.log(`facility is not found against the - ${facilityId}`);
+        }
+      } catch (err) {
+        console.error('Error fetching user data:', err);
+      }
+    };
+
+    fetchData();
+  }, [loggedInUser?.decodedTokenInfo]);
+
 
   // console.log("loggedInUserloggedInUser", loggedInUser)
 
@@ -429,7 +455,7 @@ export default function BookAppointmentPopup({
         return;
       } else {
         const userUhidDetails = await usersService?.searchUserByUhid(
-          customerDetails?.uhid,loggedInUser?.decodedTokenInfo?.facility?.facilityId
+          customerDetails?.uhid, loggedInUser?.decodedTokenInfo?.facility?.facilityId
         );
         // console.log(`userUhidDetails`, userUhidDetails);
 
@@ -1001,6 +1027,7 @@ export default function BookAppointmentPopup({
 
                                     {visitAction === false ?
                                       <button
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                         onClick={visitPopupHandler}
                                         className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                           ? "bg-gray-300 text-gray-500 cursor-not-allowed"
@@ -1013,6 +1040,7 @@ export default function BookAppointmentPopup({
                                     {
                                       visitAction === true ?
                                         <button
+                                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                           onClick={() => convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId)}
                                           className="cursor:alias bg-trasnparent mx-4 px-4 py-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-sarif py-2 px-4 border border-primary-400 rounded w-18"
                                         >
@@ -1024,6 +1052,7 @@ export default function BookAppointmentPopup({
                                 ) : <>
                                   <button
                                     type="button"
+                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                     onClick={newRegistrationwithAppIdHandler}
                                     className="mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                   >
@@ -1045,11 +1074,15 @@ export default function BookAppointmentPopup({
                                   </button>
                                 </>
                               }
-                              <button onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                              <button
+                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                onClick={appointmentCancel} className="inline-flex items-center mx-4 px-4 py-2  border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
                                 Cancel
                               </button>
-                              <button onClick={appointmentReshedule} className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                              <button
+                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                onClick={appointmentReshedule} className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                               >
                                 Reschedule
                               </button>
@@ -1060,6 +1093,7 @@ export default function BookAppointmentPopup({
                               .customerDashboard.config
                               .isBookNewAppointmentEnable ?
                               <button
+                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                                 type="button" onClick={bookAnotherAppointmentHandler}
                                 className="ml-5 inline-flex items-center mx-4 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                               >
