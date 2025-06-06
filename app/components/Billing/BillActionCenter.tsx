@@ -3310,8 +3310,6 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) :
-
-
                       ((ApiData?.totalAfterDiscount === 0||Number(ApiData?.agreementInfo?.sponsorshipPercent)===100) && tableItemData?.length > 0
                         && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
