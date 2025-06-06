@@ -546,7 +546,7 @@ const BillActionCenter = ({
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
                   <button
                     type="button"
-                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true ||!facilityInfo}
                     onClick={() => {
                       updateDepositToOrder()
                     }
@@ -586,7 +586,7 @@ const BillActionCenter = ({
                         {disableCheckoutBtn == false && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
                           <button
                             type="button"
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                             onClick={callingCheckout}
                             // className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                             className="m-2 inline-flex items-center px-2 py-2 border  text-sm font-medium rounded-md text-white shadow-sm hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -607,7 +607,7 @@ const BillActionCenter = ({
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
                       <button
                         onClick={cancelbillHandler}
-                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                         type="submit"
                         className="inline-flex items-center px-2 py-2 my-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
@@ -621,6 +621,7 @@ const BillActionCenter = ({
                 {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS) ? (
                   <button
                     onClick={() => approvalReset()}
+                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                     type="submit"
                     className="inline-flex m-2 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
@@ -634,6 +635,7 @@ const BillActionCenter = ({
                   <button
                     type="submit"
                     onClick={(e) => ReviewButtonHandler()}
+                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                     className={
                       ApiData?.cancelInfo?.cancelReason == 0
                         ? "m-2 inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

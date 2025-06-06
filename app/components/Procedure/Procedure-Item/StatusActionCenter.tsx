@@ -19,6 +19,7 @@ import { dobInEpochToAge, calculateAge } from "../../../utilities/commons";
 import procedureService from "../../../services/procedures.service";
 import StatusBadge from "../../../common/Status/StatusBadge";
 import { HomeIcon, IdentificationIcon, MailIcon, PhoneIcon } from "@heroicons/react/outline";
+import iamService from "../../../services/iam.service";
 
 function StatusActionCenter({
   cardiologyData,
@@ -48,6 +49,7 @@ function StatusActionCenter({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+  const [facilityInfo, setFacilityInfo] = useState<any>();
 
   // console.log(getScopes?.length, isPacs, "getScopesgetScopes");
 
@@ -64,6 +66,27 @@ function StatusActionCenter({
       }
     }
 
+    useEffect(() => {
+      if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+  
+      const fetchData = async () => {
+        try {
+          // debugger;
+          let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+          const objFacility = await iamService
+            .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+          if (objFacility) {
+            setFacilityInfo(objFacility?.data?.facility);
+          } else {
+            console.log(`facility is not found against the - ${facilityId}`);
+          }
+        } catch (err) {
+          console.error('Error fetching user data:', err);
+        }
+      };
+  
+      fetchData();
+    }, [loggedInUser?.decodedTokenInfo]);
 
     if (getScopes?.length > 0) {
       let userPreferences = getScopes?.find(
@@ -371,6 +394,7 @@ function StatusActionCenter({
               {!cardiologyData?.statusLog?.[cardiologyData?.statusLog?.length - 1]?.subStatus ?
                 <div className="sm:col-span-1">
                   <button
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                     onClick={() => saveSubstatus()}
                     type="button"
                     className="float inline-flex items-center p-1  border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -397,7 +421,7 @@ function StatusActionCenter({
                       {loading ? (
                         <Loader />
                       ) : (
-                        <select id="reportStatus"
+                        <select id="reportStatus" disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                           className="z-10 w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 border-gray-300 rounded-lg shadow dark:bg-gray-700"
                           onChange={(e) => updateStatus(e)}
                         >
