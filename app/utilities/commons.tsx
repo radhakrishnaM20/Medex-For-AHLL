@@ -842,3 +842,45 @@ export function formatDateIST(epochTimestamp: number): string {
 
   return formatter.format(new Date(epochTimestamp * 1000));
 }
+
+export const formatAgeByDOB = (dob: any) => {
+  if (!dob) return;
+
+  let dobString;
+  if (dob.includes("/")) {
+    dobString = dob;
+  } else {
+    dobString = moment(dob).format("DD/MM/YYYY");
+  }
+
+  const [day, month, year] = dobString.split("/");
+  const dobDate = new Date(year, month - 1, day);
+  const dobMoment = moment(dobDate);
+  const today = moment();
+
+  const yearAge = today.diff(dobMoment, "years");
+  dobMoment.add(yearAge, "years");
+
+  const monthAge = today.diff(dobMoment, "months");
+  dobMoment.add(monthAge, "months");
+
+  const dayAge = today.diff(dobMoment, "days");
+
+  if (yearAge >= 1) {
+    return `${yearAge} Yr${yearAge > 1 ? "s" : ""}`;
+  } else if (monthAge >= 1) {
+    return `${monthAge} Month${monthAge > 1 ? "s" : ""}`;
+  } else {
+    return `${dayAge} Day${dayAge > 1 ? "s" : ""}`;
+  }
+};
+
+export const formatAge = (days: any, months: any, years: any) => {
+  if (years > 0) {
+    return `${years} Yr${years > 1 ? "s" : ""}`;
+  } else if (months > 0) {
+    return `${months} Month${months > 1 ? "s" : ""}`;
+  } else {
+    return `${days || 0} Day${days > 1 ? "s" : ""}`;
+  }
+};
