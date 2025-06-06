@@ -266,10 +266,10 @@ const BillActionCenter = ({
 
     const fetchData = async () => {
       try {
-        // debugger;
         let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         const objFacility = await iamService
           .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+        // debugger;
         if (objFacility) {
           setFacilityInfo(objFacility?.data?.facility);
         } else {
@@ -3090,7 +3090,7 @@ const BillActionCenter = ({
                       checkOutButtonDisbale === false ? (
                       <div>
                         <button
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo || disableCreateOrder}
                           onClick={() => cancelOrder()}
                           className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3116,7 +3116,7 @@ const BillActionCenter = ({
                         <div>
                           <button
                             onClick={saveAsDraft}
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             style={{
                               pointerEvents: "initial",
                             }}
@@ -3133,7 +3133,7 @@ const BillActionCenter = ({
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <div>
                         <button
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           onClick={() => { setOpenModal(() => true); updateHandler() }}
                           style={{
                             pointerEvents: "initial",
@@ -3184,6 +3184,7 @@ const BillActionCenter = ({
                                   ?.billingPage?.config
                                   ?.isPrintEstimateEnable ? (
                                   <button
+                                    disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                                     onClick={PrintEstimateFun}
                                     className="inline-flex items-center font-semibold shadow-md px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
                                   >
@@ -3191,9 +3192,10 @@ const BillActionCenter = ({
                                   </button>
                                 ) : null
                               ) : null}
-                              {(checkOutButtonDisbale === false && (facilityInfo?.isActive !== false && facilityInfo?.isDeleted === false)) ? (
+                              {(checkOutButtonDisbale === false) ? (
                                 <Listbox
                                   value={selectedCheckout}
+                                  disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                                   onChange={(e) => handleChange(e)}
                                 >
                                   {({ open }) => (
@@ -3206,7 +3208,7 @@ const BillActionCenter = ({
                                           <div className="cursor-pointer relative z-0 inline-flex shadow-sm rounded-md divide-x divide-primary-500">
                                             <div
                                               onClick={() =>
-                                                handleChange(selectedCheckout)
+                                                (facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo) ? null : handleChange(selectedCheckout)
                                               }
                                               className="relative inline-flex items-center bg-primary-500 py-2 pl-3 border border-transparent rounded-l-md shadow-sm text-white"
                                             >
@@ -3243,7 +3245,7 @@ const BillActionCenter = ({
                                               (option: any) => (
                                                 <Listbox.Option
                                                   key={option.title}
-                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                   className={({ active }) =>
                                                     classNames(
                                                       active
@@ -3310,12 +3312,12 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) :
-                      ((ApiData?.totalAfterDiscount === 0||Number(ApiData?.agreementInfo?.sponsorshipPercent)===100) && tableItemData?.length > 0
+                      ((ApiData?.totalAfterDiscount === 0 || Number(ApiData?.agreementInfo?.sponsorshipPercent) === 100) && tableItemData?.length > 0
                         && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
-                        ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100||parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
+                        ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
                           &&
-                          (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount||ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
+                          (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
                           && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
                         ||
                         ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true ||
@@ -3329,7 +3331,7 @@ const BillActionCenter = ({
                             {/* {console.log("ApiData3434", tableItemData, ApiData)} */}
                             <button
                               onClick={createCorporateOrder}
-                              disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || disableCreateOrder}
+                              disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo || disableCreateOrder}
                               className="relative inline-flex items-center bg-primary-600 py-2 pl-3 mr-2 pr-4 border border-transparent rounded-md shadow-sm text-white capitalize"
                             >
                               {" "}
@@ -3345,6 +3347,7 @@ const BillActionCenter = ({
                         {
                           buttonDisable === false ? <button
                             onClick={approveDiscount}
+                            disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                             type="submit"
                             className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           >
@@ -3373,7 +3376,7 @@ const BillActionCenter = ({
                         ) : (
                           <button
                             onClick={discountApprovalHandler}
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             type="submit"
                             className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                           >
@@ -3399,7 +3402,7 @@ const BillActionCenter = ({
                           ) ? null : (
                           <button
                             id="btnCancel"
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             onClick={cancelbillHandler}
                             type="submit"
                             className=" px-4 py-2 border border-transparent text-sm font-semibold rounded-md text-white bg-red-500"
@@ -3415,6 +3418,7 @@ const BillActionCenter = ({
                         ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) && resetButtonDisable == false ? (
                         <button
                           onClick={() => approvalReset()}
+                          disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                           type="submit"
                           className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3426,6 +3430,7 @@ const BillActionCenter = ({
                         ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING) ? (
                         <button
                           onClick={() => approvalReset()}
+                          disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                           type="submit"
                           className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         >
@@ -3473,6 +3478,7 @@ const BillActionCenter = ({
                       <button
                         type="submit"
                         onClick={(e) => ReviewButtonHandler()}
+                        disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                         className={
                           "inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                         }
@@ -3487,6 +3493,7 @@ const BillActionCenter = ({
                         MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
                         <button
                           onClick={openModel}
+                          disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                           type="submit"
                           className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                         >
@@ -3514,6 +3521,7 @@ const BillActionCenter = ({
               {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
                 <button
                   onClick={(e) => depositServicePrint(ApiData?.depositId)}
+                  disabled={facilityInfo?.isActive === true || facilityInfo?.isDeleted === false || !facilityInfo}
                   className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Deposit Service Print
@@ -3526,7 +3534,7 @@ const BillActionCenter = ({
                 ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
                 !hidecancel ? (
                 <button
-                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                   onClick={() => setValueTransferModal(true)}
                   type="submit"
                   className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
@@ -3541,7 +3549,7 @@ const BillActionCenter = ({
                 !hidecancel ? (
                 <button
                   onClick={() => approvalHierarchyCheck()}
-                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                   type="submit"
                   className="inline-flex items-center mx-1 px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                 >
