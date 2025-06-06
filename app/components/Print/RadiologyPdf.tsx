@@ -279,8 +279,8 @@ const RadiologyPdf = ({
       <div className="scroll-to-top">
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1">
-              <div className="flex print:h-[6rem] pt-2 items-start gap-2 flex-wrap">
+            <div className="radioheader1 w-full">
+              <div className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
                   <img
                     className="print:w-[49rem]"
