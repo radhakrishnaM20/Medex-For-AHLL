@@ -65,7 +65,8 @@ function QuickEnquiry() {
         useState<any>(0);
 
     const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
-
+    const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+        useState([]);
 
     const [loader, setLoader] = useState(false);
     const [selectedAgreement, setSelectedAgreement] = useState<any>({});
@@ -442,7 +443,7 @@ function QuickEnquiry() {
                 if (!priceOfItemLessThanDiscount) {
                     let tempDiscInfo: any = {
                         planId: discountPlanInfo?.planId,
-                        planCategory: discountPlanInfo?.planCategory?discountPlanInfo?.planCategory:discountPlanInfo?.planName,
+                        planCategory: discountPlanInfo?.planCategory ? discountPlanInfo?.planCategory : discountPlanInfo?.planName,
                         planName: discountPlanInfo?.planName,
                         isApprovalRequired: discountPlanInfo?.isApprovalRequired,
                         isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
@@ -1324,6 +1325,7 @@ function QuickEnquiry() {
                                 // setItemsFromRateCard={setItemsFromRateCard}
                                 // tableItemData={tableItemData}
                                 // setTableItemData={setTableItemData}
+                                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                                 />
                             }
                             {
@@ -1355,6 +1357,7 @@ function QuickEnquiry() {
                                 // tableItemData={tableItemData}
                                 // setApiData={setApiSchemaData}
                                 // setTableItemData={setTableItemData}
+                                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                                 />
                             }
                         </div>
@@ -1414,6 +1417,8 @@ function QuickEnquiry() {
                         setDiscretionaryPercentage={setDiscretionaryPercentage}
                         discretionaryDiscountable={discretionaryDiscountable}
                         setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                        discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+                        setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&
@@ -1443,6 +1448,7 @@ function QuickEnquiry() {
                             setDiscretionaryPercentage={setDiscretionaryPercentage}
                             discretionaryDiscountable={discretionaryDiscountable}
                             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                         />
                     }
                     {
@@ -1468,6 +1474,7 @@ function QuickEnquiry() {
                                 totalRefundedAmount={totalRefundedAmount}
                                 setTotalRefundedAmount={setTotalRefundedAmount}
                                 setRefundableAmountForEmail={setRefundableAmountForEmail}
+                                setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                             />
                         ) : null
                     }
