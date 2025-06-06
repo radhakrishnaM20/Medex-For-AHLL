@@ -430,7 +430,7 @@ const BillActionCenter = ({
     });
 
     if (
-      cancelledItems.filter(
+      cancelledItems?.filter(
         (items: any) => items?.status === LineItemStatus?.CANCEL_REQUESTED
       ).length > 0
     ) {
@@ -3310,9 +3310,7 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) :
-
-
-                      (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
+                      ((ApiData?.totalAfterDiscount === 0||Number(ApiData?.agreementInfo?.sponsorshipPercent)===100) && tableItemData?.length > 0
                         && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ||
                         ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100||parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
