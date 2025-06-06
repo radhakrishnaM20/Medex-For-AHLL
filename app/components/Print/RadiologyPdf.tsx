@@ -8,6 +8,8 @@ import {
   calculateAge,
   calculateAgeByDOB,
   formatDateIST,
+  formatAgeByDOB,
+  formatAge,
 } from "../../utilities/commons";
 import emrService from "../../services/emr.service";
 import { dateNew, dateNewr, dateNewc } from "../Billing/ReUsableFunctions";
@@ -202,13 +204,13 @@ const RadiologyPdf = ({
           }
           .page-footer {
             position: fixed;
-            height: 210px;
+            height: 100px;
             bottom: 0mm;
             width: 100%;
           }
           .page-header {
             position: fixed;
-            height: 100px;
+            height: 240px;
             top: 0mm;
             width: 100%;
           }
@@ -269,7 +271,7 @@ const RadiologyPdf = ({
             height: 100px;
           }
           .empty-header {
-            height: 230px;
+            height: 240px;
           }
         `}
       </style>
@@ -292,24 +294,32 @@ const RadiologyPdf = ({
                   <div className="w-full flex justify-between">
                     {/* Left Column */}
                     <div className="w-1/2 space-y-1">
-                      {[
+                        {[
                         [
                           "Patient Name",
                           radiologyData?.customerInfo?.fullName || "--",
                         ],
                         [
-                          "Age",
-                          radiologyData?.customerInfo?.appUserInfo?.dob
-                            ? calculateAgeByDOB(
-                                radiologyData.customerInfo.appUserInfo.dob
-                              )
-                            : radiologyData?.customerInfo?.dobInEpoch
-                            ? calculateAge(
-                                radiologyData.customerInfo.appUserInfo.ageDay,
-                                radiologyData.customerInfo.appUserInfo.ageMonth,
-                                radiologyData.customerInfo.appUserInfo.ageYear
-                              )
-                            : "--",
+                          "Age/ Gender",
+                          (() => {
+                          let age: any = "--";
+                          if (radiologyData?.customerInfo?.appUserInfo?.dob) {
+                            age = formatAgeByDOB(
+                            radiologyData.customerInfo.appUserInfo.dob
+                            );
+                          } else if (radiologyData?.customerInfo?.dobInEpoch) {
+                            age = formatAge(
+                            radiologyData.customerInfo.appUserInfo.ageDay,
+                            radiologyData.customerInfo.appUserInfo.ageMonth,
+                            radiologyData.customerInfo.appUserInfo.ageYear
+                            );
+                          }
+                          const gender =
+                            radiologyData?.customerInfo?.appUserInfo?.gender ||
+                            radiologyData?.customerInfo?.gender ||
+                            "--";
+                          return `${age} / ${gender}`;
+                          })(),
                         ],
                         [
                           "UHID",
@@ -322,24 +332,24 @@ const RadiologyPdf = ({
                         [
                           "Printed On",
                           radiologyData?.reportNotes?.length
-                            ? formatDateIST(
-                                radiologyData.reportNotes[
-                                  radiologyData.reportNotes.length - 1
-                                ].updatedAt
-                              )
-                            : "--",
+                          ? formatDateIST(
+                            radiologyData.reportNotes[
+                              radiologyData.reportNotes.length - 1
+                            ].updatedAt
+                            )
+                          : "--",
                         ],
-                      ].map(([label, value]) => (
+                        ].map(([label, value]) => (
                         <div key={label} className="flex w-full items-center">
                           <div className="w-4/12 text-sm text-left font-semibold">
-                            {label}
+                          {label}
                           </div>
-                          <div className="w-1/12 text-sm text-left">:</div>
-                          <div className="w-7/12 text-sm text-left break-words">
-                            {value}
+                          <div className="w-1/12 text-sm text-left -ml-4">:</div>
+                          <div className="w-7/12 text-sm text-left break-words -ml-4">
+                          {value}
                           </div>
                         </div>
-                      ))}
+                        ))}
                     </div>
 
                     {/* Right Column */}
@@ -368,7 +378,7 @@ const RadiologyPdf = ({
                             {label}
                           </div>
                           <div className="w-1/12 text-sm text-left">:</div>
-                          <div className="w-6/12 text-sm text-left break-words">
+                          <div className="w-6/12 text-sm text-left break-words -ml-4">
                             {value}
                           </div>
                         </div>
