@@ -1098,6 +1098,19 @@ const BillActionCenter = ({
   };
 
   const discountApprovalHandler = async () => {
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      setAlertMessage("Please Refresh the page");
+      setAlertMessageStatus(true);
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setCleardiscountButtonDisbale(() => true);
     if (
@@ -3322,7 +3335,7 @@ const BillActionCenter = ({
                         ||
                         ((tableItemData?.length === 1 && (tableItemData?.[0]?.isWaivedOff === true ||
                           (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
-                            )))
+                          )))
                           && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
                         ? (
                           <div>
