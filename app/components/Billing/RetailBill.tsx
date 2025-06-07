@@ -1886,7 +1886,7 @@ const RetailBill = () => {
   };
 
   //=====================================update order ===================
-  const updateOrderDetails = async() => {
+  const updateOrderDetails = async () => {
 
     const medexOrder = await ordersService
       .getOrderByOrderId(
@@ -1899,11 +1899,11 @@ const RetailBill = () => {
       setOpen(true)
       return;
     }
-    if (medexOrder?.data?.order?.status !== MedexOrderStatus.NEW || medexOrder?.data?.order?.status !== MedexOrderStatus.OPEN) {
-      setTitleDatavalue("this bill is not allowed to discount applicable");
-      setOpen(true)
-      return;
-    }
+    // if (medexOrder?.data?.order?.status !== MedexOrderStatus.NEW || medexOrder?.data?.order?.status !== MedexOrderStatus.OPEN) {
+    //   setTitleDatavalue("this bill is not allowed to discount applicable");
+    //   setOpen(true)
+    //   return;
+    // }
 
     apiSchemaData.remarks = remarks;
     if (apiSchemaData?.status === MedexOrderStatus.NEW) {
