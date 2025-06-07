@@ -81,7 +81,7 @@ const ReportDashboards = (tableId: any) => {
   const [disablePrevious, setDisablePrevious] = useState(false);
   const [disableNext, setDisableNext] = useState(false);
   const [openCalendar, setOpenCalendar] = useState<boolean>(false);
-  const [seelctedReport, setSelectedReport] = useState<any>(null);
+  const [selectedReport, setSelectedReport] = useState<any>("");
 
   const [dateFilters, setDateFilters] = useState<any>({
     from: moment
@@ -377,7 +377,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>${seelctedReport.includes("Pharmacy") && `Pharmacy `}Collection Report From <b>${moment
+      <center>${selectedReport?.includes("Pharmacy") ? `Pharmacy`: ''}Collection Report From <b>${moment
         .unix(dateFilters?.from)
         .format("DD-MM-YYYY, HH:mm:ss")}</b> to <b>${moment
           .unix(dateFilters?.to)

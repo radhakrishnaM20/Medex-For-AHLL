@@ -447,7 +447,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                         <div className="flex items-center">
                           <button
                             onClick={patientDepositRechargehandler}
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                             type="button"
                             className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                           >
@@ -460,7 +460,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                       <div className="pt-2 mt-6">
                         <button
                           type="button"
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                           onClick={() => initiateRefund()}
                           className="ml-2 text-center inline-flex items-center rounded-md border border-primary-300 bg-primary-500 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                         >
@@ -476,7 +476,7 @@ const PatientDeposit = ({ medexUser }: any) => {
                 {/*<p className="my-2 text-gray-500">User Don't Have A deposit. Want To Create One ?</p>*/}
                 <button
                   onClick={createPatientDepositHandler}
-                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                   type="button"
                   className="ml-2 inline-flex items-center px-3 py-3 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >

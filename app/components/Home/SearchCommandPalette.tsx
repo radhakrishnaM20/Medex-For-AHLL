@@ -904,7 +904,7 @@ export const SearchCommandPalette = ({
                                         <>
                                           <button
                                             type="button"
-                                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                             onClick={addnewpatient}
                                             className="w-full mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                           >
@@ -930,7 +930,7 @@ export const SearchCommandPalette = ({
                                               .isBookNewAppointmentEnable ?
                                               <button
                                                 type="button"
-                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                                 onClick={bookAppointments}
                                                 className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
                                                 Book New Appointment
@@ -988,7 +988,7 @@ export const SearchCommandPalette = ({
                                               <>
                                                 <button
                                                   type="button"
-                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                                   onClick={(e) => {
                                                     router.push({
                                                       pathname:
@@ -1031,7 +1031,7 @@ export const SearchCommandPalette = ({
                                             <>
                                               <button
                                                 type="button"
-                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                                 onClick={addnewpatient}
                                                 className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
@@ -1057,7 +1057,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                                     onClick={bookAppointments}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
 
@@ -1201,7 +1201,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                                    disabled={regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
 
                                                     onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -1237,7 +1237,7 @@ export const SearchCommandPalette = ({
                                       registrationType === "capAppointment" && userDataOnClick ? (
                                       <button
                                         type="button"
-                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                                         className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                         onClick={(e) => {
                                           if (userDataOnClick) {
@@ -1342,7 +1342,7 @@ export const SearchCommandPalette = ({
                       <>
                         <button
                           type="button"
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                           className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                           onClick={() => {
                             setNoUserDialog(false);
@@ -1429,7 +1429,7 @@ export const SearchCommandPalette = ({
                         <>
                           <button
                             type="button"
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
                             className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                             onClick={() => {
                               setNoUserFound(false);
