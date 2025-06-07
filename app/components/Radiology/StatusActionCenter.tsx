@@ -120,7 +120,7 @@ function StatusActionCenter({
         let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
         const objFacility = await iamService
           .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
-        debugger;
+        // debugger;
         if (objFacility) {
           setFacilityInfo(objFacility?.data?.facility);
         } else {
