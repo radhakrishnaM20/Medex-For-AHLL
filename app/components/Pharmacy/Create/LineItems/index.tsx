@@ -453,12 +453,12 @@ const LineItemsComponent = memo(() => {
     }
   }, [activeOrder, activeDiscount, customerInfo]);
 
-  function generateAmount(type: string): string {
+  function generateAmount(type: string): number {
     let count = 0;
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
-          count += roundToTwo(product?.netValue) * (1 + (product?.batchInfo?.gstPer / 100));
+          count += ((product?.netValue) * (1 + (product?.batchInfo?.gstPer / 100)));
         });
         break;
       case "discount":
@@ -468,7 +468,7 @@ const LineItemsComponent = memo(() => {
               let discountAmount = (
                 product.netValue - product.totalAfterDiscount
               ).toFixed(2);
-              count += roundToTwo(Number(discountAmount));
+              count += Number(discountAmount);
             } else {
               let discountAmount =
                 product.quantity *
@@ -483,25 +483,25 @@ const LineItemsComponent = memo(() => {
       case "total":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            count += roundToTwo(product.totalAfterDiscount);
+            count += product.totalAfterDiscount;
             return;
           }
-          count += roundToTwo(product.netValue);
+          count += product.netValue;
         });
         break;
       case "tax":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            count += roundToTwo(product.taxAmount);
+            count += (product.taxAfterDiscount);
             return;
           }
-          count += roundToTwo(product.taxAmount);
+          count += (product.taxAmount);
         });
         break;
       default:
         break;
     }
-    return roundToTwo(Number(count)).toString(2);
+    return roundToTwo(Number(count));
   }
 
   return (
