@@ -22,9 +22,9 @@ import {
   InformationCircleIcon,
   MailIcon,
   PhoneIcon,
-  PrinterIcon,
   ReceiptRefundIcon,
 } from "@heroicons/react/outline";
+import moment from "moment";
 
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
 import checkoutService from "../../../services/checkout.service";
@@ -46,7 +46,7 @@ import EachCreditNote from "../../Print/EachCreditNote";
 import creditNoteService from "../../../services/creditNote.service";
 
 import "antd/dist/antd.css";
-import moment from "moment";
+import PrintDropdownAction from "../../../common/Print-Formats/BillInvoice";
 
 const OrderViewComponent = () => {
   const router: NextRouter = useRouter();
@@ -225,7 +225,7 @@ const OrderViewComponent = () => {
     products.forEach((product: any) => {
       count += product.totalAfterDiscount;
     });
-    return parseFloat(Number(count).toFixed(2));
+    return roundToTwo(Number(count));
   }
 
   async function checkoutPartialAmount() {
@@ -328,6 +328,7 @@ const OrderViewComponent = () => {
         if (
           orderInfo.status === "success" ||
           orderInfo.status === "partial_paid" ||
+          orderInfo.status === "credit_bill" ||
           orderInfo.status === "closed" ||
           (orderInfo.status === "cancelled" && orderInfo.amountPaid > 0) ||
           orderInfo.status === "Cancellation_In_progress"
@@ -420,29 +421,6 @@ const OrderViewComponent = () => {
       }
     } else {
       return creditNoteSum;
-      //   if (orderInfo.dueAmount !== 0) {
-      //     return orderInfo.refundAmount;
-      //   } else {
-      //     const totalRefund = orderInfo?.lineItems.reduce((accm: number, item: any) => {
-      //       if (item?.returnedQuantityInfo) {
-      //         const validRefund = item.returnedQuantityInfo.reduce(
-      //           (acc: number, child: any) =>
-      //             child.status !== "rejected" && child.status !== "pending"
-      //               ? acc + child.refundAmount
-      //               : acc,
-      //           0
-      //         );
-      //         return accm + validRefund;
-      //       }
-      //       return accm;
-      //     }, 0);
-      //   return orderInfo.amountPaid - totalRefund > 0 ? Number(totalRefund).toFixed(2) :  Number(Math.abs(orderInfo.totalAfterDiscount - totalRefund - orderInfo.amountPaid)).toFixed(2);
-      // }
-      //   if (orderInfo.amountPaid !== orderInfo.totalAfterDiscount) {
-      //     return orderInfo.totalAfterDiscount - orderInfo.amountPaid;
-      //   } else {
-      //   }
-      // }
     }
   }
 
@@ -657,14 +635,7 @@ const OrderViewComponent = () => {
               {showBtns.print && (
                 <>
                   {validateConditions("print") && (
-                    <Button
-                      className="flex items-center gap-2 rounded-md bg-blue-500 font-semibold text-white"
-                      style={{ height: "36px" }}
-                      icon={<PrinterIcon width={20} height={20} />}
-                      onClick={() => goToPrintPage()}
-                    >
-                      Sale Print
-                    </Button>
+                    <PrintDropdownAction printText={"Sale Print"} orderInfo={orderInfo} />
                   )}
                 </>
               )}
@@ -844,7 +815,7 @@ const OrderViewComponent = () => {
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Gross Amount"
-                    value={orderInfo?.totalAmount}
+                    value={roundToTwo(orderInfo?.totalAmount + (orderInfo?.taxAfterDiscount || 0))}
                     precision={2}
                   />
                 )}
@@ -858,9 +829,8 @@ const OrderViewComponent = () => {
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Discount Amount"
                     value={
-                      orderInfo?.totalAmount - orderInfo?.totalAfterDiscount
+                      roundToTwo(orderInfo?.totalAmount - orderInfo?.totalAfterDiscount)
                     }
-                    precision={2}
                   />
                 )}
               </Col>

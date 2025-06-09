@@ -30,6 +30,7 @@ import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
 import "antd/dist/antd.css";
+import { round } from "lodash";
 
 const LineItemsComponent = memo(() => {
   const router: NextRouter = useRouter();
@@ -457,7 +458,7 @@ const LineItemsComponent = memo(() => {
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
-          count += parseFloat(product?.netValue);
+          count += roundToTwo(product?.netValue) * (1 + (product?.batchInfo?.gstPer / 100));
         });
         break;
       case "discount":
@@ -467,7 +468,7 @@ const LineItemsComponent = memo(() => {
               let discountAmount = (
                 product.netValue - product.totalAfterDiscount
               ).toFixed(2);
-              count += parseFloat(discountAmount);
+              count += roundToTwo(Number(discountAmount));
             } else {
               let discountAmount =
                 product.quantity *
@@ -482,25 +483,25 @@ const LineItemsComponent = memo(() => {
       case "total":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            count += parseFloat(product.totalAfterDiscount);
+            count += roundToTwo(product.totalAfterDiscount);
             return;
           }
-          count += parseFloat(product.netValue);
+          count += roundToTwo(product.netValue);
         });
         break;
       case "tax":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            count += parseFloat(product.taxAmount);
+            count += roundToTwo(product.taxAmount);
             return;
           }
-          count += parseFloat(product.taxAmount);
+          count += roundToTwo(product.taxAmount);
         });
         break;
       default:
         break;
     }
-    return Number(count).toFixed(2);
+    return roundToTwo(Number(count)).toString(2);
   }
 
   return (
