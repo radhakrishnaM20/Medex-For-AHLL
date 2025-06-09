@@ -328,6 +328,7 @@ const OrderViewComponent = () => {
         if (
           orderInfo.status === "success" ||
           orderInfo.status === "partial_paid" ||
+          orderInfo.status === "credit_bill" ||
           orderInfo.status === "closed" ||
           (orderInfo.status === "cancelled" && orderInfo.amountPaid > 0) ||
           orderInfo.status === "Cancellation_In_progress"
@@ -830,7 +831,6 @@ const OrderViewComponent = () => {
                     value={
                       roundToTwo(orderInfo?.totalAmount - orderInfo?.totalAfterDiscount)
                     }
-                    precision={2}
                   />
                 )}
               </Col>

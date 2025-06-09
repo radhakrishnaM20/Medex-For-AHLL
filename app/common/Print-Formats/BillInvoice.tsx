@@ -6,20 +6,18 @@ import autoTable from "jspdf-autotable";
 
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
-import { LineItemStatus, OrderType } from "../../models/MedexOrder";
+import { LineItemStatus } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import creditNoteService from "../../services/creditNote.service";
 import {
   convertImageUrlToBase64,
   formatDateIST,
   formatUnixToDDMMYYYY,
-  formatUnixToDDMMYYYYWithTime,
-  generateBarcodeBase64,
   getImageSize,
+  roundToTwo,
 } from "../../utilities/commons";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
-import moment from "moment";
 
 import "antd/dist/antd.css";
 
@@ -275,48 +273,6 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
     return Number(n) === n && n % 1 !== 0;
   }
 
-  const caclculateCGSTAmt = (item: any) => {
-    let taxValue =
-      (item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length - item?.taxGroup?.taxes.length
-      ].taxPercentage /
-        100) *
-      (item?.unitPrice * item?.quantity -
-        (item?.price -
-          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
-    if (isNaN(taxValue)) {
-      return "0.00";
-    } else {
-      if (isFloat(taxValue)) {
-        return Number(taxValue).toFixed(2);
-      } else {
-        return taxValue + ".00";
-      }
-    }
-  };
-
-  const calculateSGSTAmt = (item: any) => {
-    let taxValue =
-      (item?.taxGroup?.taxes[
-        item?.taxGroup?.taxes.length <= 2
-          ? item?.taxGroup?.taxes.length - 1
-          : item?.taxGroup?.taxes.length - 2
-      ].taxPercentage /
-        100) *
-      (item?.unitPrice * item?.quantity -
-        (item?.price -
-          (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
-    if (isNaN(taxValue)) {
-      return "0.00";
-    } else {
-      if (isFloat(taxValue)) {
-        return Number(taxValue).toFixed(2);
-      } else {
-        return taxValue + ".00";
-      }
-    }
-  };
-
   function renderDiscountedAmount(item: any, type: string) {
     if (type === "totalDiscount") {
       let orderInfo = { ...item };
@@ -389,7 +345,6 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         invoiceData,
         objOrderData,
         footerContentPref,
-        hasConsultation,
         userSignature,
       } = printInfo;
       let localTotalPaidAmount: number = 0;
@@ -426,7 +381,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               lineItem.batchInfo.expiryDate,
               lineItem.quantity,
               Number(lineItem.batchInfo.mrp).toFixed(2),
-             ((lineItem.batchInfo.mrp * lineItem.quantity) * (1 + lineItem.batchInfo.gstPer / 100)).toFixed(2),
+              roundToTwo(lineItem.netValue + lineItem.taxAfterDiscount),
               renderDiscountedAmount(lineItem, "qty"),
               renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
               lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
@@ -443,7 +398,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               lineItem.batchInfo.expiryDate,
               lineItem.quantity,
               Number(lineItem.batchInfo.mrp).toFixed(2),
-              ((lineItem.batchInfo.mrp * lineItem.quantity) * (1 + lineItem.batchInfo.gstPer / 100)).toFixed(2),
+              roundToTwo(lineItem.netValue + lineItem.taxAfterDiscount),
               renderDiscountedAmount(lineItem, "qty"),
               renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
               lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
