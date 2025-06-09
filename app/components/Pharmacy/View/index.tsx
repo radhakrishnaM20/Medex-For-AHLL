@@ -225,7 +225,7 @@ const OrderViewComponent = () => {
     products.forEach((product: any) => {
       count += product.totalAfterDiscount;
     });
-    return parseFloat(Number(count).toFixed(2));
+    return roundToTwo(Number(count));
   }
 
   async function checkoutPartialAmount() {
@@ -814,7 +814,7 @@ const OrderViewComponent = () => {
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Gross Amount"
-                    value={orderInfo?.totalAmount + (orderInfo?.totalTaxAmounts || 0)}
+                    value={roundToTwo(orderInfo?.totalAmount + (orderInfo?.taxAfterDiscount || 0))}
                     precision={2}
                   />
                 )}
@@ -828,7 +828,7 @@ const OrderViewComponent = () => {
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Discount Amount"
                     value={
-                      orderInfo?.totalAmount - orderInfo?.totalAfterDiscount
+                      roundToTwo(orderInfo?.totalAmount - orderInfo?.totalAfterDiscount)
                     }
                     precision={2}
                   />

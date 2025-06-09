@@ -984,7 +984,7 @@ const ProductData = (props: ProductDataPropType) => {
     products.forEach((product: any) => {
       count += product.totalAfterDiscount;
     });
-    return parseFloat(Number(count).toFixed(2));
+    return roundToTwo(Number(count));
   }
 
   // render custom footer component

@@ -347,7 +347,7 @@ const CustomerDataComponent = () => {
     products.forEach((product: any) => {
       count += product.totalAfterDiscount;
     });
-    return parseFloat(Number(count).toFixed(2));
+    return roundToTwo(Number(count));
   }
 
   async function CreateOrder(orderType: string): Promise<void> {
