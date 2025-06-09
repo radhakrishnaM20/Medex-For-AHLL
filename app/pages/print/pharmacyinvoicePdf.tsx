@@ -1,14 +1,13 @@
-import Invoicepdf from "../../components/Print/InvoicePdf";
+import _ from "lodash";
+import moment from "moment";
+
 import ordersService from "../../services/orders.service";
 import creditNoteService from "../../services/creditNote.service";
-import moment from "moment";
-import { useAppSelector } from "../../redux/hooks";
 import iamService from '../../services/iam.service';
 import { LineItemStatus } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 import PharmacyInvoicepdf from "../../components/Print/PharmacyInvoicePdf";
-import _ from "lodash";
 
 const pharmacyinvoicePdf = ( { usersignature,
   objOrderData,
@@ -18,7 +17,7 @@ const pharmacyinvoicePdf = ( { usersignature,
   headerPref,
   footerPref, creditNote,
   creditNoteLineItemData,
-  totalCreditAmt }: any) => {
+  totalCreditAmt, format }: any) => {
 
   return <PharmacyInvoicepdf userSignature={usersignature}
   objOrderData={objOrderData}
@@ -28,7 +27,7 @@ const pharmacyinvoicePdf = ( { usersignature,
   headerPref={headerPref}
   footerContentPref={footerPref} creditNote={creditNote}
   creditNoteLineItemData={creditNoteLineItemData}
-  totalCreditAmt={totalCreditAmt}  />;
+  totalCreditAmt={totalCreditAmt} format={format}  />;
 };
 
 export default pharmacyinvoicePdf;
@@ -36,7 +35,6 @@ export default pharmacyinvoicePdf;
 export const getServerSideProps=async(context: any)=> {
   const pharmacyOrdersService = new PharmacyOrdersService();
   const queryParams = context.query
-  // console.log(queryParams, "queryParams");
   let usersignature;
   let objOrderData: any;
   let cancelledItemsFromOrders = false;
@@ -44,7 +42,6 @@ export const getServerSideProps=async(context: any)=> {
   let hasConsultation = {};
   let headerPref: any = null;
   let footerPref: any = null;
-  let sum = 0;
   let creditNote;
   let creditNoteLineItemData;
   let totalCreditAmt=0;
@@ -73,7 +70,6 @@ export const getServerSideProps=async(context: any)=> {
     PREFERENCE_TYPES.PRINT_LOGOS,
     context.query?.authToken, context.query?.facilityId
   );
-  // console.log(getScopes, context.query?.facilityId, "getScopes?.preferenceInfo?.headerLogo");
   headerPref = getScopes?.preferenceInfo?.headerLogo || null;
   footerPref = getScopes?.preferenceInfo?.footerLogo || null;
   await ordersService
@@ -98,7 +94,7 @@ export const getServerSideProps=async(context: any)=> {
       }
     })
     .catch((err) => {
-      // console.log(err);
+      console.log(err);
     });
 
   await creditNoteService
@@ -114,7 +110,7 @@ export const getServerSideProps=async(context: any)=> {
         totalCreditAmt = (totalCreditAmt > response.data.CreditNote[0].totalAmount) ? response.data.CreditNote[0].totalAmount : totalCreditAmt;
     })
     .catch((err) => {
-      // console.log(err);
+      console.log(err);
     });
 
 
@@ -133,7 +129,8 @@ export const getServerSideProps=async(context: any)=> {
       footerPref,
       creditNote,
       creditNoteLineItemData,
-      totalCreditAmt
+      totalCreditAmt,
+      format: queryParams?.format || "A4 portrait"
     })
   }
 }

@@ -1,52 +1,30 @@
-import router, { useRouter } from "next/router";
+import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
-import { dateNew } from "../Billing/ReUsableFunctions";
-import Loader from "../Billing/Loader";
-import Barcode from "react-barcode";
-import { MedexOrderType } from "../../models/MedexOrder";
 import moment from "moment";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import _ from "lodash";
+
+import { useAppSelector } from "../../redux/hooks";
+import { dateNew } from "../Billing/ReUsableFunctions";
 import {
   convertImageUrlToBase64,
   formatUnixToDDMMYYYY,
   getImageSize,
 } from "../../utilities/commons";
-import iamService from "../../services/iam.service";
-import _ from "lodash";
 
 const PharmacyInvoicepdf = ({
   userSignature,
   objOrderData,
-  cancelledItemsFromOrders,
   invoiceData,
   headerPref,
   footerContentPref,
-  creditNote,
-  totalCreditAmt,
 }: any) => {
-  const [loading, setLoading] = useState(false);
   const [pageSize, setPageSize] = useState<any>("a5");
   const [orientation, setOrientation] = useState<any>("landscape");
-  const [pdfUrl, setPdfUrl] = useState("");
-  const { orderId, authToken, facilityId }: any = useRouter().query;
-  const [facilityInfo, setFacilityInfo] = useState<any>({});
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
 
-  const [headingName, setHeadingName] = useState<any>();
-
-  const [consultation, setConsultation] = useState();
 
   let localTotalPaidAmount = 0;
-
-  let date, month, year;
-
-  date = new Date().getDate();
-  month = new Date().getMonth() + 1;
-  year = new Date().getFullYear();
 
   function number2text(value: any) {
     var fraction = Math.round(frac(value) * 100);
@@ -165,22 +143,6 @@ const PharmacyInvoicepdf = ({
   }
 
   useEffect(() => {
-    (async () => {
-      if (objOrderData && _.keys(objOrderData).length > 0) {
-        let facilityId: any = objOrderData?.facilityInfo?.facilityId || "";
-        await iamService
-          .getFacilityBasedOnId(facilityId, authToken)
-          .then((res: any) => {
-            setFacilityInfo(res.data.facility);
-          })
-          .catch((err) => {
-            // console.log(err);
-          });
-      }
-    })();
-  }, [objOrderData]);
-
-  useEffect(() => {
     let hasTaxItemsCount = 0;
     let isTaxFoundForAnyItem = false;
     const invoiceItems = invoiceData?.lineItems || objOrderData?.lineItems;
@@ -193,15 +155,6 @@ const PharmacyInvoicepdf = ({
         }
       }
     }
-    let invoiceTitle = "";
-    if (hasTaxItemsCount === invoiceItems.length && invoiceItems.length > 0) {
-      invoiceTitle = "Tax Invoice";
-    } else if (!isTaxFoundForAnyItem) {
-      invoiceTitle = "Bill of Sale";
-    } else {
-      invoiceTitle = "Tax Invoice cum Bill of Supply";
-    }
-    setHeadingName(invoiceTitle);
   }, [invoiceData]);
 
   const getAgeFromEpoch = (dob: any) => {
@@ -405,11 +358,6 @@ const PharmacyInvoicepdf = ({
       }
     }
   }
-
-  const underscoreWordBreak = (e: any) => {
-    let item = e.replaceAll("_", " ");
-    return item;
-  };
 
   const generatePDF = async () => {
     const doc: any = new jsPDF({

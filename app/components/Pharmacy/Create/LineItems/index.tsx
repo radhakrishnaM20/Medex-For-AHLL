@@ -457,7 +457,7 @@ const LineItemsComponent = memo(() => {
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
-          count += parseFloat(product?.netValue);
+          count += roundToTwo(product?.netValue) * (1 + (product?.batchInfo?.gstPer / 100));
         });
         break;
       case "discount":
@@ -467,7 +467,7 @@ const LineItemsComponent = memo(() => {
               let discountAmount = (
                 product.netValue - product.totalAfterDiscount
               ).toFixed(2);
-              count += parseFloat(discountAmount);
+              count += roundToTwo(Number(discountAmount));
             } else {
               let discountAmount =
                 product.quantity *

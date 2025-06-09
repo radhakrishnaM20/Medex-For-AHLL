@@ -1,21 +1,27 @@
 import React, { useState } from "react";
 import { Button, Dropdown, Menu } from "antd";
 import { DownOutlined } from "@ant-design/icons";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { LineItemStatus, OrderType } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import creditNoteService from "../../services/creditNote.service";
-import jsPDF from "jspdf";
 import {
   convertImageUrlToBase64,
+  formatDateIST,
   formatUnixToDDMMYYYY,
   formatUnixToDDMMYYYYWithTime,
   generateBarcodeBase64,
   getImageSize,
 } from "../../utilities/commons";
-import autoTable from "jspdf-autotable";
 import { dateNew } from "../../components/Billing/ReUsableFunctions";
+import PharmacyOrdersService from "../../services/pharmacyOrders.service";
+import moment from "moment";
+
+import "antd/dist/antd.css";
 
 const printOptions = [
   { key: "a4-portrait", label: "A4 Portrait", value: "A4 portrait" },
@@ -24,16 +30,9 @@ const printOptions = [
   { key: "a5-landscape", label: "A5 Landscape", value: "A5 landscape" },
 ];
 
-const PrintDropdownAction = ({
-  printText,
-  orderId,
-  exchangeToken,
-  facilityId,
-  onSelect,
-}: any) => {
-  console.log(exchangeToken);
+const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
   const [loading, setLoading] = useState<boolean>(false);
-
+  const pharmacyOrdersService = new PharmacyOrdersService();
   const handleMenuClick = async (e: any) => {
     const selected = printOptions.find((opt) => opt.key === e.key);
     if (selected) {
@@ -50,6 +49,102 @@ const PrintDropdownAction = ({
       ))}
     </Menu>
   );
+
+  function renderTax(
+    textType: string,
+    item: any,
+    viewType?: string,
+    lineType?: string
+  ) {
+    switch (textType) {
+      case "tax":
+        return item.taxAfterDiscount;
+      case "igst":
+      case "cgst":
+      case "sgst":
+        if (lineType === "refund") {
+          if (item?.returnedQuantityInfo) {
+            let itemToCheck = [...item.returnedQuantityInfo].reverse();
+            const refundedItem = itemToCheck.find(
+              (item: any) => item.status === "approved"
+            );
+            let refundQty = refundedItem?.refundQuantity || 0;
+            let taxPercent: any = item.batchInfo[textType];
+            if (taxPercent) {
+              let taxVal: number = Number(item.mrp) * (taxPercent / 100);
+              if (viewType === "amt") {
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        refundQty *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return (taxVal * refundQty).toFixed(2);
+                }
+              } else {
+                if (item.discountInfo.discount > 0) {
+                  if (item.discountInfo.discountType === "PERCENTAGE") {
+                    return (
+                      (taxVal *
+                        item.quantity *
+                        (100 - item.discountInfo.discount)) /
+                      100
+                    ).toFixed(2);
+                  }
+                } else {
+                  return taxVal.toFixed(2);
+                }
+              }
+            } else {
+              return "0.00";
+            }
+          } else {
+            return "0";
+          }
+        } else {
+          let taxPercent: any = item.batchInfo[textType];
+          if (taxPercent) {
+            let taxVal: number = Number(item.mrp) * (taxPercent / 100);
+            if (viewType === "amt") {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return (taxVal * item.quantity).toFixed(2);
+              }
+            } else {
+              if (item.discountInfo.discount > 0) {
+                if (item.discountInfo.discountType === "PERCENTAGE") {
+                  return (
+                    (taxVal *
+                      item.quantity *
+                      (100 - item.discountInfo.discount)) /
+                    100
+                  ).toFixed(2);
+                }
+              } else {
+                return taxVal.toFixed(2);
+              }
+            }
+          } else {
+            return "0.00";
+          }
+        }
+        break;
+      default:
+        return "0.00";
+    }
+  }
 
   const getAgeFromEpoch = (dob: any) => {
     let monthAge: any;
@@ -91,21 +186,13 @@ const PrintDropdownAction = ({
     }
   };
 
-  async function getDataFromOrder(
-    orderId: string,
-    token: string,
-    facilityId: string
-  ) {
+  async function getDataFromOrder(orderInfo: any) {
     try {
-      let authToken: any = token;
-      if (!token) {
-        authToken = localStorage.getItem("exchangeToken");
-      }
-      const order: any = await ordersService.getOrderByOrderId(
-        orderId,
-        facilityId,
-        authToken
-      );
+      let authToken: any = localStorage.getItem("exchangeToken");
+      const order: any = await pharmacyOrdersService.getOrders({
+        orderId: orderInfo.orderId,
+        authToken,
+      });
       let userSignature: any = {};
       let cancelledItemsFromOrders: boolean = false;
       let headerPref: string = "";
@@ -113,7 +200,7 @@ const PrintDropdownAction = ({
       let hasConsultation: boolean = false;
       let creditNoteLineItemData: any[] = [];
       let totalCreditAmt: number = 0;
-      const objOrderData: any = order?.data?.order;
+      const objOrderData: any = order || {};
       if (objOrderData) {
         let resourceId = objOrderData?.metaInfo?.updatedBy
           ? objOrderData?.metaInfo?.updatedBy
@@ -134,12 +221,12 @@ const PrintDropdownAction = ({
       const getScopes = await iamService.getPreferenceByPreferenceType(
         PREFERENCE_TYPES.PRINT_LOGOS,
         authToken,
-        facilityId
+        orderInfo.facilityInfo.facilityId
       );
       headerPref = getScopes?.preferenceInfo?.headerLogo;
       footerContentPref = getScopes?.preferenceInfo?.footerLogo;
       const invoiceInfo = await ordersService.getInvoiceByOrderIdwithToken(
-        orderId,
+        orderInfo.orderId,
         authToken
       );
       const invoiceData = invoiceInfo?.data?.invoice;
@@ -155,7 +242,7 @@ const PrintDropdownAction = ({
         );
       }
       const creditNoteInfo = await creditNoteService.creditnoteByOrderId(
-        orderId,
+        orderInfo.orderId,
         authToken
       );
       const creditNote = creditNoteInfo?.data?.CreditNote;
@@ -197,15 +284,15 @@ const PrintDropdownAction = ({
       (item?.unitPrice * item?.quantity -
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
-            if (isNaN(taxValue)) {
-                return "0.00";
-            } else {
-                if (isFloat(taxValue)) {
-                  return Number(taxValue).toFixed(2);
-                } else {
-                  return taxValue + ".00";
-                }
-            }
+    if (isNaN(taxValue)) {
+      return "0.00";
+    } else {
+      if (isFloat(taxValue)) {
+        return Number(taxValue).toFixed(2);
+      } else {
+        return taxValue + ".00";
+      }
+    }
   };
 
   const calculateSGSTAmt = (item: any) => {
@@ -220,19 +307,83 @@ const PrintDropdownAction = ({
         (item?.price -
           (item?.priceAfterDiscount ? item?.priceAfterDiscount : item?.price)));
     if (isNaN(taxValue)) {
-        return "0.00";
+      return "0.00";
     } else {
-        if (isFloat(taxValue)) {
-          return Number(taxValue).toFixed(2);
-        } else {
-          return taxValue + ".00";
-        }
+      if (isFloat(taxValue)) {
+        return Number(taxValue).toFixed(2);
+      } else {
+        return taxValue + ".00";
+      }
     }
   };
+
+  function renderDiscountedAmount(item: any, type: string) {
+    if (type === "totalDiscount") {
+      let orderInfo = { ...item };
+      return (
+        (orderInfo?.totalAmount).toFixed(2) -
+        (orderInfo?.totalAfterDiscount).toFixed(2)
+      ).toFixed(2);
+    } else {
+      if (item.returnedQuantityInfo) {
+        let itemToCheck = [...item?.returnedQuantityInfo].reverse();
+        const refundItem = itemToCheck.find(
+          (item: any) => item.status === "approved"
+        );
+        if (type === "qty") {
+          console.log(refundItem?.refundQuantity);
+          return refundItem?.refundQuantity;
+        }
+        const discount = Number(item?.discountInfo?.discount || 0);
+        const totalAmount =
+          (refundItem?.refundQuantity || 0) * Number(item.mrp);
+        let finalAmount: any = 0;
+        let taxAmount = 0;
+        let discountAmt = 0;
+        if (type === "gross") {
+          return (
+            (refundItem?.refundQuantity || 0) * Number(item.mrp)
+          ).toFixed(2);
+        }
+        if (item.discountInfo.discountType === "RUPEE") {
+          discountAmt = item.discountInfo.discount;
+          taxAmount =
+            item.taxAfterDiscount *
+            ((refundItem?.refundQuantity || 0) / item.quantity);
+          finalAmount = Number(totalAmount) - discountAmt;
+        } else {
+          discountAmt = totalAmount * (discount / 100);
+          finalAmount =
+            discount === 0
+              ? totalAmount.toFixed(2)
+              : (totalAmount - discountAmt).toFixed(2);
+          taxAmount =
+            Number(finalAmount) * (Number(item.batchInfo.gstPer) / 100);
+        }
+        if (type === "discount") {
+          return Number(discountAmt).toFixed(2);
+        }
+
+        if (type === "total") {
+          return Number(Number(finalAmount)).toFixed(2);
+        }
+        if (type === "tax") {
+          return taxAmount.toFixed(2);
+        }
+        if (type === "netValue") {
+          return Number(finalAmount).toFixed(2);
+        }
+      } else {
+        return (item.netValue - item.totalAfterDiscount).toFixed(2);
+      }
+    }
+  }
 
   async function generatePDF(type: any, printInfo: any) {
     try {
       console.log("Generating PDF for:", printInfo, type);
+      const pageSize = type.split(" ")[0].toLowerCase();
+      const orientation = type.split(" ")[1].toLowerCase();
       const {
         headerPref,
         invoiceData,
@@ -258,374 +409,82 @@ const PrintDropdownAction = ({
         );
       }
       const doc: any = new jsPDF({
-        orientation: type.split(" ")[1],
+        orientation: orientation,
         unit: "mm",
-        format: type.split(" ")[0].toLowerCase(),
+        format: pageSize,
       });
 
       const logoBase64 = await convertImageUrlToBase64(headerPref || "");
-      let items: any = invoiceData
-        ? invoiceData.lineItems.map((lineItem: any, index: number) => [
-            `${index + 1}`,
-            lineItem?.chargeHeadInfo?.chargeHeadName,
-            `${lineItem.itemName}`,
-            lineItem?.group?.sacNumber || "--",
-            lineItem.quantity,
-            isFloat(lineItem?.unitPrice)
-              ? Number(lineItem?.unitPrice).toFixed(2)
-              : Number(lineItem?.unitPrice) + ".00" || "0.00",
-            isFloat(
-              lineItem?.unitPrice * lineItem?.quantity -
-                (lineItem?.priceAfterDiscount
-                  ? lineItem?.price - lineItem?.priceAfterDiscount
-                  : lineItem?.price - lineItem?.price)
-            )
-              ? Number(
-                  lineItem?.unitPrice * lineItem?.quantity -
-                    (lineItem?.priceAfterDiscount
-                      ? lineItem?.price - lineItem?.priceAfterDiscount
-                      : lineItem?.price - lineItem?.price)
-                ).toFixed(2)
-              : lineItem?.unitPrice * lineItem?.quantity -
-                  (lineItem?.priceAfterDiscount
-                    ? lineItem?.price - lineItem?.priceAfterDiscount
-                    : lineItem?.price - lineItem?.price) +
-                  ".00" || "0.00",
-            isFloat(lineItem?.discountAmount)
-              ? Number(lineItem?.discountAmount).toFixed(2)
-              : lineItem?.discountAmount > 0
-              ? lineItem?.discountAmount + ".00"
-              : "0.00",
-            isFloat(
-              lineItem?.taxAfterDiscount
-                ? lineItem?.taxAfterDiscount
-                : lineItem?.taxAmount
-            )
-              ? Number(
-                  lineItem?.taxAfterDiscount
-                    ? lineItem?.taxAfterDiscount
-                    : lineItem?.taxAmount
-                ).toFixed(2)
-              : Number(
-                  lineItem?.taxAfterDiscount
-                    ? lineItem?.taxAfterDiscount
-                    : lineItem?.taxAmount
-                ) + ".00" || "0.00", // renderTax("taxRate", lineItem, "rate"),
-            `${
-              lineItem?.taxGroup?.taxes[
-                lineItem?.taxGroup?.taxes.length -
-                  lineItem?.taxGroup?.taxes.length
-              ].taxPercentage
-            }%`,
-            caclculateCGSTAmt(lineItem),
-            `${
-              lineItem?.taxGroup?.taxes[
-                lineItem?.taxGroup?.taxes.length <= 2
-                  ? lineItem?.taxGroup?.taxes.length - 1
-                  : lineItem?.taxGroup?.taxes.length - 2
-              ].taxPercentage
-            }%`,
-            calculateSGSTAmt(lineItem),
-            isFloat(Number(lineItem?.totalAfterDiscount))
-              ? Number(lineItem?.totalAfterDiscount).toFixed(2)
-              : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
-          ])
-        : objOrderData.lineItems.map((lineItem: any, index: number) => [
-            `${index + 1}`,
-            lineItem?.departmentInfo?.departmentName,
-            `${lineItem.itemName}`,
-            lineItem?.group?.sacNumber || "--",
-            lineItem.quantity,
-            isFloat(lineItem?.unitPrice)
-              ? Number(lineItem?.unitPrice).toFixed(2)
-              : Number(lineItem?.unitPrice) + ".00" || "0.00",
-            isFloat(
-              lineItem?.unitPrice * lineItem?.quantity -
-                (lineItem?.priceAfterDiscount
-                  ? lineItem?.price - lineItem?.priceAfterDiscount
-                  : lineItem?.price - lineItem?.price)
-            )
-              ? Number(
-                  lineItem?.unitPrice * lineItem?.quantity -
-                    (lineItem?.priceAfterDiscount
-                      ? lineItem?.price - lineItem?.priceAfterDiscount
-                      : lineItem?.price - lineItem?.price)
-                ).toFixed(2)
-              : lineItem?.unitPrice * lineItem?.quantity -
-                  (lineItem?.priceAfterDiscount
-                    ? lineItem?.price - lineItem?.priceAfterDiscount
-                    : lineItem?.price - lineItem?.price) +
-                  ".00" || "0.00",
-            isFloat(lineItem?.discountAmount)
-              ? Number(lineItem?.discountAmount).toFixed(2)
-              : lineItem?.discountAmount > 0
-              ? lineItem?.discountAmount + ".00"
-              : "0.00",
-            isFloat(
-              lineItem?.taxAfterDiscount
-                ? lineItem?.taxAfterDiscount
-                : lineItem?.taxAmount
-            )
-              ? Number(
-                  lineItem?.taxAfterDiscount
-                    ? lineItem?.taxAfterDiscount
-                    : lineItem?.taxAmount
-                ).toFixed(2)
-              : Number(
-                  lineItem?.taxAfterDiscount
-                    ? lineItem?.taxAfterDiscount
-                    : lineItem?.taxAmount
-                ) + ".00" || "0.00", // renderTax("taxRate", lineItem, "rate"),
-            `${
-              lineItem?.taxGroup?.taxes[
-                lineItem?.taxGroup?.taxes.length -
-                  lineItem?.taxGroup?.taxes.length
-              ].taxPercentage
-            }%`,
-            caclculateCGSTAmt(lineItem),
-            `${
-              lineItem?.taxGroup?.taxes[
-                lineItem?.taxGroup?.taxes.length <= 2
-                  ? lineItem?.taxGroup?.taxes.length - 1
-                  : lineItem?.taxGroup?.taxes.length - 2
-              ].taxPercentage
-            }%`,
-            calculateSGSTAmt(lineItem),
-            isFloat(Number(lineItem?.totalAfterDiscount))
-              ? Number(lineItem?.totalAfterDiscount).toFixed(2)
-              : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
-          ]);
-      let itemsHead: any = [
-        "#",
-        "Department",
-        "Description of Service",
-        "SAC Code",
-        "Qty",
-        "Rate",
-        "Gross Value",
-        "Discount",
-        "Tax",
-        "CGST Rate",
-        "CGST Amt",
-        "SGST/UTGST Rate",
-        "SGST/UTGST Amt",
-        "Net Value",
-      ];
-      if (objOrderData?.orderType === OrderType.CORPORATE_AGREEMENT) {
-        itemsHead = [
-          "#",
-          "Department",
-          "Description of Service",
-          "SAC Code",
-          "Qty",
-          "Rate",
-          "Gross Value",
-          "Discount",
-          "Sponsored Amt(%)",
-          "Tax",
-          "CGST Rate",
-          "CGST Amt",
-          "SGST/UTGST Rate",
-          "SGST/UTGST Amt",
-          "Net Value",
-        ];
-        items = invoiceData
+
+      const items =
+        invoiceData?.lineItems && invoiceData?.lineItems.length > 0
           ? invoiceData.lineItems.map((lineItem: any, index: number) => [
-              `${index + 1}`, // index
-              lineItem?.chargeHeadInfo?.chargeHeadName, // charge-head
-              `${lineItem.itemName}`, // item-name
-              lineItem?.group?.sacNumber || "--", // sac-number
-              lineItem.quantity, // quantity
-              isFloat(lineItem?.unitPrice) // Rate
-                ? Number(lineItem?.unitPrice).toFixed(2)
-                : Number(lineItem?.unitPrice) + ".00" || "0.00",
-              isFloat(
-                lineItem?.unitPrice * lineItem?.quantity -
-                  (lineItem?.priceAfterDiscount
-                    ? lineItem?.price - lineItem?.priceAfterDiscount
-                    : lineItem?.price - lineItem?.price)
-              )
-                ? Number(
-                    lineItem?.unitPrice * lineItem?.quantity -
-                      (lineItem?.priceAfterDiscount
-                        ? lineItem?.price - lineItem?.priceAfterDiscount
-                        : lineItem?.price - lineItem?.price)
-                  ).toFixed(2)
-                : lineItem?.unitPrice * lineItem?.quantity -
-                    (lineItem?.priceAfterDiscount
-                      ? lineItem?.price - lineItem?.priceAfterDiscount
-                      : lineItem?.price - lineItem?.price) +
-                    ".00" || "0.00", // gross-amount
-              isFloat(lineItem?.discountAmount)
-                ? Number(lineItem?.discountAmount).toFixed(2)
-                : lineItem?.discountAmount > 0
-                ? lineItem?.discountAmount + ".00"
-                : "0.00", // discount
-              `${
-                isFloat(lineItem?.sponsorshipAmount)
-                  ? Number(lineItem?.sponsorshipAmount).toFixed(2)
-                  : lineItem?.sponsorshipAmount > 0
-                  ? lineItem?.sponsorshipAmount + ".00"
-                  : "0.00"
-              } (${lineItem?.sponsorshipInfo?.sponsorship}%)`,
-              isFloat(
-                lineItem?.taxAfterDiscount
-                  ? lineItem?.taxAfterDiscount
-                  : lineItem?.taxAmount
-              )
-                ? Number(
-                    lineItem?.taxAfterDiscount
-                      ? lineItem?.taxAfterDiscount
-                      : lineItem?.taxAmount
-                  ).toFixed(2)
-                : Number(
-                    lineItem?.taxAfterDiscount
-                      ? lineItem?.taxAfterDiscount
-                      : lineItem?.taxAmount
-                  ) + ".00" || "0.00", // tax
-              `${
-                lineItem?.taxGroup?.taxes[
-                  lineItem?.taxGroup?.taxes.length -
-                    lineItem?.taxGroup?.taxes.length
-                ].taxPercentage || "0.00"
-              }%`,
-              caclculateCGSTAmt(lineItem) || "0.00",
-              `${
-                lineItem?.taxGroup?.taxes[
-                  lineItem?.taxGroup?.taxes.length <= 2
-                    ? lineItem?.taxGroup?.taxes.length - 1
-                    : lineItem?.taxGroup?.taxes.length - 2
-                ].taxPercentage || "0.00"
-              }%`,
-              calculateSGSTAmt(lineItem) || "0.00",
+              `${index + 1}`,
+              `${lineItem.itemName}`,
+              lineItem.hsnCode,
+              lineItem.batchInfo.batchNo,
+              lineItem.batchInfo.expiryDate,
+              lineItem.quantity,
+              Number(lineItem.batchInfo.mrp).toFixed(2),
+             ((lineItem.batchInfo.mrp * lineItem.quantity) * (1 + lineItem.batchInfo.gstPer / 100)).toFixed(2),
+              renderDiscountedAmount(lineItem, "qty"),
+              renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
+              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
+              renderTax("tax", lineItem, "rate"),
               isFloat(Number(lineItem?.totalAfterDiscount))
                 ? Number(lineItem?.totalAfterDiscount).toFixed(2)
                 : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
             ])
           : objOrderData.lineItems.map((lineItem: any, index: number) => [
               `${index + 1}`,
-              lineItem?.departmentInfo?.departmentName,
               `${lineItem.itemName}`,
-              lineItem?.group?.sacNumber || "--",
+              lineItem.hsnCode,
+              lineItem.batchInfo.batchNo,
+              lineItem.batchInfo.expiryDate,
               lineItem.quantity,
-              isFloat(lineItem?.unitPrice)
-                ? Number(lineItem?.unitPrice).toFixed(2)
-                : Number(lineItem?.unitPrice) + ".00" || "0.00",
-              isFloat(
-                lineItem?.unitPrice * lineItem?.quantity -
-                  (lineItem?.priceAfterDiscount
-                    ? lineItem?.price - lineItem?.priceAfterDiscount
-                    : lineItem?.price - lineItem?.price)
-              )
-                ? Number(
-                    lineItem?.unitPrice * lineItem?.quantity -
-                      (lineItem?.priceAfterDiscount
-                        ? lineItem?.price - lineItem?.priceAfterDiscount
-                        : lineItem?.price - lineItem?.price)
-                  ).toFixed(2)
-                : lineItem?.unitPrice * lineItem?.quantity -
-                    (lineItem?.priceAfterDiscount
-                      ? lineItem?.price - lineItem?.priceAfterDiscount
-                      : lineItem?.price - lineItem?.price) +
-                    ".00" || "0.00",
-              isFloat(lineItem?.discountAmount)
-                ? Number(lineItem?.discountAmount).toFixed(2)
-                : lineItem?.discountAmount > 0
-                ? lineItem?.discountAmount + ".00"
-                : "0.00",
-              isFloat(
-                lineItem?.taxAfterDiscount
-                  ? lineItem?.taxAfterDiscount
-                  : lineItem?.taxAmount
-              )
-                ? Number(
-                    lineItem?.taxAfterDiscount
-                      ? lineItem?.taxAfterDiscount
-                      : lineItem?.taxAmount
-                  ).toFixed(2)
-                : Number(
-                    lineItem?.taxAfterDiscount
-                      ? lineItem?.taxAfterDiscount
-                      : lineItem?.taxAmount
-                  ) + ".00" || "0.00", // renderTax("taxRate", lineItem, "rate"),
-              `${
-                lineItem?.taxGroup?.taxes[
-                  lineItem?.taxGroup?.taxes.length -
-                    lineItem?.taxGroup?.taxes.length
-                ].taxPercentage
-              }%`,
-              caclculateCGSTAmt(lineItem),
-              `${
-                lineItem?.taxGroup?.taxes[
-                  lineItem?.taxGroup?.taxes.length <= 2
-                    ? lineItem?.taxGroup?.taxes.length - 1
-                    : lineItem?.taxGroup?.taxes.length - 2
-                ].taxPercentage
-              }%`,
-              calculateSGSTAmt(lineItem),
+              Number(lineItem.batchInfo.mrp).toFixed(2),
+              ((lineItem.batchInfo.mrp * lineItem.quantity) * (1 + lineItem.batchInfo.gstPer / 100)).toFixed(2),
+              renderDiscountedAmount(lineItem, "qty"),
+              renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
+              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
+              renderTax("tax", lineItem, "rate"),
               isFloat(Number(lineItem?.totalAfterDiscount))
                 ? Number(lineItem?.totalAfterDiscount).toFixed(2)
                 : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
             ]);
-      }
+
       // HEADER
       const { width, height } = await getImageSize(headerPref || "");
+
       const addHeader = () => {
         const pageWidth = doc.internal.pageSize.getWidth();
         const paddingX = 8;
         const usableWidth = pageWidth - 2 * paddingX;
-        // Image details
+
         const aspectRatio = height / width;
-        const imageHeight = pageWidth * aspectRatio;
-        const imageY = 2;
-        // Draw logo
+        const autoHeight = pageWidth * aspectRatio;
         if (logoBase64) {
-          doc.addImage(
-            logoBase64,
-            "PNG",
-            paddingX,
-            imageY,
-            usableWidth,
-            imageHeight
-          );
+          doc.addImage(logoBase64, "PNG", paddingX, 2, usableWidth, autoHeight);
         }
 
-        // Barcode
-        const barcodeValue =
-          objOrderData?.customerInfo?.appUserDisplayId ?? "UNKNOWN";
-        const barcodeImg = generateBarcodeBase64(barcodeValue);
-        const barcodeWidth = 40;
-        const barcodeHeight = 12;
-        const barcodeX = paddingX;
-        const barcodeY = imageY + imageHeight + 2;
-        // Draw barcode image
-        doc.addImage(
-          barcodeImg,
-          "PNG",
-          barcodeX,
-          barcodeY,
-          barcodeWidth,
-          barcodeHeight
-        );
-        // Draw barcode text below it
-        doc.setFontSize(6);
-        doc.setFont("helvetica", "normal");
-        doc.text(barcodeValue, barcodeX + 10, barcodeY + barcodeHeight + 1); // 4mm below barcode
+        const titleY = autoHeight + 2;
 
-        // Title aligned to vertical center of barcode
-        const titleY = barcodeY + barcodeHeight / 2 + 2;
-        doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 8 : 12);
+        doc.setFontSize(pageSize === "a5" ? 8 : 12);
         doc.setFont("helvetica", "bold");
-        doc.text("Bill Invoice", pageWidth / 2, titleY, { align: "center" });
+        doc.text("Pharmacy Invoice", pageWidth / 2, titleY, {
+          align: "center",
+        });
 
-        // Line below title/barcode section
         doc.setLineWidth(0.5);
-        doc.line(10, titleY + 6, pageWidth - 10, titleY + 6);
+        doc.line(10, titleY + 4, pageWidth - 10, titleY + 4);
 
-        return titleY + 8;
+        return titleY + 6; // for calculating where to start table
       };
+
       const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
+
       // FOOTER
+
       const footerXY = await getImageSize(footerContentPref);
       const footerWidht = footerXY.width;
       const footerheight = footerXY.height;
@@ -641,7 +500,7 @@ const PrintDropdownAction = ({
         for (let i = 1; i <= pageCount; i++) {
           doc.setPage(i);
 
-          const imageY = pageHeight - footerHeight - 2; // where the image starts
+          const imageY = pageHeight - footerHeight - 4; // where the image starts
           if (footerLogo) {
             // Add footer image first so text is on top (z-order)
             doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
@@ -649,7 +508,7 @@ const PrintDropdownAction = ({
 
           // Signature - ABOVE the footer image, near bottom-right
           const signatureY = imageY; // 6px above image start
-          doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8);
+          doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.setFont("helvetica", "bold");
           doc.text(
             `Authorized Signature (${
@@ -661,21 +520,17 @@ const PrintDropdownAction = ({
           );
 
           // Note - JUST inside the bottom of image
-
-          //   if (hasConsultation) {
-          const noteY = imageY; // 6px above image bottom
-          doc.setFont("helvetica", "normal");
+          const noteY = imageY + footerHeight + 2; // 6px above image bottom
+          doc.setFont("helvetica", "bold");
           doc.text(
-            "Consultation validity is only 7 days from the date of Bill Generation.",
+            "* Note : Goods once sold will not be returned.",
             marginX,
             noteY
           );
 
-          //   }
-
           // Page Number - BOTTOM-RIGHT, just below note (or adjust as needed)
           const pageNumberY = imageY + footerHeight + 2; // closer to edge
-          doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8);
+          doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
             `Page ${i} of ${pageCount}`,
             pageWidth - marginX,
@@ -693,7 +548,7 @@ const PrintDropdownAction = ({
         const marginX = 10;
         const footerBuffer = 40; // Adjust based on footer height
         const tableWidth = (pageWidth - marginX * 2) / 2;
-        const startY = headerEndY - 1;
+        const startY = headerEndY;
 
         let leftTableFinalY = startY;
         let rightTableFinalY = startY;
@@ -706,93 +561,76 @@ const PrintDropdownAction = ({
           addHeader();
           addFooter(footerBuffer);
         }
-        let leftBodyInfo: any = [
-          [
-            "Name:",
-            invoiceData?.customerInfo?.appUserInfo?.fullName ||
-            objOrderData?.customerInfo?.appUserInfo?.fullName
-              ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
-                objOrderData?.customerInfo?.appUserInfo?.fullName
-              : "--",
-          ],
-          [
-            "Age / Gender:",
-            `${
-              invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
-              objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                ? getAgeFromEpoch(
-                    dateNew(
-                      invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
-                        objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
-                    )
-                  )
-                : "0"
-            } / ${
-              invoiceData?.customerInfo?.appUserInfo.gender ||
-              objOrderData?.customerInfo?.appUserInfo?.gender
-                ? invoiceData?.customerInfo?.appUserInfo?.gender ||
-                  objOrderData?.customerInfo?.appUserInfo?.gender
-                : "--"
-            }`,
-          ],
-          [
-            "Contact No:",
-            invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-            objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-              ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-                objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-              : "--",
-          ],
-          [
-            "UHID:",
-            invoiceData?.customerInfo?.appUserDisplayId ||
-            objOrderData?.customerInfo?.appUserDisplayId
-              ? invoiceData?.customerInfo?.appUserDisplayId ||
-                objOrderData?.customerInfo?.appUserDisplayId
-              : "--",
-          ],
-          [
-            "Address:",
-            invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
-            objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-              ?.address !== "undefined"
-              ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
-                  ?.address ||
-                objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-                  ?.address
-              : "--",
-          ],
-        ];
-        if (objOrderData?.orderType === OrderType.CORPORATE_AGREEMENT) {
-          leftBodyInfo = [
-            ...leftBodyInfo,
-            ["Corporate:", objOrderData?.employerInfo?.employerName],
-            ["Plan:", objOrderData?.agreementInfo?.agreementName],
-          ];
-        }
 
         autoTable(doc, {
           startY,
           margin: { left: marginX },
           tableWidth,
-          body: [...leftBodyInfo],
-          theme: "plain",
-          styles: {
-            fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 5 : 8,
-            lineWidth: 0,
-            cellPadding: 0, // <<< Tight layout
-            overflow: "linebreak",
-            valign: "top",
-          },
-          bodyStyles: {
-            fillColor: false,
-            textColor: [0, 0, 0],
-            fontStyle: "normal",
-          },
+          body: [
+            [
+              "UHID",
+              invoiceData?.customerInfo?.appUserDisplayId ||
+              objOrderData?.customerInfo?.appUserDisplayId
+                ? invoiceData?.customerInfo?.appUserDisplayId ||
+                  objOrderData?.customerInfo?.appUserDisplayId
+                : "--",
+            ],
+            [
+              "Name",
+              invoiceData?.customerInfo?.appUserInfo?.fullName ||
+              objOrderData?.customerInfo?.appUserInfo?.fullName
+                ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
+                  objOrderData?.customerInfo?.appUserInfo?.fullName
+                : "--",
+            ],
+            [
+              "Age / Gender",
+              `${
+                invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+                objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                  ? getAgeFromEpoch(
+                      dateNew(
+                        invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
+                          objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
+                      )
+                    )
+                  : "0"
+              } / ${
+                invoiceData?.customerInfo?.appUserInfo.gender ||
+                objOrderData?.customerInfo?.appUserInfo?.gender
+                  ? invoiceData?.customerInfo?.appUserInfo?.gender ||
+                    objOrderData?.customerInfo?.appUserInfo?.gender
+                  : "--"
+              }`,
+            ],
+            // [
+            //   "Contact No",
+            //   invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+            //   objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+            //     ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
+            //       objOrderData?.customerInfo?.appUserInfo?.mobileNumber
+            //     : "--",
+            // ],
+            // [
+            //   "Address",
+            //   invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
+            //   objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+            //     ?.address !== "undefined"
+            //     ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
+            //         ?.address ||
+            //       objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
+            //         ?.address
+            //     : "--",
+            // ],
+            // ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
+          ],
+          styles: { fontSize: pageSize === "a5" ? 5 : 8, lineColor: 1 },
+          theme: "grid",
+          bodyStyles: { fontStyle: "normal" },
           columnStyles: {
-            0: { cellWidth: 30 },
+            0: { cellWidth: 40 },
           },
-          didParseCell(data: any) {
+          didParseCell(data) {
             if (data.section === "body" && data.column.index === 0) {
               data.cell.styles.fontStyle = "bold";
             }
@@ -808,59 +646,34 @@ const PrintDropdownAction = ({
           margin: { left: marginX + tableWidth },
           tableWidth,
           body: [
+            // ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
+            // ["GSTIN", facilityInfo.gstin || ""],
             [
-              "Bill No:",
+              "Bill No",
               objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",
             ],
+            ["Bill Date", invoiceData?.createdAt > 0 ? formatDateIST(invoiceData?.createdAt) : formatDateIST(objOrderData?.metaInfo.updatedAt) ],
             [
-              "Bill/Reg Date:",
-              formatUnixToDDMMYYYYWithTime(
-                objOrderData?.metaInfo?.createdAt || invoiceData?.createdAt
-              ),
-            ],
-            [
-              "Referred By:",
+              "Prescribed Doctor",
               invoiceData?.referralInfo?.referralName ||
               objOrderData?.referralInfo?.referralName
                 ? invoiceData?.referralInfo?.referralName ||
                   objOrderData?.referralInfo?.referralName
                 : "--",
             ],
-            [
-              "Prescribed Doctor:",
-              objOrderData?.prescribedInfo?.doctorName
-                ? objOrderData?.prescribedInfo?.doctorName
-                : "--",
-            ],
-            [
-              "Emp No/ Auth Code:",
-              objOrderData?.employerInfo?.employeeId
-                ? objOrderData?.employerInfo?.employeeId
-                : "--",
-            ],
-            [
-              "Center:",
-              invoiceData?.facilityInfo?.facilityName ||
-              objOrderData?.facilityInfo?.facilityName
-                ? invoiceData?.facilityInfo?.facilityName ||
-                  objOrderData?.facilityInfo?.facilityName
-                : "--",
-            ],
+            // [
+            //   "Center",
+            //   invoiceData?.facilityInfo?.facilityName ||
+            //   objOrderData?.facilityInfo?.facilityName
+            //     ? invoiceData?.facilityInfo?.facilityName ||
+            //       objOrderData?.facilityInfo?.facilityName
+            //     : "--",
+            // ],
           ],
-          styles: {
-            fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 5 : 8,
-            lineWidth: 0,
-            cellPadding: 0, // <<< Tight layout
-            overflow: "linebreak",
-            valign: "top",
-          },
-          bodyStyles: {
-            fillColor: false,
-            textColor: [0, 0, 0],
-            fontStyle: "normal",
-          },
-          theme: "plain",
-          didParseCell(data: any) {
+          styles: { fontSize: pageSize === "a5" ? 5 : 8, lineColor: 1 },
+          theme: "grid",
+          bodyStyles: { fontStyle: "normal" },
+          didParseCell(data) {
             if (data.section === "body" && data.column.index === 0) {
               data.cell.styles.fontStyle = "bold";
             }
@@ -871,21 +684,22 @@ const PrintDropdownAction = ({
           },
         });
 
-        return Math.max(leftTableFinalY || 0, rightTableFinalY + 4 || 0);
+        return Math.max(leftTableFinalY || 0, rightTableFinalY || 0);
       };
 
       const contentStartY = drawCustomerInfoTables(headerEndY); // places 50/50 block
 
-      const paymentOptions = objOrderData.payments.map(
-        (payment: any, index: number) => [
-          formatUnixToDDMMYYYY(payment.paymentDate),
-          payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",
-          payment?.paymentMethod ? payment?.paymentMethod : "--",
-          payment?.paymentAmount
-            ? (payment?.paymentAmount / 100).toFixed(2)
-            : "00",
-        ]
-      );
+      const paymentOptions =
+        objOrderData?.payments && objOrderData?.payments?.length > 0
+          ? objOrderData.payments.map((payment: any, index: number) => [
+              formatUnixToDDMMYYYY(payment.paymentDate),
+              payment?.paymentDisplayId ? payment?.paymentDisplayId : "--",
+              payment?.paymentMethod ? payment?.paymentMethod : "--",
+              payment?.paymentAmount
+                ? (payment?.paymentAmount / 100).toFixed(2)
+                : "00",
+            ])
+          : [["No Payments Found", "--", "--", "0.00"]];
 
       const drawPaymentDetails = (startY: number) => {
         const pageWidth = doc.internal.pageSize.getWidth();
@@ -894,20 +708,15 @@ const PrintDropdownAction = ({
 
         const leftTableWidth = usableWidth * 0.6;
         const rightColumnX = marginX + leftTableWidth + 10;
+
         // Payment Table - 60% width on left
         autoTable(doc, {
           startY,
           margin: { left: marginX },
           tableWidth: leftTableWidth,
           head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
-          body:
-            paymentOptions?.length > 0
-              ? paymentOptions
-              : [["No Payment Details Found.", "--", "--", "0.00"]],
-          styles: {
-            fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8,
-            lineColor: 0,
-          },
+          body: paymentOptions,
+          styles: { fontSize: pageSize === "a5" ? 6 : 8, lineColor: 0 },
           headStyles: {
             fontStyle: "bold",
             fillColor: [255, 255, 255],
@@ -925,16 +734,13 @@ const PrintDropdownAction = ({
         const tableStartY = startY;
         const tableEndY = doc.lastAutoTable.finalY;
         const tableHeight = tableEndY - tableStartY;
+
         const summaryBlockHeight = 18; // 3 lines × 6px line height
         const summaryStartY =
-          tableStartY +
-          (tableHeight > summaryBlockHeight
-            ? (tableHeight - summaryBlockHeight) / 2
-            : 0) +
-          2;
+          tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
 
         // Amount Summary - Center aligned vertically to table
-        doc.setFontSize(type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8);
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
         doc.setFont("helvetica", "bold");
 
         doc.text("Bill Amount:", rightColumnX, summaryStartY);
@@ -947,30 +753,21 @@ const PrintDropdownAction = ({
           }
         );
 
-        doc.text("Total Discount:", rightColumnX, summaryStartY + 4);
+        doc.text("Disc Amount:", rightColumnX, summaryStartY + 6);
         doc.text(
           `${Number(
             objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
           ).toFixed(2)} /-` || "0.00",
           pageWidth - marginX,
-          summaryStartY + 4,
+          summaryStartY + 6,
           {
             align: "right",
           }
         );
 
-        doc.text("Patient Payment:", rightColumnX, summaryStartY + 8);
+        doc.text("Paid Amount:", rightColumnX, summaryStartY + 12);
         doc.text(
-          `${Number(localTotalPaidAmount).toFixed(2)} /-`,
-          pageWidth - marginX,
-          summaryStartY + 8,
-          {
-            align: "right",
-          }
-        );
-        doc.text("Amount Paid:", rightColumnX, summaryStartY + 12);
-        doc.text(
-          `${Number(localTotalPaidAmount).toFixed(2)} /-`,
+          `${Number(objOrderData.amountPaid).toFixed(2)} /-`,
           pageWidth - marginX,
           summaryStartY + 12,
           {
@@ -979,34 +776,65 @@ const PrintDropdownAction = ({
         );
 
         // In Words - Below the full block
-        const belowBlockY = Math.max(
-          tableEndY,
-          summaryStartY + summaryBlockHeight
-        );
+        const belowBlockY =
+          Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 4;
 
         doc.setFont("helvetica", "normal");
         doc.text(
           `In Words: ${number2text(Number(localTotalPaidAmount))}`,
           marginX,
-          belowBlockY + 4
+          belowBlockY
         );
+
+        // Footer Notes
+        // doc.setFont("helvetica", "bold");
+        // doc.text(
+        //   `Authorized Signature (${
+        //     userSignature?.user_metadata?.fullName || "--"
+        //   })`,
+        //   pageWidth - marginX,
+        //   belowBlockY + 6,
+        //   { align: "right" }
+        // );
+
+        // doc.text(
+        //   "* Note : Goods Once sold will not be returned.",
+        //   marginX,
+        //   belowBlockY + 10
+        // );
       };
 
       autoTable(doc, {
-        head: [itemsHead],
+        head: [
+          [
+            "#",
+            "Description of Service",
+            "HSN Code",
+            "Batch",
+            "Expiry",
+            "Qty",
+            "Rate",
+            "Gross Amt",
+            "Disc Amt",
+            "Taxable",
+            "GST %",
+            "TaxAmt",
+            "Net value",
+          ],
+        ],
         body: items,
         columnStyles: {
-          2: { cellWidth: type.split(" ")[0].toLowerCase() === "a5" ? 20 : 40 }, // "Description of Service"
+          1: { cellWidth: pageSize === "a5" ? 20 : 40 }, // "Description of Service"
           // add more indexes if needed
         },
         styles: {
-          fontSize: type.split(" ")[0].toLowerCase() === "a5" ? 6 : 8,
+          fontSize: pageSize === "a5" ? 6 : 8,
           overflow: "linebreak",
           lineWidth: 0.1,
           lineColor: 0,
           cellPadding: 2,
         },
-        startY: contentStartY + 1,
+        startY: contentStartY + 2,
         margin: {
           top: headerEndY,
           bottom: footerHeight,
@@ -1064,11 +892,7 @@ const PrintDropdownAction = ({
   }
 
   async function handleGeneratePDF(type: string) {
-    let result: any = await getDataFromOrder(
-      orderId,
-      exchangeToken,
-      facilityId
-    );
+    let result: any = await getDataFromOrder(orderInfo);
     if (result) {
       await generatePDF(type, result);
       onSelect?.(type); // Optional callback
@@ -1176,11 +1000,11 @@ const PrintDropdownAction = ({
   }
 
   return (
-    <Dropdown overlay={menu} trigger={["click"]}>
+    <Dropdown className="bg-blue-500 border-blue-500" overlay={menu} trigger={["click"]}>
       <Button
         loading={loading}
-        style={{ height: "38px" }}
-        className="text-white font-semibold rounded-md bg-blue-700 border-blue-700"
+        style={{ height: "36px" }}
+        className="text-white font-semibold rounded-md bg-blue-700 border-blue-500"
       >
         {printText} <DownOutlined />
       </Button>
