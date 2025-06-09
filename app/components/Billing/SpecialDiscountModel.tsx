@@ -169,20 +169,20 @@ export default function SpecialDiscountModel({
     } else if (
       applyingDiscountInfo.discountType === DiscountType.RUPEE &&
       e.target.value >
-        ApischemaData?.totalPaidAmount -
-          (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
-          (ApischemaData?.valueTransferRefundedAmount
-            ? ApischemaData?.valueTransferRefundedAmount
-            : 0)
+      ApischemaData?.totalPaidAmount -
+      (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
+      (ApischemaData?.valueTransferRefundedAmount
+        ? ApischemaData?.valueTransferRefundedAmount
+        : 0)
     ) {
       e.target.value = 0;
       setAlertMessage(
         `You can't apply for more than paid amount discount-${Number(
           ApischemaData?.totalPaidAmount -
-            (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
-            (ApischemaData?.valueTransferRefundedAmount
-              ? ApischemaData?.valueTransferRefundedAmount
-              : 0)
+          (ApischemaData?.refundAmount ? ApischemaData?.refundAmount : 0) -
+          (ApischemaData?.valueTransferRefundedAmount
+            ? ApischemaData?.valueTransferRefundedAmount
+            : 0)
         )?.toFixed(2)}`
       );
       setAlertMessageStatus(true);
@@ -196,6 +196,17 @@ export default function SpecialDiscountModel({
   };
 
   const applyForClosedBillDiscount = async () => {
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApischemaData?.orderId,
+        ApischemaData?.facilityInfo?.facilityId
+      )
+
+    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApischemaData?.metaInfo?.updatedAt) {
+      setAlertMessage("Please refresh the page...!!!");
+      setAlertMessageStatus(true);
+      return;
+    }
     const getCreditNoteByOrderId = await creditNoteService.creditnoteByOrderId(
       ApischemaData?.orderId
     );
@@ -271,18 +282,18 @@ export default function SpecialDiscountModel({
       if (
         tempApiData?.postBillDiscount?.discountInfo?.discountValue >
         tempPassLocalPaidAmount -
-          (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
-          (tempApiData?.valueTransferRefundedAmount
-            ? tempApiData?.valueTransferRefundedAmount
-            : 0)
+        (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
+        (tempApiData?.valueTransferRefundedAmount
+          ? tempApiData?.valueTransferRefundedAmount
+          : 0)
       ) {
         setAlertMessage(
           `Maximum refund can be ${Math.round(
             tempPassLocalPaidAmount -
-              (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
-              (tempApiData?.valueTransferRefundedAmount
-                ? tempApiData?.valueTransferRefundedAmount
-                : 0)
+            (tempApiData?.refundAmount ? tempApiData?.refundAmount : 0) -
+            (tempApiData?.valueTransferRefundedAmount
+              ? tempApiData?.valueTransferRefundedAmount
+              : 0)
           )}`
         );
         setAlertMessageStatus(true);
@@ -349,18 +360,18 @@ export default function SpecialDiscountModel({
             refundDetailsBank?.bankName === "" ||
             refundDetailsBank?.accountType === "")) ||
         refundDetailsBank?.refundMode === ""
-      ) { 
+      ) {
         setAlertMessage("Please fill bank details");
-      setAlertMessageStatus(true);
-      return;
+        setAlertMessageStatus(true);
+        return;
       } else if (
         refundDetailsBank?.paymentMode.includes("card") &&
-       ( (refundDetailsBank?.referenceNo === "" ||
+        ((refundDetailsBank?.referenceNo === "" ||
           refundDetailsBank?.referenceNo === undefined) ||
-        (refundDetailsBank?.cardNo === "" ||
-          refundDetailsBank?.cardNo === undefined) ||
-        (refundDetailsBank?.cardType === "" ||
-          refundDetailsBank?.cardType === undefined))
+          (refundDetailsBank?.cardNo === "" ||
+            refundDetailsBank?.cardNo === undefined) ||
+          (refundDetailsBank?.cardType === "" ||
+            refundDetailsBank?.cardType === undefined))
       ) {
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
@@ -368,8 +379,8 @@ export default function SpecialDiscountModel({
         refundDetailsBank?.paymentMode.includes("upi") &&
         ((refundDetailsBank?.referenceNo === "" ||
           refundDetailsBank?.referenceNo === undefined) ||
-        (refundDetailsBank?.selectBank === "" ||
-          refundDetailsBank?.selectBank === undefined))
+          (refundDetailsBank?.selectBank === "" ||
+            refundDetailsBank?.selectBank === undefined))
       ) {
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
@@ -382,14 +393,14 @@ export default function SpecialDiscountModel({
         setAlertMessage("Please enter all details accordingly...");
         setAlertMessageStatus(true);
         return;
+      } else {
+        ApischemaData.refundInfo = refundDetailsBank;
+        // alert(1)
+        setApiSchemaData(() => ApischemaData);
+        applyForClosedBillDiscount();
+        setDisableSubmitButton(true);
+      }
     } else {
-      ApischemaData.refundInfo = refundDetailsBank;
-      // alert(1)
-      setApiSchemaData(() => ApischemaData);
-      applyForClosedBillDiscount();
-      setDisableSubmitButton(true);
-    }
-  } else {
       if (refundDetailsBank?.refundMode === RefundTypes?.NON_REFUNDABLE) {
         await patientDepositService
           .getPatientDepositByAppUserId(ApischemaData?.customerInfo?.appUserId)
@@ -508,47 +519,47 @@ export default function SpecialDiscountModel({
                     </div>
                   </div>
                   <div className="flex gap-4">
-                  <div className="text-left px-5">
-                    <label className="text-sm">
-                      Refund Mode <span className="text-red-600 pr-2">*</span>
-                    </label>
-                    <select
-                      id="refundMode"
-                      name="refundMode"
-                      value={refundDetailsBank?.refundMode}
-                      onChange={(e) => getBankDetails(e)}
-                    >
-                      <option value=""> Select </option>
-                      <option value="refundable">Refundable</option>
-                      <option value="nonRefundable">Non-Refundable</option>
-                    </select>
-                  </div>
-                  {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
                     <div className="text-left px-5">
-                      <label htmlFor="paymentMode">
-                        Payment Mode <span className="text-red-500">*</span>
+                      <label className="text-sm">
+                        Refund Mode <span className="text-red-600 pr-2">*</span>
                       </label>
                       <select
-                        onChange={(e: any) => handlePaymentModeChange(e)}
-                        value={selectedPaymentMode?.gatewayName || "neft"}
-                        name="paymentMode"
-                        placeholder="Select Payment Mode"
-                        id="paymentMode"
+                        id="refundMode"
+                        name="refundMode"
+                        value={refundDetailsBank?.refundMode}
+                        onChange={(e) => getBankDetails(e)}
                       >
-                        <option value="">Select Payment Mode</option>
-                        {paymentModes.map((item: any) => (
-                          <option
-                            key={`${item?.gatewayName}`}
-                            value={item?.gatewayName}
-                          >
-                            {snakeToCamelWithSpaces(item?.gatewayName)}
-                          </option>
-                        ))}
+                        <option value=""> Select </option>
+                        <option value="refundable">Refundable</option>
+                        <option value="nonRefundable">Non-Refundable</option>
                       </select>
                     </div>
-                  ) : (
-                    <div></div>
-                  )}
+                    {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
+                      <div className="text-left px-5">
+                        <label htmlFor="paymentMode">
+                          Payment Mode <span className="text-red-500">*</span>
+                        </label>
+                        <select
+                          onChange={(e: any) => handlePaymentModeChange(e)}
+                          value={selectedPaymentMode?.gatewayName || "neft"}
+                          name="paymentMode"
+                          placeholder="Select Payment Mode"
+                          id="paymentMode"
+                        >
+                          <option value="">Select Payment Mode</option>
+                          {paymentModes.map((item: any) => (
+                            <option
+                              key={`${item?.gatewayName}`}
+                              value={item?.gatewayName}
+                            >
+                              {snakeToCamelWithSpaces(item?.gatewayName)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <div></div>
+                    )}
                   </div>
                   <Message
                     ApiData={ApischemaData}

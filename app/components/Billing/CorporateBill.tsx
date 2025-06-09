@@ -1058,7 +1058,7 @@ const CorporateBill = () => {
       }
       ordersService.createOrdersData(apiSchemaData).then((res: any) => {
         let orderId = res?.data?.orderId;
-
+        // debugger;
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
@@ -1089,7 +1089,9 @@ const CorporateBill = () => {
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        rescheck?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1102,6 +1104,7 @@ const CorporateBill = () => {
         }
       });
     } else {
+      // debugger;
       if (!apiSchemaData?.checkoutId) {
         paymentOrderCreate.checkoutAmount = Number(
           apiSchemaData?.customerToPay * 100
@@ -1133,7 +1136,9 @@ const CorporateBill = () => {
                       apiSchemaData?.customerInfo?.phone,
                       apiSchemaData?.customerInfo?.email,
                       apiSchemaData?.customerInfo?.appUserId,
-                      apiSchemaData?.customerInfo?.appUserId
+                      apiSchemaData?.customerInfo?.appUserId,
+                      "",
+                      res?.data?.checkoutId
                     );
                     router.push(razorpayLink);
                   }
@@ -1167,18 +1172,22 @@ const CorporateBill = () => {
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           if (res?.data?.status === "Success") {
+            // debugger;
             checkoutService
               .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
                 checkout,
               })
               .then((res) => {
                 if (res?.data?.status === "Success") {
+                  // debugger;
                   let razorpayLink = checkoutService.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
                     apiSchemaData?.customerInfo?.email,
                     apiSchemaData?.customerInfo?.appUserId,
-                    apiSchemaData?.customerInfo?.appUserId
+                    apiSchemaData?.customerInfo?.appUserId,
+                    "",
+                    res?.data?.data?.transactionKey
                   );
                   router.push(razorpayLink);
                 }
@@ -1236,7 +1245,9 @@ const CorporateBill = () => {
                             apiSchemaData?.customerInfo?.phone,
                             apiSchemaData?.customerInfo?.email,
                             apiSchemaData?.customerInfo?.appUserId,
-                            apiSchemaData?.customerInfo?.appUserId
+                            apiSchemaData?.customerInfo?.appUserId,
+                            "",
+                            res?.data?.checkoutId
                           );
                         router.push(razorpayLink);
                       }
@@ -1258,7 +1269,9 @@ const CorporateBill = () => {
                     apiSchemaData?.customerInfo?.phone,
                     apiSchemaData?.customerInfo?.email,
                     apiSchemaData?.customerInfo?.appUserId,
-                    apiSchemaData?.customerInfo?.appUserId
+                    apiSchemaData?.customerInfo?.appUserId,
+                    "",
+                    res?.data?.data?.transactionKey
                   );
                   router.push(razorpayLink);
                 }
@@ -2208,7 +2221,7 @@ const CorporateBill = () => {
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-                  
+
                 />
               </div>
               <>

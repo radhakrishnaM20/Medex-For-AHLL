@@ -37,7 +37,7 @@ class CheckoutService {
         idempotentKey?: string
     ) {
         const params: any = new URLSearchParams();      
-        debugger
+        // debugger
         // Append parameters only if they exist
         if (checkoutId) params.append("checkoutId", checkoutId);
         if (mobileNo) params.append("phone", mobileNo);

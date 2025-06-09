@@ -261,7 +261,9 @@ const PatientDeposit = ({ medexUser }: any) => {
             medexUser?.appUserInfo?.mobileNumber,
             medexUser?.appUserInfo?.email,
             medexUser?.appUserId,
-            patientAppUserId
+            patientAppUserId,
+            "",
+            res?.data?.checkoutId
           );
           router.push(razorpayLink);
         }
