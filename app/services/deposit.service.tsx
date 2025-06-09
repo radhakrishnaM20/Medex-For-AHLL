@@ -160,6 +160,12 @@ class DepositService {
         data
       });
   }
+  updateCheckoutIdByDepositId(depositId: any, checkoutId: any) {
+    return axios({
+      method: HTTP_METHODS.PATCH,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.updateCheckoutIdByDepositId}/${depositId}?checkoutId=${checkoutId}`
+    })
+  }
 }
 
 

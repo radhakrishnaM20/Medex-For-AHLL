@@ -1582,22 +1582,22 @@ const RetailBill = () => {
         if (
           lineItemsData?.discountInfo?.discountType ===
           DiscountType.PERCENTAGE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
+          (Number(lineItemsData?.discountInfo?.discount) > 0 || Number(lineItemsData?.discountInfo?.discountValue) > 0)
         ) {
           let tempDiscountInRupees =
             (lineItemsData?.price *
               lineItemsData?.quantity *
-              Number(lineItemsData?.discountInfo?.discount)) /
+              Number(lineItemsData?.discountInfo?.discount ? lineItemsData?.discountInfo?.discount : lineItemsData?.discountInfo?.discountValue ? lineItemsData?.discountInfo?.discountValue : 0)) /
             100;
           lineItemsData.discountInRupees = returnNumberInDecimal(
             Number(tempDiscountInRupees)
           );
         } else if (
           lineItemsData?.discountInfo?.discountType === DiscountType.RUPEE &&
-          Number(lineItemsData?.discountInfo?.discount) > 0
+          (Number(lineItemsData?.discountInfo?.discount) > 0 || Number(lineItemsData?.discountInfo?.discountValue) > 0)
         ) {
           lineItemsData.discountInRupees = Number(
-            lineItemsData?.discountInfo?.discount
+            lineItemsData?.discountInfo?.discount ? lineItemsData?.discountInfo?.discount : lineItemsData?.discountInfo?.discountValue ? lineItemsData?.discountInfo?.discountValue : 0
           );
         } else {
           lineItemsData.discountInRupees = 0;
@@ -1633,15 +1633,18 @@ const RetailBill = () => {
                 //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
+                      // debugger
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1657,18 +1660,20 @@ const RetailBill = () => {
             .then((res) => {
               if (res?.data?.status === "Success") {
                 apiSchemaData.checkoutId = res?.data?.checkoutId;
-
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
+                      // debugger
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1717,15 +1722,18 @@ const RetailBill = () => {
                 //  router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
+                      // debugger
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1744,15 +1752,18 @@ const RetailBill = () => {
 
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
+                      // debugger
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1785,21 +1796,24 @@ const RetailBill = () => {
       let checkout = paymentOrderCreate;
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
-      ordersService.createOrdersData({ ...apiSchemaData }).then((res) => {
-        if (res?.data?.status === "Success") {
+      ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
+        if (result?.data?.status === "Success") {
           checkoutService
             .updateCheckOutByCheckoutId(apiSchemaData?.checkoutId, {
               checkout,
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
+                // debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
                   apiSchemaData?.customerInfo?.email,
                   apiSchemaData?.customerInfo?.appUserId,
-                  apiSchemaData?.customerInfo?.appUserId
+                  apiSchemaData?.customerInfo?.appUserId,
+                  "",
+                  res?.data?.data?.transactionKey
                 );
                 router.push(razorpayLink);
               }
@@ -1837,6 +1851,7 @@ const RetailBill = () => {
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {
               if (res?.data?.status === "Success") {
+                // debugger
                 apiSchemaData.checkoutId = res?.data?.checkoutId;
                 // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
                 ordersService
@@ -1844,16 +1859,18 @@ const RetailBill = () => {
                     apiSchemaData?.orderId,
                     apiSchemaData?.checkoutId
                   )
-                  .then((res) => {
-                    if (res?.data?.status === "Success") {
+                  .then((result) => {
+                    if (result?.data?.status === "Success") {
                       //apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+                      // debugger
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
                         apiSchemaData?.customerInfo?.email,
                         apiSchemaData?.customerInfo?.appUserId,
-                        apiSchemaData?.customerInfo?.appUserId
+                        apiSchemaData?.customerInfo?.appUserId,
+                        "",
+                        res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1870,13 +1887,16 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
+                // debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
                   apiSchemaData?.customerInfo?.phone,
                   apiSchemaData?.customerInfo?.email,
                   apiSchemaData?.customerInfo?.appUserId,
-                  apiSchemaData?.customerInfo?.appUserId
+                  apiSchemaData?.customerInfo?.appUserId,
+                  "",
+                  res?.data?.data?.transactionKey
                 );
                 router.push(razorpayLink);
               }

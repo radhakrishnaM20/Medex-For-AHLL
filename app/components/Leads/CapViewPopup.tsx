@@ -50,6 +50,7 @@ export default function CapViewPopup({
   // console.log(`capAppointmentData`, capAppointmentData)
   const [openModal, setOpenModal] = useState(false);
   const [createOrderButton, setCreateOrderButton] = useState(false);
+  const [facilityInfo, setFacilityInfo] = useState<any>();
   const confirmAlertHandler = () => {
     setOpenAlert(true);
   }
@@ -74,6 +75,28 @@ export default function CapViewPopup({
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
+
+  useEffect(() => {
+    if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+
+    const fetchData = async () => {
+      try {
+        // debugger;
+        let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+        const objFacility = await iamService
+          .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+        if (objFacility) {
+          setFacilityInfo(objFacility?.data?.facility);
+        } else {
+          console.log(`facility is not found against the - ${facilityId}`);
+        }
+      } catch (err) {
+        console.error('Error fetching user data:', err);
+      }
+    };
+
+    fetchData();
+  }, [loggedInUser?.decodedTokenInfo]);
 
   const convertToOrder = async (capAppointment: any, customerDetails: any) => {
     setCreateOrderButton(() => true);
@@ -641,7 +664,8 @@ export default function CapViewPopup({
                     {capAppointmentData?.status === "CREATED" ? (
                       <div className="flex items-center space-x-4">
                         <button
-                          disabled={createOrderButton}
+                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || createOrderButton}
+                          
                           onClick={() => convertToOrder(capAppointmentData, null)}  //,capAppointmentData?.customerInfo, capAppointmentData?.capAppointmentId
                           className="mt-4 cursor-alias bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded"
                         >
@@ -650,6 +674,7 @@ export default function CapViewPopup({
                         {
                           tagBillNoVisible === false ? (
                             <button
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                               onClick={() => TagBillNoHandler()}
                               className="mt-4 cursor-alias bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded"
                             >
