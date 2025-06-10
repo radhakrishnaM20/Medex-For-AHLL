@@ -396,21 +396,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
   }, []);
 
   useEffect(() => {
-    if (activeOrder && Object.keys(activeOrder).length > 0) {
-      let paymentPreferences: any[] = getScopes.filter(
-        (preferences: any) =>
-          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
-      );
-      let availableModes: any[] =
-        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
-          (item: any) => item.isEnabled && item.gatewayName !== 'patient_deposit'
-        );
-      setPaymentModeOptions(availableModes);
-    }
-  }, [activeOrder]);
-
-  useEffect(() => {
-    if (getScopes?.length > 0) {
+    if (getScopes && Array.isArray(getScopes)) {
       const scopesFromPreference = [...getScopes]?.filter(
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.CANCELLATION_REASONS
@@ -421,6 +407,15 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             return { id: index + 1, label: item, value: index + 1 };
           }
         );
+      let paymentPreferences: any[] = getScopes.filter(
+        (preferences: any) =>
+          preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
+      );
+      let availableModes: any[] =
+        paymentPreferences[0]?.preferenceInfo?.gateways.filter(
+          (item: any) => item.isEnabled && item.gatewayName !== 'patient_deposit'
+        );
+      setPaymentModeOptions(availableModes);
       setReasonList(reasons);
     }
   }, [getScopes]);
@@ -502,7 +497,6 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     setTableItems(lineItemList);
   }, [showReturnPopup, disabled, cancelOrder]);
 
-  function returnLineitemsQuantity() {}
 
   function onReset() {
     form.resetFields();

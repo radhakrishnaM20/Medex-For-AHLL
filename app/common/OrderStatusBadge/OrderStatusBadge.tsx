@@ -16,7 +16,7 @@ const OrderStatusBadge = (props: any) => {
         case MedexOrderStatus.EMI_APPROVAL:
             return <Badge text="EMI Approval" color="cyan" className="bg-cyan-50 border-cyan-500 border-2 px-2 rounded-md" />;
         case MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER:
-            return <Badge text="Cancelled with Value Transfer"  color="purple" className="bg-purple-50 border-purple-900 border-2 px-2 rounded-md"  />;
+            return <Badge text="Cancelled with Value Transfer" color="purple" className="bg-purple-50 border-2 border-purple-500 px-2 rounded-md"  />;
         case MedexFulfillmentStatus.INPROGRESS:
         case MedexOrderStatus.DISCOUNT_PENDING:
             let textStr: string = MedexOrderStatus.DISCOUNT_PENDING === status ? "Discount in Progress" : "In Progress";

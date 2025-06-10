@@ -7,10 +7,10 @@
 @layer base {
     html {
         background-color: #fafbfc;
-        font-family: 'Open Sans', sans-serif;
+        font-family: 'Lato', sans-serif;
     }
     .text-lg, text-xl, text-2xl, text-3xl, text-4xl {
-        font-family: 'Poppins', sans-serif;
+        font-family: 'Lato', sans-serif;
     }
 }
 

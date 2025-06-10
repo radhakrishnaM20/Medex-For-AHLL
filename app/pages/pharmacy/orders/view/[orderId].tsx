@@ -47,7 +47,7 @@ const OrderViewPage = () => {
     },[]);
 
     useEffect(() => {
-        if (getScopes) {
+        if (getScopes && Array.isArray(getScopes)) {
             let pharmacyScopes = getScopes.filter((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
             let ordersEnabled = pharmacyScopes[0].preferenceInfo.pharmacy;
             if (ordersEnabled) {

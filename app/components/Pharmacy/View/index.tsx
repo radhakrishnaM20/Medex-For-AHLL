@@ -101,8 +101,8 @@ const OrderViewComponent = () => {
   }, [activeOrder, activeDiscount]);
 
   useEffect(() => {
-    if (getScopes) {
-      let pharmacyScopes = getScopes.filter(
+    if (getScopes && Array.isArray(getScopes)) {
+      let pharmacyScopes = getScopes?.filter(
         (item: any) =>
           item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
       );

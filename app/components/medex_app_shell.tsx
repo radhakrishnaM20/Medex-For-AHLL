@@ -108,28 +108,28 @@ const navigation = [
   },
   {
     key: "4",
-    label: "Fulfillment",
+    label: "Fulfillments",
     href: "/fulfillments/dashboard",
     icon: <CashIcon width={20} height={20} />,
     value: "fullfillment",
   },
   {
     key: "5",
-    label: "Emr Studio",
+    label: "EMR Studio",
     href: config.getEmrStudioUrl(),
     icon: <CalendarIcon width={20} height={20} />,
     value: "emr",
   },
   {
     key: "6",
-    label: "Emr Strapi",
+    label: "EMR Strapi",
     href: config.getEmrStrapiUrl(),
     icon: <CalendarIcon width={20} height={20} />,
     value: "emrStrapi",
   },
   {
     key: "7",
-    label: "Scm",
+    label: "SCM Dashboard",
     href: config.getScmUrl(),
     icon: <ReceiptRefundIcon width={20} height={20} />,
     value: "scmDashBoard",
@@ -138,7 +138,7 @@ const navigation = [
     key: "8",
     label: "Pharmacy",
     href: "/pharmacy",
-    icon: <PharmacyIcon width={20} height={20} fill={"#fff"} />,
+    icon: <PharmacyIcon width={20} height={20} fill={"#000"} />,
     current: false,
     value: "pharmacy"
   },
@@ -575,11 +575,13 @@ function MedeXAppShell({
     return (
       <div className="flex flex-col gap-2 w-60">
         <div className="flex flex-col justify-center text-base items-start gap-2">
-          <span className="text-base">Hello, {user.name}</span>
-          <span className="flex text-sm gap-2 items-center">
-            <MailIcon width={16} height={16} />
-            {loggedInUser.email}
-          </span>
+          <span className="text-base">Hello, <span className="capitalize">{user.name}</span></span>
+          <div className="flex text-sm gap-2 items-center">
+            <MailIcon width={18} height={18} />
+            <Tooltip title={loggedInUser.email}>
+            <div className="truncate max-w-[14rem]">{loggedInUser.email}</div>
+            </Tooltip>
+          </div>
           <span className="flex text-sm gap-2 items-center">
             <StoreIcon width={16} height={16} />
             {user.facilityName}
@@ -627,22 +629,22 @@ function MedeXAppShell({
           <Sider
             collapsible
             collapsed={collapsed}
-            className="bg-[#0A91B1] overflow-auto h-screen"
+            className="bg-[#FFF] overflow-auto h-screen shadow-md"
             onCollapse={(value) => setCollapsed(value)}
           >
-            <div className="sticky top-0 bg-[#0A91B1]" style={{ zIndex: "99" }}>
+            <div className="sticky top-0 bg-[#FFF]" style={{ zIndex: "99" }}>
               <img
-                className="p-2 w-auto cursor-pointer"
+                className="px-4 py-2 w-auto cursor-pointer"
                 onClick={() => {
                   router.push("/home");
                 }}
-                src="/ahll_logo_white.png"
+                src="/ahll_logo.png"
                 alt="AHLL"
               />
-              <Divider className="bg-[#065e72] my-3" />
+              <Divider className="bg-[#000] my-3" />
             </div>
             <Menu
-              className="bg-[#0A91B1] font-bold"
+              className="bg-[#FFF] font-semibold"
               id="sidebarMenu"
               selectedKeys={[selectedNav]}
               onSelect={(e: any) => handleNavChange(e.key)}
@@ -660,13 +662,13 @@ function MedeXAppShell({
                 setFamilyTag={setFamilyTag}
               />
               <Card title="" className="rounded-none shadow-lg w-full h-[64px]">
-                <div className="flex justify-between items-center w-full px-2">
+                <div className="flex justify-between items-center w-full">
                   <div className="flex items-center gap-4 w-full">
-                    <div className="relative w-1/2">
+                    <div className="relative flex items-center gap-2 w-1/2">
                       <Input
                         onClick={() => setShow(true)}
-                        className="h-8 cursor-pointer rounded-md w-full border-gray-300"
-                        suffix={<SearchIcon width={20} height={20} />}
+                        className="h-8 cursor-pointer rounded-md w-[80%] border-gray-300"
+                        suffix={<SearchIcon color="#98A1AE" width={20} height={20} />}
                         placeholder="Search for Customer by UHID or Mobile Number"
                       />
                     </div>
@@ -683,7 +685,7 @@ function MedeXAppShell({
                       content={renderProfileContent()}
                       onOpenChange={() => setOpenProfile(!openProfile)}
                     >
-                      <Avatar size={30} className="bg-white flex border-2 border-sky-400" icon={<UserIcon width={22} height={22} color="#38bdf8" />} />
+                      <Avatar size={30} className="bg-white flex border-2 border-[#057E9E]" icon={<UserIcon width={22} height={22} color="#057E9E" />} />
                     </Popover>
                   </div>
                 </div>

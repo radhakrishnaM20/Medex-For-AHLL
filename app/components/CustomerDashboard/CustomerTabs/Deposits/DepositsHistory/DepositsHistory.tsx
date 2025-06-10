@@ -179,28 +179,28 @@ const DepositsHistory = () => {
         historyId: item.patientDepsoitHistoryId,
         depositNo: item.transactionTypeRefId,
         date: convertEpochToFormattedDate(item.createdAt),
-        paymentMode: item.paymentInfo[0]?.paymentMethod,
+        paymentMode: item.paymentInfo?.[0]?.paymentMethod,
         openBalance: (Number(item.patientDepsoitBalanceBefore) / 100).toFixed(
           2
         ),
         credit:
-          item.paymentInfo[0]?.paymentMethod === "Bill Credit" ||
-          item.paymentInfo[0]?.paymentMethod === "Cash"
+          item.paymentInfo?.[0]?.paymentMethod === "Bill Credit" ||
+          item.paymentInfo?.[0]?.paymentMethod === "Cash"
             ? (item.paymentInfo[0]?.paymentAmount / 100).toFixed(2)
             : 0,
         debit:
-          item.paymentInfo[0]?.paymentMethod === "Bill Credit"
+          item.paymentInfo?.[0]?.paymentMethod === "Bill Credit"
             ? 0
-            : (item.paymentInfo[0]?.paymentAmount / 100).toFixed(2),
+            : (item.paymentInfo?.[0]?.paymentAmount / 100).toFixed(2),
         balance:
-          item.paymentInfo[0]?.paymentMethod === "Bill Credit" ||
-          item.paymentInfo[0]?.paymentMethod === "Cash"
+          item.paymentInfo?.[0]?.paymentMethod === "Bill Credit" ||
+          item.paymentInfo?.[0]?.paymentMethod === "Cash"
             ? Number(
                 (Number(item.patientDepsoitBalanceBefore) / 100).toFixed(2)
-              ) + Number((item.paymentInfo[0]?.paymentAmount / 100).toFixed(2))
+              ) + Number((item.paymentInfo?.[0]?.paymentAmount / 100).toFixed(2))
             : Number(
                 (Number(item.patientDepsoitBalanceBefore) / 100).toFixed(2)
-              ) - Number((item.paymentInfo[0]?.paymentAmount / 100).toFixed(2)),
+              ) - Number((item.paymentInfo?.[0]?.paymentAmount / 100).toFixed(2)),
         remarks: item.refundReason,
       };
     });

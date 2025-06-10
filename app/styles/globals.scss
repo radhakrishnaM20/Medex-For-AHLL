@@ -7,14 +7,14 @@
 @layer base {
   html {
     background-color: #fafbfc;
-    font-family: "Open Sans", sans-serif;
+    font-family: "Lato", sans-serif;
   }
   .text-lg,
   text-xl,
   text-2xl,
   text-3xl,
   text-4xl {
-    font-family: "Poppins", sans-serif;
+    font-family: "Lato", sans-serif;
   }
 }
 
@@ -225,7 +225,7 @@
     border-radius: 24px;
     left: 184px;
     position: absolute;
-    background: #002140;
+    background: #0281A0;
     justify-content: center;
     align-items: center;
   }
@@ -237,7 +237,7 @@
     display: flex;
     border-radius: 24px;
     position: absolute;
-    background: #002140;
+    background: #0281A0;
     justify-content: center;
     align-items: center;
   }
@@ -250,11 +250,11 @@
 
 #sidebarMenu.ant-menu.ant-menu-root{
   .ant-menu-item {
-    color: white;
+    color: black;
   }
 
   .ant-menu-item.ant-menu-item-selected {
-    background: #fbbf24;
+    background: #057E9E;
     color: white;
     font-weight: 700;
   }
