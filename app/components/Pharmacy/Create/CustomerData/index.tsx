@@ -441,9 +441,17 @@ const CustomerDataComponent = () => {
           let orderPayload = {
             'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
           }
-          let response: any = await checkoutService.paymentCheckoutCreate(
-            payload
-          );
+          let response: any = null;
+          let transactionKey: string = "";
+          if (activeOrder && activeOrder?.checkoutId) {
+            response = await checkoutService.updateCheckOutByCheckoutId(activeOrder?.checkoutId, { checkout: payload });
+            transactionKey = response?.data?.data?.transactionKey;
+          } else {
+            response = await checkoutService.paymentCheckoutCreate(
+              payload
+            );
+            transactionKey = response?.data?.checkoutId;
+          }
           if (response) {
             let updateOrder: any = await pharmacyOrdersService.updateOrder(
               { checkoutId: response?.data?.checkoutId, ...orderPayload },
@@ -451,12 +459,13 @@ const CustomerDataComponent = () => {
             );
             if (updateOrder) {
               let link: string = checkoutService.connectRazorpaygateway(
-                response?.data?.checkoutId,
+                response?.data?.checkoutId || response?.data?.data?.checkoutId,
                 customerInfo?.appUserInfo?.mobileNumber,
                 customerInfo?.appUserInfo?.email,
                 customerInfo?.medexUID,
                 customerInfo?.appUserId,
-                "pharmacy"
+                "pharmacy",
+                transactionKey
               );
               router.push(link);
             }

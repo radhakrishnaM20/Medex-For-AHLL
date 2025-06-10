@@ -275,7 +275,21 @@ const OrderViewComponent = () => {
     payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${orderInfo.orderId}`;
     payload.checkoutId = orderInfo.checkoutId;
     payload.isFromOrders = true;
-    let response: any = await checkoutService.paymentCheckoutCreate(payload);
+    let response: any = null;
+    let transactionKey: string = '';
+    if (orderInfo?.checkoutId) {
+      payload.checkoutId = orderInfo?.checkoutId;
+      response = await checkoutService.updateCheckOutByCheckoutId(orderInfo?.checkoutId, {checkout: payload });
+      if (response?.data?.data?.checkoutId) {
+        transactionKey = response?.data?.data?.transactionKey;
+      }
+    } else {
+      let data = { ...payload };
+      response = await checkoutService.paymentCheckoutCreate(data);
+      if (response?.data?.checkoutId) {
+        transactionKey = response?.data?.checkoutId;
+      }
+    }
     if (response) {
       let updateOrder: any = await pharmacyOrdersService.updateOrder(
         { checkoutId: response?.data?.checkoutId, ...orderPayload },
@@ -283,12 +297,13 @@ const OrderViewComponent = () => {
       );
       if (updateOrder) {
         let link = checkoutService.connectRazorpaygateway(
-          response?.data?.checkoutId,
+          response?.data?.checkoutId || response?.data?.data?.checkoutId,
           orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
           orderInfo?.customerInfo?.appUserInfo?.email,
           orderInfo?.customerInfo?.medexUID,
           orderInfo?.customerInfo?.appUserId,
-          "pharmacy"
+          "pharmacy",
+          transactionKey
         );
         router.push(link);
       }
