@@ -58,7 +58,7 @@ import { PREFERENCE_TYPES } from "../../../../constants";
 import CustomerModal from "./CustomerModal";
 import ReferralDoctorPopUp from "../ReferralDoctor";
 
-import "antd/dist/antd.css";
+
 import iamService from "../../../../services/iam.service";
 
 const CustomerDataComponent = () => {

@@ -29,7 +29,7 @@ import { useAppDispatch, useAppSelector } from "../../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../../redux/store";
 import { TransactionSource } from "../../../../../models/MedexOrder";
 
-import "antd/dist/antd.css";
+
 
 // types
 type ProductDataPropType = {

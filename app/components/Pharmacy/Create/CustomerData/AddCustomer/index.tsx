@@ -30,7 +30,7 @@ import { AddCustomerProps, pharmacyFormProps } from "../../../../../types";
 import { AppDispatch, RootState } from "../../../../../redux/store";
 import PinCodeComponent from "./PinCode";
 
-import "antd/dist/antd.css";
+
 
 const reducerFn = (state: any, action: any): any => {
   switch (action.type) {

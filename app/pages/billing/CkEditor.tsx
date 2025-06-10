@@ -14,7 +14,7 @@ import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
 import { Select } from "antd";
-import "antd/dist/antd.css";
+
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");

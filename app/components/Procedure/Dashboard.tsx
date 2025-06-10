@@ -16,7 +16,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { PREFERENCE_TYPES } from "../../constants";
 
-import "antd/dist/antd.css";
+
 
 const tabLists: any[] = [
   { key: "1", label: "All Tests", children: <AllTestsComponent />, accessName: "isProcedureAllTestsEnable" },

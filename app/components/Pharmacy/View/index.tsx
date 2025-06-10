@@ -47,7 +47,7 @@ import CreditNoteModel from "../../Print/CreditNoteModel";
 import EachCreditNote from "../../Print/EachCreditNote";
 import creditNoteService from "../../../services/creditNote.service";
 
-import "antd/dist/antd.css";
+
 import moment from "moment";
 
 const OrderViewComponent = () => {

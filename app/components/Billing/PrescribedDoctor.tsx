@@ -22,7 +22,7 @@ import AlertMesseages from "./AlertMesseages";
 import emrService from "../../services/emr.service";
 import Loader from "./Loader";
 import { Select } from "antd";
-import "antd/dist/antd.css";
+
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");

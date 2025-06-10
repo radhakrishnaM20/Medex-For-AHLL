@@ -18,7 +18,7 @@ import DataTableComponent from "../../common/DataTable/DataTableComponent";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 import useDebounce from "../../hooks/useDebounce";
 
-import "antd/dist/antd.css";
+
 
 type FiltersType = {
   dateRanges: any[];

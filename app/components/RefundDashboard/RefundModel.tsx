@@ -25,7 +25,7 @@ import TrackApprovalsSlider from "../Billing/TrackApprovalsSlider";
 import { returnPaymentType, calculateAgeByDOB, getDetailedAgeFromEpoch } from "../../utilities/commons";
 import { RootState } from "../../redux/store";
 import { Tooltip } from "antd";
-import "antd/dist/antd.css";
+
 
 const RefundModel = ({}: any) => {
   const router = useRouter();

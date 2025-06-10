@@ -16,7 +16,7 @@ import ReferralDoctorPopUp from "../Pharmacy/Create/ReferralDoctor";
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 import Loader from "./Loader";
 
-import "antd/dist/antd.css";
+
 import depositservice from "../../services/deposit.service";
 
 function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {

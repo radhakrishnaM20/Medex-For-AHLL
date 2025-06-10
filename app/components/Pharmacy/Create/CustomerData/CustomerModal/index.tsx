@@ -9,7 +9,7 @@ import PharmacyUsersService from "../../../../../services/pharmacyUsers.service"
 import { tagUserToOrder } from "../../../../../redux/slices/pharmacyorders";
 import UserInfo from "./UserInfo/UserInfo";
 
-import "antd/dist/antd.css";
+
 
 // types
 type ModalProps = {

@@ -7,7 +7,7 @@ import { XIcon } from "@heroicons/react/solid";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { Select } from "antd";
-import "antd/dist/antd.css";
+
 
 export default function EditTemplate({
   templateInfo,

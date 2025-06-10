@@ -3,7 +3,7 @@ import { debounce, throttle } from 'lodash';
 import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
 
-import "antd/dist/antd.css";
+
 
 export interface DebounceSelectProps<ValueType = any> extends Omit<SelectProps<ValueType | ValueType[]>, 'options' | 'children'> {
   fetchOptions: (search: string) => Promise<ValueType[]>;

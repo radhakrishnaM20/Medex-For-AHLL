@@ -6,7 +6,7 @@ import { clearSlice } from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState } from "../../../../redux/store";
 
-import "antd/dist/antd.css";
+
 import { useEffect, useState } from "react";
 import { PREFERENCE_TYPES } from "../../../../constants";
 

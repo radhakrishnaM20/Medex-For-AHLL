@@ -25,7 +25,7 @@ import { RootState } from "../../../../redux/store";
 import ordersService from "../../../../services/orders.service";
 import useDebounce from "../../../../hooks/useDebounce";
 
-import "antd/dist/antd.css";
+
 
 const filters = { dateRange: "", inputSearch: "" };
 

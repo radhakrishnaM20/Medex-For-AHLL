@@ -33,7 +33,7 @@ import LineItems from "../LineItems";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 import ordersService from "../../../../services/orders.service";
 
-import "antd/dist/antd.css";
+
 
 const OrderDiscountPendingView = () => {
     const router: NextRouter = useRouter();

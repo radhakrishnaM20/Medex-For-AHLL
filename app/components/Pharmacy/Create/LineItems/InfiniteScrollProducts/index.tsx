@@ -5,7 +5,7 @@ import { useAppSelector } from "../../../../../redux/hooks";
 import { RootState } from "../../../../../redux/store";
 import ProductData from "../Products";
 
-import "antd/dist/antd.css";
+
 
 const InfiniteScrollAutoComplete = (props: { disabled: boolean, className?: string }) => {
   // state variables

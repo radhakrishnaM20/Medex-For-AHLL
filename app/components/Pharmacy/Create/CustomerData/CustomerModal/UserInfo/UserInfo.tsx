@@ -9,7 +9,7 @@ import {
 import sponsorsService from "../../../../../../services/sponsors.service";
 import { capitalize, getDetailedAgeFromEpoch } from "../../../../../../utilities/commons";
 
-import "antd/dist/antd.css";
+
 
 const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;

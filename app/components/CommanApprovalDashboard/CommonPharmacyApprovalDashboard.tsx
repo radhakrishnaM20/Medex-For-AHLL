@@ -27,7 +27,7 @@ import Envelope from "../../public/images/envelope.svg";
 import useDebounce from "../../hooks/useDebounce";
 import { SampleDataType } from "../../types";
 
-import "antd/dist/antd.css";
+
 
 type PaginationData = {
   currentPage: number;

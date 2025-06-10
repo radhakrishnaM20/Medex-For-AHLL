@@ -28,7 +28,7 @@ import RupeeIcon from "../../../../public/images/rupee.svg";
 import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
-import "antd/dist/antd.css";
+
 
 const LineItemsComponent = memo(() => {
   const router: NextRouter = useRouter();

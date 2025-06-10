@@ -38,7 +38,7 @@ import { useAppSelector } from "../../../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 
-import "antd/dist/antd.css";
+
 
 type ReturnPopupProps = {
   showReturnPopup: boolean;

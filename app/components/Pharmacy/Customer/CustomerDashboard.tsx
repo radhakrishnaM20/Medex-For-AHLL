@@ -10,7 +10,7 @@ import CustomerOrders from "./CustomerOrders/CustomerOrders";
 import { useAppSelector } from "../../../redux/hooks";
 import { RootState } from "../../../redux/store";
 
-import "antd/dist/antd.css";
+
 
 const CustomerDashboard = () => {
   const router: NextRouter = useRouter();

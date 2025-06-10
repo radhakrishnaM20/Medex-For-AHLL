@@ -16,7 +16,7 @@ import useDebounce from "../../../../hooks/useDebounce";
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import { formatUnixToDDMMYYYY } from "../../../../utilities/commons";
 
-import "antd/dist/antd.css";
+
 import StatusBadge from "../../../../common/Status/StatusBadge";
 
 const CustomerOrders = (props: any) => {

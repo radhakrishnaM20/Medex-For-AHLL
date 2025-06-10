@@ -8,7 +8,7 @@ import { useAppDispatch } from "../../../../redux/hooks";
 import { AppDispatch } from "../../../../redux/store";
 import RupeeIcon from "../../../../public/images/rupee.svg";
 
-import "antd/dist/antd.css";
+
 
 type LineItemsProps = {
   loading: boolean;

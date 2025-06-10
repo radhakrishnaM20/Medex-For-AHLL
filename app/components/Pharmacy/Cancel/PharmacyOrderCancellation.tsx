@@ -10,7 +10,7 @@ import ordersService from "../../../services/orders.service";
 import useDebounce from "../../../hooks/useDebounce";
 import { SampleDataType } from "../../../types";
 
-import "antd/dist/antd.css";
+
 
 const filters = { dateRange: "", inputSearch: "" };
 

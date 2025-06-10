@@ -3,7 +3,7 @@ import { AutoComplete } from "antd";
 
 import iamService from "../../../../../services/iam.service";
 
-import "antd/dist/antd.css";
+
 
 type AddressFieldsType = {
   label: string;

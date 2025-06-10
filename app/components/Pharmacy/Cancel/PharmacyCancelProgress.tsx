@@ -32,7 +32,7 @@ import InfoPopUp from "./Info-Pop-Up";
 import ordersService from "../../../services/orders.service";
 import { NextRouter, useRouter } from "next/router";
 
-import "antd/dist/antd.css";
+
 import { MedexOrderStatus } from "../../../models/MedexOrder";
 import ReturnPopUpComponent from "../View/Return-Pop-Up";
 

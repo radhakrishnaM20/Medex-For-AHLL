@@ -19,7 +19,7 @@ import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
 import depositservice from "../../services/deposit.service";
 import patientDepositService from "../../services/patientDeposit.service";
 import DailogBox from "./DailogBox";
-import "antd/dist/antd.css";
+
 const moment = require("moment");
 import 'moment-timezone';
 import dynamic from "next/dynamic";

@@ -1,6 +1,6 @@
 import { Badge } from "antd";
 import { CardiologyStatus, DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
-import "antd/dist/antd.css";
+
 
 const StatusBadge = (props: {status: string}) => {
   return (

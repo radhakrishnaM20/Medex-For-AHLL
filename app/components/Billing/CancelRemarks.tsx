@@ -12,7 +12,7 @@ import OrderStatus from "./OrdersStatus";
 import ordersService from "../../services/orders.service";
 import Loader from "./Loader";
 import Model from "./model";
-import "antd/dist/antd.css";
+
 import { RootState } from "../../redux/store";
 import {
   returnPaymentType,

@@ -39,7 +39,7 @@ import { PREFERENCE_TYPES } from "../../../../constants";
 import { RootState } from "../../../../redux/store";
 import { SampleDataType } from "../../../../types";
 
-import "antd/dist/antd.css";
+
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],

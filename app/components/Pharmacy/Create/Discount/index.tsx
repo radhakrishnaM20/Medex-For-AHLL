@@ -22,7 +22,7 @@ import {
 import ordersService from "../../../../services/orders.service";
 import discretionaryDiscountService from "../../../../services/discretionaryDiscount.service";
 
-import "antd/dist/antd.css";
+
 
 type InitialStateType = {
   discountType: string | null;
