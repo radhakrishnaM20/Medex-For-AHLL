@@ -383,7 +383,7 @@ const RetailBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems;
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);

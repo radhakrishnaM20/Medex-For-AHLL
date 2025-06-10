@@ -315,7 +315,7 @@ const CorporateBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = {};
-        apiSchemaFormat.deletedLineItems = []; //medexOrder?.deletedLineItems;
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setSelectedAgreement({ ...medexOrder?.agreementInfo });
