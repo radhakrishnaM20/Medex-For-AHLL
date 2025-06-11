@@ -60,8 +60,8 @@ const CardiologyPdf = ({
           }
           .page-header {
             position: fixed;
-            height: 255px;
-            top: 0;
+            height: 230px;
+            top: 0mm;
             width: 100%;
           }
           .center {
@@ -118,7 +118,7 @@ const CardiologyPdf = ({
             -webkit-transform: rotate(300deg);
           }
           .empty-footer {
-            height: 20px;
+            height: 100px;
           }
           .empty-header {
             height: 250px;
