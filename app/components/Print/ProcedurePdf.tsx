@@ -230,7 +230,7 @@ const ProcedurePdf = ({
                           "Advised/Pres Doctor",
                           cardiologyData?.prescribedInfo?.doctorName || "--",
                         ],
-                        ["Department", "Radiology"],
+                        ["Department", cardiologyData?.departmentInfo.departmentName.toUpperCase()],
                         [
                           "Qualification",
                           getEmrResourceInfoFromEMR?.qualification || "--",

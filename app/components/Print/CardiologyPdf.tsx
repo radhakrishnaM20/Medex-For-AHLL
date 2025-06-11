@@ -235,7 +235,7 @@ const CardiologyPdf = ({
                           "Advised/Pres Doctor",
                           cardiologyData?.prescribedInfo?.doctorName || "--",
                         ],
-                        ["Department", "Radiology"],
+                        ["Department", "Cardiology"],
                         [
                           "Qualification",
                           getEmrResourceInfoFromEMR?.qualification || "--",
