@@ -149,8 +149,8 @@ const ProcedurePdf = ({
             <div className="radioheader1 w-full">
               <div className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
-                  <img className="print:w-[49rem]" src={headerPref} />
-                ) : null}
+                  <img className="w-full print:w-[49rem]" style={{ height: "60px" }} src={headerPref} />
+                ) : <div style={{ height: "60px" }}></div>}
                 {/* Single Card Container */}
                 <div className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
                   <div className="w-full flex justify-between">
@@ -230,7 +230,7 @@ const ProcedurePdf = ({
                           "Advised/Pres Doctor",
                           cardiologyData?.prescribedInfo?.doctorName || "--",
                         ],
-                        ["Department", "Radiology"],
+                        ["Department", cardiologyData?.departmentInfo.departmentName.toUpperCase()],
                         [
                           "Qualification",
                           getEmrResourceInfoFromEMR?.qualification || "--",

@@ -152,10 +152,10 @@ const CardiologyPdf = ({
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
             <div className="radioheader1 w-full">
-              <div className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+              <div className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
-                  <img className="print:w-[49rem]" src={headerPref} />
-                ) : null}
+                  <img style={{ height: "60px" }} className="w-full print:w-[49rem]" src={headerPref} />
+                ) : <div style={{ height: "60px" }}></div> }
                 {/* Single Card Container */}
                 <div className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
                   <div className="w-full flex justify-between">
@@ -235,7 +235,7 @@ const CardiologyPdf = ({
                           "Advised/Pres Doctor",
                           cardiologyData?.prescribedInfo?.doctorName || "--",
                         ],
-                        ["Department", "Radiology"],
+                        ["Department", "Cardiology"],
                         [
                           "Qualification",
                           getEmrResourceInfoFromEMR?.qualification || "--",
@@ -297,7 +297,7 @@ const CardiologyPdf = ({
               <thead>
                 <tr>
                   <td>
-                    <div className="empty-header"></div>
+                    <div className="empty-header">&nbsp;</div>
                   </td>
                 </tr>
               </thead>
