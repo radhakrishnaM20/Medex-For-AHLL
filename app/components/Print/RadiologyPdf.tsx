@@ -385,11 +385,11 @@ const RadiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              <div className="border border-gray-900"></div>
+              { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />
-                ) : null}
+                ) : <div style={{ height: "60px" }}></div>}
               </div>
             </div>
           </div>
