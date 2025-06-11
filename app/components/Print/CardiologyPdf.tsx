@@ -60,8 +60,8 @@ const CardiologyPdf = ({
           }
           .page-header {
             position: fixed;
-            height: 255px;
-            top: 0;
+            height: 230px;
+            top: 0mm;
             width: 100%;
           }
           .center {
@@ -118,7 +118,7 @@ const CardiologyPdf = ({
             -webkit-transform: rotate(300deg);
           }
           .empty-footer {
-            height: 20px;
+            height: 100px;
           }
           .empty-header {
             height: 250px;
@@ -386,11 +386,11 @@ const CardiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              <div className="border border-gray-900"></div>
+              { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />
-                ) : null}
+                ) : <div style={{ height: "60px" }}></div>}
               </div>
             </div>
           </div>
