@@ -1662,6 +1662,7 @@ const BillTotal = ({
                 ) : null}
                 {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
                   apiSchemaData?.status === MedexOrderStatus?.CLOSED ||
+                  apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ||
                   apiSchemaData?.status === MedexOrderStatus?.OPEN) &&
                   apiSchemaData?.checkoutId ? (
                   oneHubUserPreferences?.preferenceInfo.billing.billingPage
