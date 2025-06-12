@@ -127,7 +127,7 @@ const RadiologyPdf = ({
             height: 100px;
           }
           .empty-header {
-            height: 250px;
+            height: 260px;
           }
         `}
       </style>
@@ -135,8 +135,8 @@ const RadiologyPdf = ({
       <div className="scroll-to-top">
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full">
-              <div className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+            <div className="radioheader1 w-full" style={{ paddingBottom: "4px" }}>
+              <div style={{ height: "230px" }} className="flex print:h-[6rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
                   <img
                     className="w-full print:w-[49rem]"
@@ -149,7 +149,7 @@ const RadiologyPdf = ({
                 )}
 
                 {/* Single Card Container */}
-                <div className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
+                <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
                   <div className="w-full flex justify-between">
                     {/* Left Column */}
                     <div className="w-1/2 space-y-1">
@@ -265,7 +265,7 @@ const RadiologyPdf = ({
                   </div>
                 </div>
 
-                <div className="department-title text-center w-full max-h-[18px]">
+                <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
                   <div className="border border-black"></div>
                   {radiologyData?.serviceType ===
                   "AHLL_CARDIOLOGY_CONSULTATION" ? (

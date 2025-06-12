@@ -121,7 +121,7 @@ const CardiologyPdf = ({
             height: 100px;
           }
           .empty-header {
-            height: 250px;
+            height: 260px;
           }
           .value-padding {
             padding-left: 4px; /* Adjust the value as needed */
@@ -151,13 +151,13 @@ const CardiologyPdf = ({
       >
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full">
-              <div className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+            <div className="radioheader1 w-full" style={{ paddingBottom: "4px"}}>
+              <div style={{ height: "230px" }} className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
                   <img style={{ height: "60px" }} className="w-full print:w-[49rem]" src={headerPref} />
                 ) : <div style={{ height: "60px" }}></div> }
                 {/* Single Card Container */}
-                <div className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
+                <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
                   <div className="w-full flex justify-between">
                     {/* Left Column */}
                     <div className="w-1/2 space-y-1">
@@ -277,7 +277,7 @@ const CardiologyPdf = ({
                   </div>
                 </div>
 
-                <div className="department-title text-center w-full max-h-[18px]">
+                <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
                   <div className="border border-black"></div>
                   {cardiologyData?.serviceType ===
                   "AHLL_CARDIOLOGY_CONSULTATION" ? (
