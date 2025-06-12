@@ -1907,17 +1907,18 @@ const RetailBill = () => {
 
   //=====================================update order ===================
   const updateOrderDetails = async () => {
-
-    const medexOrder = await ordersService
-      .getOrderByOrderId(
-        ApiData?.orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      )
-
-    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setTitleDatavalue("Please Refresh Page");
-      setOpen(true)
-      return;
+    if (apiSchemaData && apiSchemaData?.orderId) {
+      const medexOrder = await ordersService
+        .getOrderByOrderId(
+          ApiData?.orderId,
+          loggedInUser?.decodedTokenInfo?.facility?.facilityId
+        )
+  
+      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true)
+        return;
+      }
     }
     // if (medexOrder?.data?.order?.status !== MedexOrderStatus.NEW || medexOrder?.data?.order?.status !== MedexOrderStatus.OPEN) {
     //   setTitleDatavalue("this bill is not allowed to discount applicable");

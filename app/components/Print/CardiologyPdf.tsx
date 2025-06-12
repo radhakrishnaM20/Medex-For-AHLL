@@ -267,7 +267,7 @@ const CardiologyPdf = ({
                           <div className="w-5/12 text-sm text-left font-semibold">
                             Employer Id
                           </div>
-                          <div className="w-1/12 text-sm text-center">:</div>
+                          <div className="w-1/12 text-sm text-left">:</div>
                           <div className="w-6/12 text-sm text-left break-words -ml-4">
                             {cardiologyData?.employerInfo?.employeeId || "--"}
                           </div>
