@@ -1910,11 +1910,11 @@ const RetailBill = () => {
     if (apiSchemaData && apiSchemaData?.orderId) {
       const medexOrder = await ordersService
         .getOrderByOrderId(
-          ApiData?.orderId,
+          apiSchemaData?.orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
   
-      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true)
         return;
