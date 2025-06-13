@@ -343,10 +343,9 @@ export const SearchCommandPalette = ({
         setSelectedUhid(uhid);
         setNoUserDialog(true);
       }
-    } else {
-      setFamilyMemberdata(() => medexUser);
-
-      goBackToDashboard(() => medexUser);
+    } else if (medexUser) {
+      setFamilyMemberdata((prev) => ({ ...prev, ...medexUser }));
+      await goBackToDashboard(medexUser);
       if (familyTag) {
         // router.push({
         //   pathname: `/customer/${primaryUser.medexUID}`,
@@ -354,10 +353,9 @@ export const SearchCommandPalette = ({
         // }, 'customer');
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
-      else {
-        setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
-        setAlertMessageStatus(true);
-      }
+    }else{
+      setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
+      setAlertMessageStatus(true);
     }
     setShow(false);
   };
