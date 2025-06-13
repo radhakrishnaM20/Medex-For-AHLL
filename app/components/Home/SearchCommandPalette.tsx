@@ -618,7 +618,7 @@ export const SearchCommandPalette = ({
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
-    debugger;
+    // debugger;
     if (relation.length != 0) {
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(
