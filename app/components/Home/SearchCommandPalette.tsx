@@ -392,15 +392,15 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
-    debugger;
+    // debugger;
     const medexUser = await usersService.getUserByUHID(uhid);
     // console.log(medexUser, "medexUsermedexUser")
-    debugger;
+    // debugger;
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
-        debugger;
+        // debugger;
         setSelectedUhid(uhid);
         setNoUserDialog(true);
       }
