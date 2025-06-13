@@ -175,7 +175,7 @@ function OrdersReports() {
       let dateArray: string[] = [];
       let availableFields: { name: string }[] = [];
 
-      if (queryData?.reporttype === "Financial") {
+      if (queryData?.reporttype === "Financial" && queryData?.reportname !== "Daily Summary") {
         let datefilters = await misReportsService.getDateFilters(queryData.reportname);
         datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
@@ -185,17 +185,17 @@ function OrdersReports() {
         const response = await misReportsService.getTableColumns(queryData.view_name);
         const toRemove = [];
         // new Set(
-          //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-          // );
-          
-          availableFields = response
+        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
+        // );
+
+        availableFields = response
           .filter(
             (field) =>
               !Array.from(toRemove).some((date) =>
                 field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+              )
           )
-        )
-        .map((item) => ({ name: item.column_name }));
+          .map((item) => ({ name: item.column_name }));
       } else if (queryData?.reporttype === "scm") {
         const dateQuery = {
           query: `query MyQuery {
@@ -204,16 +204,16 @@ function OrdersReports() {
                 reportname
               }
             }`
-      }
-      let datefilters = await hasuraService.reports(dateQuery)
+        }
+        let datefilters = await hasuraService.reports(dateQuery)
 
-      // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-      // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
-      const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
-      // console.log(`dateFields`, dateFields)
-      dateArray = dateFields?.datefilter?.trim().split(',');
-      dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
-      setDateParams(dateArray?.length ? dateArray : [])
+        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+        // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
+        const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
+        // console.log(`dateFields`, dateFields)
+        dateArray = dateFields?.datefilter?.trim().split(',');
+        dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+        setDateParams(dateArray?.length ? dateArray : [])
 
         const response = await scmService.scmReports({ view_name: queryData.view_name });
         availableFields = response?.data?.map((field: string) => ({ name: field }));
@@ -250,7 +250,7 @@ function OrdersReports() {
     setReportName(() => event.target.value);
     setReportSelected(true);
     const selectedOption = reports?.find(
-      (report:any) => report?.reportname === event?.target.value
+      (report: any) => report?.reportname === event?.target.value
     );
     setSelectAllClicked(false);
     fetchReportsData(selectedOption);
@@ -444,7 +444,7 @@ function OrdersReports() {
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
           if (response) {
-              // Check if response is a string (for text-based responses like errors)
+            // Check if response is a string (for text-based responses like errors)
             if (typeof response === 'string') {
               console.log('Response size (characters):', response.length);
               console.log('Response preview:', response.substring(0, 100)); // First 100 characters
@@ -743,12 +743,12 @@ function OrdersReports() {
         to: dateFilters?.to,
       };
       if (selectedFacilityId) {
-        body["facilityId"] = selectedFacilityId;
+        body["facilityId"] = selectedFacilityId?.join(",");
       }
       if (dateParamField) {
         body["dateField"] = dateParamField.trim();
       }
-  
+
       // Fetch data from API
       let finalData = await ordersService.getDailySummaryReport(body);
       setFacilityIDsForSummaryData(() => finalData?.data?.data);
@@ -819,35 +819,31 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setFacilitySelected(assignedFacilityNameToUser);
       setSelectedFacilityName(assignedFacilityNameToUser);
+      let assignedFacilityIds = loggedInUser?.facilities?.map((item: any) => item?.facilityId);
+      setSelectedFacilityId(assignedFacilityIds);
       facilityData = assignedFacilityNameToUser;
     }
     else if (value.length === assignedFacilityNameToUser.length) {
       setFacilitySelected(value);
       setSelectedFacilityName(assignedFacilityNameToUser);
+      setSelectedFacilityId(asignedFacilityIDsToUser);
       facilityData = assignedFacilityNameToUser;
     } else {
       facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
-      if (facilityData && facilityData.length)
-        setFacilitySelected(value);
-      else
-        setFacilitySelected([])
-      setSelectedFacilityName(facilityData);
-    }
-   
-    if (value === "all") {
-      setSummaryFacilityName(() => assignedFacilityNameToUser);
-      setSelectedFacilityName(() => assignedFacilityNameToUser);
-      // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
-    } else {
-      setSelectedFacilityName(() => value);
+     
+      let facilityIds = loggedInUser.facilities.filter((item: any, index: number) => facilityData.includes(item.facilityName));
+      facilityIds = facilityIds.map((item: any) => item.facilityId);
+      setSelectedFacilityId(facilityIds);
 
-      const selectedFacility = loggedInUser?.facilities?.find(
-        (facility) => facility.facilityName === value
-      );
-      if (selectedFacility) {
-        setSelectedFacilityId(() => selectedFacility?.facilityId);
-        setSummaryFacilityName(() => selectedFacility?.facilityName);
+      if (facilityData && facilityData.length){
+
+        setFacilitySelected(value);
       }
+      else{
+
+        setFacilitySelected([])
+      }
+      setSelectedFacilityName(facilityData);
     }
 
     if (reportInfo?.reporttype === "scm") {
@@ -920,6 +916,7 @@ function OrdersReports() {
               </legend>
               <select
                 onChange={handleCategoryChange}
+                defaultValue={""}
                 className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
               >
                 <option className="" value="">
@@ -941,6 +938,7 @@ function OrdersReports() {
               <select
                 id="reportName"
                 onChange={handleReportChange}
+                defaultValue={""}
                 className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
               >
                 <option value="" selected>
@@ -1029,6 +1027,7 @@ function OrdersReports() {
                 <select
                   value={dateParamField} // Bind the selected value
                   onChange={handleHandleParams}
+                  defaultValue={""}
                   className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
                 >
                   <option value="">Select a Date Field</option>
@@ -1122,6 +1121,7 @@ function OrdersReports() {
                   <select
                     value={selectedFavList}
                     onChange={(e) => onSelectFavList(e)}
+                    defaultValue={""}
                     className="block w-full mt-2 rounded-md h-10 border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 sm:text-sm"
                   >
                     <option value="" selected>
@@ -1165,7 +1165,7 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0)|| (reportName === ResourcesReport) ? (
+              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0) || (reportName === ResourcesReport) ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1175,7 +1175,7 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate { reportName === DailySUmmaryReport ?  "Summary" : "Resources" } Report
+                        Generate {reportName === DailySUmmaryReport ? "Summary" : "Resources"} Report
                       </button>
                     </div>
                   </>
@@ -1252,7 +1252,7 @@ function OrdersReports() {
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
-                            stroke-width="1.5"
+                            strokeWidth="1.5"
                             stroke="currentColor"
                             className="w-4 h-4"
                           >
