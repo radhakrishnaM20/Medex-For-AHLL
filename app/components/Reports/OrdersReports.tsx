@@ -175,7 +175,7 @@ function OrdersReports() {
       let dateArray: string[] = [];
       let availableFields: { name: string }[] = [];
 
-      if (queryData?.reporttype === "Financial") {
+      if (queryData?.reporttype === "Financial" && queryData?.reportname !== "Daily Summary") {
         let datefilters = await misReportsService.getDateFilters(queryData.reportname);
         datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
@@ -743,7 +743,7 @@ function OrdersReports() {
         to: dateFilters?.to,
       };
       if (selectedFacilityId) {
-        body["facilityId"] = selectedFacilityId;
+        body["facilityId"] = selectedFacilityId.join(",");
       }
       if (dateParamField) {
         body["dateField"] = dateParamField.trim();
@@ -819,34 +819,26 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setFacilitySelected(assignedFacilityNameToUser);
       setSelectedFacilityName(assignedFacilityNameToUser);
+      let assignedFacilityIDs = loggedInUser.facilities.map((item: any) => item.facilityId);
+      setSelectedFacilityId(assignedFacilityIDs);
       facilityData = assignedFacilityNameToUser;
     }
     else if (value.length === assignedFacilityNameToUser.length) {
       setFacilitySelected(value);
       setSelectedFacilityName(assignedFacilityNameToUser);
+      setSelectedFacilityId(assignedFacilityIDsToUser);
       facilityData = assignedFacilityNameToUser;
     } else {
       facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
-      if (facilityData && facilityData.length)
+      let facilityIds = loggedInUser.facilities.filter((item: any, index: number) => facilityData.includes(item.facilityName));
+      facilityIds = facilityIds.map((item: any) => item.facilityId);
+      setSelectedFacilityId(facilityIds);
+      if (facilityData && facilityData.length) {
         setFacilitySelected(value);
-      else
+      } else {
         setFacilitySelected([])
-      setSelectedFacilityName(facilityData);
-    }
-    if (value === "all") {
-      setSummaryFacilityName(() => assignedFacilityNameToUser);
-      setSelectedFacilityName(() => assignedFacilityNameToUser);
-      // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
-    } else {
-      setSelectedFacilityName(() => value);
-
-      const selectedFacility = loggedInUser?.facilities?.find(
-        (facility) => facility.facilityName === value
-      );
-      if (selectedFacility) {
-        setSelectedFacilityId(() => selectedFacility?.facilityId);
-        setSummaryFacilityName(() => selectedFacility?.facilityName);
       }
+      setSelectedFacilityName(facilityData);
     }
     if (reportInfo?.reporttype === "scm") {
       if (facilityData && facilityData.length > 0) {
@@ -918,6 +910,7 @@ function OrdersReports() {
               </legend>
               <select
                 onChange={handleCategoryChange}
+                defaultValue={""}
                 className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
               >
                 <option className="" value="">
@@ -939,6 +932,7 @@ function OrdersReports() {
               <select
                 id="reportName"
                 onChange={handleReportChange}
+                defaultValue={""}
                 className="cursor-pointer hover:bg-gray-100 text-sm divide-y divide-gray-100 rounded-lg shadow w-64 dark:bg-gray-700"
               >
                 <option value="" selected>
@@ -1250,7 +1244,7 @@ function OrdersReports() {
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
-                            stroke-width="1.5"
+                            strokeWidth="1.5"
                             stroke="currentColor"
                             className="w-4 h-4"
                           >
