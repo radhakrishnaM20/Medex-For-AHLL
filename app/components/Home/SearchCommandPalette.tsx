@@ -145,8 +145,8 @@ export const SearchCommandPalette = ({
       }
 
       SetDpPhoto(
-      users?.data?.user?.appUserInfo?.dp ||
-      users?.data?.user?.appUserInfo?.capturePicture ||
+        users?.data?.user?.appUserInfo?.dp ||
+        users?.data?.user?.appUserInfo?.capturePicture ||
         "../images/df.png"
       );
       setSearchByUHID(false);
@@ -154,7 +154,7 @@ export const SearchCommandPalette = ({
       searchedValue.length > 9 ||
       regex1.test(searchedValue)
     ) {
-      const users = await usersService.searchUserByUhid(searchedValue,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+      const users = await usersService.searchUserByUhid(searchedValue, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       setUsersData(() => users);
       if (users.length >= 1) {
         setDataFound(true);
@@ -227,7 +227,7 @@ export const SearchCommandPalette = ({
       setSearchByUHID(false);
     } else if (regex1.test(phoneNumber)) {
       setUsersData(() => []);
-      const users = await usersService.searchUserByUhid(phoneNumber,loggedInUser?.decodedTokenInfo?.facility?.facilityId);
+      const users = await usersService.searchUserByUhid(phoneNumber, loggedInUser?.decodedTokenInfo?.facility?.facilityId);
       // const prismUhid = await iamService.GetPrismID(event.target.value);
       // setPhnNumber(users?.[0]?.mobileNumber);
       setUsersData(() => users);
@@ -266,7 +266,7 @@ export const SearchCommandPalette = ({
   const setValueForRelation = (e: any) => {
     setRelation(e.target.value);
   };
-// console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
+  // console.log(capAppointmentData,"capAppointmentDatacapAppointmentDatacapAppointmentData")
   const createCapAppointment = async (activeOption: any) => {
     const medexUser = await usersService.getUserByUHID(activeOption?.uhid);
     if (medexUser) {
@@ -283,7 +283,7 @@ export const SearchCommandPalette = ({
       // setCapAppointmentData({...capAppointmentData,customerInfo:objCustomerInfo })
       // // capAppointmentData.customerInfo.title=activeOption?.title;
 
-      convertToOrder(capAppointmentData,activeOption);
+      convertToOrder(capAppointmentData, activeOption);
       setCapRegUhid(activeOption?.uhid);
       setShow(false);
       setUsersData(() => []);
@@ -354,6 +354,10 @@ export const SearchCommandPalette = ({
         // }, 'customer');
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
+      else {
+        setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
+        setAlertMessageStatus(true);
+      }
     }
     setShow(false);
   };
@@ -387,7 +391,7 @@ export const SearchCommandPalette = ({
   useEffect(() => {
     setTimeout(() => {
       relationMapping();
-    },1000);
+    }, 1000);
     setUserDataOnClick(() => { });
   }, []);
   useEffect(() => {
@@ -887,66 +891,94 @@ export const SearchCommandPalette = ({
                               )}
 
                               {dataFound === false &&
-                                usersData?.length === 0 
+                                usersData?.length === 0
                                 // &&
                                 //  searchedValue?.length === 10 &&
                                 // !isNaN(searchedValue)
-                                 ? (
-                                <div>
-                                  <div className="bg-white px-2 rounded-lg mb-5 ">
-                                    <div className="text-center">
-                                      No Details Found With Given Search Criteria
-                                      <div className="mt-6">
-                                        {familyTag ? (
-                                          <select
-                                            required
-                                            defaultValue=""
-                                            onChange={setRelationshipValue}
-                                            className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                                          >
-                                            <option disabled hidden value="">
-                                              Relation
-                                            </option>
-                                            {relationship
-                                              ?.sort()
-                                              ?.map(
-                                                (relation: any, index: any) => (
-                                                  <option
-                                                    key={index}
-                                                    value={relation}
+                                ? (
+                                  <div>
+                                    <div className="bg-white px-2 rounded-lg mb-5 ">
+                                      <div className="text-center">
+                                        No Details Found With Given Search Criteria
+                                        <div className="mt-6">
+                                          {familyTag ? (
+                                            <select
+                                              required
+                                              defaultValue=""
+                                              onChange={setRelationshipValue}
+                                              className="max-w-sm mb-5 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 w-full shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
+                                            >
+                                              <option disabled hidden value="">
+                                                Relation
+                                              </option>
+                                              {relationship
+                                                ?.sort()
+                                                ?.map(
+                                                  (relation: any, index: any) => (
+                                                    <option
+                                                      key={index}
+                                                      value={relation}
+                                                    >
+                                                      {relation}
+                                                    </option>
+                                                  )
+                                                )}
+                                            </select>
+                                          ) : null}
+                                          {familyTag ? (
+                                            oneHubUserPreferences?.preferenceInfo
+                                              .customerDashboard.config
+                                              .isRegisterNewPatientEnable ? (
+                                              <>
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    router.push({
+                                                      pathname:
+                                                        "/Registrations/registrationDashboard",
+                                                      query: {
+                                                        userPhoneNumber: phnNumber,
+                                                        relation: relation,
+                                                        medexUID:
+                                                          primaryUser.medexUID,
+                                                        registrationType:
+                                                          registrationType,
+                                                      },
+                                                    });
+                                                    addnewpatientRelation;
+                                                  }}
+                                                  className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                                                >
+                                                  <svg
+                                                    className="-ml-1 mr-2 h-5 w-5"
+                                                    x-description="Heroicon name: solid/plus"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    viewBox="0 0 20 20"
+                                                    fill="currentColor"
+                                                    aria-hidden="true"
                                                   >
-                                                    {relation}
-                                                  </option>
-                                                )
-                                              )}
-                                          </select>
-                                        ) : null}
-                                        {familyTag ? (
-                                          oneHubUserPreferences?.preferenceInfo
-                                            .customerDashboard.config
+                                                    <path
+                                                      fillRule="evenodd"
+                                                      d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                                      clipRule="evenodd"
+                                                    ></path>
+                                                  </svg>
+                                                  Register New Customer
+                                                </button>
+                                              </>
+                                            ) : null
+                                          ) : oneHubUserPreferences
+                                            ?.preferenceInfo.customerDashboard
+                                            .config
                                             .isRegisterNewPatientEnable ? (
                                             <>
                                               <button
                                                 type="button"
-                                                onClick={(e) => {
-                                                  router.push({
-                                                    pathname:
-                                                      "/Registrations/registrationDashboard",
-                                                    query: {
-                                                      userPhoneNumber: phnNumber,
-                                                      relation: relation,
-                                                      medexUID:
-                                                        primaryUser.medexUID,
-                                                      registrationType:
-                                                        registrationType,
-                                                    },
-                                                  });
-                                                  addnewpatientRelation;
-                                                }}
+                                                onClick={addnewpatient}
                                                 className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
                                                 <svg
-                                                  className="-ml-1 mr-2 h-5 w-5"
+                                                  className="-ml-1 mr-2 ml-5 h-5 w-5"
                                                   x-description="Heroicon name: solid/plus"
                                                   xmlns="http://www.w3.org/2000/svg"
                                                   viewBox="0 0 20 20"
@@ -961,56 +993,28 @@ export const SearchCommandPalette = ({
                                                 </svg>
                                                 Register New Customer
                                               </button>
+                                              {
+                                                oneHubUserPreferences?.preferenceInfo
+                                                  .customerDashboard.config
+                                                  .isBookNewAppointmentEnable ?
+                                                  <button
+                                                    type="button"
+                                                    onClick={bookAppointments}
+                                                    className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
+
+                                                    Book New Appointment
+                                                  </button> : null
+                                              }
+
                                             </>
-                                          ) : null
-                                        ) : oneHubUserPreferences
-                                          ?.preferenceInfo.customerDashboard
-                                          .config
-                                          .isRegisterNewPatientEnable ? (
-                                          <>
-                                            <button
-                                              type="button"
-                                              onClick={addnewpatient}
-                                              className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                                            >
-                                              <svg
-                                                className="-ml-1 mr-2 ml-5 h-5 w-5"
-                                                x-description="Heroicon name: solid/plus"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
-                                              >
-                                                <path
-                                                  fillRule="evenodd"
-                                                  d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
-                                                  clipRule="evenodd"
-                                                ></path>
-                                              </svg>
-                                              Register New Customer
-                                            </button>
-                                            {
-                                              oneHubUserPreferences?.preferenceInfo
-                                                .customerDashboard.config
-                                                .isBookNewAppointmentEnable ?
-                                                <button
-                                                  type="button"
-                                                  onClick={bookAppointments}
-                                                  className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
-
-                                                  Book New Appointment
-                                                </button> : null
-                                            }
-
-                                          </>
-                                        ) : null}
+                                          ) : null}
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
-                              ) : (
-                                ""
-                              )}
+                                ) : (
+                                  ""
+                                )}
                             </div>
 
                             {usersData?.length > 0 && (
@@ -1159,7 +1163,7 @@ export const SearchCommandPalette = ({
                                           className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                           onClick={(e) => {
                                             setPatientJSONData(
-                                              activeOption?.uhid
+                                              userDataOnClick?.uhid
                                             );
                                           }}
                                         >
