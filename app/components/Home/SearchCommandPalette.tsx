@@ -401,10 +401,9 @@ export const SearchCommandPalette = ({
         setSelectedUhid(uhid);
         setNoUserDialog(true);
       }
-    } else {
-      setFamilyMemberdata(() => medexUser);
-
-      goBackToDashboard(() => medexUser);
+    } else if (medexUser) {
+      setFamilyMemberdata((prev) => ({...prev, ...medexUser}));
+      await goBackToDashboard(medexUser);
       if (familyTag) {
         // router.push({
         //   pathname: `/customer/${primaryUser.medexUID}`,
@@ -654,9 +653,8 @@ export const SearchCommandPalette = ({
           // setAlertMessage("You Added Family Member Successfully"),
           // setAlertMessageStatus(true);
         } else {
-          const familyTag = [...memberExist.data.familyTag.family];
-
-          const addFamilyMember = {
+          const familyTag = [...memberExist.data.familyTag.family] || [];
+          let addFamilyMember: any = {
             medexUID: familyMember?.medexUID,
             appUserDisplayId: familyMember?.appUserDisplayId,
             fullName:
@@ -677,9 +675,7 @@ export const SearchCommandPalette = ({
                 : familyMember?.appUserInfo?.lastName),
             relation: relation,
           };
-
           let objectExistsInArray = false;
-
           for (const obj of familyTag) {
             if (
               JSON.stringify(obj?.fullName) ===
@@ -692,7 +688,7 @@ export const SearchCommandPalette = ({
 
           if (objectExistsInArray) {
             setAlertMessage("Family Member Already Exist"),
-              setAlertMessageStatus(true);
+            setAlertMessageStatus(true);
           } else {
             familyTag.push(addFamilyMember);
             let familySchema = {
@@ -701,13 +697,10 @@ export const SearchCommandPalette = ({
               fullName: primaryUser?.fullName,
               family: familyTag,
             };
-
-            const objfamily = await iamService
-              .postFamilyTags({ ...familySchema })
-              .then(() => displayuserDetails());
-            // console.log("family tagging", objfamily);
-            // setAlertMessage("You Added Family Member Successfully"),
-            // setAlertMessageStatus(true);
+            const objfamily = await iamService.postFamilyTags({ ...familySchema });
+            if (objfamily) {
+              displayuserDetails()
+            }
           }
         }
       } else {

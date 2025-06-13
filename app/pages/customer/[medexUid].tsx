@@ -265,7 +265,7 @@ export default function MedexUid() {
       )
     };
     setPrimaryUser(() => primaryFamily);
-    familyRelationData(() => primaryFamily);
+    await familyRelationData(primaryFamily);
     tabs?.map((objCurrent: any) => {
       if (objCurrent?.name === TabNames.CUSTOMER_DETAILS) {
         objCurrent.current = true;
