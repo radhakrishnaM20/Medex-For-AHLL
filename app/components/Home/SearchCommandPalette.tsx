@@ -113,7 +113,7 @@ export const SearchCommandPalette = ({
     localStorage.removeItem("userPhoneNumber");
   }, [searchedValue])
 
-  
+
 
   // useEffect(() => {
   //   (async () => {
@@ -266,13 +266,13 @@ export const SearchCommandPalette = ({
       );
 
       let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    const objFacility = await iamService
-      .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
-    if (objFacility) {
-      setFacilityInfo(objFacility?.data?.facility);
-    } else {
-      console.log(`facility is not found against the - ${facilityId}`);
-    }
+      const objFacility = await iamService
+        .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+      if (objFacility) {
+        setFacilityInfo(objFacility?.data?.facility);
+      } else {
+        console.log(`facility is not found against the - ${facilityId}`);
+      }
 
       setSearchByUHID(false);
     } else if (regex1.test(phoneNumber)) {
@@ -295,13 +295,13 @@ export const SearchCommandPalette = ({
       );
       setSearchByUHID(true);
       let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-    const objFacility = await iamService
-      .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
-    if (objFacility) {
-      setFacilityInfo(objFacility?.data?.facility);
-    } else {
-      console.log(`facility is not found against the - ${facilityId}`);
-    }
+      const objFacility = await iamService
+        .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+      if (objFacility) {
+        setFacilityInfo(objFacility?.data?.facility);
+      } else {
+        console.log(`facility is not found against the - ${facilityId}`);
+      }
     }
     var regex = /^[0-9]*$/;
     let isValid = regex.test(
@@ -392,19 +392,21 @@ export const SearchCommandPalette = ({
   const setPatientJSONData = async (uhid: any) => {
     // setOpen(true);
     // setAlertForSelectRelation();
+    // debugger;
     const medexUser = await usersService.getUserByUHID(uhid);
     // console.log(medexUser, "medexUsermedexUser")
+    // debugger;
     if (!familyTag) {
       if (medexUser) {
         router.push(`/customer/${medexUser.medexUID}`);
       } else {
+        // debugger;
         setSelectedUhid(uhid);
         setNoUserDialog(true);
       }
-    } else {
-      setFamilyMemberdata(() => medexUser);
-
-      goBackToDashboard(() => medexUser);
+    } else if (medexUser) {
+      setFamilyMemberdata((prev) => ({ ...prev, ...medexUser }));
+      await goBackToDashboard(medexUser);
       if (familyTag) {
         // router.push({
         //   pathname: `/customer/${primaryUser.medexUID}`,
@@ -412,6 +414,9 @@ export const SearchCommandPalette = ({
         // }, 'customer');
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
+    }else{
+      setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
+      setAlertMessageStatus(true);
     }
     setShow(false);
   };
@@ -613,6 +618,7 @@ export const SearchCommandPalette = ({
 
   const goBackToDashboard = async (familyMember: any) => {
     //  setShow(false)
+    // debugger;
     if (relation.length != 0) {
       if (primaryUser?.medexUID !== familyMember?.medexUID) {
         const memberExist = await iamService.getFamilyTags(
@@ -654,9 +660,8 @@ export const SearchCommandPalette = ({
           // setAlertMessage("You Added Family Member Successfully"),
           // setAlertMessageStatus(true);
         } else {
-          const familyTag = [...memberExist.data.familyTag.family];
-
-          const addFamilyMember = {
+          const familyTag = [...memberExist.data.familyTag.family] || [];
+          let addFamilyMember: any = {
             medexUID: familyMember?.medexUID,
             appUserDisplayId: familyMember?.appUserDisplayId,
             fullName:
@@ -677,9 +682,7 @@ export const SearchCommandPalette = ({
                 : familyMember?.appUserInfo?.lastName),
             relation: relation,
           };
-
           let objectExistsInArray = false;
-
           for (const obj of familyTag) {
             if (
               JSON.stringify(obj?.fullName) ===
@@ -701,13 +704,10 @@ export const SearchCommandPalette = ({
               fullName: primaryUser?.fullName,
               family: familyTag,
             };
-
-            const objfamily = await iamService
-              .postFamilyTags({ ...familySchema })
-              .then(() => displayuserDetails());
-            // console.log("family tagging", objfamily);
-            // setAlertMessage("You Added Family Member Successfully"),
-            // setAlertMessageStatus(true);
+            const objfamily = await iamService.postFamilyTags({ ...familySchema });
+            if (objfamily) {
+              displayuserDetails()
+            }
           }
         }
       } else {
@@ -904,7 +904,7 @@ export const SearchCommandPalette = ({
                                         <>
                                           <button
                                             type="button"
-                                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                             onClick={addnewpatient}
                                             className="w-full mt-6 inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                           >
@@ -930,7 +930,7 @@ export const SearchCommandPalette = ({
                                               .isBookNewAppointmentEnable ?
                                               <button
                                                 type="button"
-                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                 onClick={bookAppointments}
                                                 className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
                                                 Book New Appointment
@@ -988,7 +988,7 @@ export const SearchCommandPalette = ({
                                               <>
                                                 <button
                                                   type="button"
-                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                   onClick={(e) => {
                                                     router.push({
                                                       pathname:
@@ -1031,7 +1031,7 @@ export const SearchCommandPalette = ({
                                             <>
                                               <button
                                                 type="button"
-                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                 onClick={addnewpatient}
                                                 className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
@@ -1057,7 +1057,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                     onClick={bookAppointments}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
 
@@ -1201,7 +1201,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                                    disabled={regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
 
                                                     onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
@@ -1224,7 +1224,7 @@ export const SearchCommandPalette = ({
                                           className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                           onClick={(e) => {
                                             setPatientJSONData(
-                                              activeOption?.uhid
+                                              userDataOnClick?.uhid
                                             );
                                           }}
                                         >
@@ -1237,7 +1237,7 @@ export const SearchCommandPalette = ({
                                       registrationType === "capAppointment" && userDataOnClick ? (
                                       <button
                                         type="button"
-                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                         className="mt-2 w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
                                         onClick={(e) => {
                                           if (userDataOnClick) {
@@ -1342,7 +1342,7 @@ export const SearchCommandPalette = ({
                       <>
                         <button
                           type="button"
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                           onClick={() => {
                             setNoUserDialog(false);
@@ -1429,7 +1429,7 @@ export const SearchCommandPalette = ({
                         <>
                           <button
                             type="button"
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             className="inline-flex justify-center w-80 rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary-600 text-base font-medium text-white hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:text-sm"
                             onClick={() => {
                               setNoUserFound(false);

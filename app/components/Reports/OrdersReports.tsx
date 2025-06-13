@@ -833,6 +833,23 @@ function OrdersReports() {
         setFacilitySelected([])
       setSelectedFacilityName(facilityData);
     }
+   
+    if (value === "all") {
+      setSummaryFacilityName(() => assignedFacilityNameToUser);
+      setSelectedFacilityName(() => assignedFacilityNameToUser);
+      // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
+    } else {
+      setSelectedFacilityName(() => value);
+
+      const selectedFacility = loggedInUser?.facilities?.find(
+        (facility) => facility.facilityName === value
+      );
+      if (selectedFacility) {
+        setSelectedFacilityId(() => selectedFacility?.facilityId);
+        setSummaryFacilityName(() => selectedFacility?.facilityName);
+      }
+    }
+
     if (reportInfo?.reporttype === "scm") {
       if (facilityData && facilityData.length > 0) {
         let body = {
