@@ -353,7 +353,7 @@ export const SearchCommandPalette = ({
         // }, 'customer');
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
-    }else{
+    } else {
       setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
       setAlertMessageStatus(true);
     }
@@ -562,7 +562,7 @@ export const SearchCommandPalette = ({
         const memberExist = await iamService.getFamilyTags(
           primaryUser?.medexUID
         );
-        if (memberExist.data.familyTag === null) {
+        if (memberExist?.data?.familyTag === null) {
           const familyTag = [];
           const addFamilyMember = {
             medexUID: familyMember?.medexUID,
@@ -593,14 +593,16 @@ export const SearchCommandPalette = ({
             family: familyTag,
           };
           const objfamily = await iamService
-            .postFamilyTags({ ...familySchema })
-            .then(() => displayuserDetails());
+            .postFamilyTags({ ...familySchema });
+          if (objfamily) {
+            displayuserDetails();
+          }
           // setAlertMessage("You Added Family Member Successfully"),
           // setAlertMessageStatus(true);
         } else {
-          const familyTag = [...memberExist.data.familyTag.family];
+          const familyTag = [...memberExist?.data?.familyTag?.family] || [];
 
-          const addFamilyMember = {
+          let addFamilyMember = {
             medexUID: familyMember?.medexUID,
             appUserDisplayId: familyMember?.appUserDisplayId,
             fullName:
@@ -639,6 +641,7 @@ export const SearchCommandPalette = ({
               setAlertMessageStatus(true);
           } else {
             familyTag.push(addFamilyMember);
+
             let familySchema = {
               medexUID: primaryUser?.medexUID,
               appUserDisplayId: primaryUser?.uhId,
@@ -647,8 +650,11 @@ export const SearchCommandPalette = ({
             };
 
             const objfamily = await iamService
-              .postFamilyTags({ ...familySchema })
-              .then(() => displayuserDetails());
+              .postFamilyTags({ ...familySchema });
+            if (objfamily) {
+              displayuserDetails();
+            }
+            // .then(() => displayuserDetails());
             // console.log("family tagging", objfamily);
             // setAlertMessage("You Added Family Member Successfully"),
             // setAlertMessageStatus(true);

@@ -185,17 +185,17 @@ function OrdersReports() {
         const response = await misReportsService.getTableColumns(queryData.view_name);
         const toRemove = [];
         // new Set(
-          //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-          // );
-          
-          availableFields = response
+        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
+        // );
+
+        availableFields = response
           .filter(
             (field) =>
               !Array.from(toRemove).some((date) =>
                 field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+              )
           )
-        )
-        .map((item) => ({ name: item.column_name }));
+          .map((item) => ({ name: item.column_name }));
       } else if (queryData?.reporttype === "scm") {
         const dateQuery = {
           query: `query MyQuery {
@@ -204,16 +204,16 @@ function OrdersReports() {
                 reportname
               }
             }`
-      }
-      let datefilters = await hasuraService.reports(dateQuery)
+        }
+        let datefilters = await hasuraService.reports(dateQuery)
 
-      // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
-      // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
-      const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
-      // console.log(`dateFields`, dateFields)
-      dateArray = dateFields?.datefilter?.trim().split(',');
-      dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
-      setDateParams(dateArray?.length ? dateArray : [])
+        // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
+        // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
+        const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
+        // console.log(`dateFields`, dateFields)
+        dateArray = dateFields?.datefilter?.trim().split(',');
+        dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
+        setDateParams(dateArray?.length ? dateArray : [])
 
         const response = await scmService.scmReports({ view_name: queryData.view_name });
         availableFields = response?.data?.map((field: string) => ({ name: field }));
@@ -250,7 +250,7 @@ function OrdersReports() {
     setReportName(() => event.target.value);
     setReportSelected(true);
     const selectedOption = reports?.find(
-      (report:any) => report?.reportname === event?.target.value
+      (report: any) => report?.reportname === event?.target.value
     );
     setSelectAllClicked(false);
     fetchReportsData(selectedOption);
@@ -444,7 +444,7 @@ function OrdersReports() {
         try {
           response = await retryRequest(() => misReportsService.generateReport(payload));
           if (response) {
-              // Check if response is a string (for text-based responses like errors)
+            // Check if response is a string (for text-based responses like errors)
             if (typeof response === 'string') {
               console.log('Response size (characters):', response.length);
               console.log('Response preview:', response.substring(0, 100)); // First 100 characters
@@ -748,7 +748,7 @@ function OrdersReports() {
       if (dateParamField) {
         body["dateField"] = dateParamField.trim();
       }
-  
+
       // Fetch data from API
       let finalData = await ordersService.getDailySummaryReport(body);
       setFacilityIDsForSummaryData(() => finalData?.data?.data);
@@ -832,6 +832,21 @@ function OrdersReports() {
       else
         setFacilitySelected([])
       setSelectedFacilityName(facilityData);
+    }
+    if (value === "all") {
+      setSummaryFacilityName(() => assignedFacilityNameToUser);
+      setSelectedFacilityName(() => assignedFacilityNameToUser);
+      // console.log("allFacilityNamesallFacilityNamesallFacilityNames", assignedFacilityNameToUser)
+    } else {
+      setSelectedFacilityName(() => value);
+
+      const selectedFacility = loggedInUser?.facilities?.find(
+        (facility) => facility.facilityName === value
+      );
+      if (selectedFacility) {
+        setSelectedFacilityId(() => selectedFacility?.facilityId);
+        setSummaryFacilityName(() => selectedFacility?.facilityName);
+      }
     }
     if (reportInfo?.reporttype === "scm") {
       if (facilityData && facilityData.length > 0) {
@@ -1148,7 +1163,7 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0)|| (reportName === ResourcesReport) ? (
+              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0) || (reportName === ResourcesReport) ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1158,7 +1173,7 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate { reportName === DailySUmmaryReport ?  "Summary" : "Resources" } Report
+                        Generate {reportName === DailySUmmaryReport ? "Summary" : "Resources"} Report
                       </button>
                     </div>
                   </>
