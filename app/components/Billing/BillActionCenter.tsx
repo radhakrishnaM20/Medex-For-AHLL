@@ -797,7 +797,7 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt?.toFixed(2)),"objLineItemsTotalAfterDisocunt");
+    console.log(Number(ApiData?.totalAfterDiscount), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
 
     if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
@@ -973,7 +973,7 @@ const BillActionCenter = ({
 
       // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) <  Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
         setAlertMessage('Amount is not matched.Please try again....!!!');
         setAlertMessageStatus(true);
         setLoading(false);
@@ -1087,6 +1087,20 @@ const BillActionCenter = ({
         return;
       }
     }
+
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+
+    if (medexOrder?.data?.order) {
+      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true)
+      }
+    }
+
 
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
@@ -1209,7 +1223,7 @@ const BillActionCenter = ({
     // console.log(ApiData, "goToApprove Button handler");
     if (
       ApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs?.DiscretionaryDiscount|| ApiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs?.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
       DiscountApplyingAs?.ServiceWise_Discount
     ) {
       ApiData.customerToPay = ApiData?.totalAfterDiscount;
@@ -3274,7 +3288,7 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired)||(ApiData?.discountInfo?.discountStatus===DiscountStatus?.approved&&(Number(ApiData?.agreementInfo?.sponsorshipPercent)||Number(ApiData?.discountInfo?.discountInfo?.discountValue===100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && (Number(ApiData?.agreementInfo?.sponsorshipPercent) || Number(ApiData?.discountInfo?.discountInfo?.discountValue === 100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
                         (ApiData?.totalAfterDiscount === 0 && tableItemData?.length > 0
                           && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
@@ -3303,8 +3317,8 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div>
-                          
-                          </div>}
+
+                        </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
                       <div className="mx-4">
