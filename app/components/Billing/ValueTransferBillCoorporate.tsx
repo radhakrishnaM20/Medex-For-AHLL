@@ -92,6 +92,8 @@ const ValueTransferBillInfo = ({
   const [paymentModes, setPaymentModes] = useState<any[]>([]);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState<any>(null);
   const [showPaymentMode, setShowPaymentMode] = useState<boolean>(false);
+  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
+    useState(false);
 
   const getItemsOfRateCard = async (employerId: any) => {
     setBillInstructions();
@@ -627,6 +629,8 @@ const ValueTransferBillInfo = ({
         Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity) : 1),
     };
 
+    debugger;
+
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
 
@@ -651,12 +655,12 @@ const ValueTransferBillInfo = ({
         Number(lineItemsSchema?.netValue).toFixed(2)
       );
 
-      lineItemsSchema.sponsorshipAmount =
-        Number(agreementData?.sponsershipPercentage) === 100
-          ? Number(lineItemsSchema?.netValue)
-          : (Number(lineItemsSchema?.netValue) *
-            Number(agreementData?.sponsershipPercentage)) /
-          100;
+      // lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) * Number(agreementData?.sponsershipPercentage)) / 100;
+      // Number(agreementData?.sponsershipPercentage) === 100
+      //   ? Number(lineItemsSchema?.netValue)
+      //   : (Number(lineItemsSchema?.netValue) *
+      //     Number(agreementData?.sponsershipPercentage)) /
+      //   100;
 
       lineItemsSchema.taxGroup = taxGroup;
     }
@@ -890,7 +894,7 @@ const ValueTransferBillInfo = ({
         totalPackagesAmount = totalPackagesAmount + (Number(itemData?.totalAfterDiscount));//- Number(itemData?.sponsorshipAmount)
       }
     });
-    valueTransferTableData?.map((VTData) => {
+    valueTransferTableData?.map((VTData:any) => {
       totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount);//- VTData?.sponsorshipAmount
     });
     if (
@@ -1032,7 +1036,7 @@ const ValueTransferBillInfo = ({
           : "");
       inclusions.push({ ...objInclusionsSchema });
     }
-
+    debugger;
     let lineItemsSchema = {
       agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -1089,13 +1093,13 @@ const ValueTransferBillInfo = ({
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
-
+    debugger;
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
       lineItemsSchema,
       taxGroups
     );
-
+    debugger;
     if (taxAmount || taxAfterDiscount) {
       lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
       lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
@@ -1160,13 +1164,13 @@ const ValueTransferBillInfo = ({
         console.log("applying disc disc")
         applyDiscountForDiscretionaryDiscount(discountInfo, allItemsForValueTransfer)
       }
-      else if (apiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) {
+      else if (apiData?.discountInfo?.planCategory != "" && apiData?.discountInfo?.planCategory !== DiscountApplyingAs.DiscretionaryDiscount) {
         applyDiscountPlan(discountInfo, allItemsForValueTransfer)
       }
     }
 
     // setModifiedTableItemData([...allItemsForValueTransfer]);
-    // setSelectedItemForValueTransfer(allItemsForValueTransfer);
+    setSelectedItemForValueTransfer(() => allItemsForValueTransfer);
     showRefundDetails(allItemsForValueTransfer);
 
     const objValueTransfer = {
@@ -1376,7 +1380,7 @@ const ValueTransferBillInfo = ({
     let tempTableItemData = [...lineItems];
     setModifiedTableItemData([...lineItems]);
     setSelectedItemForValueTransfer(lineItems);
-    if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
+    if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planId !== "" && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount && discountPlanInfo?.planCategory !== "") {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
           const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
@@ -1479,7 +1483,7 @@ const ValueTransferBillInfo = ({
 
       }
     }
-    else {
+    else if (discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount) {
       applyDiscountForDiscretionaryDiscount(discountPlanInfo, tempTableItemData);
     }
     calculateDiscount(tempTableItemData);
