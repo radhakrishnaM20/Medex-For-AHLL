@@ -1520,10 +1520,8 @@ const BillTotal = ({
 
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
-    if (apiSchemaData?.agreementInfo?.sponsorshipPercent > 0) {
-      tempDueAmount = Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100) * Number(tempDueAmount)
-      tempDueAmount = Number(tempDueAmount?.toFixed(2));
-    }
+
+
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
         ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2))
@@ -1543,7 +1541,11 @@ const BillTotal = ({
     } else {
       tempDueAmount = Number(tempDueAmount);
       localTotalDueAmount = 0;
-      localTotalRefundableAmount = Number(tempDueAmount);
+      if (apiSchemaData?.agreementInfo?.sponsorshipPercent > 0) {
+        tempDueAmount = Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100) * Number(tempDueAmount)
+        localTotalRefundableAmount = Number(tempDueAmount?.toFixed(2));
+      } else
+        localTotalRefundableAmount = Number(tempDueAmount);
     }
     timeoutRef.current = setTimeout(() => {
       setCheckOutButtonDisbale(false);

@@ -1129,7 +1129,7 @@ const CorporateItemsList = ({
                         scope="col"
                         className="px-4 py-3 text-left text-xs font-medium  tracking-wider"
                       >
-                        S. NO
+                        S.NO
                       </th>
 
                       {ApiData?.orderType ===
@@ -1470,7 +1470,7 @@ const CorporateItemsList = ({
                                     : contest?.unitPrice * tableItemData?.[idx]?.quantity + '.00'
                                 }
                               </td>
-                              {
+                              {/* {
                                 // !isDiscountEnabled ? null : ApiData?.orderType ===
                                 //   MedexOrderType.CORPORATE_AGREEMENT ? null : (
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -1491,7 +1491,7 @@ const CorporateItemsList = ({
                                       : "Not Aplicable"}
                                 </td>
                                 // )
-                              }
+                              } */}
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                                 {contest.taxAfterDiscount

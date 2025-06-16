@@ -64,13 +64,13 @@ const DailogBox = ({ open, setOpen, taxGroup }: any) => {
                       </thead>
                       <tbody className="bg-white divide-y divide-gray-200">
                         {taxGroup &&
-                          taxGroup.taxes.map((tax: any, idx:any) => (
+                          taxGroup?.taxes?.map((tax: any, idx:any) => (
                             <tr key={idx}>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {tax.taxType}
+                                {tax?.taxType}
                               </td>
                               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {tax.taxPercentage}%
+                                {tax?.taxPercentage}%
                               </td>
                             </tr>
                           ))}
