@@ -1104,7 +1104,7 @@ const BillActionCenter = ({
         loggedInUser?.decodedTokenInfo?.facility?.facilityId
       )
 
-    if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+    if (medexOrder?.data?.order && medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
       setAlertMessage("Please Refresh the page");
       setAlertMessageStatus(true);
       setLoading(false);
