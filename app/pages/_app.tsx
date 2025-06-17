@@ -21,6 +21,7 @@ import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
 import Essentials from "@ckeditor/ckeditor5-essentials/src/essentials";
 import { useAppSelector } from "../redux/hooks";
 import AfterReduxProvider from "./after_redux_provider";
+import { ConfigProvider } from "antd";
 
 // @ts-ignore
 
@@ -70,7 +71,13 @@ function MyApp({ Component, pageProps }: AppProps) {
         scope={"openid profile email"}
         audience={`${configService.getAudience()}`}
       >
+        <ConfigProvider theme={{
+        token: {
+          fontFamily: "Lato"
+        }
+      }}>
         <AfterReduxProvider Component={Component} pageProps={pageProps}></AfterReduxProvider>
+        </ConfigProvider>
         {/* <MedeXAppShell>
           <Component {...pageProps} />
         </MedeXAppShell> */}

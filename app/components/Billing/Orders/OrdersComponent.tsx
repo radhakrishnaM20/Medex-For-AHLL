@@ -59,7 +59,7 @@ const OrdersComponent = () => {
   return (
     <>
     <div
-      className="bg-white flex flex-col gap-4 overflow-auto shadow-md rounded-md m-4"
+      className="bg-white flex flex-col gap-2 overflow-auto shadow-md rounded-md m-4"
       style={{ height: "-webkit-fill-available" }}
     >
       {/* Sticky Header */}

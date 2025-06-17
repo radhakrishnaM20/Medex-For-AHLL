@@ -2,7 +2,7 @@ import { useState } from "react";
 import { UploadIcon } from "@heroicons/react/outline";
 import {
   Button,
-  Divider,
+  Collapse,
   Form,
   Input,
   message,
@@ -16,6 +16,7 @@ import sponsorsService from "../../../services/sponsors.service";
 import configService from "../../../config";
 import { nanoid } from "nanoid";
 
+const { Panel } = Collapse;
 const SponsorInfo = (props: any) => {
   const { form } = props;
   const [sponsorsList, setSponsorsList] = useState<any[]>([]);
@@ -75,48 +76,48 @@ const SponsorInfo = (props: any) => {
   }
 
   return (
-    <div className="px-2">
-      <div className="text-base">Sponsor Details</div>
-      <Divider className="bg-gray-200 py-0 my-2" />
-      <div className="grid grid-cols-3 gap-4">
-        <Form.Item label={"Employee Sponsor/ TPA"} name={"sponsorName"}>
-          <DebounceSelect
-            placeholder={"Search and Select the Sponsor"}
-            debounceTimeout={500}
-            fetchOptions={(e: string) => fetchOptions(e)}
-            optionRender={optionRenderer}
-            onSelect={handleSponsorSelect}
-            onClear={() => clearSponsorData()}
-          />
-        </Form.Item>
-        <Form.Item label={"Insurance"} name={"insurance"}>
-          <Select
-            placeholder="Select Insurance"
-            className="rounded-md border-gray-300 h-8"
-          />
-        </Form.Item>
-        <Form.Item label={"Employee Id/ Reference Id"} name={"employeeId"}>
-          <Input
-            placeholder="Enter Employee Id"
-            className="rounded-md border-gray-300 h-8"
-          />
-        </Form.Item>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        <Form.Item label={"Add Documents"} name={"docuemnts"} valuePropName="fileList">
-          <Upload {...uploadProps} className="w-full">
-            <Button
-              className="w-full"
-              icon={<UploadIcon width={20} height={20} />}
-            >
-              Click to Upload
-            </Button>
-          </Upload>
-        </Form.Item>
-        <div></div>
-        <div></div>
-      </div>
-    </div>
+    <Collapse defaultActiveKey={["1"]} className="mb-4">
+      <Panel header="Sponsor Details" key="1">
+        <div className="grid grid-cols-3 gap-4">
+          <Form.Item label={"Employee Sponsor/ TPA"} name={"sponsorName"}>
+            <DebounceSelect
+              placeholder={"Search and Select the Sponsor"}
+              debounceTimeout={500}
+              fetchOptions={(e: string) => fetchOptions(e)}
+              optionRender={optionRenderer}
+              onSelect={handleSponsorSelect}
+              onClear={() => clearSponsorData()}
+            />
+          </Form.Item>
+          <Form.Item label={"Insurance"} name={"insurance"}>
+            <Select
+              placeholder="Select Insurance"
+              className="rounded-md border-gray-300 h-8"
+            />
+          </Form.Item>
+          <Form.Item label={"Employee Id/ Reference Id"} name={"employeeId"}>
+            <Input
+              placeholder="Enter Employee Id"
+              className="rounded-md border-gray-300 h-8"
+            />
+          </Form.Item>
+        </div>
+        <div className="grid grid-cols-3 gap-4">
+          <Form.Item label={"Add Documents"} name={"docuemnts"} valuePropName="fileList">
+            <Upload {...uploadProps} className="w-full">
+              <Button
+                className="w-full"
+                icon={<UploadIcon width={20} height={20} />}
+              >
+                Click to Upload
+              </Button>
+            </Upload>
+          </Form.Item>
+          <div></div>
+          <div></div>
+        </div>
+      </Panel>
+    </Collapse>
   );
 };
 

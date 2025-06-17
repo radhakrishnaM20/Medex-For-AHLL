@@ -41,16 +41,10 @@ const UserProfile: NextPage = () => {
 
   function sortByRole(roles: any) {
     if (roles) {
-      // Create a copy of the array to avoid modifying the original array
       const sortedRoles = [...roles];
-  
-      // Sort the array based on the 'roles' property
       sortedRoles?.sort((roleA, roleB) => {
-        // Extract the roles from the objects
         const nameA = roleA?.toLowerCase();
         const nameB = roleB?.toLowerCase();
-  
-        // Compare the roles
         if (nameA < nameB) {
           return -1;
         }
@@ -58,7 +52,7 @@ const UserProfile: NextPage = () => {
           return 1;
         }
         return 0;
-      });
+    });
   
       return sortedRoles;
     }
@@ -66,38 +60,34 @@ const UserProfile: NextPage = () => {
 
   const sortedRole = sortByRole(loggedInUser?.roles);
 
-  // console.log("sortedRolesortedRolesortedRole", sortedRole, loggedInUser)
   return (
-    <div className="bg-white overflow-hidden grid gap-2">
-      <div className="text-lg font-semibold px-2 py-4 bg-[#B8CFB5] shadow-md">
-        Profile Information
-      </div>
+    <div className=" m-4 overflow-hidden grid gap-2">
       <div className="flex w-full">
         {/* Left Column - Cards (70%) */}
-        <div className="w-[75%] flex flex-col gap-4 px-2 py-1">
+        <div className="w-[75%] flex flex-col gap-4">
           <Card className="rounded-md shadow-md w-full" title="Personal Info">
             <Descriptions>
-              <Descriptions.Item label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
-              <Descriptions.Item label="Gender">{`${loggedInUser?.gender
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Gender">{`${loggedInUser?.gender
                 ?.charAt(0)
                 .toUpperCase()}${loggedInUser?.gender?.slice(
                 1
               )}`}</Descriptions.Item>
-              <Descriptions.Item label="Age">{`${
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Age">{`${
                 loggedInUser?.ageInEpoch
                   ? getDetailedAgeFromEpoch(loggedInUser?.ageInEpoch)
                   : "--"
               }`}</Descriptions.Item>
-              <Descriptions.Item label="Email">
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Email">
                 {loggedInUser?.email || "--"}
               </Descriptions.Item>
-              <Descriptions.Item label="Phone Number">
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Phone Number">
                 {loggedInUser?.phoneNumber || "--"}
               </Descriptions.Item>
-              <Descriptions.Item label="Qualification">
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Qualification">
                 {loggedInUser?.qualification || "--"}
               </Descriptions.Item>
-              <Descriptions.Item label="Address">
+              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Address">
                 {loggedInUser?.address?.address
                   ? `${
                       loggedInUser?.address?.location
@@ -120,12 +110,12 @@ const UserProfile: NextPage = () => {
           >
             <div>
               <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Role</dt>
+                <dt className="text-sm font-semibold text-gray-500">Role</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                   <div className="flex items-center justify-between capitalize">
                     {loggedInUser?.decodedTokenInfo?.role || "--"}
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-semibold text-[#057E9E]"
                       onClick={() => setShowRoleModal(true)}
                     >
                       Change Role
@@ -134,13 +124,13 @@ const UserProfile: NextPage = () => {
                 </dd>
               </div>
               <div className="bg-white-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Facility</dt>
+                <dt className="text-sm font-semibold text-gray-500">Facility</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                   <div className="flex items-center justify-between">
                     {loggedInUser?.decodedTokenInfo?.facility?.facilityName ||
                       "--"}
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-semibold text-[#057E9E]"
                       onClick={() => setShowFacilityModal(true)}
                     >
                       Change Facility
@@ -149,12 +139,12 @@ const UserProfile: NextPage = () => {
                 </dd>
               </div>
               <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-medium text-gray-500">Password</dt>
+                <dt className="text-sm font-semibold text-gray-500">Password</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                   <div className="flex items-center justify-between">
                     &nbsp;
                     <button
-                      className="font-medium text-green-600 hover:text-green-500"
+                      className="font-semibold text-[#057E9E]"
                       onClick={() => setShowPasswordModal(true)}
                     >
                       Change Password
@@ -172,7 +162,7 @@ const UserProfile: NextPage = () => {
             src="/icons/undraw_profile-details_6fky.svg"
             alt="Profile Icon"
             width={200}
-            height={500}
+            height={600}
             className="object-contain"
           />
         </div>

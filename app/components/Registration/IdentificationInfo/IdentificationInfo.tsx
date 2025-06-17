@@ -1,6 +1,7 @@
-import { Divider, Form, Input, Select } from "antd";
 import { useEffect, useState } from "react";
+import { Collapse, Form, Input, Select } from "antd";
 
+const { Panel } = Collapse;
 const IdentificationInfo = (props: any) => {
   const { form } = props;
   const identitySelection = Form.useWatch("addressProof", form);
@@ -25,35 +26,40 @@ const IdentificationInfo = (props: any) => {
   }, [identitySelection]);
 
   return (
-    <div className="px-2">
-      <div className="text-base">Identification Details</div>
-      <Divider className="bg-gray-200 py-0 my-2" />
-      <div className="grid grid-cols-3 gap-4">
-        <Form.Item
-          label={"Address Proof"}
-          name={"addressProof"}
-          required={true}
-          rules={[{ required: true, message: "Address Proof is required" }]}
-        >
-          <Select options={options} placeholder={"Select Adress Proof"} />
-        </Form.Item>
-        {showIdentificationValue ? (
+    <Collapse defaultActiveKey={["1"]} className="mb-4">
+      <Panel header="Identification Details" key="1">
+        <div className="grid grid-cols-3 gap-4">
           <Form.Item
-            name={"identificationNumber"}
-            label="Identification Number"
+            label={"Address Proof"}
+            name={"addressProof"}
             required={true}
-            rules={[{required: true, message: "Identification Number is required"}]}
+            rules={[{ required: true, message: "Address Proof is required" }]}
           >
-            <Input
-              className="rounded-md border-gray-300 h-8"
-              placeholder="Enter Identification Number"
-            />
+            <Select options={options} placeholder={"Select Adress Proof"} />
           </Form.Item>
-        ) : (
-          <></>
-        )}
-      </div>
-    </div>
+          {showIdentificationValue ? (
+            <Form.Item
+              name={"identificationNumber"}
+              label="Identification Number"
+              required={true}
+              rules={[
+                {
+                  required: true,
+                  message: "Identification Number is required",
+                },
+              ]}
+            >
+              <Input
+                className="rounded-md border-gray-300 h-8"
+                placeholder="Enter Identification Number"
+              />
+            </Form.Item>
+          ) : (
+            <></>
+          )}
+        </div>
+      </Panel>
+    </Collapse>
   );
 };
 

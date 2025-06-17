@@ -151,7 +151,6 @@ const OrderInfoComponent = (props: any) => {
   }, [loading]);
 
   function renderDisabled() {
-    debugger
     switch (activeOrder?.status) {
       case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
       case MedexOrderStatus.CANCELLED:
@@ -165,8 +164,7 @@ const OrderInfoComponent = (props: any) => {
   return (
     <div className="order-related-info px-4 mt-2">
       <SideDrawerComponent open={openDrawer} width={"max-content"} setOpen={setOpenDrawer} title={<div className="text-base">{activeOrder?.agreementInfo?.agreementName}</div>} />
-      <div className="text-base border-b-1 border-gray-200 pb-1 mb-1">Referral Details</div>
-      <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4">
+      <div className="grid lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1 gap-4">
         <Form.Item label="Referred By" name={"referralType"}>
           <Select
             options={referralOptions}
@@ -174,7 +172,7 @@ const OrderInfoComponent = (props: any) => {
             disabled={renderDisabled()}
             allowClear
             placeholder={"Select the Referral Type"}
-            className="w-[90%]"
+            className="w-full"
           />
         </Form.Item>
         {renderReferral() && (
@@ -183,20 +181,20 @@ const OrderInfoComponent = (props: any) => {
               disabled={renderDisabled()}
               fetchOptions={fetchDoctor}
               placeholder="Search and Select Doctor/ Facility"
-              className="w-[90%]"
+              className="w-[100%]"
             />
           </Form.Item>
         )}
         <div></div>
       </div>
       {activeOrder?.orderType === MedexOrderType.RETAIL ? (
-        <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1 gap-4">
+        <div className="grid lg:grid-cols-4 md:grid-cols-2 sm:grid-cols-1 gap-4">
           <Form.Item label="Prescribed/ Advised Doctor" name={"prescribedInfo"}>
             <DebounceSelect
               disabled={renderDisabled()}
               fetchOptions={getPrescribedDoctor}
               placeholder="Search and Select Prescribed/ Advised Doctor"
-              className="w-[90%]"
+              className="w-[100%]"
             />
           </Form.Item>
           <Form.Item label="Source of Awareness" name={"sourceOfAwareness"}>
@@ -206,7 +204,17 @@ const OrderInfoComponent = (props: any) => {
               loading={loading}
               allowClear
               placeholder={"Select the Source"}
-              className="w-[90%]"
+              className="w-[100%]"
+            />
+          </Form.Item>
+          <Form.Item label="Remarks" name="remarks">
+            <TextArea
+              value={value}
+              disabled={renderDisabled()}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder="Enter Remarks"
+              className="w-[100%]"
+              autoSize={{ minRows: 1, maxRows: 5 }}
             />
           </Form.Item>
           <div></div>
@@ -235,18 +243,7 @@ const OrderInfoComponent = (props: any) => {
             <div></div>
           </div>
         </>
-      )}
-      <div className="text-base border-b-1 border-gray-200 pb-1 mb-1">Remarks</div>
-      <Form.Item label="" name="remarks">
-        <TextArea
-          value={value}
-          disabled={renderDisabled()}
-          onChange={(e) => setValue(e.target.value)}
-          placeholder="Enter Remarks"
-          className="w-[50%] mt-2"
-          autoSize={{ minRows: 3, maxRows: 5 }}
-        />
-      </Form.Item>
+      )}      
       <LineItemsComponent loading={loading} activeOrder={activeOrder} />
     </div>
   );

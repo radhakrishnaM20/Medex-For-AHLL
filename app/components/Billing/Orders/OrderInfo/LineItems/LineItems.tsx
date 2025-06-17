@@ -16,9 +16,6 @@ const LineItemsComponent = (props: any) => {
         { key: "status", dataIndex: "status", title: "Status", width: 140, render(value, record, index) {
             return <OrderStatusBadge status={value} />
         }, },
-        { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", width: 140, render(value, record, index) {
-            return <Statistic prefix={<span>&#8377;</span>} precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
-        }, },
         { key: "quantity", dataIndex: "quantity", title: "Quantity", width: 120 },
         { key: "homeCollect", dataIndex: "homeCollection", title: "Home Collection", width: 160, render(value, record, index) {
             return <Checkbox />
@@ -29,6 +26,9 @@ const LineItemsComponent = (props: any) => {
             }
             return <Statistic value={value?.discount} precision={2} valueStyle={{ fontSize: "14px" }} prefix={<span>&#8377;</span>} />
         }, },
+        { key: "unitPrice", dataIndex: "unitPrice", title: "Unit Price", width: 140, render(value, record, index) {
+            return <Statistic prefix={<span>&#8377;</span>} precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
+        }, },
         { key: "price", dataIndex: "price", title: "Gross value" , width: 160, render(value, record, index) {
             return <Statistic prefix={<span>&#8377;</span>} precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
         },},
@@ -38,7 +38,7 @@ const LineItemsComponent = (props: any) => {
         { key: "taxAmount", dataIndex: "taxAmount", title: "Tax Amount", width: 140, render(value, record, index) {
             return <Statistic prefix={<span>&#8377;</span>} precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
         }, },
-        { key: "netValue", dataIndex: "netValue", title: "Net Value", width: 140, render(value, record, index) {
+        { key: "netValue", dataIndex: "netValue", title: "Net Value", width: 140, fixed: "right", render(value, record, index) {
             return <Statistic prefix={<span>&#8377;</span>} precision={2} value={value} valueStyle={{ fontSize: "14px" }} />
         }, },
     ]
