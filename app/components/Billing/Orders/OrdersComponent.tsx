@@ -38,7 +38,7 @@ const OrdersComponent = () => {
           return false;
         }
       case "checkout":
-        if (activeOrder?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || activeOrder?.status === MedexOrderStatus.CANCELLED) {
+        if (activeOrder?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS || activeOrder?.status === MedexOrderStatus.CANCELLED || activeOrder?.status === MedexOrderStatus.CLOSED) {
           return false;
         } else {
           return true;
@@ -46,7 +46,7 @@ const OrdersComponent = () => {
       case "draft":
         return true;
       case "cancel":
-        if (activeOrder?.status === MedexOrderStatus.OPEN || activeOrder?.status === MedexOrderStatus.PENDING) {
+        if (activeOrder?.status === MedexOrderStatus.OPEN || activeOrder?.status === MedexOrderStatus.PENDING || activeOrder?.status === MedexOrderStatus.CLOSED) {
           return true;
         } else {
           return false;

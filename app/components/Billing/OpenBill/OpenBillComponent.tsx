@@ -268,6 +268,7 @@ const OpenBillComponent = () => {
       dataIndex: "status",
       title: "Status",
       width: 160,
+      fixed: "right",
       render(value: string, record, index) {
         return <OrderStatusBadge status={value} />;
       },
@@ -277,6 +278,7 @@ const OpenBillComponent = () => {
       dataIndex: "orderId",
       title: "Actions",
       width: 100,
+      fixed: "right",
       render(value, record, index) {
         return (
           <div>

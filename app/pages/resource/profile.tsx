@@ -67,27 +67,27 @@ const UserProfile: NextPage = () => {
         <div className="w-[75%] flex flex-col gap-4">
           <Card className="rounded-md shadow-md w-full" title="Personal Info">
             <Descriptions>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Gender">{`${loggedInUser?.gender
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Name">{`${loggedInUser?.firstName?.trim()} ${loggedInUser?.lastName?.trim()}`}</Descriptions.Item>
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Gender">{`${loggedInUser?.gender
                 ?.charAt(0)
                 .toUpperCase()}${loggedInUser?.gender?.slice(
                 1
               )}`}</Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Age">{`${
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Age">{`${
                 loggedInUser?.ageInEpoch
                   ? getDetailedAgeFromEpoch(loggedInUser?.ageInEpoch)
                   : "--"
               }`}</Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Email">
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Email">
                 {loggedInUser?.email || "--"}
               </Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Phone Number">
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Phone Number">
                 {loggedInUser?.phoneNumber || "--"}
               </Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Qualification">
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Qualification">
                 {loggedInUser?.qualification || "--"}
               </Descriptions.Item>
-              <Descriptions.Item labelStyle={{ fontWeight: "bold" }} label="Address">
+              <Descriptions.Item style={{ fontWeight: "bold" }} label="Address">
                 {loggedInUser?.address?.address
                   ? `${
                       loggedInUser?.address?.location
@@ -110,9 +110,9 @@ const UserProfile: NextPage = () => {
           >
             <div>
               <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-semibold text-gray-500">Role</dt>
+                <dt className="text-sm font-medium text-gray-500">Role</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                  <div className="flex items-center justify-between capitalize">
+                  <div className="flex items-center justify-between font-semibold capitalize">
                     {loggedInUser?.decodedTokenInfo?.role || "--"}
                     <button
                       className="font-semibold text-[#057E9E]"
@@ -124,9 +124,9 @@ const UserProfile: NextPage = () => {
                 </dd>
               </div>
               <div className="bg-white-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-semibold text-gray-500">Facility</dt>
+                <dt className="text-sm font-medium text-gray-500">Facility</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between font-semibold capitalize">
                     {loggedInUser?.decodedTokenInfo?.facility?.facilityName ||
                       "--"}
                     <button
@@ -139,7 +139,7 @@ const UserProfile: NextPage = () => {
                 </dd>
               </div>
               <div className="bg-gray-50 px-4 py-3 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <dt className="text-sm font-semibold text-gray-500">Password</dt>
+                <dt className="text-sm font-medium text-gray-500">Password</dt>
                 <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                   <div className="flex items-center justify-between">
                     &nbsp;
