@@ -214,6 +214,7 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
+  
   const waveOffRegistrationFee = (e: any, contest: any, idx: any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {

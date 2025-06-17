@@ -1481,7 +1481,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDisocunt) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1492,7 +1492,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDisocunt)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDiscount)
       ) : (Number(accumulator) + 0)
     },
       0);
