@@ -93,7 +93,7 @@ const CancelRemarksDialogBox = ({
         }
       );
       let selectedVal = availableModes?.find((item: any) =>
-        paymentModesList.includes(returnPaymentType(item?.gatewayName))
+        paymentModesList?.includes(returnPaymentType(item?.gatewayName))
       );
       setPaymentModes(availableModes);
       setSelectedPaymentMode({ gatewayName: ApiData?.refundInfo?.paymentMode || selectedVal?.gatewayName });
