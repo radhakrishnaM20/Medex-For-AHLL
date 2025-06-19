@@ -87,15 +87,15 @@ const AddCustomer = ({
           let dob = customerInfo?.appUserInfo?.dob;
           form.setFieldValue(
             field,
-            dob === undefined || dob === "Invalid Date"
-              ? ""
+            dob === undefined || dob === "Invalid date"
+              ? null
               : moment(dob, "DD/MM/YYYY")
           );
           dispatch({
             type: "dob",
             value:
-              dob === undefined || dob === "Invalid Date"
-                ? ""
+              dob === undefined || dob === "Invalid date"
+                ? null
                 : moment(dob, "DD/MM/YYYY"),
           });
         } else if (field === "salutation") {

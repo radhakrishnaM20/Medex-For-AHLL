@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { NextRouter, useRouter } from "next/router";
-import { Avatar, Button, Col, Row, Skeleton, Statistic, Tooltip } from "antd";
+import { Avatar, Button, Col, Row, Skeleton, Statistic } from "antd";
 import { HomeIcon, PhoneIcon } from "@heroicons/react/outline";
-import { PencilAltIcon, PencilIcon, UserCircleIcon } from "@heroicons/react/solid";
+import { PencilAltIcon, UserCircleIcon } from "@heroicons/react/solid";
 
 import PharmacyOrdersService from "../../../services/pharmacyOrders.service";
+import { getDetailedAgeFromEpoch } from "../../../utilities/commons";
 import AddCustomer from "../Create/CustomerData/AddCustomer";
 import CustomerOrders from "./CustomerOrders/CustomerOrders";
 import { useAppSelector } from "../../../redux/hooks";
@@ -13,7 +13,6 @@ import { RootState } from "../../../redux/store";
 import "antd/dist/antd.css";
 
 const CustomerDashboard = () => {
-  const router: NextRouter = useRouter();
   const pharmacyOrdersService = new PharmacyOrdersService();
   // state variables
   const { customerInfo } = useAppSelector((state: RootState) => state.pharmacyOrders);
@@ -79,9 +78,7 @@ const CustomerDashboard = () => {
                     ) : (
                       <>
                         {customerInfo?.userInfo?.gender || customerInfo?.appUserInfo?.gender} |{" "}
-                        {customerInfo?.userInfo?.dateOfBirth
-                          ? customerInfo?.userInfo?.dateOfBirth
-                          : (customerInfo?.appUserInfo?.dob && customerInfo?.appUserInfo?.dob !== "Invalid Date" ? customerInfo?.appUserInfo?.dob : "---")}
+                        {getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch) ? getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch) : "0"}
                       </>
                     )}
                   </div>
