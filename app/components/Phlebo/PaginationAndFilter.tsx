@@ -143,6 +143,8 @@ function PaginationAndFilter({
       setOpenCalendar(false);
       setDateFilters({});
     }
+    setGetOrders(() => []);
+    setOrderDataByFilter(() => []);
   };
   const onDaterangeCancel = () => {
     setOpenCalendar(false);
@@ -159,6 +161,7 @@ function PaginationAndFilter({
 
   // dates -> [Moment, Moment],  dateStrings: [string, string]
   const addDateFilter = () => {
+    setOrderDataByFilter(()=>[]);
     const dates = selectedDateRanges;
     if (dates && dates.length === 2) {
       const dateFilters = {
@@ -210,6 +213,7 @@ function PaginationAndFilter({
   }
 
   const filterOrderByName = async (e: any) => {
+    setOrderDataByFilter(()=>[]);
     let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     setPatientName(() => SerchValue);
     // AllFilters(departmentFilterBy, testName, SerchValue);
@@ -291,6 +295,7 @@ function PaginationAndFilter({
 
   const FilterByDepartment = async (e: any) => {
     setLoading(true);
+    setOrderDataByFilter(()=>[]);
     setDepartmentFilterBy(() => e.target.value);
     setTestName(() => 'none');
     const uniqueTestNames: any = [];
@@ -324,6 +329,7 @@ function PaginationAndFilter({
   }
   // console.log(uniqueTestName, "uniqueTestNameuniqueTestName")
   const FilterByTestName = (e: any) => {
+    setOrderDataByFilter(()=>[]);
     setTestName(() => e.target.value);
     // AllFilters(departmentFilterBy, e.target.value, patientName);
   }
@@ -336,6 +342,7 @@ function PaginationAndFilter({
     setSelectedDateRanges(DEFAULT_DATE_RANGE);
     setOrderDataByFilter(getOrders);
     setPatientName("");
+    setTestName("");
     setDepartmentFilterBy(() => "");
     setCurrentPage(1);
   };

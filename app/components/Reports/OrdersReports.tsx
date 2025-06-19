@@ -175,27 +175,26 @@ function OrdersReports() {
       let dateArray: string[] = [];
       let availableFields: { name: string }[] = [];
 
-      if (queryData?.reporttype === "Financial" && queryData?.reportname !== "Daily Summary") {
+      if (queryData?.reporttype === "Financial" ) {//&& queryData?.reportname !== "Daily Summary"
         let datefilters = await misReportsService.getDateFilters(queryData.reportname);
         datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
 
         setDateParams(dateArray);
 
-        const response = await misReportsService.getTableColumns(queryData.view_name);
-        const toRemove = [];
-        // new Set(
-        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-        // );
-
-        availableFields = response
-          .filter(
-            (field) =>
-              !Array.from(toRemove).some((date) =>
-                field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
-              )
-          )
-          .map((item) => ({ name: item.column_name }));
+        if(queryData?.reportname !== "Daily Summary"){
+          const response = await misReportsService.getTableColumns(queryData.view_name);
+          const toRemove = [];
+          
+          availableFields = response
+            .filter(
+              (field) =>
+                !Array.from(toRemove).some((date) =>
+                  field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+                )
+            )
+            .map((item) => ({ name: item.column_name }));
+        }
       } else if (queryData?.reporttype === "scm") {
         const dateQuery = {
           query: `query MyQuery {
