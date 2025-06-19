@@ -1098,18 +1098,18 @@ const BillActionCenter = ({
   };
 
   const discountApprovalHandler = async () => {
-    const medexOrder = await ordersService
-      .getOrderByOrderId(
-        ApiData?.orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      )
+    // const medexOrder = await ordersService
+    //   .getOrderByOrderId(
+    //     ApiData?.orderId,
+    //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    //   )
 
-    if (medexOrder?.data?.order && medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setAlertMessage("Please Refresh the page");
-      setAlertMessageStatus(true);
-      setLoading(false);
-      return;
-    }
+    // if (medexOrder?.data?.order && medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+    //   setAlertMessage("Please Refresh the page");
+    //   setAlertMessageStatus(true);
+    //   setLoading(false);
+    //   return;
+    // }
 
     setLoading(true);
     setCleardiscountButtonDisbale(() => true);
@@ -1135,6 +1135,20 @@ const BillActionCenter = ({
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
       if (ApiData?.referralInfo?.referralName?.length === 0 || ApiData?.referralInfo?.referralName === null) {
         setAlertMessage('Please Enter Referral Name');
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
+      }
+    }
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+
+    if (medexOrder?.data?.order) {
+      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setAlertMessage("Please Refresh the page");
         setAlertMessageStatus(true);
         setLoading(false);
         return;
@@ -3325,8 +3339,8 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) :
-                      ((ApiData?.totalAfterDiscount === 0 || Number(ApiData?.agreementInfo?.sponsorshipPercent) === 100) && tableItemData?.length > 0
-                        && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && (Number(ApiData?.agreementInfo?.sponsorshipPercent) || Number(ApiData?.discountInfo?.discountInfo?.discountValue === 100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
                         ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
                           &&
@@ -3350,7 +3364,6 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div>
-                          <></>
                         </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (

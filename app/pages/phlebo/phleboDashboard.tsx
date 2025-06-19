@@ -74,7 +74,7 @@ const phleboDashboard = () => {
                   className="block w-full rounded-md border-gray-300 focus:border-primary-500 focus:ring-primary-500"
                   defaultValue={tabs?.find((tab: any) => tab?.current)?.name}
                 >
-                  {tabs.map((tab: any) => (
+                  {tabs?.map((tab: any) => (
                     <option key={tab?.name}>{tab?.name}</option>
                   ))}
                 </select>
@@ -84,7 +84,7 @@ const phleboDashboard = () => {
                   className="relative z-0 flex divide-x divide-gray-200 shadow"
                   aria-label="Tabs"
                 >
-                  {tabs.map((tab: any, tabIdx: any) => (
+                  {tabs?.map((tab: any, tabIdx: any) => (
                     <a
                       key={tab?.name}
                       onClick={() => onTabSelected(tab)}
@@ -100,7 +100,7 @@ const phleboDashboard = () => {
                       <span
                         aria-hidden="true"
                         className={classNames(
-                          tab.current ? "bg-primary-500" : "bg-transparent",
+                          tab?.current ? "bg-primary-500" : "bg-transparent",
                           "absolute inset-x-0 bottom-0 h-0.5"
                         )}
                       />

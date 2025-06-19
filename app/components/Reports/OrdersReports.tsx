@@ -175,27 +175,26 @@ function OrdersReports() {
       let dateArray: string[] = [];
       let availableFields: { name: string }[] = [];
 
-      if (queryData?.reporttype === "Financial" && queryData?.reportname !== "Daily Summary") {
+      if (queryData?.reporttype === "Financial" ) {//&& queryData?.reportname !== "Daily Summary"
         let datefilters = await misReportsService.getDateFilters(queryData.reportname);
         datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
 
         setDateParams(dateArray);
 
-        const response = await misReportsService.getTableColumns(queryData.view_name);
-        const toRemove = [];
-        // new Set(
-        //   dateArray.map((date) => date.trim().replace(/ /g, "_").toLowerCase())
-        // );
-
-        availableFields = response
-          .filter(
-            (field) =>
-              !Array.from(toRemove).some((date) =>
-                field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
-              )
-          )
-          .map((item) => ({ name: item.column_name }));
+        if(queryData?.reportname !== "Daily Summary"){
+          const response = await misReportsService.getTableColumns(queryData.view_name);
+          const toRemove = [];
+          
+          availableFields = response
+            .filter(
+              (field) =>
+                !Array.from(toRemove).some((date) =>
+                  field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+                )
+            )
+            .map((item) => ({ name: item.column_name }));
+        }
       } else if (queryData?.reporttype === "scm") {
         const dateQuery = {
           query: `query MyQuery {
@@ -819,28 +818,23 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setFacilitySelected(assignedFacilityNameToUser);
       setSelectedFacilityName(assignedFacilityNameToUser);
-      let assignedFacilityIds = loggedInUser?.facilities?.map((item: any) => item?.facilityId);
-      setSelectedFacilityId(assignedFacilityIds);
+      let assignedFacilityIDs = loggedInUser?.facilities?.map((item: any) => item.facilityId);
+      setSelectedFacilityId(assignedFacilityIDs);
       facilityData = assignedFacilityNameToUser;
     }
     else if (value.length === assignedFacilityNameToUser.length) {
       setFacilitySelected(value);
       setSelectedFacilityName(assignedFacilityNameToUser);
-      setSelectedFacilityId(asignedFacilityIDsToUser);
+      setSelectedFacilityId(assignedFacilityIDsToUser);
       facilityData = assignedFacilityNameToUser;
     } else {
-      facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
-     
-      let facilityIds = loggedInUser.facilities.filter((item: any, index: number) => facilityData.includes(item.facilityName));
-      facilityIds = facilityIds.map((item: any) => item.facilityId);
+      facilityData = assignedFacilityNameToUser?.filter((item: any, index: number) => value.includes(index + 1));
+      let facilityIds = loggedInUser?.facilities?.filter((item: any, index: number) => facilityData.includes(item.facilityName));
+      facilityIds = facilityIds?.map((item: any) => item?.facilityId);
       setSelectedFacilityId(facilityIds);
-
-      if (facilityData && facilityData.length){
-
+      if (facilityData && facilityData.length) {
         setFacilitySelected(value);
-      }
-      else{
-
+      } else {
         setFacilitySelected([])
       }
       setSelectedFacilityName(facilityData);
