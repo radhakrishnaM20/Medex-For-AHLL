@@ -458,7 +458,7 @@ const LineItemsComponent = memo(() => {
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
-          count += ((product?.netValue) * (1 + (product?.batchInfo?.gstPer / 100)));
+          count += ((product?.netValue));
         });
         break;
       case "discount":
@@ -530,7 +530,7 @@ const LineItemsComponent = memo(() => {
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
             <Col style={{ textAlign: "right" }}>
               <Statistic
-                title="Gross Amount"
+                title="Total Amount"
                 prefix={<RupeeIcon width={16} height={16} />}
                 value={generateAmount("excludediscount")}
                 precision={2}
@@ -563,7 +563,7 @@ const LineItemsComponent = memo(() => {
             <Divider className="h-16 bg-gray-200" type="vertical" />
             <Col style={{ textAlign: "right" }}>
               <Statistic
-                title="Net Amount"
+                title="Amount To Pay"
                 prefix={<RupeeIcon width={16} height={16} />}
                 value={generateAmount("total")}
                 precision={2}

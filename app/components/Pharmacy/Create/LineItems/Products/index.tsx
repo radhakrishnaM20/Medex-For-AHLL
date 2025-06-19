@@ -729,18 +729,27 @@ const ProductData = (props: ProductDataPropType) => {
     unitPrice: number,
     quantity: number,
     gstPer: number,
+    cgst: number,
+    sgst: number,
     discountInfo?: { discount: number; discountType: string }
   ) => {
-    const taxAmount = (unitPrice * quantity * gstPer) / 100;
-    const totalBeforeDiscount = unitPrice * quantity;
+    const totalPrice = unitPrice * quantity;
+    const taxAmount = totalPrice * (gstPer / 100);
+    const cgstTaxAmount = totalPrice * (cgst / 100);
+    const sgstTaxAmount = totalPrice * (sgst / 100);
 
+    const totalBeforeDiscount = unitPrice * quantity;
     let priceAfterDiscount = unitPrice * quantity;
     let taxAfterDiscount = taxAmount;
+    let cgstAfterDiscount = cgstTaxAmount;
+    let sgstAfterDiscount = sgstTaxAmount;
     let totalAfterDiscount = totalBeforeDiscount;
     if (discountInfo && discountInfo?.discount > 0) {
       const discountMultiplier = (100 - discountInfo.discount) / 100;
       priceAfterDiscount -= (priceAfterDiscount * discountInfo.discount) / 100;
       taxAfterDiscount *= discountMultiplier;
+      cgstAfterDiscount *= discountMultiplier;
+      sgstAfterDiscount *= discountMultiplier;
       totalAfterDiscount *= discountMultiplier;
     }
 
@@ -748,7 +757,11 @@ const ProductData = (props: ProductDataPropType) => {
       price: roundToTwo(unitPrice * quantity - taxAmount),
       netValue: roundToTwo(totalBeforeDiscount),
       taxAmount: roundToTwo(taxAmount),
+      cgstAmount: roundToTwo(cgstTaxAmount),
+      sgstAmount: roundToTwo(sgstTaxAmount),
       taxAfterDiscount: roundToTwo(taxAfterDiscount),
+      cgstAfterDiscount: roundToTwo(cgstAfterDiscount),
+      sgstAfterDiscount: roundToTwo(sgstAfterDiscount),
       totalAfterDiscount: roundToTwo(totalAfterDiscount),
       priceAfterDiscount: roundToTwo(priceAfterDiscount),
     };
@@ -792,6 +805,8 @@ const ProductData = (props: ProductDataPropType) => {
               itemPresent.batchInfo.mrp,
               quantities[item],
               Number(itemPresent.batchInfo?.gstPer),
+              Number(itemPresent.batchInfo?.cgst),
+              Number(itemPresent.batchInfo?.sgst),
               itemPresent.discountInfo
             );
             // If item not found in productPayload, try to consume and add
@@ -875,7 +890,9 @@ const ProductData = (props: ProductDataPropType) => {
                   const discountDetails = calculatePricingDetails(
                     productPayload[findIndex].batchInfo.mrp,
                     quantities[item],
-                    productPayload[findIndex].batchInfo?.gstPer,
+                    Number(productPayload[findIndex].batchInfo?.gstPer),
+                    Number(productPayload[findIndex].batchInfo?.cgst),
+                    Number(productPayload[findIndex].batchInfo?.sgst),
                     discountInfo
                   );
                   productPayload[findIndex] = {
