@@ -478,9 +478,20 @@ export async function convertIntoOrderObj(
     totalAmount: roundToTwo(
       data.lineItems.reduce((acc: any, item: any) => acc + item.netValue, 0)
     ),
-    totalTaxAmounts: roundToTwo(
-      data.lineItems.reduce((accm: any, item: any) => accm + item.taxAmount, 0)
-    ),
+    totalTaxAmounts: [
+      {
+        type: "CGST",
+        amount:  roundToTwo(
+          data.lineItems.reduce((accm: any, item: any) => accm + item.cgstAfterDiscount, 0)
+        ),
+      },
+      {
+        type: "SGST",
+        amount:  roundToTwo(
+          data.lineItems.reduce((accm: any, item: any) => accm + item.sgstAfterDiscount, 0)
+        ),
+      }
+    ],
     valueTransferInfo: {},
   };
   if (referredDoctor && Object.keys(referredDoctor).length > 0) {

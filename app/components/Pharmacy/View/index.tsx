@@ -829,8 +829,8 @@ const OrderViewComponent = () => {
                 ) : (
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
-                    title="Gross Amount"
-                    value={roundToTwo(orderInfo?.totalAmount + (orderInfo?.taxAfterDiscount || 0))}
+                    title="Total Amount"
+                    value={roundToTwo(orderInfo?.totalAmount)}
                     precision={2}
                   />
                 )}
@@ -869,7 +869,7 @@ const OrderViewComponent = () => {
                 ) : (
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
-                    title="Net Amount"
+                    title="Amount To Pay"
                     value={orderInfo?.totalAfterDiscount}
                     precision={2}
                   />
