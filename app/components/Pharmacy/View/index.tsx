@@ -292,7 +292,7 @@ const OrderViewComponent = () => {
     }
     if (response) {
       let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: response?.data?.checkoutId, ...orderPayload },
+        { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId, ...orderPayload },
         orderInfo.orderId
       );
       if (updateOrder) {
