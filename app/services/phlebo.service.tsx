@@ -99,6 +99,30 @@ class PhleboService {
       data: selectedTests
     });
   }
+  
+  getLabDepartments(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getLabDepartments}`,
+      params,
+    });
+  }
+
+  labSampleCollectionwithTestsAndDepts(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.listSampleDataWithTestAndDept}`,
+      params,
+    });
+  }
+
+  getLabTestByDepartment(params = {}) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getLabTestByDepartment}`,
+      params,
+    });
+  }
 }
 
 const phleboservice = new PhleboService();

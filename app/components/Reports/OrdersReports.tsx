@@ -819,28 +819,23 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setFacilitySelected(assignedFacilityNameToUser);
       setSelectedFacilityName(assignedFacilityNameToUser);
-      let assignedFacilityIds = loggedInUser?.facilities?.map((item: any) => item?.facilityId);
-      setSelectedFacilityId(assignedFacilityIds);
+      let assignedFacilityIDs = loggedInUser?.facilities?.map((item: any) => item.facilityId);
+      setSelectedFacilityId(assignedFacilityIDs);
       facilityData = assignedFacilityNameToUser;
     }
     else if (value.length === assignedFacilityNameToUser.length) {
       setFacilitySelected(value);
       setSelectedFacilityName(assignedFacilityNameToUser);
-      setSelectedFacilityId(asignedFacilityIDsToUser);
+      setSelectedFacilityId(assignedFacilityIDsToUser);
       facilityData = assignedFacilityNameToUser;
     } else {
-      facilityData = assignedFacilityNameToUser.filter((item: any, index: number) => value.includes(index + 1));
-     
-      let facilityIds = loggedInUser.facilities.filter((item: any, index: number) => facilityData.includes(item.facilityName));
-      facilityIds = facilityIds.map((item: any) => item.facilityId);
+      facilityData = assignedFacilityNameToUser?.filter((item: any, index: number) => value.includes(index + 1));
+      let facilityIds = loggedInUser?.facilities?.filter((item: any, index: number) => facilityData.includes(item.facilityName));
+      facilityIds = facilityIds?.map((item: any) => item?.facilityId);
       setSelectedFacilityId(facilityIds);
-
-      if (facilityData && facilityData.length){
-
+      if (facilityData && facilityData.length) {
         setFacilitySelected(value);
-      }
-      else{
-
+      } else {
         setFacilitySelected([])
       }
       setSelectedFacilityName(facilityData);

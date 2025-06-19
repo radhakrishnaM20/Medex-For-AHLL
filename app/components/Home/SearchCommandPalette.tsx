@@ -414,7 +414,7 @@ export const SearchCommandPalette = ({
         // }, 'customer');
         router.push(`/customer/${primaryUser?.medexUID}`);
       }
-    }else{
+    } else {
       setAlertMessage("User Is Not Registered Yet In Onehub,Kindly Register And Tag Again...!!!");
       setAlertMessageStatus(true);
     }
@@ -624,7 +624,7 @@ export const SearchCommandPalette = ({
         const memberExist = await iamService.getFamilyTags(
           primaryUser?.medexUID
         );
-        if (memberExist.data.familyTag === null) {
+        if (memberExist?.data?.familyTag === null) {
           const familyTag = [];
           const addFamilyMember = {
             medexUID: familyMember?.medexUID,
@@ -655,13 +655,16 @@ export const SearchCommandPalette = ({
             family: familyTag,
           };
           const objfamily = await iamService
-            .postFamilyTags({ ...familySchema })
-            .then(() => displayuserDetails());
+            .postFamilyTags({ ...familySchema });
+          if (objfamily) {
+            displayuserDetails();
+          }
           // setAlertMessage("You Added Family Member Successfully"),
           // setAlertMessageStatus(true);
         } else {
-          const familyTag = [...memberExist.data.familyTag.family] || [];
-          let addFamilyMember: any = {
+          const familyTag = [...memberExist?.data?.familyTag?.family] || [];
+
+          let addFamilyMember = {
             medexUID: familyMember?.medexUID,
             appUserDisplayId: familyMember?.appUserDisplayId,
             fullName:
@@ -698,16 +701,23 @@ export const SearchCommandPalette = ({
               setAlertMessageStatus(true);
           } else {
             familyTag.push(addFamilyMember);
+
             let familySchema = {
               medexUID: primaryUser?.medexUID,
               appUserDisplayId: primaryUser?.uhId,
               fullName: primaryUser?.fullName,
               family: familyTag,
             };
-            const objfamily = await iamService.postFamilyTags({ ...familySchema });
+
+            const objfamily = await iamService
+              .postFamilyTags({ ...familySchema });
             if (objfamily) {
-              displayuserDetails()
+              displayuserDetails();
             }
+            // .then(() => displayuserDetails());
+            // console.log("family tagging", objfamily);
+            // setAlertMessage("You Added Family Member Successfully"),
+            // setAlertMessageStatus(true);
           }
         }
       } else {
@@ -988,7 +998,6 @@ export const SearchCommandPalette = ({
                                               <>
                                                 <button
                                                   type="button"
-                                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                   onClick={(e) => {
                                                     router.push({
                                                       pathname:
@@ -1031,7 +1040,6 @@ export const SearchCommandPalette = ({
                                             <>
                                               <button
                                                 type="button"
-                                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                 onClick={addnewpatient}
                                                 className="inline-flex items-center px-2 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
                                               >
@@ -1057,7 +1065,6 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                                     onClick={bookAppointments}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
 

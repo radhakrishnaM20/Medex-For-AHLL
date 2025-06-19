@@ -1141,6 +1141,20 @@ const BillActionCenter = ({
       }
     }
 
+    const medexOrder = await ordersService
+      .getOrderByOrderId(
+        ApiData?.orderId,
+        loggedInUser?.decodedTokenInfo?.facility?.facilityId
+      )
+
+    if (medexOrder?.data?.order) {
+      if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+        setTitleDatavalue("Please Refresh Page");
+        setOpen(true)
+      }
+    }
+
+
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
         ApiData?.discountInfo?.documentsForDiscount == null) ||
@@ -3325,8 +3339,8 @@ const BillActionCenter = ({
                         }
                       </div>
                     ) :
-                      ((ApiData?.totalAfterDiscount === 0 || Number(ApiData?.agreementInfo?.sponsorshipPercent) === 100) && tableItemData?.length > 0
-                        && (ApiData?.discountInfo?.isApprovalRequired === false) && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
+
+                      ((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved && (Number(ApiData?.agreementInfo?.sponsorshipPercent) || Number(ApiData?.discountInfo?.discountInfo?.discountValue === 100)))) && tableItemData?.length > 0 && resetButtonDisable === false)
                         ||
                         ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
                           &&
@@ -3350,7 +3364,6 @@ const BillActionCenter = ({
                             </button>
                           </div>
                         ) : <div>
-                          <></>
                         </div>}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
