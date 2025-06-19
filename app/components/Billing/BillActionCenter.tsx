@@ -1098,18 +1098,18 @@ const BillActionCenter = ({
   };
 
   const discountApprovalHandler = async () => {
-    const medexOrder = await ordersService
-      .getOrderByOrderId(
-        ApiData?.orderId,
-        loggedInUser?.decodedTokenInfo?.facility?.facilityId
-      )
+    // const medexOrder = await ordersService
+    //   .getOrderByOrderId(
+    //     ApiData?.orderId,
+    //     loggedInUser?.decodedTokenInfo?.facility?.facilityId
+    //   )
 
-    if (medexOrder?.data?.order && medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-      setAlertMessage("Please Refresh the page");
-      setAlertMessageStatus(true);
-      setLoading(false);
-      return;
-    }
+    // if (medexOrder?.data?.order && medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
+    //   setAlertMessage("Please Refresh the page");
+    //   setAlertMessageStatus(true);
+    //   setLoading(false);
+    //   return;
+    // }
 
     setLoading(true);
     setCleardiscountButtonDisbale(() => true);
@@ -1140,7 +1140,6 @@ const BillActionCenter = ({
         return;
       }
     }
-
     const medexOrder = await ordersService
       .getOrderByOrderId(
         ApiData?.orderId,
@@ -1149,11 +1148,12 @@ const BillActionCenter = ({
 
     if (medexOrder?.data?.order) {
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== ApiData?.metaInfo?.updatedAt) {
-        setTitleDatavalue("Please Refresh Page");
-        setOpen(true)
+        setAlertMessage("Please Refresh the page");
+        setAlertMessageStatus(true);
+        setLoading(false);
+        return;
       }
     }
-
 
     if (
       (ApiData?.discountInfo?.isDocumentsRequired &&
