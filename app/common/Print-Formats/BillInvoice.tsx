@@ -3,7 +3,6 @@ import { Button, Dropdown, Menu } from "antd";
 import { DownOutlined } from "@ant-design/icons";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import '../../public/fonts/TitilliumWeb';
 
 import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
@@ -21,6 +20,12 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 import "antd/dist/antd.css";
+import { registerTitilliumFont } from "../../public/fonts/TitilliumWeb";
+import { registerTitilliumSemiBoldFont } from "../../public/fonts/TitilliumWeb-Bold";
+
+
+registerTitilliumFont();
+registerTitilliumSemiBoldFont();
 
 const printOptions = [
   { key: "a4-portrait", label: "A4 Portrait", value: "A4 portrait" },
@@ -458,10 +463,10 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           align: "right",
         });
         doc.setLineWidth(0.2);
-        doc.line(10, gstDlY + 1, pageWidth - 10, gstDlY + 1);
+        doc.line(10, gstDlY + 1, pageWidth - 10, gstDlY + 0.7);
         // Now draw the title centered below
         doc.setFontSize(titleFontSize);
-        doc.setFont("TitilliumWeb-Regular", "normal");
+        doc.setFont("TitilliumWeb-SemiBold", "normal");
         doc.text("PHARMACY INVOICE", pageWidth / 2, gstDlY + 4, {
           align: "center",
         });
@@ -602,15 +607,18 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           ],
           styles: {
             fontSize: pageSize === "a5" ? 6 : 8, lineColor: 1,
-            font: "",
             cellPadding: 0,      // No padding inside cells
             lineWidth: 0,        // No borders
+          },
+          headStyles: {
+            fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold"
           },
           theme: 'plain',        // No default styling
           bodyStyles: { fontStyle: "normal", minCellHeight: 0 },
           columnStyles: {
             0: { cellWidth: pageSize === "a5" ? 14 : 20, },
-            1: { cellWidth: 40 }
+            1: { cellWidth: 40, font: "TitilliumWeb-Regular" }
           },
           didParseCell(data) {
             if (data.section === "body" && data.column.index === 0) {
@@ -641,23 +649,18 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
                   objOrderData?.referralInfo?.referralName
                 : "--"}`,
             ],
-            // [
-            //   "Center",
-            //   invoiceData?.facilityInfo?.facilityName ||
-            //   objOrderData?.facilityInfo?.facilityName
-            //     ? invoiceData?.facilityInfo?.facilityName ||
-            //       objOrderData?.facilityInfo?.facilityName
-            //     : "--",
-            // ],
           ],
           styles: {
             fontSize: pageSize === "a5" ? 6 : 8, lineColor: 1,
             cellPadding: 0,      // No padding inside cells
             lineWidth: 0,        // No borders
           },
+          headStyles: {
+            font: "TitilliumWeb-SemiBold"
+          },
           columnStyles: {
             0: { cellWidth: pageSize === "a5" ? 14 : 20, },
-            1: { cellWidth: 40 }
+            1: { cellWidth: 40, font: "TitilliumWeb-Regular" }
           },
           theme: 'plain',        // No default styling
           bodyStyles: { fontStyle: "normal", minCellHeight: 0 },
@@ -704,9 +707,10 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           tableWidth: leftTableWidth,
           head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
           body: paymentOptions,
-          styles: { fontSize: pageSize === "a5" ? 6 : 8, lineColor: 0, cellPadding: 1 },
+          styles: { fontSize: pageSize === "a5" ? 6 : 8, lineColor: 0, font: "TitilliumWeb-Regular", cellPadding: 1 },
           headStyles: {
             fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold",
             fillColor: [255, 255, 255],
             textColor: [0, 0, 0],
             halign: "left",
@@ -724,13 +728,13 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         const tableHeight = tableEndY - tableStartY;
 
         const summaryBlockHeight = 18; // 3 lines × 6px line height
-        const summaryStartY = tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
+        const summaryStartY = tableStartY + (tableHeight - summaryBlockHeight) / 2 + 2;
 
         // Amount Summary - Center aligned vertically to table
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
-        doc.setFont("TitilliumWeb-Regular", "bold");
-
+        doc.setFont("TitilliumWeb-SemiBold", "normal");
         doc.text("Bill Amount:", rightColumnX, summaryStartY + 2);
+
         doc.text(
           `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`,
           pageWidth - marginX,
@@ -762,25 +766,8 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           }
         );
 
-        doc.setFont("TitilliumWeb-Regular", "bold");
+        doc.setFont("TitilliumWeb-Regular", "normal");
         doc.text(`In Words: ${number2text(Number(localTotalPaidAmount))}`, marginX, tableEndY + 3);
-
-        // Footer Notes
-        // doc.setFont("TitilliumWeb-Regular", "bold");
-        // doc.text(
-        //   `Authorized Signature (${
-        //     userSignature?.user_metadata?.fullName || "--"
-        //   })`,
-        //   pageWidth - marginX,
-        //   belowBlockY + 6,
-        //   { align: "right" }
-        // );
-
-        // doc.text(
-        //   "* Note : Goods Once sold will not be returned.",
-        //   marginX,
-        //   belowBlockY + 10
-        // );
       };
 
       autoTable(doc, {
@@ -800,20 +787,21 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
             "Net Value",
           ],
         ],
+        
         body: items,
         columnStyles: {
-          0: { cellWidth: pageSize === "a5" ? 6 : 5 }, // "#"
-          1: { cellWidth: pageSize === "a5" ? 33 : 35 }, // "Description of Service"
-          2: { cellWidth: pageSize === "a5" ? 18 : 18 }, // "HSN Code"
-          3: { cellWidth: pageSize === "a5" ? 15 : 15 }, // "Batch"
-          4: { cellWidth: pageSize === "a5" ? 18 : 18 }, // "Expiry"
-          5: { cellWidth: pageSize === "a5" ? 10 : 10 }, // "Qty"
-          6: { cellWidth: pageSize === "a5" ? 15 : 12 }, // "Rate"
-          7: { cellWidth: pageSize === "a5" ? 18 : 18 }, // "Gross Amt"
-          8: { cellWidth: pageSize === "a5" ? 15 : 15 }, // "Disc Amt"
-          9: { cellWidth: pageSize === "a5" ? 14 : 14 }, // "GST %"
-          10: { cellWidth: pageSize === "a5" ? 14 : 14 }, // "Tax
-          11: { cellWidth: pageSize === "a5" ? 14 : 16 }, // "Net Value"
+          0: { cellWidth: pageSize === "a5" ? 6 : 5, font: "TitilliumWeb-Regular" }, // "#"
+          1: { cellWidth: pageSize === "a5" ? 33 : 35, font: "TitilliumWeb-Regular" }, // "Description of Service"
+          2: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "HSN Code"
+          3: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Batch"
+          4: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Expiry"
+          5: { cellWidth: pageSize === "a5" ? 10 : 10, font: "TitilliumWeb-Regular" }, // "Qty"
+          6: { cellWidth: pageSize === "a5" ? 15 : 12, font: "TitilliumWeb-Regular" }, // "Rate"
+          7: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Gross Amt"
+          8: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Disc Amt"
+          9: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "GST %"
+          10: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "Tax
+          11: { cellWidth: pageSize === "a5" ? 14 : 16, font: "TitilliumWeb-Regular" }, // "Net Value"
         },
         styles: {
           fontSize: pageSize === "a5" ? 6 : 8,
@@ -835,6 +823,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           fontStyle: "bold",
           lineWidth: 0.1,
           lineColor: 0,
+          font: "TitilliumWeb-SemiBold",
         },
         theme: "grid",
         didDrawPage: () => {
