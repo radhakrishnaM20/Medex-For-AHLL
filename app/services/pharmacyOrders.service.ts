@@ -145,7 +145,6 @@ class PharmacyOrdersService {
     } catch (error: any) {
       console.error(error);
       throw new Error('Failed to update Order');
-      return error;
     }
   };
 

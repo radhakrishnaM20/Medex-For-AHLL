@@ -439,8 +439,9 @@ const CustomerDataComponent = () => {
           payload.checkoutId = null;
           payload.isFromOrders = true;
           let orderPayload = {
-            'metaInfo.updatedAt': moment().tz('Asia/Kolkata').subtract(5, 'seconds').unix(),
-          }
+            'metaInfo.updatedAt': moment().subtract(5, 'seconds').unix(),
+          };
+          await pharmacyOrdersService.updateOrder({ ...orderPayload }, result.orderId);
           let response: any = null;
           let transactionKey: string = "";
           if (activeOrder && activeOrder?.checkoutId) {
@@ -452,7 +453,7 @@ const CustomerDataComponent = () => {
           }
           if (response) {
             let updateOrder: any = await pharmacyOrdersService.updateOrder(
-              { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId, ...orderPayload },
+              { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId },
               result.orderId
             );
             if (updateOrder) {
