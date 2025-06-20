@@ -763,7 +763,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         );
 
         doc.setFont("TitilliumWeb-Regular", "bold");
-        doc.text(`In Words: ${number2text(Number(localTotalPaidAmount))}`, marginX, tableEndY + 4);
+        doc.text(`In Words: ${number2text(Number(localTotalPaidAmount))}`, marginX, tableEndY + 3);
 
         // Footer Notes
         // doc.setFont("TitilliumWeb-Regular", "bold");
