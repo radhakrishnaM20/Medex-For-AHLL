@@ -20,11 +20,17 @@ import { dateNew } from "../../components/Billing/ReUsableFunctions";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
 
 import "antd/dist/antd.css";
+import { registerTitilliumFont } from "../../public/fonts/TitilliumWeb";
+import { registerTitilliumSemiBoldFont } from "../../public/fonts/TitilliumWeb-Bold";
+
+
+registerTitilliumFont();
+registerTitilliumSemiBoldFont();
 
 const printOptions = [
   { key: "a4-portrait", label: "A4 Portrait", value: "A4 portrait" },
-  { key: "a4-landscape", label: "A4 Landscape", value: "A4 landscape" },
-  { key: "a5-portrait", label: "A5 Portrait", value: "A5 portrait" },
+  // { key: "a4-landscape", label: "A4 Landscape", value: "A4 landscape" },
+  // { key: "a5-portrait", label: "A5 Portrait", value: "A5 portrait" },
   { key: "a5-landscape", label: "A5 Landscape", value: "A5 landscape" },
 ];
 
@@ -221,6 +227,8 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         authToken,
         orderInfo.facilityInfo.facilityId
       );
+      const facilityRes = await iamService.getFacilityBasedOnId(orderInfo.facilityInfo.facilityId, authToken);
+      const facilityInfo = facilityRes?.data?.facility || {};
       headerPref = getScopes?.preferenceInfo?.headerLogo;
       footerContentPref = getScopes?.preferenceInfo?.footerLogo;
       const invoiceInfo = await ordersService.getInvoiceByOrderIdwithToken(
@@ -263,6 +271,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         creditNoteLineItemData,
         totalCreditAmt,
         hasConsultation,
+        facilityInfo: facilityInfo,
       };
     } catch (error: any) {
       console.error("Fetch error:", error);
@@ -346,6 +355,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         objOrderData,
         footerContentPref,
         userSignature,
+        facilityInfo
       } = printInfo;
       let localTotalPaidAmount: number = 0;
       if (invoiceData?.payments) {
@@ -383,7 +393,6 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               Number(lineItem.batchInfo.mrp).toFixed(2),
               roundToTwo(lineItem.netValue),
               renderDiscountedAmount(lineItem, "qty"),
-              renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
               lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
               renderTax("tax", lineItem, "rate"),
               isFloat(Number(lineItem?.totalAfterDiscount))
@@ -400,7 +409,6 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               Number(lineItem.batchInfo.mrp).toFixed(2),
               roundToTwo(lineItem.netValue),
               renderDiscountedAmount(lineItem, "qty"),
-              renderTax("tax", lineItem, "rate") > 0 ? "Yes" : "No", // renderTax("taxRate", lineItem, "rate"),
               lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
               renderTax("tax", lineItem, "rate"),
               isFloat(Number(lineItem?.totalAfterDiscount))
@@ -416,24 +424,58 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         const paddingX = 8;
         const usableWidth = pageWidth - 2 * paddingX;
 
-        const aspectRatio = height / width;
-        const autoHeight = pageWidth * aspectRatio;
+        // 👇 Set fixed logo area height (in jsPDF units, usually pt or mm)
+        const fixedLogoHeight = 16;
+
         if (logoBase64) {
-          doc.addImage(logoBase64, "PNG", paddingX, 2, usableWidth, autoHeight);
+          // Maintain aspect ratio but fit within fixed height
+          const aspectRatio = height / width;
+          let imageWidth = usableWidth;
+          let imageHeight = usableWidth * aspectRatio;
+
+          // If the image is taller than the fixed height, scale it down
+          if (imageHeight > fixedLogoHeight) {
+            imageHeight = fixedLogoHeight;
+            imageWidth = imageHeight / aspectRatio;
+          }
+
+          // Center the image horizontally if it's narrower than usableWidth
+          const imageX = paddingX + (usableWidth - imageWidth) / 2;
+          doc.addImage(logoBase64, "PNG", imageX, 2, imageWidth, imageHeight);
         }
 
-        const titleY = autoHeight + 2;
+        // 👇 Ensure title or next content starts after the reserved area
+        const titleY = fixedLogoHeight + 2;
 
-        doc.setFontSize(pageSize === "a5" ? 8 : 12);
-        doc.setFont("helvetica", "bold");
-        doc.text("Pharmacy Invoice", pageWidth / 2, titleY, {
+        const titleFontSize = pageSize === "a5" ? 8 : 10;
+        const lineHeight = 2;
+        const gstDlY = titleY - lineHeight;
+
+        // Set font and size before GST/DL
+        doc.setFontSize(pageSize === "a5" ? 6 : 8);
+        doc.setFont("TitilliumWeb-Regular", "normal");
+
+        // GST No (left-aligned)
+        doc.text(`GST NO: ${facilityInfo?.gstin || "--"}`, pageWidth * (pageSize === 'a5' ? 0.25 : 0.20), gstDlY);
+
+        // DL No (right-aligned)
+        doc.text(`DL NO: ${objOrderData?.careCenterInfo?.DLNo || "--"}`, pageWidth * (pageSize === 'a5' ? 0.75 : 0.80), gstDlY, {
+          align: "right",
+        });
+        doc.setLineWidth(0.2);
+        doc.line(10, gstDlY + 1, pageWidth - 10, gstDlY + 0.7);
+        // Now draw the title centered below
+        doc.setFontSize(titleFontSize);
+        doc.setFont("TitilliumWeb-SemiBold", "normal");
+        doc.text("PHARMACY INVOICE", pageWidth / 2, gstDlY + 4, {
           align: "center",
         });
 
-        doc.setLineWidth(0.5);
-        doc.line(10, titleY + 4, pageWidth - 10, titleY + 4);
 
-        return titleY + 6; // for calculating where to start table
+        doc.setLineWidth(0.2);
+        doc.line(10, gstDlY + 5, pageWidth - 10, gstDlY + 5);
+
+        return gstDlY + 6; // for calculating where to start table
       };
 
       const footerLogo = await convertImageUrlToBase64(footerContentPref || "");
@@ -445,6 +487,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
       const footerheight = footerXY.height;
       const aspectRatio = footerheight / footerWidht;
       const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
+      
       const addFooter = (footerHeight: number) => {
         const pageWidth = doc.internal.pageSize.getWidth();
         const pageHeight = doc.internal.pageSize.getHeight();
@@ -459,12 +502,14 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           if (footerLogo) {
             // Add footer image first so text is on top (z-order)
             doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+          } else {
+
           }
 
           // Signature - ABOVE the footer image, near bottom-right
           const signatureY = imageY; // 6px above image start
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
-          doc.setFont("helvetica", "bold");
+          doc.setFont("TitilliumWeb-Regular", "normal");
           doc.text(
             `Authorized Signature (${
               userSignature?.user_metadata?.fullName || "--"
@@ -475,8 +520,9 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           );
 
           // Note - JUST inside the bottom of image
-          const noteY = imageY + footerHeight + 2; // 6px above image bottom
-          doc.setFont("helvetica", "bold");
+          const noteY = imageY; // 6px above image bottom
+          doc.setFont("TitilliumWeb-Regular", "normal");
+          doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
             "* Note : Goods once sold will not be returned.",
             marginX,
@@ -524,23 +570,23 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           body: [
             [
               "UHID",
-              invoiceData?.customerInfo?.appUserDisplayId ||
+              `: ${invoiceData?.customerInfo?.appUserDisplayId ||
               objOrderData?.customerInfo?.appUserDisplayId
                 ? invoiceData?.customerInfo?.appUserDisplayId ||
                   objOrderData?.customerInfo?.appUserDisplayId
-                : "--",
+                : "--"}`,
             ],
             [
               "Name",
-              invoiceData?.customerInfo?.appUserInfo?.fullName ||
+              `: ${invoiceData?.customerInfo?.appUserInfo?.fullName ||
               objOrderData?.customerInfo?.appUserInfo?.fullName
                 ? invoiceData?.customerInfo?.appUserInfo?.fullName ||
                   objOrderData?.customerInfo?.appUserInfo?.fullName
-                : "--",
+                : "--"}`,
             ],
             [
               "Age / Gender",
-              `${
+              `: ${
                 invoiceData?.customerInfo?.appUserInfo?.dobInEpoch ||
                 objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
                   ? getAgeFromEpoch(
@@ -558,32 +604,21 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
                   : "--"
               }`,
             ],
-            // [
-            //   "Contact No",
-            //   invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-            //   objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-            //     ? invoiceData?.customerInfo?.appUserInfo?.mobileNumber ||
-            //       objOrderData?.customerInfo?.appUserInfo?.mobileNumber
-            //     : "--",
-            // ],
-            // [
-            //   "Address",
-            //   invoiceData?.customerInfo?.appUserInfo?.temporaryAddress?.address &&
-            //   objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-            //     ?.address !== "undefined"
-            //     ? invoiceData?.customerInfo?.appUserInfo?.temporaryAddress
-            //         ?.address ||
-            //       objOrderData?.customerInfo?.appUserInfo?.temporaryAddress
-            //         ?.address
-            //     : "--",
-            // ],
-            // ["Store Name", objOrderData?.careCenterInfo?.storeName || ""],
           ],
-          styles: { fontSize: pageSize === "a5" ? 5 : 8, lineColor: 1 },
-          theme: "grid",
-          bodyStyles: { fontStyle: "normal" },
+          styles: {
+            fontSize: pageSize === "a5" ? 6 : 8, lineColor: 1,
+            cellPadding: 0,      // No padding inside cells
+            lineWidth: 0,        // No borders
+          },
+          headStyles: {
+            fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold"
+          },
+          theme: 'plain',        // No default styling
+          bodyStyles: { fontStyle: "normal", minCellHeight: 0 },
           columnStyles: {
-            0: { cellWidth: 40 },
+            0: { cellWidth: pageSize === "a5" ? 14 : 20, },
+            1: { cellWidth: 40, font: "TitilliumWeb-Regular" }
           },
           didParseCell(data) {
             if (data.section === "body" && data.column.index === 0) {
@@ -598,36 +633,37 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
 
         autoTable(doc, {
           startY,
-          margin: { left: marginX + tableWidth },
+          margin: { left: tableWidth +  marginX},
           tableWidth,
           body: [
-            // ["DLNo", objOrderData?.careCenterInfo?.DLNo || "--"],
-            // ["GSTIN", facilityInfo.gstin || ""],
             [
               "Bill No",
-              objOrderData?.orderBillId ? objOrderData?.orderBillId : "--",
+              `: ${objOrderData?.orderBillId ? objOrderData?.orderBillId : "--"}`,
             ],
-            ["Bill Date", invoiceData?.createdAt > 0 ? formatDateIST(invoiceData?.createdAt) : formatDateIST(objOrderData?.metaInfo.updatedAt) ],
+            ["Bill Date", `: ${invoiceData?.createdAt > 0 ? formatDateIST(invoiceData?.createdAt) : formatDateIST(objOrderData?.metaInfo.updatedAt)}` ],
             [
-              "Prescribed Doctor",
-              invoiceData?.referralInfo?.referralName ||
+              "Ref Doctor",
+              `: ${invoiceData?.referralInfo?.referralName ||
               objOrderData?.referralInfo?.referralName
                 ? invoiceData?.referralInfo?.referralName ||
                   objOrderData?.referralInfo?.referralName
-                : "--",
+                : "--"}`,
             ],
-            // [
-            //   "Center",
-            //   invoiceData?.facilityInfo?.facilityName ||
-            //   objOrderData?.facilityInfo?.facilityName
-            //     ? invoiceData?.facilityInfo?.facilityName ||
-            //       objOrderData?.facilityInfo?.facilityName
-            //     : "--",
-            // ],
           ],
-          styles: { fontSize: pageSize === "a5" ? 5 : 8, lineColor: 1 },
-          theme: "grid",
-          bodyStyles: { fontStyle: "normal" },
+          styles: {
+            fontSize: pageSize === "a5" ? 6 : 8, lineColor: 1,
+            cellPadding: 0,      // No padding inside cells
+            lineWidth: 0,        // No borders
+          },
+          headStyles: {
+            font: "TitilliumWeb-SemiBold"
+          },
+          columnStyles: {
+            0: { cellWidth: pageSize === "a5" ? 14 : 20, },
+            1: { cellWidth: 40, font: "TitilliumWeb-Regular" }
+          },
+          theme: 'plain',        // No default styling
+          bodyStyles: { fontStyle: "normal", minCellHeight: 0 },
           didParseCell(data) {
             if (data.section === "body" && data.column.index === 0) {
               data.cell.styles.fontStyle = "bold";
@@ -671,9 +707,10 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           tableWidth: leftTableWidth,
           head: [["Payment Date", "Receipt No", "Mode", "Amount"]],
           body: paymentOptions,
-          styles: { fontSize: pageSize === "a5" ? 6 : 8, lineColor: 0 },
+          styles: { fontSize: pageSize === "a5" ? 6 : 8, lineColor: 0, font: "TitilliumWeb-Regular", cellPadding: 1 },
           headStyles: {
             fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold",
             fillColor: [255, 255, 255],
             textColor: [0, 0, 0],
             halign: "left",
@@ -691,72 +728,46 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         const tableHeight = tableEndY - tableStartY;
 
         const summaryBlockHeight = 18; // 3 lines × 6px line height
-        const summaryStartY =
-          tableStartY + (tableHeight - summaryBlockHeight) / 2 + 4;
+        const summaryStartY = tableStartY + (tableHeight - summaryBlockHeight) / 2 + 2;
 
         // Amount Summary - Center aligned vertically to table
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
-        doc.setFont("helvetica", "bold");
+        doc.setFont("TitilliumWeb-SemiBold", "normal");
+        doc.text("Bill Amount:", rightColumnX, summaryStartY + 2);
 
-        doc.text("Bill Amount:", rightColumnX, summaryStartY);
         doc.text(
           `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`,
           pageWidth - marginX,
-          summaryStartY,
+          summaryStartY + 2,
           {
             align: "right",
           }
         );
 
-        doc.text("Disc Amount:", rightColumnX, summaryStartY + 6);
+        doc.text("Disc Amount:", rightColumnX, summaryStartY + 5);
         doc.text(
           `${Number(
             objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
           ).toFixed(2)} /-` || "0.00",
           pageWidth - marginX,
-          summaryStartY + 6,
+          summaryStartY + 5,
           {
             align: "right",
           }
         );
 
-        doc.text("Paid Amount:", rightColumnX, summaryStartY + 12);
+        doc.text("Paid Amount:", rightColumnX, summaryStartY + 8);
         doc.text(
           `${Number(objOrderData.amountPaid).toFixed(2)} /-`,
           pageWidth - marginX,
-          summaryStartY + 12,
+          summaryStartY + 8,
           {
             align: "right",
           }
         );
 
-        // In Words - Below the full block
-        const belowBlockY =
-          Math.max(tableEndY, summaryStartY + summaryBlockHeight) + 4;
-
-        doc.setFont("helvetica", "normal");
-        doc.text(
-          `In Words: ${number2text(Number(localTotalPaidAmount))}`,
-          marginX,
-          belowBlockY
-        );
-
-        // Footer Notes
-        // doc.setFont("helvetica", "bold");
-        // doc.text(
-        //   `Authorized Signature (${
-        //     userSignature?.user_metadata?.fullName || "--"
-        //   })`,
-        //   pageWidth - marginX,
-        //   belowBlockY + 6,
-        //   { align: "right" }
-        // );
-
-        // doc.text(
-        //   "* Note : Goods Once sold will not be returned.",
-        //   marginX,
-        //   belowBlockY + 10
-        // );
+        doc.setFont("TitilliumWeb-Regular", "normal");
+        doc.text(`In Words: ${number2text(Number(localTotalPaidAmount))}`, marginX, tableEndY + 3);
       };
 
       autoTable(doc, {
@@ -771,25 +782,35 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
             "Rate",
             "Gross Amt",
             "Disc Amt",
-            "Taxable",
             "GST %",
             "TaxAmt",
-            "Net value",
+            "Net Value",
           ],
         ],
+        
         body: items,
         columnStyles: {
-          1: { cellWidth: pageSize === "a5" ? 20 : 40 }, // "Description of Service"
-          // add more indexes if needed
+          0: { cellWidth: pageSize === "a5" ? 6 : 5, font: "TitilliumWeb-Regular" }, // "#"
+          1: { cellWidth: pageSize === "a5" ? 33 : 35, font: "TitilliumWeb-Regular" }, // "Description of Service"
+          2: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "HSN Code"
+          3: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Batch"
+          4: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Expiry"
+          5: { cellWidth: pageSize === "a5" ? 10 : 10, font: "TitilliumWeb-Regular" }, // "Qty"
+          6: { cellWidth: pageSize === "a5" ? 15 : 12, font: "TitilliumWeb-Regular" }, // "Rate"
+          7: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Gross Amt"
+          8: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Disc Amt"
+          9: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "GST %"
+          10: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "Tax
+          11: { cellWidth: pageSize === "a5" ? 14 : 16, font: "TitilliumWeb-Regular" }, // "Net Value"
         },
         styles: {
           fontSize: pageSize === "a5" ? 6 : 8,
           overflow: "linebreak",
           lineWidth: 0.1,
           lineColor: 0,
-          cellPadding: 2,
+          cellPadding: 1,
         },
-        startY: contentStartY + 2,
+        startY: contentStartY + 1,
         margin: {
           top: headerEndY,
           bottom: footerHeight,
@@ -802,6 +823,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           fontStyle: "bold",
           lineWidth: 0.1,
           lineColor: 0,
+          font: "TitilliumWeb-SemiBold",
         },
         theme: "grid",
         didDrawPage: () => {
@@ -810,7 +832,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         },
       });
 
-      const paymentSectionStartY = doc.lastAutoTable.finalY + 2;
+      const paymentSectionStartY = doc.lastAutoTable.finalY + 1;
 
       const drawPaymentDetailsSafely = (
         startY: number,
