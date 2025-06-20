@@ -725,10 +725,8 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
 
         const tableStartY = startY;
         const tableEndY = doc.lastAutoTable.finalY;
-        const tableHeight = tableEndY - tableStartY;
 
-        const summaryBlockHeight = 18; // 3 lines × 6px line height
-        const summaryStartY = tableStartY + (tableHeight - summaryBlockHeight) / 2 + 2;
+        const summaryStartY = tableStartY;
 
         // Amount Summary - Center aligned vertically to table
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
