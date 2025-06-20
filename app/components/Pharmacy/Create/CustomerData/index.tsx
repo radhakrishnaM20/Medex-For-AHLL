@@ -439,7 +439,7 @@ const CustomerDataComponent = () => {
           payload.checkoutId = null;
           payload.isFromOrders = true;
           let orderPayload = {
-            'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
+            'metaInfo.updatedAt': moment().tz('Asia/Kolkata').subtract(5, 'seconds').unix(),
           }
           let response: any = null;
           let transactionKey: string = "";
@@ -447,9 +447,7 @@ const CustomerDataComponent = () => {
             response = await checkoutService.updateCheckOutByCheckoutId(activeOrder?.checkoutId, { checkout: payload });
             transactionKey = response?.data?.data?.transactionKey;
           } else {
-            response = await checkoutService.paymentCheckoutCreate(
-              payload
-            );
+            response = await checkoutService.paymentCheckoutCreate(payload);
             transactionKey = response?.data?.checkoutId;
           }
           if (response) {
