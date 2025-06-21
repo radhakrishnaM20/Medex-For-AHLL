@@ -595,7 +595,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
                           objOrderData?.customerInfo?.appUserInfo?.dobInEpoch
                       )
                     )
-                  : "0"
+                  : "--"
               } / ${
                 invoiceData?.customerInfo?.appUserInfo.gender ||
                 objOrderData?.customerInfo?.appUserInfo?.gender
