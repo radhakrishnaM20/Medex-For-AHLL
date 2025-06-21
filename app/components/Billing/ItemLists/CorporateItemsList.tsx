@@ -953,7 +953,7 @@ const CorporateItemsList = ({
                           )}
 
                           {hidecancel === true ? (
-                            ApiData?.status === MedexOrderStatus.PENDING ||
+                            ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -999,7 +999,7 @@ const CorporateItemsList = ({
                             ) : (
                               <div className=" bg-gray-100"></div>
                             )
-                          ) : ApiData?.status === MedexOrderStatus.PENDING ||
+                          ) : ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1627,7 +1627,7 @@ const CorporateItemsList = ({
                               )}
 
                               {hidecancel === true ? (
-                                ApiData?.status === MedexOrderStatus.PENDING ||
+                                ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                                   ApiData?.status === MedexOrderStatus.CLOSED ||
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1681,7 +1681,7 @@ const CorporateItemsList = ({
                                   <div className="bg-gray-100"></div>
                                 )
                               ) : ApiData?.status ===
-                                MedexOrderStatus.PENDING ||
+                                MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                                 ApiData?.status === MedexOrderStatus.CLOSED ||
                                 ApiData?.status ===
                                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (

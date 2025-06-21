@@ -396,9 +396,9 @@ const CancelRemarksDialogBox = ({
                     </button>
                   </div>
                   <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    {Number(
+                    {(Number(
                       ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship
-                    ) === 100 || ApiData?.dueAmount > 0 ? (
+                    ) === 100 || Number(ApiData?.dueAmount) > 0) ? (
                       <>
                         <div className="grid grid-cols-2 gap-4 items-center">
                           {/* Reason for Cancellation */}
@@ -534,7 +534,7 @@ const CancelRemarksDialogBox = ({
                         <div className="grid grid-cols-2 gap-4 items-center">
                           {/* Refund Mode */}
                           <div className="grid grid-cols-2 gap-4 mt-2">
-                            {ApiData?.status !== MedexOrderStatus.SELFCREDIT && <div>
+                            {<div>
                               <label className="text-sm">
                                 Refund Mode{" "}
                                 <span className="text-red-600 pr-2">*</span>

@@ -121,7 +121,7 @@ function ApplyDiscount({
       discountId: DISCOUNT_TYPES.DISCRETIONARY
     }
   ]
-  if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
+  // if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
     let objService = {
       discountName: "Discretionary Service Wise",
       discountId: DISCOUNT_TYPES.SERVICE_WISE
@@ -130,7 +130,7 @@ function ApplyDiscount({
       // alert(apiSchemaData?.orderType);
       discountTypes.push(objService);
     }
-  }
+  // }
 
   console.log(apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
@@ -864,7 +864,7 @@ function ApplyDiscount({
         presentItem.customerAmount = 0;
       } else {
         presentItem.priceAfterDiscount = Number(presentItem?.priceAfterDiscount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
-        presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
+        // presentItem.sponsorshipAmount = Number(presentItem?.sponsorshipAmount) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
         presentItem.customerToPay = (Number(presentItem?.customerToPay) * (100 - Number(presentItem?.discountInfo?.discount)) / 100);
         presentItem.customerAmount = (Number(presentItem?.customerAmount) * (100 - Number(presentItem?.discountInfo?.discount)) / 100) * (Number(100 - Number(presentItem?.discountInfo?.discount)) / 100);
 

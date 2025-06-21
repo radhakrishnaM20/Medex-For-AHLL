@@ -220,6 +220,7 @@ const BillActionCenter = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
+
       const printScopes = userPreferences?.find(
         (AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.INVOICE_PRINTER_CONFIG);
       setDefaultFormat(printScopes?.preferenceInfo?.printerFormat);
@@ -239,6 +240,7 @@ const BillActionCenter = ({
         });
 
       } else if ((ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
+
         setCheckoutOption((prevVal: any) => {
           if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
             return prevVal; // If it already exists, return the previous state
@@ -643,14 +645,26 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForClosed);
     } else if (dueAmountForEmail > 0) {
-      tempApiData.status = MedexOrderStatus?.PENDING;
-      let changeLogForClosed: any = {
-        emailId: loggedInUser?.email,
-        status: MedexOrderStatus?.PENDING,
-        updatedAt: moment(new Date()).unix(),
-        updatedBy: loggedInUser?.resourceId,
-      };
-      changeLog.push(changeLogForClosed);
+      if (tempApiData?.orderCategory === MedexOrderStatus?.SELFCREDIT) {
+        tempApiData.status = MedexOrderStatus?.SELFCREDIT;
+        let changeLogForClosed: any = {
+          emailId: loggedInUser?.email,
+          status: MedexOrderStatus?.SELFCREDIT,
+          updatedAt: moment(new Date()).unix(),
+          updatedBy: loggedInUser?.resourceId,
+        };
+        changeLog.push(changeLogForClosed);
+      } else {
+        tempApiData.status = MedexOrderStatus?.PENDING;
+        let changeLogForClosed: any = {
+          emailId: loggedInUser?.email,
+          status: MedexOrderStatus?.PENDING,
+          updatedAt: moment(new Date()).unix(),
+          updatedBy: loggedInUser?.resourceId,
+        };
+        changeLog.push(changeLogForClosed);
+      }
+
     }
     tempApiData.totalAmount = ApiData?.totalAmount;
     tempApiData.totalAfterDiscount = ApiData?.totalAfterDiscount;
@@ -677,7 +691,7 @@ const BillActionCenter = ({
   const cancelPackage = async (e: any) => {
 
     if (
-      refundableAmountForEmail <= 0 && apiSchemaData?.status === MedexOrderStatus?.PENDING
+      refundableAmountForEmail <= 0 && (apiSchemaData?.status === MedexOrderStatus?.PENDING)
     ) {
       cancelOrderWithoutApproval();
       return;
@@ -3494,7 +3508,6 @@ const BillActionCenter = ({
 
                       </div>
                     ) : null}
-
 
                     {hidecancel &&
                       (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
