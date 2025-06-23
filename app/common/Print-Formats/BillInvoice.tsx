@@ -346,7 +346,6 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
 
   async function generatePDF(type: any, printInfo: any) {
     try {
-      console.log("Generating PDF for:", printInfo, type);
       const pageSize = type.split(" ")[0].toLowerCase();
       const orientation = type.split(" ")[1].toLowerCase();
       const {
@@ -391,10 +390,10 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               lineItem.batchInfo.expiryDate,
               lineItem.quantity,
               Number(lineItem.batchInfo.mrp).toFixed(2),
-              roundToTwo(lineItem.netValue),
+              roundToTwo(lineItem.netValue).toFixed(2),
               renderDiscountedAmount(lineItem, "qty"),
-              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
-              renderTax("tax", lineItem, "rate"),
+              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "0",
+              Number(renderTax("tax", lineItem, "rate")).toFixed(2),
               isFloat(Number(lineItem?.totalAfterDiscount))
                 ? Number(lineItem?.totalAfterDiscount).toFixed(2)
                 : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
@@ -409,8 +408,8 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               Number(lineItem.batchInfo.mrp).toFixed(2),
               roundToTwo(lineItem.netValue),
               renderDiscountedAmount(lineItem, "qty"),
-              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "--",
-              renderTax("tax", lineItem, "rate"),
+              lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "0",
+              Number(renderTax("tax", lineItem, "rate")).toFixed(2),,
               isFloat(Number(lineItem?.totalAfterDiscount))
                 ? Number(lineItem?.totalAfterDiscount).toFixed(2)
                 : Number(lineItem?.totalAfterDiscount) + ".00" || "0.00",
@@ -630,6 +629,13 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
             leftTableFinalY = doc.lastAutoTable.finalY;
           },
         });
+        let billDate = invoiceData?.createdAt > 0 ? invoiceData?.createdAt : objOrderData?.openInfo?.openedAt;
+        if (!invoiceData?.createdAt) {
+          let billGeneratedDateFilter = objOrderData?.changelog.filter((child: any) => child.status.includes("Bill No Generated"));
+          if (billGeneratedDateFilter && billGeneratedDateFilter.length > 0) {
+            billDate = billGeneratedDateFilter[0]?.updatedAt;
+          }
+        }
 
         autoTable(doc, {
           startY,
@@ -640,7 +646,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               "Bill No",
               `: ${objOrderData?.orderBillId ? objOrderData?.orderBillId : "--"}`,
             ],
-            ["Bill Date", `: ${invoiceData?.createdAt > 0 ? formatDateIST(invoiceData?.createdAt) : formatDateIST(objOrderData?.metaInfo.updatedAt)}` ],
+            ["Bill Date", `: ${formatDateIST(billDate)}` ],
             [
               "Ref Doctor",
               `: ${invoiceData?.referralInfo?.referralName ||
@@ -728,41 +734,46 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
 
         const summaryStartY = tableStartY;
 
-        // Amount Summary - Center aligned vertically to table
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
         doc.setFont("TitilliumWeb-SemiBold", "normal");
-        doc.text("Bill Amount:", rightColumnX, summaryStartY + 2);
 
-        doc.text(
-          `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`,
-          pageWidth - marginX,
-          summaryStartY + 2,
-          {
-            align: "right",
-          }
-        );
+        const summaryData = [
+          ["Bill Amount", `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`],
+          [
+            "Disc. Amount",
+            `${Number(
+              objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
+            ).toFixed(2)} /-`,
+          ],
+          ["Paid Amount", `${Number(objOrderData?.amountPaid).toFixed(2)} /-`],
+        ];
 
-        doc.text("Disc Amount:", rightColumnX, summaryStartY + 5);
-        doc.text(
-          `${Number(
-            objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
-          ).toFixed(2)} /-` || "0.00",
-          pageWidth - marginX,
-          summaryStartY + 5,
-          {
-            align: "right",
-          }
-        );
+        // Calculate max widths
+        let maxLabelWidth = 0;
+        let maxValueWidth = 0;
 
-        doc.text("Paid Amount:", rightColumnX, summaryStartY + 8);
-        doc.text(
-          `${Number(objOrderData.amountPaid).toFixed(2)} /-`,
-          pageWidth - marginX,
-          summaryStartY + 8,
-          {
+        summaryData.forEach(([label, value]) => {
+          maxLabelWidth = Math.max(maxLabelWidth, doc.getTextWidth(label));
+          maxValueWidth = Math.max(maxValueWidth, doc.getTextWidth(value));
+        });
+
+        // Total width of a row (label + small gap + value)
+        const gap = 3;
+        const valueX = pageWidth - marginX;
+        summaryData.forEach(([label, value], i) => {
+          const y = summaryStartY + 2 + i * 3; // vertical spacing
+
+          const labelX = valueX - maxValueWidth - gap - maxLabelWidth - 2; // 2px extra spacing before colon
+          const colonX = valueX - maxValueWidth - gap;
+
+          doc.text(label, labelX, y);
+          doc.text(":", colonX, y);
+          doc.text(value, valueX, y, {
             align: "right",
-          }
-        );
+          });
+        });
+
+
 
         doc.setFont("TitilliumWeb-Regular", "normal");
         doc.text(`In Words: ${number2text(Number(localTotalPaidAmount))}`, marginX, tableEndY + 3);
@@ -793,13 +804,13 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           2: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "HSN Code"
           3: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Batch"
           4: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Expiry"
-          5: { cellWidth: pageSize === "a5" ? 10 : 10, font: "TitilliumWeb-Regular" }, // "Qty"
-          6: { cellWidth: pageSize === "a5" ? 15 : 12, font: "TitilliumWeb-Regular" }, // "Rate"
-          7: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular" }, // "Gross Amt"
-          8: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular" }, // "Disc Amt"
-          9: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "GST %"
-          10: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular" }, // "Tax
-          11: { cellWidth: pageSize === "a5" ? 14 : 16, font: "TitilliumWeb-Regular" }, // "Net Value"
+          5: { cellWidth: pageSize === "a5" ? 10 : 10, font: "TitilliumWeb-Regular", halign: "center" }, // "Qty"
+          6: { cellWidth: pageSize === "a5" ? 15 : 12, font: "TitilliumWeb-Regular", halign: "right" }, // "Rate"
+          7: { cellWidth: pageSize === "a5" ? 18 : 18, font: "TitilliumWeb-Regular", halign: "right" }, // "Gross Amt"
+          8: { cellWidth: pageSize === "a5" ? 15 : 15, font: "TitilliumWeb-Regular", halign: "right" }, // "Disc Amt"
+          9: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular", halign: "right" }, // "GST %"
+          10: { cellWidth: pageSize === "a5" ? 14 : 14, font: "TitilliumWeb-Regular", halign: "right" }, // "Tax
+          11: { cellWidth: pageSize === "a5" ? 14 : 16, font: "TitilliumWeb-Regular", halign: "right" }, // "Net Value"
         },
         styles: {
           fontSize: pageSize === "a5" ? 6 : 8,
@@ -969,7 +980,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
     }
 
     if (res == "") {
-      res = "zero";
+      res = "Zero";
     }
     return res;
   }
