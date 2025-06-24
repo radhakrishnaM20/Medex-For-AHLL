@@ -406,30 +406,37 @@ function OpenBill() {
           setOpen(true);
           return;
         } else {
-          Router.push({
-            pathname: "../billing/corporatebill",
-            query: { orderId: contest?.orderId },
-          });
+          window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
+
+          // Router.push({
+          //   pathname: "../billing/corporatebill",
+          //   query: { orderId: contest?.orderId },
+          // });
         }
       } else {
-        Router.push({
-          pathname: "../billing/corporatebill",
-          query: { orderId: contest?.orderId },
-        });
+        window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
+
+        // Router.push({
+        //   pathname: "../billing/corporatebill",
+        //   query: { orderId: contest?.orderId },
+        // });
       }
     }
 
     if (MedexOrderType.RETAIL === contest?.orderType) {
-      Router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId },
-      });
+      window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
+
+      // Router.push({
+      //   pathname: "/billing/retailBill",
+      //   query: { orderId: contest?.orderId },
+      // });
     }
     if (MedexOrderType.CUSTOM === contest?.orderType) {
-      Router.push({
-        pathname: "../billing/viewCustomPage",
-        query: { orderId: contest?.orderId },
-      });
+      window.location.href = `/billing/viewCustomPage?orderId=${contest?.orderId}`;
+      // Router.push({
+      //   pathname: "../billing/viewCustomPage",
+      //   query: { orderId: contest?.orderId },
+      // });
     }
   };
 

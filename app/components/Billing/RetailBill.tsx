@@ -2105,37 +2105,18 @@ const RetailBill = () => {
   };
   console.log(apiSchemaData?.discountInfo, "ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
+    
     getData();
-    // partialAmountChange();
+    
   }, [
-    // loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    // orderId,
     router?.query?.leadId,
     router?.query?.orderId,
     queryId,
-    getScopes?.length,
-
+    getScopes?.length
   ]);
 
   useEffect(() => {
     (async () => {
-      // if (
-      //   router?.query?.print === "yes" &&
-      //   apiSchemaData?.status == MedexOrderStatus?.CLOSED
-      // ) {
-      //   window.open(
-      //     `/print/invoicePdf?orderId=${objOrderId}&authToken=${exchangeToken}`
-      //   )
-      //   let windowUrl = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/invoicePdf?orderId=${orderId}&authToken=${exchangeToken}`;
-
-      //   // const updateOrderInvoice = await ordersService.updateOrderInvoiceUrl(objOrderId, windowUrl);
-
-      //   localStorage.setItem("orderIdForPayments", objOrderId),
-      //     router.replace({
-      //       query: `orderId=${objOrderId}`,
-      //     });
-      // } else 
-
       if (
         router?.query?.print === "yes" &&
         apiSchemaData?.status == MedexOrderStatus?.PENDING
@@ -2196,15 +2177,6 @@ const RetailBill = () => {
       pathname: "../billing/pendingDiscountOrders",
     });
   };
-
-  // useEffect(() => {
-  //   // console.log(`apiSchemaData?.status`, apiSchemaData?.status)
-  //   if (apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.CANCELLED) {
-  //     if (objOrderId) {
-  //       // orderData(orderId)
-  //     };
-  //   }
-  // }, [objOrderId]);
 
   const getApprovalAuthorityForDiscount = async (orderId: any) => {
     // console.log("apiSchemaData getApprovalAuthorityForDiscount", apiSchemaData)
