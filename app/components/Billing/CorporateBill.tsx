@@ -50,12 +50,17 @@ import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
 import PrescribedDoctor from "./PrescribedDoctor";
 
-const BillActionCenter = dynamic(() => import("./BillActionCenter"), {
+const BillTotal = dynamic(() => import('./BillTotal'), {
+  loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
+  ssr:false
+});
+const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
-    return (
-      <p className="text-red-400">Action buttons are loading.Please wait...</p>
-    );
+    return setTimeout(() => {
+      (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
+    }, 5000);
   },
+  ssr:false
 });
 const CorporateBill = () => {
   const router = useRouter();
@@ -65,7 +70,8 @@ const CorporateBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  // console.log(loggedInUser, objOrderId, "loggedInUser");
+  
+  const [showActionCenter, setShowActionCenter] = useState(false);
 
   const apiSchemaFormat = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.clientId),
@@ -172,6 +178,15 @@ const CorporateBill = () => {
     discountMode: null,
   });
 
+  useEffect(() => {
+    
+    const timer = setTimeout(() => {
+      setShowActionCenter(true);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   // console.log(apiSchemaFormat, "Main Api Data With All Data ");
 
   const getData = async () => {
@@ -182,6 +197,7 @@ const CorporateBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    apiSchemaFormat.discountInfo = {};
     setSelectedAgreement(() => { });
     let amountPaid = 0;
     setTableItemData([]);
@@ -1957,7 +1973,7 @@ const CorporateBill = () => {
       </div>
       <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
-          {shown && (
+          {showActionCenter&& shown && (
             <Suspense fallback={<Loader1 />}>
               <BillActionCenter
                 ApiData={apiSchemaData}

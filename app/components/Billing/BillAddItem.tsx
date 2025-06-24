@@ -985,7 +985,7 @@ const BillAddItem = ({
           sponsorship: selectedAgreement?.sponsershipPercentage ? selectedAgreement?.sponsershipPercentage : selectedAgreement?.sponsorshipPercent,
         },
         packageCategory: items?.sku?.packageCategory,
-        isZenApplicable: items?.sku?.isZenApplicable
+        isZenApplicable: items?.sku?.isZenApplicable,
       };
       if (lineItemsSchema.isIncrementAllowed === true) {
         lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
