@@ -65,20 +65,24 @@ import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
-  loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) }
+  loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
+  ssr:false
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
     return setTimeout(() => {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
     }, 5000);
-  }
+  },
+  ssr:false
 });
 const RetailBill = () => {
   const router = useRouter();
   const queryId: any = router?.query?.visitId;
   let objOrderId: any = router?.query?.orderId;
-  let commanApprovalStatus = router.query?.commanApproval
+  let commanApprovalStatus = router.query?.commanApproval;
+
+  const [showActionCenter, setShowActionCenter] = useState(false);
 
   const [discretionaryPercentage, setDiscretionaryPercentage] =
     useState<any>(0);
@@ -190,6 +194,15 @@ const RetailBill = () => {
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
 
   useEffect(() => {
+    
+    const timer = setTimeout(() => {
+      setShowActionCenter(true);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     setShowButtons(!isApprovalRequested);
   }, [isApprovalRequested]);
 
@@ -207,6 +220,7 @@ const RetailBill = () => {
     apiSchemaFormat.lineItems = [];
     apiSchemaFormat.payments = [];
     apiSchemaFormat.status = "";
+    apiSchemaFormat.discountInfo = {};
     apiSchemaFormat.orderType = OrderType?.RETAIL;
     let amountPaid = 0;
     try {
@@ -1659,6 +1673,7 @@ const RetailBill = () => {
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {
               if (res?.data?.status === "Success") {
+                debugger;
                 apiSchemaData.checkoutId = res?.data?.checkoutId;
                 ordersService
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
@@ -1673,7 +1688,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.checkoutId
+                        res?.data?.data?.transactionKey
                       );
                       router.push(razorpayLink);
                     }
@@ -1804,7 +1819,7 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
-                // debugger
+                debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
@@ -2442,7 +2457,7 @@ const RetailBill = () => {
       <div className="flex flex-col h-screen">
         <div className="border-b">
           {
-            shown &&
+           showActionCenter&& shown &&
             <Suspense fallback={<Loader />}>
               <BillActionCenter
                 ApiData={apiSchemaData}
