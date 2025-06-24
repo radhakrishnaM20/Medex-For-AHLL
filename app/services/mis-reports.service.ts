@@ -9,7 +9,7 @@ class MISReportsService {
             let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableData`, payload);
             return result.data;
         } catch (error: any) {
-            console.log(error);
+            console.error(error);
             throw new Error(error);
         }
     }
@@ -19,7 +19,7 @@ class MISReportsService {
             let result: any = await axios.get(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/tableColumns/${payload}`);
             return result.data;
         } catch (error: any) {
-            console.log(error);
+            console.error(error);
             throw new Error(error);
         }
     }
@@ -29,7 +29,27 @@ class MISReportsService {
             let result:any = await axios.get(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/dateFilters/${payload}`);
             return result.data;
         } catch (error: any) {
-            console.log(error);
+            console.error(error);
+            throw new Error(error);
+        }
+    }
+
+    async getDoctorWiseReports(data: any) {
+        try {
+            let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/doctorWiseReport`,data);
+            return result.data;
+        } catch (error: any) {
+            console.error(error);
+            throw new Error(error);
+        }
+    }
+
+    async getServiceWiseReports(data: any) {
+        try {
+            let result: any = await axios.post(`${process.env.NEXT_PUBLIC_REPORTS_API}/reports/serviceWiseReport`,data);
+            return result.data;
+        } catch (error: any) {
+            console.error(error);
             throw new Error(error);
         }
     }

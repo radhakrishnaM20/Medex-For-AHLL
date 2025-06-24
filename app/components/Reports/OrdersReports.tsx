@@ -4,15 +4,12 @@ import React, { useEffect, useState } from "react";
 import router, { useRouter } from "next/router";
 import axios from "axios";
 import Loader from "../Billing/Loader";
-import { Combobox } from "@headlessui/react";
 import reportCongif from "../../services/reportConfig.service";
 import AlertMesseages from "../Billing/AlertMesseages";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import Model from "../Billing/model";
-import ReportsPopUp from "./reporstPopUp";
 import { DatePicker, Button, Select } from "antd";
-import { paginateIndex } from "../Billing/ReUsableFunctions";
 import "antd/dist/antd.css";
 import GenerateReportPopup from "./GenerateReportPopup";
 import hasuraService from "../../services/hasura.service";
@@ -23,18 +20,23 @@ import loggedInUser from "../../redux/slices/loggedInUser";
 import ordersService from "../../services/orders.service";
 import * as XLSX from "xlsx";
 import GenerateSummaryReportPopup from "./GenerateSummaryReportPopup";
-import { timeout } from "rxjs";
 import MISReportsService from "../../services/mis-reports.service";
-import { saveAs } from 'file-saver';  // Import FileSaver.js
-import blobService from "../../services/blob.service";
 import configService from "../../config";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import { registerTitilliumFont } from "../../public/fonts/TitilliumWeb";
+import { registerTitilliumSemiBoldFont } from "../../public/fonts/TitilliumWeb-Bold";
 
-const moment = require("moment");
+import * as moment from "moment";
+import { report } from "process";
+import { formatDateIST } from "../../utilities/commons";
 const { RangePicker } = DatePicker;
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
 }
+registerTitilliumFont();
+registerTitilliumSemiBoldFont();
 
 function OrdersReports() {
   const DEFAULT_DATE_RANGE: any = [
@@ -74,7 +76,11 @@ function OrdersReports() {
   const [facilityIDsForSummaryData, setFacilityIDsForSummaryData] =
     useState<any>([]);
   const DailySUmmaryReport = "Daily Summary";
-  const ResourcesReport = 'Resources Report';
+  const ResourcesReport = "Resources Report";
+  const customReports = [
+    { key: 1, label: "Doctor Wise Report" },
+    { key: 2, label: "Service Wise Report" },
+  ];
   const [selectedFacilityName, setSelectedFacilityName] = useState<any>();
   const [selectedFacilityId, setSelectedFacilityId] = useState<any>();
   const [summaryFacilityName, setSummaryFacilityName] = useState<any>();
@@ -88,7 +94,6 @@ function OrdersReports() {
       .endOf("day")
       .unix(), //DEFAULT_DATE_RANGE[1].unix(),
   });
-  // console.log("dateFiltersdateFilters1", dateFilters)
 
   const [query, setQuery] = useState("");
   const misReportsService = new MISReportsService();
@@ -143,7 +148,6 @@ function OrdersReports() {
   //   return parseDateFilter(filterValue);
   // };
 
-
   // const getTableColumns = (view_name) => {
   //   console.log(`reportName`, view_name, reportsData)
   //   // Find the report by name
@@ -175,22 +179,30 @@ function OrdersReports() {
       let dateArray: string[] = [];
       let availableFields: { name: string }[] = [];
 
-      if (queryData?.reporttype === "Financial" ) {//&& queryData?.reportname !== "Daily Summary"
-        let datefilters = await misReportsService.getDateFilters(queryData.reportname);
+      if (queryData?.reporttype === "Financial") {
+        //&& queryData?.reportname !== "Daily Summary"
+        let datefilters = await misReportsService.getDateFilters(
+          queryData.reportname
+        );
         datefilters = parseDateFilter(datefilters[0]);
         dateArray = processDateFilters(datefilters);
 
         setDateParams(dateArray);
 
-        if(queryData?.reportname !== "Daily Summary"){
-          const response = await misReportsService.getTableColumns(queryData.view_name);
+        if (queryData?.reportname !== "Daily Summary") {
+          const response = await misReportsService.getTableColumns(
+            queryData.view_name
+          );
           const toRemove = [];
-          
+
           availableFields = response
             .filter(
               (field) =>
                 !Array.from(toRemove).some((date) =>
-                  field.column_name.replace(/ /g, "_").toLowerCase().includes(date)
+                  field.column_name
+                    .replace(/ /g, "_")
+                    .toLowerCase()
+                    .includes(date)
                 )
             )
             .map((item) => ({ name: item.column_name }));
@@ -202,20 +214,29 @@ function OrdersReports() {
                 datefilter
                 reportname
               }
-            }`
-        }
-        let datefilters = await hasuraService.reports(dateQuery)
+            }`,
+        };
+        let datefilters = await hasuraService.reports(dateQuery);
 
         // const datefilters = await axios.post('http://localhost:8080/v1/graphql', dateQuery, { headers });
         // console.log("datefiltersdatefiltersdatefilters", queryData?.view_name)
-        const dateFields = datefilters?.data?.data?.ahll_reports_ahll_reports?.find((res) => res?.reportname === queryData?.view_name)
+        const dateFields =
+          datefilters?.data?.data?.ahll_reports_ahll_reports?.find(
+            (res) => res?.reportname === queryData?.view_name
+          );
         // console.log(`dateFields`, dateFields)
-        dateArray = dateFields?.datefilter?.trim().split(',');
-        dateArray = dateArray?.map(date => date.replace(/1$/, '').replace(/"/g, ''));
-        setDateParams(dateArray?.length ? dateArray : [])
+        dateArray = dateFields?.datefilter?.trim().split(",");
+        dateArray = dateArray?.map((date) =>
+          date.replace(/1$/, "").replace(/"/g, "")
+        );
+        setDateParams(dateArray?.length ? dateArray : []);
 
-        const response = await scmService.scmReports({ view_name: queryData.view_name });
-        availableFields = response?.data?.map((field: string) => ({ name: field }));
+        const response = await scmService.scmReports({
+          view_name: queryData.view_name,
+        });
+        availableFields = response?.data?.map((field: string) => ({
+          name: field,
+        }));
       }
 
       setAvailableFields(availableFields);
@@ -232,7 +253,7 @@ function OrdersReports() {
   // console.log(loading, "loading-123");
   const [selectedFacilityNameEnabled, setSelectedFacilityNameEnabled] =
     useState(false);
-  console.log(`dateParams`, dateParams)
+  console.log(`dateParams`, dateParams);
 
   const [facilitySelected, setFacilitySelected] = useState<any[]>([]);
   const [subStoreSelected, setSubStoreSelected] = useState<any[]>([]);
@@ -321,14 +342,14 @@ function OrdersReports() {
         return await fn();
       } catch (err) {
         if (i === retries - 1) throw err; // If last retry fails, throw the error
-        await new Promise(resolve => setTimeout(resolve, delay)); // Exponential backoff
+        await new Promise((resolve) => setTimeout(resolve, delay)); // Exponential backoff
       }
     }
   };
 
   async function downloadFile(response: any) {
     let fileName: any = response.url.split("medeblobcontainer/")[1];
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = response.url;
     link.download = fileName; // The name of the downloaded file
     link.click(); // T
@@ -356,7 +377,11 @@ function OrdersReports() {
             // )} }`;
             filters = {
               filters: {
-                [`${reportInfo?.view_name === "patientDetailsReport" ? "Current Patient Category" : "Center Name"}`]: [
+                [`${
+                  reportInfo?.view_name === "patientDetailsReport"
+                    ? "Current Patient Category"
+                    : "Center Name"
+                }`]: [
                   {
                     operator: "_in",
                     value: JSON.stringify(selectedFacilityName),
@@ -366,7 +391,9 @@ function OrdersReports() {
             };
           }
           if (reportInfo?.reporttype === "scm") {
-            condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
+            condition += `"Store": { "=": "${selectedFacilityName
+              .map((name) => `${name}`)
+              .join(",")}" }`;
 
             // selectedFacilityName.forEach((res) => {
             //     condition += `"=": ${JSON.stringify(res)} ,`;
@@ -386,36 +413,38 @@ function OrdersReports() {
             };
           }
           if (reportInfo?.reporttype === "scm") {
-            condition += `"Store": { "=": "${selectedFacilityName.map(name => `${name}`).join(",")}" }`;
+            condition += `"Store": { "=": "${selectedFacilityName
+              .map((name) => `${name}`)
+              .join(",")}" }`;
           }
         }
       }
 
       if (dateParamField) {
-        console.log(`dateParamField`, dateParamField)
+        console.log(`dateParamField`, dateParamField);
         const dateCondition =
           reportInfo?.reporttype === "Financial"
             ? (() => {
-              const fromDate = epochToStartDate(dateFilters?.from);
-              const toDate = epochToDate(dateFilters?.to);
-              const fieldName = dateParamField.trim().replace(/\s+/g, " ");
-              filters = {
-                ...filters,
-                rangeFilters: [
-                  {
-                    field: `${fieldName}1`,
-                    start: fromDate,
-                    end: toDate,
-                  },
-                ],
-              };
-              return ``;
-            })()
+                const fromDate = epochToStartDate(dateFilters?.from);
+                const toDate = epochToDate(dateFilters?.to);
+                const fieldName = dateParamField.trim().replace(/\s+/g, " ");
+                filters = {
+                  ...filters,
+                  rangeFilters: [
+                    {
+                      field: `${fieldName}1`,
+                      start: fromDate,
+                      end: toDate,
+                    },
+                  ],
+                };
+                return ``;
+              })()
             : (() => {
-              const fromDate = epochFromScmDate(dateFilters?.from);
-              const toDate = epochToScmDate(dateFilters?.to);
-              return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
-            })();
+                const fromDate = epochFromScmDate(dateFilters?.from);
+                const toDate = epochToScmDate(dateFilters?.to);
+                return `"${dateParamField.trim()}": { ">=" : "${fromDate}", "<=": "${toDate}" }`;
+              })();
 
         if (condition) {
           condition += ", ";
@@ -441,12 +470,14 @@ function OrdersReports() {
         };
 
         try {
-          response = await retryRequest(() => misReportsService.generateReport(payload));
+          response = await retryRequest(() =>
+            misReportsService.generateReport(payload)
+          );
           if (response) {
             // Check if response is a string (for text-based responses like errors)
-            if (typeof response === 'string') {
-              console.log('Response size (characters):', response.length);
-              console.log('Response preview:', response.substring(0, 100)); // First 100 characters
+            if (typeof response === "string") {
+              console.log("Response size (characters):", response.length);
+              console.log("Response preview:", response.substring(0, 100)); // First 100 characters
               setAlertMessage("Failed to generate report. Please try again.");
               setAlertMessageStatus(true);
               return;
@@ -458,16 +489,13 @@ function OrdersReports() {
               setAlertMessageStatus(true);
             }
           }
-
         } catch (error) {
-          console.error('Error during report generation:', error);
+          console.error("Error during report generation:", error);
           setAlertMessage("Failed to generate report. Please try again.");
           setAlertMessageStatus(true);
         }
-
-
-
-      } if (reportInfo?.reporttype === "scm") {
+      }
+      if (reportInfo?.reporttype === "scm") {
         let whereClause = condition ? condition : "";
         whereClause = `{${whereClause}}`;
 
@@ -580,7 +608,11 @@ function OrdersReports() {
     return moment.unix(epochTimestamp).format("DD-MM-YYYY");
   }
   function epochFromScmDate(epochTimestamp) {
-    return moment.unix(epochTimestamp).utc().add(7, 'hours').format("DD-MM-YYYY");
+    return moment
+      .unix(epochTimestamp)
+      .utc()
+      .add(7, "hours")
+      .format("DD-MM-YYYY");
   }
   function epochToDate(epochTimestamp) {
     const date = moment.unix(epochTimestamp);
@@ -693,7 +725,7 @@ function OrdersReports() {
       // for select all option adding in dropdown purpose
       const isSelectAllExist = facilityNames.includes("Select All");
       if (!isSelectAllExist) {
-        facilityNames.unshift("Select All")
+        facilityNames.unshift("Select All");
       }
       setAssignedFacilityNameToUser(facilityNames);
 
@@ -714,7 +746,7 @@ function OrdersReports() {
       const data = await scmService.scmEmpCareCenterData({ emp_email });
       const isSelectAllExist = data.data.includes("Select All");
       if (!isSelectAllExist) {
-        data.data.unshift("Select All")
+        data.data.unshift("Select All");
       }
       setAssignedFacilityNameToUser(data?.data);
       if (data?.data?.length === 1) {
@@ -753,7 +785,7 @@ function OrdersReports() {
       setFacilityIDsForSummaryData(() => finalData?.data?.data);
       setOpenDialogBoxForSummary(true);
       setLoading(() => false);
-    } else {
+    } else if (reportName === ResourcesReport) {
       let fieldsList = availableFields.map((item: any) => item.name);
       setSelectedFields(fieldsList);
       await generateReport();
@@ -784,6 +816,336 @@ function OrdersReports() {
     setOpen(true);
     setFavouriteName("");
   };
+
+  function generateDocReport(
+    doctorData: any,
+    filters: any,
+    facilityNames: any[],
+    reportName: string
+  ) {
+    const doc = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+      floatPrecision: 16,
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const paddingX = 8;
+    const usableWidth = pageWidth - 2 * paddingX;
+    doc.setFontSize(12);
+    doc.setFont("TitilliumWeb-SemiBold", "bold");
+    doc.text(reportName, usableWidth / 2 - 10, 8);
+    doc.line(10, 10, pageWidth - 10, 10);
+    doc.setFontSize(8);
+    doc.setFont("TitilliumWeb-Regular", "normal");
+    let y = 13;
+    const maxWidth = 190;
+    const labelFacility = "Facilities: ";
+    const valueFacility = facilityNames.join(", ").replace("Select All", "");
+
+    const labelDate = "Dates: ";
+    const valueDate = `${formatDateIST(filters.fromDate)} to ${formatDateIST(
+      filters.toDate
+    )}`;
+
+    // 1. Split the full facility text into lines
+    const facilityLines = doc.splitTextToSize(
+      valueFacility,
+      maxWidth - doc.getTextWidth(labelFacility)
+    );
+
+    // 2. Render each line with bold + normal styles
+    doc.setFontSize(8);
+    facilityLines.forEach((line, idx) => {
+      const isFirst = idx === 0;
+      const lineY = y + idx * 3;
+
+      if (isFirst) {
+        doc.setFont("TitilliumWeb-SemiBold", "bold");
+        doc.text(labelFacility, paddingX + 2, lineY);
+
+        doc.setFont("TitilliumWeb-Regular", "normal");
+        doc.text(line, paddingX + 2 + doc.getTextWidth(labelFacility), lineY);
+      } else {
+        doc.setFont("TitilliumWeb-Regular", "normal");
+        doc.text(line, paddingX + 2, lineY);
+      }
+    });
+
+    y += facilityLines.length * 3;
+
+    // 3. Render Dates (always on one line, so easier)
+    doc.setFont("TitilliumWeb-SemiBold", "bold");
+    doc.text(labelDate, paddingX + 2, y + 1);
+
+    doc.setFont("TitilliumWeb-Regular", "normal");
+    doc.text(valueDate, paddingX + 2 + doc.getTextWidth(labelDate), y + 1);
+
+    doc.line(10, y + 3, pageWidth - 10, y + 3);
+
+    let currentY = y + 6;
+
+    const allRows = [];
+    const doctorRowStarts: number[] = [];
+    if (reportName === "Doctor Wise Report") {
+      doctorData.forEach((doctor) => {
+        const chargeHeads = doctor.chargeHeads || [];
+
+        let uniqueVisits = 0;
+        let grossTotal = 0;
+        let discountTotal = 0;
+        let netTotal = 0;
+        let countTotal = 0;
+
+        const startIndex = allRows.length;
+
+        chargeHeads.forEach((ch, index) => {
+          allRows.push([
+            index === 0 ? doctor.doctorName : "", // only once
+            ch.chargeHead,
+            ch.uniqueVisits ?? "-",
+            ch.grossAmount.toFixed(2),
+            ch.discountAmount.toFixed(2),
+            ch.netAmount.toFixed(2),
+            ch.count,
+          ]);
+          grossTotal += ch.grossAmount;
+          discountTotal += ch.discountAmount;
+          netTotal += ch.netAmount;
+          countTotal += ch.count;
+          uniqueVisits += ch.uniqueVisits || 0;
+        });
+
+        allRows.push([
+          "",
+          "Total",
+          uniqueVisits,
+          grossTotal.toFixed(2),
+          discountTotal.toFixed(2),
+          netTotal.toFixed(2),
+          countTotal,
+        ]);
+
+        doctorRowStarts.push(startIndex);
+      });
+
+      autoTable(doc, {
+        startY: currentY,
+        margin: { left: 8, right: 8 },
+        tableWidth: usableWidth,
+        head: [
+          [
+            "Doctor Name",
+            "Charge Head",
+            "Unique Visits",
+            "Gross Amount",
+            "Discount Amount",
+            "Net Amount",
+            "Count",
+          ],
+        ],
+        body: allRows,
+        theme: "grid",
+        styles: {
+          fontSize: 8,
+          cellPadding: 1,
+          font: "TitilliumWeb-Regular",
+          lineColor: 0.1,
+          lineWidth: 0.1,
+          textColor: [0, 0, 0],
+        },
+        headStyles: {
+          font: "TitilliumWeb-SemiBold",
+          fontStyle: "bold",
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          halign: "left",
+        },
+        columnStyles: {
+          0: { halign: "left", fontStyle: "bold" },
+          1: {
+            halign: "left",
+            fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold",
+            textColor: [0, 0, 0],
+          },
+          2: { halign: "center" },
+          3: { halign: "right" },
+          4: { halign: "right" },
+          5: { halign: "right" },
+          6: { halign: "center" },
+        },
+        showHead: "everyPage",
+        didParseCell: function (data) {
+          const colIndex = data.column.index;
+          const rowIndex = data.row.index;
+
+          const isDoctorStartRow = doctorRowStarts.includes(rowIndex);
+          const isTotalRow = data.row.raw[1] === "Total";
+          const isDoctorTotalRow =
+            isTotalRow && doctorRowStarts.includes(rowIndex - 1);
+
+          if (data.section === "body") {
+            if (colIndex === 0) {
+              if (isDoctorTotalRow) {
+                // Doctor total row: show bottom line
+                data.cell.styles.lineWidth = {
+                  top: 0,
+                  right: 0,
+                  bottom: 0.1,
+                  left: 0.1,
+                };
+              } else if (!isDoctorStartRow) {
+                // Blank doctor cell in-between: no borders
+                data.cell.styles.lineWidth = {
+                  top: 0,
+                  right: 0,
+                  bottom: 0.1,
+                  left: 0.1,
+                };
+                data.cell.text = "";
+              }
+            }
+
+            // Make all total row cells bold
+            if (isTotalRow) {
+              data.cell.styles.fontStyle = "bold";
+            }
+          }
+        },
+      });
+    } else {
+      doctorData.forEach((doctor) => {
+        const chargeHeads = doctor.subGroups || [];
+
+        let uniqueVisits = 0;
+        let grossTotal = 0;
+        let discountTotal = 0;
+        let netTotal = 0;
+        let countTotal = 0;
+
+        const startIndex = allRows.length;
+
+        chargeHeads.forEach((ch, index) => {
+          allRows.push([
+            index === 0 ? doctor.groupName : "", // only once
+            ch.subGroupName,
+            ch.uniqueVisits ?? "-",
+            ch.netValue.toFixed(2),
+            ch.discountAmount.toFixed(2),
+            ch.totalAfterDiscount.toFixed(2),
+            ch.itemCount,
+          ]);
+          grossTotal += ch.netValue;
+          discountTotal += ch.discountAmount;
+          netTotal += ch.totalAfterDiscount;
+          countTotal += ch.itemCount;
+          uniqueVisits += ch.uniqueVisits || 0;
+        });
+
+        allRows.push([
+          "",
+          "Total",
+          uniqueVisits,
+          grossTotal.toFixed(2),
+          discountTotal.toFixed(2),
+          netTotal.toFixed(2),
+          countTotal,
+        ]);
+
+        doctorRowStarts.push(startIndex);
+      });
+
+      autoTable(doc, {
+        startY: currentY,
+        margin: { left: 8, right: 8 },
+        tableWidth: usableWidth,
+        head: [
+          [
+            "Service Group",
+            "Service Sub Group",
+            "Unique Visits",
+            "Gross Amount",
+            "Discount Amount",
+            "Net Amount",
+            "Count",
+          ],
+        ],
+        body: allRows,
+        theme: "grid",
+        styles: {
+          fontSize: 8,
+          cellPadding: 1,
+          font: "TitilliumWeb-Regular",
+          lineColor: 0.1,
+          textColor: [0, 0, 0],
+          lineWidth: 0.1,
+        },
+        headStyles: {
+          font: "TitilliumWeb-SemiBold",
+          fontStyle: "bold",
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          halign: "left",
+        },
+        columnStyles: {
+          0: { halign: "left", fontStyle: "bold" },
+          1: {
+            halign: "left",
+            fontStyle: "bold",
+            font: "TitilliumWeb-SemiBold",
+            textColor: [0, 0, 0],
+          },
+          2: { halign: "center" },
+          3: { halign: "right" },
+          4: { halign: "right" },
+          5: { halign: "right" },
+          6: { halign: "center" },
+        },
+        showHead: "everyPage",
+        didParseCell: function (data) {
+          const colIndex = data.column.index;
+          const rowIndex = data.row.index;
+
+          const isDoctorStartRow = doctorRowStarts.includes(rowIndex);
+          const isTotalRow = data.row.raw[1] === "Total";
+          const isDoctorTotalRow =
+            isTotalRow && doctorRowStarts.includes(rowIndex - 1);
+
+          if (data.section === "body") {
+            if (colIndex === 0) {
+              if (isDoctorTotalRow) {
+                // Doctor total row: show bottom line
+                data.cell.styles.lineWidth = {
+                  top: 0,
+                  right: 0,
+                  bottom: 0.1,
+                  left: 0.1,
+                };
+              } else if (!isDoctorStartRow) {
+                // Blank doctor cell in-between: no borders
+                data.cell.styles.lineWidth = {
+                  top: 0,
+                  right: 0,
+                  bottom: 0.1,
+                  left: 0.1,
+                };
+                data.cell.text = "";
+              }
+            }
+
+            // Make all total row cells bold
+            if (isTotalRow) {
+              data.cell.styles.fontStyle = "bold";
+            }
+          }
+        },
+      });
+    }
+
+    doc.save(`${reportName.replaceAll(" ", "_")}_${new Date()}.pdf`);
+  }
 
   const clearFilter = () => {
     setReportName("");
@@ -818,24 +1180,29 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setFacilitySelected(assignedFacilityNameToUser);
       setSelectedFacilityName(assignedFacilityNameToUser);
-      let assignedFacilityIDs = loggedInUser?.facilities?.map((item: any) => item.facilityId);
+      let assignedFacilityIDs = loggedInUser?.facilities?.map(
+        (item: any) => item.facilityId
+      );
       setSelectedFacilityId(assignedFacilityIDs);
       facilityData = assignedFacilityNameToUser;
-    }
-    else if (value.length === assignedFacilityNameToUser.length) {
+    } else if (value.length === assignedFacilityNameToUser.length) {
       setFacilitySelected(value);
       setSelectedFacilityName(assignedFacilityNameToUser);
       setSelectedFacilityId(assignedFacilityIDsToUser);
       facilityData = assignedFacilityNameToUser;
     } else {
-      facilityData = assignedFacilityNameToUser?.filter((item: any, index: number) => value.includes(index + 1));
-      let facilityIds = loggedInUser?.facilities?.filter((item: any, index: number) => facilityData.includes(item.facilityName));
+      facilityData = assignedFacilityNameToUser?.filter(
+        (item: any, index: number) => value.includes(index + 1)
+      );
+      let facilityIds = loggedInUser?.facilities?.filter(
+        (item: any, index: number) => facilityData.includes(item.facilityName)
+      );
       facilityIds = facilityIds?.map((item: any) => item?.facilityId);
       setSelectedFacilityId(facilityIds);
       if (facilityData && facilityData.length) {
         setFacilitySelected(value);
       } else {
-        setFacilitySelected([])
+        setFacilitySelected([]);
       }
       setSelectedFacilityName(facilityData);
     }
@@ -844,18 +1211,18 @@ function OrdersReports() {
       if (facilityData && facilityData.length > 0) {
         let body = {
           emp_email: loggedInUser?.email,
-          care_centername: facilityData
-        }
-        let response = await scmService.scmEmpStoreData(body)
-        let scmSubStoreData = ["Select All"]
+          care_centername: facilityData,
+        };
+        let response = await scmService.scmEmpStoreData(body);
+        let scmSubStoreData = ["Select All"];
         if (response && response?.data) {
           for (let key in response?.data) {
-            scmSubStoreData.push(...response?.data[key])
+            scmSubStoreData.push(...response?.data[key]);
           }
         }
         setSubStores(scmSubStoreData);
       } else {
-        setSubStoreSelected([])
+        setSubStoreSelected([]);
       }
       // setSubStores(response?.data?.[selectedValue])
     }
@@ -866,20 +1233,64 @@ function OrdersReports() {
     if (value.length > assignedFacilityNameToUser.length || value.includes(1)) {
       setSubStoreSelected(assignedFacilityNameToUser);
       setSelectedFacilityName(subStores);
-    }
-    else if (value.length === subStores.length) {
+    } else if (value.length === subStores.length) {
       setSubStoreSelected(value);
       setSelectedFacilityName(subStores);
     } else {
-      let data: any = subStores.filter((item: any, index: number) => value.includes(index + 1));
-      if (data && data.length)
-        setSubStoreSelected(value);
-      else
-        setSubStoreSelected([])
+      let data: any = subStores.filter((item: any, index: number) =>
+        value.includes(index + 1)
+      );
+      if (data && data.length) setSubStoreSelected(value);
+      else setSubStoreSelected([]);
       setSelectedFacilityName(data);
     }
-    console.log(`value`, value)
+    console.log(`value`, value);
   };
+
+  async function generateDoctorAndServiceReport() {
+    let filters = {};
+    if (selectedFacilityId) {
+      filters["facilityId"] = Array.isArray(selectedFacilityId)
+        ? selectedFacilityId
+        : selectedFacilityId
+        ? [selectedFacilityId]
+        : [];
+    }
+    if (dateParamField) {
+      filters["fromDate"] = dateFilters?.from;
+      filters["toDate"] = dateFilters?.to;
+    }
+    if (reportName === "Doctor Wise Report") {
+      let reportsData = await misReportsService.getDoctorWiseReports(filters);
+      if (reportsData?.data?.length === 0) {
+        setAlertMessage("No Data found to generate report.");
+        setAlertMessageStatus(true);
+      } else {
+        generateDocReport(
+          reportsData?.data || [],
+          filters,
+          selectedFacilityName,
+          reportName
+        );
+      }
+    } else if (reportName === "Service Wise Report") {
+      let reportsData = await misReportsService.getServiceWiseReports(filters);
+      if (reportsData?.data?.length === 0) {
+        setAlertMessage("No Data found to generate report.");
+        setAlertMessageStatus(true);
+      } else {
+        generateDocReport(
+          reportsData?.data || [],
+          filters,
+          selectedFacilityName,
+          reportName
+        );
+      }
+    } else {
+      setAlertMessage("Please select a valid report type.");
+      setAlertMessageStatus(true);
+    }
+  }
 
   return (
     <div>
@@ -972,44 +1383,52 @@ function OrdersReports() {
                 </select>
               </div>
             ) : null} */}
-            {reportSelected && reportName !== ResourcesReport ?
-              <div className='flex flex-col mt-2' id="reportFacilitySelect">
-                <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">Select Facility</legend>
+            {reportSelected && reportName !== ResourcesReport ? (
+              <div className="flex flex-col mt-2" id="reportFacilitySelect">
+                <legend className="text-left text-sm font-lg text-gray-900 text-base font-bold">
+                  Select Facility
+                </legend>
                 <Select
                   mode="multiple"
                   showSearch
                   optionFilterProp="children"
-                  filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}
+                  filterOption={(input, option: any) =>
+                    (option?.label.toLowerCase() ?? "").includes(
+                      input.toLowerCase()
+                    )
+                  }
                   placeholder="Please select facility"
                   value={facilitySelected}
-                  className='rounded-md relative pt-1 w-60'
+                  className="rounded-md relative pt-1 w-60"
                   onChange={handleFacilityChange}
-                  maxTagCount='responsive'
-                  options={assignedFacilityNameToUser?.map((user: string, index: number) => {
-                    return { label: user, value: index + 1 }
-                  })}
+                  maxTagCount="responsive"
+                  options={assignedFacilityNameToUser?.map(
+                    (user: string, index: number) => {
+                      return { label: user, value: index + 1 };
+                    }
+                  )}
                 />
-              </div> : null
-            }
-            {reportInfo?.reporttype === "scm" ?
+              </div>
+            ) : null}
+            {reportInfo?.reporttype === "scm" ? (
               <div className="sm:col-span-1 mt-2 ml-4">
-                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">Select Stores</legend>
+                <legend className="text-left text-sm font-lg text-gray-900  text-base font-bold">
+                  Select Stores
+                </legend>
                 <Select
                   mode="multiple"
                   placeholder="Please select sub stores"
                   value={subStoreSelected}
-                  className='rounded-md pt-1 w-60'
+                  className="rounded-md pt-1 w-60"
                   onChange={handleSubStoreChange}
-                  maxTagCount='responsive'
+                  maxTagCount="responsive"
                   options={subStores?.map((res: string, index: number) => {
-                    return { label: res, value: index + 1 }
+                    return { label: res, value: index + 1 };
                   })}
                   autoAdjustOverflow={true}
                 />
-              </div> : null
-            }
-
-
+              </div>
+            ) : null}
           </div>
 
           <div className="flex justify-left">
@@ -1105,7 +1524,6 @@ function OrdersReports() {
               </>
             ) : null}
 
-
             {reportSelected ? (
               <div>
                 <legend className="text-left pt-2 text-sm font-md text-gray-700 text-base font-bold leading-6">
@@ -1143,7 +1561,9 @@ function OrdersReports() {
               >
                 Reset Filters
               </button>
-              {selectedFields?.length > 0 && facilitySelected?.length > 0 && dateParamField ? (
+              {selectedFields?.length > 0 &&
+              facilitySelected?.length > 0 &&
+              dateParamField ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1159,7 +1579,32 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {(reportName === DailySUmmaryReport && selectedFacilityName?.length > 0) || (reportName === ResourcesReport) ? (
+              {customReports.some((item: any) => item.label === reportName) &&
+              facilitySelected?.length > 0 &&
+              dateParamField ? (
+                loading ? (
+                  <Loader loading={loading} />
+                ) : (
+                  <>
+                    <div className="ml-auto">
+                      <button
+                        onClick={generateDoctorAndServiceReport}
+                        className="ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
+                      >
+                        Generate{" "}
+                        {
+                          customReports.find(
+                            (item: any) => item.label === reportName
+                          ).label
+                        }
+                      </button>
+                    </div>
+                  </>
+                )
+              ) : null}
+              {(reportName === DailySUmmaryReport &&
+                selectedFacilityName?.length > 0) ||
+              reportName === ResourcesReport ? (
                 loading ? (
                   <Loader loading={loading} />
                 ) : (
@@ -1169,7 +1614,12 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate {reportName === DailySUmmaryReport ? "Summary" : "Resources"} Report
+                        Generate{" "}
+                        {
+                          customReports.find(
+                            (item: any) => item.label === reportName
+                          ).label
+                        }
                       </button>
                     </div>
                   </>
