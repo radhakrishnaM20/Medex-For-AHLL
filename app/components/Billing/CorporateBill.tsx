@@ -1,7 +1,7 @@
 //@ts-nocheck
 import { useState, Suspense } from "react";
 import ItemsList from "./ItemsList";
-import BillTotal from "./BillTotal";
+// import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
