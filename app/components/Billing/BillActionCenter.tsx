@@ -1137,6 +1137,7 @@ const BillActionCenter = ({
         setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
         setLoading(false);
+        setCleardiscountButtonDisbale(() => false);
         return;
       }
     }
@@ -1144,6 +1145,7 @@ const BillActionCenter = ({
       setAlertMessage('Please Select Referral Type');
       setAlertMessageStatus(true);
       setLoading(false);
+      setCleardiscountButtonDisbale(() => false);
       return;
     }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
@@ -1151,6 +1153,7 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
+        setCleardiscountButtonDisbale(() => false);
         return;
       }
     }
@@ -1178,6 +1181,7 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       setAlertMessage("Please Upload The Documents");
       setLoading(false);
+      setCleardiscountButtonDisbale(() => false);
     } else {
       let objApproval: any = null
       if (
@@ -1199,6 +1203,7 @@ const BillActionCenter = ({
           );
           setOpen(true);
           setLoading(false);
+          setCleardiscountButtonDisbale(() => false);
           return;
         }
       }

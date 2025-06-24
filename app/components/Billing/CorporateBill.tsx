@@ -315,7 +315,7 @@ const CorporateBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.prescribedInfo = {};
-        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
         setSelectedAgreement({ ...medexOrder?.agreementInfo });
@@ -2213,12 +2213,12 @@ const CorporateBill = () => {
                     setItemSelectedForValueTransfer
                   }
                   setShown={setShown}
-                  setServiceWiseDiscount={setServiceWiseDiscount}
                   serviceWiseDiscount={serviceWiseDiscount}
                   discretionaryPercentage={discretionaryPercentage}
                   setDiscretionaryPercentage={setDiscretionaryPercentage}
                   discretionaryDiscountable={discretionaryDiscountable}
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                  discountApprover={discountApprover}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
 

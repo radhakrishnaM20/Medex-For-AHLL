@@ -93,11 +93,7 @@ function ApplyDiscount({
   const [selectedDiscountType, setSelectedDiscountType] = useState("");
   const [selectedDiscountPercentageType, setSelectedDiscountPercentageType] = useState("");
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
-  // const discretionaryDiscountApprovers=
-  // [{name:'Nitesh',email:"niteshtagadghar3@gmail.com"},
-  //  {name:'Ravi',email:"ravi@gmail.com"},
-  //  {name:'RK',email:"radhaKrishna@gmail.com"}
-  // ]
+  
 
   const discretionaryPercentageRef = useRef(null);
 
@@ -164,6 +160,7 @@ function ApplyDiscount({
     setDiscountApprover()
     setSelectedItem("")
     setDiscountInfo({})
+    setCleardiscountButtonDisbale(() => false);
     setApiSchemaData(() => apiSchemaData)
 
     setServiceWiseDiscount((objDisc: any) => ({ ...objDisc, serviceWiseType: selectedDiscountType, discountMode: e.target.value }));
