@@ -576,7 +576,7 @@ function ApplyDiscount({
     tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planCategory ? planInfo?.data?.discountPlan?.planCategory : planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.planId = planInfo?.data?.discountPlan?.planId;
     tempDiscountInfo.planName = planInfo?.data?.discountPlan?.planName;
-    // tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
+    tempDiscountInfo.planCategory = planInfo?.data?.discountPlan?.planName;
     tempDiscountInfo.discountRules = planInfo?.data?.discountPlan?.discountRules;
     if (tempDiscountInfo?.isApprovalRequired === true) {
       tempDiscountInfo.discountStatus = DiscountStatus.pending;
@@ -636,8 +636,6 @@ function ApplyDiscount({
               res?.priceAfterDiscount
             );
 
-            // setTableItemData([...tempTableItemData]);
-            // console.log("tempTableItemData", tempTableItemData);
           }
           else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
             // console.log(res, "discount in rupees")
@@ -725,7 +723,7 @@ function ApplyDiscount({
     });
 
     let objPerntg = 0;
-    if (serviceWiseDiscount?.serviceWiseType !== "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+    if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
 
       let activeLineItemsSum = tableItemData?.reduce(function (
         accumulator: any,
@@ -740,11 +738,11 @@ function ApplyDiscount({
       objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum))) * 100;
       setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
       setDiscretionaryDiscountable(() => discretionaryDiscountable);
-    } else if (serviceWiseDiscount?.serviceWiseType !== "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+    } else if (serviceWiseDiscount?.serviceWiseType ===DiscountApplyingAs?.DiscretionaryDiscount  && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
       setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
       setDiscretionaryDiscountable(() => discretionaryDiscountable);
     }
-    else if (serviceWiseDiscount?.serviceWiseType === "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+    else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
       let objServiceWiseItemsSum = tableItemData?.reduce(function (
         accumulator: any,
         item: any,
@@ -758,7 +756,7 @@ function ApplyDiscount({
       console.log(tableItemData, objPerntg, objServiceWiseItemsSum, apiSchemaData?.totalAmount, discretionaryPercentage, discretionaryDiscountable, "discretionaryDiscountablediscretionaryDiscountable");
       setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
       setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
-    } else if (serviceWiseDiscount?.serviceWiseType === "SERVICE_WISE" && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+    } else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
       let objServiceWiseItemsSum = tableItemData?.reduce(function (
         accumulator: any,
         item: any,
@@ -772,7 +770,6 @@ function ApplyDiscount({
       setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
       setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
     }
-
 
 
     let tempApproverListWithCount: any = [];

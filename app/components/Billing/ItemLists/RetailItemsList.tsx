@@ -512,37 +512,6 @@ const RetailItemsList = ({
         contest.discountInfo = discountInfo;
         return;
 
-        //#region 
-
-        // contest.serviceWiseAmount = 0;
-        // tableItemData?.forEach((items: any) => {
-        //   if (
-        //     items?.itemId === contest?.itemId &&
-        //     items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
-        //   ) {
-
-        //     let objCalculatePercentage = Number(Number(contest.serviceWiseAmount) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
-
-        //     let discountInfo: any = {
-        //       isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
-        //       discountType: DiscountType?.PERCENTAGE,
-        //       discount: Number(objCalculatePercentage?.toFixed(4)),
-        //       discountRule: {
-        //         applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
-        //         applicableToId: contest?.itemId,
-        //         applicableTo: contest?.itemName,
-        //         discountType: DiscountType?.PERCENTAGE,
-        //         discountValue: Number(objCalculatePercentage?.toFixed(4)),
-        //         priority: 1
-        //       }
-        //     }
-        //     items.serviceWiseAmount = contest.serviceWiseAmount;
-        //     items.discountInfo = discountInfo;
-        //   }
-        // });
-        // return;
-        //#endregion
-
       } else {
         tableItemData?.forEach((items: any) => {
           if (

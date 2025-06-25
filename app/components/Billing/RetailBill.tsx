@@ -66,7 +66,7 @@ import dynamic from "next/dynamic";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
-  ssr:false
+  ssr: false
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
@@ -74,7 +74,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
     }, 5000);
   },
-  ssr:false
+  ssr: false
 });
 const RetailBill = () => {
   const router = useRouter();
@@ -194,7 +194,7 @@ const RetailBill = () => {
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
 
   useEffect(() => {
-    
+
     const timer = setTimeout(() => {
       setShowActionCenter(true);
     }, 3000);
@@ -397,7 +397,7 @@ const RetailBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -1658,7 +1658,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1748,7 +1748,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.checkoutId
+                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1778,7 +1778,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.checkoutId
+                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1819,7 +1819,7 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
-                debugger
+                // debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
@@ -1885,7 +1885,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1928,7 +1928,7 @@ const RetailBill = () => {
           apiSchemaData?.orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
-  
+
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true)
@@ -2105,9 +2105,9 @@ const RetailBill = () => {
   };
   console.log(apiSchemaData?.discountInfo, "ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
-    
+
     getData();
-    
+
   }, [
     router?.query?.leadId,
     router?.query?.orderId,
@@ -2429,7 +2429,7 @@ const RetailBill = () => {
       <div className="flex flex-col h-screen">
         <div className="border-b">
           {
-           showActionCenter&& shown &&
+            showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
               <BillActionCenter
                 ApiData={apiSchemaData}

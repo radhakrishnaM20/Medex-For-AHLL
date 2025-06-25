@@ -385,11 +385,11 @@ const CorporateItemsList = ({
   console.log(serviceWiseDiscount, ApiData?.discountInfo, "serviceWiseDiscountserviceWiseDiscount");
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
-    // setAuthorityApproverForDiscretionary(()=>"");
+
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
-    debugger;
+
     contest.serviceWiseAmount = val ? val : 0;
     if (val) {
       if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount))) {
@@ -418,7 +418,7 @@ const CorporateItemsList = ({
             items?.itemId === contest?.itemId &&
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
-            debugger;
+
             let objCalculatePercentage = Number(Number(val) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
 
             let discountInfo: any = {
@@ -436,7 +436,7 @@ const CorporateItemsList = ({
             }
             items.serviceWiseAmount = contest.serviceWiseAmount;
             items.discountInfo = discountInfo;
-          } else {
+          } else if (items?.itemId === contest?.itemId) {
             debugger;
             let unitPrice = Number(contest?.unitPrice ?? 0);
             let taxAmount = Number(contest?.taxAmount ?? 0);
@@ -490,7 +490,7 @@ const CorporateItemsList = ({
           items.serviceWiseAmount = 0;
           items.discountInfo = discountInfo;
         }
-        else {
+        else if (items?.itemId === contest?.itemId) {
 
           let discountInfo: any = {
             isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,

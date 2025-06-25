@@ -1154,7 +1154,7 @@ const CorporateBill = () => {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId,
                       "",
-                      res?.data?.checkoutId
+                      res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
                     );
                     router.push(razorpayLink);
                   }
@@ -1263,7 +1263,7 @@ const CorporateBill = () => {
                             apiSchemaData?.customerInfo?.appUserId,
                             apiSchemaData?.customerInfo?.appUserId,
                             "",
-                            res?.data?.checkoutId
+                            res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
                           );
                         router.push(razorpayLink);
                       }
