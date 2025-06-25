@@ -1259,6 +1259,7 @@ function OrdersReports() {
         : [];
     }
     if (dateParamField) {
+      filters["dateField"] = dateParamField.trim() === "Bill Open Date" ? "openInfo.openedAt" : "closedInfo.closedAt";
       filters["fromDate"] = dateFilters?.from;
       filters["toDate"] = dateFilters?.to;
     }
