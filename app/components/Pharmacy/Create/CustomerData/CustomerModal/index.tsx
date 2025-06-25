@@ -75,19 +75,6 @@ const CustomerModal = ({
 
   async function handleAsTempCustomer() {
     setShowUserModal(true);
-    // let payload: any = {
-    //   mobileNumber: modalState?.searchInput,
-    //   firstName: modalState?.searchInput,
-    //   lastName: "",
-    //   salutation: "",
-    //   gender: "",
-    //   dateOfBirth: "",
-    //   dobInEpoch: "",
-    //   addressInfo: {},
-    //   facilityInfo: { ...decodedTokenInfo.facility },
-    // };
-    // let result: any = await pharmacyUsersService.addNewUser(payload);
-    // appDispatch(tagUserToOrder(result));
   };
 
   const EmptyState = () => {
@@ -151,13 +138,19 @@ const CustomerModal = ({
         {Object.keys(modalState.usersList).length > 0 ? (
           <>
           <UserInfo usersList={modalState.usersList} setIsModalOpen={setIsModalOpen} dispatch={dispatch} appDispatch={appDispatch} />
-          <div className="flex justify-center">
-          <Button
-            onClick={() => handleAsCustomer()}
-            className="mt-4 w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
-          >
-            Add as a New Customer
-          </Button>
+          <div className="flex justify-center mt-4 gap-2">
+            <Button
+              onClick={() => handleAsCustomer()}
+              className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+            >
+              Add as a New Customer
+            </Button>
+            <Button
+              onClick={() => handleAsTempCustomer()}
+              className="w-max bg-emerald-700 hover:bg-emerald-800 hover:border-emerald-800 focus:border-emerald-700 text-md text-white rounded-md shadow-md"
+            >
+              Add as a Pharmacy Customer
+            </Button>
           </div>
           </>
         ) : (
