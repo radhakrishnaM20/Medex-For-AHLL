@@ -206,13 +206,13 @@ const OrderViewComponent = () => {
         </span>
         <span className="flex items-center gap-1 ml-2">
           <PhoneIcon width={20} height={20} />{" "}
-          {orderInfo?.referralInfo?.contactInfo?.phoneNumber === ""
+          {orderInfo?.referralInfo?.contactInfo?.phoneNumber === "" || orderInfo?.referralInfo?.contactInfo?.phoneNumber === 0
             ? "00000 00000"
             : orderInfo?.referralInfo?.contactInfo?.phoneNumber}
         </span>
         <span className="flex items-center gap-1 ml-2">
           <HomeIcon width={20} height={20} />
-          {orderInfo?.referralInfo?.contactInfo?.address === null
+          {orderInfo?.referralInfo?.contactInfo?.address === "" || orderInfo?.referralInfo?.contactInfo?.address === null
             ? "Unknown City"
             : orderInfo?.referralInfo?.contactInfo?.address}
         </span>
@@ -548,6 +548,10 @@ const OrderViewComponent = () => {
     );
   }
 
+  function routerToUserPage(customerInfo: any) {
+    router.push(`/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`);
+  }
+
   return (
     <>
       <ReturnPopUpComponent
@@ -666,7 +670,7 @@ const OrderViewComponent = () => {
                     Visited On:{" "}
                     <span className="text-gray-900 font-normal">
                       {formatUnixToDDMMYYYYWithTime(
-                        orderInfo?.metaInfo?.createdAt
+                        orderInfo?.openInfo?.openedAt
                       )}
                     </span>
                   </div>
@@ -706,21 +710,32 @@ const OrderViewComponent = () => {
                   </Button>
                 </div>
               </div>
-              <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
-                <div className="flex flex-col">
+              <div className="flex justify-between bg-gray-100 shadow-md rounded-md p-2">
+                <div className="flex text-md text-gray-600 font-normal flex-col">
                   Customer:
                   {loading ? (
                     <Skeleton.Input active />
                   ) : (
-                    <span className="ml-2">
+                    <span className="ml-2 text-base font-semibold text-gray-900">
                       {orderInfo?.customerInfo?.appUserInfo?.fullName ||
                         orderInfo?.customerInfo?.name}
                     </span>
                   )}
                 </div>
-                <div className="flex flex-col">
+                <div className="flex text-md text-gray-600 font-normal flex-col">
+                  Customer UHID:
+                  {loading ? (
+                    <Skeleton.Input active />
+                  ) : (
+                    <Button onClick={() => routerToUserPage(orderInfo?.customerInfo)} type="link" style={{ textDecoration: 'underline' }} className="m-0 ml-2 p-0 text-md font-semibold text-blue-600 underline">
+                      {orderInfo?.customerInfo?.appUserDisplayId ||
+                        "--"}
+                    </Button>
+                  )}
+                </div>
+                <div className="flex flex-col text-md text-gray-600 font-normal">
                   Contact Info:
-                  <span className="ml-2">
+                  <span className="ml-2 text-base font-semibold text-gray-900">
                     {loading ? (
                       <Skeleton.Input active />
                     ) : (
@@ -731,10 +746,10 @@ const OrderViewComponent = () => {
                 </div>
                 {orderInfo?.referralInfo &&
                   Object.keys(orderInfo?.referralInfo).length > 0 && (
-                    <div className="flex flex-col">
+                    <div className="flex flex-col text-md text-gray-600 font-normal">
                       Referral Info:
                       <div className="flex items-center gap-1">
-                        <span className="ml-2">
+                        <span className="ml-2 text-base font-semibold text-gray-900">
                           {loading ? (
                             <Skeleton.Input active />
                           ) : (
