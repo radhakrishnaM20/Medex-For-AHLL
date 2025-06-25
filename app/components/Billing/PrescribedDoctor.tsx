@@ -633,6 +633,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                   disabled
                 }
                 as="div"
+                nullable
                 value={ApiData?.prescribedInfo?.doctorName}
                 onChange={(context: any) => doctorResulthandler(context)}
               >
@@ -719,7 +720,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           </div>
           <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start">
             <div className="sm:col-span-1">
-              <Select value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
+              <Select allowClear value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
                   (ApiData?.orderType === MedexOrderType.CUSTOM &&
                     ApiData?.status === MedexOrderStatus.OPEN) ||
                   ApiData?.status === MedexOrderStatus.CLOSED ||

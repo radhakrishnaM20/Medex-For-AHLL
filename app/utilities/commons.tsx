@@ -525,6 +525,20 @@ export async function convertIntoOrderObj(
       referralType: docData.referralType,
       referralTypeId: docData.referralDisplayId,
     };
+  } else {
+    obj.referralInfo = {
+      contactInfo: {
+        address: "",
+        email: "",
+        phoneNumber: 0,
+      },
+      clientId: "",
+      referralId: "",
+      referralName: "Self",
+      referralType: "Self",
+      referralTypeId: "Self",
+      referralDisplayId: null
+    };
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {

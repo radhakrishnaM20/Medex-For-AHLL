@@ -611,7 +611,7 @@ const OrderViewComponent = () => {
               )}
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>New Bill</Button>
+              <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>Create New Bill</Button>
               {validateConditions("checkout") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}

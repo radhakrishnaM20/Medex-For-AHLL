@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import { Avatar, Button, Col, Row, Skeleton, Statistic } from "antd";
 import { HomeIcon, PhoneIcon } from "@heroicons/react/outline";
 import { PencilAltIcon, UserCircleIcon } from "@heroicons/react/solid";
@@ -17,6 +18,7 @@ const CustomerDashboard = () => {
   // state variables
   const { customerInfo } = useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
+  const router: NextRouter = useRouter();
   const [loading, setLoading] = useState<boolean>(true);
   const [editUserPopUp, setEditUserPopUp] = useState<boolean>(false);
   const [statistics, setStatistics] = useState<any>({
@@ -43,6 +45,10 @@ const CustomerDashboard = () => {
       amountPaid: result.amountPaid,
     }));
     setTimeout(() => setLoading(false), 500);
+  }
+
+  function routeToCreateOrderPage() {
+    router.push(`/pharmacy/orders/create?customer=${customerInfo?.appUserDisplayId}`)
   }
 
   return (
@@ -132,7 +138,10 @@ const CustomerDashboard = () => {
           </Col>
         </Row>
         <div className="shadow-md bg-white rounded-md p-2">
+          <div className="flex justify-between items-center py-1">
           <div className="text-base font-semibold my-2">Due Orders</div>
+          <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>Create New Bill To Customer</Button>
+          </div>
           <CustomerOrders customerInfo={customerInfo} type="Due" />
         </div>
         <div className="shadow-md bg-white rounded-md p-2">
