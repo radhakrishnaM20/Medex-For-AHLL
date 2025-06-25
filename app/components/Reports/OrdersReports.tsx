@@ -30,6 +30,7 @@ import { registerTitilliumSemiBoldFont } from "../../public/fonts/TitilliumWeb-B
 import * as moment from "moment";
 import { report } from "process";
 import { formatDateIST } from "../../utilities/commons";
+import { set } from "lodash";
 const { RangePicker } = DatePicker;
 
 function classNames(...classes: (string | boolean)[]) {
@@ -1248,6 +1249,7 @@ function OrdersReports() {
   };
 
   async function generateDoctorAndServiceReport() {
+    setLoading(true);
     let filters = {};
     if (selectedFacilityId) {
       filters["facilityId"] = Array.isArray(selectedFacilityId)
@@ -1257,15 +1259,18 @@ function OrdersReports() {
         : [];
     }
     if (dateParamField) {
+      filters["dateField"] = dateParamField.trim() === "Bill Open Date" ? "openInfo.openedAt" : "closedInfo.closedAt";
       filters["fromDate"] = dateFilters?.from;
       filters["toDate"] = dateFilters?.to;
     }
     if (reportName === "Doctor Wise Report") {
       let reportsData = await misReportsService.getDoctorWiseReports(filters);
       if (reportsData?.data?.length === 0) {
+        setLoading(false);
         setAlertMessage("No Data found to generate report.");
         setAlertMessageStatus(true);
       } else {
+        setLoading(false);
         generateDocReport(
           reportsData?.data || [],
           filters,
@@ -1279,6 +1284,7 @@ function OrdersReports() {
         setAlertMessage("No Data found to generate report.");
         setAlertMessageStatus(true);
       } else {
+        setLoading(false);
         generateDocReport(
           reportsData?.data || [],
           filters,
@@ -1287,6 +1293,7 @@ function OrdersReports() {
         );
       }
     } else {
+      setLoading(false);
       setAlertMessage("Please select a valid report type.");
       setAlertMessageStatus(true);
     }

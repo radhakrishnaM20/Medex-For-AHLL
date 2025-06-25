@@ -314,6 +314,28 @@ const ApplyDiscountOnOrder = (props: any) => {
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             ),
+            taxAmounts: [
+              {
+                type: "CGST",
+                amount: roundToTwo(
+                  ((Number(item.mrp) *
+                    item.quantity *
+                    Number(item.batchInfo.cgst)) /
+                    100) *
+                    ((100 - item.discountInfo.discount) / 100)
+                ),
+              },
+              {
+                type: "SGST",
+                amount: roundToTwo(
+                  ((Number(item.mrp) *
+                    item.quantity *
+                    Number(item.batchInfo.sgst)) /
+                    100) *
+                    ((100 - item.discountInfo.discount) / 100)
+                ),
+              },
+            ],
             cgstAfterDiscount: roundToTwo(
               ((Number(item.mrp) *
                 item.quantity *
@@ -349,14 +371,30 @@ const ApplyDiscountOnOrder = (props: any) => {
               (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.gstPer) / 100)
             ),
+            taxAmounts: [
+              {
+                type: "CGST",
+                amount: roundToTwo(
+                  (Number(item.mrp) * item.quantity -
+                    item.discountInfo.discount) *
+                    (Number(item.batchInfo.cgst) / 100)
+                ),
+              },
+              {
+                type: "SGST",
+                amount: roundToTwo(
+                  (Number(item.mrp) * item.quantity -
+                    item.discountInfo.discount) *
+                    (Number(item.batchInfo.sgst) / 100)
+                ),
+              },
+            ],
             cgstAfterDiscount: roundToTwo(
-              (Number(item.mrp) * item.quantity -
-                item.discountInfo.discount) *
+              (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.cgst) / 100)
             ),
             sgstAfterDiscount: roundToTwo(
-              (Number(item.mrp) * item.quantity -
-                item.discountInfo.discount) *
+              (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
                 (Number(item.batchInfo.sgst) / 100)
             ),
             totalAfterDiscount: roundToTwo(
@@ -390,7 +428,6 @@ const ApplyDiscountOnOrder = (props: any) => {
   }
 
   async function getDiscretionayDiscountCheck(data: any) {
-    
     const getApproverList: any = await iamService.getApprovalAuthorityList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL,
@@ -462,6 +499,20 @@ const ApplyDiscountOnOrder = (props: any) => {
         taxAfterDiscount: roundToTwo(
           (item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100
         ),
+        taxAmounts: [
+          {
+            type: "CGST",
+            amount: roundToTwo(
+              (item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100
+            ),
+          },
+          {
+            type: "SGST",
+            amount: roundToTwo(
+              (item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100
+            ),
+          },
+        ],
         cgstAfterDiscount: roundToTwo(
           (item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100
         ),
@@ -496,6 +547,22 @@ const ApplyDiscountOnOrder = (props: any) => {
           ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
             ((100 - discountInfo.discount) / 100)
         ),
+        taxAmounts: [
+          {
+            type: "CGST",
+            amount: roundToTwo(
+              ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
+                ((100 - discountInfo.discount) / 100)
+            ),
+          },
+          {
+            type: "SGST",
+            amount: roundToTwo(
+              ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
+                ((100 - discountInfo.discount) / 100)
+            ),
+          },
+        ],
         cgstAfterDiscount: roundToTwo(
           ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
             ((100 - discountInfo.discount) / 100)
@@ -533,17 +600,29 @@ const ApplyDiscountOnOrder = (props: any) => {
   }
 
   function handleDiscountValChange() {
-    if (discountType.type === 'percentage' && discountType.value > 0) {
-      discountDispatch({ type: "percent", value: roundToTwo(parseFloat(discountType.value)) });
-      handleDiscountChange(discountType.value, 'discretion');
+    if (discountType.type === "percentage" && discountType.value > 0) {
+      discountDispatch({
+        type: "percent",
+        value: roundToTwo(parseFloat(discountType.value)),
+      });
+      handleDiscountChange(discountType.value, "discretion");
       setDiscountError({ show: false, message: "" });
     } else {
-      if (parseFloat(discountType.value) > activeOrder?.dueAmount || parseFloat(discountType.value) < 0) {
+      if (
+        parseFloat(discountType.value) > activeOrder?.dueAmount ||
+        parseFloat(discountType.value) < 0
+      ) {
         discountDispatch({
           type: "discretionaryApprovers",
           value: [],
         });
-        setDiscountError({ show: true, message: parseFloat(discountType.value) > activeOrder?.dueAmount ? "Amount exceeds the due amount" : "Amount should be greater than 0" });
+        setDiscountError({
+          show: true,
+          message:
+            parseFloat(discountType.value) > activeOrder?.dueAmount
+              ? "Amount exceeds the due amount"
+              : "Amount should be greater than 0",
+        });
       } else {
         setDiscountError({ show: false, message: "" });
         const discountAmount = parseFloat(discountType.value);
@@ -552,7 +631,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         const percentageVal = roundToTwo(rawPercent);
         discountDispatch({ type: "percent", value: rawPercent });
         if (rawPercent > 0) {
-          handleDiscountChange(percentageVal, 'discretion');
+          handleDiscountChange(percentageVal, "discretion");
         }
       }
     }
@@ -654,7 +733,8 @@ const ApplyDiscountOnOrder = (props: any) => {
                           <span className="pl-2 text-base font-normal text-gray-600">
                             Discount percent:{" "}
                             <span className="text-gray-900">
-                              {roundToTwo(activeDiscount.discountInfo.discount)}%
+                              {roundToTwo(activeDiscount.discountInfo.discount)}
+                              %
                             </span>
                           </span>
                           <span className="pl-2 text-base font-normal text-gray-600">
@@ -691,7 +771,18 @@ const ApplyDiscountOnOrder = (props: any) => {
                         <Select
                           value={discountType.type}
                           disabled={discountError.disable}
-                          onChange={(value) => {setDiscountType((prevVal: any) => ({ ...prevVal, type: value, value: 0 })); discountDispatch({type: "discretionaryApprovers", value: [] });  discountDispatch({ type: "percent", value: 0 });}}
+                          onChange={(value) => {
+                            setDiscountType((prevVal: any) => ({
+                              ...prevVal,
+                              type: value,
+                              value: 0,
+                            }));
+                            discountDispatch({
+                              type: "discretionaryApprovers",
+                              value: [],
+                            });
+                            discountDispatch({ type: "percent", value: 0 });
+                          }}
                           style={{ width: 120 }}
                         >
                           <Select.Option value="percentage">
@@ -708,10 +799,17 @@ const ApplyDiscountOnOrder = (props: any) => {
                               ? "Enter %"
                               : "Enter amount"
                           }
-                          suffix={discountType.type === "percentage" ? "%" : "₹"}
+                          suffix={
+                            discountType.type === "percentage" ? "%" : "₹"
+                          }
                           type="number"
                           value={discountType.value}
-                          onChange={(e: any) => setDiscountType((prevVal: any) => ({ ...prevVal, value: e.target.value }))}
+                          onChange={(e: any) =>
+                            setDiscountType((prevVal: any) => ({
+                              ...prevVal,
+                              value: e.target.value,
+                            }))
+                          }
                           onBlur={(e: any) => handleDiscountValChange()}
                         />
                       </Group>
