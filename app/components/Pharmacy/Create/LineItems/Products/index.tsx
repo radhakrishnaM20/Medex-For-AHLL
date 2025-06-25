@@ -760,6 +760,10 @@ const ProductData = (props: ProductDataPropType) => {
       cgstAmount: roundToTwo(cgstTaxAmount),
       sgstAmount: roundToTwo(sgstTaxAmount),
       taxAfterDiscount: roundToTwo(taxAfterDiscount),
+      taxAmounts: [
+        { type: "CGST", amount: roundToTwo(cgstAfterDiscount) },
+        { type: "SGST", amount: roundToTwo(sgstAfterDiscount) },
+      ],
       cgstAfterDiscount: roundToTwo(cgstAfterDiscount),
       sgstAfterDiscount: roundToTwo(sgstAfterDiscount),
       totalAfterDiscount: roundToTwo(totalAfterDiscount),
