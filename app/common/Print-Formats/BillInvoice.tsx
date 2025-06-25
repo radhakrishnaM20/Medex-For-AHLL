@@ -406,7 +406,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
               lineItem.batchInfo.expiryDate,
               lineItem.quantity,
               Number(lineItem.batchInfo.mrp).toFixed(2),
-              roundToTwo(lineItem.netValue),
+              roundToTwo(lineItem.netValue).toFixed(2),
               renderDiscountedAmount(lineItem, "qty"),
               lineItem?.batchInfo?.gstPer ? lineItem?.batchInfo?.gstPer : "0",
               Number(renderTax("tax", lineItem, "rate")).toFixed(2),,
