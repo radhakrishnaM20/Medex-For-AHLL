@@ -1426,7 +1426,7 @@ const BillTotal = ({
           ?.toFixed(2)
       )
       : 0;
-
+    debugger;
     let tempDueAmount = 0;
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;
@@ -1497,6 +1497,17 @@ const BillTotal = ({
     },
       0);
 
+    let sponsorShipReqAmount = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
+        Number(accumulator) +
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
+
     cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (
       accumulator: any,
       item: any,
@@ -1518,7 +1529,7 @@ const BillTotal = ({
     console.log(postBillPercentage, DiscretionaryPercentage, afterpostBill, activeLineItemsRegSum, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.agreementInfo?.sponsorshipPercent, "DiscretionaryPercentageDiscretionaryPercentage")
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
-    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+    tempDueAmount = Number(((Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(sponsorShipReqAmount) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill))?.toFixed(4));
 
 
 
@@ -1541,11 +1552,12 @@ const BillTotal = ({
     } else {
       tempDueAmount = Number(tempDueAmount);
       localTotalDueAmount = 0;
-      if (apiSchemaData?.agreementInfo?.sponsorshipPercent > 0) {
-        tempDueAmount = Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100) * Number(tempDueAmount)
-        localTotalRefundableAmount = Number(tempDueAmount?.toFixed(2));
-      } else
-        localTotalRefundableAmount = Number(tempDueAmount);
+      localTotalRefundableAmount = Number(tempDueAmount);
+      // if (apiSchemaData?.agreementInfo?.sponsorshipPercent > 0) {
+      //   tempDueAmount = Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100) * Number(tempDueAmount)
+      //   localTotalRefundableAmount = Number(tempDueAmount?.toFixed(2));
+      // } else
+      //   localTotalRefundableAmount = Number(tempDueAmount);
     }
     timeoutRef.current = setTimeout(() => {
       setCheckOutButtonDisbale(false);
