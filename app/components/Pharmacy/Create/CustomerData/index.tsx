@@ -16,6 +16,7 @@ import {
   RadioChangeEvent,
   Skeleton,
   Space,
+  Collapse,
   Tooltip,
 } from "antd";
 import { BellIcon, PlusCircleIcon } from "@heroicons/react/outline";
@@ -47,6 +48,7 @@ import checkoutService from "../../../../services/checkout.service";
 import {
   ApprovalType,
   DiscountStatus,
+  DiscountType,
   MedexOrderStatus,
   TransactionSource,
 } from "../../../../models/MedexOrder";
@@ -59,9 +61,9 @@ import CustomerModal from "./CustomerModal";
 import ReferralDoctorPopUp from "../ReferralDoctor";
 
 import "antd/dist/antd.css";
-import iamService from "../../../../services/iam.service";
 
 const CustomerDataComponent = () => {
+  const { Panel } = Collapse;
   const { TextArea } = Input;
   const [messageApi, contextHolder] = message.useMessage();
   const router: NextRouter = useRouter();
@@ -439,13 +441,19 @@ const CustomerDataComponent = () => {
           payload.checkoutId = null;
           payload.isFromOrders = true;
           let orderPayload = {
-            'metaInfo.updatedAt': moment().subtract(5, 'seconds').unix(),
+            "metaInfo.updatedAt": moment().subtract(5, "seconds").unix(),
           };
-          await pharmacyOrdersService.updateOrder({ ...orderPayload }, result.orderId);
+          await pharmacyOrdersService.updateOrder(
+            { ...orderPayload },
+            result.orderId
+          );
           let response: any = null;
           let transactionKey: string = "";
           if (activeOrder && activeOrder?.checkoutId) {
-            response = await checkoutService.updateCheckOutByCheckoutId(activeOrder?.checkoutId, { checkout: payload });
+            response = await checkoutService.updateCheckOutByCheckoutId(
+              activeOrder?.checkoutId,
+              { checkout: payload }
+            );
             transactionKey = response?.data?.data?.transactionKey;
           } else {
             response = await checkoutService.paymentCheckoutCreate(payload);
@@ -453,7 +461,11 @@ const CustomerDataComponent = () => {
           }
           if (response) {
             let updateOrder: any = await pharmacyOrdersService.updateOrder(
-              { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId },
+              {
+                checkoutId:
+                  response?.data?.checkoutId ||
+                  response?.data?.data?.checkoutId,
+              },
               result.orderId
             );
             if (updateOrder) {
@@ -491,8 +503,14 @@ const CustomerDataComponent = () => {
           let heirarchy: any = await ordersService.createApprovallog(
             hierarchyData
           );
-          if (heirarchy && heirarchy?.data?.approvalHierarchyLog?.message !== "no approvals found") {
-            let result = await pharmacyOrdersService.createOrder(resultForOrder);
+          if (
+            heirarchy &&
+            heirarchy?.data?.approvalHierarchyLog?.message !==
+              "no approvals found"
+          ) {
+            let result = await pharmacyOrdersService.createOrder(
+              resultForOrder
+            );
             message.success(
               `${heirarchy?.data?.approvalHierarchyLog?.message}`,
               2000
@@ -578,9 +596,61 @@ const CustomerDataComponent = () => {
       let payload: any = { ...activeOrder };
       payload.status = MedexOrderStatus.CANCELLED;
       payload.lineItems = payload.lineItems.map((item: any) => {
-        return { ...item, status: MedexOrderStatus.CANCELLED };
+        let cgstAfterDiscount: number = roundToTwo(
+          Number(item.mrp) * item.quantity * (Number(item.batchInfo.cgst) / 100)
+        );
+        let sgstAfterDiscount: number = roundToTwo(
+          Number(item.mrp) * item.quantity * (Number(item.batchInfo.sgst) / 100)
+        );
+        if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
+          cgstAfterDiscount = roundToTwo(
+            ((Number(item.mrp) * item.quantity * Number(item.batchInfo.cgst)) /
+              100) *
+              ((100 - item.discountInfo.discount) / 100)
+          );
+          sgstAfterDiscount = roundToTwo(
+            ((Number(item.mrp) * item.quantity * Number(item.batchInfo.sgst)) /
+              100) *
+              ((100 - item.discountInfo.discount) / 100)
+          );
+        } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
+          cgstAfterDiscount = roundToTwo(
+            (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+              (Number(item.batchInfo.cgst) / 100)
+          );
+          sgstAfterDiscount = roundToTwo(
+            (Number(item.mrp) * item.quantity - item.discountInfo.discount) *
+              (Number(item.batchInfo.sgst) / 100)
+          );
+        }
+        return {
+          ...item,
+          status: MedexOrderStatus.CANCELLED,
+          returnedQuantityInfo: [
+            {
+              taxAmounts: [
+                { type: "CGST", amount: cgstAfterDiscount },
+                { type: "SGST", amount: sgstAfterDiscount },
+              ],
+              taxAmount: roundToTwo(
+                (Number(item.mrp) *
+                  item.quantity *
+                  Number(item.batchInfo.gstPer)) /
+                  100
+              ),
+              taxAfterDiscount: roundToTwo(
+                cgstAfterDiscount + sgstAfterDiscount
+              ),
+              refundQuantity: item.quantity,
+              status: "approved",
+              refundAmount: roundToTwo(item.totalAfterDiscount),
+              raisedBy: loggedInUser.resourceId,
+              raisedAt: moment().unix(),
+            },
+          ],
+        };
       });
-  
+
       for (const lineItem of payload.lineItems) {
         await pharmacyUsersService.returnQtyForItem({
           return_qty: lineItem.quantity,
@@ -614,7 +684,13 @@ const CustomerDataComponent = () => {
         },
       ];
       let result: any = await pharmacyOrdersService.updateOrder(
-        { ...payload, metaInfo: { ...payload.metaInfo, updatedAt:moment().tz('Asia/Kolkata').unix() } },
+        {
+          ...payload,
+          metaInfo: {
+            ...payload.metaInfo,
+            updatedAt: moment().tz("Asia/Kolkata").unix(),
+          },
+        },
         payload.orderId
       );
       if (result) {
@@ -705,6 +781,19 @@ const CustomerDataComponent = () => {
     }
   }
 
+  function renderHeader(customerInfo: any) {
+
+    function routeToCustomer() {
+      router.push(`/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`);
+    }
+    return (
+      <div>
+        <span>Customer Info: </span>
+        <Button className="text-blue-500 font-semibold p-0" onClick={() => routeToCustomer()} type="text">{customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
   return (
     <>
       {contextHolder}
@@ -733,9 +822,11 @@ const CustomerDataComponent = () => {
                   } `}
                 >
                   <Tooltip title={`${activeOrder?.orderRefId}`}>
-                  <span>
-                    {activeOrder?.orderId ? `Draft Order [${activeOrder?.orderDisplayId}]` : "New Order"}
-                  </span>
+                    <span>
+                      {activeOrder?.orderId
+                        ? `Draft Order [${activeOrder?.orderDisplayId}]`
+                        : "New Order"}
+                    </span>
                   </Tooltip>
                 </Link>
               </Breadcrumb.Item>
@@ -792,7 +883,7 @@ const CustomerDataComponent = () => {
                 ) : (
                   <Button
                     onClick={() => cancelOrderCreation()}
-                    style={{height: "36px" }}
+                    style={{ height: "36px" }}
                     className="rounded-md text-md border-gray-200 font-semibold bg-gray-200 text-black focus:border-white shadow-md"
                   >
                     Cancel
@@ -955,28 +1046,39 @@ const CustomerDataComponent = () => {
         </div>
         {customerInfo && Object.keys(customerInfo).length > 0 && (
           <>
-            <div className="p-4 bg-surface">
-              <Descriptions title="Customer Info">
-                <Descriptions.Item label="Customer Name">
-                  {customerInfo?.appUserInfo?.fullName}
-                </Descriptions.Item>
-                <Descriptions.Item label="Mobile Number">
-                  {customerInfo?.appUserInfo?.mobileNumber}
-                </Descriptions.Item>
-                <Descriptions.Item label="Gender | Age">
-                  {`${customerInfo?.appUserInfo?.gender} | ${
-                    getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch)
-                      ? getDetailedAgeFromEpoch(customerInfo?.appUserInfo?.dobInEpoch)
-                      : "0"
-                  }`}
-                </Descriptions.Item>
-                <Descriptions.Item label="Address">
-                  {customerInfo?.appUserInfo?.temporaryAddress?.address || "--"}
-                </Descriptions.Item>
-                <Descriptions.Item label="Sponsor Info">
-                  {customerInfo?.employerInfo?.employerName || "--"}
-                </Descriptions.Item>
-              </Descriptions>
+            <div className="p-2">
+              <Collapse defaultActiveKey={["1"]} className="shadow-md">
+                <Panel header={renderHeader(customerInfo)} key="1" className="bg-gray-100">
+                  <div className="p-2">
+                    <Descriptions className="">
+                      <Descriptions.Item label="Customer Name">
+                        {customerInfo?.appUserInfo?.fullName}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Mobile Number">
+                        {customerInfo?.appUserInfo?.mobileNumber}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Gender | Age">
+                        {`${customerInfo?.appUserInfo?.gender} | ${
+                          getDetailedAgeFromEpoch(
+                            customerInfo?.appUserInfo?.dobInEpoch
+                          )
+                            ? getDetailedAgeFromEpoch(
+                                customerInfo?.appUserInfo?.dobInEpoch
+                              )
+                            : "0"
+                        }`}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Address">
+                        {customerInfo?.appUserInfo?.temporaryAddress?.address ||
+                          "--"}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Sponsor Info">
+                        {customerInfo?.employerInfo?.employerName || "--"}
+                      </Descriptions.Item>
+                    </Descriptions>
+                  </div>
+                </Panel>
+              </Collapse>
             </div>
           </>
         )}
