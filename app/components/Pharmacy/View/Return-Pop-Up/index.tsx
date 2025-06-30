@@ -26,6 +26,7 @@ import {
 } from "../../../../utilities/commons";
 import {
   ApprovalFlowTypes,
+  DiscountType,
   LineItemStatus,
   MedexOrderStatus,
 } from "../../../../models/MedexOrder";
@@ -610,9 +611,17 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
             totalRefundAmount += amount;
             refundAmount += amount;
           }
-          let cgstAfterDiscount: number = 0;
-          let sgstAfterDiscount: number = 0;
-          if (item.discountInfo.discountType === "PERCENTAGE") {
+          let cgstAfterDiscount: number = roundToTwo(
+            Number(item.mrp) *
+              findQtyValue *
+              (Number(item.batchInfo.cgst) / 100)
+          );
+          let sgstAfterDiscount: number = roundToTwo(
+            Number(item.mrp) *
+              findQtyValue *
+              (Number(item.batchInfo.sgst) / 100)
+          );
+          if (item.discountInfo.discountType === DiscountType.PERCENTAGE) {
             cgstAfterDiscount = roundToTwo(
               ((Number(item.mrp) * findQtyValue * Number(item.batchInfo.cgst)) /
                 100) *
@@ -623,7 +632,7 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
                 100) *
                 ((100 - item.discountInfo.discount) / 100)
             );
-          } else {
+          } else if (item.discountInfo.discountType === DiscountType.RUPEE) {
             cgstAfterDiscount = roundToTwo(
               (Number(item.mrp) * findQtyValue - item.discountInfo.discount) *
                 (Number(item.batchInfo.cgst) / 100)
@@ -638,7 +647,12 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
               { type: "CGST", amount: cgstAfterDiscount },
               { type: "SGST", amount: sgstAfterDiscount },
             ],
-            taxAmount: roundToTwo((Number(item.mrp) * findQtyValue * Number(item.batchInfo.gstPer)) / 100),
+            taxAmount: roundToTwo(
+              (Number(item.mrp) *
+                findQtyValue *
+                Number(item.batchInfo.gstPer)) /
+                100
+            ),
             taxAfterDiscount: roundToTwo(cgstAfterDiscount + sgstAfterDiscount),
             refundQuantity: findQtyValue,
             status: MedexOrderStatus.PENDING,
