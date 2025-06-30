@@ -230,8 +230,9 @@ const OrderViewComponent = () => {
 
   async function checkoutPartialAmount() {
     let orderPayload = {
-      'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
+      'metaInfo.updatedAt': moment().subtract(5, 'seconds').unix(),
     };
+    await pharmacyOrdersService.updateOrder({ ...orderPayload }, orderInfo.orderId);
     let payload: any = {
       clientId: loggedInUser.decodedTokenInfo.azp,
       facilityInfo: loggedInUser.decodedTokenInfo.facility,
@@ -292,7 +293,7 @@ const OrderViewComponent = () => {
     }
     if (response) {
       let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId, ...orderPayload },
+        { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId },
         orderInfo.orderId
       );
       if (updateOrder) {
