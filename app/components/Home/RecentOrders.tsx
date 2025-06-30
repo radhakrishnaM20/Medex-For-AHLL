@@ -65,26 +65,15 @@ const RecentOrders = () => {
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
 
       window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
-      // Router.push({
-      //   pathname: "../billing/corporatebill",
-      //   query: { orderId: contest?.orderId },
-      // });
+     
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
       window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
-
-      // Router.push({
-      //   pathname: "/billing/retailBill",
-      //   query: { orderId: contest?.orderId },
-      // });
     }
     if (MedexOrderType.CUSTOM === contest.orderType) {
       window.location.href = `/billing/viewCustomPage?orderId=${contest?.orderId}`;
-      // Router.push({
-      //   pathname: "../billing/viewCustomPage",
-      //   query: { orderId: contest?.orderId },
-      // });
+      
     }
   };
 

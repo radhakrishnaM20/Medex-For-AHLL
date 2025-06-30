@@ -214,7 +214,7 @@ const RetailItemsList = ({
       setAlertMessage("you cannot delete all items...!");
     }
   };
-  
+
   const waveOffRegistrationFee = (e: any, contest: any, idx: any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {
@@ -512,37 +512,6 @@ const RetailItemsList = ({
         contest.discountInfo = discountInfo;
         return;
 
-        //#region 
-
-        // contest.serviceWiseAmount = 0;
-        // tableItemData?.forEach((items: any) => {
-        //   if (
-        //     items?.itemId === contest?.itemId &&
-        //     items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
-        //   ) {
-
-        //     let objCalculatePercentage = Number(Number(contest.serviceWiseAmount) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
-
-        //     let discountInfo: any = {
-        //       isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
-        //       discountType: DiscountType?.PERCENTAGE,
-        //       discount: Number(objCalculatePercentage?.toFixed(4)),
-        //       discountRule: {
-        //         applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
-        //         applicableToId: contest?.itemId,
-        //         applicableTo: contest?.itemName,
-        //         discountType: DiscountType?.PERCENTAGE,
-        //         discountValue: Number(objCalculatePercentage?.toFixed(4)),
-        //         priority: 1
-        //       }
-        //     }
-        //     items.serviceWiseAmount = contest.serviceWiseAmount;
-        //     items.discountInfo = discountInfo;
-        //   }
-        // });
-        // return;
-        //#endregion
-
       } else {
         tableItemData?.forEach((items: any) => {
           if (
@@ -601,7 +570,7 @@ const RetailItemsList = ({
   }
 
   const updatingDiscountInPercentage = (e: any, contest: any, idx: any) => {
-    // setAuthorityApproverForDiscretionary(()=>"");
+
     let val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
@@ -613,29 +582,6 @@ const RetailItemsList = ({
         setAlertMessageStatus(true);
         contest.serviceWiseAmount = 0;
         return;
-        // tableItemData?.forEach((items: any) => {
-        //   if (
-        //     items?.itemId === contest?.itemId &&
-        //     items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
-        //   ) {
-
-        //     let discountInfo: any = {
-        //       isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
-        //       discountType: DiscountType?.PERCENTAGE,
-        //       discount: 0,
-        //       discountRule: {
-        //         applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
-        //         applicableToId: contest?.itemId,
-        //         applicableTo: contest?.itemName,
-        //         discountType: DiscountType?.PERCENTAGE,
-        //         discountValue: 0,
-        //         priority: 1
-        //       }
-        //     }
-        //     items.serviceWiseAmount = 0;
-        //     items.discountInfo = discountInfo;
-        //   }
-        // });
 
       } else {
         tableItemData?.forEach((items: any) => {
@@ -643,7 +589,7 @@ const RetailItemsList = ({
             items?.itemId === contest?.itemId &&
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
-            // debugger;
+            debugger;
             let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
 
             let discountInfo: any = {
@@ -1433,9 +1379,8 @@ const RetailItemsList = ({
                                           : !isEditable
                                       }
                                       className="w-24 py-1 px-2 rounded-lg"
-                                      onChange={(e) => {
-                                        updatingDiscountInRupees(e, contest, idx);
-                                      }}
+                                      onChange={(e) => updatingDiscountInRupees(e, contest, idx)
+                                      }
                                     />
 
                                   </div>
