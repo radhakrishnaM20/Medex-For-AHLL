@@ -65,6 +65,9 @@ const OrderViewComponent = () => {
   const [creditNoteModelPopup, setCreditNoteModelPopup] =
     useState<boolean>(false);
   const [creditNote, setCreditNote] = useState<any[]>([]);
+  const [selfCreditNotes, setSelfCreditNotes] = useState<any[]>([]);
+  const [selfCreditNoteModelPopup, setSelfCreditNoteModelPopup] =
+    useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
@@ -88,7 +91,10 @@ const OrderViewComponent = () => {
           activeOrder.orderId,
           authToken
         );
-        setCreditNote([...check?.data?.CreditNote]);
+        let includesSelfCreditNotes = check?.data?.CreditNote.filter((item: any) => item.transactionRequestedMode === "Pharmacy-Credit-Bill");
+        let excludedSelfCreditNotes = check?.data?.CreditNote.filter((item: any) => item.transactionRequestedMode !== "Pharmacy-Credit-Bill"); 
+        setCreditNote([...excludedSelfCreditNotes ]);
+        setSelfCreditNotes([...includesSelfCreditNotes ]);
       })();
       setTimeout(() => {
         setOrderInfo(activeOrder);
@@ -384,6 +390,16 @@ const OrderViewComponent = () => {
         } else {
           return false;
         }
+      case "selfCreditNotes":
+        if (selfCreditNotes.length > 0) {
+          if (showBtns.refundNotes) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
       case "viewTransactions":
         return showBtns.viewTransactions && !orderInfo?.changelog?.some(
           (item: any) => item.remarks === "daily Scheduler"
@@ -395,16 +411,6 @@ const OrderViewComponent = () => {
       default:
         return false;
     }
-  }
-
-  function goToPrintPage() {
-    let baseUrl = window.location.href.split("/pharmacy")[0];
-    let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${
-      orderInfo.orderId
-    }&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${
-      loggedInUser.decodedTokenInfo.facility.facilityId
-    }`;
-    window.open(url, "_blank");
   }
 
   useEffect(() => {
@@ -455,7 +461,7 @@ const OrderViewComponent = () => {
         );
       if (missedTrans?.length > 0) {
         try {
-          const obj = await ordersService.getOrdersWebhookForMissedTransactions(
+          await ordersService.getOrdersWebhookForMissedTransactions(
             orderInfo?.checkoutId,
             orderInfo?.facilityInfo?.facilityId
           );
@@ -567,6 +573,13 @@ const OrderViewComponent = () => {
       >
         <EachCreditNote creditNote={creditNote} />
       </CreditNoteModel>
+      <CreditNoteModel
+        title="AddItem"
+        onClose={() => setSelfCreditNoteModelPopup(false)}
+        show={selfCreditNoteModelPopup}
+      >
+        <EachCreditNote creditNote={selfCreditNotes} />
+      </CreditNoteModel>
       <InfoPopUp
         orderInfo={orderInfo}
         showModal={showInfoPopup}
@@ -633,6 +646,15 @@ const OrderViewComponent = () => {
                   className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
                 >
                   Returns Print
+                </Button>
+              )}
+              {validateConditions("selfCreditNotes") && (
+                <Button
+                  style={{ height: "36px" }}
+                  onClick={() => setSelfCreditNoteModelPopup(true)}
+                  className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
+                >
+                  Self Credit Print
                 </Button>
               )}
               {showBtns.return && (

@@ -16,6 +16,7 @@ import {
   RadioChangeEvent,
   Skeleton,
   Space,
+  Collapse,
   Tooltip,
 } from "antd";
 import { BellIcon, PlusCircleIcon } from "@heroicons/react/outline";
@@ -60,9 +61,9 @@ import CustomerModal from "./CustomerModal";
 import ReferralDoctorPopUp from "../ReferralDoctor";
 
 import "antd/dist/antd.css";
-import iamService from "../../../../services/iam.service";
 
 const CustomerDataComponent = () => {
+  const { Panel } = Collapse;
   const { TextArea } = Input;
   const [messageApi, contextHolder] = message.useMessage();
   const router: NextRouter = useRouter();
@@ -780,6 +781,19 @@ const CustomerDataComponent = () => {
     }
   }
 
+  function renderHeader(customerInfo: any) {
+
+    function routeToCustomer() {
+      router.push(`/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`);
+    }
+    return (
+      <div>
+        <span>Customer Info: </span>
+        <Button className="text-blue-500 font-semibold p-0" onClick={() => routeToCustomer()} type="text">{customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
   return (
     <>
       {contextHolder}
@@ -1032,32 +1046,39 @@ const CustomerDataComponent = () => {
         </div>
         {customerInfo && Object.keys(customerInfo).length > 0 && (
           <>
-            <div className="p-4 bg-surface">
-              <Descriptions title="Customer Info">
-                <Descriptions.Item label="Customer Name">
-                  {customerInfo?.appUserInfo?.fullName}
-                </Descriptions.Item>
-                <Descriptions.Item label="Mobile Number">
-                  {customerInfo?.appUserInfo?.mobileNumber}
-                </Descriptions.Item>
-                <Descriptions.Item label="Gender | Age">
-                  {`${customerInfo?.appUserInfo?.gender} | ${
-                    getDetailedAgeFromEpoch(
-                      customerInfo?.appUserInfo?.dobInEpoch
-                    )
-                      ? getDetailedAgeFromEpoch(
-                          customerInfo?.appUserInfo?.dobInEpoch
-                        )
-                      : "0"
-                  }`}
-                </Descriptions.Item>
-                <Descriptions.Item label="Address">
-                  {customerInfo?.appUserInfo?.temporaryAddress?.address || "--"}
-                </Descriptions.Item>
-                <Descriptions.Item label="Sponsor Info">
-                  {customerInfo?.employerInfo?.employerName || "--"}
-                </Descriptions.Item>
-              </Descriptions>
+            <div className="p-2">
+              <Collapse defaultActiveKey={["1"]} className="shadow-md">
+                <Panel header={renderHeader(customerInfo)} key="1" className="bg-gray-100">
+                  <div className="p-2">
+                    <Descriptions className="">
+                      <Descriptions.Item label="Customer Name">
+                        {customerInfo?.appUserInfo?.fullName}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Mobile Number">
+                        {customerInfo?.appUserInfo?.mobileNumber}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Gender | Age">
+                        {`${customerInfo?.appUserInfo?.gender} | ${
+                          getDetailedAgeFromEpoch(
+                            customerInfo?.appUserInfo?.dobInEpoch
+                          )
+                            ? getDetailedAgeFromEpoch(
+                                customerInfo?.appUserInfo?.dobInEpoch
+                              )
+                            : "0"
+                        }`}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Address">
+                        {customerInfo?.appUserInfo?.temporaryAddress?.address ||
+                          "--"}
+                      </Descriptions.Item>
+                      <Descriptions.Item label="Sponsor Info">
+                        {customerInfo?.employerInfo?.employerName || "--"}
+                      </Descriptions.Item>
+                    </Descriptions>
+                  </div>
+                </Panel>
+              </Collapse>
             </div>
           </>
         )}
