@@ -485,7 +485,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
       const footerWidht = footerXY.width;
       const footerheight = footerXY.height;
       const aspectRatio = footerheight / footerWidht;
-      const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio;
+      const footerHeight = doc.internal.pageSize.getWidth() * aspectRatio - 2;
       
       const addFooter = (footerHeight: number) => {
         const pageWidth = doc.internal.pageSize.getWidth();
@@ -497,7 +497,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
         for (let i = 1; i <= pageCount; i++) {
           doc.setPage(i);
 
-          const imageY = pageHeight - footerHeight - 4; // where the image starts
+          const imageY = pageHeight - footerHeight - 2; // where the image starts
           if (footerLogo) {
             // Add footer image first so text is on top (z-order)
             doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
@@ -506,7 +506,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           }
 
           // Signature - ABOVE the footer image, near bottom-right
-          const signatureY = imageY; // 6px above image start
+          const signatureY = imageY + 2; // 6px above image start
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.text(
@@ -519,7 +519,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           );
 
           // Note - JUST inside the bottom of image
-          const noteY = imageY; // 6px above image bottom
+          const noteY = imageY + 2; // 6px above image bottom
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
@@ -529,7 +529,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           );
 
           // Page Number - BOTTOM-RIGHT, just below note (or adjust as needed)
-          const pageNumberY = imageY + footerHeight + 2; // closer to edge
+          const pageNumberY = imageY + footerHeight; // closer to edge
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
             `Page ${i} of ${pageCount}`,
