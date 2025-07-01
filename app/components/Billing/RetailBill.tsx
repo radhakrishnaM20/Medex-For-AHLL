@@ -63,6 +63,7 @@ import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
 import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
+import { Button, Collapse } from "antd";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
@@ -77,6 +78,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   ssr:false
 });
 const RetailBill = () => {
+  const { Panel } = Collapse;
   const router = useRouter();
   const queryId: any = router?.query?.visitId;
   let objOrderId: any = router?.query?.orderId;
@@ -2365,6 +2367,18 @@ const RetailBill = () => {
 
   console.log(apiSchemaData, "apiSchemaDataapiSchemaDataapiSchemaData")
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <Button onClick={() => routeToCustomerPage()} type="text h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
   return (
     <>
       <div>
@@ -2480,18 +2494,45 @@ const RetailBill = () => {
           }
 
         </div>
+        <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["1"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
 
-        <div className="border-b">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["1"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={"Sponsor Info"}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
         </div>
 
-
         <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
-          {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}

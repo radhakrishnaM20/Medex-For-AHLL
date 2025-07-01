@@ -1426,7 +1426,7 @@ const BillTotal = ({
           ?.toFixed(2)
       )
       : 0;
-    debugger;
+    // debugger;
     let tempDueAmount = 0;
     let postBillPercentage = 0;
     let activeLineItemsSum = 0;

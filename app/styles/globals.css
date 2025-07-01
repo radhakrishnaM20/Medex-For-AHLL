@@ -472,3 +472,32 @@ a:hover #iconWrapper {
     border-bottom-left-radius: 8px;
     border-bottom-right-radius: 8px;
 }
+
+.customCollapse {
+    border-radius: 8px !important;
+}
+
+.customCollapse .ant-collapse-item {
+    border-radius: 8px !important;
+}
+
+.customCollapse .ant-collapse-item.ant-collapse-item-active .ant-collapse-content.ant-collapse-content-active {
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+}
+
+.customCollapse .ant-collapse-item .ant-collapse-header .ant-collapse-expand-icon {
+    display: flex;
+    align-items: center;
+    margin-top: 4px;
+}
+
+.customCollapse .ant-collapse-item .ant-collapse-header {
+    background: oklch(96.7% 0.003 264.542);
+    border-radius: 8px !important;
+}
+
+.customCollapse .ant-collapse-item.ant-collapse-item-active .ant-collapse-header {
+    border-bottom-left-radius: 0px !important;
+    border-bottom-right-radius: 0px !important;
+}

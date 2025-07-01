@@ -23,6 +23,7 @@ import emrService from "../../services/emr.service";
 import Loader from "./Loader";
 import { Select } from "antd";
 import "antd/dist/antd.css";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
@@ -58,6 +59,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   );
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
+
   async function getDoctors() {
     const getDoctorlist: any = await iamService.getDoctorsList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId
@@ -597,8 +599,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       document.body.removeChild(iframe);
       console.error("Failed to load the print template.");
     });
-
-    // setFinalReport(finalTemplate);
   };
 
   return (
@@ -613,114 +613,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         )}
       </div>
       <div className="py-4 px-2 border-b w-full ">
-        <div className="w-max grid grid-cols-4 text-center items-center">
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-base font-semibold text-left">
-            Prescribed / Advised Doctor:
+        <div className="w-max grid grid-cols-4 text-center gap-4 items-center">
+          <div className="flex flex-col gap-1 items-start">
+            <label htmlFor="prescribedDoc" className="text-md font-semibold">Prescribed/ Advised Doctor</label>
+            <DebounceSelect id="prescribedDoc" className="text-left w-60" placeholder="Search & Select Doctor" />
           </div>
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-semibold">
-            <div className="sm:col-span-1">
-              <Combobox
-                disabled={
-                  ApiData?.status ===
-                    MedexOrderStatus.CUSTOM_APPROVAL_IN_PROGRESS ||
-                  (ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                  disabled
-                }
-                as="div"
-                nullable
-                value={ApiData?.prescribedInfo?.doctorName}
-                onChange={(context: any) => doctorResulthandler(context)}
-              >
-                <div className="relative">
-                  <Combobox.Input
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                    onChange={(e: any) => doctroSearchHandler(e)}
-                    autoComplete="off"
-                  />
-                  <Combobox.Button
-                    className="absolute inset-y-0 right-0 flex items-center rounded-r-md px-2 focus:outline-none"
-                    onClick={(e: any) => {
-                      setFilteredData(data);
-                    }}
-                  >
-                    <SelectorIcon
-                      className="h-5 w-5 text-gray-400"
-                      aria-hidden="true"
-                    />
-                  </Combobox.Button>
-                  {filteredData && (
-                    <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                      {filteredData?.map((context: any, idx: any) => (
-                        <Combobox.Option
-                          key={idx}
-                          value={context}
-                          // onClick={(e: any) => doctorResulthandler(context)}
-                          className={({ active }) =>
-                            classNames(
-                              "relative cursor-default select-none py-2 pl-3 pr-9",
-                              active
-                                ? "bg-indigo-600 text-white"
-                                : "text-gray-900"
-                            )
-                          }
-                        >
-                          {({ active, selected }) => (
-                            <>
-                              <li key={idx}>
-                                <span
-                                  className={classNames(
-                                    "block truncate",
-                                    selected && "font-semibold"
-                                  )}
-                                  // onClick={(e) => doctorResulthandler(context)}
-                                  //
-                                >
-                                  {context?.user_metadata?.fullName
-                                    ? context?.user_metadata?.fullName
-                                    : context?.lastName
-                                    ? context?.firstName +
-                                      " " +
-                                      context?.lastName
-                                    : context?.firstName}
-                                </span>
-                              </li>
-                              {selected && (
-                                <span
-                                  className={classNames(
-                                    "absolute inset-y-0 right-0 flex items-center pr-4",
-                                    active ? "text-white" : "text-indigo-600"
-                                  )}
-                                  // onClick={(e) => doctorResulthandler(context)}
-                                >
-                                  <CheckIcon
-                                    className="h-5 w-5"
-                                    aria-hidden="true"
-                                  />
-                                </span>
-                              )}
-                            </>
-                          )}
-                        </Combobox.Option>
-                      ))}
-                    </Combobox.Options>
-                  )}
-                </div>
-              </Combobox>
-            </div>
-          </div>
-
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start text-base font-semibold">
-            Sources of Awareness :
-          </div>
-          <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start">
-            <div className="sm:col-span-1">
-              <Select allowClear value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
+          <div className="flex flex-col gap-1 items-start">
+            <label className="text-md font-semibold" htmlFor="sourceOfAwareness">Source of Awareness</label>
+            <Select id="sourceOfAwareness" allowClear value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
                   (ApiData?.orderType === MedexOrderType.CUSTOM &&
                     ApiData?.status === MedexOrderStatus.OPEN) ||
                   ApiData?.status === MedexOrderStatus.CLOSED ||
@@ -740,37 +640,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                   )
                 )}
               </Select>
-              {/* <select
-                onChange={(e) => sourceOfAwareness(e)}
-                disabled={
-                  (ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                  disabled
-                }
-                className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-              >
-                <option hidden>
-                  {awarenessDataValue?.awarenessSourceName ||
-                    ApiData?.sourceOfAwareness?.awarenessSourceName ||
-                    "Select"}
-                </option>
-                {sourceOfAwarenessList?.map(
-                  (awarenessOptionsData: any, idx: any) => (
-                    <option
-                      className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                      key={idx}
-                    >
-                      {awarenessOptionsData}
-                    </option>
-                  )
-                )}
-              </select> */}
-            </div>
           </div>
           {ApiData?.status === MedexOrderStatus?.CLOSED &&
           ApiData?.lineItems?.filter(
