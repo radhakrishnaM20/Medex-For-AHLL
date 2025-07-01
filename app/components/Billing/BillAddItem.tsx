@@ -21,6 +21,7 @@ import scmService from "../../services/scm.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { onItemSelectionHadler } from "../../utilities/onItemSelection";
 import { Select } from "antd";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 
 function classNames(...classes: (string | boolean)[]) {
   return classes.filter(Boolean).join(" ");
@@ -1403,6 +1404,11 @@ const BillAddItem = ({
       applyDiscountForDiscretionaryDiscount(discountPlanInfo, tempTableItemData);
     }
   }
+
+  async function getItemsFromRateCards(): Promise<any[]> {
+    return [];
+  }
+
   return (
     <>
       <div>
@@ -1416,11 +1422,12 @@ const BillAddItem = ({
       </div>
       <div className="border-t bg-onPrimary">
         <div className="py-3 px-2 grid grid-cols-4 content-center">
-          <h3 className="col-span-1 text-base leading-6 pt-2 font-semibold text-secondary-900 items-center">
-            Search and Add an Item
-          </h3>
           <div className="relative col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-            <div>
+            <div className="flex flex-col gap-1 items-start">
+              <label htmlFor="itemSearch" className="text-md font-semibold">Search and Add an Item</label>
+              <DebounceSelect id="itemSearch" placeholder="Search and Add an Item" fetchOptions={getItemsFromRateCards} />
+            </div>
+            {/* <div>
               <form onSubmit={(e) => callingRateCardsAndSkuList(e, searchKey)}>
                 <input
                   type="text" placeholder="Search by items..."
@@ -1480,8 +1487,7 @@ const BillAddItem = ({
                 : null
 
               }
-            </div>
-
+            </div> */}
             {
               searchItemFrom === SearchItemFrom.RATE_CARD ? (
                 <>
@@ -1513,7 +1519,6 @@ const BillAddItem = ({
               ) : null
 
             }
-
             {serviceGroup && serviceGroup !== "Select All" ? (
               searchItemFrom === SearchItemFrom.RATE_CARD ? (
                 <select

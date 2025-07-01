@@ -606,7 +606,8 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
 }
 
 export function roundToTwo(value: number) {
-  return Math.trunc(value * 100) / 100;
+  const factor = Math.pow(10, 2);
+  return Math.round(value * factor) / factor;
 }
 
 export function toConstantCase(str: string) {

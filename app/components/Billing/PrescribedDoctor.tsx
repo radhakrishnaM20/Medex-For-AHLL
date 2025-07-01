@@ -70,7 +70,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     );
     setSourceOfAwarenessList(getScopes?.preferenceInfo?.awarenessList);
     if (ApiData?.prescribedInfo?.doctorName) {
-      debugger
       const list: any = await referralService.listDoctors(
         ApiData?.prescribedInfo?.doctorName
       );
@@ -602,6 +601,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               placeholder={"Search and Select a Doctor"}
               fetchOptions={handleDoctorChange}
               allowClear
+              disabled={(ApiData?.orderType === MedexOrderType.CUSTOM &&
+                    ApiData?.status === MedexOrderStatus.OPEN) ||
+                  ApiData?.status === MedexOrderStatus.CLOSED ||
+                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                  ApiData?.status === MedexOrderStatus.CANCELLED ||
+                  ApiData?.status ===
+                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                  disabled}
               onChange={(newValue) => handlePrescribedDocSelection(newValue)}
               onClear={() => setPrescribedDoc(null)}
               debounceTimeout={500} />

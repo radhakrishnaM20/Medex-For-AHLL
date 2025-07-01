@@ -435,14 +435,15 @@ const OrderViewComponent = () => {
 
   function generateRefundAmount(amtType: string) {
     if (amtType === "remaining") {
-      if (
-        orderInfo.dueAmount !== 0 ||
-        orderInfo.amountPaid !== orderInfo.totalAfterDiscount
-      ) {
-        return orderInfo.dueAmount;
-      } else {
-        return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid);
-      }
+      debugger
+      return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid);
+      // if (
+      //   orderInfo.dueAmount !== 0 ||
+      //   orderInfo.amountPaid !== orderInfo.totalAfterDiscount
+      // ) {
+      // } else {
+      //   return roundToTwo(orderInfo.dueAmount);
+      // }
     } else {
       return creditNoteSum;
     }

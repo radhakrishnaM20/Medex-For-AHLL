@@ -2083,7 +2083,8 @@ const RetailBill = () => {
       setpartialAmount(apiSchemaData?.totalAfterDiscount);
     }
   };
-
+  
+  // pit-fall
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const getCreditNoteByPatientId = async () => {
     const creditnote = await creditNoteService.getCreditnoteByPatientId(

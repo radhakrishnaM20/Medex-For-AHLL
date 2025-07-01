@@ -212,13 +212,13 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-30 underline text-blue-500 cursor-pointer"
+              className="w-28 underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
           );
         }
-        return <div className="w-30">--</div>
+        return <div className="w-28">--</div>
       },
       fixed: "left",
     },
@@ -238,13 +238,13 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-30 underline text-blue-500 cursor-pointer"
+              className="w-28 underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
           );
         }
-        return <div className="w-30">--</div>
+        return <div className="w-28">--</div>
       },
       fixed: "left",
     },
@@ -253,7 +253,7 @@ const BillDataTable = () => {
       dataIndex: "billDate",
       key: "billDate",
       render: (value: any, record: any, index: number) => (
-        <div className="w-30">{formatDateIST(value)}</div>
+        <div className="w-28">{formatDateIST(value)}</div>
       ),
     },
     {
@@ -264,7 +264,7 @@ const BillDataTable = () => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-30 underline text-blue-500 cursor-pointer"
+            className="w-28 underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
@@ -294,7 +294,7 @@ const BillDataTable = () => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-30 underline text-blue-500 cursor-pointer"
+            className="w-28 underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
