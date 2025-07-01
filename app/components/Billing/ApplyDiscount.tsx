@@ -269,7 +269,7 @@ function ApplyDiscount({
   };
 
   const onChangePercentageHandler = (event: any) => {
-    debugger;
+    // debugger;
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
@@ -499,7 +499,7 @@ function ApplyDiscount({
 
     // itemsFromRateCard?.map((rateCardItem) => {
     tempTableItemData?.map((tableItems) => {
-      debugger;
+      // debugger;
       const objItemsFromRC = itemsFromRateCard?.filter((rateCardItem) => rateCardItem?.sku?.skuId === tableItems?.itemId && rateCardItem?.rateCardId === tableItems?.rateCardInfo?.rateCardId);
       if (objItemsFromRC?.length > 0) {
         if (
@@ -749,7 +749,7 @@ function ApplyDiscount({
       res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount > 0 ?
         setTotalDiscretionaryDiscountGivenThisMonth(returnNumberInDecimal(res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount)) : setTotalDiscretionaryDiscountGivenThisMonth(0)
     });
-    debugger;
+    // debugger;
     let objPerntg = 0;
     // if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
     //   debugger;
@@ -881,7 +881,7 @@ function ApplyDiscount({
     let registrationFee = 0;
     let tempTotalAfterDiscount = 0
     console.log(lineItems, "lineItemslineItemslineItemslineItems");
-    debugger;
+    // debugger;
     setIsSelectedDiscretionaryDisocunt(true);
     for (let presentItem of lineItems) {
 

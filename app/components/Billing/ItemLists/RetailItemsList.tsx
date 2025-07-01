@@ -589,7 +589,7 @@ const RetailItemsList = ({
             items?.itemId === contest?.itemId &&
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
-            debugger;
+            // debugger;
             let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
 
             let discountInfo: any = {
