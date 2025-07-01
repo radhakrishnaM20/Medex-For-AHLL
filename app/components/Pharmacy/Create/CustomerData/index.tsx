@@ -419,7 +419,7 @@ const CustomerDataComponent = () => {
         case "checkout": {
           let result = await pharmacyOrdersService.createOrder(resultForOrder);
           let orderPayload = {
-            "metaInfo.updatedAt": moment().subtract(5, "seconds").unix(),
+            "metaInfo.updatedAt": moment().unix(),
           };
           let updateTime = await pharmacyOrdersService.updateOrder(
             { ...orderPayload },
