@@ -298,6 +298,11 @@ a:hover #iconWrapper {
     height: calc(100vh - 156px);
     overflow: scroll;
 }
+
+#billingTable {
+    height: calc(100vh - 106px);
+}
+
 .ant-table-footer {
     padding: 0px !important;
 }
@@ -443,4 +448,27 @@ a:hover #iconWrapper {
     border-right: 1px solid oklch(62.3% 0.214 259.815);
     border-top: 1px solid oklch(62.3% 0.214 259.815);
     border-bottom: 1px solid oklch(62.3% 0.214 259.815);
+}
+
+
+#billingTable .ant-table-title {
+    background: #B8CFB5;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+#billingHeader .ant-select .ant-select-selector:hover {
+    border-color: oklch(92.5% 0.084 155.995);
+}
+
+#billingHeader .ant-checkbox-wrapper .ant-checkbox.ant-checkbox-checked .ant-checkbox-inner {
+    background-color: #00897B;
+    border-color: #00897B;
+}
+
+#billingTable .ant-table-footer {
+    background: #B8CFB5;
+    border: 1px solid #B8CFB5;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
 }

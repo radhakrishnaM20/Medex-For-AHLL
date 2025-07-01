@@ -1818,7 +1818,6 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
-                debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
@@ -2414,18 +2413,8 @@ const RetailBill = () => {
           setOpen={setCreditNotePopup}
         />
       </div>
-      {/* <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        ) : null}
 
-      </div> */}
-
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col p-2 bg-white shadow-md rounded-md" style={{ height: "calc(100vh - 20px)" }}>
         <div className="border-b">
           {
            showActionCenter&& shown &&
