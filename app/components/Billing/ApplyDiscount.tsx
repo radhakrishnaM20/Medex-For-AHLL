@@ -868,6 +868,11 @@ function ApplyDiscount({
         if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY) {
           applyDiscountForDiscretionaryDiscount(tempDiscountInfo, tableItemData)
         }
+        else if(serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE){
+          setDiscountInfo({ ...tempDiscountInfo });
+          apiSchemaData.discountInfo = tempDiscountInfo;
+          setApiSchemaData({ ...apiSchemaData });
+        }
 
       }
     }
