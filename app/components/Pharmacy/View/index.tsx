@@ -236,7 +236,7 @@ const OrderViewComponent = () => {
 
   async function checkoutPartialAmount() {
     let orderPayload = {
-      'metaInfo.updatedAt': moment().unix(),
+      updateTime: true
     };
     let updatedTime = await pharmacyOrdersService.updateOrder({ ...orderPayload }, orderInfo.orderId);
     if (updatedTime) {
