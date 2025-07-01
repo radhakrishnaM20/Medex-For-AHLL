@@ -1,73 +1,56 @@
 //@ts-nocheck
-import React from "react";
-import { useState } from "react";
-import { useEffect } from "react";
-import { optionHandler } from "./ReUsableFunctions";
-import { Combobox } from "@headlessui/react";
+import { useEffect, useState } from "react";
+import { Select } from "antd";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
-import {
-  MedexOrderStatus,
-  MedexOrderType,
-  ahllServiceTypes,
-} from "../../models/MedexOrder";
+
+import { MedexOrderStatus, MedexOrderType, ahllServiceTypes } from "../../models/MedexOrder";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 import referralService from "../../services/referrals.service";
-import iamService from "../../services/iam.service";
-import { PREFERENCE_TYPES } from "../../constants";
-import { useAppSelector } from "../../redux/hooks";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import { dobInEpochToAge } from "../../utilities/commons";
 import { dateNew } from "../Billing/ReUsableFunctions";
-import { Sku_Category, Sku_Type } from "../../models/MedexSku";
+import { optionHandler } from "./ReUsableFunctions";
+import iamService from "../../services/iam.service";
 import skuservice from "../../services/sku.service";
-import AlertMesseages from "./AlertMesseages";
 import emrService from "../../services/emr.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+import AlertMesseages from "./AlertMesseages";
 import Loader from "./Loader";
-import { Select } from "antd";
+
 import "antd/dist/antd.css";
-import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
+import { RootState } from "../../redux/store";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
+
 function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
-  const [filteredData, setFilteredData] = useState([]);
-  const [searchedValue, setSearchedValue] = useState("");
-  const [data, setData] = useState([]);
-  const [awarenessOptionsData, setAwarenessOptionsData] = useState([]);
-  const [awarenessDataValue, setAwarenessDataValue] = useState({
+  const [searchedValue, setSearchedValue] = useState<any>("");
+  const [awarenessOptionsData, setAwarenessOptionsData] = useState<any[]>([]);
+  const [awarenessDataValue, setAwarenessDataValue] = useState<any>({
     awarenessSourceId: "",
     awarenessSourceName: "",
   });
-  const [loading, setLoading] = useState(false);
-  const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState();
-  const [headerPref, setHeadePref] = useState<any>();
-  const [footerContentPref, setFooterContentPref] = useState<any>();
-  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] =
-    useState<any>();
-  const [selectedDoctors, setSelectedDoctors] = useState({
+  const [loading, setLoading] = useState<boolean>(false);
+  const [prescribedDoc, setPrescribedDoc] = useState<any>(null);
+  const [data, setData] = useState<any[]>([]);
+  const [sourceOfAwarenessList, setSourceOfAwarenessList] = useState<any[]>([]);
+  const [headerPref, setHeadePref] = useState<any>("");
+  const [footerContentPref, setFooterContentPref] = useState<any>("");
+  const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] = useState<any>("");
+  const [selectedDoctors, setSelectedDoctors] = useState<any>({
     doctorId: "",
     doctorName: "",
     qualification: "",
     registrationNo: "",
     departmentName: "",
   });
-  const [PrescriptionButtonEnable, setPrescriptionButtonEnable] =
-    useState(false);
+  const [PrescriptionButtonEnable, setPrescriptionButtonEnable] = useState<boolean>(false);
+  const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState<boolean>(false);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] = useState<boolean>(false);
 
-  const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState(false);
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
-  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
-    useState(false);
-
-  async function getDoctors() {
-    const getDoctorlist: any = await iamService.getDoctorsList(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    );
-    setData(getDoctorlist?.data?.resources);
-    setFilteredData(getDoctorlist?.data?.resources);
-  }
-  // console.log(filteredData, "resourcesresourcesresourcesresources");
   function extractCareProviderId(schema) {
     if (ApiData?.lineItems?.inclusions?.careProviderInfo.length > 0) {
       let careProviderId = ApiData?.lineItems?.inclusions?.map(
@@ -75,7 +58,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           careProvider?.careProviderId;
         }
       );
-      // console.log("careProviderId", careProviderId)
       return careProviderId;
     } else {
       return null; // Handle case where department information or departmentId is missing
@@ -87,57 +69,30 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       PREFERENCE_TYPES.SOURCE_OF_AWARENESS
     );
     setSourceOfAwarenessList(getScopes?.preferenceInfo?.awarenessList);
+    if (ApiData?.prescribedInfo?.doctorName) {
+      debugger
+      const list: any = await referralService.listDoctors(
+        ApiData?.prescribedInfo?.doctorName
+      );
+      let datavals: any = list?.data?.data;
+      if (datavals.length > 0) {
+        let referredVal: any = datavals.find(
+          (item: any) => item.resourceId === ApiData?.prescribedInfo?.doctorId
+        );
+        setPrescribedDoc({
+          label: referredVal?.user_metadata.fullName,
+          value: referredVal?.resourceId,
+        });
+        setData(list?.data?.data);
+      }
+    }
   };
 
   useEffect(() => {
-    getDoctors();
     sourceOfAwarenessFun();
-    // ()
-  }, [
-    loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    ApiData?.lineItems,
-  ]);
+  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId, ApiData?.lineItems]);
 
-  const doctroSearchHandler = (e: any) => {
-    setSearchedValue(e.target.value);
-    if (e.target.value.length == 0) {
-      setFilteredData([]);
-      return;
-    }
-    const result: any = data?.filter((res: any) =>
-      res?.firstName?.toLowerCase().includes(e.target.value?.toLowerCase())
-    );
-    setFilteredData(result);
-  };
-
-  const doctorResulthandler = async (context: any) => {
-    let prescribedInfo = {
-      doctorId: context?.resourceId ? context?.resourceId : "",
-      doctorName: context?.user_metadata?.fullName
-        ? context?.user_metadata?.fullName
-        : context?.lastName
-        ? context?.firstName + " " + context?.lastName
-        : context?.firstName,
-      doctorDisplayId: context?.resourceDisplayId
-        ? context?.resourceDisplayId
-        : "",
-    };
-    setSearchedValue(() =>
-      context?.user_metadata?.fullName
-        ? context?.user_metadata?.fullName
-        : context?.lastName
-        ? context?.firstName + " " + context?.lastName
-        : context?.firstName
-    );
-    ApiData.prescribedInfo = prescribedInfo;
-
-    setFilteredData([]);
-  };
-
-  // console.log("APidarararar", ApiData)
   const sourceOfAwareness = (e: any) => {
-    // const optionsData = optionHandler(e);
-
     let tempAwarenessDetails = {
       awarenessSourceId: e,
       awarenessSourceName: sourceOfAwarenessList[e],
@@ -156,7 +111,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const consultingDoctorHandler = async (e: any) => {
     setLoading(() => true);
     const optionsData = optionHandler(e);
-    // console.log("optionsDataoptionsData", optionsData, e)
     let objConsultingDoc = {
       doctorId: optionsData[1],
       doctorName: optionsData[0],
@@ -193,7 +147,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           objDocData?.careProviderInfo?.careProviderId;
       }
     });
-    // console.log(objDocData, "objDocData")
 
     await iamService
       .getSignature(
@@ -201,7 +154,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         loggedInUser?.decodedTokenInfo?.token
       )
       .then((objDoc: any) => {
-        // console.log(objDoc?.data?.resource, "iamService.getSignature");
         if (objDoc?.data?.resource) {
           objConsultingDoc.qualification =
             objDoc?.data?.resource?.qualification;
@@ -212,9 +164,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             registrationId: objDoc?.data?.resource?.registrationId,
             fullName: objDoc?.data?.resource?.user_metadata?.fullName,
           };
-          // setEmrResourceInfoFromEMR(()=>ResourceInfoFromEMRSchema)
         }
-        // return ResourceInfoFromEMRSchema;
       });
     if (
       !ResourceInfoFromEMRSchema?.qualification ||
@@ -223,11 +173,9 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       await emrService
         .getEmrResourceInfo(objConsultingDoc?.doctorId)
         .then((res) => {
-          // console.log(res?.data?.data, `ress===>1`)
           if (res?.data?.data?.length > 0) {
             res?.data?.data?.map((item) => {
               if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-                // console.log(item, objConsultingDoc, "getEmrResourceInfo-1234");
                 ResourceInfoFromEMRSchema = {
                   qualification: item?.attributes?.qualification,
                   registrationId: item?.attributes?.registrationId,
@@ -239,7 +187,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               ResourceInfoFromEMRSchema?.qualification;
             objConsultingDoc.registrationNo =
               ResourceInfoFromEMRSchema?.registrationId;
-            // setEmrResourceInfoFromEMR(ResourceInfoFromEMRSchema)
           } else {
             setEmrResourceInfoFromEMR({});
           }
@@ -251,7 +198,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setLoading(() => false);
   };
 
-  // console.log(getEmrResourceInfoFromEMR, "getEmrResourceInfoFromEMR")
   const fetchPreferences = async (preferenceType) => {
     try {
       const response = await iamService.getPreferenceByPreferenceType(
@@ -264,7 +210,6 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
   };
 
-  // console.log("selectedDoctorsselectedDoctors", selectedDoctors)
   const dobInEpochToAge = (dob: any) => {
     let monthAge: any;
     let daysAge: any;
@@ -313,10 +258,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     }
   };
 
-  const appointmentSlotTime =
-    ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)
-      ?.appointmentSlot?.time || "";
-  // console.log(appointmentSlotTime, "appointmentSlotTime")
+  const appointmentSlotTime = ApiData?.lineItems?.find((objItems: any) => objItems?.appointmentSlot)?.appointmentSlot?.time || "";
+
   const printAll = async () => {
     if (
       selectedDoctors?.doctorId === "" ||
@@ -601,6 +544,44 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     });
   };
 
+  async function handleDoctorChange(val: any): Promise<any[]> {    
+    if (val && val.length >= 3) {
+      let result: any = await referralService.listDoctors(val);
+      let referrals: any = result?.data?.data || [];
+      if (referrals.length > 0) {
+        referrals = referrals.map((item: any) => {
+          return { label: item.user_metadata.fullName, value: item.resourceId };
+        });
+      }
+      setData([...result?.data?.data]);
+      return [...referrals];
+    } else {
+      setData([]);
+      return [];
+    }
+  };
+
+  function handlePrescribedDocSelection(val: any) {
+    setPrescribedDoc(val);
+    if (val) {
+      let context: any = data.find((child: any) => child.resourceId === val.value);
+      let prescribedInfo = {
+        doctorId: context?.resourceId ? context?.resourceId : "",
+        doctorName: context?.user_metadata?.fullName
+          ? context?.user_metadata?.fullName
+          : context?.lastName
+          ? context?.firstName + " " + context?.lastName
+          : context?.firstName,
+        doctorDisplayId: context?.resourceDisplayId
+          ? context?.resourceDisplayId
+          : "",
+      };
+      ApiData.prescribedInfo = prescribedInfo;
+    } else {
+      ApiData.prescribedInfo = {};
+    }
+  }
+
   return (
     <>
       <div>
@@ -616,7 +597,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         <div className="w-max grid grid-cols-4 text-center gap-4 items-center">
           <div className="flex flex-col gap-1 items-start">
             <label htmlFor="prescribedDoc" className="text-md font-semibold">Prescribed/ Advised Doctor</label>
-            <DebounceSelect id="prescribedDoc" className="text-left w-60" placeholder="Search & Select Doctor" />
+            <DebounceSelect id="prescribedDoc" className="text-left w-60" noFoundContent={"No Doctors Found"}
+              value={prescribedDoc}
+              placeholder={"Search and Select a Doctor"}
+              fetchOptions={handleDoctorChange}
+              allowClear
+              onChange={(newValue) => handlePrescribedDocSelection(newValue)}
+              onClear={() => setPrescribedDoc(null)}
+              debounceTimeout={500} />
           </div>
           <div className="flex flex-col gap-1 items-start">
             <label className="text-md font-semibold" htmlFor="sourceOfAwareness">Source of Awareness</label>
@@ -659,10 +647,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               </div>
               <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
                 <div className="sm:col-span-1">
-                  <select
-                    onChange={(e) => consultingDoctorHandler(e)}
-                    className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-                  >
+                  <select onChange={(e) => consultingDoctorHandler(e)} className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
                     <option value="none" hidden>
                       -- Select --
                     </option>
