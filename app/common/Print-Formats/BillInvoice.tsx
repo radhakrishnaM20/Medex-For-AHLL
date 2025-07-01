@@ -500,13 +500,13 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           const imageY = pageHeight - footerHeight - 2; // where the image starts
           if (footerLogo) {
             // Add footer image first so text is on top (z-order)
-            doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight);
+            doc.addImage(footerLogo, "PNG", 0, imageY, pageWidth, footerHeight - 2);
           } else {
 
           }
 
           // Signature - ABOVE the footer image, near bottom-right
-          const signatureY = imageY + 2; // 6px above image start
+          const signatureY = imageY + 0.75; // 6px above image start
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.text(
@@ -519,7 +519,7 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
           );
 
           // Note - JUST inside the bottom of image
-          const noteY = imageY + 2; // 6px above image bottom
+          const noteY = imageY + 0.75; // 6px above image bottom
           doc.setFont("TitilliumWeb-Regular", "normal");
           doc.setFontSize(pageSize === "a5" ? 6 : 8);
           doc.text(
