@@ -418,67 +418,70 @@ const CustomerDataComponent = () => {
       switch (orderType) {
         case "checkout": {
           let result = await pharmacyOrdersService.createOrder(resultForOrder);
-          payload.orderRefId = result.orderId;
-          payload.customerInfo = {
-            appUserDisplayId: customerInfo?.appUserDisplayId,
-            customerId: customerInfo?.appUserId,
-            firstName: customerInfo?.appUserInfo?.firstName,
-            lastName: customerInfo?.appUserInfo?.lastName,
-            middleName: customerInfo?.appUserInfo?.middleName,
-            age: customerInfo?.appUserInfo?.dobInEpoch,
-            gender: customerInfo?.appUserInfo?.gender,
-            address: customerInfo?.appUserInfo?.temporaryAddress
-              ? customerInfo?.appUserInfo?.temporaryAddress
-              : customerInfo?.appUserInfo?.permanentAddress,
-            email: customerInfo?.appUserInfo?.email,
-            phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
-          };
-          payload.checkoutAmount = payload.checkoutAmount
-            ? payload.checkoutAmount * 100
-            : payload.totalAmount * 100;
-          payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
-          payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
-          payload.checkoutId = null;
-          payload.isFromOrders = true;
           let orderPayload = {
-            "metaInfo.updatedAt": moment().subtract(5, "seconds").unix(),
+            "metaInfo.updatedAt": moment().unix(),
           };
-          await pharmacyOrdersService.updateOrder(
+          let updateTime = await pharmacyOrdersService.updateOrder(
             { ...orderPayload },
             result.orderId
           );
-          let response: any = null;
-          let transactionKey: string = "";
-          if (activeOrder && activeOrder?.checkoutId) {
-            response = await checkoutService.updateCheckOutByCheckoutId(
-              activeOrder?.checkoutId,
-              { checkout: payload }
-            );
-            transactionKey = response?.data?.data?.transactionKey;
-          } else {
-            response = await checkoutService.paymentCheckoutCreate(payload);
-            transactionKey = response?.data?.checkoutId;
-          }
-          if (response) {
-            let updateOrder: any = await pharmacyOrdersService.updateOrder(
-              {
-                checkoutId:
-                  response?.data?.checkoutId ||
-                  response?.data?.data?.checkoutId,
-              },
-              result.orderId
-            );
-            if (updateOrder) {
-              let link: string = checkoutService.connectRazorpaygateway(
-                response?.data?.checkoutId || response?.data?.data?.checkoutId,
-                customerInfo?.appUserInfo?.mobileNumber,
-                customerInfo?.appUserInfo?.email,
-                customerInfo?.medexUID,
-                customerInfo?.appUserId,
-                "pharmacy",
-                transactionKey
+          if (updateTime) {
+            payload.orderRefId = result.orderId;
+            payload.customerInfo = {
+              appUserDisplayId: customerInfo?.appUserDisplayId,
+              customerId: customerInfo?.appUserId,
+              firstName: customerInfo?.appUserInfo?.firstName,
+              lastName: customerInfo?.appUserInfo?.lastName,
+              middleName: customerInfo?.appUserInfo?.middleName,
+              age: customerInfo?.appUserInfo?.dobInEpoch,
+              gender: customerInfo?.appUserInfo?.gender,
+              address: customerInfo?.appUserInfo?.temporaryAddress
+                ? customerInfo?.appUserInfo?.temporaryAddress
+                : customerInfo?.appUserInfo?.permanentAddress,
+              email: customerInfo?.appUserInfo?.email,
+              phoneNumber: customerInfo?.appUserInfo?.mobileNumber,
+            };
+            payload.checkoutAmount = payload.checkoutAmount
+              ? payload.checkoutAmount * 100
+              : payload.totalAmount * 100;
+            payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${result.orderId}`;
+            payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${result.orderId}`;
+            payload.checkoutId = null;
+            payload.isFromOrders = true;
+            
+            let response: any = null;
+            let transactionKey: string = "";
+            if (activeOrder && activeOrder?.checkoutId) {
+              response = await checkoutService.updateCheckOutByCheckoutId(
+                activeOrder?.checkoutId,
+                { checkout: payload }
               );
-              router.push(link);
+              transactionKey = response?.data?.data?.transactionKey;
+            } else {
+              response = await checkoutService.paymentCheckoutCreate(payload);
+              transactionKey = response?.data?.checkoutId;
+            }
+            if (response) {
+              let updateOrder: any = await pharmacyOrdersService.updateOrder(
+                {
+                  checkoutId:
+                    response?.data?.checkoutId ||
+                    response?.data?.data?.checkoutId,
+                },
+                result.orderId
+              );
+              if (updateOrder) {
+                let link: string = checkoutService.connectRazorpaygateway(
+                  response?.data?.checkoutId || response?.data?.data?.checkoutId,
+                  customerInfo?.appUserInfo?.mobileNumber,
+                  customerInfo?.appUserInfo?.email,
+                  customerInfo?.medexUID,
+                  customerInfo?.appUserId,
+                  "pharmacy",
+                  transactionKey
+                );
+                router.push(link);
+              }
             }
           }
           break;

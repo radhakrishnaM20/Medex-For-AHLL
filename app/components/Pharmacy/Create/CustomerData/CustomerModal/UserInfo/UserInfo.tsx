@@ -15,7 +15,7 @@ const UserInfo = (props: any) => {
   const { usersList, setIsModalOpen, dispatch, appDispatch } = props;
 
   async function addUserToOrder(user: any): Promise<void> {
-    if (user && (user?.employerInfo && user?.employerInfo?.employerId.length > 0)) {
+    if (user && (user?.employerInfo && user?.employerInfo?.employerId && user?.employerInfo?.employerId?.length > 0)) {
       let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(
         user?.employerInfo?.employerId
       );
@@ -30,7 +30,7 @@ const UserInfo = (props: any) => {
   return (
     <List
       bordered
-      rowKey={(item: any) => item.appUserId}
+      rowKey={(item: any) => item?.appUserId}
       className="overflow-auto mt-4 border-gray-100 rounded-md shadow-md"
       style={{ height: "400px" }}
       dataSource={usersList}
@@ -49,11 +49,11 @@ const UserInfo = (props: any) => {
             }
             title={
               <div>
-                {user.appUserInfo.fullName}{" "}
-                {user.userType === "pharmacy" && "| Pharmacy Customer"}
+                {user?.appUserInfo?.fullName}{" "}
+                {user?.userType === "pharmacy" && "| Pharmacy Customer"}
               </div>
             }
-            description={`${capitalize(user.appUserInfo.gender) || "--"} | ${user.appUserInfo.dobInEpoch ? getDetailedAgeFromEpoch(user.appUserInfo.dobInEpoch) : "--"}`}
+            description={`${capitalize(user?.appUserInfo?.gender) || "--"} | ${user?.appUserInfo?.dobInEpoch ? getDetailedAgeFromEpoch(user?.appUserInfo?.dobInEpoch) : "--"}`}
           />
           <Button
             type="text"
