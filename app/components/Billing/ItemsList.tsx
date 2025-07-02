@@ -178,6 +178,7 @@ const ItemsList = ({
         data.taxAmounts = taxAmounts;
         data.taxGroup = taxGroup;
 
+        //#region 
         // if (((data?.discountInfo?.isDiscountApplicable === true && (ApiData?.discountInfo?.planCategory?.length > 0 && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount)) || (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected))) {
         //   if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
         //     console.log(taxAmount, data?.sponsorTaxAmount, ApiData, data, "ApiData?.discountInfo?.planCategory");
@@ -226,15 +227,14 @@ const ItemsList = ({
         // data.discountAmount = Number((Number(data?.netValue) - Number(data?.totalAfterDiscount))?.toFixed(4));
         // data.taxAmounts = taxAmounts;
         // data.taxGroup = taxGroup;
-
+//#endregion
       }
     }
     return tableData;
 
   }
   const corporateItemsCalculation = async (tableData: any, taxGroups: any) => {
-    let localSponshipAmount = 0;
-
+   
     let taxTypes = getScopes?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
@@ -327,13 +327,6 @@ const ItemsList = ({
           data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - data?.discountInfo?.discount) / 100)))?.toFixed(4));
           data.customerAmount = Number((Number(data?.totalAfterDiscount))?.toFixed(4));
         }
-        // else {
-        //   data.taxAfterDiscount = Number(Number(Number((Number(taxAmount))))?.toFixed(4));
-        //   data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount))?.toFixed(4));
-        //   data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount)))?.toFixed(4));
-        //   data.customerAmount = Number((Number(data?.totalAfterDiscount))?.toFixed(4));
-        // }
-
 
       }
     }
