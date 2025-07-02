@@ -825,7 +825,7 @@ const BillActionCenter = ({
     }
     // alert('hello');
     let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
-      const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
+      const totalAfterDisc = Number(item?.totalAfterDiscount?.toFixed(2)) || 0;
       return accumulator + totalAfterDisc;
     }, 0);
 

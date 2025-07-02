@@ -1164,8 +1164,9 @@ const BillTotal = ({
 
 
   const getTotalAfterDiscountAmount = () => {
+    debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(item?.totalAfterDiscount) || 0
+      const total = Number(item?.totalAfterDiscount?.toFixed(2)) || 0
       return accumulator + total;
     }, 0);
 
@@ -1470,7 +1471,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1481,7 +1482,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount?.toFixed(2) : item?.priceAfterDiscount?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1492,7 +1493,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDiscount)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount?.toFixed(2) : item?.priceAfterDiscount?.toFixed(2))
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1503,7 +1504,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount?.toFixed(2) : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1514,7 +1515,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CANCELLED
         ? Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount : item?.priceAfterDisocunt)
+        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount?.toFixed(2) : item?.priceAfterDisocunt?.toFixed(2))
         : Number(accumulator) + 0;
     },
       0);
@@ -1530,8 +1531,6 @@ const BillTotal = ({
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     tempDueAmount = Number(((Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(sponsorShipReqAmount) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill))?.toFixed(4));
-
-
 
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
