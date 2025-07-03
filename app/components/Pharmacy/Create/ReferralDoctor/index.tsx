@@ -17,7 +17,7 @@ const ReferralDoctorPopUp = (props: any) => {
       key: "referralType",
       type: "select",
       options: [
-        { label: "Doctor", value: "Doctor" },
+        { label: "Referral Doctor", value: "Referral Doctor" },
         { label: "Hospitals", value: "Hospitals" },
       ],
       required: true,

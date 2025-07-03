@@ -629,7 +629,7 @@ const ValueTransferBillInfo = ({
         Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity) : 1),
     };
 
-    debugger;
+    // debugger;
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
@@ -1036,7 +1036,7 @@ const ValueTransferBillInfo = ({
           : "");
       inclusions.push({ ...objInclusionsSchema });
     }
-    debugger;
+    // debugger;
     let lineItemsSchema = {
       agreementInfo: selectedAgreement, //apiData?.agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -1093,13 +1093,13 @@ const ValueTransferBillInfo = ({
 
     lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
       Number(agreementData?.sponsershipPercentage)) / 100;
-    debugger;
+    // debugger;
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
     const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
       lineItemsSchema,
       taxGroups
     );
-    debugger;
+    // debugger;
     if (taxAmount || taxAfterDiscount) {
       lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
       lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));

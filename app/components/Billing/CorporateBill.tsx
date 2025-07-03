@@ -52,7 +52,7 @@ import PrescribedDoctor from "./PrescribedDoctor";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
-  ssr:false
+  ssr: false
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
@@ -60,7 +60,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
     }, 5000);
   },
-  ssr:false
+  ssr: false
 });
 const CorporateBill = () => {
   const router = useRouter();
@@ -70,7 +70,7 @@ const CorporateBill = () => {
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-  
+
   const [showActionCenter, setShowActionCenter] = useState(false);
 
   const apiSchemaFormat = ordersSchema;
@@ -179,7 +179,7 @@ const CorporateBill = () => {
   });
 
   useEffect(() => {
-    
+
     const timer = setTimeout(() => {
       setShowActionCenter(true);
     }, 3000);
@@ -1051,7 +1051,7 @@ const CorporateBill = () => {
       });
   };
 
-  const createPaymentOrder = async () => {
+  const createPaymentOrder = async() => {
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -1135,18 +1135,16 @@ const CorporateBill = () => {
         }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
-          .then((res) => {
-            if (res?.data?.status === "Success") {
-              // console.log(res, "OrderCreate res");
-              apiSchemaData.checkoutId = res?.data?.checkoutId;
-
+          .then((rescheck: any) => {
+            if (rescheck?.data?.status === "Success") {
+              // console.log(rescheck, "OrderCreate res");
+              apiSchemaData.checkoutId = rescheck?.data?.checkoutId;
+              // debugger;
               ordersService
-                .updateCheckoutIdByOrderId(
-                  apiSchemaData?.orderId,
-                  apiSchemaData?.checkoutId
-                )
-                .then((res: any) => {
-                  if (res?.data?.status === "Success") {
+                .updateCheckoutIdByOrderId(apiSchemaData?.orderId, apiSchemaData?.checkoutId)
+                .then((resOrder: any) => {
+                  if (resOrder?.data?.status === "Success") {
+                    // debugger;
                     let razorpayLink = checkoutService.connectRazorpaygateway(
                       apiSchemaData?.checkoutId,
                       apiSchemaData?.customerInfo?.phone,
@@ -1154,7 +1152,7 @@ const CorporateBill = () => {
                       apiSchemaData?.customerInfo?.appUserId,
                       apiSchemaData?.customerInfo?.appUserId,
                       "",
-                      res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                      rescheck?.data?.checkoutId
                     );
                     router.push(razorpayLink);
                   }
@@ -1240,6 +1238,7 @@ const CorporateBill = () => {
         //   apiSchemaData?.checkoutId,
         //   " checkout amount in func"
         // );
+        // debugger;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           let checkout = paymentOrderCreate;
           if (!apiSchemaData?.checkoutId) {
@@ -1255,6 +1254,7 @@ const CorporateBill = () => {
                     )
                     .then((res) => {
                       if (res?.data?.status === "Success") {
+                        // debugger;
                         let razorpayLink =
                           checkoutService.connectRazorpaygateway(
                             apiSchemaData?.checkoutId,
@@ -1263,7 +1263,7 @@ const CorporateBill = () => {
                             apiSchemaData?.customerInfo?.appUserId,
                             apiSchemaData?.customerInfo?.appUserId,
                             "",
-                            res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                            res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                           );
                         router.push(razorpayLink);
                       }
@@ -1280,6 +1280,7 @@ const CorporateBill = () => {
               })
               .then((res) => {
                 if (res?.data?.status === "Success") {
+                  // debugger;
                   let razorpayLink = checkoutService.connectRazorpaygateway(
                     apiSchemaData?.checkoutId,
                     apiSchemaData?.customerInfo?.phone,
@@ -1973,7 +1974,7 @@ const CorporateBill = () => {
       </div>
       <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
-          {showActionCenter&& shown && (
+          {showActionCenter && shown && (
             <Suspense fallback={<Loader1 />}>
               <BillActionCenter
                 ApiData={apiSchemaData}

@@ -72,9 +72,11 @@ const RefundReceipt = ({
   //     });
   // };
   const RefundReceiptPdfData = () => {
+    // debugger;
     creditNoteService
       .creditnoteByOrderId(orderId, authToken)
       .then((response) => {
+        // debugger;
         const creditNoteList = response?.data?.CreditNote?.flatMap(
           (element: any) =>
             element?.refundedInfo?.map((item: any) => {
@@ -95,8 +97,14 @@ const RefundReceipt = ({
           )
         );
         setParentNote(matchedCreditNote);
-        // console.log(response?.data?.CreditNote, "creditNoteList")
-        setCreditNoteList(response?.data?.CreditNote[0]);
+        if (creditNoteList?.filter((refundedInfoList: any) => {
+          return (
+            refundedInfoList?.transactionDisplayId ===
+            router?.query?.creditNoteId
+          );
+        })?.length === 0) {
+          setCreditNoteList(response?.data?.CreditNote?.filter((objCredit: any) => objCredit?.creditNoteId === router?.query?.creditNoteId)?.[0]);
+        }
         setLoading(false);
       });
   };
@@ -120,13 +128,13 @@ const RefundReceipt = ({
             }
           );
           let resourceId = response?.data?.order?.metaInfo?.updatedBy
-          if(resourceId){
+          if (resourceId) {
             const sig = iamService.getSignature(resourceId).then((res) => {
               setUserSignature(res?.data?.resource)
             })
-            .catch((err) => {
-              // console.log(err);
-            });
+              .catch((err) => {
+                // console.log(err);
+              });
           }
           setPayment({ ...response?.data?.order, paymentlist });
           setCashPdfData(response?.data?.order);

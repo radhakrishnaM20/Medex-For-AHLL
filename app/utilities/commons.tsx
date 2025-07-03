@@ -525,6 +525,20 @@ export async function convertIntoOrderObj(
       referralType: docData.referralType,
       referralTypeId: docData.referralDisplayId,
     };
+  } else {
+    obj.referralInfo = {
+      contactInfo: {
+        address: "",
+        email: "",
+        phoneNumber: 0,
+      },
+      clientId: "",
+      referralId: "",
+      referralName: "Self",
+      referralType: "Self",
+      referralTypeId: "Self",
+      referralDisplayId: null
+    };
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {
@@ -591,9 +605,10 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
   return { lineItems: lineItems, user: userData };
 }
 
-export function roundToTwo(value: number) {
-  return Math.trunc(value * 100) / 100;
-}
+export function roundToTwo(value: number): number {
+    const factor = Math.pow(10, 2);
+    return Math.round(value * factor) / factor;
+  }
 
 export function toConstantCase(str: string) {
   return str

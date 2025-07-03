@@ -65,6 +65,9 @@ const OrderViewComponent = () => {
   const [creditNoteModelPopup, setCreditNoteModelPopup] =
     useState<boolean>(false);
   const [creditNote, setCreditNote] = useState<any[]>([]);
+  const [selfCreditNotes, setSelfCreditNotes] = useState<any[]>([]);
+  const [selfCreditNoteModelPopup, setSelfCreditNoteModelPopup] =
+    useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [showInfoPopup, setShowInfoPopup] = useState<boolean>(false);
   const [showReturnPopup, setShowReturnPopup] = useState<boolean>(false);
@@ -88,7 +91,10 @@ const OrderViewComponent = () => {
           activeOrder.orderId,
           authToken
         );
-        setCreditNote([...check?.data?.CreditNote]);
+        let includesSelfCreditNotes = check?.data?.CreditNote.filter((item: any) => item.transactionRequestedMode === "Pharmacy-Credit-Bill");
+        let excludedSelfCreditNotes = check?.data?.CreditNote.filter((item: any) => item.transactionRequestedMode !== "Pharmacy-Credit-Bill"); 
+        setCreditNote([...excludedSelfCreditNotes ]);
+        setSelfCreditNotes([...includesSelfCreditNotes ]);
       })();
       setTimeout(() => {
         setOrderInfo(activeOrder);
@@ -206,13 +212,13 @@ const OrderViewComponent = () => {
         </span>
         <span className="flex items-center gap-1 ml-2">
           <PhoneIcon width={20} height={20} />{" "}
-          {orderInfo?.referralInfo?.contactInfo?.phoneNumber === ""
+          {orderInfo?.referralInfo?.contactInfo?.phoneNumber === "" || orderInfo?.referralInfo?.contactInfo?.phoneNumber === 0
             ? "00000 00000"
             : orderInfo?.referralInfo?.contactInfo?.phoneNumber}
         </span>
         <span className="flex items-center gap-1 ml-2">
           <HomeIcon width={20} height={20} />
-          {orderInfo?.referralInfo?.contactInfo?.address === null
+          {orderInfo?.referralInfo?.contactInfo?.address === "" || orderInfo?.referralInfo?.contactInfo?.address === null
             ? "Unknown City"
             : orderInfo?.referralInfo?.contactInfo?.address}
         </span>
@@ -230,82 +236,85 @@ const OrderViewComponent = () => {
 
   async function checkoutPartialAmount() {
     let orderPayload = {
-      'metaInfo.updatedAt': moment().tz('Asia/Kolkata').unix(),
+      updateTime: true
     };
-    let payload: any = {
-      clientId: loggedInUser.decodedTokenInfo.azp,
-      facilityInfo: loggedInUser.decodedTokenInfo.facility,
-      transactionSource: TransactionSource.PHARMACY,
-      orderRefId: orderInfo.orderId,
-      lineItems: orderInfo.lineItems,
-      successCallback: "",
-      failureCallback: "",
-      webhookUrl: pharmacyOrdersService.successCallback(),
-      customerInfo: {
-        ...orderInfo?.customerInfo,
-      },
-      checkoutAmount: generateTotal(orderInfo.lineItems),
-      checkoutStatus: "Initiated",
-      isAllowPartialPayment: showBtns.allowPartial,
-      totalDiscountAmount: 0,
-      totalGSTAmount: orderInfo.lineItems.reduce(
-        (acc: any, item: any) => acc + Number(item.taxAmount),
-        0
-      ),
-    };
-    payload.orderRefId = orderInfo.orderId;
-    payload.customerInfo = {
-      appUserDisplayId: orderInfo?.customerInfo?.appUserDisplayId,
-      customerId: orderInfo?.customerInfo?.appUserId,
-      firstName: orderInfo?.customerInfo?.appUserInfo?.firstName,
-      lastName: orderInfo?.customerInfo?.appUserInfo?.lastName,
-      middleName: orderInfo?.customerInfo?.appUserInfo?.middleName,
-      age: orderInfo?.customerInfo?.appUserInfo?.dobInEpoch,
-      gender: orderInfo?.customerInfo?.appUserInfo?.gender,
-      address: orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
-        ? orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
-        : orderInfo?.customerInfo?.appUserInfo?.permanentAddress,
-      email: orderInfo?.customerInfo?.appUserInfo?.email,
-      phoneNumber: orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
-    };
-    payload.checkoutAmount = payload.checkoutAmount
-      ? payload.checkoutAmount * 100
-      : payload.totalAmount * 100;
-    payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
-    payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${orderInfo.orderId}`;
-    payload.checkoutId = orderInfo.checkoutId;
-    payload.isFromOrders = true;
-    let response: any = null;
-    let transactionKey: string = '';
-    if (orderInfo?.checkoutId) {
-      payload.checkoutId = orderInfo?.checkoutId;
-      response = await checkoutService.updateCheckOutByCheckoutId(orderInfo?.checkoutId, {checkout: payload });
-      if (response?.data?.data?.checkoutId) {
-        transactionKey = response?.data?.data?.transactionKey;
+    let updatedTime = await pharmacyOrdersService.updateOrder({ ...orderPayload }, orderInfo.orderId);
+    if (updatedTime) {
+      let payload: any = {
+        clientId: loggedInUser.decodedTokenInfo.azp,
+        facilityInfo: loggedInUser.decodedTokenInfo.facility,
+        transactionSource: TransactionSource.PHARMACY,
+        orderRefId: orderInfo.orderId,
+        lineItems: orderInfo.lineItems,
+        successCallback: "",
+        failureCallback: "",
+        webhookUrl: pharmacyOrdersService.successCallback(),
+        customerInfo: {
+          ...orderInfo?.customerInfo,
+        },
+        checkoutAmount: generateTotal(orderInfo.lineItems),
+        checkoutStatus: "Initiated",
+        isAllowPartialPayment: showBtns.allowPartial,
+        totalDiscountAmount: 0,
+        totalGSTAmount: orderInfo.lineItems.reduce(
+          (acc: any, item: any) => acc + Number(item.taxAmount),
+          0
+        ),
+      };
+      payload.orderRefId = orderInfo.orderId;
+      payload.customerInfo = {
+        appUserDisplayId: orderInfo?.customerInfo?.appUserDisplayId,
+        customerId: orderInfo?.customerInfo?.appUserId,
+        firstName: orderInfo?.customerInfo?.appUserInfo?.firstName,
+        lastName: orderInfo?.customerInfo?.appUserInfo?.lastName,
+        middleName: orderInfo?.customerInfo?.appUserInfo?.middleName,
+        age: orderInfo?.customerInfo?.appUserInfo?.dobInEpoch,
+        gender: orderInfo?.customerInfo?.appUserInfo?.gender,
+        address: orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
+          ? orderInfo?.customerInfo?.appUserInfo?.temporaryAddress
+          : orderInfo?.customerInfo?.appUserInfo?.permanentAddress,
+        email: orderInfo?.customerInfo?.appUserInfo?.email,
+        phoneNumber: orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
+      };
+      payload.checkoutAmount = payload.checkoutAmount
+        ? payload.checkoutAmount * 100
+        : payload.totalAmount * 100;
+      payload.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/view/${orderInfo.orderId}`;
+      payload.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/pharmacy/orders/create?orderId=${orderInfo.orderId}`;
+      payload.checkoutId = orderInfo.checkoutId;
+      payload.isFromOrders = true;
+      let response: any = null;
+      let transactionKey: string = '';
+      if (orderInfo?.checkoutId) {
+        payload.checkoutId = orderInfo?.checkoutId;
+        response = await checkoutService.updateCheckOutByCheckoutId(orderInfo?.checkoutId, {checkout: payload });
+        if (response?.data?.data?.checkoutId) {
+          transactionKey = response?.data?.data?.transactionKey;
+        }
+      } else {
+        let data = { ...payload };
+        response = await checkoutService.paymentCheckoutCreate(data);
+        if (response?.data?.checkoutId) {
+          transactionKey = response?.data?.checkoutId;
+        }
       }
-    } else {
-      let data = { ...payload };
-      response = await checkoutService.paymentCheckoutCreate(data);
-      if (response?.data?.checkoutId) {
-        transactionKey = response?.data?.checkoutId;
-      }
-    }
-    if (response) {
-      let updateOrder: any = await pharmacyOrdersService.updateOrder(
-        { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId, ...orderPayload },
-        orderInfo.orderId
-      );
-      if (updateOrder) {
-        let link = checkoutService.connectRazorpaygateway(
-          response?.data?.checkoutId || response?.data?.data?.checkoutId,
-          orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
-          orderInfo?.customerInfo?.appUserInfo?.email,
-          orderInfo?.customerInfo?.medexUID,
-          orderInfo?.customerInfo?.appUserId,
-          "pharmacy",
-          transactionKey
+      if (response) {
+        let updateOrder: any = await pharmacyOrdersService.updateOrder(
+          { checkoutId: response?.data?.checkoutId || response?.data?.data?.checkoutId },
+          orderInfo.orderId
         );
-        router.push(link);
+        if (updateOrder) {
+          let link = checkoutService.connectRazorpaygateway(
+            response?.data?.checkoutId || response?.data?.data?.checkoutId,
+            orderInfo?.customerInfo?.appUserInfo?.mobileNumber,
+            orderInfo?.customerInfo?.appUserInfo?.email,
+            orderInfo?.customerInfo?.medexUID,
+            orderInfo?.customerInfo?.appUserId,
+            "pharmacy",
+            transactionKey
+          );
+          router.push(link);
+        }
       }
     }
   }
@@ -383,6 +392,16 @@ const OrderViewComponent = () => {
         } else {
           return false;
         }
+      case "selfCreditNotes":
+        if (selfCreditNotes.length > 0) {
+          if (showBtns.refundNotes) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
       case "viewTransactions":
         return showBtns.viewTransactions && !orderInfo?.changelog?.some(
           (item: any) => item.remarks === "daily Scheduler"
@@ -394,16 +413,6 @@ const OrderViewComponent = () => {
       default:
         return false;
     }
-  }
-
-  function goToPrintPage() {
-    let baseUrl = window.location.href.split("/pharmacy")[0];
-    let url = `${baseUrl}/print/pharmacyinvoicePdf?orderId=${
-      orderInfo.orderId
-    }&authToken=${localStorage.getItem("exchangeToken")}&facilityId=${
-      loggedInUser.decodedTokenInfo.facility.facilityId
-    }`;
-    window.open(url, "_blank");
   }
 
   useEffect(() => {
@@ -454,7 +463,7 @@ const OrderViewComponent = () => {
         );
       if (missedTrans?.length > 0) {
         try {
-          const obj = await ordersService.getOrdersWebhookForMissedTransactions(
+          await ordersService.getOrdersWebhookForMissedTransactions(
             orderInfo?.checkoutId,
             orderInfo?.facilityInfo?.facilityId
           );
@@ -548,6 +557,10 @@ const OrderViewComponent = () => {
     );
   }
 
+  function routerToUserPage(customerInfo: any) {
+    router.push(`/pharmacy/customers?prismUHID=${customerInfo.appUserDisplayId}`);
+  }
+
   return (
     <>
       <ReturnPopUpComponent
@@ -561,6 +574,13 @@ const OrderViewComponent = () => {
         show={creditNoteModelPopup}
       >
         <EachCreditNote creditNote={creditNote} />
+      </CreditNoteModel>
+      <CreditNoteModel
+        title="AddItem"
+        onClose={() => setSelfCreditNoteModelPopup(false)}
+        show={selfCreditNoteModelPopup}
+      >
+        <EachCreditNote creditNote={selfCreditNotes} />
       </CreditNoteModel>
       <InfoPopUp
         orderInfo={orderInfo}
@@ -611,7 +631,7 @@ const OrderViewComponent = () => {
               )}
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>New Bill</Button>
+              <Button onClick={() => routeToCreateOrderPage()} className="rounded-md text-white bg-green-500 border-green-500 font-semibold" style={{height: "36px" }}>Create New Bill</Button>
               {validateConditions("checkout") && (
                 <Button
                   onClick={() => checkoutPartialAmount()}
@@ -628,6 +648,15 @@ const OrderViewComponent = () => {
                   className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
                 >
                   Returns Print
+                </Button>
+              )}
+              {validateConditions("selfCreditNotes") && (
+                <Button
+                  style={{ height: "36px" }}
+                  onClick={() => setSelfCreditNoteModelPopup(true)}
+                  className="bg-purple-500 rounded-md border-purple-500 text-white font-semibold"
+                >
+                  Self Credit Print
                 </Button>
               )}
               {showBtns.return && (
@@ -666,7 +695,7 @@ const OrderViewComponent = () => {
                     Visited On:{" "}
                     <span className="text-gray-900 font-normal">
                       {formatUnixToDDMMYYYYWithTime(
-                        orderInfo?.metaInfo?.createdAt
+                        orderInfo?.openInfo?.openedAt
                       )}
                     </span>
                   </div>
@@ -706,21 +735,32 @@ const OrderViewComponent = () => {
                   </Button>
                 </div>
               </div>
-              <div className="text-lg text-gray-900 flex justify-between bg-[#B8CFB5] rounded-md p-2 font-bold">
-                <div className="flex flex-col">
+              <div className="flex justify-between bg-gray-100 shadow-md rounded-md p-2">
+                <div className="flex text-md text-gray-600 font-normal flex-col">
                   Customer:
                   {loading ? (
                     <Skeleton.Input active />
                   ) : (
-                    <span className="ml-2">
+                    <span className="ml-2 text-base font-semibold text-gray-900">
                       {orderInfo?.customerInfo?.appUserInfo?.fullName ||
                         orderInfo?.customerInfo?.name}
                     </span>
                   )}
                 </div>
-                <div className="flex flex-col">
+                <div className="flex text-md text-gray-600 font-normal flex-col">
+                  Customer UHID:
+                  {loading ? (
+                    <Skeleton.Input active />
+                  ) : (
+                    <Button onClick={() => routerToUserPage(orderInfo?.customerInfo)} type="link" style={{ textDecoration: 'underline' }} className="m-0 ml-2 p-0 text-md font-semibold text-blue-600 underline">
+                      {orderInfo?.customerInfo?.appUserDisplayId ||
+                        "--"}
+                    </Button>
+                  )}
+                </div>
+                <div className="flex flex-col text-md text-gray-600 font-normal">
                   Contact Info:
-                  <span className="ml-2">
+                  <span className="ml-2 text-base font-semibold text-gray-900">
                     {loading ? (
                       <Skeleton.Input active />
                     ) : (
@@ -731,10 +771,10 @@ const OrderViewComponent = () => {
                 </div>
                 {orderInfo?.referralInfo &&
                   Object.keys(orderInfo?.referralInfo).length > 0 && (
-                    <div className="flex flex-col">
+                    <div className="flex flex-col text-md text-gray-600 font-normal">
                       Referral Info:
                       <div className="flex items-center gap-1">
-                        <span className="ml-2">
+                        <span className="ml-2 text-base font-semibold text-gray-900">
                           {loading ? (
                             <Skeleton.Input active />
                           ) : (

@@ -61,13 +61,13 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
         //   (creditNote: any) => !creditNote?.refundedInfo || creditNote?.refundedInfo?.length === 0
         // )]);
         const creditNotes = response?.data?.CreditNote || [];
-        const refundedItems = creditNotes.filter(
+        const refundedItems = creditNotes?.filter(
           (note: any) => note?.transactionRequestedMode !== "Pharmacy-Credit-Bill"
         ).flatMap(
           (note: any) => note?.refundedInfo || []
         );
 
-        const selfCreditItems = creditNotes.filter(
+        const selfCreditItems = creditNotes?.filter(
           (note: any) => note?.transactionRequestedMode === "Pharmacy-Credit-Bill"
         ).flatMap(
           (note: any) => note?.refundedInfo || []
@@ -171,11 +171,11 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {
-                        dateNew(contest?.paymentDate)
-                          ? moment
-                            .unix(contest?.paymentDate)
-                            .format(" MMM DD, YYYY, h:mm A")
-                          : "--"}
+                          dateNew(contest?.paymentDate)
+                            ? moment
+                              .unix(contest?.paymentDate)
+                              .format(" MMM DD, YYYY, h:mm A")
+                            : "--"}
                       </td>
                       <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                         {contest?.paymentGateway} / {contest?.paymentMethod}
@@ -380,7 +380,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                                 </td>
                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                   <a
-                                    href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId}&authToken=${exchangeToken}`}
+                                    href={`/print/refundReceipt?orderId=${orderId}&creditNoteId=${contest?.transactionDisplayId ? contest?.transactionDisplayId : contest?.creditNoteId}&authToken=${exchangeToken}`}
                                     target="_blank"
                                     className="ml-4 inline-flex items-center px-6 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                                     rel="noreferrer"

@@ -51,10 +51,6 @@ const RecentOrders = () => {
     setOrdersData(arr);
     }
    
-    
-    
-    // console.log('xyz',arr)
-    // console.log(arr, "order data in func");
   };
 
   // console.log("order data", ordersData);
@@ -67,23 +63,17 @@ const RecentOrders = () => {
   const routeHandler = (contest) => {
     //console.log(JSON.stringify(contest));
     if (MedexOrderType.CORPORATE_AGREEMENT === contest.orderType) {
-      Router.push({
-        pathname: "../billing/corporatebill",
-        query: { orderId: contest?.orderId },
-      });
+
+      window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
+     
     }
 
     if (MedexOrderType.RETAIL === contest.orderType) {
-      Router.push({
-        pathname: "/billing/retailBill",
-        query: { orderId: contest?.orderId },
-      });
+      window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
     }
     if (MedexOrderType.CUSTOM === contest.orderType) {
-      Router.push({
-        pathname: "../billing/viewCustomPage",
-        query: { orderId: contest?.orderId },
-      });
+      window.location.href = `/billing/viewCustomPage?orderId=${contest?.orderId}`;
+      
     }
   };
 

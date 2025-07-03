@@ -29,7 +29,7 @@ function EachCreditNote({ creditNote }: any) {
   return (
     <div>
       <div className="billTotal-main mt-3 ">
-        <h4 className="mr-4 text-gray-600 font-bold">Refund Note</h4>
+        <h4 className="mr-4 text-gray-600 font-bold">{creditNote?.[0]?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Self Credit Note" : "Refund Note"}</h4>
         <div className="shadow overflow-hidden border-b border-gray-200 sm:rounded-lg">
           {creditNote ? (
             <table className="min-w-full divide-y divide-gray-200">
@@ -45,7 +45,7 @@ function EachCreditNote({ creditNote }: any) {
                     scope="col"
                     className="px-6 py-3 text-left font-bold  text-xs  text-gray-500 uppercase tracking-wider"
                   >
-                    <h1>Refund Note Id</h1>
+                    <h1>{creditNote?.[0]?.transactionRequestedMode === "Pharmacy-Credit-Bill" ? "Self Credit" : "Refund"} Note Id</h1>
                   </th>
                   {/* <th
                     scope="col"
