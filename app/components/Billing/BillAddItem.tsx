@@ -9,6 +9,7 @@ import {
   LineItemStatus,
   MedexOrderType,
 } from "../../models/MedexOrder";
+import { InfiniteScrollWindow } from "../../common/DataTable/InfiniteScrollTableComponent";
 import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
 import ratecardService from "../../services/ratecards.service";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
@@ -22,7 +23,6 @@ import QantityPopup from "./QuantityPopup";
 import AskToAddItem from "./AskToAddItem";
 
 import "antd/dist/antd.css";
-import { InfiniteScrollWindow } from "../../common/DataTable/InfiniteScrollTableComponent";
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -85,13 +85,11 @@ const BillAddItem = ({
 }: any) => {
   // state variables
   const getScopes = useAppSelector((state: RootState) => state?.preferences);
-  const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [totalCount, setTotalCount] = useState<number>(1000);
-  const [rateCards, setRateCards] = useState<any[]>([]);
   const [quantity, setQuantity] = useState<any>({});
+  const [rateCards, setRateCards] = useState<any[]>([]);
   const [groupState, groupDispatch] = useReducer(GroupReducer, initialGroupState);
   const [searchItemsList, setSearchItemsList] = useState<any[]>([]);
   const [showDrawer, setShowDrawer] = useState<boolean>(false);
@@ -179,7 +177,7 @@ const BillAddItem = ({
         <Tooltip key={val.skuId} title={val?.sku?.skuName}>
           <div className="flex flex-col gap-1">
             <span className="text-md font-semibold">{val?.sku?.skuName}</span>
-            <span className="text-md font-normal">{val?.rateCardName}</span>
+            <span className="text-md font-normal italic">{val?.rateCardName}</span>
           </div>
         </Tooltip>
       );

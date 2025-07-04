@@ -20,6 +20,7 @@ import TableList from "../fullfillments/tableItems";
 import fulfillmentService from "../../services/fulfillment.service";
 import PostBillDiscountDetails from "./PostBillDiscountDetails";
 import BillTotalForApproval from "./BillTotalForApproval";
+import { Button, Collapse } from "antd";
 
 
 const initialValues = {
@@ -30,6 +31,7 @@ const initialValues = {
   ifsc: "",
 };
 
+const { Panel } = Collapse;
 const BillCancelProgress = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -242,6 +244,27 @@ const BillCancelProgress = () => {
     }
   }, []);
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+      </div>
+    )
+  }
+
   return (
     <>
       <div className="flex flex-col max-h-[44.5rem] overflow-y-auto">
@@ -270,14 +293,43 @@ const BillCancelProgress = () => {
             commanApproval={showButtons}
           />
         </div>
-        <div>
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+        <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
         </div>
-        {apiSchemaData?.employerInfo?.employerId === null ||
-          apiSchemaData?.employerInfo?.employerId === undefined ||
-          apiSchemaData?.employerInfo?.employerId === "" ? null : (
-          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-        )}
         {/* {apiSchemaData?.status === MedexOrderStatus.PENDING ||
           apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
           <Message

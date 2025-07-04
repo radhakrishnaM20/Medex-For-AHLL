@@ -21,6 +21,7 @@ import Loader from "./Loader";
 import BillSponsorInfo from "./BillSponsorInfo";
 import { PREFERENCE_TYPES } from "../../constants";
 import ordersService from "../../services/orders.service";
+import { Button, Collapse } from "antd";
 
 const initialValues = {
   clientType: "",
@@ -30,6 +31,7 @@ const initialValues = {
   ifsc: "",
 };
 
+const { Panel } = Collapse;
 const CustomApproval = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -715,6 +717,27 @@ const onClickRejectionHandler = async () => {
     return tableItemData;
   };
 
+  function renderHeader(data: any) {
+      function routeToCustomerPage() {
+        router.push(`/customer/${data?.customerInfo?.medexUID}`);
+      }
+      return (
+        <div className="">
+          <span className="">Customer Info: </span>
+          <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+        </div>
+      )
+    }
+  
+    function renderSponsorInfo() {
+      return (
+        <div className="flex items-center">
+          <span>Sponsor Info: </span>
+          <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+        </div>
+      )
+    }
+
   return (
     <>
       <div className="flex flex-col max-h-[47rem] pb-10 overflow-y-auto">
@@ -755,8 +778,42 @@ const onClickRejectionHandler = async () => {
           />
           {loading ? <Loader loading={loading} /> : null}
         </div>
-        <div>
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+        <div
+          className={`px-2 grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
         </div>
         <div>
           <Reffered
@@ -765,11 +822,6 @@ const onClickRejectionHandler = async () => {
             setApiSchemaData={setApiSchemaData}
           />
         </div>
-        {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
         <div>
           <CustomPriceRemarks
             ApiData={apiSchemaData}

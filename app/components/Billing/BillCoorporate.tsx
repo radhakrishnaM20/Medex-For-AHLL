@@ -894,19 +894,19 @@ const BillInfo = ({
   return (
     <>
       <div className="w-full">
-        <div className="px-2 flex flex-col gap-1">
+        <div className="px-2 pb-2 flex flex-col gap-1">
           <div className="text-base font-semibold">
             Agreement Details:
           </div>
-          <div className="flex gap-1 items-end gap-4 w-1/2">
-            <div className="flex flex-col gap-1 w-full">
+          <div className="flex gap-1 items-end gap-4 w-full">
+            <div className="flex flex-col gap-1 w-2/3">
               <label htmlFor="agreementName" className="text-md font-semibold">Agreement Name</label>
               {
                 (apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN) &&
               (apiData?.discountInfo?.discountStatus !==
                 DiscountStatus?.approved ||
-                apiData?.discountInfo?.discountStatus === "") ? <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
+                apiData?.discountInfo?.discountStatus === "") ? <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
               }
               
             </div>
