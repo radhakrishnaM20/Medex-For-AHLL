@@ -113,11 +113,11 @@ const ItemsList = ({
         data.customerAmount = Number(Number(netValue?.toFixed(2)));
 
 
-        // if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
-        //   data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
-        //   data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)?.toFixed(2)));
-        // }
-        // data.customerAmount = data?.totalAfterDiscount - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
+        if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
+          data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
+          data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)?.toFixed(2)));
+        }
+        data.customerAmount = Number(data?.totalAfterDiscount) - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
 
         // debugger;
 

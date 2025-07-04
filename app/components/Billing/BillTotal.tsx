@@ -1166,7 +1166,7 @@ const BillTotal = ({
   const getTotalAfterDiscountAmount = () => {
     // debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(item?.totalAfterDiscount?.toFixed(2)) || 0
+      const total = Number(Number(item?.totalAfterDiscount)?.toFixed(2)) || 0
       return accumulator + total;
     }, 0);
 
@@ -1482,7 +1482,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? item?.totalAfterDiscount?.toFixed(2) : item?.priceAfterDiscount?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount ? Number(item?.totalAfterDiscount)?.toFixed(2) : Number(item?.priceAfterDiscount)?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
