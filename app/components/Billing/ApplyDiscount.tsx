@@ -288,7 +288,7 @@ function ApplyDiscount({
 
   const onChangePercentageHandler = (event: any) => {
     debugger;
-    
+
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
@@ -780,36 +780,100 @@ function ApplyDiscount({
     debugger;
     let objPerntg = 0;
     if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
-      // debugger;
-      let activeLineItemsSum = tableItemData?.reduce(function (
-        accumulator: number,
-        item: any
-      ) {
-        return item?.itemType !== Sku_Type?.REGISTRATION ? accumulator + ((Number(item?.unitPrice || 0) + Number(item?.taxAmount)) * Number(item?.quantity || 1)) : accumulator;
-      }, 0);
 
-      let activeLineItemsRegSum = tableItemData?.reduce(
-        (accumulator: number, item: any) => {
-          return item?.itemType === Sku_Type?.REGISTRATION && item?.isWaivedOff === true
-            ? accumulator + Number(item?.totalAfterDiscount || 0)
-            : item?.itemType === Sku_Type?.REGISTRATION && item?.isWaivedOff === false ? accumulator + Number(item?.netValue || 0) : item?.itemType === Sku_Type?.REGISTRATION && !item?.isWaivedOff ? (accumulator + Number(item?.netValue || 0)) : accumulator;
-        },
-        0
-      );
-      if ((Number(activeLineItemsSum) + Number(activeLineItemsRegSum)) >= Number(discretionaryDiscountable)) {
+      if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
 
-        objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum) + Number(activeLineItemsRegSum))) * 100;
-        setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
-        setDiscretionaryDiscountable(() => discretionaryDiscountable);
-      } else {
-        setDiscretionaryDiscountApprovers([]);
-        setAlertMessage(
-          "Discount is not valid.Please try again...!!!"
+        let activeLineItemsSum = tableItemData?.reduce(function (
+          accumulator: number,
+          item: any
+        ) {
+          return item?.itemType !== Sku_Type?.REGISTRATION ? accumulator + (Number(item?.netValue || 0)) : accumulator;
+        }, 0);
+        
+
+        let activeLineItemsRegSum = tableItemData?.reduce(
+          (accumulator: number, item: any) => {
+            if (item?.itemType !== Sku_Type?.REGISTRATION) {
+              return accumulator;
+            }
+        
+            // For REGISTRATION items
+            if (item?.isWaivedOff === true) {
+              return accumulator + Number(item?.totalAfterDiscount || 0);
+            }
+        
+            if (item?.isWaivedOff === false || item?.isWaivedOff == null) {
+              return accumulator + Number(item?.netValue || 0);
+            }
+        
+            return accumulator;
+          },
+          0
         );
-        setOpen(true);
-        setDiscretionaryPercentage(() => 0);
-        setDiscretionaryDiscountable(() => 0);
-        return;
+        if ((Number(activeLineItemsSum) + Number(activeLineItemsRegSum)) >= Number(discretionaryDiscountable)) {
+
+          objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum) + Number(activeLineItemsRegSum))) * 100;
+          setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+          setDiscretionaryDiscountable(() => discretionaryDiscountable);
+        } else {
+          setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(()=>false);
+          
+          setAlertMessage(
+            "Discount is not valid.Please try again...!!!"
+          );
+          setOpen(true);
+          setDiscretionaryPercentage(() => 0);
+          setDiscretionaryDiscountable(() => 0);
+          return;
+        }
+      }
+      if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        debugger;
+        // let activeLineItemsSum = tableItemData?.reduce(function (
+        //   accumulator: number,
+        //   item: any
+        // ) {
+        //   return item?.itemType !== Sku_Type?.REGISTRATION ? accumulator + (Number(item?.netValue || 0)) : accumulator;
+        // }, 0);
+        
+
+        // let activeLineItemsRegSum = tableItemData?.reduce(
+        //   (accumulator: number, item: any) => {
+        //     if (item?.itemType !== Sku_Type?.REGISTRATION) {
+        //       return accumulator;
+        //     }
+        
+        //     // For REGISTRATION items
+        //     if (item?.isWaivedOff === true) {
+        //       return accumulator + Number(item?.totalAfterDiscount || 0);
+        //     }
+        
+        //     if (item?.isWaivedOff === false || item?.isWaivedOff == null) {
+        //       return accumulator + Number(item?.netValue || 0);
+        //     }
+        
+        //     return accumulator;
+        //   },
+        //   0
+        // );
+        
+        if ((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount)) >= Number(discretionaryDiscountable)) {
+
+          objPerntg = Number(Number(discretionaryDiscountable) / ((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount)))) * 100;
+          setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+          setDiscretionaryDiscountable(() => discretionaryDiscountable);
+        } else {
+          setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(()=>false);
+          setAlertMessage(
+            "Discount is not valid.Please try again...!!!"
+          );
+          setOpen(true);
+          setDiscretionaryPercentage(() => 0);
+          setDiscretionaryDiscountable(() => 0);
+          return;
+        }
       }
     } else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
       setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
