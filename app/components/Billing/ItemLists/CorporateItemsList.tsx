@@ -1331,7 +1331,7 @@ const CorporateItemsList = ({
                           )}
 
                           {hidecancel === true ? (
-                            ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                            ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1375,9 +1375,9 @@ const CorporateItemsList = ({
                                   </td>) : null
                               )
                             ) : (
-                              <div className=" bg-gray-100"></div>
+                              <div className=" bg-gray-100">aa</div>
                             )
-                          ) : ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                          ) : ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1984,7 +1984,7 @@ const CorporateItemsList = ({
                               )}
 
                               {hidecancel === true ? (
-                                ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                                ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                                   ApiData?.status === MedexOrderStatus.CLOSED ||
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (

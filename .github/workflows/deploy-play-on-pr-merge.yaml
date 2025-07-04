@@ -24,6 +24,8 @@ jobs:
           cd ./app
           npm version patch
           curr_version="$(node -p "require('./package.json').version")"
+          echo The version is $curr_version
+          echo "version=$curr_version" >> $GITHUB_OUTPUT
           cd ..
           git add -A
           git commit -m "play version : $curr_version"
