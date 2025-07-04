@@ -1104,7 +1104,7 @@ const BillAddItem = ({
         objLineItems.sponsorshipAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) * (Number(selectedAgreement?.sponsorshipPercent));
       });
     }
-    debugger;
+    // debugger;
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
