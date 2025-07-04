@@ -2205,6 +2205,8 @@ const CorporateBill = () => {
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
                     selectedAgreement={selectedAgreement}
+                    setDiscountApprover={setDiscountApprover}
+                    setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                     setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   />
                 ) : null}

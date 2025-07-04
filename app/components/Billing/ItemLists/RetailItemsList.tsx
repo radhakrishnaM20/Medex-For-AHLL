@@ -68,6 +68,8 @@ const RetailItemsList = ({
   discretionaryDiscountable,
   setDiscretionaryDiscountable,
   discountApprover,
+  setDiscountApprover,
+  setAuthorityApproverForDiscretionary,
   discretionaryDiscountApprovers,
   setDiscretionaryDiscountApprovers
 }: any) => {
@@ -203,6 +205,8 @@ const RetailItemsList = ({
           items.discountInfo = discountInfo;
         });
         setDiscretionaryDiscountApprovers(() => []);
+        setDiscountApprover(() => { });
+        setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
       }
 
       else if (discountInfo?.planId) {
@@ -564,6 +568,8 @@ const RetailItemsList = ({
 
       });
     }
+
+
     setDiscretionaryDiscountApprovers(() => []);
     setTableItemData([...tableItemData]);
 
@@ -584,31 +590,36 @@ const RetailItemsList = ({
         return;
 
       } else {
-        tableItemData?.forEach((items: any) => {
-          if (
-            items?.itemId === contest?.itemId &&
-            items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
-          ) {
-            // debugger;
-            let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+        const isValid = /^-?\d+(\.\d{0,4})?$/.test(val);
+        console.log(isValid);
+        if (isValid) {
+          tableItemData?.forEach((items: any) => {
+            if (
+              items?.itemId === contest?.itemId &&
+              items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
+            ) {
+              // debugger;
+              let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
 
-            let discountInfo: any = {
-              isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
-              discountType: DiscountType?.PERCENTAGE,
-              discount: val, //isNaN(Number(val)) ? 0 : Number(val),
-              discountRule: {
-                applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
-                applicableToId: contest?.itemId,
-                applicableTo: contest?.itemName,
+              let discountInfo: any = {
+                isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                 discountType: DiscountType?.PERCENTAGE,
-                discountValue: val, //isNaN(Number(val)) ? 0 : Number(val),
-                priority: 1
+                discount: val, //isNaN(Number(val)) ? 0 : Number(val),
+                discountRule: {
+                  applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+                  applicableToId: contest?.itemId,
+                  applicableTo: contest?.itemName,
+                  discountType: DiscountType?.PERCENTAGE,
+                  discountValue: val, //isNaN(Number(val)) ? 0 : Number(val),
+                  priority: 1
+                }
               }
+              items.serviceWiseAmount = Number(objserviceWiseAmount?.toFixed(4));
+              items.discountInfo = discountInfo;
             }
-            items.serviceWiseAmount = Number(objserviceWiseAmount?.toFixed(4));
-            items.discountInfo = discountInfo;
-          }
-        });
+          });
+        }
+
       }
     } else {
       tableItemData?.forEach((items: any) => {
@@ -749,20 +760,7 @@ const RetailItemsList = ({
     } else {
       setActionDisabled ? setActionDisabled(false) : null;
     }
-    if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE) {
 
-      let objTotalPercentage = tableItemData?.reduce((accumulator: any, items: any) => {
-        return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
-
-      }, 0);
-      console.log(ApiData.discountInfo, objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
-      objTotalPercentage = (Number(objTotalPercentage) / Number(ApiData?.totalAmount)) * 100;
-      setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
-      setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
-      if (ApiData?.discountInfo?.discountInfo?.discountValue) {
-        ApiData.discountInfo.discountInfo.discountValue = Number(objTotalPercentage?.toFixed(4));
-      }
-    }
   }, [tableItemData]);
 
   useEffect(() => {
@@ -773,7 +771,6 @@ const RetailItemsList = ({
     tableItemData?.map((objItems: any) => {
       objItems.serviceWiseAmount = 0;
     });
-
   }, [serviceWiseDiscount])
 
   const showSlider = (contest: any) => {
@@ -1601,7 +1598,7 @@ const RetailItemsList = ({
                                       )
                                     }
                                     defaultChecked={
-                                      contest?.discountInfo?.discount > 0
+                                      contest?.discountInfo?.discount > 0 && contest?.isWaivedOff
                                         ? true
                                         : false
                                     } //contest?.isWaivedOff
