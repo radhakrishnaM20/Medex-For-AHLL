@@ -1808,6 +1808,7 @@ const RetailBill = () => {
           0))?.toFixed(2));
 
       let checkout = paymentOrderCreate;
+      
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
       ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
