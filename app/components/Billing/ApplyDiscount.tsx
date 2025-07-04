@@ -817,6 +817,8 @@ function ApplyDiscount({
           setDiscretionaryDiscountable(() => discretionaryDiscountable);
         } else {
           setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(()=>false);
+          
           setAlertMessage(
             "Discount is not valid.Please try again...!!!"
           );
@@ -863,6 +865,7 @@ function ApplyDiscount({
           setDiscretionaryDiscountable(() => discretionaryDiscountable);
         } else {
           setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(()=>false);
           setAlertMessage(
             "Discount is not valid.Please try again...!!!"
           );
