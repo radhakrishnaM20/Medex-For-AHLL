@@ -592,7 +592,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           />
         )}
       </div>
-      <div className="py-4 px-2 border-b w-full ">
+      <div className="p-2 w-full">
         <div className="w-max grid grid-cols-4 text-center gap-4 items-center">
           <div className="flex flex-col gap-1 items-start">
             <label htmlFor="prescribedDoc" className="text-md font-semibold">Prescribed/ Advised Doctor</label>

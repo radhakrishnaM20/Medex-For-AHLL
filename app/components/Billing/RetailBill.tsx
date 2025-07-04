@@ -2380,6 +2380,15 @@ const RetailBill = () => {
     )
   }
 
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+      </div>
+    )
+  }
+
   return (
     <>
       <div>
@@ -2504,7 +2513,7 @@ const RetailBill = () => {
         >
           {/* Customer */}
           <Collapse
-            defaultActiveKey={["1"]}
+            defaultActiveKey={["0"]}
             className="mt-1 customCollapse"
           >
             <Panel
@@ -2519,11 +2528,11 @@ const RetailBill = () => {
           {/* Sponsor (only if present) */}
           {apiSchemaData?.employerInfo?.employerId ? (
             <Collapse
-              defaultActiveKey={["1"]}
+              defaultActiveKey={["0"]}
               className="mb-1 customCollapse sponsorInfo"
             >
               <Panel
-                header={"Sponsor Info"}
+                header={renderSponsorInfo()}
                 key="1"
                 className="bg-white"
               >
@@ -2603,13 +2612,9 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-          <div className="py-3 px-2 flex gap-4 content-center">
-            <h3 className="m-0 text-base leading-6 font-medium text-secondary-900 items-center">
-              Remarks
-            </h3>
-            <div className=" w-full items-center flex justify-between">
-              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-3/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
-            </div>
+          <div className="p-2 flex flex-col gap-1 items-start content-center">
+            <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
+            <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
           </div>
           <ItemsList
             ApiData={apiSchemaData}

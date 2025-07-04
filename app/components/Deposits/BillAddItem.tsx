@@ -125,7 +125,9 @@ const BillAddItem = ({
     setCursor(0);
     if (e.length > 0) {
       const rateCardListDataHandler: any =
-        await ratecardService.rateCardSkuByText(rateCardIdList, "", "", e);
+        await ratecardService.rateCardSkuByText(rateCardIdList, 
+          // "", "", e
+        );
 
 
       if (rateCardListDataHandler?.data?.skus) {
@@ -383,8 +385,8 @@ const BillAddItem = ({
   }
 
   return (
-    <div className="border-t bg-white">
-      <div className="p-4 flex">
+    <div className="bg-white">
+      <div className="px-4 flex">
         <h3 className="text-lg leading-6 w-80 pt-2 font-medium text-gray-900">
           Search and Add an Item
         </h3>

@@ -5,19 +5,34 @@ import type { SelectProps } from 'antd';
 
 import "antd/dist/antd.css";
 
-export interface DebounceSelectProps<ValueType = any> extends Omit<SelectProps<ValueType | ValueType[]>, 'options' | 'children'> {
+export interface DebounceSelectProps<ValueType = any>
+  extends Omit<SelectProps<ValueType | ValueType[]>, 'options' | 'children'> {
   fetchOptions: (search: string) => Promise<ValueType[]>;
   noFoundContent?: string | null;
   debounceTimeout?: number;
   throttleTimeout?: number;
+  optionKey?: string;
+  optionRender?: (option: ValueType) => React.ReactNode; // Add this prop to customize
 }
 
-function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode; value: string | number } = any>({ fetchOptions, noFoundContent, debounceTimeout = 800, throttleTimeout = 300, ...props }: DebounceSelectProps<ValueType>) {
-  // component variables
+function DebounceSelect<
+  ValueType extends {
+    key?: string;
+    label: React.ReactNode;
+    value: string | number;
+  } = any
+>({
+  fetchOptions,
+  noFoundContent,
+  debounceTimeout = 800,
+  throttleTimeout = 300,
+  optionRender,
+  optionKey,
+  ...props
+}: DebounceSelectProps<ValueType>) {
   const [fetching, setFetching] = useState(false);
   const [options, setOptions] = useState<ValueType[]>([]);
 
-  // Debounced and throttled function
   const loadOptions = useCallback(
     debounce(async (value: string) => {
       if (!value) return;
@@ -32,8 +47,10 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
     [fetchOptions]
   );
 
-  // Throttled function to prevent excessive API calls
-  const throttledLoadOptions = useCallback(throttle(loadOptions, throttleTimeout), [loadOptions]);
+  const throttledLoadOptions = useCallback(
+    throttle(loadOptions, throttleTimeout),
+    [loadOptions]
+  );
 
   const handleFocus = () => {
     setOptions([]);
@@ -50,8 +67,13 @@ function DebounceSelect<ValueType extends { key?: string; label: React.ReactNode
       onFocus={handleFocus}
       notFoundContent={fetching ? <Spin size="small" /> : <>{noFoundContent}</>}
       {...props}
-      options={options}
-    />
+    >
+      {options.map((option: any) => (
+        <Select.Option key={optionRender ? option[optionKey || "value"]: option.value} value={option.value}>
+          {optionRender ? optionRender(option) : option.label}
+        </Select.Option>
+      ))}
+    </Select>
   );
 }
 

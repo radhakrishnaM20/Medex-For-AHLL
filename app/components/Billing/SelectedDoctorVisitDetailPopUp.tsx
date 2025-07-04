@@ -70,8 +70,8 @@ const SelectedDoctotVisitDetailPopUp = ({
                     <XCircle onClick={close} />
                   </div>
                   <div className="flex">
-                    <div className="pl-20 text-lg">
-                      <label htmlFor="">
+                    <div className="pl-1 text-lg">
+                      <label className="text-base font-semibold" htmlFor="">
                         Select Visit Details
                       </label>
                       <VisitDetails

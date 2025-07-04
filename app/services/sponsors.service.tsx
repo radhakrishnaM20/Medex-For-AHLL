@@ -18,14 +18,22 @@ class SponsorsService {
         })
     }
 
-    getAgreementBySponsorId(employerId: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}`,
-            params: {
-                employerId
-            }
-        });
+    async getAgreementBySponsorId(employerId: string, searchText: any) {
+        try {
+            const params: any = new URLSearchParams();
+            // Append parameters only if they exist
+            if (employerId) params.append("employerId", employerId);
+            if (searchText) params.append("searchText", searchText);
+            // Build the request URL with query parameters
+            const queryString = params.toString() ? `?${params.toString()}` : "";
+            const response = await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}${queryString}`,
+            });
+            return response?.data;
+        } catch (error: any) {
+            console.error(error);
+        }
     }
 
     getAgreementBEmployerIdAndAgreementId(employerId: string, agreementId: string, agreementName: string) {
@@ -35,10 +43,10 @@ class SponsorsService {
         });
     }
 
-    getPackagesByAgreementId(agreementId: any) {
+    getPackagesByAgreementId(agreementId: any, searchText?: string) {
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages`
+            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages?searchText=${searchText}`
         });
     }
     getPackagesByAgreementIdAndPackageIds(agreementId: any, packageIds: any) {

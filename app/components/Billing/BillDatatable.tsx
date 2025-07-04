@@ -264,7 +264,7 @@ const BillDataTable = () => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-28 underline text-blue-500 cursor-pointer"
+            className="w-32 underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
