@@ -151,7 +151,7 @@ function ApplyDiscount({
 
   console.log(apiSchemaData?.discountInfo, selectedDiscountType, "apiSchemaData?.discountInfo-111");
   useEffect(() => {
-    debugger;
+    // debugger;
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
     setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage);
     if (apiSchemaData?.discountInfo?.approverInfo) {
@@ -163,7 +163,7 @@ function ApplyDiscount({
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
-    debugger;
+    // debugger;
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();
@@ -176,7 +176,7 @@ function ApplyDiscount({
     setSelectedDiscountPercentageType(() => e.target.value)
     setDiscretionaryDiscountable(() => 0);
     clearDiscount(false)
-    debugger;
+    // debugger;
     if (e?.target?.value?.toLowerCase() === DiscountType?.RUPEE?.toLowerCase() || e?.target?.value?.toLowerCase() === DiscountType?.PERCENTAGE?.toLowerCase()) {
       let tempDiscountInfo = {
         discountInfo: {
@@ -287,7 +287,7 @@ function ApplyDiscount({
   };
 
   const onChangePercentageHandler = (event: any) => {
-    debugger;
+    // debugger;
 
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
@@ -777,7 +777,7 @@ function ApplyDiscount({
       res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount > 0 ?
         setTotalDiscretionaryDiscountGivenThisMonth(returnNumberInDecimal(res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount)) : setTotalDiscretionaryDiscountGivenThisMonth(0)
     });
-    debugger;
+    // debugger;
     let objPerntg = 0;
     if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
 
@@ -829,7 +829,7 @@ function ApplyDiscount({
         }
       }
       if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-        debugger;
+        // debugger;
         // let activeLineItemsSum = tableItemData?.reduce(function (
         //   accumulator: number,
         //   item: any
@@ -946,7 +946,7 @@ function ApplyDiscount({
 
       }
       else {
-        debugger;
+        // debugger;
         let tempDiscountInfo = {
           discountInfo: {
             discountValue: objPerntg > 0 ? objPerntg?.toFixed(4) : discretionaryPercentage,
@@ -991,7 +991,7 @@ function ApplyDiscount({
     let registrationFee = 0;
     let tempTotalAfterDiscount = 0
     console.log(lineItems, "lineItemslineItemslineItemslineItems");
-    debugger;
+    // debugger;
     setIsSelectedDiscretionaryDisocunt(true);
     for (let presentItem of lineItems) {
 
