@@ -11,7 +11,7 @@ import PatientDepositHistory from "../Billing/PatientDepositHistory";
 
 class TabNames {
   static DEPOSIT_SERVICE = "Deposit Service";
-  static DEPOSIT_UHID = "Deposit";
+  static DEPOSIT_UHID = "Patient Deposit";
   // static DEPOSIT_UHID_HISTORY = "Deposit_UHID_history"
 }
 

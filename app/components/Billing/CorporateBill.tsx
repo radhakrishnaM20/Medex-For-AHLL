@@ -849,7 +849,7 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -990,7 +990,7 @@ const CorporateBill = () => {
           return;
         } else {
           apiSchemaData.orderId = res?.data?.orderId;
-          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
@@ -1032,7 +1032,7 @@ const CorporateBill = () => {
             setAlertMessageStatus(true);
             return;
           } else {
-            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
               setTitleDatavalue("Updated Successfully");
@@ -1334,7 +1334,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -2042,7 +2042,7 @@ const CorporateBill = () => {
             setApiSchemaData={setApiSchemaData}
           />
 
-          {apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          {(apiSchemaData?.status === MedexOrderStatus?.CLOSED||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) ? (
             <>
               <div className="ml-2 my-4 flex items-center">
                 {" "}

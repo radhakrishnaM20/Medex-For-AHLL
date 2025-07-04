@@ -1517,27 +1517,28 @@ const BillTotal = ({
     },
       0);
 
-    let sponsorShipReqAmount = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
-        Number(accumulator) +
-        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount?.toFixed(2) : 0)
-      ) : (Number(accumulator) + 0)
-    },
-      0);
 
-    cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCELLED||item?.status === LineItemStatus?.CANCEL_REQUESTED
-        ? Number(accumulator) +
-        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount?.toFixed(2) : item?.totalAfterDisocunt?.toFixed(2))
-        : Number(accumulator) + 0;
-    },
-      0);
+    if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+      cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (accumulator: number, item: any) {
+        if (
+          item?.status === LineItemStatus?.CANCELLED ||
+          item?.status === LineItemStatus?.CANCEL_REQUESTED
+        ) {
+          const sponsorshipAmount = Number(item?.sponsorshipAmount);
+          const totalAfterDiscount = Number(item?.totalAfterDiscount);
+
+          const amountToAdd = sponsorshipAmount > 0
+            ? sponsorshipAmount
+            : totalAfterDiscount;
+
+          return accumulator + (isNaN(amountToAdd) ? 0 : amountToAdd);
+        }
+
+        return accumulator;
+      }, 0);
+    }
+
+    // debugger;
 
     // let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
     let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
@@ -1551,7 +1552,7 @@ const BillTotal = ({
 
     // tempDueAmount = Number(((Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(sponsorShipReqAmount) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill))?.toFixed(4));
 
-    tempDueAmount=(Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum?.toFixed(2)) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
@@ -1702,7 +1703,7 @@ const BillTotal = ({
                   ) : null
                 ) : null}
                 {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-                  apiSchemaData?.status === MedexOrderStatus?.CLOSED ||
+                  apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                   apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ||
                   apiSchemaData?.status === MedexOrderStatus?.OPEN) &&
                   apiSchemaData?.checkoutId ? (
@@ -1905,6 +1906,25 @@ const BillTotal = ({
                     {isFloat(totalRefundForSponsor)
                       ? Number(totalRefundForSponsor).toFixed(2)
                       : totalRefundForSponsor + ".00"}
+                  </div>
+                </dd>
+              </div>
+            ) : null}
+
+            {apiSchemaData?.valueTransferRefundedAmount > 0 ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">
+                 Value Trasnferred Refunded Amount
+                </dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">
+                      INR
+                    </span>
+
+                    {isFloat(apiSchemaData?.valueTransferRefundedAmount)
+                      ? Number(apiSchemaData?.valueTransferRefundedAmount).toFixed(2)
+                      : apiSchemaData?.valueTransferRefundedAmount + ".00"}
                   </div>
                 </dd>
               </div>

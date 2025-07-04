@@ -72,9 +72,11 @@ const ItemsList = ({
   useEffect(() => {
 
     (async () => {
+      
+      debugger;
       if (tableItemData?.length > 0 && (router?.pathname?.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-
+        debugger;
         if (ApiData?.orderType === MedexOrderType?.RETAIL) {
           tableItemData = await retailItemsCalculation(tableItemData, taxGroups);
         }
@@ -89,6 +91,7 @@ const ItemsList = ({
   }, [tableItemData, ApiData?.discountInfo]);
 
   const retailItemsCalculation = async (tableData: any, taxGroups: any) => {
+    debugger;
     let taxTypes = getScopes?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
@@ -115,6 +118,7 @@ const ItemsList = ({
         data.discountAmount = Number((Number(data?.netValue) - Number(data?.totalAfterDiscount))?.toFixed(4));
         data.taxAmounts = taxAmounts;
         data.taxGroup = taxGroup;
+        data.sponsorshipAmount = 0;
 
         if (data?.discountInfo?.isDiscountApplicable === true && ApiData?.discountInfo?.planCategory?.length > 0 && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planCategory !== DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           if (data?.discountInfo?.discountType === DiscountType?.PERCENTAGE && data?.discountInfo?.discount > 0) {
@@ -253,7 +257,7 @@ const ItemsList = ({
         data.totalAfterDiscount = Number(Number(netValue?.toFixed(2)));
         data.customerAmount = Number(((100 - Number(data?.sponsorshipInfo?.sponsorship || 0)) / 100 * Number(Number(netValue)))?.toFixed(4));
         data.sponsorTaxAmount = Number(Number(Number((taxAmount * (data?.sponsorshipInfo?.sponsorship || 0) / 100)))?.toFixed(4));
-        data.sponsorshipAmount =  Number((netValue * (Number(data?.sponsorshipInfo?.sponsorship || 0) / 100))?.toFixed(4));
+        data.sponsorshipAmount = Number((netValue * (Number(data?.sponsorshipInfo?.sponsorship || 0) / 100))?.toFixed(4));
         data.discountAmount = Number((Number(data?.netValue) - Number(data?.totalAfterDiscount))?.toFixed(4));
         data.taxAmounts = taxAmounts;
         data.taxGroup = taxGroup;

@@ -769,6 +769,8 @@ const RetailItemsList = ({
     setCheckOutButtonDisbale(() => false);
   }, [mappedItems?.length]);
 
+  console.log(mappedItems,"mappedItemsmappedItemsmappedItemsmappedItemsmappedItems");
+
   useEffect(() => {
     tableItemData?.map((objItems: any) => {
       objItems.serviceWiseAmount = 0;
@@ -919,7 +921,7 @@ const RetailItemsList = ({
                         className="px-2 flex py-3 mt-4 text-left text-xs font-medium  tracking-wider"
                       >
                         ITEM DETAILS
-                        {ApiData?.status === MedexOrderStatus?.CLOSED &&
+                        {(ApiData?.status === MedexOrderStatus?.CLOSED||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
                           tableItemData?.some(
                             (items: any) =>
                               items?.itemType === Sku_Type?.PACKAGE ||
@@ -1042,7 +1044,7 @@ const RetailItemsList = ({
                       </th>
                     )}
                     <th></th>
-                    {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                    {(ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                       ApiData?.status ===
                       MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                       ApiData?.status ===
@@ -1615,7 +1617,7 @@ const RetailItemsList = ({
                             <td></td>
                           ) : hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||
+                              ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
                               ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1673,7 +1675,7 @@ const RetailItemsList = ({
                               <div className="bg-gray-100"></div>
                             )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
                             ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1703,7 +1705,7 @@ const RetailItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                          {(ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                             ApiData?.status ===
@@ -1789,7 +1791,7 @@ const RetailItemsList = ({
                             height={100}
                           />
                           <span className="font-semibold mt-2 text-gray-900">
-                            No Items Added
+                            No Items Added 
                           </span>
                         </div>
                       </td>
