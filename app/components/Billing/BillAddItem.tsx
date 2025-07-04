@@ -309,7 +309,7 @@ const BillAddItem = ({
             sku["ageRange"] = objAgeRange;
           }
         }
-        
+
         if (!sku?.hasOwnProperty("ageRange")) {
           let objAgeRange = {
             from: 0,
@@ -357,7 +357,7 @@ const BillAddItem = ({
     setFilterData(() => newSkuSchema);
     setItemsFromRateCard(() => newSkuSchema);
     setViewAllItems(() => newSkuSchema);
-    
+
   };
 
   //================================getting group and subGroup====================================
@@ -497,7 +497,7 @@ const BillAddItem = ({
     else {
       setFilterData(() => itemsFromRateCard);
     }
-    setDiscretionaryDiscountApprovers(()=>[]);
+    setDiscretionaryDiscountApprovers(() => []);
     setTempId({ ...tempId, tempIndex: limit ? limit : 20 });
 
   };
@@ -1104,7 +1104,7 @@ const BillAddItem = ({
         objLineItems.sponsorshipAmount = Number((objLineItems?.unitPrice * objLineItems?.quantity)) * (Number(selectedAgreement?.sponsorshipPercent));
       });
     }
-
+    debugger;
     if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
       console.log("applying disc disc")
       applyDiscountForDiscretionaryDiscount(apiSchemaData?.discountInfo, tableItemData)
@@ -1429,7 +1429,7 @@ const BillAddItem = ({
                   onKeyDown={(e: any) => onSearchItemKeyDownFunction(e)}
                   value={searchKey}
                   autoComplete="off"
-                  disabled={discountApprover?true:false}
+                  disabled={discountApprover ? true : false}
                   id="searchBox"
                 // onBlur={()=>hideItemDropDown()}
                 />

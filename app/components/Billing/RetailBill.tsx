@@ -984,7 +984,7 @@ const RetailBill = () => {
   };
   //====================================Create order ===============================
 
-  // console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
+  console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
@@ -2570,6 +2570,8 @@ const RetailBill = () => {
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
                 discountApprover={discountApprover}
+                setDiscountApprover={setDiscountApprover}
+                setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                 setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             ) : null}
@@ -2612,6 +2614,8 @@ const RetailBill = () => {
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             discountApprover={discountApprover}
+            setDiscountApprover={setDiscountApprover}
+            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
             discretionaryDiscountApprovers={discretionaryDiscountApprovers}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />

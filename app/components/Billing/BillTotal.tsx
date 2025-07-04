@@ -1109,14 +1109,14 @@ const BillTotal = ({
   useEffect(() => {
     setTotalBillAmount(() => localTotalBillAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
-    setTotalAfterDiscount(() => localTotalAfterDiscount);
+    setTotalAfterDiscount(() => Number(localTotalAfterDiscount?.toFixed(2)));
     setTotalPaidAmount(() => localTotalPaidAmount / 100);
     setTotalRefundForSponsor(() => localRefundToSponsor);
     setRefundedToSponsor(() => localRefundedToSponsor);
     setRefundableAmountForEmail(() => localTotalRefundableAmount);
     setTotalRefundableAmount(() => localTotalRefundableAmount);
-    setTotalDueAmount(() => localTotalDueAmount);
-    setDueAmountForEmail(() => localTotalDueAmount);
+    setTotalDueAmount(() => Number(localTotalDueAmount?.toFixed(2)));
+    setDueAmountForEmail(() => Number(localTotalDueAmount?.toFixed(2)));
     setRefundAfterPostBill(() => localTotalRefundForPostBillDiscount);
 
     setApiSchemaData((apiSchemaData: any) => ({
@@ -1166,7 +1166,7 @@ const BillTotal = ({
   const getTotalAfterDiscountAmount = () => {
     // debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(Number(item?.totalAfterDiscount)?.toFixed(2)) || 0
+      const total = Number(Number(item?.totalAfterDiscount)) || 0
       return accumulator + total;
     }, 0);
 
@@ -1471,7 +1471,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType !== Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1482,7 +1482,7 @@ const BillTotal = ({
     ) {
       return item?.status === LineItemStatus?.CREATED && item?.itemType === Sku_Type?.REGISTRATION ? (
         Number(accumulator) +
-        Number(item?.totalAfterDiscount ? Number(item?.totalAfterDiscount)?.toFixed(2) : Number(item?.priceAfterDiscount)?.toFixed(2)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+        Number(item?.totalAfterDiscount ? Number(item?.totalAfterDiscount) : Number(item?.priceAfterDiscount)) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
       ) : (Number(accumulator) + 0)
     },
       0);
@@ -1498,41 +1498,41 @@ const BillTotal = ({
     },
       0);
 
-    let sponsorShipReqAmount = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCEL_REQUESTED && item?.itemType !== Sku_Type?.REGISTRATION ? (
-        Number(accumulator) +
-        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount?.toFixed(2) : 0)
-      ) : (Number(accumulator) + 0)
-    },
-      0);
 
-    cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return item?.status === LineItemStatus?.CANCELLED||item?.status === LineItemStatus?.CANCEL_REQUESTED
-        ? Number(accumulator) +
-        Number(item?.sponsorshipAmount ? item?.sponsorshipAmount?.toFixed(2) : item?.totalAfterDisocunt?.toFixed(2))
-        : Number(accumulator) + 0;
-    },
-      0);
+
+    cancelledSponserShipLineItemsSum = tableItemData?.reduce(function (accumulator: number, item: any) {
+      if (
+        item?.status === LineItemStatus?.CANCELLED ||
+        item?.status === LineItemStatus?.CANCEL_REQUESTED
+      ) {
+        const sponsorshipAmount = Number(item?.sponsorshipAmount);
+       
+
+        const amountToAdd = sponsorshipAmount > 0
+          ? sponsorshipAmount
+          : 0;
+
+        return accumulator + (isNaN(amountToAdd) ? 0 : amountToAdd);
+      }
+
+      return accumulator;
+    }, 0);
+
 
     // let DescritionaryLevelPercentage = (100 - (DiscretionaryPercentage ? Number(DiscretionaryPercentage) : 0));
     let postBillWisePercentage = (100 - (postBillPercentage ? Number(postBillPercentage) : 0));
 
     // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
+    afterDiscretionary = Number(afterDiscretionary?.toFixed(2));
     let afterpostBill = Number(((afterDiscretionary * postBillWisePercentage) / 100)?.toFixed(2));
 
     console.log(postBillPercentage, DiscretionaryPercentage, afterpostBill, activeLineItemsRegSum, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.agreementInfo?.sponsorshipPercent, "DiscretionaryPercentageDiscretionaryPercentage")
     // console.log("tempDueAmount - 111", apiSchemaData?.previousOrderPaidAmount, totalPaidAmount, apiSchemaData?.valueTransferRefundedAmount, apiSchemaData?.postBillDiscount?.refundOnPostBill, afterpostBill);
 
     // tempDueAmount = Number(((Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(sponsorShipReqAmount) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)?.toFixed(2)) : 0) : 0) - Number(afterpostBill))?.toFixed(4));
-
-    tempDueAmount=(Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
+    // debugger;
+    tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount?.toFixed(2)) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(apiSchemaData?.valueTransferRefundedAmount?.toFixed(2)) : 0) - Number(apiSchemaData?.refundAmount ? Number(apiSchemaData?.refundAmount?.toFixed(2)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(apiSchemaData?.postBillDiscount?.refundOnPostBill?.toFixed(2)) : 0) : 0) - Number(afterpostBill);
 
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
