@@ -71,7 +71,8 @@ const RetailItemsList = ({
   setDiscountApprover,
   setAuthorityApproverForDiscretionary,
   discretionaryDiscountApprovers,
-  setDiscretionaryDiscountApprovers
+  setDiscretionaryDiscountApprovers,
+  setCleardiscountButtonDisbale
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -213,15 +214,37 @@ const RetailItemsList = ({
         // console.log("applying line item wise disc")
         applyDiscountPlan(discountInfo, newTableItemData);
       }
+
     } else {
       setAlertMessageStatus(true);
       setAlertMessage("you cannot delete all items...!");
     }
+    setCleardiscountButtonDisbale(() => false);
   };
 
   const waveOffRegistrationFee = (e: any, contest: any, idx: any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+
+        let objCalculatePercentage = Number(Number(tempTableItemData[idx].totalAfterDiscount) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
+
+        let discountInfo: any = {
+          isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: Number(objCalculatePercentage?.toFixed(4)),
+          discountRule: {
+            applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+            applicableToId: contest?.itemId,
+            applicableTo: contest?.itemName,
+            discountType: DiscountType?.PERCENTAGE,
+            discountValue: Number(objCalculatePercentage?.toFixed(4)),
+            priority: 1
+          }
+        }
+        tempTableItemData[idx].serviceWiseAmount = tempTableItemData[idx].totalAfterDiscount;
+        tempTableItemData[idx].discountInfo = discountInfo;
+      }
       tempTableItemData[idx].isWaivedOff = true;
       tempTableItemData[idx].isDiscountApplicable = true;
       tempTableItemData[idx].discountInfo.discountType =
@@ -232,9 +255,47 @@ const RetailItemsList = ({
       tempTableItemData[idx].customerAmount = 0;
       tempTableItemData[idx].sponshipAmount = 0;
       tempTableItemData[idx].customerToPay = 0;
+
     } else {
+      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+        let discountInfo: any = {
+          isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0,
+          discountRule: {
+            applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+            applicableToId: contest?.itemId,
+            applicableTo: contest?.itemName,
+            discountType: DiscountType?.PERCENTAGE,
+            discountValue: 0,
+            priority: 1
+          }
+        }
+        tempTableItemData[idx].serviceWiseAmount = 0;
+        tempTableItemData[idx].discountInfo = discountInfo;
+        tempTableItemData[idx].isDiscountApplicable = true;
+      }
+      else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+        let discountInfo: any = {
+          isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0,
+          discountRule: {
+            applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+            applicableToId: contest?.itemId,
+            applicableTo: contest?.itemName,
+            discountType: DiscountType?.PERCENTAGE,
+            discountValue: 0,
+            priority: 1
+          }
+        }
+        tempTableItemData[idx].discountInfo = discountInfo;
+        tempTableItemData[idx].isDiscountApplicable = true;
+      } else {
+        tempTableItemData[idx].isDiscountApplicable = false;
+      }
       tempTableItemData[idx].isWaivedOff = false;
-      tempTableItemData[idx].isDiscountApplicable = false;
+
       tempTableItemData[idx].discountInfo.discountType = "";
       tempTableItemData[idx].discountInfo.discount = 0;
       tempTableItemData[idx].priceAfterDiscount = Number(
@@ -1350,40 +1411,39 @@ const RetailItemsList = ({
                               Number(tableItemData?.[idx]?.quantity) +
                               ".00"}
                           </td>
-                          {console.log(serviceWiseDiscount, contest?.discountInfo, "serviceWiseDiscountserviceWiseDiscount")}
+                          {console.log(contest?.discountInfo?.isDiscountApplicable === true,
+                            (contest?.discountInfo?.discount > 0 && contest?.discountInfo?.discountType), "serviceWiseDiscountserviceWiseDiscount")}
                           {
                             serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE && serviceWiseDiscount?.discountMode?.toString()?.toUpperCase() === DiscountType?.RUPEE ? <>
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                {contest?.discountInfo?.isDiscountApplicable ||
-                                  (contest?.discountInfo?.discount > 0 &&
-                                    contest?.discountInfo?.discountType) ? (
+                                {(
+                                  contest?.discountInfo?.isDiscountApplicable === true ||
+                                  (contest?.discountInfo?.discount > 0 && contest?.discountInfo?.discountType)
+                                ) ? (
                                   <div className="flex">
                                     <input
                                       type="text"
                                       pattern="^\d*\.?\d*$"
                                       value={contest?.serviceWiseAmount}
                                       disabled={
-                                        (ApiData?.orderType ===
-                                          MedexOrderType?.CUSTOM &&
-                                          ApiData?.status ==
-                                          MedexOrderStatus.OPEN) ||
-                                          (ApiData?.discountInfo?.discountStatus ===
-                                            DiscountStatus?.approved &&
-                                            ApiData.status === MedexOrderStatus.OPEN
-                                            ? true
-                                            : false) || discountApprover
+                                        (ApiData?.orderType === MedexOrderType?.CUSTOM &&
+                                          ApiData?.status == MedexOrderStatus.OPEN) ||
+                                          (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved &&
+                                            ApiData.status === MedexOrderStatus.OPEN)
                                           ? true
-                                          : !isEditable
+                                          : false
+                                            || discountApprover
+                                            ? true
+                                            : !isEditable
                                       }
                                       className="w-24 py-1 px-2 rounded-lg"
-                                      onChange={(e) => updatingDiscountInRupees(e, contest, idx)
-                                      }
+                                      onChange={(e) => updatingDiscountInRupees(e, contest, idx)}
                                     />
-
                                   </div>
                                 ) : (
-                                  "Not Applicable"
+                                  "Not Applicable 11111"
                                 )}
+
                               </td>
                             </> : <>
                               {

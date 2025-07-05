@@ -1166,7 +1166,7 @@ const BillTotal = ({
   const getTotalAfterDiscountAmount = () => {
     // debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      const total = Number(Number(item?.totalAfterDiscount)) || 0
+      const total = Number(Number(item?.totalAfterDiscount)?.toFixed(4)) || 0
       return accumulator + total;
     }, 0);
 
@@ -1506,7 +1506,7 @@ const BillTotal = ({
         item?.status === LineItemStatus?.CANCEL_REQUESTED
       ) {
         const sponsorshipAmount = Number(item?.sponsorshipAmount);
-       
+
 
         const amountToAdd = sponsorshipAmount > 0
           ? sponsorshipAmount
