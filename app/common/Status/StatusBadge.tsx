@@ -40,6 +40,8 @@ const StatusBadge = (props: {status: Status}) => {
             return <Badge text={"Pending"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           case MedexOrderStatus?.PENDING:
             return <Badge text={"Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
+          case MedexOrderStatus.DISCOUNT_PENDING:
+            return <Badge text={"Discount Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
           case DepositStatus.CLOSED:
           case MedexOrderStatus?.CLOSED:
             return <Badge text={"Closed"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />;

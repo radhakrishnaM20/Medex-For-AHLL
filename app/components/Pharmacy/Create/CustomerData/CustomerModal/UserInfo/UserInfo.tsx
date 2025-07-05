@@ -19,7 +19,7 @@ const UserInfo = (props: any) => {
       let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(
         user?.employerInfo?.employerId
       );
-      appDispatch(addAgreementsList(agreementsInfo?.data?.agreements));
+      appDispatch(addAgreementsList(agreementsInfo?.agreements));
     }
     appDispatch(tagUserToOrder(user));
     dispatch({ type: "usersList", value: "" });

@@ -253,7 +253,7 @@ const BillDataTable = () => {
       dataIndex: "billDate",
       key: "billDate",
       render: (value: any, record: any, index: number) => (
-        <div className="w-28">{formatDateIST(value)}</div>
+        <div className="w-40">{formatDateIST(value)}</div>
       ),
     },
     {
@@ -310,7 +310,7 @@ const BillDataTable = () => {
           <Statistic
             prefix={"₹"}
             valueStyle={{ fontSize: "14px" }}
-            value={value}
+            value={value || 0}
             precision={2}
           />
         </div>
@@ -321,7 +321,7 @@ const BillDataTable = () => {
       dataIndex: "orderType",
       key: "orderType",
       render: (value: any, record: any, index: number) => (
-        <div className="w-20">
+        <div className="max-w-20">
           <StatusBadge status={value} />
         </div>
       ),
@@ -331,7 +331,7 @@ const BillDataTable = () => {
       dataIndex: "sponsorName",
       key: "sponsorName",
       render: (value: any, record: any, index: number) => (
-        <div className="w-32">{value}</div>
+        <div className="w-32">{value || "--"}</div>
       ),
     },
     {

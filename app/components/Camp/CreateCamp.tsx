@@ -122,7 +122,7 @@ let  JSONTOExcelData:any;
     const callingAgreementList = await sponsorsService.getAgreementBySponsorId(
       employerId
     );
-    setAgreementList(callingAgreementList?.data?.agreements);
+    setAgreementList(callingAgreementList?.agreements);
   };
 
   const packagesByAgreementId = async (agreementId: any) => {
