@@ -66,7 +66,7 @@ import dynamic from "next/dynamic";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
-  ssr:false
+  ssr: false
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
@@ -74,7 +74,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
     }, 5000);
   },
-  ssr:false
+  ssr: false
 });
 const RetailBill = () => {
   const router = useRouter();
@@ -90,7 +90,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -194,7 +194,7 @@ const RetailBill = () => {
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
 
   useEffect(() => {
-    
+
     const timer = setTimeout(() => {
       setShowActionCenter(true);
     }, 3000);
@@ -397,7 +397,7 @@ const RetailBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -1649,7 +1649,7 @@ const RetailBill = () => {
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
                   .then((result) => {
                     if (result?.data?.status === "Success") {
-                      
+
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
@@ -1657,7 +1657,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1747,7 +1747,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1777,7 +1777,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1811,7 +1811,7 @@ const RetailBill = () => {
 
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
-      
+
       ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
         if (result?.data?.status === "Success") {
           checkoutService
@@ -1886,7 +1886,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1929,7 +1929,7 @@ const RetailBill = () => {
           apiSchemaData?.orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
-  
+
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true)
@@ -2106,9 +2106,9 @@ const RetailBill = () => {
   };
   console.log(apiSchemaData?.discountInfo, "ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
-    
+
     getData();
-    
+
   }, [
     router?.query?.leadId,
     router?.query?.orderId,
@@ -2430,7 +2430,7 @@ const RetailBill = () => {
       <div className="flex flex-col h-screen">
         <div className="border-b">
           {
-           showActionCenter&& shown &&
+            showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
               <BillActionCenter
                 ApiData={apiSchemaData}
@@ -2618,6 +2618,7 @@ const RetailBill = () => {
             setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
             discretionaryDiscountApprovers={discretionaryDiscountApprovers}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+            setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount

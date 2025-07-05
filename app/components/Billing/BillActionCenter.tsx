@@ -1151,6 +1151,13 @@ const BillActionCenter = ({
         setAlertMessage("Please Refresh the page");
         setAlertMessageStatus(true);
         setLoading(false);
+        if(medexOrder?.data?.order?.orderType===MedexOrderType?.RETAIL){
+          window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
+        }
+        if(medexOrder?.data?.order?.orderType===MedexOrderType?.CORPORATE_AGREEMENT){
+          window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
+        }
+       
         return;
       }
     }

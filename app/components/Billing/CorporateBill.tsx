@@ -19,6 +19,7 @@ import {
   DiscountType,
   DiscountStatus,
   OrderType,
+  DiscountApplyingAs,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -334,6 +335,10 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+        debugger;
+        if (medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount || medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount) {
+          setDiscretionaryPercentage(() => Number(medexOrder?.discountInfo?.discountInfo?.discountValue));
+        }
         setSelectedAgreement({ ...medexOrder?.agreementInfo });
         setBillInstructions(
           (billInstructions) =>
@@ -1051,7 +1056,7 @@ const CorporateBill = () => {
       });
   };
 
-  const createPaymentOrder = async() => {
+  const createPaymentOrder = async () => {
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -2240,7 +2245,7 @@ const CorporateBill = () => {
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-
+                  setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 />
               </div>
               <>
