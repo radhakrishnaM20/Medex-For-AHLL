@@ -178,7 +178,7 @@ function InvoiceDashBoard() {
     }, [getScopes]);
 
   async function fetchProducts(payload: any): Promise<void> {
-    const result: any = await invoicesService.getInvocesList(payload);
+    const result: any = await invoicesService.getInvocesList(payload, localStorage.getItem('exchangeToken'));
     paginationDispatch({ type: "totalItems", value: result.invoice.count });
     setLoading(false);
     setTableData([...result.invoice.list]);

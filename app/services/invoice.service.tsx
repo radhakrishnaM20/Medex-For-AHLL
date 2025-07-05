@@ -6,7 +6,7 @@ class InvoicesService {
     ordersConfig = configService.orders();
     constructor() { }
 
-    async getInvocesList(payload: any) {
+    async getInvocesList(payload: any, authToken: any) {
         try {
             const { limit, search, skip, dates, invoiceId } = payload;
             // Create a new URLSearchParams object
@@ -24,6 +24,10 @@ class InvoicesService {
             const result: any = await axios({
                 method: HTTP_METHODS.GET,
                 url: `${this.ordersConfig.url}/${this.ordersConfig.path.invoice.getInvoiceList}${queryString}`,
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${authToken}`
+                }
             });
             return result?.data;
         } catch (error: any) {
