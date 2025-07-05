@@ -15,6 +15,8 @@ const StatusBadge = (props: {status: Status}) => {
             return <Badge text={props.status} className="capitalize" color="cyan" />
           case "corporate_agreement":
             return <Badge text={"Corporate"} color="oklch(76.9% 0.188 70.08)" />
+          case "processed":
+            return <Badge text="Processed" color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
           case MedexFulfillmentStatus.CREATED:
             return <Badge text={"Created"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           case MedexFulfillmentStatus.INPROGRESS:

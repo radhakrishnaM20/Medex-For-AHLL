@@ -2375,7 +2375,7 @@ const RetailBill = () => {
     return (
       <div className="">
         <span className="">Customer Info: </span>
-        <Button onClick={() => routeToCustomerPage()} className="text h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
       </div>
     )
   }

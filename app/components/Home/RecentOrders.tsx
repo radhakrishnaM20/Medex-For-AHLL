@@ -20,6 +20,7 @@ const RecentOrders = () => {
     } else {
       const res = await ordersService.getOrdersFromDashboard({
         limit: 5,
+        myOrders: false,
         dates: [moment().startOf("day"), moment().endOf("day")],
       });
       setOrdersData(res.list);
@@ -71,13 +72,13 @@ const RecentOrders = () => {
                             <Statistic
                               prefix={"₹."}
                               valueStyle={{ fontSize: "14px" }}
-                              value={res?.amount}
+                              value={res?.amount || 0}
                               precision={2}
                             />
                           </p>
                         </div>
                         <div
-                          className="cursor-pointer"
+                          className="cursor-pointer w-40 text-right"
                           onClick={() => routeHandler(res)}
                         >
                           <StatusBadge status={res?.status} />
