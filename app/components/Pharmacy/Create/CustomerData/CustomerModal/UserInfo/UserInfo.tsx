@@ -7,7 +7,7 @@ import {
   tagUserToOrder,
 } from "../../../../../../redux/slices/pharmacyorders";
 import sponsorsService from "../../../../../../services/sponsors.service";
-import { capitalize, getDetailedAgeFromEpoch } from "../../../../../../utilities/commons";
+import { calculateAgeByDOB, capitalize, getDetailedAgeFromEpoch } from "../../../../../../utilities/commons";
 
 import "antd/dist/antd.css";
 
@@ -53,7 +53,7 @@ const UserInfo = (props: any) => {
                 {user?.userType === "pharmacy" && "| Pharmacy Customer"}
               </div>
             }
-            description={`${capitalize(user?.appUserInfo?.gender) || "--"} | ${user?.appUserInfo?.dobInEpoch ? getDetailedAgeFromEpoch(user?.appUserInfo?.dobInEpoch) : "--"}`}
+            description={`${capitalize(user?.appUserInfo?.gender) || "--"} | ${user?.appUserInfo?.dobInEpoch ? calculateAgeByDOB(user?.appUserInfo?.dobInEpoch) : "--"}`}
           />
           <Button
             type="text"
