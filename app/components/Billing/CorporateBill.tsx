@@ -335,10 +335,10 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
-        debugger;
-        if (medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount || medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount) {
-          setDiscretionaryPercentage(() => Number(medexOrder?.discountInfo?.discountInfo?.discountValue));
-        }
+        // debugger;
+        // if (medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount || medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount) {
+        //   setDiscretionaryPercentage(() => Number(medexOrder?.discountInfo?.discountInfo?.discountValue));
+        // }
         setSelectedAgreement({ ...medexOrder?.agreementInfo });
         setBillInstructions(
           (billInstructions) =>
