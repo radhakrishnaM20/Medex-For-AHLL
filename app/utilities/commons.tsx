@@ -44,7 +44,7 @@ export const calculateAge = (days: any, months: any, years: any) => {
 };
 
 export const calculateAgeByDOB = (dobEpoch: number) => {
-  if (dobEpoch == null) {
+  if (dobEpoch == null || isNaN(dobEpoch)) {
     return;
   }
 
