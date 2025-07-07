@@ -829,9 +829,9 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(ApiData?.totalAfterDiscount), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
+    console.log(Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+    if ((Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(Number(ApiData?.totalAfterDiscount).toFixed(2)) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
