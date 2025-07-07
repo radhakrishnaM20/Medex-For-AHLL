@@ -335,6 +335,8 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         // debugger;
         // if (medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount || medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount) {
         //   setDiscretionaryPercentage(() => Number(medexOrder?.discountInfo?.discountInfo?.discountValue));
@@ -361,7 +363,7 @@ const CorporateBill = () => {
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
-        if (medexOrder?.discountInfo?.approverInfo) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setDiscountInfo(() => medexOrder?.discountInfo);

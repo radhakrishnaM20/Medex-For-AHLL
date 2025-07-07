@@ -410,7 +410,7 @@ const RetailBill = () => {
             AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
         );
         setOneHubUserPreferences(() => preferneces);
-        debugger;
+        // debugger;
         if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }

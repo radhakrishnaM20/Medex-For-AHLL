@@ -1151,7 +1151,7 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
   }
-  // console.log(localSponshipAmount, "localSponshipAmount");
+  console.log(localSponshipAmount, "localSponshipAmount");
   const getTotalSponsorShipAmount = () => {
     localSponshipAmount = tableItemData?.reduce((accumulator: any, item: any) => {
       const total = Number(item?.sponsorshipAmount) || 0;
@@ -1609,9 +1609,8 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
 
-                  {isFloat(totalBillAmount)
-                    ? Number(totalBillAmount).toFixed(2)
-                    : totalBillAmount + ".00"}
+                  {truncateToFixed(Number(totalBillAmount), 2)
+                  }
                 </div>
               </dd>
             </div>
@@ -1623,9 +1622,8 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {isFloat(sponsorshipTotalAmount)
-                    ? Number(sponsorshipTotalAmount).toFixed(2)
-                    : sponsorshipTotalAmount + ".00"}
+                  {truncateToFixed(Number(sponsorshipTotalAmount), 2)
+                  }
                 </div>
               </dd>
             </div>
@@ -1638,16 +1636,8 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
-                    ? isFloat(totalAfterDiscount)
-                      ? Number(totalAfterDiscount).toFixed(2)
-                      : totalAfterDiscount + ".00"
-                    : apiSchemaData?.totalAfterDiscount
-                      ? isFloat(Number(apiSchemaData?.totalAfterDiscount))
-                        ? Number(apiSchemaData?.totalAfterDiscount).toFixed(2)
-                        : Number(apiSchemaData?.totalAfterDiscount) + ".00"
-                      : isFloat(Number(apiSchemaData?.totalAmount))
-                        ? Number(apiSchemaData?.totalAmount).toFixed(2)
-                        : Number(apiSchemaData?.totalAmount) + ".00"}
+                    ? truncateToFixed(Number(totalAfterDiscount), 2)
+                    : "--"}
                 </div>
               </dd>
             </div>
@@ -1658,9 +1648,9 @@ const BillTotal = ({
             <dd>
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                {tableItemData?.length === 0 ? "0.00" : isFloat(totalPaidAmount)
-                  ? Number(totalPaidAmount).toFixed(2)
-                  : totalPaidAmount + ".00"}
+                {tableItemData?.length === 0 ? "0.00" :
+                  truncateToFixed(Number(totalPaidAmount), 2)
+                }
               </div>
               {/* Additional logic for showing transaction buttons */}
               <div className="ml-6">
@@ -1729,8 +1719,8 @@ const BillTotal = ({
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                 {
                   tableItemData?.length === 0 ? "0.00" :
-                    isFloat(totalDueAmount)
-                      ? Number(totalDueAmount).toFixed(2)
+                    Number(totalDueAmount) >= 0
+                      ? truncateToFixed(Number(totalDueAmount), 2)
                       : totalDueAmount + ".00"
                   // apiSchemaData?.valueTransferInfo?.dueAmount > 0
                   //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
@@ -1802,9 +1792,8 @@ const BillTotal = ({
                       INR
                     </span>
 
-                    {isFloat(refundOnCancel)
-                      ? Number(refundOnCancel).toFixed(2)
-                      : refundOnCancel + ".00"}
+                    {truncateToFixed(Number(refundOnCancel), 2)
+                    }
                   </div>
                 </dd>
               </div>
@@ -1828,9 +1817,8 @@ const BillTotal = ({
                     </span>
 
                     {
-                      isFloat(refundedToSponsor)
-                        ? Number(refundedToSponsor).toFixed(2)
-                        : refundedToSponsor + ".00"}
+                      truncateToFixed(Number(refundedToSponsor), 2)
+                    }
                   </div>
                 </dd>
               </div>
@@ -1852,9 +1840,9 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {isFloat(Number(totalRefundableAmount))
-                      ? Number(totalRefundableAmount).toFixed(2)
-                      : Number(totalRefundableAmount) + ".00"}
+                    {
+                      truncateToFixed(Number(totalRefundableAmount), 2)
+                    }
                   </div>
                 </dd>
               </div>
@@ -1876,9 +1864,9 @@ const BillTotal = ({
                     <span className="mr-2 text-sm font-medium text-gray-500">
                       INR
                     </span>
-                    {isFloat(totalRefundForSponsor)
-                      ? Number(totalRefundForSponsor).toFixed(2)
-                      : totalRefundForSponsor + ".00"}
+                    {
+                      truncateToFixed(Number(totalRefundForSponsor), 2)
+                    }
                   </div>
                 </dd>
               </div>
