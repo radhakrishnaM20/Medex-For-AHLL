@@ -34,6 +34,7 @@ import {
   tagUserToOrder,
 } from "../../../../redux/slices/pharmacyorders";
 import {
+  calculateAgeByDOB,
   compareOrderInfo,
   convertApprovalHeirarchyObject,
   convertIntoOrderObj,
@@ -1062,10 +1063,10 @@ const CustomerDataComponent = () => {
                       </Descriptions.Item>
                       <Descriptions.Item label="Gender | Age">
                         {`${customerInfo?.appUserInfo?.gender} | ${
-                          getDetailedAgeFromEpoch(
+                          calculateAgeByDOB(
                             customerInfo?.appUserInfo?.dobInEpoch
                           )
-                            ? getDetailedAgeFromEpoch(
+                            ? calculateAgeByDOB(
                                 customerInfo?.appUserInfo?.dobInEpoch
                               )
                             : "0"

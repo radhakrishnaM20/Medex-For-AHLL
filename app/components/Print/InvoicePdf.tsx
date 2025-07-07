@@ -562,7 +562,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 : "--"}
                             </div>
                             <div className="lg:text-xs print:text-[.8rem]  font-Bahnschrift">
-                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(objOrderData?.customerInfo?.appUserInfo?.dob) :
+                              {objOrderData?.customerInfo?.appUserInfo?.dob ? calculateAgeByDOB(objOrderData?.customerInfo?.appUserInfo?.dobInEpoch) :
                                 objOrderData?.customerInfo?.dobInEpoch ? getAgeFromEpoch(
                                   dateNew(objOrderData?.customerInfo?.dobInEpoch)
                                 )

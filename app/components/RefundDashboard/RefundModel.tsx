@@ -988,7 +988,7 @@ const RefundModel = ({}: any) => {
                 <dd className="text-base flex flex-col text-secondary-900">
                   {customerDetails?.fullName}
                   <span className="text-xs">
-                    ({customerDetails?.dob ? calculateAgeByDOB(customerDetails?.dob) : getDetailedAgeFromEpoch(customerDetails?.dobInEpoch)} |{" "}
+                    ({customerDetails?.dob ? calculateAgeByDOB(customerDetails?.dobInEpoch) : calculateAgeByDOB(customerDetails?.dobInEpoch)} |{" "}
                     {customerDetails?.gender})
                   </span>
                 </dd>

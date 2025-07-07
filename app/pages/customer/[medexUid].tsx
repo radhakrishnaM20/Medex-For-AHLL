@@ -634,7 +634,7 @@ export default function MedexUid() {
                       Gender & Age
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:col-span-2 sm:mt-0 capitalize">
-                      {Gender} | {calculateAgeByDOB(medexUser?.appUserInfo?.dob)}
+                      {Gender} | {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)}
                     </dd>
                   </div>
                   <div className="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:py-5">
@@ -961,7 +961,7 @@ export default function MedexUid() {
                     Age | Gender
                   </dt>
                   <dd className="mt-1 text-sm text-onSurface capitalize">
-                    {calculateAgeByDOB(medexUser?.appUserInfo?.dob)} | {Gender}
+                    {calculateAgeByDOB(medexUser?.appUserInfo?.dobInEpoch)} | {Gender}
                   </dd>
                 </div>
               </div>
