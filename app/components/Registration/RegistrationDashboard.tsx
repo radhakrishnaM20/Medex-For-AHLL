@@ -3107,7 +3107,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dob = dob
       .subtract(years, "years")
       .subtract(months, "months")
-      .subtract(days, "days");
+      .subtract(days - 1, "days");
 
     // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
