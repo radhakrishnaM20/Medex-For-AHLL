@@ -39,6 +39,7 @@ export class SearchItemFrom {
  * @param setApiSchemaData
  * @param tableItemData
  * @param setTableItemData
+ * @param setDiscountApprover
  * @constructor
  */
 
@@ -150,7 +151,8 @@ const BillAddDoctors = ({
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
     setDiscretionaryDiscountApprovers(() => []);
-    setDiscountApprover(() => { });
+    debugger
+    setDiscountApprover(null);
     setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
   };
 
@@ -250,7 +252,7 @@ const BillAddDoctors = ({
     checkVisitType(item);
     setOpenSelectDoctorPopUp(true)
     setDiscretionaryDiscountApprovers(() => []);
-    setDiscountApprover(() => { });
+    setDiscountApprover(null);
     setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
   };
 
