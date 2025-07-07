@@ -341,7 +341,7 @@ const OrderStatus = () => {
     allPaymentsByDate = allPayments?.filter((objPays: any) => objPays?.paymentDate >= dateFilters?.from && objPays?.paymentDate <= dateFilters?.to);
     // Calculate total cash payment amount
     let totalCashPaymentAmount = allPayments
-      .filter((payment: any) => payment.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to && payment?.paymentReceivedBy === loggedInUser?.resourceId)
+      .filter((payment: any) => payment?.paymentGateway === PAYMENT_MODES?.CASH && payment?.paymentDate >= dateFilters?.from && payment?.paymentDate <= dateFilters?.to && payment?.paymentReceivedBy === loggedInUser?.resourceId)
       .reduce((total: any, payment: any) => total + payment.paymentAmount / 100, 0);
 
     // // If user is Facility Manager, subtract acknowledged amount
