@@ -539,3 +539,8 @@ export class Pacs_Proc_Priority {
     'LOW'
   ]
 }
+
+export function truncateToFixed(num: number, decimals: number) {
+  const factor = Math.pow(10, 2);
+  return (Math.trunc(num * factor) / factor).toFixed(decimals);
+}

@@ -16,6 +16,7 @@ import { PaperClipIcon } from "@heroicons/react/outline";
 import { DocumentTextIcon } from "@heroicons/react/outline";
 import Loader from "../Billing/Loader";
 import moment, { utc } from "moment";
+import "moment-precise-range-plugin";
 import Router from "next/router";
 import { dateNewr, dateNewc, dateNew } from "../Billing/ReUsableFunctions";
 import DailogBox from "./DailogBox";
@@ -51,6 +52,7 @@ import { setMonth, setYear } from "date-fns";
 import { Radio } from "antd";
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { DateTime } from "luxon";
 
 const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   const router = useRouter();
@@ -2925,18 +2927,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let monthAge: any;
     let yearAge: any;
     let dateAge: any;
-
+    let unix = moment(dob, "DD/MM/YYYY").unix();
+    const dobVal = DateTime.fromSeconds(unix, { zone: "utc" });
+    const today = DateTime.utc();
+    
+    const diff: any = today.diff(dobVal, ["years", "months", "days"]).toObject();
     let dobMoment = moment(dobDate);
 
-    let today = moment(); // Today's date as a Moment.js object
+    // let today = moment(); // Today's date as a Moment.js object
+    yearAge = diff.years // Get years difference
+    // dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
 
-    yearAge = today.diff(dobMoment, "years"); // Get years difference
-    dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
+    monthAge = diff.months // today.diff(dobMoment, "months"); // Get remaining months difference
+    // dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
 
-    monthAge = today.diff(dobMoment, "months"); // Get remaining months difference
-    dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
-
-    dateAge = today.diff(dobMoment, "days");
+    dateAge = Math.ceil(diff.days); //today.diff(dobMoment, "days");
 
     if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeMonth(0);
@@ -3102,7 +3107,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     dob = dob
       .subtract(years, "years")
       .subtract(months, "months")
-      .subtract(days, "days");
+      .subtract(days - 1, "days");
 
     // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
