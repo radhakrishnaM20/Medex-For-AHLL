@@ -278,8 +278,8 @@ const ItemsList = ({
 
       console.log(regWaive, objServiceAmount, objTotalPercentage, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
 
-      setDiscretionaryDiscountable(() => Number(truncateToFixed(objTotalPercentage, 4)));
-      setDiscretionaryPercentage(() => Number(truncateToFixed(objTotalPercentage, 4)));
+      setDiscretionaryDiscountable(() => Number(objTotalPercentage));
+      setDiscretionaryPercentage(() => Number(objTotalPercentage));
     }
     return tableData;
 

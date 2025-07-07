@@ -1524,6 +1524,7 @@ const BillTotal = ({
 
     // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
+    debugger
     afterDiscretionary = Number(afterDiscretionary);
     let afterpostBill = Number(truncateToFixed(Number(((afterDiscretionary * postBillWisePercentage) / 100)), 4));
     // debugger;

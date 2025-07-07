@@ -180,7 +180,7 @@ function QuickEnquiry() {
     apiSchemaFormat.invoiceBlobUrl = "";
     apiSchemaFormat.billType = '';
     apiSchemaFormat.visitId = null;
-    const [discountApprover, setDiscountApprover] = useState();
+    const [discountApprover, setDiscountApprover] = useState<any>(null);
     const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
     const [tableItemData, setTableItemData] = useState<any>([]);
@@ -1345,6 +1345,9 @@ function QuickEnquiry() {
                                     tableItemData={tableItemData}
                                     setTableItemData={setTableItemData}
                                     selectedAgreement={selectedAgreement}
+                                    discountApprover={discountApprover}
+                                    setDiscountApprover={setDiscountApprover}
+                                    setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                                 // searchItemFrom={SearchItemFrom.RATE_CARD}
                                 // rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                                 // onItemSelected={onItemSelected}
