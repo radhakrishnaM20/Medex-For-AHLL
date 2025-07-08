@@ -544,3 +544,7 @@ export function truncateToFixed(num: number, decimals: number) {
   const factor = Math.pow(10, 2);
   return (Math.round(num * factor) / factor).toFixed(decimals);
 }
+export function truncateToDecimals(value: number, decimals: number) {
+  const factor = Math.pow(10, decimals);
+  return Math.floor(value * factor) / factor;
+}
