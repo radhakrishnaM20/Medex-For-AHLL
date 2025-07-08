@@ -161,7 +161,7 @@ function ApplyDiscount({
       clearDiscount(true);
       setIsDiscountCleared(() => false);
     }
-  }, [apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo?.discountInfo?.discountValue,serviceWiseDiscount?.serviceWiseType, discretionaryPercentage,discretionaryDiscountable])
+  }, [apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo?.discountInfo?.discountValue, serviceWiseDiscount?.serviceWiseType, discretionaryPercentage, discretionaryDiscountable])
 
   console.log(apiSchemaData?.discountInfo, discretionaryDiscountable, selectedDiscountType, "apiSchemaData?.discountInfo1111-111");
   useEffect(() => {
@@ -1337,7 +1337,7 @@ function ApplyDiscount({
                     {console.log(discretionaryDiscountable, apiSchemaData?.discountInfo?.discountInfo?.discountValue, "discretionaryDiscountablediscretionaryDiscountable-111111")}
                     <input
                       onChange={(e: any) => onChangePercentageHandler(e)}
-                      value={discretionaryDiscountable ? discretionaryDiscountable : apiSchemaData?.discountInfo?.discountInfo?.discountValue}
+                      value={discretionaryDiscountable ? truncateToFixed(Number(discretionaryDiscountable), 4) : truncateToFixed(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue), 4)}
                       disabled={serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE}
                       type="text"
                       placeholder="Enter Discount Percentage"
