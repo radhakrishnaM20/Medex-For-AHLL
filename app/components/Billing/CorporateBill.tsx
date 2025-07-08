@@ -19,6 +19,7 @@ import {
   DiscountType,
   DiscountStatus,
   OrderType,
+  DiscountApplyingAs,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -334,6 +335,12 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
+        // debugger;
+        // if (medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount || medexOrder?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount) {
+        //   setDiscretionaryPercentage(() => Number(medexOrder?.discountInfo?.discountInfo?.discountValue));
+        // }
         setSelectedAgreement({ ...medexOrder?.agreementInfo });
         setBillInstructions(
           (billInstructions) =>
@@ -356,7 +363,7 @@ const CorporateBill = () => {
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
-        if (medexOrder?.discountInfo?.approverInfo) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setDiscountInfo(() => medexOrder?.discountInfo);
@@ -1051,7 +1058,7 @@ const CorporateBill = () => {
       });
   };
 
-  const createPaymentOrder = async() => {
+  const createPaymentOrder = async () => {
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -2205,6 +2212,8 @@ const CorporateBill = () => {
                     tableItemData={tableItemData}
                     setTableItemData={setTableItemData}
                     selectedAgreement={selectedAgreement}
+                    setDiscountApprover={setDiscountApprover}
+                    setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                     setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   />
                 ) : null}
@@ -2238,7 +2247,7 @@ const CorporateBill = () => {
                   discountApprover={discountApprover}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-
+                  setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 />
               </div>
               <>

@@ -839,13 +839,13 @@ const BillActionCenter = ({
     }
     // alert('hello');
     let objLineItemsTotalAfterDisocunt = tableItemData?.reduce((accumulator: any, item: any) => {
-      const totalAfterDisc = Number(item?.totalAfterDiscount?.toFixed(2)) || 0;
+      const totalAfterDisc = Number(item?.totalAfterDiscount) || 0;
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(ApiData?.totalAfterDiscount), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
+    console.log(Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
 
-    if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+    if ((Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(Number(ApiData?.totalAfterDiscount).toFixed(2)) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1168,6 +1168,13 @@ const BillActionCenter = ({
         setAlertMessage("Please Refresh the page");
         setAlertMessageStatus(true);
         setLoading(false);
+        if(medexOrder?.data?.order?.orderType===MedexOrderType?.RETAIL){
+          window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
+        }
+        if(medexOrder?.data?.order?.orderType===MedexOrderType?.CORPORATE_AGREEMENT){
+          window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
+        }
+       
         return;
       }
     }

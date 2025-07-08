@@ -12,7 +12,8 @@ import {
   ahllServiceTypes,
   MedexOrderType,
   OrderType,
-  LineItemStatus
+  LineItemStatus,
+  truncateToFixed
 } from "../../models/MedexOrder";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
 import Fuse from "fuse.js";
@@ -91,7 +92,7 @@ function ApplyDiscount({
   const [discountDetails, setDiscountDetails] = useState({});
   const [selectedItem, setSelectedItem] = useState("");
   const [selectedDiscountType, setSelectedDiscountType] = useState("");
-  const [selectedDiscountPercentageType, setSelectedDiscountPercentageType] = useState("");
+  const [selectedDiscountPercentageType, setSelectedDiscountPercentageType] = useState(null);
   const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
 
 
@@ -136,21 +137,22 @@ function ApplyDiscount({
 
 
 
-  console.log(apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, "apiSchemaData?.discountInfo-111");
+
+  console.log(apiSchemaData?.discountInfo, discretionaryDiscountable, selectedDiscountType, "apiSchemaData?.discountInfo1111-111");
   useEffect(() => {
+    // debugger;
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
-    setDiscretionaryPercentage(() => apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage);
+    setDiscretionaryPercentage(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage));
     if (apiSchemaData?.discountInfo?.approverInfo) {
       setAuthorityApproverForDiscretionary(() => apiSchemaData?.discountInfo?.approverInfo);
       setDiscountApprover(() => apiSchemaData?.discountInfo?.approverInfo);
       setIsSelectedDiscretionaryDisocunt(() => true);
     }
 
-    // alert(`hello - ${apiSchemaData?.discountInfo?.discountInfo?.discountValue}`);
-    // console.log(apiSchemaData?.discountInfo?.planCategory, apiSchemaData?.discountInfo, discretionaryPercentage, "apiSchemaData?.discountInfo-111000");
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
+    // debugger;
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();
@@ -163,9 +165,58 @@ function ApplyDiscount({
     setSelectedDiscountPercentageType(() => e.target.value)
     setDiscretionaryDiscountable(() => 0);
     clearDiscount(false)
-    apiSchemaData.discountInfo = {}
-    setDiscretionaryPercentage(0)
+    // debugger;
+    // if (e?.target?.value?.toLowerCase() === DiscountType?.RUPEE?.toLowerCase() || e?.target?.value?.toLowerCase() === DiscountType?.PERCENTAGE?.toLowerCase()) {
+
+    //   if (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiSchemaData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+
+    //     tableItemData?.map((objItems: any) => {
+    //       if (objItems?.itemType === Sku_Type?.REGISTRATION) {
+    //         objItems.isWaivedOff = false;
+    //         objItems.isDiscountApplicable = true;
+    //         objItems.discountInfo.isDiscountApplicable = true;
+    //         objItems.discountInfo.discountType = "";
+    //         objItems.discountInfo.discount = 0;
+    //         objItems.priceAfterDiscount = Number(
+    //           contest?.price
+    //         ).toFixed(2);
+    //         objItems.totalAfterDiscount = Number(
+    //           contest?.price
+    //         ).toFixed(2);
+    //         objItems.customerAmount = Number(
+    //           contest?.price
+    //         ).toFixed(2);
+    //         objItems.sponshipAmount = 0;
+    //         objItems.customerToPay = Number(tempTableItemData[idx]?.totalAfterDiscount) - Number(tempTableItemData[idx]?.sponshipAmount)
+    //       }
+    //     })
+    //     setTableItemData(() => tableItemData);
+    //   }
+
+
+    //   let tempDiscountInfo = {
+    //     discountInfo: {
+    //       discountType: DiscountType?.PERCENTAGE,
+    //       discountValue: discretionaryPercentage
+    //     },
+    //     discountStatus: DiscountStatus?.pending,
+    //     isApprovalRequired: true,
+    //     isDocumentsRequired: false,
+    //     planId: selectedDiscountType,
+    //     planName: selectedDiscountType,
+    //     planCategory: selectedDiscountType,
+    //   };
+    //   apiSchemaData.discountInfo = tempDiscountInfo;
+    //   setDiscountInfo(() => tempDiscountInfo);
+    // } else {
+    //   apiSchemaData.discountInfo = {};
+    //   setDiscountInfo({})
+    // }
+    apiSchemaData.discountInfo = {};
+    setDiscretionaryPercentage(() => 0)
+    setDiscretionaryDiscountable(() => 0);
     setDiscountApprover()
+    setDiscretionaryDiscountApprovers(() => []);
     setSelectedItem("")
     setDiscountInfo({})
     setCleardiscountButtonDisbale(() => false);
@@ -177,7 +228,9 @@ function ApplyDiscount({
 
   const discountChangeHandler = (e) => {
     // debugger;
-    // console.log("discount type selected", e.target.value)
+    apiSchemaData.discountInfo = {};
+    setDiscretionaryPercentage(0);
+    setDiscountInfo(() => { });
     if (e.target.value != "") {
       if (e.target.value === DiscountApplyingAs.DiscretionaryDiscount || e.target.value === DiscountApplyingAs.ServiceWise_Discount) {
         if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
@@ -197,19 +250,21 @@ function ApplyDiscount({
         setIsSelectedDiscretionaryDisocunt(false)
       }
       clearDiscount(false)
-      apiSchemaData.discountInfo = {}
-      setDiscretionaryPercentage(0)
       setDiscountApprover()
       setSelectedItem("")
       setDiscountInfo({})
       setApiSchemaData(() => apiSchemaData)
       setSelectedDiscountType(() => e.target.value);
-      setSelectedDiscountPercentageType("")
+      setSelectedDiscountPercentageType(null);
+      setDiscretionaryDiscountable(0);
+      setDiscretionaryPercentage(0);
       setServiceWiseDiscount((objDisc: any) => ({ ...objDisc, serviceWiseType: e.target.value, discountMode: selectedDiscountPercentageType }));
     }
     else {
-      setSelectedDiscountType("")
-      setSelectedDiscountPercentageType("")
+      setSelectedDiscountPercentageType(null);
+      setSelectedDiscountType("");
+      setDiscretionaryDiscountable(0);
+      setDiscretionaryPercentage(0);
     }
   }
 
@@ -258,6 +313,7 @@ function ApplyDiscount({
 
   const onChangePercentageHandler = (event: any) => {
     // debugger;
+
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
     setDiscretionaryDiscountApprovers(() => []);
@@ -270,7 +326,6 @@ function ApplyDiscount({
     value = value ? value : 0;
 
     if (selectedDiscountPercentageType?.toString().toLocaleUpperCase() === DiscountType?.RUPEE) {
-
       if (Number(value)) {
         console.log(Number(value), "Number(value)");
         let activeLineItemsRegSum = tableItemData?.reduce(
@@ -279,22 +334,34 @@ function ApplyDiscount({
           },
           0
         );
-        if (Number(apiSchemaData?.totalAmount) - Number(activeLineItemsRegSum) >= Number(value)) {
+        if (Number(apiSchemaData?.totalAmount) >= Number(value)) {
           let objPerntg = Number(Number(value) / Number(apiSchemaData?.totalAmount)) * 100;
           setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
           setDiscretionaryDiscountable(() => value);
+          if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
+            apiSchemaData.discountInfo.discountInfo.discountValue =
+              Number(Number(value)?.toFixed(4)) || 0;
+          }
         }
         else {
           setOpen(true);
           setAlertMessage("discount amount is exceeded then total amount of the bill");
           setDiscretionaryPercentage(() => 0)
           setDiscretionaryDiscountable(() => 0);
+          if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
+            apiSchemaData.discountInfo.discountInfo.discountValue = 0
+
+          }
           return;
         }
       } else {
         setDiscretionaryPercentage(() => 0)
         setDiscretionaryDiscountable(() => 0);
+        if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
+          apiSchemaData.discountInfo.discountInfo.discountValue = 0;
+        }
       }
+
     }
     if (selectedDiscountPercentageType?.toString().toLocaleUpperCase() === DiscountType?.PERCENTAGE) {
       // debugger;
@@ -313,18 +380,23 @@ function ApplyDiscount({
           ) {
             setDiscretionaryPercentage(() => value);
             setDiscretionaryDiscountable(() => value);
+            if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
+              apiSchemaData.discountInfo.discountInfo.discountValue =
+                Number(value) || 0;
+            }
           }
         } else {
           setDiscretionaryPercentage(() => Number(value));
           setDiscretionaryDiscountable(() => Number(value));
+          if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
+            apiSchemaData.discountInfo.discountInfo.discountValue =
+              Number(value) || 0;
+          }
         }
       }
     }
 
-    if (apiSchemaData?.discountInfo?.discountInfo?.discountValue >= 0) {
-      apiSchemaData.discountInfo.discountInfo.discountValue =
-        Number(value) || 0;
-    }
+
 
   };
 
@@ -526,6 +598,15 @@ function ApplyDiscount({
           tableItems.totalAfterDiscount = 0;
         }
       }
+      else if (tableItems?.itemType === Sku_Type.REGISTRATION && tableItems?.isWaivedOff === true) {
+        tableItems.isDiscountApplicable = true;
+        tableItems.discountInfo.discountType = DiscountType.PERCENTAGE;
+        tableItems.discountInfo.discount = 100;
+        tableItems.priceAfterDiscount = 0;
+        tableItems.totalAfterDiscount = 0;
+      } else {
+        tableItems.discountInfo.discount = 0;
+      }
       if (tableItems?.itemType === Sku_Type?.CONSULTATION) {
         tableItems.discountInfo.discount = 0;
       }
@@ -603,15 +684,11 @@ function ApplyDiscount({
     setDiscountInfo({ ...planInfo?.data?.discountPlan });
 
     for (const lineItem of tableItemData) {
-      // debugger;
+
       if (lineItem?.discountInfo?.isDiscountApplicable === true) {
         const { discountType, discountValue, discountRule } =
           await getDiscounntValue(lineItem, planInfo?.data?.discountPlan);
-        // console.log(
-        //   lineItem, discountType,
-        //   discountValue,
-        //   "discountValuediscountValuediscountValuediscountValue"
-        // );
+
         lineItem.discountInfo.discountType = discountType
           ? discountType
           : DiscountType?.PERCENTAGE;
@@ -619,15 +696,15 @@ function ApplyDiscount({
         lineItem.discountInfo.discountRule = discountRule;
         tempDiscountInfo.discountInfo.discount = discountValue ? discountValue : 0;
       }
-      // return item;
-    }
 
+    }
+    // debugger;
     let tempTableItemData = [...tableItemData];
     let appliedDiscountRuleCount = 0
     tempTableItemData?.forEach((item: any) => {
       item?.discountInfo?.discountRule ? appliedDiscountRuleCount = appliedDiscountRuleCount + 1 : appliedDiscountRuleCount = appliedDiscountRuleCount
     })
-    // console.log("tempTableItemData while adding discount", tableItemData, appliedDiscountRuleCount)
+
     if (appliedDiscountRuleCount) {
       let priceOfItemLessThanDiscount = false;
 
@@ -640,7 +717,7 @@ function ApplyDiscount({
           res.totalAfterDiscount = 0;
         }
         else if (res?.discountInfo?.isDiscountApplicable) {
-          // console.log("reshggfhdsg", res);
+
           if (res?.discountInfo?.discountType === DiscountType.PERCENTAGE) {
             res.priceAfterDiscount =
               res?.totalAfterDiscount -
@@ -649,10 +726,9 @@ function ApplyDiscount({
             res.priceAfterDiscount = returnNumberInDecimal(
               res?.priceAfterDiscount
             );
-
           }
           else if (res?.discountInfo?.discountType === DiscountType.RUPEE) {
-            // console.log(res, "discount in rupees")
+
             let tempPriceAfterDiscount =
               res.totalAfterDiscount - res?.discountInfo?.discount;
             // console.log("amount discount", tempPriceAfterDiscount)
@@ -735,72 +811,170 @@ function ApplyDiscount({
       res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount > 0 ?
         setTotalDiscretionaryDiscountGivenThisMonth(returnNumberInDecimal(res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount)) : setTotalDiscretionaryDiscountGivenThisMonth(0)
     });
-    // debugger;
+    debugger;
     let objPerntg = 0;
-    // if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
-    //   debugger;
-    //   let activeLineItemsSum = tableItemData?.reduce(function (
-    //     accumulator: number,
-    //     item: any
-    //   ) {
-    //     return item?.itemType !== Sku_Type?.REGISTRATION ? accumulator + ((Number(item?.unitPrice || 0) + Number(item?.taxAmount)) * Number(item?.quantity || 1)) : accumulator;
-    //   }, 0);
+    if ((serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase())
+      || (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiSchemaData?.discountInfo?.discountInfo?.discountType?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase())) {
 
-      //   let activeLineItemsRegSum = tableItemData?.reduce(
-      //     (accumulator: number, item: any) => {
-      //       return item?.itemType === Sku_Type?.REGISTRATION && item?.isWaivedOff === true
-      //         ? accumulator + Number(item?.totalAfterDiscount || 0)
-      //         : item?.itemType === Sku_Type?.REGISTRATION && item?.isWaivedOff === false ? accumulator + Number(item?.netValue || 0) : item?.itemType === Sku_Type?.REGISTRATION && !item?.isWaivedOff ? (accumulator + Number(item?.netValue || 0)) : accumulator;
-      //     },
-      //     0
-      //   );
+      if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
 
-    //   objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum) + Number(activeLineItemsRegSum))) * 100;
-    //   setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
-    //   setDiscretionaryDiscountable(() => discretionaryDiscountable);
-    // } else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
-    //   setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
-    //   setDiscretionaryDiscountable(() => discretionaryDiscountable);
-    // }
-    // else
-    if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
-    let objServiceWiseItemsSum = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return Number(accumulator) +
-        Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
-    },
-      0)
+        let activeLineItemsSum = tableItemData?.reduce(function (
+          accumulator: number,
+          item: any
+        ) {
+          return accumulator + (Number(item?.netValue || 0));
+        }, 0);
 
-    objPerntg = Number(Number(objServiceWiseItemsSum) / (Number(apiSchemaData?.totalAmount))) * 100;
-    console.log(tableItemData, objPerntg, objServiceWiseItemsSum, apiSchemaData?.totalAmount, discretionaryPercentage, discretionaryDiscountable, "discretionaryDiscountablediscretionaryDiscountable");
-    setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
-    setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
-  } else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
-    let objServiceWiseItemsSum = tableItemData?.reduce(function (
-      accumulator: any,
-      item: any,
-    ) {
-      return Number(accumulator) +
-        Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
-    },
-      0)
+        let regWaive = 0;
+        let isRegWaveOff = false;
+        let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
+        if (objReg?.length > 0) {
+          regWaive = objReg?.[0]?.netValue;
+          isRegWaveOff = true;
+        }
 
-    objPerntg = Number(Number(objServiceWiseItemsSum) / (Number(apiSchemaData?.totalAmount))) * 100;
-    setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
-    setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
-  }
+        if ((Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0)) >= Number(discretionaryDiscountable)) {
+
+          objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0)) * 100);
+
+          setDiscretionaryPercentage(() => Number(objPerntg));
+          setDiscretionaryDiscountable(() => discretionaryDiscountable);
+        } else {
+          setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(() => false);
+
+          setAlertMessage(
+            "Discount is not valid.Please try again...!!!"
+          );
+          setOpen(true);
+          setDiscretionaryPercentage(() => 0);
+          setDiscretionaryDiscountable(() => 0);
+          return;
+        }
+
+      }
+      if (apiSchemaData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+        // debugger;
+        // let activeLineItemsSum = tableItemData?.reduce(function (
+        //   accumulator: number,
+        //   item: any
+        // ) {
+        //   return item?.itemType !== Sku_Type?.REGISTRATION ? accumulator + (Number(item?.netValue || 0)) : accumulator;
+        // }, 0);
 
 
-  let tempApproverListWithCount: any = [];
-  const objApprovalList = await iamService.getApprovalAuthorityList(
-    apiSchemaData?.facilityInfo?.facilityId,
-    ApprovalType.DISCRETIONARY_DISCOUNT,
-    objPerntg > 0 ? objPerntg : discretionaryPercentage
-  )
+        // let activeLineItemsRegSum = tableItemData?.reduce(
+        //   (accumulator: number, item: any) => {
+        //     if (item?.itemType !== Sku_Type?.REGISTRATION) {
+        //       return accumulator;
+        //     }
 
-  // debugger;
+        //     // For REGISTRATION items
+        //     if (item?.isWaivedOff === true) {
+        //       return accumulator + Number(item?.totalAfterDiscount || 0);
+        //     }
+
+        //     if (item?.isWaivedOff === false || item?.isWaivedOff == null) {
+        //       return accumulator + Number(item?.netValue || 0);
+        //     }
+
+        //     return accumulator;
+        //   },
+        //   0
+        // );
+
+        if ((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount)) >= Number(discretionaryDiscountable)) {
+
+          objPerntg = Number(Number(discretionaryDiscountable) / ((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount)))) * 100;
+          setDiscretionaryPercentage(() => Number(objPerntg));
+          setDiscretionaryDiscountable(() => discretionaryDiscountable);
+        } else {
+          setDiscretionaryDiscountApprovers([]);
+          setCleardiscountButtonDisbale(() => false);
+          setAlertMessage(
+            "Discount is not valid.Please try again...!!!"
+          );
+          setOpen(true);
+          setDiscretionaryPercentage(() => 0);
+          setDiscretionaryDiscountable(() => 0);
+          return;
+        }
+      }
+    } else if ((serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase())
+      || (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiSchemaData?.discountInfo?.discountInfo?.discountType?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase())) {
+      // debugger;
+      setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
+      setDiscretionaryDiscountable(() => Number(discretionaryDiscountable));
+    }
+    else if ((serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()
+      || (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiSchemaData?.discountInfo?.discountInfo?.discountType?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()))) {
+      // debugger;
+      if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE || apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount) {
+
+        let objServiceAmount = tableItemData?.reduce((accumulator: any, items: any) => {
+          return Number(accumulator) + Number(Number(items?.serviceWiseAmount) > 0 ? Number(items?.serviceWiseAmount) : 0);
+
+        }, 0);
+        let regWaive = 0;
+        let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
+        if (objReg?.length > 0) {
+          regWaive = objReg?.[0]?.netValue;
+        }
+
+        objServiceAmount = Number(objServiceAmount);
+        let objTotalAmt = Number(apiSchemaData?.totalAmount) - Number(regWaive);
+        let objTotalPercentage = (objServiceAmount / objTotalAmt) * 100;
+
+        console.log(regWaive, objServiceAmount, objTotalPercentage, tableItemData, "getApproverssssssss - 123");
+
+        setDiscretionaryDiscountable(() => Number(objTotalPercentage));
+        setDiscretionaryPercentage(() => Number(objTotalPercentage));
+      }
+      //#region 
+      // let objServiceWiseItemsSum = tableItemData?.reduce(function (
+      //   accumulator: any,
+      //   item: any,
+      // ) {
+      //   return Number(accumulator) +
+      //     Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
+      // },
+      //   0)
+      // let regWaive = 0;
+      // let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
+      // if (objReg?.length > 0) {
+      //   regWaive = objReg?.[0]?.netValue;
+      // }
+
+      // objPerntg = Number((Number(objServiceWiseItemsSum) - Number(regWaive)) / ((Number(apiSchemaData?.totalAmount) - Number(regWaive)))) * 100;
+      // console.log(tableItemData, objPerntg, objServiceWiseItemsSum, apiSchemaData?.totalAmount, discretionaryPercentage, discretionaryDiscountable, "discretionaryDiscountablediscretionaryDiscountable");
+      // setDiscretionaryPercentage(() => Number(objPerntg?.toFixed(4)));
+      // setDiscretionaryDiscountable(() => Number(objPerntg?.toFixed(4)));
+      //#endregion
+    } else if ((serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase())
+      || (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiSchemaData?.discountInfo?.discountInfo?.discountType?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase())) {
+
+      let objServiceWiseItemsSum = tableItemData?.reduce(function (
+        accumulator: any,
+        item: any,
+      ) {
+        return Number(accumulator) +
+          Number(item?.serviceWiseAmount ? item?.serviceWiseAmount : 0)
+      },
+        0)
+
+      objPerntg = Number(Number(objServiceWiseItemsSum) / (Number(apiSchemaData?.totalAmount))) * 100;
+      setDiscretionaryPercentage(() => Number(objPerntg));
+      setDiscretionaryDiscountable(() => Number(objPerntg));
+    }
+
+    // debugger;
+
+    let tempApproverListWithCount: any = [];
+    const objApprovalList = await iamService.getApprovalAuthorityList(
+      apiSchemaData?.facilityInfo?.facilityId,
+      ApprovalType.DISCRETIONARY_DISCOUNT,
+      objPerntg > 0 ? Number(truncateToFixed(objPerntg, 4)) : discretionaryPercentage
+    )
 
   tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
 
@@ -1065,16 +1239,19 @@ return (
               <label htmlFor="email" className="block text-sm font-medium leading-6 text-gray-900 ml-5">
                 Select Discount Plan
               </label>
+              <select
+                onChange={(e: any) => discountPercentageType(e)}
+                value={selectedDiscountPercentageType ? selectedDiscountPercentageType : apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE ? "percentage" : selectedDiscountPercentageType}
 
-              <DiscountCombobox
-                array={getAllDiscountPlans}
-                idKey="planId"
-                nameKey="planName"
-                onSelect={getDiscountPlan}
-                // onSelect = {addDiscountPlan}
-                selectedItem={selectedItem}
-                setSelectedItem={setSelectedItem}
-              />
+                className="sm:col-span-1 max-w-sm w-40 mt-1 mr-2 focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md "
+              >
+                <option selected value="" > Select Discount </option>
+                {discountPercentages?.map((discountType: any) => {
+                  return <option
+                    key={discountType?.discountTypeId}
+                    value={discountType?.discountTypeId}> {discountType?.discountType} </option>
+                })}
+              </select>
             </div>
             : null}
 

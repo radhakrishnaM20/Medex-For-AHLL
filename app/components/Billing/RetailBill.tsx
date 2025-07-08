@@ -90,7 +90,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -399,6 +399,8 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
@@ -408,8 +410,8 @@ const RetailBill = () => {
             AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
         );
         setOneHubUserPreferences(() => preferneces);
-
-        if (medexOrder?.discountInfo?.approverInfo) {
+        // debugger;
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setGetDiscountStatus(() =>
@@ -984,7 +986,7 @@ const RetailBill = () => {
   };
   //====================================Create order ===============================
 
-  // console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
+  console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
@@ -1649,7 +1651,7 @@ const RetailBill = () => {
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
                   .then((result) => {
                     if (result?.data?.status === "Success") {
-                      
+
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
@@ -1657,7 +1659,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1747,7 +1749,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1777,7 +1779,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1811,7 +1813,7 @@ const RetailBill = () => {
 
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
 
-      
+
       ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
         if (result?.data?.status === "Success") {
           checkoutService
@@ -1886,7 +1888,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -2570,6 +2572,8 @@ const RetailBill = () => {
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
                 discountApprover={discountApprover}
+                setDiscountApprover={setDiscountApprover}
+                setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                 setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             ) : null}
@@ -2612,8 +2616,11 @@ const RetailBill = () => {
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             discountApprover={discountApprover}
+            setDiscountApprover={setDiscountApprover}
+            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
             discretionaryDiscountApprovers={discretionaryDiscountApprovers}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+            setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount
