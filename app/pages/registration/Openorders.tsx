@@ -9,6 +9,7 @@ import {
   medexOrderStatusDisplayName,
   MedexOrderType,
   medexOrderTypeDisplayName,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 import Loader from "../../components/Billing/Loader";
 import ordersService from "../../services/orders.service";
@@ -189,16 +190,19 @@ const Openorders = ({ medexUserId, medexUid, orderType }: any) => {
                         {OpenOrdersData?.orderBillId}
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
-                        {isFloat(OpenOrdersData?.totalAmount)
-                          ? Number(OpenOrdersData?.totalAmount).toFixed(2)
-                          : OpenOrdersData?.totalAmount + '.00'}
+                        {truncateToFixed(Number(OpenOrdersData?.totalAmount),2)
+                        // isFloat()
+                        //   ? Number(OpenOrdersData?.totalAmount).toFixed(2)
+                        //   : OpenOrdersData?.totalAmount + '.00'
+                          }
                       </td>
                       <td className="text-left px-6 py-4 text-sm font-medium text-gray-500">
                         {
+                          truncateToFixed(Number(OpenOrdersData?.totalAfterDiscount),2)
                           // OpenOrdersData?.totalAfterDiscount ?
-                          isFloat(OpenOrdersData?.totalAfterDiscount)
-                            ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
-                            : OpenOrdersData?.totalAfterDiscount + '.00'
+                          // isFloat(OpenOrdersData?.totalAfterDiscount)
+                          //   ? Number(OpenOrdersData?.totalAfterDiscount).toFixed(2)
+                          //   : OpenOrdersData?.totalAfterDiscount + '.00'
                           // : isFloat(OpenOrdersData?.totalAmount)
                           //   ? Number(OpenOrdersData?.totalAmount).toFixed(2)
                           //   : OpenOrdersData?.totalAmount + '.00'

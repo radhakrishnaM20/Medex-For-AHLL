@@ -264,8 +264,8 @@ export default function MedexUid() {
         name
       )
     };
-    setPrimaryUser((prev:any) =>({...prev,...primaryFamily}));
-   await familyRelationData(primaryFamily);
+    setPrimaryUser((prev: any) => ({ ...prev, ...primaryFamily }));
+    await familyRelationData(primaryFamily);
     tabs?.map((objCurrent: any) => {
       if (objCurrent?.name === TabNames.CUSTOMER_DETAILS) {
         objCurrent.current = true;
@@ -276,13 +276,13 @@ export default function MedexUid() {
     setOpenModal(() => false);
 
     let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-      const objFacility = await iamService
-        .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
-      if (objFacility) {
-        setFacilityInfo(objFacility?.data?.facility);
-      } else {
-        console.log(`facility is not found against the - ${facilityId}`);
-      }
+    const objFacility = await iamService
+      .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+    if (objFacility) {
+      setFacilityInfo(objFacility?.data?.facility);
+    } else {
+      console.log(`facility is not found against the - ${facilityId}`);
+    }
   };
 
   function SearchModalViewHandler() {
@@ -428,6 +428,9 @@ export default function MedexUid() {
         registrationFee: registrationInfo?.registrationFee,
         registrationFeeRequired: registrationInfo?.registrationFeeRequired,
         registrationFeeStatus: registrationInfo?.registrationFeeStatus,
+      },
+      discountInfo: {
+        isDiscountApplicable: true
       },
       departmentInfo: selectedItemData?.data?.sku?.departmentInfo,
       chargeHeadInfo: selectedItemData?.data?.sku?.chargeHeadInfo,
@@ -980,7 +983,7 @@ export default function MedexUid() {
                                 <button
                                   key={idx}
                                   type="button"
-                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                  disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                   onClick={() =>
                                     router.push({
                                       pathname: `/Registrations/registrationDashboard`,
@@ -1019,7 +1022,7 @@ export default function MedexUid() {
                             butons?.key && butons?.value ? (
                           <button
                             type="button"
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             onClick={() =>
                               router.push({
                                 pathname: `/Registrations/patientDeath`,
@@ -1056,7 +1059,7 @@ export default function MedexUid() {
                             {patientActionButtonTypes?.add_member === butons?.key && butons.value ? (
                               <button
                                 type="button"
-                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                                disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                 onClick={() => SearchModalViewHandler()}
                                 className="ml-4 w-28 h-10 text-white bg-primary-500 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-xs inline-flex items-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
                               >
@@ -1118,7 +1121,7 @@ export default function MedexUid() {
                         <button
                           key={idx}
                           value={butons}
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           onClick={(e) => {
                             Placeorder(e.target);
                           }}
@@ -1130,7 +1133,7 @@ export default function MedexUid() {
                         <button
                           key={idx}
                           value={butons}
-                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo}
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           onClick={(e) => {
                             Placeorder(e.target);
                           }}

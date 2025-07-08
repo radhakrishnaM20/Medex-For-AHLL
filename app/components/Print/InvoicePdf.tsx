@@ -494,7 +494,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                       </div>
                     </div>
                     <div className="lg:mt-4 print:pt-2">
-                      <div className="flex justify-between">
+                      <div className="flex gap-2 justify-between">
                         <div className="flex gap-2">
                           <div className="">
                             <div className="font-semibold lg:text-xs print:text-[.8rem] font-Bahnschrift">
@@ -613,7 +613,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                           </div>
                         </div>
                         <div className="pr-6 flex gap-2">
-                          <div>
+                          <div className="w-max">
                             <div className="font-semibold lg:text-xs print:text-[.8rem] font-Bahnschrift">
                               Bill No.
                             </div>

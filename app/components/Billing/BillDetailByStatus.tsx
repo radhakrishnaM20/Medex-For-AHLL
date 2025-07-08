@@ -19,6 +19,7 @@ import {
   medexOrderStatusDisplayName,
   MedexOrderType,
   medexOrderTypeDisplayName,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import ordersService from "../../services/orders.service";
@@ -839,9 +840,7 @@ function OpenBill() {
                             {contest?.customerInfo?.phone}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {isFloat(contest?.totalAmount)
-                              ? Number(contest?.totalAmount).toFixed(2)
-                              : contest?.totalAmount + ".00"}
+                            {truncateToFixed(Number(contest?.totalAmount),2)}
                           </td>
                           <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500 capitalize">
                             {contest?.orderType === "corporate_agreement"
