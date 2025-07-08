@@ -552,7 +552,7 @@ const RetailItemsList = ({
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
     // setAuthorityApproverForDiscretionary(()=>"");
-    debugger;
+    // debugger;
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');

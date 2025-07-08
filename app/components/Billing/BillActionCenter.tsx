@@ -17,6 +17,7 @@ import {
   DISCOUNT_TYPES,
   RefundTypes,
   ApprovalFlowTypes,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 import { Fragment, useEffect, useState } from "react";
 import { CheckIcon, ChevronDownIcon } from "@heroicons/react/outline";
@@ -829,13 +830,14 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))), Number(objLineItemsTotalAfterDisocunt?.toFixed(2)), "objLineItemsTotalAfterDisocunt");
+    console.log(Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)),Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)),ApiData?.totalAfterDiscount,objLineItemsTotalAfterDisocunt, "objLineItemsTotalAfterDisocunt");
 
-    if ((Number(Number(ApiData?.totalAfterDiscount?.toFixed(2))) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(Number(ApiData?.totalAfterDiscount).toFixed(2)) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+    if ((Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
       setOpenModal(() => false);
+      setCheckOutButtonDisbale(() => false);
       return;
     }
 
@@ -1005,11 +1007,12 @@ const BillActionCenter = ({
 
       // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-      if ((Number(ApiData?.totalAfterDiscount) > Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(ApiData?.totalAfterDiscount) < Number(Number(objLineItemsTotalAfterDisocunt).toFixed(2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+      if ((truncateToFixed(Number(ApiData?.totalAfterDiscount),2) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2))) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)))) {
         setAlertMessage('Amount is not matched.Please try again....!!!');
         setAlertMessageStatus(true);
         setLoading(false);
         setOpenModal(() => false);
+        setCheckOutButtonDisbale(() => false);
         return;
       }
       const billInstructionsRequired = billInstructionsForValidation?.filter(
