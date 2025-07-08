@@ -1172,6 +1172,7 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
 
+    console.log(localTotalAfterDiscount, "getTotalAfterDiscountAmount");
     // if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
     //   if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
     //     localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
@@ -1527,12 +1528,12 @@ const BillTotal = ({
     debugger
     afterDiscretionary = Number(afterDiscretionary);
     let afterpostBill = Number(Number(((afterDiscretionary * postBillWisePercentage) / 100)));
-    debugger;
+    // debugger;
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(Number(apiSchemaData?.valueTransferRefundedAmount)) : 0) - Number(apiSchemaData?.refundAmount ? Number(Number(apiSchemaData?.refundAmount)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)) : 0) : 0) - Number(afterpostBill);
     console.log(tempDueAmount, postBillPercentage, DiscretionaryPercentage, afterpostBill, activeLineItemsRegSum, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.agreementInfo?.sponsorshipPercent, "DiscretionaryPercentageDiscretionaryPercentage")
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
-        ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2))
+        ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount))
         : apiSchemaData?.valueTransferInfo?.refundAmount
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
@@ -1772,9 +1773,11 @@ const BillTotal = ({
                         {apiSchemaData?.postBillDiscount?.discountStatus ===
                           DiscountStatus.rejected
                           ? 0
-                          : isFloat(Number(refundAfterPostBill))
-                            ? Number(refundAfterPostBill).toFixed(2)
-                            : Number(refundAfterPostBill) + ".00"}
+                          : truncateToFixed(Number(refundAfterPostBill), 2)
+                          // isFloat(Number(refundAfterPostBill))
+                          //   ? Number(refundAfterPostBill)
+                          //   : Number(refundAfterPostBill) + ".00"
+                        }
                       </div>
                     </dd>
                   </div>
@@ -1823,7 +1826,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {Number(totalRefundableAmount.toFixed(2)) > 0 &&
+            {Number(totalRefundableAmount) > 0 &&
               (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING ||
                 apiSchemaData?.status ===
                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
