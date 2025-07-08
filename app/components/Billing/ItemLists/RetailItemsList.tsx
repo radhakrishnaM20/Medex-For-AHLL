@@ -259,7 +259,7 @@ const RetailItemsList = ({
       tempTableItemData[idx].customerToPay = 0;
 
     } else {
-      if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount ) {
+      if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount) {
         let discountInfo: any = {
           isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
           discountType: DiscountType?.PERCENTAGE,
@@ -728,7 +728,7 @@ const RetailItemsList = ({
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
     val = val ? val : 0;
-
+    debugger;
     if (Number(val)) {
       if (Number(val) > 100) {
         setAlertMessage("value is exceeded then unit price");
@@ -741,6 +741,7 @@ const RetailItemsList = ({
         console.log(isValid);
         if (isValid) {
           tableItemData?.forEach((items: any) => {
+            debugger;
             if (
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
@@ -771,13 +772,13 @@ const RetailItemsList = ({
                   let discountInfo: any = {
                     isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                     discountType: DiscountType?.PERCENTAGE,
-                    discount: Number(val),
+                    discount: val,
                     discountRule: {
                       applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
                       applicableToId: contest?.itemId,
                       applicableTo: contest?.itemName,
                       discountType: DiscountType?.PERCENTAGE,
-                      discountValue: Number(val),
+                      discountValue: val,
                       priority: 1
                     }
                   }
@@ -792,13 +793,13 @@ const RetailItemsList = ({
                 let discountInfo: any = {
                   isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                   discountType: DiscountType?.PERCENTAGE,
-                  discount: Number(val),
+                  discount: val,
                   discountRule: {
                     applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
                     applicableToId: contest?.itemId,
                     applicableTo: contest?.itemName,
                     discountType: DiscountType?.PERCENTAGE,
-                    discountValue: Number(val),
+                    discountValue: val,
                     priority: 1
                   }
                 }
@@ -842,13 +843,13 @@ const RetailItemsList = ({
               let discountInfo: any = {
                 isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                 discountType: DiscountType?.PERCENTAGE,
-                discount: Number(val),
+                discount: val,
                 discountRule: {
                   applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
                   applicableToId: contest?.itemId,
                   applicableTo: contest?.itemName,
                   discountType: DiscountType?.PERCENTAGE,
-                  discountValue: Number(val),
+                  discountValue: val,
                   priority: 1
                 }
               }
@@ -1627,7 +1628,7 @@ const RetailItemsList = ({
                                           contest?.discountInfo?.discountType) ? (
                                         <div className="flex">
                                           <p>
-                                            {truncateToFixed(Number(contest?.serviceWiseAmount),4)}{"₹"}
+                                            {truncateToFixed(Number(contest?.serviceWiseAmount), 4)}{"₹"}
                                           </p>
                                         </div>
                                       ) : (
@@ -1648,7 +1649,7 @@ const RetailItemsList = ({
                                     <div className="flex">
                                       <input
                                         type="text"
-                                        value={Number(contest?.discountInfo?.discount) ? Number(contest?.discountInfo?.discount) : 0}
+                                        value={contest?.discountInfo?.discount}
                                         disabled={
                                           (ApiData?.orderType ===
                                             MedexOrderType?.CUSTOM &&
@@ -1743,7 +1744,7 @@ const RetailItemsList = ({
                           {
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {truncateToFixed(Number(contest?.totalAfterDiscount), 2)
-                               }
+                              }
                             </td>
                           }
 
