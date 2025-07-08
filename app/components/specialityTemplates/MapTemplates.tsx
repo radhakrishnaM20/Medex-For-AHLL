@@ -339,19 +339,25 @@ export const MapTemplates = () => {
     testIndex
   ) => {
     setLoading(true);
-    dataBinding[testIndex].templates?.splice(removeIndex, 1);
-    if (dataBinding?.[testIndex].templates?.length === 0) {
-      dataBinding?.splice(testIndex, 1);
+    const obj = confirm("Are you sure want to delete it....?");;
+    console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
+    if (obj === true) {
+      dataBinding[testIndex].templates?.splice(removeIndex, 1);
+      if (dataBinding?.[testIndex].templates?.length === 0) {
+        dataBinding?.splice(testIndex, 1);
+      }
+      setDataBinding([...dataBinding]);
     }
-    setDataBinding([...dataBinding]);
-    // templateItem?.[testIndex]?.templateIds?.splice(removeIndex, 1);
-    // setTemplateItem([...templateItem]);
     setLoading(false);
   };
 
   const deleteTestHandler = (test, idx) => {
-    dataBinding?.splice(idx, 1);
-    setDataBinding([...dataBinding]);
+    const obj = confirm("Are you sure want to delete it....?");;
+    console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
+    if (obj === true) {
+      dataBinding?.splice(idx, 1);
+      setDataBinding([...dataBinding]);
+    }
   };
 
   let TestTemplateSchema;

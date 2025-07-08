@@ -534,7 +534,9 @@ const CancelRemarksDialogBox = ({
                         <div className="grid grid-cols-2 gap-4 items-center">
                           {/* Refund Mode */}
                           <div className="grid grid-cols-2 gap-4 mt-2">
-                            {ApiData?.status !== MedexOrderStatus.SELFCREDIT && <div>
+                            {
+                             ApiData?.payments?.length>0 && 
+                            <div>
                               <label className="text-sm">
                                 Refund Mode{" "}
                                 <span className="text-red-600 pr-2">*</span>
@@ -567,7 +569,8 @@ const CancelRemarksDialogBox = ({
                                   </option>
                                 ) : null}
                               </select>
-                            </div>}
+                            </div>
+                            }
                             {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
                               <div className="flex flex-col gap-1">
                                 <label htmlFor="paymentMode">

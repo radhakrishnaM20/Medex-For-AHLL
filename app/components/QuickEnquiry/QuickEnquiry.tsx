@@ -172,7 +172,7 @@ function QuickEnquiry() {
     apiSchemaFormat.invoiceBlobUrl = "";
     apiSchemaFormat.billType = '';
     apiSchemaFormat.visitId = null;
-    const [discountApprover, setDiscountApprover] = useState();
+    const [discountApprover, setDiscountApprover] = useState<any>(null);
     const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
     const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
     const [tableItemData, setTableItemData] = useState<any>([]);

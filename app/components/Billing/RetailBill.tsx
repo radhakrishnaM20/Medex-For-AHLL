@@ -67,7 +67,7 @@ import { Button, Collapse } from "antd";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
-  ssr:false
+  ssr: false
 });
 const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
@@ -75,7 +75,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
     }, 5000);
   },
-  ssr:false
+  ssr: false
 });
 const RetailBill = () => {
   const { Panel } = Collapse;
@@ -92,7 +92,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -196,7 +196,7 @@ const RetailBill = () => {
   const [showButtons, setShowButtons] = useState(!isApprovalRequested);
 
   useEffect(() => {
-    
+
     const timer = setTimeout(() => {
       setShowActionCenter(true);
     }, 3000);
@@ -399,8 +399,10 @@ const RetailBill = () => {
         apiSchemaFormat.metaInfo = medexOrder?.metaInfo;
         apiSchemaFormat.capAppointmentId = null;
         apiSchemaFormat.remarks = medexOrder?.remarks;
-        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems||[];
+        apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
@@ -410,8 +412,8 @@ const RetailBill = () => {
             AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
         );
         setOneHubUserPreferences(() => preferneces);
-
-        if (medexOrder?.discountInfo?.approverInfo) {
+        // debugger;
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setGetDiscountStatus(() =>
@@ -808,6 +810,9 @@ const RetailBill = () => {
               taxGroupId: "",
               taxGroupName: "",
             },
+            discountInfo: {
+              isDiscountApplicable: true
+            },
             totalAfterDiscount: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
@@ -986,7 +991,7 @@ const RetailBill = () => {
   };
   //====================================Create order ===============================
 
-  // console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
+  console.log(apiSchemaData, "apiSchemaData?.discountInfo-1111222")
   const CreateOrdersData = async () => {
     let openDate = moment(new Date()).unix();
     apiSchemaData.openInfo.openedAt = openDate;
@@ -1651,7 +1656,7 @@ const RetailBill = () => {
                   .updateCheckoutIdByOrderId(orderId, apiSchemaData.checkoutId)
                   .then((result) => {
                     if (result?.data?.status === "Success") {
-                      
+
                       let razorpayLink = checkoutService.connectRazorpaygateway(
                         apiSchemaData?.checkoutId,
                         apiSchemaData?.customerInfo?.phone,
@@ -1659,7 +1664,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1749,7 +1754,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1779,7 +1784,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1810,7 +1815,9 @@ const RetailBill = () => {
           0))?.toFixed(2));
 
       let checkout = paymentOrderCreate;
+
       // console.log(apiSchemaData, "apiSchemaDataapiSchemaData-1234")
+
 
       ordersService.createOrdersData({ ...apiSchemaData }).then((result) => {
         if (result?.data?.status === "Success") {
@@ -1885,7 +1892,7 @@ const RetailBill = () => {
                         apiSchemaData?.customerInfo?.appUserId,
                         apiSchemaData?.customerInfo?.appUserId,
                         "",
-                        res?.data?.data?.checkoutId?res?.data?.data?.checkoutId:res?.data?.checkoutId
+                        res?.data?.data?.checkoutId ? res?.data?.data?.checkoutId : res?.data?.checkoutId
                       );
                       router.push(razorpayLink);
                     }
@@ -1928,7 +1935,7 @@ const RetailBill = () => {
           apiSchemaData?.orderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         )
-  
+
       if (medexOrder?.data?.order?.metaInfo?.updatedAt !== apiSchemaData?.metaInfo?.updatedAt) {
         setTitleDatavalue("Please Refresh Page");
         setOpen(true)
@@ -2106,9 +2113,9 @@ const RetailBill = () => {
   };
   console.log(apiSchemaData?.discountInfo, "ApiData?.discountInfo?.planCategory --111")
   useEffect(() => {
-    
+
     getData();
-    
+
   }, [
     router?.query?.leadId,
     router?.query?.orderId,
@@ -2441,7 +2448,7 @@ const RetailBill = () => {
       <div className="flex flex-col p-2 bg-white shadow-md rounded-md" style={{ height: "calc(100vh - 20px)" }}>
         <div className="border-b">
           {
-           showActionCenter&& shown &&
+            showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
               <BillActionCenter
                 ApiData={apiSchemaData}
@@ -2608,6 +2615,8 @@ const RetailBill = () => {
                 setDiscountInfo={setDiscountInfo}
                 discountInfo={discountInfo}
                 discountApprover={discountApprover}
+                setDiscountApprover={setDiscountApprover}
+                setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                 setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             ) : null}
@@ -2646,8 +2655,11 @@ const RetailBill = () => {
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
             discountApprover={discountApprover}
+            setDiscountApprover={setDiscountApprover}
+            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
             discretionaryDiscountApprovers={discretionaryDiscountApprovers}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+            setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
           />
           {getDiscountStatus && tableItemData?.length > 0 && apiSchemaData?.totalAmount > 0 ? (
             <ApplyDiscount

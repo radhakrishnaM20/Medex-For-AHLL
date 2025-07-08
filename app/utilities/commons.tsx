@@ -13,6 +13,8 @@ import referralService from "../services/referrals.service";
 import PharmacyOrdersService from "../services/pharmacyOrders.service";
 import he from "he";
 import { htmlToText } from "html-to-text";
+import "moment-precise-range-plugin";
+import { DateTime } from "luxon";
 
 export const safeArrayValue = (value: any) => value?.length && !!value;
 
@@ -41,52 +43,29 @@ export const calculateAge = (days: any, months: any, years: any) => {
   return ageParts.join(" ");
 };
 
-export const calculateAgeByDOB = (dob: any) => {
-  // console.log("calculateAgeByDOB", moment(dob)?.format('DD/MM/YYYY'));
-  if (dob == null || dob === undefined) {
+export const calculateAgeByDOB = (dobEpoch: number) => {
+  if (dobEpoch == null || isNaN(dobEpoch)) {
     return;
   }
-  let dobString: any;
-  if (dob?.includes("/")) {
-    dobString = dob;
-  } else {
-    dobString = moment(dob)?.format("DD/MM/YYYY");
+
+  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" });
+  const today = DateTime.utc();
+
+  const diff: any = today.diff(dob, ["years", "months", "days"]).toObject();
+
+  const ageParts = [];
+  if (diff.years) {
+    ageParts.push(`${Math.floor(diff.years)}Yrs`);
+  }
+  if (diff.months) {
+    ageParts.push(`${Math.floor(diff.months)}Mths`);
+  }
+  // Days inclusive
+  const inclusiveDays = Math.ceil(diff.days);
+  if (inclusiveDays) {
+    ageParts.push(`${inclusiveDays}Days`);
   }
 
-  const [day, months, years]: any = dobString?.split("/");
-
-  const dobDate = new Date(years, months - 1, day);
-  // debugger;
-  let monthAge: any;
-  let yearAge: any;
-  let dateAge: any;
-
-  let dobMoment = moment(dobDate, "YYYY-MM-DD");
-
-  let today = moment(); // Today's date as a Moment.js object
-
-  yearAge = today.diff(dobMoment, "years"); // Get years difference
-  dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
-
-  monthAge = today.diff(dobMoment, "months"); // Get remaining months difference
-  dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
-
-  dateAge = today.diff(dobMoment, "days");
-
-  let ageParts = [];
-  if (yearAge > 0) {
-    ageParts.push(`${yearAge}Yrs`);
-  }
-  if (monthAge > 0 || (years > 0 && monthAge >= 0)) {
-    ageParts.push(`${monthAge}Mths`);
-  }
-  if (dateAge > 0 || (monthAge > 0 && dateAge >= 0)) {
-    ageParts.push(`${dateAge}Days`);
-  }
-
-  if (ageParts?.length === 0) {
-    return "0 Days";
-  }
   return ageParts.join(" ");
 };
 
