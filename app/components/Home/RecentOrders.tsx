@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Router from "next/router";
-import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, medexOrderStatusDisplayName, MedexOrderType, truncateToFixed } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import StatusBadge from "../../common/Status/StatusBadge";
@@ -99,7 +99,7 @@ const RecentOrders = () => {
                           {res?.customerInfo?.fullName}
                         </p>
                         <p className="text-sm text-gray-500 capitalize truncate">
-                          {res?.orderType} | INR {res?.totalAmount}
+                          {res?.orderType} | INR {truncateToFixed(Number(res?.totalAmount),2)}
                         </p>
                       </div>
                       <div className="cursor-pointer" onClick={(e) => routeHandler(res)}>

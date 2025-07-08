@@ -535,7 +535,7 @@ const CancelRemarksDialogBox = ({
                           {/* Refund Mode */}
                           <div className="grid grid-cols-2 gap-4 mt-2">
                             {
-                            ApiData?.status !== MedexOrderStatus.SELFCREDIT && ApiData?.payments?.length>0 && 
+                             ApiData?.payments?.length>0 && 
                             <div>
                               <label className="text-sm">
                                 Refund Mode{" "}

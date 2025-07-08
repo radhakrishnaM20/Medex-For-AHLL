@@ -808,6 +808,9 @@ const RetailBill = () => {
               taxGroupId: "",
               taxGroupName: "",
             },
+            discountInfo: {
+              isDiscountApplicable: true
+            },
             totalAfterDiscount: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),

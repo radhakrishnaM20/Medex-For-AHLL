@@ -153,10 +153,10 @@ const ItemsList = ({
           }
           else {
             data.taxAfterDiscount = Number(Number(Number((Number(taxAmount) * (100 - Number(ApiData?.discountInfo?.discountInfo?.discountValue))) / 100)));
-            data.priceAfterDiscount =  Number(Number((Number(data?.priceAfterDiscount) * Number((100 - ApiData?.discountInfo?.discountInfo?.discountValue) / 100))));
+            data.priceAfterDiscount = Number(Number((Number(data?.priceAfterDiscount) * Number((100 - ApiData?.discountInfo?.discountInfo?.discountValue) / 100))));
             let objdiscountAmount = (Number(ApiData?.discountInfo?.discountInfo?.discountValue) / 100);
             objdiscountAmount = Number(data?.totalAfterDiscount) * Number(objdiscountAmount);
-            data.totalAfterDiscount =  Number(Number((Number(data?.totalAfterDiscount) - Number(objdiscountAmount))));
+            data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) - Number(objdiscountAmount))));
             data.customerAmount = Number((Number(data?.totalAfterDiscount)));
           }
         }
@@ -261,7 +261,7 @@ const ItemsList = ({
     }
 
     if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount) {
-
+      debugger;
       let objServiceAmount = tableItemData?.reduce((accumulator: any, items: any) => {
         return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
 
@@ -271,16 +271,34 @@ const ItemsList = ({
       if (objReg?.length > 0) {
         regWaive = objReg?.[0]?.netValue;
       }
+      if (Number(ApiData?.totalAfterDiscount) === 0 && Number(regWaive) > 0) {
+        setDiscretionaryDiscountable(() => Number(0));
+        setDiscretionaryPercentage(() => Number(0));
+      } else {
+        objServiceAmount = Number(objServiceAmount);
+        let objTotalAmt = Number(ApiData?.totalAmount) - Number(regWaive);
+        let objTotalPercentage = (objServiceAmount / objTotalAmt) * 100;
 
-      objServiceAmount = Number(objServiceAmount);
-      let objTotalAmt = Number(ApiData?.totalAmount) - Number(regWaive);
-      let objTotalPercentage = (objServiceAmount / objTotalAmt) * 100;
+        console.log(regWaive, objServiceAmount, objTotalAmt, objTotalPercentage, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
 
-      console.log(regWaive, objServiceAmount, objTotalPercentage, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
-
-      setDiscretionaryDiscountable(() => Number(objTotalPercentage));
-      setDiscretionaryPercentage(() => Number(objTotalPercentage));
+        setDiscretionaryDiscountable(() => Number(objTotalPercentage));
+        setDiscretionaryPercentage(() => Number(objTotalPercentage));
+      }
     }
+
+    if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+      let regWaive = 0;
+      let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
+      if (objReg?.length > 0) {
+        regWaive = objReg?.[0]?.netValue;
+      }
+      if ((Number(regWaive) > 0 && tableItemData?.length === 1) || ApiData?.totalAfterDiscount === 0) {
+        setDiscretionaryDiscountable(() => 0);
+        setDiscretionaryPercentage(() => 0);
+      }
+    }
+
+
     return tableData;
 
   }

@@ -226,7 +226,8 @@ const RetailItemsList = ({
   const waveOffRegistrationFee = (e: any, contest: any, idx: any) => {
     let tempTableItemData = [...tableItemData];
     if (e === true) {
-      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      // debugger;
+      if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount) {
 
         let objCalculatePercentage = Number(Number(tempTableItemData[idx].totalAfterDiscount) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
 
@@ -258,7 +259,7 @@ const RetailItemsList = ({
       tempTableItemData[idx].customerToPay = 0;
 
     } else {
-      if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.ServiceWise_Discount ) {
         let discountInfo: any = {
           isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
           discountType: DiscountType?.PERCENTAGE,
@@ -276,7 +277,7 @@ const RetailItemsList = ({
         tempTableItemData[idx].discountInfo = discountInfo;
         tempTableItemData[idx].isDiscountApplicable = true;
       }
-      else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      else if (serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount) {
         let discountInfo: any = {
           isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
           discountType: DiscountType?.PERCENTAGE,
@@ -1647,7 +1648,7 @@ const RetailItemsList = ({
                                     <div className="flex">
                                       <input
                                         type="text"
-                                        value={truncateToFixed(Number(contest?.discountInfo?.discount),4)}
+                                        value={Number(contest?.discountInfo?.discount) ? truncateToFixed(Number(contest?.discountInfo?.discount), 4) : 0}
                                         disabled={
                                           (ApiData?.orderType ===
                                             MedexOrderType?.CUSTOM &&
@@ -1678,7 +1679,7 @@ const RetailItemsList = ({
                                       contest?.discountInfo?.discountType) ? (
                                     <div className="flex">
                                       <p>
-                                        {truncateToFixed(Number(contest?.discountInfo?.discount),4)}
+                                        {Number(contest?.discountInfo?.discount) ? truncateToFixed(Number(contest?.discountInfo?.discount), 4) : 0}
                                         {contest?.discountInfo?.discountType ===
                                           DiscountType.PERCENTAGE
                                           ? "%"
@@ -1738,13 +1739,13 @@ const RetailItemsList = ({
                               </svg>
                             </div>
                           </td>
-                          
+
                           {
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {Number(contest?.totalAfterDiscount) > 0
                                 ? truncateToFixed(Number(contest?.totalAfterDiscount), 2)
                                 : Number(contest?.netValue) > 0
-                                  ? truncateToFixed(Number(contest?.netValue),2)
+                                  ? truncateToFixed(Number(contest?.netValue), 2)
                                   : "---"}
                             </td>
                           }
