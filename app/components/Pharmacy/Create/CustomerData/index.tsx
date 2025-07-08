@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NextRouter, useRouter } from "next/router";

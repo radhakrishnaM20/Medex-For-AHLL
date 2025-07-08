@@ -24,7 +24,6 @@ import QantityPopup from "./QuantityPopup";
 import AskToAddItem from "./AskToAddItem";
 
 import "antd/dist/antd.css";
-require("dotenv");
 
 export class SearchItemFrom {
   static SKU = "sku";

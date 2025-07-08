@@ -368,7 +368,7 @@ const BillDataTable = () => {
         return (
           <div className="flex w-16">
             {showButtons.view && (
-              <Tooltip placement="bottom" title="View Fulfillment Info">
+              <Tooltip placement="bottom" title="View Order Info">
                 <Button
                   className="flex justify-center items-center"
                   onClick={() => routeToOrder()}
