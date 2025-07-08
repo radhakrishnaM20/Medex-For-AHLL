@@ -1648,7 +1648,7 @@ const RetailItemsList = ({
                                     <div className="flex">
                                       <input
                                         type="text"
-                                        value={Number(contest?.discountInfo?.discount) ? truncateToFixed(Number(contest?.discountInfo?.discount), 4) : 0}
+                                        value={Number(contest?.discountInfo?.discount) ? Number(contest?.discountInfo?.discount) : 0}
                                         disabled={
                                           (ApiData?.orderType ===
                                             MedexOrderType?.CUSTOM &&
