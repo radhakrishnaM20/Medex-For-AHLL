@@ -73,6 +73,7 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
             })
 
     useEffect(() => {
+        // debugger;
         const items: { id: any; name: any; subtext: any }[] = [];
         array?.forEach((a: any) => {
             const itemToAdd: any = {
