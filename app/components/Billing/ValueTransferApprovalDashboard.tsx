@@ -1,6 +1,6 @@
 import { useAppSelector } from "../../redux/hooks";
 import { useEffect, useState } from "react";
-import { ApprovalType, MedexOrderStatus } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, truncateToDecimals } from "../../models/MedexOrder";
 import { dateNew } from "./ReUsableFunctions";
 import Router from "next/router";
 import { paginateIndex } from "./ReUsableFunctions";
@@ -196,9 +196,7 @@ function CancellationOrdersDashboard() {
                         {order?.customerInfo?.phone}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {isFloat(order?.totalAfterDiscount)
-                          ? order?.totalAfterDiscount
-                          : order?.totalAfterDiscount + '.00'}
+                        {truncateToDecimals(Number(order?.totalAfterDiscount),2)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {order?.orderType}
