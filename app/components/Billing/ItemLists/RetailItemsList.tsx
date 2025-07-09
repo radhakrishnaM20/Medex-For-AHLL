@@ -11,6 +11,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   ValueTransferItemStatus,
+  truncateToDecimals,
   truncateToFixed,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
@@ -734,6 +735,21 @@ const RetailItemsList = ({
         setAlertMessage("value is exceeded then unit price");
         setAlertMessageStatus(true);
         contest.serviceWiseAmount = 0;
+        let discountInfo: any = {
+          isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
+          discountType: DiscountType?.PERCENTAGE,
+          discount: 0,
+          discountRule: {
+            applicableType: DISCOUNT_APPLICABLE_TYPE?.SKU,
+            applicableToId: contest?.itemId,
+            applicableTo: contest?.itemName,
+            discountType: DiscountType?.PERCENTAGE,
+            discountValue: 0,
+            priority: 1
+          }
+        }
+
+        contest.discountInfo = discountInfo;
         return;
 
       } else {
@@ -1680,7 +1696,7 @@ const RetailItemsList = ({
                                       contest?.discountInfo?.discountType) ? (
                                     <div className="flex">
                                       <p>
-                                        {Number(contest?.discountInfo?.discount) ? truncateToFixed(Number(contest?.discountInfo?.discount), 4) : 0}
+                                        {Number(contest?.discountInfo?.discount) ? truncateToDecimals(Number(contest?.discountInfo?.discount), 4) : 0}
                                         {contest?.discountInfo?.discountType ===
                                           DiscountType.PERCENTAGE
                                           ? "%"
@@ -1711,11 +1727,9 @@ const RetailItemsList = ({
                           )}
 
                           <td className="px-2  whitespace-nowrap text-sm mt-4 text-gray-500 flex">
-                            {contest?.taxAfterDiscount > 0
-                              ? truncateToFixed(Number(contest?.taxAfterDiscount), 2)
-                              : Number(contest?.taxAmount)
-                                ? truncateToFixed(Number(contest?.taxAmount), 2)
-                                : "--"}
+                            {
+                              truncateToDecimals(Number(contest?.taxAfterDiscount), 2)
+                            }
                             <div
                               className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Open Tax"
