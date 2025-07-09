@@ -6,7 +6,7 @@ import { dateNew } from "../Billing/ReUsableFunctions";
 import Router from "next/router";
 import ordersService from "../../services/orders.service";
 import AlertMesseages from "../Billing/AlertMesseages";
-import { MedexOrderStatus, truncateToFixed } from "../../models/MedexOrder";
+import { MedexOrderStatus, truncateToDecimals, truncateToFixed } from "../../models/MedexOrder";
 import { useForm, Controller } from "react-hook-form";
 import depositservice from "../../services/deposit.service";
 import DailogBox from "../Billing/DailogBox";
@@ -1628,8 +1628,8 @@ const RefundModel = ({}: any) => {
                               min="0"
                               {...field}
                               onChange={handleRefundAmountForCombinePaymentMode}
-                              defaultValue={truncateToFixed(Number(defaultValueForCombine),2)}
-                              value={truncateToFixed(Number(defaultValueForCombine),2)}
+                              defaultValue={truncateToDecimals(Number(defaultValueForCombine),2)}
+                              value={truncateToDecimals(Number(defaultValueForCombine),2)}
                               className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
                               // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                               placeholder="Refund Amount"
