@@ -490,7 +490,7 @@ const EstimatePdf = ({
                             </div>
                           </div>
                         </div>
-                        <div className="lg:mr-8 flex lg:gap-2 print:gap-1 pr-4">
+                        <div className="w-max lg:mr-8 flex lg:gap-2 print:gap-1 pr-4">
                           <div>
                             <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               UHID
