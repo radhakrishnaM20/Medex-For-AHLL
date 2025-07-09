@@ -41,6 +41,7 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
 
     useEffect(() => {
         const items: { id: any; name: any; subtext: any }[] = [];
+        array = array.filter((item: any) => item);
         array?.forEach((a: any) => {
             const itemToAdd: any = {
                 id: idKey === 'package.skuId' ? a?.package?.skuId : a[idKey],
@@ -56,6 +57,8 @@ export default function MedexCombobox({ array, idKey, nameKey, onSelect, subtext
     }, [array]);
 
     const optionChanged = (item: any) => {
+        // debugger;
+        array = array.filter((item: any) => item);
         if (!clearOnSelection) {
             setSelectedItem(()=>item)
         }

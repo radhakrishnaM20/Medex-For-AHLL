@@ -140,6 +140,7 @@ const CancelRemarksDialogBox = ({
 
   // console.log(disabled, refundDetailsBank, "disbaleddisbaleddisbaleddisbaleddisbaled");
   useEffect(() => {
+    // debugger;
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
@@ -185,6 +186,8 @@ const CancelRemarksDialogBox = ({
       Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 ||
       ApiData?.dueAmount > 0
     ) {
+      ApiData.cancelRefBillNo = refBillNo;
+      setApiSchemaData(() => ApiData);
       cancelPackage();
     } else {
       if (Number(ApiData.totalAfterDisocunt) > 0 && (refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === ' ')) {

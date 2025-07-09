@@ -729,7 +729,7 @@ const RetailItemsList = ({
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
     val = val ? val : 0;
-    debugger;
+    // debugger;
     if (Number(val)) {
       if (Number(val) > 100) {
         setAlertMessage("value is exceeded then unit price");
@@ -757,7 +757,7 @@ const RetailItemsList = ({
         console.log(isValid);
         if (isValid) {
           tableItemData?.forEach((items: any) => {
-            debugger;
+            // debugger;
             if (
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
