@@ -378,7 +378,7 @@ const EstimatePdf = ({
                       </div>
                     </div>
                     <div className="">
-                      <div className="lg:mt-5 print:pt-4 flex justify-between">
+                      <div className="lg:mt-5 print:pt-4 flex gap-2 justify-between">
                         <div className="flex lg:gap-2 print:gap-1">
                           <div className="">
                             <div className="font-semibold lg:text-xs print:text-[.6rem] font-serif">
@@ -491,7 +491,7 @@ const EstimatePdf = ({
                           </div>
                         </div>
                         <div className="w-max lg:mr-8 flex lg:gap-2 print:gap-1 pr-4">
-                          <div>
+                          <div className="w-max">
                             <div className="font-serif font-semibold lg:text-xs print:text-[.6rem]">
                               UHID
                             </div>

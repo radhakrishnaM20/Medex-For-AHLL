@@ -11,7 +11,7 @@ import { PencilIcon } from "@heroicons/react/solid";
 import EditPaymentModeComponent from "./EditPaymentMode";
 import { useAppSelector } from "../../redux/hooks";
 import { PAYMENT_MODES, PREFERENCE_TYPES } from "../../constants";
-import { CreditNoteStatus } from "../../models/MedexOrder";
+import { CreditNoteStatus, truncateToFixed } from "../../models/MedexOrder";
 
 function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
   const [paymentId, setPaymentId] = useState();
@@ -276,21 +276,23 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           {idx + 1}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {Number(contest?.refundedAmount).toFixed(2)}
+                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount/100), 2) : truncateToFixed(Number(contest?.paymentAmount/100), 2)}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {dateNew(contest?.transactionDate)
+                          {Number(contest?.transactionDate) > 0
                             ? moment
                               .unix(contest?.transactionDate)
                               .format(" MMM Do, YYYY, h:mm A")
-                            : "--"}
+                            : Number(contest?.paymentDate) > 0
+                              ? moment
+                                .unix(contest?.paymentDate)
+                                .format(" MMM Do, YYYY, h:mm A") : "--"}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {Number(contest?.refundedAmount).toFixed(2) +
-                            "/" +
-                            (contest?.paymentGateway === "medex_patientDeposit"
-                              ? "Deposit"
-                              : contest?.paymentGateway)}
+                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount/100), 2) : truncateToFixed(Number(contest?.paymentAmount/100), 2)}
+                          /{(contest?.paymentGateway === "medex_patientDeposit"
+                            ? "Deposit"
+                            : contest?.paymentGateway)}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {contest?.status ? contest?.status : "Refunded"}
@@ -335,44 +337,35 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                   {contest?.refundedInfo?.map(
                                     (refInfo: any, idx: any) =>
-                                      idx === 0
-                                        ? refInfo?.refundedMode ===
-                                          "medex_patientDeposit"
-                                          ? `${isFloat(Number(refInfo?.refundedAmount))
-                                            ? Number(
-                                              refInfo?.refundedAmount
-                                            ).toFixed(2)
-                                            : Number(refInfo?.refundedAmount) +
-                                            ".00"
-                                          } / Deposit`
-                                          : `${isFloat(Number(refInfo?.refundedAmount))
-                                            ? Number(
-                                              refInfo?.refundedAmount
-                                            ).toFixed(2)
-                                            : Number(refInfo?.refundedAmount) +
-                                            ".00"
-                                          } / ${refInfo?.refundedMode}`
-                                        : ` , ${refInfo?.refundedMode ===
-                                          "medex_patientDeposit"
-                                          ? `${isFloat(
-                                            Number(refInfo?.refundedAmount)
-                                          )
-                                            ? Number(
-                                              refInfo?.refundedAmount
-                                            ).toFixed(2)
-                                            : Number(refInfo?.refundedAmount) +
-                                            ".00"
-                                          } / Deposit`
-                                          : `${isFloat(
-                                            Number(refInfo?.refundedAmount)
-                                          )
-                                            ? Number(
-                                              refInfo?.refundedAmount
-                                            ).toFixed(2)
-                                            : Number(refInfo?.refundedAmount) +
-                                            ".00"
-                                          } / ${refInfo?.refundedMode}`
-                                        }`
+                                      refInfo?.refundedAmount ?
+                                        idx === 0
+                                          ? refInfo?.refundedMode ===
+                                            "medex_patientDeposit"
+                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            } / Deposit`
+                                            : `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            } / ${refInfo?.refundedMode}`
+                                          : ` , ${refInfo?.refundedMode ===
+                                            "medex_patientDeposit"
+                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            } / Deposit`
+                                            : `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            } / ${refInfo?.refundedMode}`
+                                          }`
+                                        : idx === 0
+                                          ? refInfo?.paymentMethod ===
+                                            "medex_patientDeposit"
+                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            } / Deposit`
+                                            : `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            } / ${refInfo?.paymentMethod}`
+                                          : ` , ${refInfo?.paymentMethod ===
+                                            "medex_patientDeposit"
+                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            } / Deposit`
+                                            : `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            } / ${refInfo?.paymentMethod}`
+                                          }`
                                   )}
                                 </td>
                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
