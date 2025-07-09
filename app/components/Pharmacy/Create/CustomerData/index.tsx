@@ -282,10 +282,6 @@ const CustomerDataComponent = () => {
     }
   }, [getScopes]);
 
-  useEffect(() => {
-    console.log([prescription]);
-  }, [prescription]);
-
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {
       let check: any = await pharmacyOrdersService.getCustomerDueOrders(

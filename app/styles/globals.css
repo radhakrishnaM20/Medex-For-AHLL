@@ -426,13 +426,13 @@ a:hover #iconWrapper {
 
 
 .custom-print  {
-    height: 38px;
+    height: 32px;
 }
 
 .custom-print .ant-btn.ant-btn-primary.ant-btn-compact-item.ant-btn-compact-first-item {
-    height: 38px;
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
+    height: 32px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
     font-weight: 600;
     background-color: oklch(62.3% 0.214 259.815);
     border-left: 1px solid oklch(62.3% 0.214 259.815);
@@ -441,9 +441,9 @@ a:hover #iconWrapper {
 }
 
 .custom-print .ant-btn-compact-last-item.ant-dropdown-trigger {
-    height: 38px;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
+    height: 32px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
     background-color: oklch(62.3% 0.214 259.815);
     border-right: 1px solid oklch(62.3% 0.214 259.815);
     border-top: 1px solid oklch(62.3% 0.214 259.815);
