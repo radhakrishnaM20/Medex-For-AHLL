@@ -20,6 +20,7 @@ import {
   DiscountStatus,
   OrderType,
   DiscountApplyingAs,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -215,7 +216,7 @@ const CorporateBill = () => {
           .then((res) => res.data?.order);
 
         // console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
-
+        // debugger;
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -273,16 +274,12 @@ const CorporateBill = () => {
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = Number(
-          medexOrder?.customerToPay.toFixed(2)
-        );
-        apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
-        apiSchemaFormat.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
-        apiSchemaFormat.totalAfterDiscount = Number(
-          medexOrder?.totalAfterDiscount.toFixed(2)
-        );
+        apiSchemaFormat.totalAmount = Number(truncateToFixed(Number(medexOrder?.totalAmount), 2));
+        apiSchemaFormat.employerToPay = Number(truncateToFixed(Number(medexOrder?.employerToPay), 2));
+        apiSchemaFormat.customerToPay = Number(truncateToFixed(Number(medexOrder?.customerToPay), 2));
+        apiSchemaFormat.amountPaid = Number(truncateToFixed(Number(amountPaid), 2));
+        apiSchemaFormat.dueAmount = Number(truncateToFixed(Number(medexOrder?.dueAmount), 2));
+        apiSchemaFormat.totalAfterDiscount = Number(truncateToFixed(Number(medexOrder?.totalAfterDiscount), 2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -324,8 +321,7 @@ const CorporateBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
-        apiSchemaFormat.valueTransferRefundedAmount =
-          medexOrder?.valueTransferRefundedAmount;
+        apiSchemaFormat.valueTransferRefundedAmount = Number(truncateToFixed(Number(medexOrder?.valueTransferRefundedAmount), 2));
         apiSchemaFormat.valueTransferedOrderCount =
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
@@ -335,6 +331,7 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+
         setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         // debugger;
@@ -363,7 +360,7 @@ const CorporateBill = () => {
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
-        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setDiscountInfo(() => medexOrder?.discountInfo);

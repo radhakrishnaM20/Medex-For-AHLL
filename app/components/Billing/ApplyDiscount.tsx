@@ -152,7 +152,7 @@ function ApplyDiscount({
   }
 
   useEffect(() => {
-    debugger;
+    // debugger;
     let regWaive = 0;
     let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
     if (objReg?.length > 0) {
@@ -307,7 +307,7 @@ function ApplyDiscount({
   };
 
   const onChangePercentageHandler = (event: any) => {
-    debugger;
+    // debugger;
 
     setAuthorityApproverForDiscretionary(() => "");
     setDiscountApprover(() => "");
@@ -823,7 +823,7 @@ function ApplyDiscount({
           regWaive = objReg?.[0]?.netValue;
           isRegWaveOff = true;
         }
-        debugger;
+        // debugger;
         if ((Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0)) >= Number(discretionaryDiscountable)) {
 
           objPerntg = Number(Number(discretionaryDiscountable) / (Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0)) * 100);
@@ -988,7 +988,7 @@ function ApplyDiscount({
 
       }
       else {
-        debugger;
+        // debugger;
         let tempDiscountInfo = {
           discountInfo: {
             discountValue: objPerntg > 0 ? objPerntg : Number(discretionaryPercentage),
@@ -1033,7 +1033,7 @@ function ApplyDiscount({
     let registrationFee = 0;
     let tempTotalAfterDiscount = 0
     console.log(lineItems, "lineItemslineItemslineItemslineItems");
-    debugger;
+    // debugger;
     setIsSelectedDiscretionaryDisocunt(true);
     for (let presentItem of lineItems) {
 
