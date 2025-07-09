@@ -1,6 +1,6 @@
 import { it } from 'date-fns/locale'
 import React, { useEffect, useState } from 'react'
-import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType, OrderType } from '../../models/MedexOrder'
+import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType, OrderType, truncateToFixed } from '../../models/MedexOrder'
 import creditNoteService from '../../services/creditNote.service'
 
 function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
@@ -53,12 +53,12 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
             setLocalRefundToSponsor(() => refundToSponsor)
 
             let refundedToSponsor =
-            apiData?.lineItems?.reduce(function (accumulator: any, item: any) {
-                return item?.status === LineItemStatus?.CANCELLED   //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
-                    ? Number(accumulator) + (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
-                    : Number(accumulator) + Number(0);
-            }, 0)
-        setLocalRefundedToSponsor(() => refundedToSponsor)
+                apiData?.lineItems?.reduce(function (accumulator: any, item: any) {
+                    return item?.status === LineItemStatus?.CANCELLED   //|| (isAnyItemSelectedForCancel && item?.status === LineItemStatus.CANCELLED)
+                        ? Number(accumulator) + (Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0))
+                        : Number(accumulator) + Number(0);
+                }, 0)
+            setLocalRefundedToSponsor(() => refundedToSponsor)
             // console.log(localRefundToSponsor, "localRefundToSponsorlocalRefundToSponsor");
         }
     }
@@ -83,9 +83,8 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        isFloat(apiData?.totalAmount)
-                                            ? Number(apiData?.totalAmount).toFixed(2)
-                                            : apiData?.totalAmount + '.00'}
+                                        truncateToFixed(Number(apiData?.totalAmount), 2)
+                                    }
                                 </div>
                             </dd>
                         </div>
@@ -102,9 +101,8 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        isFloat(apiData?.totalAfterDiscount)
-                                            ? Number(apiData?.totalAfterDiscount).toFixed(2)
-                                            : apiData?.totalAfterDiscount + '.00'}
+                                        truncateToFixed(Number(apiData?.totalAfterDiscount), 2)
+                                    }
                                 </div>
                             </dd>
                         </div>
@@ -119,9 +117,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {isFloat(apiData?.employerToPay)
-                                        ? Number(apiData?.employerToPay).toFixed(2)
-                                        : apiData?.employerToPay + '.00'
+                                    {truncateToFixed(Number(apiData?.employerToPay), 2)
                                     }
                                 </div>
                             </dd>
@@ -135,9 +131,11 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {isFloat(apiData?.amountPaid)
-                                    ? Number(apiData?.amountPaid).toFixed(2)
-                                    : apiData?.amountPaid + '.00'
+                                {
+                                    truncateToFixed(Number(apiData?.amountPaid), 2)
+                                // isFloat(apiData?.amountPaid)
+                                //     ? Number(apiData?.amountPaid).toFixed(2)
+                                //     : apiData?.amountPaid + '.00'
                                 }
 
                             </div>
@@ -163,10 +161,11 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {apiData?.dueAmount === null ? 0.00 :
-                                    isFloat(apiData?.dueAmount)
-                                        ? Number(apiData?.dueAmount).toFixed(2)
-                                        : apiData?.dueAmount + '.00'}
+                                {apiData?.dueAmount === null ? 0.00 :truncateToFixed(Number(apiData?.dueAmount), 2)
+                                    // isFloat(apiData?.dueAmount)
+                                    //     ? Number(apiData?.dueAmount).toFixed(2)
+                                    //     : apiData?.dueAmount + '.00'
+                                        }
                             </div>
                         </dd>
                     </div>
@@ -193,16 +192,18 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        isFloat(apiData?.refundableAmount)
-                                            ? Number(apiData?.refundableAmount).toFixed(2)
-                                            : apiData?.refundableAmount + '.00'}
+                                        truncateToFixed(Number(apiData?.refundableAmount), 2)
+                                        // isFloat(apiData?.refundableAmount)
+                                        //     ? Number(apiData?.refundableAmount).toFixed(2)
+                                        //     : apiData?.refundableAmount + '.00'
+                                            }
                                 </div>
                             </dd>
                         </div>
 
 
                     </div>) : null}
-                {localRefundToSponsor > 0 && apiData?.orderType===OrderType?.CORPORATE_AGREEMENT? (
+                {localRefundToSponsor > 0 && apiData?.orderType === OrderType?.CORPORATE_AGREEMENT ? (
                     <div className=" px-4 py-5 sm:p-6 flex justify-between">
                         <div >
                             <dt className="text-base font-normal text-gray-900">
@@ -214,9 +215,11 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        isFloat(localRefundToSponsor)
-                                            ? Number(localRefundToSponsor).toFixed(2)
-                                            : localRefundToSponsor + '.00'}
+                                        truncateToFixed(Number(localRefundToSponsor), 2)
+                                        // isFloat(localRefundToSponsor)
+                                        //     ? Number(localRefundToSponsor).toFixed(2)
+                                        //     : localRefundToSponsor + '.00'
+                                            }
                                 </div>
                             </dd>
                         </div>

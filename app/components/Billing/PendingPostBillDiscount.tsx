@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AhllbillingService from "../../services/orders.service";
 import { dateNew } from "./ReUsableFunctions";
-import { ApprovalType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, MedexOrderType, truncateToDecimals } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
 import PaginationAndFilter from "./PaginationAndFilter";
@@ -181,9 +181,9 @@ function PendingDiscountForPostBill() {
                         {contest?.customerInfo?.phone}
                       </td>
                       <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
-                        {isFloat(contest?.totalAfterDiscount)
-                          ? contest?.totalAfterDiscount
-                          : contest?.totalAfterDiscount + '.00'}
+                        {
+                          truncateToDecimals(Number(contest?.totalAfterDiscount),2)
+                        }
 
                       </td>
                       <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">

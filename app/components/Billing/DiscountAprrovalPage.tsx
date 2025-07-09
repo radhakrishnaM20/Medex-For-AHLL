@@ -1232,6 +1232,7 @@ const DiscountApproval = () => {
             setDiscretionaryPercentage={setDiscretionaryPercentage}
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />
 

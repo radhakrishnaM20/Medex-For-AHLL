@@ -78,7 +78,7 @@ const BillCancelProgress = () => {
   const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [loading, setLoading] = useState(false);
   const [dueAmountForEmail, setDueAmountForEmail] = useState(0)
-  const[shown,setShown]=useState(false);
+  const [shown, setShown] = useState(false);
   const getData = async () => {
     let amountPaid = 0;
     try {
@@ -189,7 +189,7 @@ const BillCancelProgress = () => {
           medexOrder?.employerInfo?.employerAddress;
         apiSchemaFormat.employerInfo.employeeId =
           medexOrder?.employerInfo?.employeeId;
-
+        setMappedItems(() => apiSchemaFormat?.lineItems);
         setApiSchemaData(apiSchemaFormat);
 
       }

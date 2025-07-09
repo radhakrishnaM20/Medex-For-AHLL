@@ -144,7 +144,7 @@ const ItemsList = ({
         }
         else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           console.log(data, "without discount plan");
-          // debugger;
+          debugger;
           if (data?.itemType === Sku_Type?.REGISTRATION && data?.isWaivedOff === true) {
             data.taxAfterDiscount = 0;
             data.priceAfterDiscount = 0;
@@ -292,7 +292,7 @@ const ItemsList = ({
       if (objReg?.length > 0) {
         regWaive = objReg?.[0]?.netValue;
       }
-      if ((Number(regWaive) > 0 && tableItemData?.length === 1) || ApiData?.totalAfterDiscount === 0) {
+      if ((Number(regWaive) > 0 && tableItemData?.length === 1)) {
         setDiscretionaryDiscountable(() => 0);
         setDiscretionaryPercentage(() => 0);
       }
