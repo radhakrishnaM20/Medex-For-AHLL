@@ -276,7 +276,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                           {idx + 1}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount/100), 2) : truncateToFixed(Number(contest?.paymentAmount/100), 2)}
+                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount), 2) : truncateToFixed(Number(contest?.paymentAmount / 100), 2)}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                           {Number(contest?.transactionDate) > 0
@@ -289,7 +289,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                                 .format(" MMM Do, YYYY, h:mm A") : "--"}
                         </td>
                         <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount/100), 2) : truncateToFixed(Number(contest?.paymentAmount/100), 2)}
+                          {Number(contest?.refundedAmount) > 0 ? truncateToFixed(Number(contest?.refundedAmount), 2) : truncateToFixed(Number(contest?.paymentAmount / 100), 2)}
                           /{(contest?.paymentGateway === "medex_patientDeposit"
                             ? "Deposit"
                             : contest?.paymentGateway)}
@@ -325,7 +325,7 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                                   {idx + 1}
                                 </td>
                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
-                                  {Number(contest?.creditAmount).toFixed(2)}
+                                  {truncateToFixed(Number(contest?.creditAmount), 2)}
                                 </td>
                                 <td className="px-6 py-4 text-left whitespace-nowrap text-sm text-gray-500">
                                   {dateNew(contest?.createdAt)
@@ -341,29 +341,29 @@ function TransactionHistory({ apiSchemaData, creditNoteId }: any) {
                                         idx === 0
                                           ? refInfo?.refundedMode ===
                                             "medex_patientDeposit"
-                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount), 2)
                                             } / Deposit`
-                                            : `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            : `${truncateToFixed(Number(refInfo?.refundedAmount), 2)
                                             } / ${refInfo?.refundedMode}`
                                           : ` , ${refInfo?.refundedMode ===
                                             "medex_patientDeposit"
-                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            ? `${truncateToFixed(Number(refInfo?.refundedAmount), 2)
                                             } / Deposit`
-                                            : `${truncateToFixed(Number(refInfo?.refundedAmount/100),2)
+                                            : `${truncateToFixed(Number(refInfo?.refundedAmount), 2)
                                             } / ${refInfo?.refundedMode}`
                                           }`
                                         : idx === 0
                                           ? refInfo?.paymentMethod ===
                                             "medex_patientDeposit"
-                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount / 100), 2)
                                             } / Deposit`
-                                            : `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            : `${truncateToFixed(Number(refInfo?.paymentAmount / 100), 2)
                                             } / ${refInfo?.paymentMethod}`
                                           : ` , ${refInfo?.paymentMethod ===
                                             "medex_patientDeposit"
-                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            ? `${truncateToFixed(Number(refInfo?.paymentAmount / 100), 2)
                                             } / Deposit`
-                                            : `${truncateToFixed(Number(refInfo?.paymentAmount/100),2)
+                                            : `${truncateToFixed(Number(refInfo?.paymentAmount / 100), 2)
                                             } / ${refInfo?.paymentMethod}`
                                           }`
                                   )}
