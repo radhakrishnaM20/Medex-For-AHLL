@@ -2928,8 +2928,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     let yearAge: any;
     let dateAge: any;
     let unix = moment(dob, "DD/MM/YYYY").unix();
-    const dobVal = DateTime.fromSeconds(unix, { zone: "utc" });
-    const today = DateTime.utc();
+    const dobVal = DateTime.fromSeconds(unix, { zone: "utc" }).startOf("day");
+    const today = DateTime.utc().startOf("day");
     
     const diff: any = today.diff(dobVal, ["years", "months", "days"]).toObject();
     let dobMoment = moment(dobDate);
