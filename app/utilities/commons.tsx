@@ -45,10 +45,9 @@ export const calculateAge = (days: any, months: any, years: any) => {
 
 export const calculateAgeByDOB = (dobEpoch: number) => {
   if (dobEpoch == null || isNaN(dobEpoch)) {
-    return;
+    return; // Guard clause for invalid input
   }
 
-  // Set both dates to midnight (00:00 UTC)
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.utc().startOf("day");
 
@@ -61,15 +60,13 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
   if (diff.months) {
     ageParts.push(`${Math.floor(diff.months)}Mths`);
   }
-
-  // Days difference is now exact (no partial day rounding issues)
-  const remainingDays = Math.floor(diff.days || 0);
-  if (remainingDays) {
-    ageParts.push(`${remainingDays}Days`);
+  if (diff.days) {
+    ageParts.push(`${Math.floor(diff.days)}Days`);
   }
 
   return ageParts.join(" ");
 };
+
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
