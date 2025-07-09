@@ -1099,8 +1099,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     } else if (generalDetails?.dobInEpoch) {
-      const date = moment.unix(generalDetails?.dobInEpoch).tz("Asia/Kolkata"); //moment.unix(generalDetails?.dobInEpoch)?.utc();
-      const today = new Date();
+      const date = moment.unix(generalDetails?.dobInEpoch).utc().startOf('day'); //moment.unix(generalDetails?.dobInEpoch)?.utc();
+      const today = DateTime.utc().startOf("day");;
 
       let yearDifference = today.getFullYear() - date.year();
       const monthDifference = today.getMonth() - date.month();
@@ -3102,12 +3102,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeMonth(() => Number(months));
 
     setAgeDay(() => Number(days));
-    let dob = moment();
+    let dob = moment().utc().startOf('day');
     // Subtract the years, months, and days
     dob = dob
       .subtract(years, "years")
       .subtract(months, "months")
-      .subtract(days - 1, "days");
+      .subtract(days, "days");
 
     // dob = dob.subtract(1, "days");
     if (!years && !months && !days) {
@@ -3127,13 +3127,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       setGeneralDetails({
         ...generalDetails,
         dob: dateValue,
-        dobInEpoch: moment(dateValue, "DD/MM/YYYY")
-          .add(5, 'hours')  // Add 5 hours
-          .add(30, 'minutes')  // Add 30 minutes
+        dobInEpoch: moment(dateValue, "DD/MM/YYYY").utc().startOf('day')
+          // .add(5, 'hours')  // Add 5 hours
+          // .add(30, 'minutes')  // Add 30 minutes
           .unix(),
-        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY")
-          .add(5, 'hours')  // Add 5 hours
-          .add(30, 'minutes')  // Add 30 minutes
+        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY").utc().startOf('day')
+          // .add(5, 'hours')  // Add 5 hours
+          // .add(30, 'minutes')  // Add 30 minutes
           .unix(),
       });
       setDobValidation(() => false);
