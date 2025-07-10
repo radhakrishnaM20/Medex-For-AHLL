@@ -6,7 +6,7 @@ import blobService from "../../services/blob.service";
 import React, { useState, useEffect, useRef } from "react";
 import { debounceTime, filter, retry, Subject } from "rxjs";
 import { nanoid } from "nanoid";
-import { MedexOrderStatus, LineItemStatus, MedexGenderType, DiscountType, DiscountApplyingAs, DISCOUNT_APPLICABLE_TYPE, DiscountStatus } from "../../models/MedexOrder";
+import { MedexOrderStatus, LineItemStatus, MedexGenderType, DiscountType, DiscountApplyingAs, DISCOUNT_APPLICABLE_TYPE, DiscountStatus, DISCOUNT_TYPES } from "../../models/MedexOrder";
 import Loader from "./Loader";
 import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
@@ -636,7 +636,7 @@ const ValueTransferBillInfo = ({
     )?.preferenceInfo?.taxTypes;
 
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-
+    // debugger;
     const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
       await getTaxAmount(item, taxGroups, taxTypes);
 
