@@ -1589,6 +1589,7 @@ const RetailBill = () => {
   // };
 
   const createPaymentOrder = () => {
+    // debugger;
     // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
     apiSchemaData.lineItems = tableItemData;
@@ -1623,11 +1624,24 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-
+      // debugger;
       apiSchemaData.lineItems = tempTableItemData;
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tempTableItemData;
+      }
+
       setApiSchemaData({ ...apiSchemaData });
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
@@ -1635,7 +1649,7 @@ const RetailBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
           (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay),2)) * 100 :
+          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
             Number(truncateToFixed(Number((tableItemData?.reduce(function (
               accumulator: any,
               item: any
@@ -1805,14 +1819,26 @@ const RetailBill = () => {
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay),2)) * 100 :
-       Number(truncateToFixed(Number((tableItemData?.reduce(function (
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tableItemData;
+      }
+      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
           return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0))*100),2));
+          0)) * 100), 2));
 
       let checkout = paymentOrderCreate;
 
@@ -1852,14 +1878,14 @@ const RetailBill = () => {
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay),2)) * 100 :
-      Number(truncateToFixed(Number((tableItemData?.reduce(function (
-        accumulator: any,
-        item: any
-      ) {
-        return Number(accumulator) + Number(item?.totalAfterDiscount);
-      },
-        0))*100),2)) //apiSchemaData?.customerToPay * 100;
+      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        },
+          0)) * 100), 2)) //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
         //sample like 2000-1650-450 =-100
@@ -2329,6 +2355,17 @@ const RetailBill = () => {
         apiSchemaData.discountInfo.approverInfo = discountApprover;
         apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
         apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
+      }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
       }
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
