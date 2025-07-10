@@ -1525,7 +1525,7 @@ const BillTotal = ({
 
     // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
-    debugger
+    // debugger
     afterDiscretionary = Number(afterDiscretionary);
     let afterpostBill = Number(Number(((afterDiscretionary * postBillWisePercentage) / 100)));
     // debugger;
@@ -1869,6 +1869,32 @@ const BillTotal = ({
                     </span>
                     {
                       truncateToFixed(Number(totalRefundForSponsor), 2)
+                    }
+                  </div>
+                </dd>
+              </div>
+            ) : null}
+
+            {Number(apiSchemaData?.valueTransferRefundedAmount) > 0 ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">Value Transfer Refunded Amount</dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                    {truncateToFixed(Number(apiSchemaData?.valueTransferRefundedAmount), 2)
+                    }
+                  </div>
+                </dd>
+              </div>
+            ) : null}
+            
+            {Number(apiSchemaData?.valueTransferInfo?.dueAmount)>0 && apiSchemaData?.status===MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">To be Payable Amount</dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                    {truncateToFixed(Number(apiSchemaData?.valueTransferInfo?.dueAmount), 2)
                     }
                   </div>
                 </dd>

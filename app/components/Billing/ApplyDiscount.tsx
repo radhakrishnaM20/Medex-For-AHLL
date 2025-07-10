@@ -182,7 +182,7 @@ function ApplyDiscount({
         getApprovers();
       })();
     }
-  }, [discretionaryPercentage])
+  }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType])
 
   const discountPercentageType = (e) => {
     // debugger;

@@ -8,6 +8,7 @@ import {
   DiscountType,
   LineItemStatus,
   ValueTransferItemStatus,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
@@ -53,24 +54,55 @@ function RetailValueTransferBillInfo({
   let getScopes: any = [];
 
   getScopes = useAppSelector((state: any) => state?.preferences);
-  const getTaxAmount = (contest: any, taxGroups: any) => {
-    const taxGroup = taxGroups.find(
+  const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any): Promise<any> => {
+
+    let taxAmounts: any = []
+    const taxGroup = taxGroups?.find(
       (group: any) => group?.taxGroupId === contest?.taxGroupInfo?.taxGroupId
     );
+
+    if (taxTypes === null || taxTypes === undefined) {
+      return {
+        taxAfterDiscount: 0,
+        taxAmount: 0,
+        taxGroup,
+        taxAmounts
+      }
+    }
+
+    for (const taxType of taxTypes) {
+      // debugger;
+      let taxAmountSchema = {
+        taxType: "",
+        amount: 0
+      }
+
+      taxGroup?.taxes?.forEach(
+        (tax: any) => {
+          if (taxType === tax?.taxType) {
+            taxAmountSchema.taxType = taxType,
+              taxAmountSchema.amount = Number(tax?.taxPercentage) * Number(contest?.price) / 100  //* contest?.quantity
+            taxAmounts?.push({ ...taxAmountSchema });
+          }
+        }
+      );
+    }
+
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
-      (tax: any) =>
-        (totalTaxPer = Number(totalTaxPer) + Number(tax?.taxPercentage))
+      (tax: any) => (totalTaxPer = totalTaxPer + tax.taxPercentage)
     );
+
     return {
+      taxAfterDiscount:
+        (contest?.priceAfterDiscount >= 0
+          ? contest?.priceAfterDiscount
+          : contest?.price) *
+        (totalTaxPer / 100),
       taxAmount: contest?.price * (totalTaxPer / 100),
+
       taxGroup,
-      taxAfterDiscount: Number(
-        (
-          Number(contest?.priceAfterDiscount) *
-          (Number(totalTaxPer) / 100)
-        ).toFixed(2)
-      ),
+      taxAmounts
     };
   };
 
@@ -257,85 +289,76 @@ function RetailValueTransferBillInfo({
     const planInfo = await iamService.getDiscountPlanInfo(
       item?.planId ? item?.planId : item?.id
     );
-    // console.log("planInfoplanInfo", planInfo, item?.planId);
-    const sortedDiscountRules =
-      planInfo?.data?.discountPlan?.discountRules?.sort(
-        (a, b) => b?.priority - a?.priority
-      );
-    let discountType: any;
-    let discountValue = 0;
-    let discountRule = {};
+    if (Number(planInfo?.data?.discountPlan?.effectiveFrom) <= Number(objtoday) && Number(planInfo?.data?.discountPlan?.effectiveTo) >= Number(objtoday)) {
+      const sortedDiscountRules =
+        planInfo?.data?.discountPlan?.discountRules?.sort(
+          (a, b) => b?.priority - a?.priority
+        );
+      let discountType: any;
+      let discountValue = 0;
+      let discountRule = {};
 
-    const discObject = sortedDiscountRules
-      ?.filter(
-        (obj: any) =>
-          obj.applicableToId === itemData?.chargeHeadInfo?.chargeHeadId ||
-          obj.applicableToId === itemData?.group?.groupId ||
-          obj.applicableToId === itemData?.subGroup?.subGroupId ||
-          obj.applicableToId === itemData?.itemId
-      )
-      ?.sort((a, b) => b?.priority - a?.priority);
+      const discObject = sortedDiscountRules
+        ?.filter(
+          (obj: any) =>
+            obj.applicableToId === itemData?.chargeHeadInfo?.chargeHeadId ||
+            obj.applicableToId === itemData?.group?.groupId ||
+            obj.applicableToId === itemData?.subGroup?.subGroupId ||
+            obj.applicableToId === itemData?.itemId
+        )
+        ?.sort((a, b) => b?.priority - a?.priority);
 
-    if (discObject?.length === 0) {
-      return {
-        discountType: DiscountType?.PERCENTAGE,
-        discountValue: 0,
-      };
-    }
-    for (let j = 0; j < discObject?.length; j++) {
-      if (
-        discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
-        itemData?.chargeHeadInfo?.chargeHeadId ===
-          discObject?.[j]?.applicableToId
-      ) {
-        discountValue = discObject?.[j]?.discountValue;
-        discountType = discObject?.[j]?.discountType;
-        discountRule = discObject?.[j];
-
-        // console.log("item-ChargeHead", discObject?.[j]);
-      } else if (
-        discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
-        itemData?.group?.groupId === discObject?.[j]?.applicableToId
-      ) {
-        discountValue = discObject?.[j]?.discountValue;
-        discountType = discObject?.[j]?.discountType;
-        discountRule = discObject?.[j];
-
-        // console.log("item-SkuGroup", discObject?.[j]);
-      } else if (
-        discObject?.[j]?.applicableType ===
-          DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
-        itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
-      ) {
-        discountValue = discObject?.[j]?.discountValue;
-        discountType = discObject?.[j]?.discountType;
-        discountRule = discObject?.[j];
-
-        // console.log("item-SkuSubGroup", discObject?.[j]);
-      } else if (
-        discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
-        itemData?.itemId === discObject?.[j]?.applicableToId
-      ) {
-        discountValue = discObject?.[j]?.discountValue;
-        discountType = discObject?.[j]?.discountType;
-        discountRule = discObject?.[j];
-
-        // console.log("item-SKU", discObject?.[j]);
-      }
-      if (discObject?.length === j + 1) {
-        // console.log(
-        //   discountType,
-        //   discountValue,
-        //   discountRule,
-        //   "adding item to open order with disc."
-        // );
+      if (discObject?.length === 0) {
         return {
-          discountType: discountType,
-          discountValue: discountValue,
-          discountRule: discObject?.[j],
+          discountType: DiscountType?.PERCENTAGE,
+          discountValue: 0,
         };
+      }
+      for (let j = 0; j < discObject?.length; j++) {
+        if (
+          discObject?.[j]?.applicableType ===
+          DISCOUNT_APPLICABLE_TYPE.CHARGEHEAD &&
+          itemData?.chargeHeadInfo?.chargeHeadId ===
+          discObject?.[j]?.applicableToId
+        ) {
+          discountValue = discObject?.[j]?.discountValue;
+          discountType = discObject?.[j]?.discountType;
+          discountRule = discObject?.[j];
+        } else if (
+          discObject?.[j]?.applicableType ===
+          DISCOUNT_APPLICABLE_TYPE.SKU_GROUP &&
+          itemData?.group?.groupId === discObject?.[j]?.applicableToId
+        ) {
+          discountValue = discObject?.[j]?.discountValue;
+          discountType = discObject?.[j]?.discountType;
+          discountRule = discObject?.[j];
+
+        } else if (
+          discObject?.[j]?.applicableType ===
+          DISCOUNT_APPLICABLE_TYPE.SKU_SUB_GROUP &&
+          itemData?.subGroup?.subGroupId === discObject?.[j]?.applicableToId
+        ) {
+          discountValue = discObject?.[j]?.discountValue;
+          discountType = discObject?.[j]?.discountType;
+          discountRule = discObject?.[j];
+
+        } else if (
+          discObject?.[j]?.applicableType === DISCOUNT_APPLICABLE_TYPE.SKU &&
+          itemData?.itemId === discObject?.[j]?.applicableToId
+        ) {
+          discountValue = discObject?.[j]?.discountValue;
+          discountType = discObject?.[j]?.discountType;
+          discountRule = discObject?.[j];
+
+        }
+        if (discObject?.length === j + 1) {
+
+          return {
+            discountType: discountType,
+            discountValue: discountValue,
+            discountRule: discObject?.[j],
+          };
+        }
       }
     }
   };
@@ -351,7 +374,7 @@ function RetailValueTransferBillInfo({
     if (
       discountPlanInfo?.planId !== undefined &&
       discountPlanInfo?.planCategory !==
-        DiscountApplyingAs?.DiscretionaryDiscount
+      DiscountApplyingAs?.DiscretionaryDiscount
     ) {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
@@ -381,22 +404,22 @@ function RetailValueTransferBillInfo({
               res.priceAfterDiscount =
                 res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                  100;
+                100;
               res.priceAfterDiscount = returnNumberInDecimal(
                 res?.priceAfterDiscount
               );
               res.totalAfterDiscount =
                 res?.unitPrice * res?.quantity -
                 (res?.unitPrice * res?.quantity * res?.discountInfo?.discount) /
-                  100;
+                100;
               res.totalAfterDiscount =
                 Number(res.totalAfterDiscount) +
                 Number(
                   res?.taxAfterDiscount
                     ? res?.taxAfterDiscount
                     : res?.taxAmount
-                    ? res?.taxAmount
-                    : 0
+                      ? res?.taxAmount
+                      : 0
                 );
               res.totalAfterDiscount = returnNumberInDecimal(
                 res?.totalAfterDiscount
@@ -422,8 +445,8 @@ function RetailValueTransferBillInfo({
                   res?.taxAfterDiscount
                     ? res?.taxAfterDiscount
                     : res?.taxAmount
-                    ? res?.taxAmount
-                    : 0
+                      ? res?.taxAmount
+                      : 0
                 );
               res.totalAfterDiscount = returnNumberInDecimal(
                 res?.totalAfterDiscount
@@ -440,11 +463,11 @@ function RetailValueTransferBillInfo({
                     res.discountInfo.discountType = DiscountType.PERCENTAGE;
                     res.priceAfterDiscount = rateCardItem?.sku?.discountPercent
                       ? rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity -
-                        (rateCardItem?.sku?.skuPrice *
-                          rateCardItem?.sku?.skuQuantity *
-                          rateCardItem?.sku?.discountPercent) /
-                          100
+                      rateCardItem?.sku?.skuQuantity -
+                      (rateCardItem?.sku?.skuPrice *
+                        rateCardItem?.sku?.skuQuantity *
+                        rateCardItem?.sku?.discountPercent) /
+                      100
                       : rateCardItem?.sku?.skuPrice;
                     res.priceAfterDiscount = returnNumberInDecimal(
                       res?.priceAfterDiscount
@@ -555,16 +578,17 @@ function RetailValueTransferBillInfo({
     );
     const skuItem = getSku?.data?.ratecardSku;
 
-    // if (apiData?.discountInfo?.planId) {
-    //   console.log("applying line item wise disc", apiData);
-    //   applyDiscountPlan(
-    //     apiData?.discountInfo,
-    //     apiData?.valueTransferInfo?.lineItems
-    //   );
-    // }
     const valueTransferTableData: any = [...modifiedTableItemData];
-    //check discount type if line item or dicretionary
-    // console.log("apiDataapiDatadiscount info", apiData?.discountInfo);
+
+    let taxTypes = getScopes?.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+    )?.preferenceInfo?.taxTypes;
+
+    const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
+
+    const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+      await getTaxAmount(item, taxGroups, taxTypes);
 
     let discountApplicableInfo = {
       isDiscountApplicable: skuItem?.sku?.isDiscountApplicable
@@ -684,23 +708,23 @@ function RetailValueTransferBillInfo({
 
       netValue:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       totalAmount:
         Number(skuItem?.sku?.skuPrice) *
-          (Number(skuItem?.sku?.skuQuantity)
-            ? Number(skuItem?.sku?.skuQuantity)
-            : 1) +
+        (Number(skuItem?.sku?.skuQuantity)
+          ? Number(skuItem?.sku?.skuQuantity)
+          : 1) +
         0,
       priceAfterDiscount:
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
       // skuItem?.sku?.isDiscountApplicable === true &&
@@ -716,9 +740,9 @@ function RetailValueTransferBillInfo({
         skuItem?.sku?.isDiscountApplicable === true
           ? discountApplicableInfo?.discountType === DiscountType?.PERCENTAGE
             ? (Number(skuItem?.sku?.skuPrice) *
-                Number(skuItem?.sku?.skuQuantity) *
-                (100 - Number(discountApplicableInfo?.discount))) /
-              100
+              Number(skuItem?.sku?.skuQuantity) *
+              (100 - Number(discountApplicableInfo?.discount))) /
+            100
             : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity)
           : Number(skuItem?.sku?.skuPrice) * Number(skuItem?.sku?.skuQuantity),
 
@@ -734,57 +758,28 @@ function RetailValueTransferBillInfo({
       packageCategory: skuItem?.sku?.packageCategory,
     };
 
-    (lineItemsSchema.priceAfterDiscount = Number(
-      Number(lineItemsSchema?.priceAfterDiscount).toFixed(2)
-    )),
-      (lineItemsSchema.totalAfterDiscount = Number(
-        Number(lineItemsSchema?.totalAfterDiscount).toFixed(2)
-      ));
+    if (apiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.DiscretionaryDiscount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
 
-    // const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-    // const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
-    //   lineItemsSchema,
-    //   taxGroups
-    // );
-    // if (taxAmount || taxAfterDiscount) {
-    //   lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
-    //   lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
-    //   lineItemsSchema.totalAmount =
-    //     skuItem?.sku?.skuPrice *
-    //     (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-    //     taxAmount;
-    //   lineItemsSchema.totalAmount = Number(
-    //     Number(lineItemsSchema.totalAmount).toFixed(2)
-    //   );
-    //   lineItemsSchema.netValue =
-    //     skuItem?.sku?.skuPrice *
-    //     (skuItem?.sku?.skuQuantity ? skuItem?.sku?.skuQuantity : 1) +
-    //     taxAmount;
-    //   lineItemsSchema.netValue = Number(
-    //     Number(lineItemsSchema?.netValue).toFixed(2)
-    //   );
-    //   let tempData =
-    //     skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-    //     (skuItem?.sku?.skuPrice *
-    //       skuItem?.sku?.skuQuantity *
-    //       skuItem?.sku?.discountPercent) /
-    //     100;
-    //   lineItemsSchema.totalAfterDiscount =
-    //     Number(lineItemsSchema?.totalAfterDiscount) + Number(taxAfterDiscount);
-    //   lineItemsSchema.totalAfterDiscount = Number(
-    //     Number(lineItemsSchema?.totalAfterDiscount).toFixed(2)
-    //   );
-    //   // (skuItem?.sku?.isDiscountApplicable === true &&
-    //   //   skuItem?.sku?.discountPercent &&
-    //   //   !apiData?.discountInfo?.planId
-    //   //   ? skuItem?.sku?.skuPrice * skuItem?.sku?.skuQuantity -
-    //   //   (skuItem?.sku?.skuPrice *
-    //   //     skuItem?.sku?.skuQuantity *
-    //   //     skuItem?.sku?.discountPercent) /
-    //   //   100
-    //   //   : skuItem?.sku?.skuPrice) + taxAfterDiscount
-    //   lineItemsSchema.taxGroup = taxGroup;
-    // }
+      lineItemsSchema.taxAfterDiscount = Number(Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100)));
+      lineItemsSchema.priceAfterDiscount = Number(Number((Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100))));
+      let objdiscountAmount = (Number(apiData?.discountInfo?.discountInfo?.discountValue) / 100);
+      objdiscountAmount = Number(lineItemsSchema?.totalAfterDiscount) * Number(objdiscountAmount);
+      lineItemsSchema.totalAfterDiscount = Number(Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(objdiscountAmount))));
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
+    }
+    if (apiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.ServiceWise_Discount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      console.log(lineItemsSchema, apiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
+
+      lineItemsSchema.taxAfterDiscount = Number((Number((Number(taxAmount)) * (100 - Number(lineItemsSchema?.discountInfo?.discount))) / 100));
+      lineItemsSchema.priceAfterDiscount = Number(Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100));
+      lineItemsSchema.totalAfterDiscount = Number((Number(lineItemsSchema?.totalAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100)));
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
+    }
+    
+    lineItemsSchema.taxAmounts = taxAmounts;
+    lineItemsSchema.taxGroup = taxGroup;
     valueTransferTableData.push(lineItemsSchema);
     setModifiedTableItemData([...valueTransferTableData]);
 
@@ -794,14 +789,15 @@ function RetailValueTransferBillInfo({
       lineItems: valueTransferTableData,
     };
 
-    showRefundDetails(valueTransferTableData);
+    await showRefundDetails(valueTransferTableData);
 
     tempApiData.valueTransferInfo = objValueTransfer;
     setApiData({ ...tempApiData });
 
     if (
       apiData?.discountInfo?.planCategory !==
-      DiscountApplyingAs.DiscretionaryDiscount
+      DiscountApplyingAs.DiscretionaryDiscount && apiData?.discountInfo?.planCategory !==
+      DiscountApplyingAs.ServiceWise_Discount
     ) {
       await applyDiscountPlan(apiData?.discountInfo, valueTransferTableData);
     }

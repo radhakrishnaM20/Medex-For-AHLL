@@ -764,18 +764,18 @@ const CreditNotePdf = ({
                                       ) : (
                                         <>
                                           {isFloat(
-                                            item?.price -
+                                            item?.netValue -
                                               item?.totalAfterDiscount
                                           )
                                             ? Number(
-                                                item?.price -
+                                                item?.netValue -
                                                   item?.totalAfterDiscount
                                               ).toFixed(2)
-                                            : item?.price -
+                                            : item?.netValue -
                                                 item?.totalAfterDiscount >
                                               0
                                             ? Number(
-                                                item?.price -
+                                                item?.netValue -
                                                   item?.totalAfterDiscount
                                               ) + ".00"
                                             : "0.00"}
@@ -920,18 +920,18 @@ const CreditNotePdf = ({
                                         ) : (
                                           <>
                                             {isFloat(
-                                              item?.price -
+                                              item?.netValue -
                                                 item?.totalAfterDiscount
                                             )
                                               ? Number(
-                                                  item?.price -
+                                                  item?.netValue -
                                                     item?.totalAfterDiscount
                                                 ).toFixed(2)
-                                              : item?.price -
+                                              : item?.netValue -
                                                   item?.totalAfterDiscount >
                                                 0
                                               ? Number(
-                                                  item?.price -
+                                                  item?.netValue -
                                                     item?.totalAfterDiscount
                                                 ) + ".00"
                                               : "0.00"}

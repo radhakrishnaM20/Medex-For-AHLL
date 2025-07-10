@@ -516,6 +516,7 @@ const ValueTransferBillInfo = ({
       },
       visitType: items?.typeOfVisit,
     };
+
     let lineItemsSchema: any = {
       agreementInfo: selectedAgreement,
       rateCardInfo: {
@@ -629,53 +630,37 @@ const ValueTransferBillInfo = ({
         Number(skuItem?.skuPrice) * (skuItem?.quantity ? Number(skuItem?.quantity) : 1),
     };
 
-    // debugger;
-
-    lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) *
-      Number(agreementData?.sponsershipPercentage)) / 100;
+    let taxTypes = getScopes?.find(
+      (AllScopes: any) =>
+        AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
+    )?.preferenceInfo?.taxTypes;
 
     const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
-    const { taxAmount, taxGroup, taxAfterDiscount } = getTaxAmount(
-      lineItemsSchema,
-      taxGroups
-    );
 
-    if (taxAmount || taxAfterDiscount) {
-      lineItemsSchema.taxAmount = Number(taxAmount.toFixed(2));
-      lineItemsSchema.taxAfterDiscount = Number(taxAfterDiscount.toFixed(2));
-      lineItemsSchema.totalAmount =
-        skuInclusion?.package?.skuPrice *
-        (skuInclusion?.package?.skuQuantity
-          ? skuInclusion?.package?.skuQuantity
-          : 1) +
-        taxAmount;
-      lineItemsSchema.totalAmount = Number(lineItemsSchema.totalAmount.toFixed(2));
-      lineItemsSchema.netValue = lineItemsSchema?.price + taxAmount;
-      lineItemsSchema.netValue = Number(
-        Number(lineItemsSchema?.netValue).toFixed(2)
-      );
+    const { taxAmount, taxGroup, taxAfterDiscount, taxAmounts } =
+      await getTaxAmount(item, taxGroups, taxTypes);
 
-      // lineItemsSchema.sponsorshipAmount = (Number(lineItemsSchema?.netValue) * Number(agreementData?.sponsershipPercentage)) / 100;
-      // Number(agreementData?.sponsershipPercentage) === 100
-      //   ? Number(lineItemsSchema?.netValue)
-      //   : (Number(lineItemsSchema?.netValue) *
-      //     Number(agreementData?.sponsershipPercentage)) /
-      //   100;
+    lineItemsSchema.taxAmounts = taxAmounts;
+    lineItemsSchema.taxGroup = taxGroup;
 
-      lineItemsSchema.taxGroup = taxGroup;
+    if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      lineItemsSchema.taxAfterDiscount = Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100));
+      lineItemsSchema.sponsorTaxAmount = Number(Number((taxAmount * lineItemsSchema?.sponsorshipInfo?.sponsorship) / 100));
+      lineItemsSchema.sponsorshipAmount = Number(Number((Number(lineItemsSchema?.netValue) * Number(lineItemsSchema?.sponsorshipInfo?.sponsorship / 100))));
+      lineItemsSchema.priceAfterDiscount = Number(((Number(lineItemsSchema?.netValue)) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100)));
+
+      lineItemsSchema.totalAfterDiscount = (Number(lineItemsSchema.priceAfterDiscount) * (100 - Number(lineItemsSchema?.sponsorshipInfo?.sponsorship)) / 100) + Number(lineItemsSchema?.sponsorshipAmount);
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(lineItemsSchema?.sponsorshipAmount)));
     }
+    else if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      console.log(apiData?.discountInfo?.planCategory, "without discount plan");
 
-    lineItemsSchema.sponsorshipAmount = Number(
-      (lineItemsSchema?.sponsorshipAmount).toFixed(2)
-    );
-
-    lineItemsSchema.customerToPay = Number(
-      (
-        Number(lineItemsSchema?.netValue) -
-        Number(lineItemsSchema?.sponsorshipAmount)
-      ).toFixed(2)
-    );
-    lineItemsSchema.totalAfterDiscount = lineItemsSchema?.customerToPay
+      console.log(lineItemsSchema, apiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
+      lineItemsSchema.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(lineItemsSchema?.discountInfo?.discount))) / 100));
+      lineItemsSchema.priceAfterDiscount = Number((Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100)));
+      lineItemsSchema.totalAfterDiscount = Number(Number((Number(lineItemsSchema?.totalAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100))));
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
+    }
 
     setModifiedTableItemData([]);
 
@@ -894,7 +879,7 @@ const ValueTransferBillInfo = ({
         totalPackagesAmount = totalPackagesAmount + (Number(itemData?.totalAfterDiscount));//- Number(itemData?.sponsorshipAmount)
       }
     });
-    valueTransferTableData?.map((VTData:any) => {
+    valueTransferTableData?.map((VTData: any) => {
       totalVTReqAmount = totalVTReqAmount + (VTData?.totalAfterDiscount);//- VTData?.sponsorshipAmount
     });
     if (
