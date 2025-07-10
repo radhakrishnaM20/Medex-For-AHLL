@@ -149,7 +149,7 @@ function ApplyDiscount({
   }
 
   useEffect(() => {
-    debugger;
+    // debugger;
     let regWaive = 0;
     let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
     if (objReg?.length > 0) {
@@ -176,7 +176,7 @@ function ApplyDiscount({
   }, [apiSchemaData?.discountInfo?.planCategory, selectedDiscountType, discountInfo, discountApprover]);
 
   useEffect(() => {
-    debugger;
+    // debugger;
     if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();

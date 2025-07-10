@@ -1935,8 +1935,7 @@ const BillActionCenter = ({
         valueTransferRequested = valueTransferRequested + 1;
       }
     });
-    // console.log("packageSelectedForValueTransfer", packageSelectedForValueTransfer, valueTransferRequested)
-
+   
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
       setAlertMessage(
         `Please select ${valueTransferRequested} packages for value transfer`
@@ -2004,16 +2003,13 @@ const BillActionCenter = ({
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
-        employerToPay = Number(employerToPay?.toFixed(2));
+        employerToPay = Number(truncateToFixed(Number(employerToPay),2));
         totalAmount = Number(totalAmount) + Number(tempValueTransferLineItem?.[i]?.netValue);
-        totalAmount = Number(totalAmount.toFixed(2));
+        totalAmount = Number(truncateToFixed(Number(totalAmount),2));
         customerToPayInNextorder =
           Number(customerToPayInNextorder) + Number(tempValueTransferLineItem?.[i]?.customerAmount)
-        // (tempValueTransferLineItem[i]?.netValue -
-        //   (tempValueTransferLineItem[i]?.netValue *
-        //     tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
-        //   100);
-        customerToPayInNextorder = Number(customerToPayInNextorder.toFixed(2));
+        
+        customerToPayInNextorder = Number(truncateToFixed(Number(customerToPayInNextorder),2));
       }
 
       if (
@@ -2023,7 +2019,7 @@ const BillActionCenter = ({
         amountDueForNextOrder =
           Number(customerToPayInNextorder) -
           Number(apiSchemaData?.amountPaid) - Number(creditNoteFromValueTransfer);
-        amountDueForNextOrder = Number(amountDueForNextOrder.toFixed(2));
+        amountDueForNextOrder = Number(truncateToFixed(Number(amountDueForNextOrder),2));
       } else if (
         customerToPayInNextorder <
         Number(apiSchemaData?.amountPaid) - Number(creditNoteFromValueTransfer)
@@ -2032,9 +2028,8 @@ const BillActionCenter = ({
           apiSchemaData?.amountPaid -
           creditNoteFromValueTransfer -
           customerToPayInNextorder;
-        refundableAmountForNextOrder = Number(
-          refundableAmountForNextOrder?.toFixed(2)
-        );
+        refundableAmountForNextOrder =Number(truncateToFixed(Number(
+          refundableAmountForNextOrder),2));
       }
 
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
@@ -2128,20 +2123,18 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.customerToPay = Number(
-              (lineItemsData?.customerToPay).toFixed(2)
-            );
+            lineItemsData.customerToPay = Number(truncateToFixed(
+              Number(lineItemsData?.customerToPay), 2));
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.sponsorshipAmount = Number(
-              lineItemsData.sponsorshipAmount.toFixed(2)
-            );
+            lineItemsData.sponsorshipAmount = Number(truncateToFixed(Number(
+              lineItemsData.sponsorshipAmount), 2));
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.lineItems.push(lineItemsData);
-            ValueTransferRequestedAmount =
-              Number(ValueTransferRequestedAmount.toFixed(2)) + Number(Number(lineItemsData?.customerAmount)?.toFixed(2))
+            ValueTransferRequestedAmount = Number(truncateToFixed(
+              Number(Number(ValueTransferRequestedAmount) + Number(lineItemsData?.customerAmount)), 2))
 
           }
         });
@@ -2169,34 +2162,28 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
-              Number(ValueTransferToBeAmount.toFixed(2)) + Number((lineItemsData?.customerToPay).toFixed(2));
+              Number(truncateToFixed(Number(Number(ValueTransferToBeAmount) + Number(lineItemsData?.customerToPay)), 2));
           }
         );
 
       }
 
       let tempRefundableAmount =
-        Number(ValueTransferRequestedAmount.toFixed(2)) -
-        Number(ValueTransferToBeAmount.toFixed(2));
+        Number(truncateToFixed((Number(ValueTransferRequestedAmount) -
+          Number(ValueTransferToBeAmount)), 2));
 
       if (tempRefundableAmount <= 0) {
-        tempApiData.valueTransferInfo.dueAmount = Number(
-          -tempRefundableAmount.toFixed(2)
-        );
+        tempApiData.valueTransferInfo.dueAmount = Number(truncateToFixed(Number(
+          -tempRefundableAmount), 2));
       } else {
-        tempApiData.valueTransferInfo.refundAmount = Number(
-          tempRefundableAmount.toFixed(2)
-        );
+        tempApiData.valueTransferInfo.refundAmount =
+          Number(truncateToFixed(Number(tempRefundableAmount), 2));
+
       }
-      tempApiData.valueTransferInfo.customerToPay = Number(
-        customerToPayInNextorder?.toFixed(2)
-      );
-      tempApiData.valueTransferInfo.employerToPay = Number(
-        employerToPay.toFixed(2)
-      );
-      tempApiData.valueTransferInfo.totalAmount = Number(
-        totalAmount.toFixed(2)
-      );
+      tempApiData.valueTransferInfo.customerToPay = Number(truncateToFixed(Number(customerToPayInNextorder), 2));
+
+      tempApiData.valueTransferInfo.employerToPay = Number(truncateToFixed(Number(employerToPay), 2));
+      tempApiData.valueTransferInfo.totalAmount = Number(truncateToFixed(Number(totalAmount), 2));
 
       let newOrderLineitems = tableItemData?.filter((item: any) => {
         if (
@@ -2273,18 +2260,18 @@ const BillActionCenter = ({
               tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship
             )) /
           100;
-        employerToPay = Number(employerToPay.toFixed(2));
+        employerToPay = Number(truncateToFixed(Number(employerToPay), 2));
 
         newOrderTotalAmount =
           newOrderTotalAmount + Number(tempValueTransferLineItem[i]?.netValue);
-        newOrderTotalAmount = Number(newOrderTotalAmount.toFixed(2));
+        newOrderTotalAmount = Number(truncateToFixed(Number(newOrderTotalAmount), 2));
         customerToPayInNextorder =
           customerToPayInNextorder +
           (tempValueTransferLineItem[i]?.netValue -
             (tempValueTransferLineItem[i]?.netValue *
               tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
             100);
-        customerToPayInNextorder = Number(customerToPayInNextorder.toFixed(2));
+        customerToPayInNextorder = Number(truncateToFixed(Number(customerToPayInNextorder), 2));
       }
 
       let approvalHierarchyId: any = "";
@@ -2350,18 +2337,15 @@ const BillActionCenter = ({
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.customerToPay = Number(
-              (lineItemsData?.customerToPay).toFixed(2)
-            );
+            lineItemsData.customerToPay = Number(truncateToFixed(Number(
+              lineItemsData?.customerToPay), 2));
             lineItemsData.sponsorshipAmount =
               (lineItemsData?.netValue *
                 lineItemsData?.sponsorshipInfo?.sponsorship) /
               100;
-            lineItemsData.sponsorshipAmount = Number(
-              (lineItemsData?.sponsorshipAmount).toFixed(2)
-            );
+            lineItemsData.sponsorshipAmount = Number(truncateToFixed(Number(lineItemsData?.sponsorshipAmount), 2));
             lineItemsData.index = idx + 1;
-            // data?.orderInfo?.lineItems.push(lineItemsData);
+
             ValueTransferRequestedAmount =
               Number(ValueTransferRequestedAmount) +
               Number(lineItemsData?.customerToPay);
@@ -2392,33 +2376,25 @@ const BillActionCenter = ({
             lineItemsData.index = idx + 1;
             // data?.orderInfo?.valueTransferLineItems.push(lineItemsData);
             ValueTransferToBeAmount =
-              Number(ValueTransferToBeAmount.toFixed(2)) +
-              Number((lineItemsData?.customerToPay).toFixed(2));
+              Number(truncateToFixed(Number(Number(ValueTransferToBeAmount) +
+                Number(lineItemsData?.customerToPay)), 2));
           }
         );
       }
       let tempRefundableAmount =
-        Number(ValueTransferRequestedAmount.toFixed(2)) -
-        Number(ValueTransferToBeAmount.toFixed(2));
+        Number(truncateToFixed(Number(Number(ValueTransferRequestedAmount) - Number(ValueTransferToBeAmount)), 2));
 
       if (tempRefundableAmount <= 0) {
-        tempApiData.valueTransferInfo.dueAmount = Number(
-          -tempRefundableAmount.toFixed(2)
-        );
+        tempApiData.valueTransferInfo.dueAmount = Number(truncateToFixed(Number(
+          -tempRefundableAmount), 2));
       } else {
-        tempApiData.valueTransferInfo.refundAmount = Number(
-          tempRefundableAmount.toFixed(2)
-        );
+        tempApiData.valueTransferInfo.refundAmount = Number(truncateToFixed(
+          Number(tempRefundableAmount), 2));
       }
-      tempApiData.valueTransferInfo.customerToPay = Number(
-        customerToPayInNextorder?.toFixed(2)
-      );
-      tempApiData.valueTransferInfo.employerToPay = Number(
-        employerToPay?.toFixed(2)
-      );
-      tempApiData.valueTransferInfo.totalAmount = Number(
-        Number(newOrderTotalAmount).toFixed(2)
-      );
+      tempApiData.valueTransferInfo.customerToPay = Number(truncateToFixed(Number(
+        customerToPayInNextorder), 2));
+      tempApiData.valueTransferInfo.employerToPay = Number(truncateToFixed(Number(employerToPay), 2));
+      tempApiData.valueTransferInfo.totalAmount = Number(truncateToFixed(Number(newOrderTotalAmount),2));
 
       let approvalLog = {
         sourceId: ApiData.orderId,
@@ -2601,24 +2577,24 @@ const BillActionCenter = ({
     // }
 
     tempApiData.valueTransferInfo.totalAfterDiscount = Number(truncateToFixed(
-      Number(tempTotalAfterDiscount),2)
+      Number(tempTotalAfterDiscount), 2)
     );
     tempApiData.valueTransferInfo.customerToPay = Number(truncateToFixed(
-      Number(tempCustomerToPay),2)
+      Number(tempCustomerToPay), 2)
     );
-    tempApiData.valueTransferInfo.totalAmount =Number(truncateToFixed(
-      Number(tempTotalAmount),2)
+    tempApiData.valueTransferInfo.totalAmount = Number(truncateToFixed(
+      Number(tempTotalAmount), 2)
     );
     let tempRefundableAmount =
       Number(ValueTransferRequestedAmount) - Number(ValueTransferToBeAmount);
 
     if (tempRefundableAmount <= 0) {
       tempApiData.valueTransferInfo.dueAmount = -Number(truncateToFixed(
-        Number(tempRefundableAmount),2)
+        Number(tempRefundableAmount), 2)
       );
     } else {
       tempApiData.valueTransferInfo.refundAmount = Number(truncateToFixed(Number(
-        tempRefundableAmount),2)
+        tempRefundableAmount), 2)
       );
     }
 
