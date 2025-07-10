@@ -177,7 +177,7 @@ function ApplyDiscount({
 
   useEffect(() => {
     // debugger;
-    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
+    if (discretionaryPercentage > 0 && apiSchemaData?.status !== MedexOrderStatus?.CANCELLED  && apiSchemaData?.status !== MedexOrderStatus?.CLOSED &&  apiSchemaData?.status !== MedexOrderStatus?.NEW && apiSchemaData?.status !== MedexOrderStatus?.DISCOUNT_PENDING && apiSchemaData?.discountInfo?.approverInfo) {
       (async () => {
         getApprovers();
       })();
