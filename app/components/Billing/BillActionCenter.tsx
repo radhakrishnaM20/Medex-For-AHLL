@@ -830,9 +830,9 @@ const BillActionCenter = ({
       return accumulator + totalAfterDisc;
     }, 0);
 
-    console.log(Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)),Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)),ApiData?.totalAfterDiscount,objLineItemsTotalAfterDisocunt, "objLineItemsTotalAfterDisocunt");
+    console.log(Number(truncateToFixed(Number(ApiData?.totalAfterDiscount), 2)), Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt), 2)), ApiData?.totalAfterDiscount, objLineItemsTotalAfterDisocunt, "objLineItemsTotalAfterDisocunt");
 
-    if ((Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
+    if ((Number(truncateToFixed(Number(ApiData?.totalAfterDiscount), 2)) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt), 2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount), 2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt), 2)) && ApiData?.orderCategory !== MedexOrderStatus?.SELFCREDIT)) {
       setAlertMessage('Amount is not matched.Please try again....!!!');
       setAlertMessageStatus(true);
       setLoading(false);
@@ -1007,7 +1007,7 @@ const BillActionCenter = ({
 
       // console.log(Number(ApiData?.totalAfterDiscount),Number(objLineItemsTotalAfterDisocunt),"objLineItemsTotalAfterDisocunt");
 
-      if ((truncateToFixed(Number(ApiData?.totalAfterDiscount),2) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2))) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount),2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt),2)))) {
+      if ((truncateToFixed(Number(ApiData?.totalAfterDiscount), 2) > Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt), 2))) || (Number(truncateToFixed(Number(ApiData?.totalAfterDiscount), 2)) < Number(truncateToFixed(Number(objLineItemsTotalAfterDisocunt), 2)))) {
         setAlertMessage('Amount is not matched.Please try again....!!!');
         setAlertMessageStatus(true);
         setLoading(false);
@@ -1154,13 +1154,13 @@ const BillActionCenter = ({
         setAlertMessage("Please Refresh the page");
         setAlertMessageStatus(true);
         setLoading(false);
-        if(medexOrder?.data?.order?.orderType===MedexOrderType?.RETAIL){
+        if (medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL) {
           window.location.href = `/billing/retailBill?orderId=${contest?.orderId}`;
         }
-        if(medexOrder?.data?.order?.orderType===MedexOrderType?.CORPORATE_AGREEMENT){
+        if (medexOrder?.data?.order?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
           window.location.href = `/billing/corporatebill?orderId=${contest?.orderId}`;
         }
-       
+
         return;
       }
     }
@@ -2490,7 +2490,7 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
-
+    debugger;
     let isApproverSelected = true;
     if (!isApproverSelected) {
       setAlertMessage("Cant Value Transfer, No Approver Selected In Master");
@@ -2554,70 +2554,71 @@ const BillActionCenter = ({
     let tempTotalAmount = 0;
     newOrderLineItems?.map((item: any) => {
       tempCustomerToPay = Number(
-        (Number(tempCustomerToPay) + Number(item?.totalAfterDiscount)).toFixed(
-          2
-        )
+        (Number(tempCustomerToPay) + Number(item?.totalAfterDiscount))
       );
       tempTotalAfterDiscount = Number(
-        (
-          Number(tempTotalAfterDiscount) + Number(item?.totalAfterDiscount)
-        ).toFixed(2)
+        (Number(tempTotalAfterDiscount) + Number(item?.totalAfterDiscount))
       );
       tempTotalAmount = Number(tempTotalAmount) + Number(item?.netValue);
     });
 
-    if (
-      tempApiData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
-      (tempApiData?.discountInfo?.discountStatus ===
-        DiscountStatus.canProceed ||
-        tempApiData?.discountInfo?.discountStatus === DiscountStatus.approved)
-    ) {
-      tempTotalAfterDiscount = Number(tempTotalAmount);
-      let discountValue =
-        tempApiData?.discountInfo?.discountInfo?.discountValue;
-      let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType;
+    // if (
+    //   (tempApiData?.discountInfo?.planCategory ===
+    //     DiscountApplyingAs.DiscretionaryDiscount || tempApiData?.discountInfo?.planCategory ===
+    //     DiscountApplyingAs.ServiceWise_Discount) &&
+    //   (tempApiData?.discountInfo?.discountStatus ===
+    //     DiscountStatus.canProceed ||
+    //     tempApiData?.discountInfo?.discountStatus === DiscountStatus.approved)
+    // ) {
+    //   tempTotalAfterDiscount = Number(tempTotalAmount);
+    //   let discountValue =
+    //     tempApiData?.discountInfo?.discountInfo?.discountValue;
+    //   let discountIn = tempApiData?.discountInfo?.discountInfo?.discountType;
 
-      if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
+    //   if (discountValue > 0 && discountIn === DiscountType.PERCENTAGE) {
 
-        ValueTransferToBeAmount = Number(ValueTransferToBeAmount) - (Number(ValueTransferToBeAmount) * Number(discountValue)) / 100
-        ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) - (Number(ValueTransferRequestedAmount) * Number(discountValue)) / 100
+    //     ValueTransferToBeAmount = Number(ValueTransferToBeAmount) - (Number(ValueTransferToBeAmount) * Number(discountValue)) / 100
+    //     // ValueTransferRequestedAmount = Number(ValueTransferRequestedAmount) - (Number(ValueTransferRequestedAmount) * Number(discountValue)) / 100
 
-        // console.log("ValueTransferToBeAmount vt", ValueTransferToBeAmount, ValueTransferRequestedAmount)
+    //     // console.log("ValueTransferToBeAmount vt", ValueTransferToBeAmount, ValueTransferRequestedAmount)
 
-        tempTotalAfterDiscount =
-          Number(tempTotalAfterDiscount) -
-          (Number(tempTotalAfterDiscount) * Number(discountValue)) / 100;
+    //     tempTotalAfterDiscount =
+    //       Number(tempTotalAfterDiscount) -
+    //       (Number(tempTotalAfterDiscount) * Number(discountValue)) / 100;
 
-      } else if (
-        Number(discountValue) > 0 &&
-        discountIn === DiscountType.RUPEE &&
-        Number(discountValue) < Number(tempTotalAfterDiscount)
-      ) {
-        tempTotalAfterDiscount =
-          Number(tempTotalAfterDiscount) - Number(discountValue);
-      }
-    }
+    //   } else if (
+    //     Number(discountValue) > 0 &&
+    //     discountIn === DiscountType.RUPEE &&
+    //     Number(discountValue) < Number(tempTotalAfterDiscount)
+    //   ) {
+    //     tempTotalAfterDiscount =
+    //       Number(tempTotalAfterDiscount) - Number(discountValue);
+    //     ValueTransferToBeAmount = Number(ValueTransferToBeAmount) - Number(discountValue)
+    //     if (ValueTransferToBeAmount <= 0) {
+    //       ValueTransferToBeAmount = 0;
+    //     }
+    //   }
+    // }
 
-    tempApiData.valueTransferInfo.totalAfterDiscount = Number(
-      Number(tempTotalAfterDiscount).toFixed(2)
+    tempApiData.valueTransferInfo.totalAfterDiscount = Number(truncateToFixed(
+      Number(tempTotalAfterDiscount),2)
     );
-    tempApiData.valueTransferInfo.customerToPay = Number(
-      Number(tempCustomerToPay).toFixed(2)
+    tempApiData.valueTransferInfo.customerToPay = Number(truncateToFixed(
+      Number(tempCustomerToPay),2)
     );
-    tempApiData.valueTransferInfo.totalAmount = Number(
-      Number(tempTotalAmount).toFixed(2)
+    tempApiData.valueTransferInfo.totalAmount =Number(truncateToFixed(
+      Number(tempTotalAmount),2)
     );
     let tempRefundableAmount =
       Number(ValueTransferRequestedAmount) - Number(ValueTransferToBeAmount);
 
     if (tempRefundableAmount <= 0) {
-      tempApiData.valueTransferInfo.dueAmount = -Number(
-        tempRefundableAmount.toFixed(2)
+      tempApiData.valueTransferInfo.dueAmount = -Number(truncateToFixed(
+        Number(tempRefundableAmount),2)
       );
     } else {
-      tempApiData.valueTransferInfo.refundAmount = Number(
-        tempRefundableAmount.toFixed(2)
+      tempApiData.valueTransferInfo.refundAmount = Number(truncateToFixed(Number(
+        tempRefundableAmount),2)
       );
     }
 
@@ -3357,7 +3358,7 @@ const BillActionCenter = ({
                           (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
                           && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
                         ||
-                        ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus===DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
+                        ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus === DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
                           (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
                           )))
                           && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW))
