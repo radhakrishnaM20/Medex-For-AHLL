@@ -40,42 +40,45 @@ const Reports = ({ medexUser }: any) => {
       const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
       window.open(objCustReport?.data?.reportData?.reportUrl);
-    }
-    else {
+    } else {
       window.open(reportData?.reportUrl);
     }
     setOpenModal(() => false);
   }
 
   const getReport = async (contest: any, header: boolean) => {
-    setOpenModal(() => true);
-    setLoading(true)
-
-    let body: any = {
-      visitId: contest?.additionalParams?.visitDisplayId,
-      fulfillmentDisplayId: contest?.reportRefId,
-      withHeader: header
-    }
-    if (contest?.reportData?.sampleId) {
-      body['Barcode'] = contest?.reportData?.sampleId
-    }
-    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) {
-      delete body?.fulfillmentDisplayId;
-      delete body?.Barcode
-    }
-    const res = await fulfillmentService.itDoseReportsPrint(body)
-    // console.log(`resresres==>`, res?.data)
-    if (res?.data?.response.retry) {
-      setAlertMessageStatus(true)
-      setAlertMessage("Please try after 5 minutes...")
-      setOpenModal(() => false);
+    if (contest?.reportUrl && contest?.reportUrl !== "" && header) {
+      window.open(contest?.reportUrl);
     } else {
+      setOpenModal(() => true);
+      setLoading(true)
+      let body: any = {
+        visitId: contest?.additionalParams?.visitDisplayId,
+        fulfillmentDisplayId: contest?.reportRefId,
+        withHeader: header
+      }
+      if (contest?.reportData?.sampleId) {
+        body['Barcode'] = contest?.reportData?.sampleId
+      }
+      if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) {
+        delete body?.fulfillmentDisplayId;
+        delete body?.Barcode
+      }
+      const res = await fulfillmentService.itDoseReportsPrint(body)
+      // console.log(`resresres==>`, res?.data)
+      if (res?.data?.response.retry) {
+        setAlertMessageStatus(true)
+        setAlertMessage("Please try after 5 minutes...")
+        setOpenModal(() => false);
+      } else {
+        setLoading(false)
+        window.open(res?.data?.response, '_blank');
+  
+      }
       setLoading(false)
-      window.open(res?.data?.response, '_blank');
-
+      setOpenModal(() => false);
     }
-    setLoading(false)
-    setOpenModal(() => false);
+
   }
 
   useEffect(() => {
