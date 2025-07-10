@@ -1935,7 +1935,7 @@ const BillActionCenter = ({
         valueTransferRequested = valueTransferRequested + 1;
       }
     });
-   
+
     if (valueTransferRequested !== packageSelectedForValueTransfer) {
       setAlertMessage(
         `Please select ${valueTransferRequested} packages for value transfer`
@@ -1960,11 +1960,12 @@ const BillActionCenter = ({
         }
       })
     }
-
+    // debugger;
     if (
       reqDocCount ===
       ApiData?.supportedDocuments?.length
     ) {
+      // debugger;
       let openDate = moment(new Date()).unix();
       // debugger;
       let employerToPay = 0;
@@ -2003,13 +2004,13 @@ const BillActionCenter = ({
           (tempValueTransferLineItem[i]?.netValue *
             tempValueTransferLineItem[i]?.sponsorshipInfo?.sponsorship) /
           100;
-        employerToPay = Number(truncateToFixed(Number(employerToPay),2));
+        employerToPay = Number(truncateToFixed(Number(employerToPay), 2));
         totalAmount = Number(totalAmount) + Number(tempValueTransferLineItem?.[i]?.netValue);
-        totalAmount = Number(truncateToFixed(Number(totalAmount),2));
+        totalAmount = Number(truncateToFixed(Number(totalAmount), 2));
         customerToPayInNextorder =
           Number(customerToPayInNextorder) + Number(tempValueTransferLineItem?.[i]?.customerAmount)
-        
-        customerToPayInNextorder = Number(truncateToFixed(Number(customerToPayInNextorder),2));
+
+        customerToPayInNextorder = Number(truncateToFixed(Number(customerToPayInNextorder), 2));
       }
 
       if (
@@ -2019,7 +2020,7 @@ const BillActionCenter = ({
         amountDueForNextOrder =
           Number(customerToPayInNextorder) -
           Number(apiSchemaData?.amountPaid) - Number(creditNoteFromValueTransfer);
-        amountDueForNextOrder = Number(truncateToFixed(Number(amountDueForNextOrder),2));
+        amountDueForNextOrder = Number(truncateToFixed(Number(amountDueForNextOrder), 2));
       } else if (
         customerToPayInNextorder <
         Number(apiSchemaData?.amountPaid) - Number(creditNoteFromValueTransfer)
@@ -2028,8 +2029,8 @@ const BillActionCenter = ({
           apiSchemaData?.amountPaid -
           creditNoteFromValueTransfer -
           customerToPayInNextorder;
-        refundableAmountForNextOrder =Number(truncateToFixed(Number(
-          refundableAmountForNextOrder),2));
+        refundableAmountForNextOrder = Number(truncateToFixed(Number(
+          refundableAmountForNextOrder), 2));
       }
 
       tempApiData.status = MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING;
@@ -2394,7 +2395,7 @@ const BillActionCenter = ({
       tempApiData.valueTransferInfo.customerToPay = Number(truncateToFixed(Number(
         customerToPayInNextorder), 2));
       tempApiData.valueTransferInfo.employerToPay = Number(truncateToFixed(Number(employerToPay), 2));
-      tempApiData.valueTransferInfo.totalAmount = Number(truncateToFixed(Number(newOrderTotalAmount),2));
+      tempApiData.valueTransferInfo.totalAmount = Number(truncateToFixed(Number(newOrderTotalAmount), 2));
 
       let approvalLog = {
         sourceId: ApiData.orderId,
@@ -2466,7 +2467,7 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       return;
     }
-    debugger;
+    // debugger;
     let isApproverSelected = true;
     if (!isApproverSelected) {
       setAlertMessage("Cant Value Transfer, No Approver Selected In Master");
