@@ -14,6 +14,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   OrderType,
+  truncateToDecimals,
   truncateToFixed,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
@@ -1064,6 +1065,7 @@ const BillTotal = ({
   };
 
   useEffect(() => {
+    debugger;
     if (totalDueAmount > 0) {
       setCheckoutHide(true);
     } else {
@@ -1610,7 +1612,7 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
 
-                  {truncateToFixed(Number(totalBillAmount), 2)
+                  {truncateToDecimals(Number(totalBillAmount), 2)
                   }
                 </div>
               </dd>
@@ -1623,7 +1625,7 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {truncateToFixed(Number(sponsorshipTotalAmount), 2)
+                  {truncateToDecimals(Number(sponsorshipTotalAmount), 2)
                   }
                 </div>
               </dd>
@@ -1637,7 +1639,7 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
-                    ? truncateToFixed(Number(totalAfterDiscount), 2)
+                    ? truncateToDecimals(Number(totalAfterDiscount), 2)
                     : "--"}
                 </div>
               </dd>
@@ -1650,7 +1652,7 @@ const BillTotal = ({
               <div className="flex items-baseline text-2xl font-semibold">
                 <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                 {tableItemData?.length === 0 ? "0.00" :
-                  truncateToFixed(Number(totalPaidAmount), 2)
+                  truncateToDecimals(Number(totalPaidAmount), 2)
                 }
               </div>
               {/* Additional logic for showing transaction buttons */}
@@ -1721,7 +1723,7 @@ const BillTotal = ({
                 {
                   tableItemData?.length === 0 ? "0.00" :
                     Number(totalDueAmount) >= 0
-                      ? truncateToFixed(Number(totalDueAmount), 2)
+                      ? truncateToDecimals(Number(totalDueAmount), 2)
                       : totalDueAmount + ".00"
                   // apiSchemaData?.valueTransferInfo?.dueAmount > 0
                   //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
@@ -1773,7 +1775,7 @@ const BillTotal = ({
                         {apiSchemaData?.postBillDiscount?.discountStatus ===
                           DiscountStatus.rejected
                           ? 0
-                          : truncateToFixed(Number(refundAfterPostBill), 2)
+                          : truncateToDecimals(Number(refundAfterPostBill), 2)
                           // isFloat(Number(refundAfterPostBill))
                           //   ? Number(refundAfterPostBill)
                           //   : Number(refundAfterPostBill) + ".00"
@@ -1795,7 +1797,7 @@ const BillTotal = ({
                       INR
                     </span>
 
-                    {truncateToFixed(Number(refundOnCancel), 2)
+                    {truncateToDecimals(Number(refundOnCancel), 2)
                     }
                   </div>
                 </dd>
@@ -1820,7 +1822,7 @@ const BillTotal = ({
                     </span>
 
                     {
-                      truncateToFixed(Number(refundedToSponsor), 2)
+                      truncateToDecimals(Number(refundedToSponsor), 2)
                     }
                   </div>
                 </dd>
@@ -1844,7 +1846,7 @@ const BillTotal = ({
                       INR
                     </span>
                     {
-                      truncateToFixed(Number(totalRefundableAmount), 2)
+                      truncateToDecimals(Number(totalRefundableAmount), 2)
                     }
                   </div>
                 </dd>
@@ -1868,7 +1870,7 @@ const BillTotal = ({
                       INR
                     </span>
                     {
-                      truncateToFixed(Number(totalRefundForSponsor), 2)
+                      truncateToDecimals(Number(totalRefundForSponsor), 2)
                     }
                   </div>
                 </dd>
@@ -1881,7 +1883,7 @@ const BillTotal = ({
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
                     <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                    {truncateToFixed(Number(apiSchemaData?.valueTransferRefundedAmount), 2)
+                    {truncateToDecimals(Number(apiSchemaData?.valueTransferRefundedAmount), 2)
                     }
                   </div>
                 </dd>
@@ -1894,7 +1896,7 @@ const BillTotal = ({
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
                     <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                    {truncateToFixed(Number(apiSchemaData?.valueTransferInfo?.dueAmount), 2)
+                    {truncateToDecimals(Number(apiSchemaData?.valueTransferInfo?.dueAmount), 2)
                     }
                   </div>
                 </dd>
