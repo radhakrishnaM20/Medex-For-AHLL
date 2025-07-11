@@ -331,7 +331,7 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
-
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
         setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         // debugger;
