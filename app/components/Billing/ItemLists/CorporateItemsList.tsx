@@ -4,7 +4,7 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
-  ValueTransferItemStatus, DiscountStatus,
+  ValueTransferItemStatus, DiscountStatus, truncateToFixed,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
@@ -871,7 +871,7 @@ const CorporateItemsList = ({
                                 contest?.discountInfo?.discountType) ? (
                               <div className="flex">
                                 <p>
-                                  {contest?.discountInfo?.discount}
+                                  {truncateToFixed(Number(contest?.discountInfo?.discount),2)}
                                   {contest?.discountInfo?.discountType ===
                                     DiscountType.PERCENTAGE
                                     ? "%"
@@ -953,7 +953,7 @@ const CorporateItemsList = ({
                           )}
 
                           {hidecancel === true ? (
-                            ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                            ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status === MedexOrderStatus.CLOSED ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -999,7 +999,7 @@ const CorporateItemsList = ({
                             ) : (
                               <div className=" bg-gray-100">aa</div>
                             )
-                          ) : ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                          ) : ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status === MedexOrderStatus.CLOSED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1495,13 +1495,9 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                                 {contest.taxAfterDiscount
-                                  ? (isFloat(contest?.taxAfterDiscount)
-                                    ? (Number(contest?.taxAfterDiscount)?.toFixed(2))
-                                    : contest?.taxAfterDiscount + '.00')
+                                  ? truncateToFixed(Number(contest?.taxAfterDiscount), 2)
                                   : contest.taxAmount
-                                    ? (isFloat(contest?.taxAmount)
-                                      ? (Number(contest?.taxAmount)?.toFixed(2))
-                                      : contest?.taxAmount + '.00')
+                                    ? truncateToFixed(Number(contest?.taxAmount), 2)
                                     : "--"}
                                 <div
                                   className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1553,16 +1549,14 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.customerToPay
-                                  ? (isFloat(contest?.customerToPay)
-                                    ? (Number(contest?.customerToPay)?.toFixed(2))
-                                    : contest?.customerToPay + '.00')
+                                  ? truncateToFixed(Number(contest?.customerToPay), 2)
                                   : "---"}
                                 ({contest?.discountInfo?.isDiscountApplicable ||
                                   (contest?.discountInfo?.discount > 0 &&
                                     contest?.discountInfo?.discountType) ? (
                                   <div className="flex">
                                     <p>
-                                      {contest?.discountInfo?.discount}
+                                      {truncateToFixed(Number(contest?.discountInfo?.discount), 2)}
                                       {contest?.discountInfo?.discountType ===
                                         DiscountType.PERCENTAGE
                                         ? "%"
@@ -1578,9 +1572,7 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.customerAmount
-                                  ? (isFloat(contest?.customerAmount)
-                                    ? (Number(contest?.customerAmount)?.toFixed(2))
-                                    : contest?.customerAmount + '.00')
+                                  ? truncateToFixed(Number(contest?.customerAmount), 2)
                                   : "---"}
 
                               </td>
@@ -1627,7 +1619,7 @@ const CorporateItemsList = ({
                               )}
 
                               {hidecancel === true ? (
-                                ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                                ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                                   ApiData?.status === MedexOrderStatus.CLOSED ||
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (

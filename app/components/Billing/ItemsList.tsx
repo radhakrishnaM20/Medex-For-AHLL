@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderType, truncateToFixed } from "../../models/MedexOrder";
+import { DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES, DiscountApplyingAs, DiscountStatus, DiscountType, MedexOrderType, truncateToDecimals, truncateToFixed } from "../../models/MedexOrder";
 import { useAppSelector } from "../../redux/hooks";
 import CorporateItemsList from "./ItemLists/CorporateItemsList";
 import RetailItemsList from "./ItemLists/RetailItemsList";
@@ -161,7 +161,7 @@ const ItemsList = ({
           }
         }
         else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
-          // debugger;
+          debugger;
           console.log(ApiData?.discountInfo?.planCategory, data, "without discount plan");
           if (data?.itemType === Sku_Type?.REGISTRATION && data?.isWaivedOff === true) {
             data.serviceWiseAmount = 0;// data.netValue;
@@ -261,7 +261,7 @@ const ItemsList = ({
     }
 
     if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount) {
-      // debugger;
+      debugger;
       let objServiceAmount = tableItemData?.reduce((accumulator: any, items: any) => {
         return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
 
@@ -277,7 +277,7 @@ const ItemsList = ({
       } else {
         objServiceAmount = Number(objServiceAmount);
         let objTotalAmt = Number(ApiData?.totalAmount) - Number(regWaive);
-        let objTotalPercentage = (objServiceAmount / objTotalAmt) * 100;
+        let objTotalPercentage = (objServiceAmount /  Number(truncateToDecimals(Number(objTotalAmt), 2))) * 100;
 
         console.log(regWaive, objServiceAmount, objTotalAmt, objTotalPercentage, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
 

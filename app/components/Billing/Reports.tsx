@@ -47,7 +47,7 @@ const Reports = ({ medexUser }: any) => {
   }
 
   const getReport = async (contest: any, header: boolean) => {
-    if (contest?.reportUrl && contest?.reportUrl !== "" && header) {
+    if (contest?.reportUrl && (contest?.reportUrl !== "" && contest?.reportUrl !== 'https://core.preprod.ahll.one/blob/blob/Aq8wDvK0OaP-9NW7ELHGG.pdf') && header) {
       window.open(contest?.reportUrl);
     } else {
       setOpenModal(() => true);
