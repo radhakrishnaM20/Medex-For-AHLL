@@ -993,7 +993,7 @@ function ApplyDiscount({
     const objApprovalList = await iamService.getApprovalAuthorityList(
       apiSchemaData?.facilityInfo?.facilityId,
       ApprovalType.DISCRETIONARY_DISCOUNT,
-      objPerntg > 0 ? Number(truncateToFixed(objPerntg, 4)) : discretionaryPercentage
+      objPerntg > 0 ? Number(truncateToDecimals(objPerntg, 2)) : Number(truncateToDecimals(discretionaryPercentage, 2))
     )
 
     // debugger;
