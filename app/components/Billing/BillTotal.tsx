@@ -1065,7 +1065,7 @@ const BillTotal = ({
   };
 
   useEffect(() => {
-    debugger;
+    //debugger;
     if (totalDueAmount > 0) {
       setCheckoutHide(true);
     } else {

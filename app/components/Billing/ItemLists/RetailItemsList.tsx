@@ -554,7 +554,7 @@ const RetailItemsList = ({
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
     // setAuthorityApproverForDiscretionary(()=>"");
-    debugger;
+    //debugger;
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
@@ -585,7 +585,7 @@ const RetailItemsList = ({
 
         } else {
           tableItemData?.forEach((items: any) => {
-            debugger;
+            //debugger;
             if (
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
@@ -984,7 +984,7 @@ const RetailItemsList = ({
       e.target.value = 0;
     } else {
       tableItemData?.forEach((items: any) => {
-        debugger;
+       // debugger;
         if (
           items?.itemId === contest?.itemId &&
           items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
