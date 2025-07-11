@@ -847,7 +847,9 @@ function ApplyDiscount({
         if (Number(truncateToFixed(Number(objValue), 4)) >= Number(discretionaryDiscountable)) {
 
           objPerntg = Number(Number(discretionaryDiscountable) / Number(truncateToFixed(Number(objValue), 2)) * 100);
-
+          if (Number(objPerntg) > 100) {
+            objPerntg = 100;
+          }
           setDiscretionaryPercentage(() => Number(objPerntg));
           setDiscretionaryDiscountable(() => Number(discretionaryDiscountable));
         } else {
@@ -877,6 +879,9 @@ function ApplyDiscount({
         if (Number(truncateToFixed(Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount))), 4)) >= Number(discretionaryDiscountable)) {
 
           objPerntg = Number(Number(discretionaryDiscountable) / Number(truncateToFixed(Number((100 - Number(apiSchemaData?.agreementInfo?.sponsorshipPercent)) / 100 * (Number(apiSchemaData?.totalAmount))), 4))) * 100;
+          if (Number(objPerntg) > 100) {
+            objPerntg = 100;
+          }
           setDiscretionaryPercentage(() => Number(objPerntg));
           setDiscretionaryDiscountable(() => Number(discretionaryDiscountable));
         } else {
@@ -939,7 +944,9 @@ function ApplyDiscount({
         let objTotalPercentage = (objServiceAmount / Number(truncateToDecimals(Number(objTotalAmt), 2))) * 100;
 
         console.log(regWaive, objServiceAmount, objTotalPercentage, tableItemData, "getApproverssssssss - 123");
-
+        if (Number(objTotalPercentage) > 100) {
+          objTotalPercentage = 100;
+        }
         setDiscretionaryDiscountable(() => Number(objTotalPercentage));
         setDiscretionaryPercentage(() => Number(objTotalPercentage));
       }
@@ -1290,7 +1297,7 @@ function ApplyDiscount({
                     {/* {console.log(discretionaryDiscountable, apiSchemaData?.discountInfo?.discountInfo?.discountValue, "discretionaryDiscountablediscretionaryDiscountable-111111")} */}
                     <input
                       onChange={(e: any) => onChangePercentageHandler(e)}
-                      value={discretionaryDiscountable ? Number(truncateToDecimals(Number(discretionaryDiscountable),2)) : apiSchemaData?.discountInfo?.discountInfo?.discountValue ? Number(truncateToDecimals(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue),2)) : 0}
+                      value={discretionaryDiscountable ? Number(truncateToDecimals(Number(discretionaryDiscountable), 2)) : apiSchemaData?.discountInfo?.discountInfo?.discountValue ? Number(truncateToDecimals(Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue), 2)) : 0}
                       disabled={serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE}
                       type="text"
                       placeholder="Enter Discount Percentage"

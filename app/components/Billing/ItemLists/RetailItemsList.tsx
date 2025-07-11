@@ -612,7 +612,9 @@ const RetailItemsList = ({
                 }
                 else {
                   let objCalculatePercentage: number = Number(Number(val) / (Number(truncateToDecimals(Number(contest?.unitPrice), 2)) + Number(truncateToDecimals(Number(contest?.taxAmount), 2)))) * Number(100);
-
+                  if (objCalculatePercentage > 100) {
+                    objCalculatePercentage = 100;
+                  }
                   let discountInfo: any = {
                     isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                     discountType: DiscountType?.PERCENTAGE,
@@ -631,8 +633,10 @@ const RetailItemsList = ({
                 }
               }
               else {
-                let objCalculatePercentage = Number(Number(val) / (Number(truncateToDecimals(Number(contest?.unitPrice), 2)) + Number(truncateToDecimals(Number(contest?.taxAmount), 2)))) * Number(100);
-
+                let objCalculatePercentage: number = Number(Number(val) / (Number(truncateToDecimals(Number(contest?.unitPrice), 2)) + Number(truncateToDecimals(Number(contest?.taxAmount), 2)))) * Number(100);
+                if (objCalculatePercentage > 100) {
+                  objCalculatePercentage = 100;
+                }
                 let discountInfo: any = {
                   isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
                   discountType: DiscountType?.PERCENTAGE,
@@ -720,8 +724,7 @@ const RetailItemsList = ({
         });
       }
     }
-    else 
-    {
+    else {
       tableItemData?.forEach((items: any) => {
         if (
           items?.itemId === contest?.itemId &&
@@ -896,8 +899,7 @@ const RetailItemsList = ({
         }
 
       }
-    } else 
-    {
+    } else {
       tableItemData?.forEach((items: any) => {
         if (
           items?.itemId === contest?.itemId &&
