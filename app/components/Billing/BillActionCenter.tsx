@@ -3207,7 +3207,7 @@ const BillActionCenter = ({
                             DiscountStatus?.pending ? null : (ApiData?.status ===
                               MedexOrderStatus?.NEW ||
                               ApiData?.status === MedexOrderStatus?.OPEN ||
-                              ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) && Number(truncateToFixed(Number(ApiData?.discountInfo?.discountInfo?.discountValue,2))<100)  &&
+                              ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                               !discountAdmin &&
                               !hidecancel ? (
                             <div className="flex-auto flex gap-x-4 items-center justify-end">
