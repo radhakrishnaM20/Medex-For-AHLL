@@ -52,7 +52,7 @@ const CreditNotePdfForDeposit = ({
   const [userSignature, setUserSignature] = useState<any>();
 
   const CreditNoteData = async() => {
-    debugger;
+    // debugger;
     if (creditNoteDownload) {
       const data =await creditNoteService
         .getCreditNoteByCreditNoteId(
@@ -86,14 +86,14 @@ const CreditNotePdfForDeposit = ({
           // console.log(err);
         });
     } else {
-      debugger;
+      // debugger;
       const data = await creditNoteService
         .getCreditNoteByCreditNoteId(
           creditNoteID ? creditNoteID : creditNoteIdDup,
           authToken
         )
         .then(async(response) => {
-          debugger;
+          // debugger;
           setCreditNote(response?.data?.CreditNote);
 
           let date = response?.data?.CreditNote?.createdAt;
