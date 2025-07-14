@@ -14,6 +14,7 @@ import depositservice from "../../services/deposit.service";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
 import ordersService from "../../services/orders.service";
 import Reffered from "../Billing/Reffered";
+import { Button, Collapse } from "antd";
 
 const initialValues = {
   clientType: "",
@@ -25,7 +26,7 @@ const initialValues = {
 
 const DepositCancelProgress = () => {
   const router = useRouter();
- 
+  const { Panel } = Collapse;
   let objOrderId: any = router.query.depositId;
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -155,6 +156,27 @@ const DepositCancelProgress = () => {
     setApiSchemaData(apiSchemaFormat);
   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
 
+  function renderHeader(data: any) {
+      function routeToCustomerPage() {
+        router.push(`/customer/${data?.customerInfo?.medexUID}`);
+      }
+      return (
+        <div className="">
+          <span className="">Customer Info: </span>
+          <Button onClick={() => routeToCustomerPage()} className="text h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+        </div>
+      )
+    }
+  
+    function renderSponsorInfo() {
+      return (
+        <div className="flex items-center">
+          <span>Sponsor Info: </span>
+          <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+        </div>
+      )
+    }
+
   return (
     <>
       <div>
@@ -172,14 +194,43 @@ const DepositCancelProgress = () => {
           commanApproval={showButtons}
         />
       </div>
-      <div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-      </div>
-      {apiSchemaData?.employerInfo?.employerId === null ||
-      apiSchemaData?.employerInfo?.employerId === undefined ||
-      apiSchemaData?.employerInfo?.employerId === "" ? null : (
-        <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-      )}
+      <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
+        </div>
       <div>
         <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>

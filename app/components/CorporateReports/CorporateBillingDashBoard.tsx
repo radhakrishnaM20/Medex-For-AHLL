@@ -52,7 +52,7 @@ const CorporateBillingDashBoard = () => {
     const getAgreementsByEmployer = async (employerId: any) => {
         if (employerId != 'none' || employerId != '' || employerId != null || employerId != undefined) {
             const getItems = await sponsorsService.getAgreementBySponsorId(employerId);
-            setCorporateAggrements(getItems?.data?.agreements);
+            setCorporateAggrements(getItems?.agreements);
         }
         else {
             setCorporateAggrements([]);

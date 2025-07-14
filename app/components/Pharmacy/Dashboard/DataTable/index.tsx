@@ -714,8 +714,8 @@ const DataTableComponent = () => {
         rowKey={"orderId"}
         title={title}
         footer={footer}
-        scrollY={window.innerHeight - 320}
         dataSource={tableData}
+        scrollY={window.innerHeight - 320}
         styles={{ height: "calc(100vh - 156px)" }}
         className="rounded-md h-inherit"
         emptyText="No Orders Found"

@@ -1,19 +1,12 @@
 import React, { useEffect, useState, useRef, } from "react";
-import router from "next/router";
 import { useAppSelector } from "../../redux/hooks";
-import moment from "moment";
-import { PREFERENCE_TYPES } from "../../constants";
 import ItemsList from "../Billing/ItemsList";
 import BillTotal from "../Billing/BillTotal";
-import PostBillDiscountDetails from "../Billing/PostBillDiscountDetails";
 import BillAddDoctors from "../../components/Billing/BillAddDoctors";
-import PrescribedDoctor from "../Billing/PrescribedDoctor";
 import ConsultationForm from "../Billing/ConsultationForm";
 import ApplyDiscount from "../Billing/ApplyDiscount";
 import BillAddItem, { SearchItemFrom } from "../Billing/BillAddItem";
 import { ordersSchema } from "../../schemaFiles/orders";
-import Loader from "../Billing/Loader";
-import MedexCombobox from "../../utilities/combobox";
 import AlertMesseages from "../Billing/AlertMesseages";
 import AgreementSlider from "../Billing/AgreementSlider";
 import {
@@ -22,19 +15,16 @@ import {
     DiscountType,
     DiscountStatus,
     LineItemStatus,
-    ApprovalType,
-    ApprovalStatus,
     DiscountApplyingAs,
-    TransactionSource,
-    DISCOUNT_TYPES
 } from "../../models/MedexOrder";
 import { Sku_Type } from "../../models/MedexSku";
 import iamService from "../../services/iam.service";
 import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import scmService from "../../services/scm.service";
 import sponsorsService from "../../services/sponsors.service";
-import InfiniteScroll from "react-infinite-scroll-component";
-import { debounceTime, filter, retry, Subject } from "rxjs";
+import { debounceTime, Subject } from "rxjs";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
+import { Button } from "antd";
 
 function QuickEnquiry() {
     const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
@@ -45,7 +35,9 @@ function QuickEnquiry() {
     const [shown, setShown] = useState(false);
     const [corporateAgreements, setCorporateAgreements] = useState([]);
     const [clearOnSelection, setClearOnSelection] = useState(true);
-    const [allEmployers, setAllEmployers] = useState([]);
+    const [allEmployers, setAllEmployers] = useState<any[]>([]);
+    const [selectedEmplyer, setSelectedEmplyer] = useState<any>(null);
+    const [selectedAg, setSelectedAg] = useState<any>(null);
     const [subFilterData, setSubFilterData] = useState<any>([]);
     const [subAgreementFilterData, setAgreementSubFilterData] = useState<any>([]);
     const [lastId, setLastId] = useState({ lastIndex: 0 });
@@ -56,7 +48,7 @@ function QuickEnquiry() {
     const [cursor, setCursor] = useState<number>(0);
     let divRef: any = useRef(null);
     let listRef: any = useRef(null);
-
+    const [disableEmp, setDisableEmp] = useState<boolean>(false);
 
     const [discretionaryPercentage, setDiscretionaryPercentage] =
         useState<any>(0);
@@ -69,7 +61,7 @@ function QuickEnquiry() {
         useState([]);
 
     const [loader, setLoader] = useState(false);
-    const [selectedAgreement, setSelectedAgreement] = useState<any>({});
+    const [selectedAgreement, setSelectedAgreement] = useState<any>(null);
     const [agreementData, setAgreementData] = useState("");
     const [billInstructions, setBillInstructions] = useState();
     const [alertMessage, setAlertMessage] = useState("");
@@ -838,6 +830,10 @@ function QuickEnquiry() {
         setIsSelectedDiscretionaryDisocunt(() => false);
         setDiscountInfo(() => { });
         // setGetDiscountStatus(() =>false);
+        setSelectedEmplyer(null);
+        setSelectedAg(null);
+        setDisableEmp(false);
+        setAllEmployers([]);
         apiSchemaData.discountInfo = {}
         setClearOnSelection(() => true);
         setApiSchemaData(() => apiSchemaFormat);
@@ -847,8 +843,8 @@ function QuickEnquiry() {
     }, [])
 
     const getAllEmployersData = async () => {
-        const getItems = await sponsorsService.getEmployers();
-        setAllEmployers(getItems?.data?.employers);
+        // const getItems = await sponsorsService.getEmployers();
+        // setAllEmployers(getItems?.data?.employers);
 
     };
     // console.log(allEmployers?.length, 'allEmployers?.length');
@@ -935,7 +931,7 @@ function QuickEnquiry() {
     const addItemToItemList = async (items: any) => {
         const getItems = await sponsorsService.getAgreementBySponsorId(items?.employerId);
         console.log(getItems?.data?.agreements?.length, "addItemToItemList");
-        setCorporateAgreements(getItems?.data?.agreements);
+        setCorporateAgreements(getItems?.agreements);
         setSubFilterData([]);
         setSearchKey(items?.employerName);
         setCursor(0);
@@ -944,7 +940,6 @@ function QuickEnquiry() {
 
     const agreementSelectionhandler = async (agreement: any) => {
         setShown(() => false);
-        console.log(agreement, "agreementInfoagreementInfo");
         setLoader(true)
         setDocumentsRequired(false);
         setTableItemData(() => []);
@@ -968,9 +963,9 @@ function QuickEnquiry() {
             ? agreement?.billingInstructions
             : agreement?.instructionsForBilling));
 
-        const getPackages = await sponsorsService.getPackagesByAgreementId(
-            agreement?.agreementId
-        );
+        // const getPackages = await sponsorsService.getPackagesByAgreementId(
+        //     agreement?.agreementId
+        // );
         let agreementInfo = {
             agreementId: agreement?.agreementId,
             agreementName: agreement?.agreementName,
@@ -984,7 +979,7 @@ function QuickEnquiry() {
 
         setApiSchemaData((apiData: any) => ({ ...apiData, agreementInfo: agreementInfo }));
 
-        setAgreementSubFilterData([...getPackages?.data?.agreement]);
+        // setAgreementSubFilterData([...getPackages?.data?.agreement]);
 
         setLoader(false)
     };
@@ -1150,6 +1145,71 @@ function QuickEnquiry() {
     const showSlider = (e: any) => {
         setShow(true);
     };
+
+    async function searchEmployers(val: any): Promise<any[]> {
+        if (val && val.length >= 3) {
+            const result: any = await sponsorsService.getEmployers(val);
+            setAllEmployers(result.data.employers);
+            let employrs: any = result.data.employers;
+            employrs = employrs.map((item: any) => { return { ...item, label: item.employerName, value: item.employerId } });
+            return [ ...employrs ];
+        } else {
+            return [];
+        }
+    }
+
+    async function searchAgreements(val: any): Promise<any[]> {
+        if (val && val.length >= 3) {
+            const result: any = await sponsorsService.getAgreementBySponsorId(selectedEmplyer.value, val);
+            setCorporateAgreements(result.agreements);
+            let employrs: any = result.agreements;
+            employrs = employrs.map((item: any) => { return { ...item, label: item.agreementName, value: item.agreementId } });
+            return [ ...employrs ];
+        } else {
+            return [];
+        }
+    }
+
+    async function searchPackages(val: any): Promise<any[]> {
+        if (val && val.length >= 3) {
+            const result: any = await sponsorsService.getPackagesByAgreementId(selectedAgreement?.agreementId, val);
+            setAgreementSubFilterData(result?.data?.agreement);
+            let list: any = result?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
+            return [ ...list ];
+        } else {
+            return [];
+        }
+    }
+
+    function selectEmployerName(val: any) {
+        let items: any = allEmployers.find((item: any) => item.employerId === val.value );
+        setSelectedEmplyer(val);
+        setDisableEmp(true);
+        setApiSchemaData((objApiData: any) => ({ ...objApiData, employerInfo: { employerId: items?.employerId, employerName: items?.employerName }, orderType: MedexOrderType?.CORPORATE_AGREEMENT }));
+    }
+
+    function selectAgreement(val: any) {
+        let items: any = corporateAgreements.find((item: any) => item.agreementId === val.value);
+        setSelectedAg(val);
+        agreementSelectionhandler(items);
+    }
+
+    function selectPackage(val: any) {
+        let items: any = subAgreementFilterData.find((item: any) => item.packageId === val.value);
+        packageSelectionhandler(items);
+    }
+
+    function handleDisable(): boolean {
+        if (selectedEmplyer) {
+            if (selectedAg) {
+                return true
+            }
+            return false
+        } else {
+            return true;
+        }
+    }
+
     return (
         <div>
             {open ? (
@@ -1171,8 +1231,32 @@ function QuickEnquiry() {
                 </h3>
             </div>
 
-            <div className="flex flex-col h-screen">
-                <div className="border-t p-4 grid grid-cols-4">
+            <div className="flex flex-col gap-1 h-screen w-full">
+                <div className="px-2 flex flex-col gap-1">
+                    <label htmlFor="employers" className="text-md font-semibold">Employer</label>
+                    <DebounceSelect disabled={disableEmp} value={selectedEmplyer} onChange={selectEmployerName} className="w-80" id="employers" placeholder="Search and Select an Employer" fetchOptions={searchEmployers} />
+                </div>
+                <div className="flex w-full items-end gap-4">
+                <div className="px-2 flex flex-col gap-1 w-2/3">
+                    <label htmlFor="agreement" className="text-md font-semibold">Agreement</label>
+                    <DebounceSelect disabled={handleDisable()} value={selectedAg} onChange={selectAgreement} className="w-full" id="agreement" placeholder="Search and Select an Agreement" fetchOptions={searchAgreements} />
+                </div>
+                {selectedAgreement ? (
+              <div className="w-max">
+                <Button
+                  onClick={() => setShow(true)}
+                  className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold"
+                >
+                  View Agreement Info
+                </Button>
+              </div>
+            ) : null}
+                </div>
+                <div className="px-2 flex flex-col gap-1">
+                    <label htmlFor="package" className="text-md font-semibold">Package</label>
+                    <DebounceSelect disabled={selectedAgreement ? false: true} value={null} onChange={selectPackage} className="w-2/3" id="package" placeholder="Search and Select the Package" fetchOptions={searchPackages} />
+                </div>
+                {/* <div className="border-t p-4 grid grid-cols-4">
                     <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
                         <label
                             htmlFor="country"
@@ -1297,7 +1381,7 @@ function QuickEnquiry() {
                             }
                         </div>
                     </div>
-                </div>
+                </div> */}
                 {
                     selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0 ? (
 
@@ -1316,16 +1400,7 @@ function QuickEnquiry() {
                                     tableItemData={tableItemData}
                                     setTableItemData={setTableItemData}
                                     selectedAgreement={selectedAgreement}
-                                // searchItemFrom={SearchItemFrom.RATE_CARD}
-                                // apiSchemaData={apiSchemaData?.customerInfo}
-                                // setApiSchemaData={setApiSchemaData}
-                                // rateCardId={apiSchemaData?.orderType === MedexOrderType?.RETAIL ? apiSchemaData?.rateCardInfo?.rateCardId : selectedAgreement?.rateCards}
-                                // orderType={apiSchemaData?.orderType}
-                                // itemsFromRateCard={itemsFromRateCard}
-                                // setItemsFromRateCard={setItemsFromRateCard}
-                                // tableItemData={tableItemData}
-                                // setTableItemData={setTableItemData}
-                                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                                    setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                                 />
                             }
                             {
@@ -1345,22 +1420,7 @@ function QuickEnquiry() {
                                     tableItemData={tableItemData}
                                     setTableItemData={setTableItemData}
                                     selectedAgreement={selectedAgreement}
-                                    discountApprover={discountApprover}
-                                    setDiscountApprover={setDiscountApprover}
-                                    setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
-                                // searchItemFrom={SearchItemFrom.RATE_CARD}
-                                // rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-                                // onItemSelected={onItemSelected}
-                                // consultationData={consultationData}
-                                // orderType={MedexOrderType?.RETAIL}
-                                // itemsFromRateCard={itemsFromRateCard}
-                                // setItemsFromRateCard={setItemsFromRateCard}
-                                // open={openConsultation}
-                                // setOpen={setOpenConsultation}
-                                // tableItemData={tableItemData}
-                                // setApiData={setApiSchemaData}
-                                // setTableItemData={setTableItemData}
-                                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                                    setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                                 />
                             }
                         </div>

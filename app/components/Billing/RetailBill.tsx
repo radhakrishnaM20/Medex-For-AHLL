@@ -64,6 +64,7 @@ import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
 import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
+import { Button, Collapse } from "antd";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
@@ -78,6 +79,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   ssr: false
 });
 const RetailBill = () => {
+  const { Panel } = Collapse;
   const router = useRouter();
   const queryId: any = router?.query?.visitId;
   let objOrderId: any = router?.query?.orderId;
@@ -1854,7 +1856,6 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
-                // debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
@@ -2119,12 +2120,13 @@ const RetailBill = () => {
       setpartialAmount(apiSchemaData?.totalAfterDiscount);
     }
   };
-
+  
+  // pit-fall
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const getCreditNoteByPatientId = async () => {
-    const creditnote = await creditNoteService.getCreditnoteByPatientId(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      apiSchemaData?.customerInfo?.appUserId
+    const creditnote = await creditNoteService.creditnoteByOrderId(
+      router?.query?.orderId,
+      localStorage.getItem('exchangeToken')
     );
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
@@ -2414,6 +2416,27 @@ const RetailBill = () => {
 
   console.log(apiSchemaData, "apiSchemaDataapiSchemaDataapiSchemaData")
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+      </div>
+    )
+  }
+
   return (
     <>
       <div>
@@ -2462,18 +2485,8 @@ const RetailBill = () => {
           setOpen={setCreditNotePopup}
         />
       </div>
-      {/* <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        ) : null}
 
-      </div> */}
-
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col p-2 bg-white shadow-md rounded-md" style={{ height: "calc(100vh - 20px)" }}>
         <div className="border-b">
           {
             showActionCenter && shown &&
@@ -2539,18 +2552,45 @@ const RetailBill = () => {
           }
 
         </div>
+        <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
 
-        <div className="border-b">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
         </div>
 
-
         <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
-          {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
@@ -2622,13 +2662,9 @@ const RetailBill = () => {
               />
             ) : null}
           </div>
-          <div className="py-3 px-2 flex gap-4 content-center">
-            <h3 className="m-0 text-base leading-6 font-medium text-secondary-900 items-center">
-              Remarks
-            </h3>
-            <div className=" w-full items-center flex justify-between">
-              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-3/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
-            </div>
+          <div className="p-2 flex flex-col gap-1 items-start content-center">
+            <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
+            <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
           </div>
           <ItemsList
             ApiData={apiSchemaData}

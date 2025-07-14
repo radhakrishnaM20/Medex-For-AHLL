@@ -58,7 +58,7 @@ const CreateOrderPage = () => {
                 };
                 if (findCustomer?.employerInfo?.employerId && findCustomer?.employerInfo?.employerId.length > 0) {
                     let agreementsInfo: any = await sponsorsService.getAgreementBySponsorId(findCustomer?.employerInfo?.employerId);
-                    dispatch(addAgreementsList(agreementsInfo?.data?.agreements));
+                    dispatch(addAgreementsList(agreementsInfo?.agreements));
                 }
                 dispatch(addActiveOrder(orderResult));
                 if (orderResult.status === "new") {

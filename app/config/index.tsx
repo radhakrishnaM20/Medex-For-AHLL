@@ -284,6 +284,7 @@ class CONFIG {
           updateOrder: "orders/update",
           updatePaymentMode: "orders/updatepaymentmode",
           getOrder: "orders/list",
+          getOrdersList: "orders/orders/get",
           getInvoiceByinvoiceId: "invoices/order",
           getOrderByorderId: "orders/order",
           getOrderByOrderBillId: "orders/getOrderByOrderBillId",

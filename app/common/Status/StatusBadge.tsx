@@ -1,12 +1,30 @@
 import { Badge } from "antd";
-import { CardiologyStatus, DepositStatus, MedexOrderStatus } from "../../models/MedexOrder";
+
+import { CardiologyStatus, DepositStatus, MedexFulfillmentStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+
 import "antd/dist/antd.css";
 
-const StatusBadge = (props: {status: string}) => {
+type Status = MedexOrderStatus | MedexOrderType | DepositStatus | CardiologyStatus;
+
+const StatusBadge = (props: {status: Status}) => {
   return (
     <>
       {(() => {
         switch (props.status) {
+          case "retail":
+            return <Badge text={props.status} className="capitalize" color="cyan" />
+          case "corporate_agreement":
+            return <Badge text={"Corporate"} color="oklch(76.9% 0.188 70.08)" />
+          case "processed":
+            return <Badge text="Processed" color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
+          case MedexFulfillmentStatus.CREATED:
+            return <Badge text={"Created"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
+          case MedexFulfillmentStatus.INPROGRESS:
+            return <Badge text={"In Progress"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />
+          case MedexFulfillmentStatus.FULFILLED:
+            return <Badge text={"Fulfilled"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
+          case MedexFulfillmentStatus.CANCELLED:
+            return <Badge text={"Cancelled"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />
           case MedexOrderStatus.NEW:
             return <Badge text={props.status} color="purple" className="bg-purple-50 px-2 border-purple-500 border-2 rounded-md" />
           case DepositStatus.NEW:
@@ -22,6 +40,8 @@ const StatusBadge = (props: {status: string}) => {
             return <Badge text={"Pending"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           case MedexOrderStatus?.PENDING:
             return <Badge text={"Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
+          case MedexOrderStatus.DISCOUNT_PENDING:
+            return <Badge text={"Discount Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
           case DepositStatus.CLOSED:
           case MedexOrderStatus?.CLOSED:
             return <Badge text={"Closed"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />;

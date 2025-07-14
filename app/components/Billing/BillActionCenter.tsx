@@ -57,6 +57,8 @@ import { visitTypes } from "../../schemaFiles/consultation";
 import StatusBadge from "../../common/Status/StatusBadge";
 import PrintDropdownAction from "../../common/Print-Formats/BillInvoice";
 import PrintInvoiceButton from "../../common/Print-Formats/Dropdown-btn";
+import { Breadcrumb, Button } from "antd";
+import Link from "next/link";
 
 class CheckoutType {
   static CHECKOUT = "Checkout";
@@ -3003,47 +3005,30 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-2 sm:px-6 flex gap-x-4 flex justify-between text-sm place-items-center shadow-md">
-          <div className="sm:col-span-1">
-            <dt className="text-sm font-medium text-gray-500 capitalize">
-              {" "}
-              {medexOrderTypeDisplayName(ApiData?.orderType)} Order
-            </dt>
-            <dd className="mt-1 w-full text-sm text-gray-900 inline-flex">
+        <div className="flex justify-between items-center rounded-md bg-gray-50 shadow-md py-2 px-2 m-1">
+          <div className="flex gap-2 items-center">
+            <Breadcrumb className="font-semibold">
+                <Breadcrumb.Item key={"home"}>
+                  <Link href={"/home"}>
+                    <span className="cursor-pointer">Home</span>
+                  </Link>
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={ApiData?.customerInfo?.medexUID}>
+                {medexOrderTypeDisplayName(ApiData?.orderType)} Order
+                  {/* <Link href={`/customer/${ApiData?.customerInfo?.medexUID}`}>
+                    <span className="cursor-pointer">Customer Dashboard</span>
+                  </Link> */}
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={ApiData?.customerInfo?.appUserDisplayId}>{ApiData?.visitDisplayId || "--"}</Breadcrumb.Item>
+              </Breadcrumb>
               <StatusBadge status={ApiData?.status} />
-              {/* <div
-                className={
-                  ApiData?.status === MedexOrderStatus?.OPEN
-                    ? "bg-openStatus text-green-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-green-200 dark:text-green-900 capitalize"
-                    : ApiData?.status === MedexOrderStatus?.PENDING
-                      ? "bg-pendingStatus text-yellow-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-yellow-200 dark:text-yellow-900 capitalize"
-                      : ApiData?.status === MedexOrderStatus?.CLOSED
-                        ? "bg-closedStatus text-blue-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-blue-200 dark:text-blue-800 capitalize"
-                        : ApiData?.status === MedexOrderStatus?.CANCELLED
-                          ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                          : ApiData?.status ===
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS
-                            ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                            : ApiData?.status ===
-                              MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING
-                              ? "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                              : ApiData?.status ===
-                                MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER
-                                ? "bg-cancelledStatus text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                                : "bg-valueTransferStatus text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
-                }
-              >
-                {ApiData?.status
-                  ? ApiData?.status === ""
-                    ? MedexOrderStatus?.OPEN
-                    : // : medexOrderStatusDisplayName(ApiData?.status)
-                    medexOrderStatusDisplayName(ApiData?.status)
-                  : MedexOrderStatus?.NEW}
-              </div> */}
-            </dd>
           </div>
+          {
+            ApiData?.orderId ? 
+            <Button type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
+          }
 
-          {ApiData?.visitDisplayId ? (
+          {/* {ApiData?.visitDisplayId ? (
             <div className="sm:col-span-1">
               <dt className="text-sm font-medium text-gray-500"> Visit Id</dt>
               <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
@@ -3052,42 +3037,46 @@ const BillActionCenter = ({
                 </a>
               </dd>
             </div>
-          ) : null}
+          ) : null} */}
 
           {ApiData?.payments ? (
             // ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.CANCELLED_WITH_VALUE_TRANSFER  &&
             <div>
               {showPrintInvoice ? (
-                <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Bill No.
-                  </dt>
-                  <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
-                    <a>{ApiData?.orderBillId ? ApiData?.orderBillId : "--"}</a>
-                  </dd>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="billId" className="text-xs font-semibold">Bill No.</label>
+                  <div id="billId" className="text-blue-500 font-semibold italic">{ApiData?.orderBillId ? ApiData?.orderBillId : "--"}</div>
                 </div>
+                // <div className="sm:col-span-1">
+                //   {/* <dt className="text-sm font-medium text-gray-500">
+                //     Bill No.
+                //   </dt> */}
+                //   <dd className="mt-1 mr-4 text-sm text-gray-900 inline-flex font-bold">
+                //     <a>{ApiData?.orderBillId ? ApiData?.orderBillId : "--"}</a>
+                //   </dd>
+                // </div>
               ) : null}
             </div>
           ) : null}
 
-          {ApiData?.orderId ? (
+          {/* {ApiData?.orderId ? (
             <div
               className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
               data-tip="View log Details"
             >
               <a
                 className="mt-1 max-w-2xl text-sm underline text-blue-800 cursor-pointer "
-                onClick={() => setShowModal(true)}
+                
               >
                 View Log
               </a>
             </div>
-          ) : null}
+          ) : null} */}
 
           {loading ? (
             <Loader loading={loading} />
           ) : (
-            <div className="flex justify-end ">
+            <div className="flex justify-end gap-1">
               {ApiData?.valueTransferredOrderId ? (
                 <div
                   className="-mb-4 ml-4 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -3103,7 +3092,7 @@ const BillActionCenter = ({
               ) : null}
               {!actionDisabled ? (
                 tableItemData?.length > 0 ? (
-                  <div className="flex-auto flex gap-x-4 items-center justify-end">
+                  <div className="flex-auto flex gap-2 items-center justify-end">
                     {ApiData?.orderType === MedexOrderType?.CUSTOM &&
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <form className=" sm:flex">
@@ -3122,13 +3111,13 @@ const BillActionCenter = ({
                     {ApiData?.status === MedexOrderStatus?.OPEN && resetButtonDisable === false &&
                       checkOutButtonDisbale === false ? (
                       <div>
-                        <button
+                        <Button
                           disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo || disableCreateOrder}
                           onClick={() => cancelOrder()}
-                          className="inline-flex items-center py-2 px-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                          className="bg-red-500 text-white font-semibold border-0 rounded-md"
                         >
                           Cancel Order
-                        </button>
+                        </Button>
                       </div>
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo?.billing?.billingPage
@@ -3147,17 +3136,17 @@ const BillActionCenter = ({
                         //   ApiData?.status !== MedexOrderStatus.CANCELLED
                         //     )
                         <div>
-                          <button
+                          <Button
                             onClick={saveAsDraft}
                             disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             style={{
                               pointerEvents: "initial",
                             }}
                             type="submit"
-                            className="inline-flex font-semibold items-center px-4 py-2 border border-gray-300 shadow-md text-sm font-medium rounded-md text-gray-700 bg-onPrimary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className="bg-gray-50 text-gray-900 border-gray-300 font-semibold rounded-md"
                           >
                             Save as Draft
-                          </button>
+                          </Button>
                         </div>
                       ) : null
                     ) : null}
@@ -3165,17 +3154,17 @@ const BillActionCenter = ({
                     {ApiData?.orderType === MedexOrderType?.CUSTOM &&
                       ApiData?.status === MedexOrderStatus?.NEW ? (
                       <div>
-                        <button
+                        <Button
                           disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           onClick={() => { setOpenModal(() => true); updateHandler() }}
                           style={{
                             pointerEvents: "initial",
                           }}
                           type="submit"
-                          className="inline-flex items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                          className="bg-primary-600"
                         >
                           Proceed For Approval
-                        </button>
+                        </Button>
                       </div>
                     ) : null}
 
@@ -3216,13 +3205,13 @@ const BillActionCenter = ({
                                 oneHubUserPreferences?.preferenceInfo?.billing
                                   ?.billingPage?.config
                                   ?.isPrintEstimateEnable ? (
-                                  <button
+                                  <Button
                                     disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                                     onClick={PrintEstimateFun}
-                                    className="inline-flex items-center font-semibold shadow-md px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200"
+                                    className="font-semibold border border-indigo-100 font-semibold rounded-md text-indigo-700 bg-indigo-100"
                                   >
                                     Print Estimate
-                                  </button>
+                                  </Button>
                                 ) : null
                               ) : null}
                               {(checkOutButtonDisbale === false) ? (
@@ -3373,11 +3362,10 @@ const BillActionCenter = ({
                               create order{" "}
                             </button>
                           </div>
-                        ) : <div>
-                        </div>}
+                        ) : null}
 
                     {commanApproval === false && discountAdmin && approvalStatus === false ? (
-                      <div className="mx-4">
+                      <div className="mx-2">
                         {
                           buttonDisable === false ? <button
                             onClick={approveDiscount}
@@ -3408,14 +3396,14 @@ const BillActionCenter = ({
                         {loading ? (
                           <Loader />
                         ) : (
-                          <button
+                          <Button
                             onClick={discountApprovalHandler}
                             disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             type="submit"
-                            className="inline-flex items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary-600 hover:bg-primary-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                            className="bg-primary-600 text-white font-semibold rounded-md border-0"
                           >
                             Proceed For Approval
-                          </button>
+                          </Button>
                         )}
 
                       </div>
@@ -3434,15 +3422,15 @@ const BillActionCenter = ({
                             (objReg: any) =>
                               objReg?.itemName === "Registration_Fee"
                           ) ? null : (
-                          <button
+                          <Button
                             id="btnCancel"
                             disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                             onClick={cancelbillHandler}
                             type="submit"
-                            className=" px-4 py-2 border border-transparent text-sm font-semibold rounded-md text-white bg-red-500"
+                            className="bg-red-500 rounded-md border-0 text-white font-semibold"
                           >
                             Cancel
-                          </button>
+                          </Button>
                         )
                       ) : null
                     ) : null}
@@ -3525,17 +3513,17 @@ const BillActionCenter = ({
                       totalRefundedAmount > 0 &&
                         ApiData?.status !==
                         MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ? (
-                        <button
+                        <Button
                           onClick={openModel}
                           disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
                           type="submit"
-                          className="inline-flex items-center px-2 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                          className="text-white bg-blue-700 rounded-md border-0 font-semibold"
                         >
                           {ApiData?.orderType ===
                             MedexOrderType?.CORPORATE_AGREEMENT
                             ? "Credit Notes"
                             : "Refund Notes"}
-                        </button>
+                        </Button>
                       ) : null
                     ) : null}
 
@@ -3608,14 +3596,6 @@ const BillActionCenter = ({
           setOpen={setShowPopup}
           ApiData={ApiData}
         />
-      </div>
-      <div>
-        {/* <RefundReceiptPopup
-        open={refundReceiptShowPopup}
-        setOpen={setRefundReceiptShowPopup}
-        creditNoteData={creditNote} 
-        creditNoteID={creditNoteID}
-        /> */}
       </div>
       <div>
         <RefeundReceiptmodel

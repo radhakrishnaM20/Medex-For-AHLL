@@ -7,15 +7,22 @@ class Ratecards {
 
 
     //********************  Retail Ratecards start *************************/
-    rateCardSkuByText(
-        rateCardIds: any,
-        skuGroup: any,
-        skuSubGroup: any,
-        text: any
-    ) {
+    rateCardSkuByText(payload: any) {
+        const { ratecardIds, skuGroupId, skuSubGroupId, searchText, limit, sort, skip } = payload;
+        const params: any = new URLSearchParams();
+        // Append parameters only if they exist
+        if (ratecardIds) params.append("ratecardIds", ratecardIds);
+        if (skuGroupId) params.append("skuGroupId", skuGroupId);
+        if (skuSubGroupId) params.append("skuSubGroupId", skuSubGroupId);
+        if (searchText) params.append("searchText", searchText);
+        if (limit) params.append('limit', limit);
+        if (skip) params.append('skip', skip)
+        if (sort) params.append('sort', sort);
+        // Build the request URL with query parameters
+        const queryString = params.toString() ? `?${params.toString()}` : "";
         return axios({
             method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.skuByTextWithRateCard}?ratecardIds=${rateCardIds}&skuGroupId=${skuGroup}&skuSubGroupId=${skuSubGroup}&searchText=${text}`,
+            url: `${this.iamConfig.url}/${this.iamConfig.path.ratecards.skuByTextWithRateCard}${queryString}`,
         });
     }
 
@@ -73,18 +80,22 @@ class Ratecards {
     //********************  Retail Ratecards end *************************/
 
     //********************  Doctor Ratecards start *************************/
-    getDoctorsFromRatecardByText(rateCardIds: any, text: any, serviceType?: any) {
-        const filters: any = {}
-
-        if (rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
-        if (text) filters["searchText"] = text;
-        if (serviceType) filters["serviceType"] = serviceType;
-
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}`,
-            params: filters
-        });
+    async getDoctorsFromRatecardByText(rateCardIds: any, text: any, serviceType?: any) {
+        try {
+            const filters: any = {}
+    
+            if (rateCardIds) filters["doctorRateCardIds"] = rateCardIds;
+            if (text) filters["searchText"] = text;
+            if (serviceType) filters["serviceType"] = serviceType;
+    
+            return await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.consultationRatecards.searchDoctorByText}`,
+                params: filters
+            });
+        } catch (error: any) {
+            console.error(error);
+        }
     }
     //********************  Doctor Ratecards end *************************/
 
