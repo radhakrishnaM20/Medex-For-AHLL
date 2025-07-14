@@ -103,7 +103,7 @@ const ItemsList = ({
         const netValue = Number(
           (
             taxAmount
-              ? truncateToDecimals(Number(taxAmount),2)
+              ? truncateToDecimals(Number(taxAmount), 2)
               : 0) + (data?.price ? data.price : 0)
         );
         // debugger;
@@ -191,9 +191,16 @@ const ItemsList = ({
           } else {
             console.log(data, ApiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
 
-            data.taxAfterDiscount = Number((Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100));
-            data.priceAfterDiscount = Number(Number(data?.priceAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100));
-            data.totalAfterDiscount = Number((Number(data?.totalAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100)));
+            let objDiscValue: number = Number((100 - Number(data?.discountInfo?.discount)).toFixed(10));
+            data.taxAfterDiscount = Number(taxAmount) * objDiscValue;
+            data.taxAfterDiscount = Number(data.taxAfterDiscount / 100);
+            //Number((Number(taxAmount) * (100 - Number(data?.discountInfo?.discount))) / 100));
+            data.priceAfterDiscount = Number(data?.priceAfterDiscount) * objDiscValue;
+            data.priceAfterDiscount = Number(truncateToFixed(Number(data.priceAfterDiscount / 100), 2));
+            // Number(Number(data?.priceAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100));
+            data.totalAfterDiscount = Number(data?.totalAfterDiscount) * objDiscValue;
+            data.totalAfterDiscount = Number(truncateToFixed(Number(data.totalAfterDiscount / 100), 2));
+            // Number((Number(data?.totalAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100)));
             data.customerAmount = Number((Number(data?.totalAfterDiscount)));
           }
         }
@@ -318,7 +325,7 @@ const ItemsList = ({
         const netValue = Number(
           (
             taxAmount
-              ? truncateToDecimals(Number(taxAmount),2)
+              ? truncateToDecimals(Number(taxAmount), 2)
               : 0) + (data?.price ? data.price : 0)
         );
 
