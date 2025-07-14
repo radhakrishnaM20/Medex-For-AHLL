@@ -815,7 +815,7 @@ function ApplyDiscount({
   const getApprovers = async () => {
 
     setIsDiscountCleared(() => false)
-
+    setDiscountApprover(() => { });
     await discretionaryDiscountService.getDiscountGivenForThisMonth().then((res: any) => {
       res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount > 0 ?
         setTotalDiscretionaryDiscountGivenThisMonth(returnNumberInDecimal(res?.data?.getDiscretionaryDiscountRecordOfThisMonth?.[0]?.discount)) : setTotalDiscretionaryDiscountGivenThisMonth(0)
