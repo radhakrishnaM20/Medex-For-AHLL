@@ -144,7 +144,8 @@ const BillActionCenter = ({
   setCleardiscountButtonDisbale,
   setDiscountInfo,
   itemsFromRateCard,
-  setItemsFromRateCard
+  setItemsFromRateCard,
+  serviceWiseDiscount
 }: any) => {
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   const [billInstructions, setBillInstructions] = useState("");
@@ -1213,6 +1214,7 @@ const BillActionCenter = ({
         DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory ===
         DiscountApplyingAs.ServiceWise_Discount
       ) {
+        ApiData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
         ApiData.discountInfo.approverInfo = discountApprover;
         approvalLog = {
           sourceId: ApiData?.orderId,
@@ -2803,21 +2805,21 @@ const BillActionCenter = ({
     router.push(`${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/print/billInvoice?orderId=${orderId}&authToken=${exchangeToken}&facilityId=${facilityInfo.facilityId}`)
   };
 
-  console.log(((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && 
-  ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved 
-    && 
-    (Number(truncateToFixed(Number(ApiData?.agreementInfo?.sponsorshipPercent,2))) || Number(truncateToFixed(Number(ApiData?.discountInfo?.discountInfo?.discountValue),2)) === 100)))
+  console.log(((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) &&
+    ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved
+      &&
+      (Number(truncateToFixed(Number(ApiData?.agreementInfo?.sponsorshipPercent, 2))) || Number(truncateToFixed(Number(ApiData?.discountInfo?.discountInfo?.discountValue), 2)) === 100)))
     && tableItemData?.length > 0 && resetButtonDisable === false)
-  ||
-  ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
-    &&
-    (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
-    && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
-  ||
-  ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus === DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
-    (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
-    )))
-    && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)),"truncatedToFixedtruncatedToFixedtruncatedToFixed-truncatedToFixedtruncatedToFixed")
+    ||
+    ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
+      &&
+      (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
+      && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
+    ||
+    ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus === DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
+      (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
+      )))
+      && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)), "truncatedToFixedtruncatedToFixedtruncatedToFixed-truncatedToFixedtruncatedToFixed")
 
 
 
@@ -3346,21 +3348,21 @@ const BillActionCenter = ({
                       </div>
                     ) :
 
-                      (((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) && 
-                      ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved 
-                        && 
-                        (Number(truncateToFixed(Number(ApiData?.agreementInfo?.sponsorshipPercent,2))) || Number(truncateToFixed(Number(ApiData?.discountInfo?.discountInfo?.discountValue),2)) === 100)))
+                      (((ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW) &&
+                        ((ApiData?.discountInfo?.isApprovalRequired === false || !ApiData?.discountInfo?.isApprovalRequired) || (ApiData?.discountInfo?.discountStatus === DiscountStatus?.approved
+                          &&
+                          (Number(truncateToFixed(Number(ApiData?.agreementInfo?.sponsorshipPercent, 2))) || Number(truncateToFixed(Number(ApiData?.discountInfo?.discountInfo?.discountValue), 2)) === 100)))
                         && tableItemData?.length > 0 && resetButtonDisable === false)
-                      ||
-                      ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
-                        &&
-                        (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
-                        && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
-                      ||
-                      ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus === DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
-                        (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
-                        )))
-                        && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)))
+                        ||
+                        ((parseInt(ApiData?.discountInfo?.discountInfo?.discountValue) === 100 || parseInt(ApiData?.discountInfo?.discountInfo?.discount) === 100) && tableItemData?.length > 0
+                          &&
+                          (ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.ServiceWise_Discount)
+                          && ApiData?.discountInfo?.discountStatus === DiscountStatus.approved && (ApiData?.status === MedexOrderStatus.OPEN || ApiData?.status === MedexOrderStatus.NEW))
+                        ||
+                        ((tableItemData?.length === 1 && !ApiData?.discountInfo?.discountStatus === DiscountStatus?.rejected && (tableItemData?.[0]?.isWaivedOff === true ||
+                          (tableItemData?.some((cons: any) => cons?.itemType === Sku_Type?.CONSULTATION && cons?.totalAfterDiscount === 0)
+                          )))
+                          && (ApiData?.status === MedexOrderStatus?.OPEN || ApiData?.status === MedexOrderStatus?.NEW)))
                         ? (
                           <div>
                             {/* {console.log("ApiData3434", tableItemData, ApiData)} */}
