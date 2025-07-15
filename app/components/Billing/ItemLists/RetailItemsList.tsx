@@ -874,7 +874,7 @@ const RetailItemsList = ({
                       priority: 1
                     }
                   }
-                  items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount),2));
+                  items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount), 2));
                   items.discountInfo = discountInfo;
                 }
               }
@@ -895,7 +895,7 @@ const RetailItemsList = ({
                     priority: 1
                   }
                 }
-                items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount),2));
+                items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount), 2));
                 items.discountInfo = discountInfo;
               }
             }
@@ -944,7 +944,7 @@ const RetailItemsList = ({
                   priority: 1
                 }
               }
-              items.serviceWiseAmount = items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount),2));;
+              items.serviceWiseAmount = items.serviceWiseAmount = Number(truncateToDecimals(Number(objserviceWiseAmount), 2));;
               items.discountInfo = discountInfo;
             }
           } else {
@@ -1711,22 +1711,22 @@ const RetailItemsList = ({
                               </td>
                             </> : <>
                               {
-                                // serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE && serviceWiseDiscount?.discountMode?.toString()?.toUpperCase() === DiscountType?.PERCENTAGE ?
-                                //   <>
+                                serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ?
+                                  <>
                                 <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                   {contest?.discountInfo?.isDiscountApplicable ||
                                     (contest?.discountInfo?.discount > 0 &&
                                       contest?.discountInfo?.discountType) ? (
                                     <div className="flex">
                                       <p>
-                                        {truncateToDecimals(Number(contest?.serviceWiseAmount), 2)}{"₹"}
+                                        {truncateToDecimals(Number(contest?.serviceWiseAmount?contest?.serviceWiseAmount:0), 2)}{"₹"}
                                       </p>
                                     </div>
                                   ) : (
                                     "Not Applicable"
                                   )}
                                 </td>
-                                // </> : null
+                                 </> : null
                               }
                             </>
                           }
@@ -1771,7 +1771,7 @@ const RetailItemsList = ({
                                       contest?.discountInfo?.discountType) ? (
                                     <div className="flex">
                                       <p>
-                                        {Number(contest?.discountInfo?.discount) ? truncateToDecimals(Number(contest?.discountInfo?.discount), 2) : 0}
+                                        {Number(contest?.discountInfo?.discount) ? truncateToDecimals(Number(contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0), 2) : 0}
                                         {contest?.discountInfo?.discountType ===
                                           DiscountType.PERCENTAGE
                                           ? "%"
