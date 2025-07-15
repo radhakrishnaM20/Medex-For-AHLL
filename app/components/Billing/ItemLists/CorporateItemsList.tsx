@@ -859,20 +859,20 @@ const CorporateItemsList = ({
 
                           <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                             {contest?.netValue
-                              ? 
-                              truncateToDecimals(Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100),2)
+                              ?
+                              truncateToDecimals(Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100), 2)
                               // isFloat(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)
                               //   ? Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toFixed(2)
                               //   : parseFloat((contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toString()) + '.00'
                               : "--"
-                              }
-                              (
+                            }
+                            (
                             {contest?.discountInfo?.isDiscountApplicable ||
                               (contest?.discountInfo?.discount > 0 &&
                                 contest?.discountInfo?.discountType) ? (
                               <div className="flex">
                                 <p>
-                                  {truncateToFixed(Number(contest?.discountInfo?.discount), 2)}
+                                  {truncateToFixed(Number(contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0), 2)}
                                   {contest?.discountInfo?.discountType ===
                                     DiscountType.PERCENTAGE
                                     ? "%"
