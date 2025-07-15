@@ -501,3 +501,116 @@ a:hover #iconWrapper {
     border-bottom-left-radius: 0px !important;
     border-bottom-right-radius: 0px !important;
 }
+
+.ProseMirror {
+    min-height: 170px; /* minimum editable height */
+    padding: 1rem;
+    overflow-y: scroll;
+}
+
+
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid #ccc;
+  padding: 8px;
+}
+
+.ProseMirror th {
+  background-color: #f7f7f7;
+}
+
+.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ProseMirror blockquote {
+  border-left: 4px solid #ccc;
+  padding-left: 1rem;
+  color: #666;
+  font-style: italic;
+  margin: 1rem 0;
+}
+
+.ProseMirror a {
+  color: #1677ff;
+  text-decoration: underline;
+}
+
+.ProseMirror h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 1.2rem 0 0.8rem;
+}
+
+.ProseMirror h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 1.1rem 0 0.7rem;
+}
+
+.ProseMirror h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 1rem 0 0.6rem;
+}
+
+.ProseMirror h4 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin: 0.9rem 0 0.5rem;
+}
+
+.ProseMirror h5 {
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin: 0.8rem 0 0.4rem;
+}
+
+.ProseMirror h6 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0.7rem 0 0.3rem;
+  color: #444;
+}
+
+.ProseMirror p {
+  margin-bottom: 0.75rem;
+}
+
+
+.tiptap-table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tiptap-table th,
+.tiptap-table td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  position: relative;
+}
+
+.tiptap-table .column-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: #1d4ed8;
+  cursor: col-resize;
+  user-select: none;
+}

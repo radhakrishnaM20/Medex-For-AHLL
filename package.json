@@ -1,10 +1,15 @@
 {
   "dependencies": {
+    "@tiptap/extension-blockquote": "^2.26.1",
+    "@tiptap/extension-bullet-list": "^2.26.1",
+    "@tiptap/extension-character-count": "^2.0.3",
+    "@tiptap/extension-link": "^2.26.1",
+    "@tiptap/extension-list-item": "^2.26.1",
+    "@tiptap/extension-text-align": "^2.26.1",
     "dayjs": "^1.11.9",
     "pdfkit": "^0.13.0"
   },
   "devDependencies": {
     "@types/pdfkit": "^0.12.11"
   }
-  
 }

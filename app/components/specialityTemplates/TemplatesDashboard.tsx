@@ -1,223 +1,486 @@
-//@ts-nocheck
-
-import React from "react";
-import { useState, useEffect } from "react";
-import { ahllServiceTypes } from "../../models/MedexOrder";
-import skuservice from "../../services/sku.service";
-import ordersService from "../../services/orders.service";
+import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
+import { Button, DatePicker, Pagination, PaginationProps, Select, TableColumnsType, Tooltip } from "antd";
+import { SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
-import EditTemplateModal from "./EditTemplateModal";
-import Loader from "../../components/Billing/Loader";
-import { DatePicker, Button } from "antd";
-import "antd/dist/antd.css";
-import NProgress from "nprogress";
-import { dateNew } from "../Billing/ReUsableFunctions";
-import { useAppSelector } from "../../redux/hooks";
-import iamService from "../../services/iam.service";
-import Pagination from "../Billing/Pagination";
-import { paginateIndex } from "../Billing/ReUsableFunctions";
-import { PREFERENCE_TYPES } from "../../constants";
-import 'moment-timezone';
 
+import { disableFutureDates, getDirtyValues } from "../../utilities/commons";
+import DataTable from "../../common/DataTable/DataTableComponent";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
+
+import "antd/dist/antd.css";
+import iamService from "../../services/iam.service";
+
+const filters = {
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  inputSearch: "",
+  orderType: null,
+  selectType: null,
+  myOrders: true,
+};
+
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
+    case "orderType":
+      return { ...state, orderType: action.value };
+    case "myOrders":
+      return { ...state, myOrders: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
+const { Option } = Select;
 const { RangePicker } = DatePicker;
 
-let totalOrderscount = 0;
-
 const TemplatesDashboard = () => {
-  class Constants {
-    static FIRSTPAGE = "firstPage";
-    static NEXTPAGE = "nextPage";
-    static PREVIOUSPAGE = "previousPage";
-    static LASTPAGE = "lastPage";
-    static ITEMS_PER_PAGE = 10;
-  }
-  const DEFAULT_DATE_RANGE: any = [
-    moment.tz("Asia/Kolkata").startOf('day'),
-    moment.tz("Asia/Kolkata").endOf('day')
-  ];
-  const [openCalendar, setOpenCalendar] = useState<boolean>(false);
+  // class Constants {
+  //   static FIRSTPAGE = "firstPage";
+  //   static NEXTPAGE = "nextPage";
+  //   static PREVIOUSPAGE = "previousPage";
+  //   static LASTPAGE = "lastPage";
+  //   static ITEMS_PER_PAGE = 10;
+  // }
+  // const DEFAULT_DATE_RANGE: any = [
+  //   moment.tz("Asia/Kolkata").startOf('day'),
+  //   moment.tz("Asia/Kolkata").endOf('day')
+  // ];
 
-  const [templateList, setTemplateList] = useState<any>();
-  const [templateListByDept, setTemplateListByDeptId] = useState([]);
-  const [templateInfo, setTemplateInfo] = useState<any>();
-  const [loading, setLoading] = useState(false);
-  const [showModal, setShowModal] = useState<any>(false);
-  const [filteredList, setFilteredList] = useState([]);
-  const [deptVal, setDeptVal] = useState("");
-  const [departmentsList, setDepartmentsList] = useState([]);
-  const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [disablePrevious, setDisablePrevious] = useState(false);
-  const [disableNext, setDisableNext] = useState(false);
-  const [postPerPage, setPostPerPage] = useState(10);
+  // const [openCalendar, setOpenCalendar] = useState<boolean>(false);
 
-  const [dateFilters, setDateFilters] = useState<any>({
-    from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
-    to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
-  });
-  // console.log("dateFiltersdateFilters1",dateFilters)
+  // const [templateList, setTemplateList] = useState<any>();
+  // const [templateListByDept, setTemplateListByDeptId] = useState([]);
+  // const [templateInfo, setTemplateInfo] = useState<any>();
+  // const [loading, setLoading] = useState(false);
+  // const [showModal, setShowModal] = useState<any>(false);
+  // const [filteredList, setFilteredList] = useState([]);
+  // const [deptVal, setDeptVal] = useState("");
+  // const [departmentsList, setDepartmentsList] = useState([]);
+  // const [displayOrderDetails, setDisplayOrderDetails] = useState([]);
+  // const [currentPage, setCurrentPage] = useState(1);
+  // const [disablePrevious, setDisablePrevious] = useState(false);
+  // const [disableNext, setDisableNext] = useState(false);
+  // const [postPerPage, setPostPerPage] = useState(10);
 
-  const [selectedDateRanges, setSelectedDateRanges] =
-    useState<any>(DEFAULT_DATE_RANGE);
+  // const [dateFilters, setDateFilters] = useState<any>({
+  //   from: moment.tz(DEFAULT_DATE_RANGE[0], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").startOf('day').unix(),//DEFAULT_DATE_RANGE[0].unix(),
+  //   to: moment.tz(DEFAULT_DATE_RANGE[1], "YYYY-MM-DD HH:mm:ss", "Asia/Kolkata").endOf('day').unix(), //DEFAULT_DATE_RANGE[1].unix(),
+  // });
+  // // console.log("dateFiltersdateFilters1",dateFilters)
 
-  const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+  // const [selectedDateRanges, setSelectedDateRanges] =
+  //   useState<any>(DEFAULT_DATE_RANGE);
 
-  useEffect(() => {
-    if (userPreferences) {
-      getAhllAppScopes();
-    }
-  }, [userPreferences]);
-  const getAhllAppScopes = async () => {
+  // const loggedInUser: any = useAppSelector((state) => state.loggedInUserInfo);
+  // const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+  // const userPreferences: any = useAppSelector(
+  //   (state: any) => state.preferences
+  // );
 
-    if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
-    }
+  // useEffect(() => {
+  //   if (userPreferences) {
+  //     getAhllAppScopes();
+  //   }
+  // }, [userPreferences]);
+  // const getAhllAppScopes = async () => {
 
-  };
-  const editTemplateHandler = (template: any) => {
-    setShowModal(true);
-    setTemplateInfo(template);
-  };
-  const onDateChange = (dates: any, dateStrings: any) => {
-    setSelectedDateRanges(dates);
-    if (!dates) {
-      setOpenCalendar(false);
-      setDateFilters({});
-    }
-  };
-  const addDateFilter = () => {
-    const dates = selectedDateRanges;
-    if (dates && dates.length === 2) {
-      const dateFilters = {
-        from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
-        to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
-      };
-      setDateFilters(dateFilters);
-    } else {
-      setDateFilters({});
-    }
-    setOpenCalendar(false);
-  };
+  //   if (userPreferences?.length > 0) {
+  //     let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
+  //     setOneHubUserPreferences(preferneces)
+  //   }
 
-  const onDaterangeCancel = () => {
-    setOpenCalendar(false);
-    // setting api last used date ranges in calendar UI accordingly
-    if (!dateFilters.from || !dateFilters.to) {
-      setSelectedDateRanges(null);
-    } else {
-      setSelectedDateRanges([
-        moment(dateFilters.from * 1000),
-        moment(dateFilters.to * 1000),
-      ]);
-    }
-  };
+  // };
+  // const editTemplateHandler = (template: any) => {
+  //   setShowModal(true);
+  //   setTemplateInfo(template);
+  // };
+  // const onDateChange = (dates: any, dateStrings: any) => {
+  //   setSelectedDateRanges(dates);
+  //   if (!dates) {
+  //     setOpenCalendar(false);
+  //     setDateFilters({});
+  //   }
+  // };
+  // const addDateFilter = () => {
+  //   const dates = selectedDateRanges;
+  //   if (dates && dates.length === 2) {
+  //     const dateFilters = {
+  //       from: moment.unix(dates[0] / 1000).tz('Asia/Kolkata').startOf('day').unix(),
+  //       to: moment.unix(dates[1] / 1000).tz('Asia/Kolkata').endOf('day').unix(),
+  //     };
+  //     setDateFilters(dateFilters);
+  //   } else {
+  //     setDateFilters({});
+  //   }
+  //   setOpenCalendar(false);
+  // };
 
-  const filterDepartmentHandler = (e: any) => {
-    setDeptVal(e.target.value);
-    if (e.target.value != "") {
-      const tempByDept = templateList?.filter(
-        (template: any) =>
-          e.target.value === template?.departmentInfo?.departmentId
-      );
-      setTemplateListByDeptId(tempByDept);
-      setDisplayOrderDetails(tempByDept);
-    } else {
-      setTemplateListByDeptId(templateList);
-      setDisplayOrderDetails(templateList);
-    }
-  };
+  // const onDaterangeCancel = () => {
+  //   setOpenCalendar(false);
+  //   // setting api last used date ranges in calendar UI accordingly
+  //   if (!dateFilters.from || !dateFilters.to) {
+  //     setSelectedDateRanges(null);
+  //   } else {
+  //     setSelectedDateRanges([
+  //       moment(dateFilters.from * 1000),
+  //       moment(dateFilters.to * 1000),
+  //     ]);
+  //   }
+  // };
 
-  const currentPost = paginateIndex(
-    currentPage,
-    postPerPage,
-    displayOrderDetails
-  );
+  // const filterDepartmentHandler = (e: any) => {
+  //   setDeptVal(e.target.value);
+  //   if (e.target.value != "") {
+  //     const tempByDept = templateList?.filter(
+  //       (template: any) =>
+  //         e.target.value === template?.departmentInfo?.departmentId
+  //     );
+  //     setTemplateListByDeptId(tempByDept);
+  //     setDisplayOrderDetails(tempByDept);
+  //   } else {
+  //     setTemplateListByDeptId(templateList);
+  //     setDisplayOrderDetails(templateList);
+  //   }
+  // };
 
-  const paginate = (pageNumber: number) => {
-    setCurrentPage(pageNumber),
-      setDisablePrevious(false),
-      setDisableNext(false),
-      pageNumber * postPerPage >= totalOrderscount
-        ? setDisableNext(true)
-        : setDisableNext(false),
-      pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
-    //orderDataByFilter.length
-  };
+  // const currentPost = paginateIndex(
+  //   currentPage,
+  //   postPerPage,
+  //   displayOrderDetails
+  // );
 
-  let indexOfLastPost = currentPage * postPerPage;
-  let indexOfFirstPost = indexOfLastPost - postPerPage;
-  let currentPostInPage = displayOrderDetails?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
+  // const paginate = (pageNumber: number) => {
+  //   setCurrentPage(pageNumber),
+  //     setDisablePrevious(false),
+  //     setDisableNext(false),
+  //     pageNumber * postPerPage >= totalOrderscount
+  //       ? setDisableNext(true)
+  //       : setDisableNext(false),
+  //     pageNumber <= 1 ? setDisablePrevious(true) : setDisablePrevious(false);
+  //   //orderDataByFilter.length
+  // };
 
-  const getTemplate = async () => {
-    setLoading(true)
-    let filters: any = {};
+  // let indexOfLastPost = currentPage * postPerPage;
+  // let indexOfFirstPost = indexOfLastPost - postPerPage;
+  // let currentPostInPage = displayOrderDetails?.slice(
+  //   indexOfFirstPost,
+  //   indexOfLastPost
+  // );
 
-    filters["startepoch"] = dateFilters?.from;
-    filters["endepoch"] = dateFilters?.to;
-    // filters["facilityId"] =
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+  // const getTemplate = async () => {
+  //   setLoading(true)
+  //   let filters: any = {};
 
-    Promise.all([await ordersService.getTemplatesList(filters)])
-      .then(([res]: any) => {
-        NProgress.done();
-        setTemplateList(res?.data?.templates);
-        setTemplateListByDeptId(res?.data?.templates);
-        setDisplayOrderDetails(res?.data?.templates);
-        setLoading(false)
-      })
-      
-      .catch((err) => {
-        NProgress.done();
-        const message = `Error Fetching Fulfillmets`;
-        // toast.error(message);
-      });
-  };
+  //   filters["startepoch"] = dateFilters?.from;
+  //   filters["endepoch"] = dateFilters?.to;
+  //   // filters["facilityId"] =
+  //   //   loggedInUser?.decodedTokenInfo?.facility?.facilityId;
 
-  const getDepartmentsList = async () => {
-    let deptList = [];
-    await iamService.getDepartmentsList().then((res: any) => {
-      // setAllDepartmentsList(res?.departments)
-      res?.data?.departments?.map((department: any) => {
-        // if (
-        //   department?.departmentName?.toLowerCase().includes("radiology") ||
-        //   department?.departmentName?.toLowerCase().includes("cardiology")
-        // ) {
-        deptList.push(department);
-        // console.log("deptName", departmentsList);
-        // }
-      });
-      // setDepartmentsList(deptList);
-      setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
+  //   Promise.all([await ordersService.getTemplatesList(filters)])
+  //     .then(([res]: any) => {
+  //       NProgress.done();
+  //       setTemplateList(res?.data?.templates);
+  //       setTemplateListByDeptId(res?.data?.templates);
+  //       setDisplayOrderDetails(res?.data?.templates);
+  //       setLoading(false)
+  //     })
 
-    });
-    totalOrderscount = departmentsList?.length;
-  };
-  useEffect(() => {
-    getTemplate();
-    // filterDepartmentHandler()
-  }, [dateFilters, loggedInUser]);
+  //     .catch((err) => {
+  //       NProgress.done();
+  //       const message = `Error Fetching Fulfillmets`;
+  //       // toast.error(message);
+  //     });
+  // };
+
+  // const getDepartmentsList = async () => {
+  //   let deptList = [];
+  //   await iamService.getDepartmentsList().then((res: any) => {
+  //     // setAllDepartmentsList(res?.departments)
+  //     res?.data?.departments?.map((department: any) => {
+  //       // if (
+  //       //   department?.departmentName?.toLowerCase().includes("radiology") ||
+  //       //   department?.departmentName?.toLowerCase().includes("cardiology")
+  //       // ) {
+  //       deptList.push(department);
+  //       // console.log("deptName", departmentsList);
+  //       // }
+  //     });
+  //     // setDepartmentsList(deptList);
+  //     setDepartmentsList(deptList.sort((a: any, b: any) => a?.departmentName.localeCompare(b?.departmentName)));
+
+  //   });
+  //   totalOrderscount = departmentsList?.length;
+  // };
+  // useEffect(() => {
+  //   getTemplate();
+  //   // filterDepartmentHandler()
+  // }, [dateFilters, loggedInUser]);
+  // useEffect(() => {
+  //   getDepartmentsList();
+  // }, [loggedInUser]);
+
+  // const resetFiltersHandler = () => {
+  //   setTemplateListByDeptId(templateList);
+  //   setDeptVal("");
+  //   location.reload();
+  // };
+
+  const router: NextRouter = useRouter();
+  // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
+  // component variables
+  const [templatesList, setTemplatesList] = useState<any[]>([]);
+  const [orderScopes, setOrderScopes] = useState<any>(false);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [departmentsList, setDepartmentsList] = useState<any[]>([]);
+
+  // side-effects
   useEffect(() => {
     getDepartmentsList();
-  }, [loggedInUser]);
+  },[]);
 
-  const resetFiltersHandler = () => {
-    setTemplateListByDeptId(templateList);
-    setDeptVal("");
-    location.reload();
+  async function getDepartmentsList() {
+    const response: any = await iamService.getDepartmentsList();
+    const departments: any[] = response?.data?.departments || [];
+    setDepartmentsList(departments);
   };
 
+  const columns: TableColumnsType<any> = [
+    { key: "key", title: "S.No", dataIndex: "key" },
+    { key: "templateName", title: "Template Name", dataIndex: "templateName" },
+    { key: "departmentName", title: "Department", dataIndex: "departmentName" },
+    { key: "createdAt", title: "Created At", dataIndex: "createdAt" },
+    { key: "templateId", title: "Actions", dataIndex: "templateId" },
+  ];
+
+  function templateHeader() {
+    return (
+      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+        <div
+          id="billingHeader"
+          className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
+        >
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="rangePicker"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Date
+            </label>
+            <RangePicker
+              id="rangePicker"
+              className="rounded-md hover:border-green-200 w-60"
+              disabledDate={disableFutureDates}
+              ranges={{
+                Today: [
+                  moment()
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "Last Week": [
+                  moment()
+                    .subtract(6, "days")
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "This Month": [
+                  moment()
+                    .startOf("month")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("month")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+              }}
+              format={"DD/MM/YYYY"}
+              placeholder={["Start Date", "End Date"]}
+              open={datePanel}
+              value={filterState.dateRange}
+              onChange={(e: any) =>
+                filterDispatch({ type: "dateRange", value: e })
+              }
+              onOpenChange={(e: any) => setDatePanel(true)}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={(e: any) => setDatePanel(false)}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={(e: any) => {
+                        setDatePanel(false);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="orderType"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Department
+            </label>
+            <Select
+              id="orderType"
+              size="middle"
+              value={filterState.orderType}
+              allowClear
+              popupClassName="overflow-x-auto"
+              placeholder="Select Department"
+              onChange={(e: any) =>
+                filterDispatch({
+                  type: "orderType",
+                  value: e === undefined ? null : e,
+                })
+              }
+              onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
+              style={{ width: "200px" }}
+              className="rounded-md shadow-sm text-sm hover:border-green-200"
+            >
+              {[
+                {
+                  label: "Retail",
+                  value: "retail",
+                  color: "oklch(71.5% 0.143 215.221)",
+                },
+                {
+                  label: "Corporate",
+                  value: "corporate_agreement",
+                  color: "oklch(76.9% 0.188 70.08)",
+                },
+              ].map((item) => (
+                <Option
+                  label={item.label}
+                  value={item.value}
+                  key={item.label}
+                  className="flex items-center"
+                >
+                  <Tooltip title={item.label}>
+                    <div className="flex items-center w-max space-x-2">
+                      <span
+                        className={`h-2 w-2 rounded-md`}
+                        style={{ backgroundColor: item.color }}
+                      ></span>
+                      <span>{item.label}</span>
+                    </div>
+                  </Tooltip>
+                </Option>
+              ))}
+            </Select>
+          </div>
+          <Tooltip title="Search" placement="bottom">
+            <Button
+              // onClick={() => searchFilter()}
+              className="flex justify-center items-center rounded-md mt-5"
+              icon={<SearchIcon width={20} height={20} />}
+            ></Button>
+          </Tooltip>
+          {getDirtyValues(filters, filterState) && (
+            <Button
+              // onClick={() => clearFilters()}
+              className="flex justify-center items-center rounded-md mt-5"
+              icon={<XIcon width={20} height={20} />}
+            ></Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+
+  function templateFooter() {
+    return (
+      <div className="bg-[#B8CFB5] p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          // onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    )
+  }
 
   return (
-    <div>
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
+    <div className="p-2 h-full flex flex-col gap-2 bg-white">
+      <div className="flex gap-2 justify-end">
+        <Button className="bg-green-700 border-green-700 text-white font-semibold rounded-md" onClick={() => router.push(`/specialityTemplates/add`)}>Add Template</Button>
+        <Button className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">Map Templates</Button>
+        <Button className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">View Mapped Templates</Button>
+      </div>
+      <DataTable
+        title={templateHeader}
+        footer={templateFooter}
+        id="billingTable"
+        scrollY={window.innerHeight - 240}
+        styles={{ height: "calc(100vh - 156px)" }}
+        className="rounded-md h-inherit"
+        emptyText="No Templates Found"
+        loading={false}
+        rowKey={"templateId"}
+        dataSource={templatesList}
+        columns={columns}
+      />
+      {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
         <div className="py-2 align-middle sm:px-6 lg:px-8">
           <div className="p-2 bg-surface">
             <div className="flex ml-2 mb-2">
@@ -312,7 +575,8 @@ const TemplatesDashboard = () => {
                 <a
                   className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
               hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
-                  href="/billing/CkEditor"
+                  // href="/billing/CkEditor"
+                  href="/specialityTemplates/add"
                 >
                   Add Template
                 </a>
@@ -519,7 +783,7 @@ const TemplatesDashboard = () => {
         templateInfo={templateInfo}
         setTemplateInfo={setTemplateInfo}
         getTemplate={getTemplate}
-      />
+      /> */}
     </div>
   );
 };
