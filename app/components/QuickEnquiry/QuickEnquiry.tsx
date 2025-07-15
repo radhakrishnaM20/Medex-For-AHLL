@@ -943,6 +943,7 @@ function QuickEnquiry() {
     }
 
     const agreementSelectionhandler = async (agreement: any) => {
+       
         setShown(() => false);
         console.log(agreement, "agreementInfoagreementInfo");
         setLoader(true)
@@ -972,6 +973,7 @@ function QuickEnquiry() {
         const getPackages = await sponsorsService.getPackagesByAgreementId(
             agreement?.agreementId
         );
+        debugger;
         let agreementInfo = {
             agreementId: agreement?.agreementId,
             agreementName: agreement?.agreementName,
@@ -1097,7 +1099,7 @@ function QuickEnquiry() {
             packageCategory: skuInclusion?.package?.packageCategory,
             capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId ? skuInclusion?.package?.capAppointmentPackageId : null,
             sponsorshipInfo: {
-                sponsorshipPercent: selectedAgreement?.from && selectedAgreement?.from === 'dependentCollection' ? selectedAgreement?.dependentAgreementPercentage : selectedAgreement?.sponsershipPercentage,
+                sponsorship: selectedAgreement?.from && selectedAgreement?.from === 'dependentCollection' ? selectedAgreement?.dependentAgreementPercentage : selectedAgreement?.sponsorshipPercent,
             },
             chargeHeadInfo: {
                 chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
