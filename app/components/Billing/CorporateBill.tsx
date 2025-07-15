@@ -2031,6 +2031,7 @@ const CorporateBill = () => {
                 discountInfo={discountInfo}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           )}
