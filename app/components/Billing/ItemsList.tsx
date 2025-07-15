@@ -191,7 +191,7 @@ const ItemsList = ({
             data.discountInfo = discountInfo;
 
           } else {
-            debugger;
+            // debugger;
             console.log(data, ApiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
 
             let objDiscValue: number = Number((100 - Number(data?.discountInfo?.discount)).toFixed(10));
