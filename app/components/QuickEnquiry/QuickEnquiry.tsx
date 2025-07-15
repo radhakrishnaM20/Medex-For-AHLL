@@ -953,7 +953,7 @@ function QuickEnquiry() {
             ...selectedAgreement,
             agreementId: agreement?.agreementId,
             agreementName: agreement?.agreementName,
-            sponsorshipPercent: agreement?.sponsershipPercentage ? agreement?.sponsershipPercentage : 0,
+            sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
             effectiveFrom: agreement?.effectiveFrom,
             effectiveTo: agreement?.effectiveTo,
             supportingDocuments: agreement?.documents,
@@ -978,7 +978,7 @@ function QuickEnquiry() {
             effectiveFrom: agreement?.effectiveFrom,
             effectiveTo: agreement?.effectiveTo,
             instructionsForBilling: agreement?.instructionsForBilling,
-            sponsorshipPercent: agreement?.sponsershipPercentage,
+            sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
             supportingDocuments: agreement?.documents,
             isActive: agreement?.isActive
         };
@@ -1097,7 +1097,7 @@ function QuickEnquiry() {
             packageCategory: skuInclusion?.package?.packageCategory,
             capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId ? skuInclusion?.package?.capAppointmentPackageId : null,
             sponsorshipInfo: {
-                sponsorship: selectedAgreement?.sponsorshipPercent,
+                sponsorshipPercent: selectedAgreement?.from && selectedAgreement?.from === 'dependentCollection' ? selectedAgreement?.dependentAgreementPercentage : selectedAgreement?.sponsershipPercentage,
             },
             chargeHeadInfo: {
                 chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
