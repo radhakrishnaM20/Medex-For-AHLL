@@ -64,6 +64,7 @@ import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
 import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
+import { truncate } from "lodash";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
@@ -1652,16 +1653,18 @@ const RetailBill = () => {
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
-            Number(truncateToFixed(Number((tableItemData?.reduce(function (
-              accumulator: any,
-              item: any
-            ) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount);
-            },
-              0)))) * 100, 2);
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`;
+        let objCheckOutAmount: number = (tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          // debugger;
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        },
+          0));
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+          Number(truncateToFixed(objCheckOutAmount * 100, 2));
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1820,6 +1823,7 @@ const RetailBill = () => {
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
@@ -1843,7 +1847,7 @@ const RetailBill = () => {
         ) {
           return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0)) * 100), 2));
+          0))), 2)) * 100;
 
       let checkout = paymentOrderCreate;
 

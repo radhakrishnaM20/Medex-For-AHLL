@@ -83,7 +83,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
                     ?.length ? (
                       <Tooltip placement="right" title={feedbackType?.id} className="capitalise">
                         <img
-                          className="h-auto w-auto mt-1"
+                          className="h-6 w-6 mt-1"
                           src={feedbackType?.src}
                           alt="AHLL"
                         />
