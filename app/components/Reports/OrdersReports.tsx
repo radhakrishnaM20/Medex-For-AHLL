@@ -1586,7 +1586,7 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {customReports.some((item: any) => item.label === reportName) &&
+              {customReports?.some((item: any) => item.label === reportName) &&
               facilitySelected?.length > 0 &&
               dateParamField ? (
                 loading ? (
@@ -1600,9 +1600,9 @@ function OrdersReports() {
                       >
                         Generate{" "}
                         {
-                          customReports.find(
-                            (item: any) => item.label === reportName
-                          ).label
+                          customReports?.find(
+                            (item: any) => item?.label === reportName
+                          )?.label
                         }
                       </button>
                     </div>
