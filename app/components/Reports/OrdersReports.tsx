@@ -1586,7 +1586,7 @@ function OrdersReports() {
                   </>
                 )
               ) : null}
-              {customReports.some((item: any) => item.label === reportName) &&
+              {customReports?.some((item: any) => item.label === reportName) &&
               facilitySelected?.length > 0 &&
               dateParamField ? (
                 loading ? (
@@ -1600,9 +1600,9 @@ function OrdersReports() {
                       >
                         Generate{" "}
                         {
-                          customReports.find(
-                            (item: any) => item.label === reportName
-                          ).label
+                          customReports?.find(
+                            (item: any) => item?.label === reportName
+                          )?.label
                         }
                       </button>
                     </div>
@@ -1621,12 +1621,13 @@ function OrdersReports() {
                         onClick={generateReportSummary}
                         className="h-10 ml-10 bg-transparent hover:bg-primary-500 mr-1 text-primary-700 font-semibold hover:text-white py-1 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
                       >
-                        Generate{" "}
+                        Generate {reportName === DailySUmmaryReport ? "Summary" : "Resources"} Report
+                        {/* Generate{" "}
                         {
-                          customReports.find(
-                            (item: any) => item.label === reportName
-                          ).label
-                        }
+                          customReports?.find(
+                            (item: any) => item?.label === reportName
+                          )?.label
+                        } */}
                       </button>
                     </div>
                   </>
