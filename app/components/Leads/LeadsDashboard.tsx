@@ -1144,7 +1144,7 @@ function LeadsDashboard(medexUid: any) {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [rawLeads, setRawLeads] = useState<any[]>([]);
   const [leadsList, setLeadsList] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [viewLead, setViewLead] = useState<any>(null);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [filterState, filterDispatch] = useReducer(
@@ -1202,7 +1202,7 @@ function LeadsDashboard(medexUid: any) {
   // side-effects
   useEffect(() => {
     getLeadsScopes();
-    debouncedFetchProducts({from: moment(filters.dateRange[0]).unix(), to: moment(filters.dateRange[1]).unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
+    debouncedFetchProducts({from: moment(filters.dateRange[0]).startOf('day').unix(), to: moment(filters.dateRange[1]).endOf('day').unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
   }, []);
 
   function convertResponseToTableObj(data: any[]): any {
@@ -1246,14 +1246,14 @@ function LeadsDashboard(medexUid: any) {
         payload = {
           limit: paginationState.pageSize,
           page: paginationState.currentPage,
-          from: moment(dateRange[0]).unix(),
-          to: moment(dateRange[1]).unix(),
+          from: moment(dateRange[0]).startOf('day').unix(),
+          to: moment(dateRange[1]).endOf('day').unix(),
           billType: selectType,
         };
       } else {
         payload = {
-          from: moment(filters.dateRange[0]).unix(),
-          to: moment(filters.dateRange[1]).unix(),
+          from: moment(filters.dateRange[0]).startOf('day').unix(),
+          to: moment(filters.dateRange[1]).endOf('day').unix(),
           limit: paginationState.pageSize,
           page: paginationState.currentPage,
         };
@@ -1266,7 +1266,7 @@ function LeadsDashboard(medexUid: any) {
       filterDispatch({});
       paginationDispatch({});
       setLoading(true);
-      debouncedFetchProducts({ from: moment(filters.dateRange[0]).unix(), to: moment(filters.dateRange[1]).unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
+      debouncedFetchProducts({ from: moment(filters.dateRange[0]).startOf('day').unix(), to: moment(filters.dateRange[1]).endOf('day').unix(), limit: paginationState.pageSize, page: paginationState.currentPage });
     }
 
   function leadHeader() {
@@ -1385,13 +1385,13 @@ function LeadsDashboard(medexUid: any) {
           payload = {
             limit: pageSize,
             page: page,
-            from: moment(dateRange[0]).unix(),
-            to: moment(dateRange[1]).unix(),
+            from: moment(dateRange[0]).startOf('day').unix(),
+            to: moment(dateRange[1]).endOf('day').unix(),
             billType: selectType,
           };
         } else {
-          payload = { from: moment(filters.dateRange[0]).unix(),
-            to: moment(filters.dateRange[1]).unix(), page: page, limit: pageSize };
+          payload = { from: moment(filters.dateRange[0]).startOf('day').unix(),
+            to: moment(filters.dateRange[1]).endOf('day').unix(), page: page, limit: pageSize };
         }
         setLoading(true);
         debouncedFetchProducts(payload);
