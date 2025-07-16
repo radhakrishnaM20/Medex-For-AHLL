@@ -1182,6 +1182,11 @@ function LeadsDashboard(medexUid: any) {
     { key: "leadDate", title: "Lead Date and Time", dataIndex: "leadDate", render(value, record, index) {
       return <div className="w-44">{formatUnixToDDMMYYYYWithTime(value)}</div>
     }, },
+    {
+      key: "leadSource", title: "Lead Source", dataIndex: "leadSource", render(value, record, index) {
+        return <div className="w-44">{value}</div>
+      },
+    },
     { key: "status", title: "Status", dataIndex: "status", fixed: "right", render(value, record, index) {
       if (value === 'CREATED') {
         return <Badge text={"Created"} color="green" className="bg-green-50 border-green-500 rounded-md px-2 border-2" />;
@@ -1216,6 +1221,7 @@ function LeadsDashboard(medexUid: any) {
         mobileNumber: item.customerInfo?.phone || '--',
         emailId: item?.customerInfo?.email || "--",
         leadDoctor: item?.additionalInfo?.careProviderInfo?.fullName || "--",
+        leadSource: item?.leadSource || "--",
         leadDate: item?.preferedTime || null,
         status: item?.leadStatus
       };
