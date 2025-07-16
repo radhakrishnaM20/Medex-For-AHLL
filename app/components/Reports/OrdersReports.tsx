@@ -1623,9 +1623,9 @@ function OrdersReports() {
                       >
                         Generate{" "}
                         {
-                          customReports.find(
-                            (item: any) => item.label === reportName
-                          ).label
+                          customReports?.find(
+                            (item: any) => item?.label === reportName
+                          )?.label
                         }
                       </button>
                     </div>
