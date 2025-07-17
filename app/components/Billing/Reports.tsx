@@ -33,7 +33,7 @@ const Reports = ({ medexUser }: any) => {
 
   const generateReportHandler = async (reportData: any) => {
     setOpenModal(() => true);
-    if (!reportData?.reportUrl) {
+    if (!reportData?.reportUrl || reportData?.reportUrl === '') {
       let objData = [{
         fulfillmentDisplayId: reportData?.reportRefId, reportType: reportData?.reportType
       }]
@@ -191,14 +191,14 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.providerInfo?.doctorName}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ? null :
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ? null :
                                     <>
                                       <button className=" text-xs bg-primary-500 mr-4 font-semibold text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, true)}>With Header</button>
                                       <button className="text-xs bg-red-500  font-semibold text-white py-1 px-2 border border-red-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, false)}>Without Header</button>
                                     </>
                                   }
 
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ?
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ?
                                     <a
                                       rel="noreferrer"
                                       // href={(contest?.reportUrl !== null && contest?.reportUrl !== undefined && !contest?.reportUrl) ? contest?.reportUrl : null}

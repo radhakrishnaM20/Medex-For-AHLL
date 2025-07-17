@@ -93,7 +93,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -402,8 +402,8 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
-        apiSchemaFormat.billDateInfo=medexOrder?.billDateInfo;
-        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountMode }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -1004,11 +1004,13 @@ const RetailBill = () => {
 
 
     if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (apiSchemaData.status == MedexOrderStatus.NEW ||
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
+      apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       apiSchemaData.discountInfo.approverInfo = discountApprover;
       apiSchemaData.customerToPay = Number(
         apiSchemaData?.totalAfterDiscount?.toFixed(2)
@@ -1473,11 +1475,13 @@ const RetailBill = () => {
     let tempApiSchemaData = { ...apiSchemaData };
 
     if (
-      tempApiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
         tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
+      tempApiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       tempApiSchemaData.discountInfo.approverInfo = discountApprover;
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
@@ -1650,16 +1654,18 @@ const RetailBill = () => {
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
-            Number(truncateToFixed(Number((tableItemData?.reduce(function (
-              accumulator: any,
-              item: any
-            ) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount);
-            },
-              0)))) * 100, 2);
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`;
+        let objCheckOutAmount: number = (tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          // debugger;
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        },
+          0));
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+          Number(truncateToFixed(objCheckOutAmount * 100, 2));
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1818,6 +1824,7 @@ const RetailBill = () => {
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
@@ -1841,7 +1848,7 @@ const RetailBill = () => {
         ) {
           return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0)) * 100), 2));
+          0))), 2)) * 100;
 
       let checkout = paymentOrderCreate;
 
@@ -2355,6 +2362,7 @@ const RetailBill = () => {
         (apiSchemaData.status == MedexOrderStatus.NEW ||
           apiSchemaData.status == MedexOrderStatus.OPEN)
       ) {
+        apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
         apiSchemaData.discountInfo.approverInfo = discountApprover;
         apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
         apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
@@ -2547,6 +2555,7 @@ const RetailBill = () => {
                 checkOutButtonDisbale={checkOutButtonDisbale}
                 setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           }

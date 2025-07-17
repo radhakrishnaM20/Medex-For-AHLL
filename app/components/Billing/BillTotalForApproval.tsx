@@ -1,6 +1,6 @@
 import { it } from 'date-fns/locale'
 import React, { useEffect, useState } from 'react'
-import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType, OrderType, truncateToDecimals } from '../../models/MedexOrder'
+import { CreditedTo, CreditFor, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderStatus, MedexOrderType, OrderType, truncateToDecimals, truncateToFixed } from '../../models/MedexOrder'
 import creditNoteService from '../../services/creditNote.service'
 
 function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
@@ -101,7 +101,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(apiData?.totalAfterDiscount), 2)
+                                        truncateToFixed(Number(apiData?.totalAfterDiscount), 2)
                                     }
                                 </div>
                             </dd>

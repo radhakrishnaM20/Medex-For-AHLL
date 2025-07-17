@@ -939,6 +939,7 @@ function QuickEnquiry() {
     }
 
     const agreementSelectionhandler = async (agreement: any) => {
+       
         setShown(() => false);
         setLoader(true)
         setDocumentsRequired(false);
@@ -948,7 +949,7 @@ function QuickEnquiry() {
             ...selectedAgreement,
             agreementId: agreement?.agreementId,
             agreementName: agreement?.agreementName,
-            sponsorshipPercent: agreement?.sponsershipPercentage ? agreement?.sponsershipPercentage : 0,
+            sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
             effectiveFrom: agreement?.effectiveFrom,
             effectiveTo: agreement?.effectiveTo,
             supportingDocuments: agreement?.documents,
@@ -957,7 +958,8 @@ function QuickEnquiry() {
             isRetailBillApplied: agreement?.isRetailBillApplied,
             cntRateCards: agreement?.cntRateCards,
             discountPlans: agreement?.discountPlans,
-            rateCards: agreement?.rateCards
+            rateCards: agreement?.rateCards,
+            isdiscretionaryDiscount: agreement?.isDiscretionaryDiscount,
         });
         setBillInstructions((billInstructions) => (agreement?.billingInstructions
             ? agreement?.billingInstructions
@@ -972,7 +974,7 @@ function QuickEnquiry() {
             effectiveFrom: agreement?.effectiveFrom,
             effectiveTo: agreement?.effectiveTo,
             instructionsForBilling: agreement?.instructionsForBilling,
-            sponsorshipPercent: agreement?.sponsershipPercentage,
+            sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
             supportingDocuments: agreement?.documents,
             isActive: agreement?.isActive
         };
@@ -1091,7 +1093,7 @@ function QuickEnquiry() {
             packageCategory: skuInclusion?.package?.packageCategory,
             capAppointmentPackageId: skuInclusion?.package?.capAppointmentPackageId ? skuInclusion?.package?.capAppointmentPackageId : null,
             sponsorshipInfo: {
-                sponsorship: selectedAgreement?.sponsorshipPercent,
+                sponsorship: selectedAgreement?.from && selectedAgreement?.from === 'dependentCollection' ? selectedAgreement?.dependentAgreementPercentage : selectedAgreement?.sponsorshipPercent,
             },
             chargeHeadInfo: {
                 chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,

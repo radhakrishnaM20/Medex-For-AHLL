@@ -172,9 +172,7 @@ const BillInfo = ({
       ...selectedAgreement,
       agreementId: agreement?.agreementId,
       agreementName: agreement?.agreementName,
-      sponsorshipPercent: agreement?.sponsershipPercentage
-        ? agreement?.sponsershipPercentage
-        : 0,
+      sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       supportingDocuments: agreement?.documents,
@@ -198,7 +196,7 @@ const BillInfo = ({
       effectiveFrom: agreement?.effectiveFrom,
       effectiveTo: agreement?.effectiveTo,
       instructionsForBilling: agreement?.instructionsForBilling,
-      sponsorshipPercent: agreement?.sponsershipPercentage,
+      sponsorshipPercent: agreement?.from && agreement?.from === 'dependentCollection' ? agreement?.dependentAgreementPercentage : agreement?.sponsershipPercentage,
       supportingDocuments: agreement?.documents,
       isActive: agreement?.isActive,
       isRetailBillApplied: agreement?.isRetailBillApplied,
@@ -426,9 +424,7 @@ const BillInfo = ({
         ? skuInclusion?.package?.capAppointmentPackageId
         : null,
       sponsorshipInfo: {
-        sponsorship: agreementData?.sponsershipPercentage
-          ? agreementData?.sponsershipPercentage
-          : agreementData?.sponsorshipPercent,
+        sponsorship: agreementData?.from && agreementData?.from === 'dependentCollection' ? agreementData?.dependentAgreementPercentage : agreementData?.sponsershipPercentage,
       },
       chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
