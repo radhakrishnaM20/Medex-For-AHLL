@@ -1,37 +1,43 @@
 import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, DatePicker, Pagination, PaginationProps, Select, TableColumnsType, Tooltip } from "antd";
-import { SearchIcon, XIcon } from "@heroicons/react/outline";
+import {
+  Button,
+  DatePicker,
+  Pagination,
+  PaginationProps,
+  Select,
+  TableColumnsType,
+  Tooltip,
+} from "antd";
+import { PencilAltIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
-import { disableFutureDates, getDirtyValues } from "../../utilities/commons";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  getDirtyValues,
+} from "../../utilities/commons";
 import DataTable from "../../common/DataTable/DataTableComponent";
+import ordersService from "../../services/orders.service";
+import iamService from "../../services/iam.service";
 import { useAppSelector } from "../../redux/hooks";
+import useDebounce from "../../hooks/useDebounce";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import iamService from "../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../constants";
 
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
-  inputSearch: "",
-  orderType: null,
-  selectType: null,
-  myOrders: true,
+  department: null,
 };
 
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
-    case "inputSearch":
-      return { ...state, inputSearch: action.value };
+    case "department":
+      return { ...state, department: action.value };
     case "dateRange":
       return { ...state, dateRange: action.value };
-    case "selectType":
-      return { ...state, selectType: action.value };
-    case "orderType":
-      return { ...state, orderType: action.value };
-    case "myOrders":
-      return { ...state, myOrders: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -62,7 +68,6 @@ const paginationReducerFn = (state: any, action: any) => {
   }
 };
 
-const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 const TemplatesDashboard = () => {
@@ -261,31 +266,159 @@ const TemplatesDashboard = () => {
   // state variables
   const getScopes = useAppSelector((state: RootState) => state.preferences);
   // component variables
+  const [loading, setLoading] = useState<boolean>(true);
   const [templatesList, setTemplatesList] = useState<any[]>([]);
-  const [orderScopes, setOrderScopes] = useState<any>(false);
+  const [templateScopes, setTemplateScopes] = useState<any>(false);
   const [datePanel, setDatePanel] = useState<boolean>(false);
-  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
   const [departmentsList, setDepartmentsList] = useState<any[]>([]);
 
   // side-effects
   useEffect(() => {
-    getDepartmentsList();
-  },[]);
+    if (getScopes) {
+      const oneHubScopes = getScopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
+      let tempScopes = oneHubScopes?.preferenceInfo?.templates;
+      setTemplateScopes(tempScopes);
+      getDepartmentsList();
+      debouncedFetchProducts({
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        limit: 10,
+        skip: 0,
+      });
+    }
+  }, [getScopes]);
+
+  function convertResponseToTableObj(data: any[]): any[] {
+    let list: any[] = [];
+    data.forEach((item: any, index: number) => {
+      let obj = {
+        key:
+          paginationState.pageSize * (paginationState.currentPage - 1) +
+          (index + 1),
+        templateId: item?.templateId,
+        templateName: item?.templateName || "--",
+        departmentName: item?.departmentInfo?.departmentName || "--",
+        createdAt: item?.metaInfo?.createdAt || null,
+      };
+      list.push(obj);
+    });
+    return list;
+  }
+
+  async function fetchProducts(payload: any): Promise<void> {
+    const result: any = await ordersService.getTemplatesList(payload);
+    let response: any[] = convertResponseToTableObj(result.templates.templates);
+    paginationDispatch({ type: "totalItems", value: result.templates.count });
+    setLoading(false);
+    setTemplatesList(response);
+  }
+
+  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   async function getDepartmentsList() {
     const response: any = await iamService.getDepartmentsList();
     const departments: any[] = response?.data?.departments || [];
     setDepartmentsList(departments);
-  };
+  }
 
   const columns: TableColumnsType<any> = [
-    { key: "key", title: "S.No", dataIndex: "key" },
-    { key: "templateName", title: "Template Name", dataIndex: "templateName" },
-    { key: "departmentName", title: "Department", dataIndex: "departmentName" },
-    { key: "createdAt", title: "Created At", dataIndex: "createdAt" },
-    { key: "templateId", title: "Actions", dataIndex: "templateId" },
+    {
+      key: "key",
+      title: "S.No",
+      dataIndex: "key",
+      render(value, record, index) {
+        return <div className="w-12">{value}</div>;
+      },
+    },
+    {
+      key: "templateName",
+      title: "Template Name",
+      dataIndex: "templateName",
+      render(value, record, index) {
+        return <div className="w-96">{value}</div>;
+      },
+    },
+    {
+      key: "departmentName",
+      title: "Department",
+      dataIndex: "departmentName",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      key: "createdAt",
+      title: "Created At",
+      dataIndex: "createdAt",
+      render(value, record, index) {
+        return <div className="w-40">{formatUnixToDDMMYYYY(value)}</div>;
+      },
+    },
+    {
+      key: "templateId",
+      title: "Actions",
+      dataIndex: "templateId",
+      align: "center",
+      render(value, record, index) {
+        return (
+          <div className="w-24 flex justify-center">
+            <Tooltip title="Edit Template">
+              <Button
+                className="flex items-center justify-center"
+                disabled={!templateScopes?.isTemplatesActionEnable?.config?.isEditTemplatesEnable}
+                onClick={() => router.push(`/specialityTemplates/${value}`)}
+                type="text"
+                icon={<PencilAltIcon width={24} height={24} />}
+              ></Button>
+            </Tooltip>
+          </div>
+        );
+      },
+    },
   ];
+
+  function searchFilter(): void {
+    const { dateRange, department } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+        from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
+        to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
+        departmentId: department,
+      };
+    } else {
+      payload = {
+        from: moment(filters.dateRange[0]).startOf("day").unix(),
+        to: moment(filters.dateRange[1]).endOf("day").unix(),
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+  }
+
+  function clearFilters(): void {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProducts({
+      from: moment(filters.dateRange[0]).startOf("day").unix(),
+      to: moment(filters.dateRange[1]).endOf("day").unix(),
+      limit: 10,
+      skip: 0,
+    });
+  }
 
   function templateHeader() {
     return (
@@ -368,69 +501,49 @@ const TemplatesDashboard = () => {
           </div>
           <div className="flex flex-col gap-1">
             <label
-              htmlFor="orderType"
+              htmlFor="department"
               className="text-xs text-semibold text-gray-900"
             >
               Filter by Department
             </label>
             <Select
-              id="orderType"
+              id="department"
+              showSearch
+              filterOption={(input, option: any) =>
+                (option?.label.toLowerCase() ?? "").includes(
+                  input.toLowerCase()
+                )
+              }
               size="middle"
-              value={filterState.orderType}
+              value={filterState.department}
               allowClear
               popupClassName="overflow-x-auto"
               placeholder="Select Department"
+              options={departmentsList.map((item: any) => ({
+                label: item.departmentName,
+                value: item.departmentId,
+              }))}
               onChange={(e: any) =>
                 filterDispatch({
-                  type: "orderType",
+                  type: "department",
                   value: e === undefined ? null : e,
                 })
               }
-              onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
+              onSelect={(e) => filterDispatch({ type: "department", value: e })}
               style={{ width: "200px" }}
               className="rounded-md shadow-sm text-sm hover:border-green-200"
-            >
-              {[
-                {
-                  label: "Retail",
-                  value: "retail",
-                  color: "oklch(71.5% 0.143 215.221)",
-                },
-                {
-                  label: "Corporate",
-                  value: "corporate_agreement",
-                  color: "oklch(76.9% 0.188 70.08)",
-                },
-              ].map((item) => (
-                <Option
-                  label={item.label}
-                  value={item.value}
-                  key={item.label}
-                  className="flex items-center"
-                >
-                  <Tooltip title={item.label}>
-                    <div className="flex items-center w-max space-x-2">
-                      <span
-                        className={`h-2 w-2 rounded-md`}
-                        style={{ backgroundColor: item.color }}
-                      ></span>
-                      <span>{item.label}</span>
-                    </div>
-                  </Tooltip>
-                </Option>
-              ))}
-            </Select>
+            ></Select>
           </div>
           <Tooltip title="Search" placement="bottom">
             <Button
-              // onClick={() => searchFilter()}
+              onClick={() => searchFilter()}
               className="flex justify-center items-center rounded-md mt-5"
               icon={<SearchIcon width={20} height={20} />}
             ></Button>
           </Tooltip>
           {getDirtyValues(filters, filterState) && (
             <Button
-              // onClick={() => clearFilters()}
+              onClick={() => clearFilters()}
               className="flex justify-center items-center rounded-md mt-5"
               icon={<XIcon width={20} height={20} />}
             ></Button>
@@ -440,7 +553,28 @@ const TemplatesDashboard = () => {
     );
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
+
+  const handleChange = (page: any, pageSize: any): void => {
+    const { dateRange, department } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        from: dateRange ? moment(dateRange[0]).startOf("day").unix() : null,
+        to: dateRange ? moment(dateRange[1]).endOf("day").unix() : null,
+        departmentId: department,
+      };
+    } else {
+      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
 
   function templateFooter() {
     return (
@@ -452,30 +586,40 @@ const TemplatesDashboard = () => {
           className="flex justify-center"
           responsive={true}
           showTotal={showTotal}
-          // onChange={handleChange}
+          onChange={handleChange}
           showLessItems={true}
           showSizeChanger
         />
       </div>
-    )
+    );
   }
 
   return (
     <div className="p-2 h-full flex flex-col gap-2 bg-white">
       <div className="flex gap-2 justify-end">
-        <Button className="bg-green-700 border-green-700 text-white font-semibold rounded-md" onClick={() => router.push(`/specialityTemplates/add`)}>Add Template</Button>
-        <Button className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">Map Templates</Button>
-        <Button className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">View Mapped Templates</Button>
+        <Button
+          className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
+          disabled={!templateScopes?.isTemplatesActionEnable?.config?.isAddTemplatesEnable}
+          onClick={() => router.push(`/specialityTemplates/add`)}
+        >
+          Add Template
+        </Button>
+        <Button disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
+          Map Templates
+        </Button>
+        <Button disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
+          View Mapped Templates
+        </Button>
       </div>
       <DataTable
         title={templateHeader}
         footer={templateFooter}
         id="billingTable"
-        scrollY={window.innerHeight - 240}
+        scrollY={window.innerHeight - 200}
         styles={{ height: "calc(100vh - 156px)" }}
         className="rounded-md h-inherit"
         emptyText="No Templates Found"
-        loading={false}
+        loading={loading}
         rowKey={"templateId"}
         dataSource={templatesList}
         columns={columns}

@@ -8,20 +8,32 @@ import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
+import ordersService from "../../services/orders.service";
 
-const AddTemplateComponent = () => {
+const AddTemplateComponent = (props: any) => {
+  const { mode, templateId } = props;
   // state variables
   const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
   // component variables
   const [form] = Form.useForm();
   const [departmentsList, setDepartmentsList] = useState<any[]>([]);
   const [facilitiesList, setFacilitiesList] = useState<any[]>([]);
-  const [editorContent, setEditorContent] = useState("");
+  const [editorContent, setEditorContent] = useState<string | null>(null);
 
   // side-effects
   useEffect(() => {
+    if (mode === 'edit') {
+      getMapFormValues();
+    }
     getDepartmentsLists();
   }, []);
+
+  async function getMapFormValues() {
+    const templateInfo = await ordersService.getTemplatesList({templateIds : [templateId]});
+    let templateItem = templateInfo?.templates?.templates[0];
+    debugger
+    form.setFieldsValue({ templateName: templateItem?.templateName, department: templateItem?.departmentInfo?.departmentId, facilities: templateItem.facilities.map((item: any) => item.facilityId) });
+  }
 
   async function getDepartmentsLists() {
     let availableFacilities: any[] = loggedInUser?.facilities?.filter(
@@ -66,7 +78,7 @@ const AddTemplateComponent = () => {
               <span className="cursor-pointer">Templates Dashboard</span>
             </Link>
           </Breadcrumb.Item>
-          <Breadcrumb.Item key={"add"}>Create Template</Breadcrumb.Item>
+          <Breadcrumb.Item key={"add"}>{mode === 'add' ? 'Create' : 'Edit'} Template</Breadcrumb.Item>
         </Breadcrumb>
       </div>
 
@@ -129,7 +141,7 @@ const AddTemplateComponent = () => {
               htmlType="submit"
               className="rounded-md text-white font-semibold bg-green-600 border-green-600"
             >
-              Create Template
+              {mode === 'add' ? 'Create' : 'Update'} Template
             </Button>
           </Form.Item>
         </div>
@@ -138,7 +150,7 @@ const AddTemplateComponent = () => {
           <label className="text-sm text-gray-500 font-semibold mb-1 block">
             Template Content
           </label>
-          <TipTapEditor onChange={setEditorContent} />
+          <TipTapEditor editorContent={editorContent} onChange={setEditorContent} />
         </div>
       </Form>
     </div>
