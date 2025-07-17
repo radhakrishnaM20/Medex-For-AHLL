@@ -165,6 +165,8 @@ const MenuBar = ({ editor }: any) => {
 };
 
 const TiptapEditor = (props: any) => {
+  const { editorContent, onChange } = props;
+
   const editor: any = useEditor({
     extensions: [
       StarterKit.configure({
@@ -189,9 +191,19 @@ const TiptapEditor = (props: any) => {
       TableHeader,
       CharacterCount.configure({ limit: 10000 }),
     ],
-    content: "",
+    content: editorContent,
     autofocus: true,
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML(); // or editor.getJSON()
+      onChange(html);
+    },
   });
+
+  useEffect(() => {
+    if (editor && editorContent) {
+      editor.commands.setContent(editorContent);
+    }
+  }, [editorContent, editor]);
 
   return (
     <div className="border border-gray-200 p-2 rounded-md bg-slate-50">

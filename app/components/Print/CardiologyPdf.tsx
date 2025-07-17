@@ -39,7 +39,7 @@ const CardiologyPdf = ({
 
   return (
     <>
-      <style jsx>
+      <style global jsx>
         {`
           .print-scroll {
             height: 100vh; /* Full viewport height */
@@ -143,6 +143,116 @@ const CardiologyPdf = ({
           .center {
             text-align: center;
           }
+          .tiptap-content {
+            min-height: 170px; /* minimum editable height */
+            padding: 1rem;
+            overflow-y: scroll;
+          }
+
+          .tiptap-content table {
+            border-collapse: collapse;
+            width: 100%;
+          }
+
+          .tiptap-content th,
+          .tiptap-content td {
+            border: 1px solid #ccc;
+            padding: 8px;
+          }
+
+          .tiptap-content th {
+            background-color: #f7f7f7;
+          }
+
+          .tiptap-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+          }
+
+          .tiptap-content ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+          }
+
+          .tiptap-content blockquote {
+            border-left: 4px solid #ccc;
+            padding-left: 1rem;
+            color: #666;
+            font-style: italic;
+            margin: 1rem 0;
+          }
+
+          .tiptap-content a {
+            color: #1677ff;
+            text-decoration: underline;
+          }
+
+          .tiptap-content h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 1.2rem 0 0.8rem;
+          }
+
+          .tiptap-content h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin: 1.1rem 0 0.7rem;
+          }
+
+          .tiptap-content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 1rem 0 0.6rem;
+          }
+
+          .tiptap-content h4 {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin: 0.9rem 0 0.5rem;
+          }
+
+          .tiptap-content h5 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 0.8rem 0 0.4rem;
+          }
+
+          .tiptap-content h6 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin: 0.7rem 0 0.3rem;
+            color: #444;
+          }
+
+          .tiptap-content p {
+            margin-bottom: 0.75rem;
+          }
+
+          .tiptap-cotent {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tiptap-content th,
+.tiptap-content td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  position: relative;
+}
+
+.tiptap-content .column-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: #1d4ed8;
+  cursor: col-resize;
+  user-select: none;
+}
         `}
       </style>
       <div
@@ -151,13 +261,28 @@ const CardiologyPdf = ({
       >
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full" style={{ paddingBottom: "4px"}}>
-              <div style={{ height: "230px" }} className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+            <div
+              className="radioheader1 w-full"
+              style={{ paddingBottom: "4px" }}
+            >
+              <div
+                style={{ height: "230px" }}
+                className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap"
+              >
                 {status === undefined || status === "true" ? (
-                  <img style={{ height: "60px" }} className="w-full print:w-[49rem]" src={headerPref} />
-                ) : <div style={{ height: "60px" }}></div> }
+                  <img
+                    style={{ height: "60px" }}
+                    className="w-full print:w-[49rem]"
+                    src={headerPref}
+                  />
+                ) : (
+                  <div style={{ height: "60px" }}></div>
+                )}
                 {/* Single Card Container */}
-                <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
+                <div
+                  style={{ height: "150px" }}
+                  className="border border-gray-300 rounded p-2 w-full max-h-[175px]"
+                >
                   <div className="w-full flex justify-between">
                     {/* Left Column */}
                     <div className="w-1/2 space-y-1">
@@ -277,7 +402,10 @@ const CardiologyPdf = ({
                   </div>
                 </div>
 
-                <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
+                <div
+                  style={{ height: "18px" }}
+                  className="department-title text-center w-full max-h-[18px]"
+                >
                   <div className="border border-black"></div>
                   {cardiologyData?.serviceType ===
                   "AHLL_CARDIOLOGY_CONSULTATION" ? (
@@ -322,12 +450,9 @@ const CardiologyPdf = ({
                               className="mb-4"
                             >
                               <div
-                                className="p-2"
+                                className="tiptap-content"
                                 dangerouslySetInnerHTML={{
-                                  __html:
-                                    cardiologyData.reportNotes[
-                                      cardiologyData.reportNotes.length - 1
-                                    ]?.notes,
+                                  __html: cardiologyData.reportNotes[0].notes,
                                 }}
                               />
                             </div>
@@ -386,11 +511,15 @@ const CardiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
+              {status === undefined || status === "true" ? (
+                <div className="border border-gray-900"></div>
+              ) : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />
-                ) : <div style={{ height: "60px" }}></div>}
+                ) : (
+                  <div style={{ height: "60px" }}></div>
+                )}
               </div>
             </div>
           </div>

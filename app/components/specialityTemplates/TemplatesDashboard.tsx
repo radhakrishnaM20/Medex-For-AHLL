@@ -325,7 +325,8 @@ const TemplatesDashboard = () => {
 
   async function getDepartmentsList() {
     const response: any = await iamService.getDepartmentsList();
-    const departments: any[] = response?.data?.departments || [];
+    let departments: any[] = response?.data?.departments || [];
+    departments = departments.sort((a, b) => a.departmentName.localeCompare(b.departmentName));
     setDepartmentsList(departments);
   }
 
@@ -568,7 +569,7 @@ const TemplatesDashboard = () => {
         departmentId: department,
       };
     } else {
-      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+      payload = { from: moment(filters.dateRange[0]).startOf("day").unix(), to: moment(filters.dateRange[1]).endOf("day").unix(), skip: page - 1, limit: pageSize };
     }
     setLoading(true);
     debouncedFetchProducts(payload);
@@ -595,7 +596,7 @@ const TemplatesDashboard = () => {
   }
 
   return (
-    <div className="p-2 h-full flex flex-col gap-2 bg-white">
+    <div className="p-2 h-full flex flex-col gap-2 bg-white m-2 border rounded-md shadow-md">
       <div className="flex gap-2 justify-end">
         <Button
           className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
@@ -604,10 +605,10 @@ const TemplatesDashboard = () => {
         >
           Add Template
         </Button>
-        <Button disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
+        <Button onClick={() => router.push(`/specialityTemplates/mapTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
           Map Templates
         </Button>
-        <Button disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
+        <Button onClick={() => router.push(`/specialityTemplates/viewMappedTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
           View Mapped Templates
         </Button>
       </div>
@@ -624,310 +625,6 @@ const TemplatesDashboard = () => {
         dataSource={templatesList}
         columns={columns}
       />
-      {/* <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 ">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="p-2 bg-surface">
-            <div className="flex ml-2 mb-2">
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 ml-2">
-                  Filter By Date
-                </label>
-                <RangePicker
-                  className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-                  ranges={{
-                    Today: [
-                        moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-                    ],
-                    "Last Week": [
-                        moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-                        moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-                    ],
-                    "This Month": [
-                        moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-                        moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
-                    ]
-                }}
-                  open={openCalendar}
-                  onChange={onDateChange}
-                  onOpenChange={(value: boolean) => {
-                    // console.log({ value });
-                    value && setOpenCalendar(true);
-                  }}
-                  value={selectedDateRanges}
-                  renderExtraFooter={() => {
-                    return (
-                      <>
-                        <Button
-                          type="primary"
-                          size={"small"}
-                          className="float-right mt-2"
-                          onClick={addDateFilter}
-                        >
-                          Ok
-                        </Button>
-                        <Button
-                          type="default"
-                          size={"small"}
-                          className="float-right mt-2 mr-2"
-                          onClick={onDaterangeCancel}
-                        >
-                          Cancel
-                        </Button>
-                      </>
-                    );
-                  }}
-                />
-              </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-5">
-                <label className="block text-gray-700 text-sm font-bold mb-2 pl-2 ml-2">
-                  Filter By Department
-                </label>
-                <select
-                  onChange={(e: any) => filterDepartmentHandler(e)}
-                  className="max-w-sm ml-2 h-10 lg:w-48 focus:ring-primary-500 cursor-pointer 
-                focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-                  value={deptVal}
-                >
-                  <option value="">Select Department</option>
-                  {departmentsList?.map((department: any) => (
-                    <option value={department?.departmentId}>
-                      {" "}
-                      {department?.departmentName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto flex items-center">
-                <button
-                  className="mx-1 bg-transparent hover:bg-primary-500 text-primary-700 
-              font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
-                  onClick={resetFiltersHandler}
-                >
-                  Reset Filters
-                </button>
-                {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isMapTemplatesEnable ?
-                <a
-                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white hover:text-white 
-              py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
-                  href="/specialityTemplates/mapTemplates"
-                >
-                  Map Templates
-                </a>
-                :null}
-                {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isAddTemplatesEnable ?
-                <a
-                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
-              hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
-                  // href="/billing/CkEditor"
-                  href="/specialityTemplates/add"
-                >
-                  Add Template
-                </a>
-                :null }
-                 <a
-                  className="mx-1 bg-primary-500 text-primary-700 font-semibold text-white 
-              hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-7"
-              href="/specialityTemplates/viewMappedTemplates"
-                >
-                  View Mapped Templates
-                </a>
-              </div>
-            </div>
-          </div>
-          <div className="mt-3 relative">
-            {loading ? (
-              <Loader open={loading} setOpen={setLoading} />
-            ) : (displayOrderDetails?.length >= 10 ? (
-              <div className="items-end ">
-                <Pagination
-                  postPerPage={postPerPage}
-                  totalPosts={displayOrderDetails?.length}
-                  paginate={paginate}
-                  currentPage={currentPage}
-                  setCurrentPage={setCurrentPage}
-                  disablePrevious={disablePrevious}
-                  setDisablePrevious={setDisablePrevious}
-                  disableNext={disableNext}
-                  setDisableNext={setDisableNext}
-                />
-              </div>
-            ) : (
-              ""
-            ))}
-            
-          </div>
-          <div className="overflow-x-auto max-h-[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="w-full p-2 m-1 divide-gray-200">
-              <thead className="w-full bg-gray-100">
-                <tr className="">
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Template Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Department Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Created At
-                  </th>
-
-                  <th
-                    colSpan={3}
-                    className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-onPrimary divide-y divide-gray-200">
-                {currentPostInPage?.length > 0 ? (
-                  currentPostInPage?.map((temp: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.templateName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.departmentInfo?.departmentName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                        {temp?.metaInfo?.createdAt
-                          ? dateNew(temp?.metaInfo?.createdAt)
-                          : ""}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                        <div className="flex">
-                        {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isEditTemplatesEnable ?
-                          <div
-                            className="space-x-3 space-y-3"
-                            onClick={(template: any) =>
-                              editTemplateHandler(temp)
-                            }
-                          >
-                            <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                              data-tip="Edit Template"
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                title="Edit"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth="1.5"
-                                  stroke="currentColor"
-                                  className="w-6 h-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                                  />
-                                </svg>
-                              </a>
-                            </div>
-                          </div>
-                          :null}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : currentPost ? (
-                  currentPost?.map((temp: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.templateName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {temp?.departmentInfo?.departmentName}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-                        {temp?.metaInfo?.createdAt
-                          ? dateNew(temp?.metaInfo?.createdAt)
-                          : ""}
-                      </td>
-                      <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium">
-                        <div className="flex">
-                        {oneHubUserPreferences?.preferenceInfo.templates.isTemplatesActionEnable.config.isEditTemplatesEnable ?
-                          <div
-                            className="space-x-3 space-y-3"
-                            onClick={(template: any) =>
-                              editTemplateHandler(temp)
-                            }
-                          >
-                            <div
-                              className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                              data-tip="Edit Template"
-                            >
-                              <a
-                                href="#"
-                                className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-                                title="Edit"
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  strokeWidth="1.5"
-                                  stroke="currentColor"
-                                  className="w-6 h-6"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"
-                                  />
-                                </svg>
-                              </a>
-                            </div>
-                          </div>
-                            // <div></div>
-                          : null }
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <div className="ml-5 pt-2">
-                    <p>No data</p>
-                  </div>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <EditTemplateModal
-        open={showModal}
-        setOpen={setShowModal}
-        templateInfo={templateInfo}
-        setTemplateInfo={setTemplateInfo}
-        getTemplate={getTemplate}
-      /> */}
     </div>
   );
 };

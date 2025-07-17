@@ -381,8 +381,8 @@ class OrdersService {
     });
   }
 
-  createTemplate(data: any) {
-    return axios({
+  async createTemplate(data: any) {
+    return await axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.createTemplate}`,
       data
@@ -455,12 +455,29 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByTemplateId}?templateId=${templateId}`
     })
   }
-  getAllTestsTemplates(data: any) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}`,
-      params: data
-    })
+
+  async getAllTestsTemplates(payload: any) {
+    try {
+      const { limit, skip, from, to, departmentId, search } = payload;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip);
+      if (from) params.append("from", from);
+      if (to) params.append("to", to);
+      if (departmentId) params.append("departmentId", departmentId);
+      if (search) params.append("search", search);
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      const result: any = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getAllTestsTemplates}${queryString}`,
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+    }
   }
 
   deleteTemplate(testId: any, templateId: any) {

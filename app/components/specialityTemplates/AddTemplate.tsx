@@ -1,22 +1,45 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Breadcrumb, Button, Form, Input, Select, message } from "antd";
+import {
+  Breadcrumb,
+  Button,
+  Checkbox,
+  Form,
+  Input,
+  Select,
+  Space,
+  message,
+} from "antd";
 
 import TipTapEditor from "../../common/TipTap-Editor/Editor";
+import ordersService from "../../services/orders.service";
 import iamService from "../../services/iam.service";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import ordersService from "../../services/orders.service";
 
 const AddTemplateComponent = (props: any) => {
   const { mode, templateId } = props;
   // state variables
-  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const loggedInUser = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
   // component variables
   const [form] = Form.useForm();
+  const [selectedTemplate, setSelectedTemplate] = useState<{
+    departmentInfo: any;
+    facilities: any;
+    templateName: string | null;
+    templateContent: string | null;
+  }>({
+    departmentInfo: null,
+    facilities: [],
+    templateName: null,
+    templateContent: null,
+  });
   const [departmentsList, setDepartmentsList] = useState<any[]>([]);
+  const [selectAllCheck, setSelectAllCheck] = useState<boolean>(false);
   const [facilitiesList, setFacilitiesList] = useState<any[]>([]);
   const [editorContent, setEditorContent] = useState<string | null>(null);
 
@@ -31,38 +54,107 @@ const AddTemplateComponent = (props: any) => {
   async function getMapFormValues() {
     const templateInfo = await ordersService.getTemplatesList({templateIds : [templateId]});
     let templateItem = templateInfo?.templates?.templates[0];
-    debugger
     form.setFieldsValue({ templateName: templateItem?.templateName, department: templateItem?.departmentInfo?.departmentId, facilities: templateItem.facilities.map((item: any) => item.facilityId) });
+    setEditorContent(templateItem?.templateContent);
   }
 
   async function getDepartmentsLists() {
     let availableFacilities: any[] = loggedInUser?.facilities?.filter(
       (facility: any) => facility.facilityName !== ""
     );
-    availableFacilities = [
-      { facilityName: "Select All", facilityId: 1 },
-      ...availableFacilities,
-    ];
     setFacilitiesList(availableFacilities);
     const response: any = await iamService.getDepartmentsList();
-    const departments: any[] = response?.data?.departments || [];
+    let departments: any[] = response?.data?.departments || [];
+    departments = departments.sort((a, b) => a.departmentName.localeCompare(b.departmentName));
     setDepartmentsList(departments);
   }
 
-  const handleSubmit = (values: any) => {
+  const handleSubmit = async (values: any) => {
     if (!editorContent?.trim()) {
       message.error("Editor content is required.");
       return;
     }
 
     const payload = {
-      ...values,
-      content: editorContent,
+      templateName: values.templateName,
+      departmentInfo: selectedTemplate.departmentInfo,
+      facilites: selectedTemplate.facilities,
+      templateContent: editorContent,
     };
-
-    console.log("Submit:", payload);
+    const result: any = await ordersService.createTemplate(payload);
+    console.log("Submit:", result);
     message.success("Template created successfully.");
   };
+
+  function handleDepartmentSelection(e: any) {
+    if (e) {
+      let department: any = departmentsList.find(
+        (item: any) => item.departmentId === e
+      );
+      setSelectedTemplate((prev: any) => ({
+        ...prev,
+        departmentInfo: {
+          departmentId: department?.departmentId || "",
+          departmentName: department?.departmentName || "",
+        },
+      }));
+    } else {
+      setSelectedTemplate((prev: any) => ({
+        ...prev,
+        departmentInfo: null,
+      }));
+    }
+  }
+
+  const allIds = useMemo(
+    () => facilitiesList.map((item) => item.facilityId),
+    [facilitiesList]
+  );
+
+  const handleFacilitySelection = (selectedValues: (string | number)[]) => {
+    const prevSelected = form.getFieldValue("facilities") || [];
+    const checkIfPrevouslySelectAll = prevSelected.includes('select_all') && prevSelected.length > 1;
+    const hasClickedSelectAll = selectedValues.includes("select_all");
+    if (hasClickedSelectAll) {
+      
+      if (selectedValues.includes('select_all') && !checkIfPrevouslySelectAll) {
+        const isAllSelected = prevSelected.length === allIds.length;
+        form.setFieldsValue({ facilities: isAllSelected ? [] : allIds });
+      } else {
+        if (checkIfPrevouslySelectAll) {
+          form.setFieldsValue({ facilities: [] });
+          return;
+        }
+      }
+    } else {
+      // User selected/deselected individual options
+      const filtered = selectedValues.filter((val) => val !== "select_all");
+      form.setFieldsValue({ facilities: filtered });
+    }
+  };
+
+  const renderOptionLabel = (label: string, value: string | number) => {
+    const selected = form.getFieldValue("facilities") || [];
+    const isAllSelected = selected.includes('select_all') && selected.length === allIds.length;
+
+    if (value === "select_all") {
+      return (
+        <Space>
+          <Checkbox
+            checked={isAllSelected}
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent double trigger
+            }}
+          />
+          {label}
+        </Space>
+      );
+    }
+
+    return label; // No checkbox for individual options
+  };
+
+
 
   return (
     <div className="rounded-md border border-gray-200 shadow-md m-2">
@@ -81,7 +173,6 @@ const AddTemplateComponent = (props: any) => {
           <Breadcrumb.Item key={"add"}>{mode === 'add' ? 'Create' : 'Edit'} Template</Breadcrumb.Item>
         </Breadcrumb>
       </div>
-
       <Form
         form={form}
         layout="vertical"
@@ -99,11 +190,19 @@ const AddTemplateComponent = (props: any) => {
           >
             <Select
               allowClear
+              showSearch
+              value={selectedTemplate?.departmentInfo?.departmentId || null}
+              filterOption={(input, option) =>
+                (option?.label ?? "")
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
               placeholder="Select Department"
               options={departmentsList.map((dept: any) => ({
                 label: dept.departmentName,
                 value: dept.departmentId,
               }))}
+              onChange={(e: any) => handleDepartmentSelection(e)}
             />
           </Form.Item>
 
@@ -127,12 +226,26 @@ const AddTemplateComponent = (props: any) => {
             <Select
               mode="multiple"
               showSearch
-              placeholder="Search and Select Facility"
               maxTagCount="responsive"
-              options={facilitiesList.map((facility: any) => ({
-                label: facility.facilityName,
-                value: facility.facilityId,
-              }))}
+              placeholder="Search and select facilities"
+              onChange={handleFacilitySelection}
+              value={form.getFieldValue("facilities")}
+              options={[
+                {
+                  label: renderOptionLabel("Select All", "select_all"),
+                  value: "select_all",
+                },
+                ...facilitiesList.map((f) => ({
+                  label: renderOptionLabel(f.facilityName, f.facilityId),
+                  value: f.facilityId,
+                })),
+              ]}
+              filterOption={(input, option) =>
+                (option?.label ?? "")
+                  .toString()
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
+              }
             />
           </Form.Item>
 
