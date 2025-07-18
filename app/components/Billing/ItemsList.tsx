@@ -106,7 +106,7 @@ const ItemsList = ({
               ? truncateToDecimals(Number(taxAmount), 2)
               : 0) + (data?.price ? data.price : 0)
         );
-        // debugger;
+        debugger;
         data.netValue = Number(netValue);
         data.taxAmount = Number(taxAmount);
         data.taxAfterDiscount = Number(taxAmount);
@@ -114,11 +114,11 @@ const ItemsList = ({
         data.totalAfterDiscount = Number(netValue);
         data.customerAmount = Number(netValue);
 
-        if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
-          data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
-          data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)));
+        if (data?.isWaivedOff) {
+          data.priceAfterDiscount = 0;  //Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
+          data.totalAfterDiscount = 0; //Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)));
         }
-        data.customerAmount = Number(data?.totalAfterDiscount) - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
+        data.customerAmount = Number(data?.totalAfterDiscount);
 
         // debugger;
 
