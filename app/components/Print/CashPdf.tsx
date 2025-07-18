@@ -84,10 +84,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes()  
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes()  
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
@@ -114,10 +114,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes() 
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes() 
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
@@ -161,10 +161,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes() 
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes()
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
@@ -191,10 +191,10 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
 
             var dateString = moment.unix(date).format("MM/DD/YYYY hh:mm:ss A");
             let unixdata = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes() 
             );
             paymentlist[0].paymentDate = new Date(dateString).setMinutes(
-              new Date(dateString).getMinutes() + 330
+              new Date(dateString).getMinutes()
             );
 
             setPayment([...paymentlist?.filter((objPay: any) => objPay?.paymentDisplayId === paymentIdDup)]);
