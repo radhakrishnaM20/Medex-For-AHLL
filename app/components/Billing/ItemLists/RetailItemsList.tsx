@@ -1903,7 +1903,7 @@ const RetailItemsList = ({
                                       )
                                     }
                                     defaultChecked={
-                                      contest?.discountInfo?.discount > 0 && contest?.isWaivedOff
+                                      contest?.isWaivedOff
                                         ? true
                                         : false
                                     } //contest?.isWaivedOff
