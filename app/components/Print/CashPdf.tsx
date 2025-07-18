@@ -13,7 +13,7 @@ import Barcode from "react-barcode";
 import blobService from "../../services/blob.service";
 import { MedexOrderType } from "../../models/MedexOrder";
 import PharmacyOrdersService from "../../services/pharmacyOrders.service";
-import { dobInEpochToAge, calculateAge } from "../../utilities/commons";
+import { dobInEpochToAge, calculateAge, formatUnixToDDMMYYYY, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 
 const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
   const loggedInUser: any = useAppSelector(
@@ -629,12 +629,13 @@ const CashPdf = ({ download, setDownload, open, paymentId }: any) => {
                     : "--"}
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif">
-                  { 
-                      dateNew(payment?.[0]?.paymentDate)
-                        ? moment
-                          .unix(payment?.[0]?.paymentDate)
-                          .format(" MMM DD, YYYY, h:mm A")
-                        : "--"
+                  {
+                    formatUnixToDDMMYYYYWithTime(payment?.[0]?.paymentDate / 1000)
+                    // dateNew(payment?.[0]?.paymentDate)
+                    //   ? moment
+                    //     .unix(payment?.[0]?.paymentDate)
+                    //     .format(" MMM DD, YYYY, h:mm A")
+                    //   : "--"
                   }
                 </div>
                 <div className="lg:text-xs  print:text-[.6rem]  font-serif">
