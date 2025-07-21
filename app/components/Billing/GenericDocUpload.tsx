@@ -4,11 +4,12 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
 import { nanoid } from "nanoid";
-import { PaperClipIcon } from "@heroicons/react/outline";
+import { PaperClipIcon, UploadIcon } from "@heroicons/react/outline";
 import Loader from "./Loader";
 import GenericDocUploadDialogbox from "./GenericDocUploadDialogbox";
 import ordersService from "../../services/orders.service";
 import DailogBox from "./DailogBox";
+import { Button } from "antd";
 
 const GenericDocUpload = ({
   ApiData,
@@ -51,31 +52,34 @@ const GenericDocUpload = ({
   return (
 
     <>
-      <div>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
-          routingPath={route}
-        />
-      </div>
-      <div className="border-t border-gray-200 space-y-3 py-1 flex items-center pl-2">
-        <button
-          className="underline text-blue-800 cursor-pointer"
-          onClick={() => uploadHandler()}
-        >Upload Generic Documents</button>
+      <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+        routingPath={route}
+      />
+      <div className="border-gray-200 py-2 flex flex-col items-start justify-center">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="uploadbtn">&nbsp;</label>
+          <Button
+            id="uploadbtn"
+            icon={<UploadIcon className="h-5 w-5 text-blue-500" />}
+            className="flex items-center gap-1 text-blue-500 border-blue-500 font-semibold rounded-md"
+            onClick={() => uploadHandler()}
+          >Upload Generic Docs</Button>
+        </div>
         {ApiData?.genericDocumentsUpload?.length > 0 ? (
           <div
             className="mt-2 p-2 w-full ml-2"
             onMouseEnter={() => setShowDocuments(true)}
             onMouseLeave={() => setShowDocuments(false)}
           >
-            <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
-              <div className="sm:col-span-3 flex">
+            <div className="sm:col-span-1 w-full pt-2">
+              <div className="flex flex-col gap-1">
                 <div className="text-sm font-medium text-gray-500">
                   {ApiData?.genericDocumentsUpload?.[0]?.documentName ? "Uploaded Documents :" : null}
                 </div>
-                <div className="ml-6 -mt-1">
+                <div className="w-max">
                   <table className="">
                     <tbody className="divide-y divide-gray-200 bg-white">
                       {ApiData?.genericDocumentsUpload?.map((uploadedFile: any) => (
@@ -84,12 +88,12 @@ const GenericDocUpload = ({
                         {uploadedFile?.documentFor}
                       </td> */}
                           <td className="px-3 py-1 text-sm text-gray-500">
-                            <div className="flex">
+                            <div className="flex items-center">
                               <PaperClipIcon
-                                className="flex-shrink-0 h-5 w-5 text-gray-400 mr-1"
+                                className="flex-shrink-0 h-5 w-5 text-gray-400"
                                 aria-hidden="true"
                               />
-                              <a href={uploadedFile?.url} target="_blank">
+                              <a href={uploadedFile?.url} className="capitalize" target="_blank">
                                 {uploadedFile?.documentName}
                               </a>
                               <button
@@ -125,7 +129,6 @@ const GenericDocUpload = ({
             </div>
           </div>
         ) : null}
-
         <div>
           <GenericDocUploadDialogbox
             showUploadDialog={showUploadDialog}

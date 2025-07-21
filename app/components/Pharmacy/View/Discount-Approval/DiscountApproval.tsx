@@ -205,7 +205,7 @@ const DiscountApproval = () => {
     },
   ];
   const pharmacyOrdersService = new PharmacyOrdersService();
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );

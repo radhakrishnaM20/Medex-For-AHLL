@@ -388,7 +388,7 @@ const CorporateItemsList = ({
 
   return (
     <>
-      <div className="flex flex-col border p-2">
+      <div className="flex flex-col border p-2 rounded-md">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||

@@ -135,7 +135,7 @@ const GenericDocumentsUpload = ({
             </div>
           ) : null}
           {genericDocs?.length > 0 ? (
-            <div className="sm:col-span-1 -ml-9 w-full pl-9 pt-2">
+            <div className="sm:col-span-1 w-full pt-2">
               <div className="sm:col-span-3">
                 <dt className="text-sm font-medium text-gray-500">
                   Uploaded Documents:

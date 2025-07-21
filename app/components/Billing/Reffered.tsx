@@ -363,7 +363,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
 
   return (
     <>
-      <div className="p-2">
+      <div className="py-2">
         <div className="flex gap-4">
           <div className="flex flex-col items-start gap-1">
             <label htmlFor="referralType" className="text-md font-semibold">
@@ -443,7 +443,7 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
                 onClear={() => {
                   setReferralValue(null);
                 }}
-                className={"w-72 h-max"}
+                className={"w-60 h-max"}
               />
             </div>
           ) : null}
@@ -488,12 +488,15 @@ function Reffered({ ApiData, setApiSchemaData, disabled, parentType }: any) {
               </div>
             )}
           {changeReferralDoctor && showSubmitBtn && (
-            <button
-              onClick={() => updateReferralInfo()}
-              className="bg-blue-500 px-4 h-8 text-white font-semibold rounded-md"
-            >
-              Submit
-            </button>
+            <div className="flex flex-col items-start gap-1">
+              <label>&nbsp;</label>
+              <Button
+                onClick={() => updateReferralInfo()}
+                className="bg-blue-500 border-blue-500 text-white font-semibold rounded-md"
+              >
+                Submit
+              </Button>
+            </div>
           )}
           {addReferralDoctor &&
             (parentType === "orders"

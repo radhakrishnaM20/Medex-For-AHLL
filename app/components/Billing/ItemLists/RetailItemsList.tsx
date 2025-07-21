@@ -1212,7 +1212,7 @@ const RetailItemsList = ({
 
   return (
     <>
-      <div className="flex flex-col border p-2">
+      <div className="flex flex-col border rounded-md p-2">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||

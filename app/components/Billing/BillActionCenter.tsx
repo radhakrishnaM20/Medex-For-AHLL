@@ -3007,7 +3007,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="flex justify-between items-center rounded-md bg-gray-50 shadow-md py-2 px-2 m-1">
+        <div className="flex justify-between items-center rounded-md border bg-gray-50 shadow-md py-2 px-2 mb-1">
           <div className="flex gap-2 items-center">
             <Breadcrumb className="font-semibold">
                 <Breadcrumb.Item key={"home"}>
