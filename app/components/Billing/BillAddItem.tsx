@@ -1072,7 +1072,7 @@ const BillAddItem = ({
 
   return (
     <>
-      <div className="flex gap-4 items-center px-2 pb-2">
+      <div className="flex gap-4 items-center pb-2">
         <div className="flex flex-col gap-1 items-start">
           <label htmlFor="itemSearch" className="text-md font-semibold">
             Search and Add an Item

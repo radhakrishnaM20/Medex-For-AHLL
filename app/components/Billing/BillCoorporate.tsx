@@ -890,7 +890,7 @@ const BillInfo = ({
   return (
     <>
       <div className="w-full">
-        <div className="px-2 pb-2 flex flex-col gap-1">
+        <div className="pb-2 flex flex-col gap-1">
           <div className="text-base font-semibold">
             Agreement Details:
           </div>
@@ -1110,7 +1110,7 @@ const BillInfo = ({
             apiData.status === MedexOrderStatus.OPEN) &&
           (apiData?.discountInfo?.discountStatus !== DiscountStatus?.approved ||
             apiData?.discountInfo?.discountStatus === "") ? (
-          <div className="p-2 flex flex-col gap-1">
+          <div className="py-2 flex flex-col gap-1">
             <div className="text-base font-semibold">Package Details:</div>
             <div className="flex flex-col gap-1">
               <label

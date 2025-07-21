@@ -583,16 +583,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   return (
     <>
-      <div>
-        {alertMessageForDiscount && (
-          <AlertMesseages
-            open={alertMessageStatusForDisocunt}
-            setOpen={setAlertMessageStatusForDisocunt}
-            message={alertMessageForDiscount}
-          />
-        )}
-      </div>
-      <div className="p-2 w-full">
+      {alertMessageForDiscount && (
+        <AlertMesseages
+          open={alertMessageStatusForDisocunt}
+          setOpen={setAlertMessageStatusForDisocunt}
+          message={alertMessageForDiscount}
+        />
+      )}
+      <div className="py-2 w-full">
         <div className="w-max grid grid-cols-4 text-center gap-4 items-center">
           <div className="flex flex-col gap-1 items-start">
             <label htmlFor="prescribedDoc" className="text-md font-semibold">Prescribed/ Advised Doctor</label>

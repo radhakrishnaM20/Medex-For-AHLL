@@ -1188,7 +1188,7 @@ function ApplyDiscount({
   // };
 
   return (
-    <div className="border-t bg-onPrimary ml-2">
+    <div className="bg-onPrimary ml-2">
 
       <div className="p-2 grid grid-cols-6">
         {(apiSchemaData?.status === MedexOrderStatus.OPEN ||

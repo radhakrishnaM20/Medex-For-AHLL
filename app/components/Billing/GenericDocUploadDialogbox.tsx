@@ -89,7 +89,7 @@ const GenericDocUploadDialogbox = ({
                         >
                             
                             <Dialog.Panel className="w-96 overflow-y-scroll relative bg-white rounded-lg pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 max-w-full">
-                                <div className="bg-surface w-full py-4 pl-5">Upload Documents</div>
+                                <div className="bg-gray-200 text-base w-full p-4">Upload Documents</div>
                                 <div>
                                     <div className="mt-3 text-center sm:mt-5">
                                         <Dialog.Title
