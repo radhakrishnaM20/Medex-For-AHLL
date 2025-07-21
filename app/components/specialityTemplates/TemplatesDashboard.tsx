@@ -9,7 +9,7 @@ import {
   TableColumnsType,
   Tooltip,
 } from "antd";
-import { PencilAltIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+import { NewspaperIcon, PencilAltIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
 import {
@@ -315,8 +315,9 @@ const TemplatesDashboard = () => {
 
   async function fetchProducts(payload: any): Promise<void> {
     const result: any = await ordersService.getTemplatesList(payload);
-    let response: any[] = convertResponseToTableObj(result.templates.templates);
-    paginationDispatch({ type: "totalItems", value: result.templates.count });
+    debugger
+    let response: any[] = convertResponseToTableObj(result?.templates?.templates || []);
+    paginationDispatch({ type: "totalItems", value: result?.templates?.count || 0 });
     setLoading(false);
     setTemplatesList(response);
   }
@@ -596,21 +597,27 @@ const TemplatesDashboard = () => {
   }
 
   return (
-    <div className="p-2 h-full flex flex-col gap-2 bg-white m-2 border rounded-md shadow-md">
-      <div className="flex gap-2 justify-end">
-        <Button
-          className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
-          disabled={!templateScopes?.isTemplatesActionEnable?.config?.isAddTemplatesEnable}
-          onClick={() => router.push(`/specialityTemplates/add`)}
-        >
-          Add Template
-        </Button>
-        <Button onClick={() => router.push(`/specialityTemplates/mapTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
-          Map Templates
-        </Button>
-        <Button onClick={() => router.push(`/specialityTemplates/viewMappedTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
-          View Mapped Templates
-        </Button>
+    <div className="h-full flex flex-col gap-2 bg-white m-2 border rounded-md shadow-md">
+      <div className="header py-4 px-2 border-b flex items-center justify-between">
+        <div className="flex gap-1 items-center font-semibold text-base text-gray-700">
+          <NewspaperIcon width={22} height={22} />       
+          Templates Dashboard
+        </div>
+        <div className="flex gap-2 items-center">
+          <Button
+            className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
+            disabled={!templateScopes?.isTemplatesActionEnable?.config?.isAddTemplatesEnable}
+            onClick={() => router.push(`/specialityTemplates/add`)}
+          >
+            Add Template
+          </Button>
+          <Button onClick={() => router.push(`/specialityTemplates/mapTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.config?.isMapTemplatesEnable} className="bg-blue-700 border-blue-700 text-white font-semibold rounded-md">
+            Map Templates
+          </Button>
+          <Button onClick={() => router.push(`/specialityTemplates/viewMappedTemplates`)} disabled={!templateScopes?.isTemplatesActionEnable?.isEnabled} className="bg-gray-900 border-gray-900 text-white font-semibold rounded-md">
+            View Mapped Templates
+          </Button>
+        </div>
       </div>
       <DataTable
         title={templateHeader}
@@ -618,7 +625,7 @@ const TemplatesDashboard = () => {
         id="billingTable"
         scrollY={window.innerHeight - 200}
         styles={{ height: "calc(100vh - 156px)" }}
-        className="rounded-md h-inherit"
+        className="rounded-md h-inherit px-2"
         emptyText="No Templates Found"
         loading={loading}
         rowKey={"templateId"}

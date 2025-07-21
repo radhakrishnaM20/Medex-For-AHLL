@@ -1,54 +1,67 @@
-import React, { useEffect } from "react";
+import React, { forwardRef, useImperativeHandle, useState } from "react";
+
 import { useEditor, EditorContent, BubbleMenu } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import Bold from "@tiptap/extension-bold";
-import Italic from "@tiptap/extension-italic";
-import Heading from "@tiptap/extension-heading";
-import Paragraph from "@tiptap/extension-paragraph";
-import Blockquote from "@tiptap/extension-blockquote";
-import BulletList from "@tiptap/extension-bullet-list";
+import CharacterCount from "@tiptap/extension-character-count";
+import TableHeader from "@tiptap/extension-table-header";
 import OrderedList from "@tiptap/extension-ordered-list";
+import BulletList from "@tiptap/extension-bullet-list";
+import FontFamily from "@tiptap/extension-font-family";
+import Blockquote from "@tiptap/extension-blockquote";
+import TableCell from "@tiptap/extension-table-cell";
+import TextAlign from "@tiptap/extension-text-align";
+import TextStyle from "@tiptap/extension-text-style";
+import Paragraph from "@tiptap/extension-paragraph";
+import Underline from "@tiptap/extension-underline";
+import TableRow from "@tiptap/extension-table-row";
 import ListItem from "@tiptap/extension-list-item";
-import Link from "@tiptap/extension-link";
+import Heading from "@tiptap/extension-heading";
+import Italic from "@tiptap/extension-italic";
+import Strike from "@tiptap/extension-strike";
+import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Table from "@tiptap/extension-table";
-import TableRow from "@tiptap/extension-table-row";
-import TableCell from "@tiptap/extension-table-cell";
-import TableHeader from "@tiptap/extension-table-header";
-import TextAlign from "@tiptap/extension-text-align";
-import CharacterCount from "@tiptap/extension-character-count";
-
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
-
+import Link from "@tiptap/extension-link";
+import Bold from "@tiptap/extension-bold";
 import {
   BoldOutlined,
   ItalicOutlined,
-  LinkOutlined,
   PictureOutlined,
   TableOutlined,
   BlockOutlined,
   UnorderedListOutlined,
   OrderedListOutlined,
-  DownloadOutlined,
-  SaveOutlined,
-  ReloadOutlined,
+  AlignLeftOutlined,
+  AlignCenterOutlined,
+  AlignRightOutlined,
+  StrikethroughOutlined,
+  UnderlineOutlined,
+  BorderOuterOutlined,
+  ColumnHeightOutlined,
+  MinusSquareOutlined,
+  ColumnWidthOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
-import { Button, Divider, Tooltip, Space } from "antd";
+import {
+  Button,
+  Divider,
+  Tooltip,
+  Space,
+  Modal,
+  Input,
+  Upload,
+  message,
+  Select,
+} from "antd";
+import { MenuAlt4Icon, UploadIcon } from "@heroicons/react/outline";
+import { nanoid } from "nanoid";
+
+import blobService from "../../services/blob.service";
+
+import 'antd/dist/antd.css';
+import TableInsertPopup from "./Table/Table";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
-
-  const setLink = () => {
-    const url = prompt("Enter a URL");
-    if (url)
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .setLink({ href: url })
-        .run();
-  };
 
   const addImage = () => {
     const url = prompt("Enter image URL");
@@ -63,109 +76,177 @@ const MenuBar = ({ editor }: any) => {
       .run();
   };
 
-  const exportPDF = async () => {
-    const element = document.querySelector(".editor-output") as HTMLElement;
-    if (!element) return;
+  const can = (action: string) => editor.can().chain().focus()[action]().run()
 
-    const canvas = await html2canvas(element, { scale: 2, useCORS: true });
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF("p", "mm", "a4");
-    const width = pdf.internal.pageSize.getWidth();
-    const height = (canvas.height * width) / canvas.width;
-    pdf.addImage(imgData, "PNG", 0, 0, width, height);
-    pdf.save("editor-output.pdf");
-  };
-
-  const saveJSON = () => {
-    const json = editor.getJSON();
-    localStorage.setItem("editor-json", JSON.stringify(json));
-    alert("Saved to localStorage as JSON");
-  };
-
-  const loadJSON = () => {
-    const saved = localStorage.getItem("editor-json");
-    if (saved) {
-      editor.commands.setContent(JSON.parse(saved));
-      alert("Loaded from JSON");
+  const run = (action: string) => {
+      if (can(action)) {
+        editor.chain().focus()[action]().run()
+      } else {
+        message.warning(`Cannot perform ${action} here.`)
+      }
     }
-  };
-
-  const saveHTML = () => {
-    const html = editor.getHTML();
-    localStorage.setItem("editor-html", html);
-    alert("Saved to localStorage as HTML");
-  };
-
-  const loadHTML = () => {
-    const saved = localStorage.getItem("editor-html");
-    if (saved) {
-      editor.commands.setContent(saved, "html");
-      alert("Loaded from HTML");
-    }
-  };
 
   return (
-    <Space wrap size={[8, 8]}>
+    <Space wrap size={[6, 6]}>
       <Tooltip title="Bold">
         <Button
           icon={<BoldOutlined />}
+          className="rounded-md"
           onClick={() => editor.chain().focus().toggleBold().run()}
         />
       </Tooltip>
       <Tooltip title="Italic">
         <Button
           icon={<ItalicOutlined />}
+          className="rounded-md"
           onClick={() => editor.chain().focus().toggleItalic().run()}
         />
       </Tooltip>
       <Tooltip title="Blockquote">
         <Button
           icon={<BlockOutlined />}
+          className="rounded-md"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
         />
       </Tooltip>
       <Tooltip title="Bullet List">
         <Button
           icon={<UnorderedListOutlined />}
+          className="rounded-md"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
         />
       </Tooltip>
       <Tooltip title="Ordered List">
         <Button
           icon={<OrderedListOutlined />}
+          className="rounded-md"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
         />
       </Tooltip>
-      <Tooltip title="Link">
-        <Button icon={<LinkOutlined />} onClick={setLink} />
-      </Tooltip>
-      <Tooltip title="Image">
-        <Button icon={<PictureOutlined />} onClick={addImage} />
-      </Tooltip>
-      <Tooltip title="Insert Table">
-        <Button icon={<TableOutlined />} onClick={insertTable} />
-      </Tooltip>
-      {/* <Tooltip title="Export PDF">
-        <Button icon={<DownloadOutlined />} onClick={exportPDF} />
-      </Tooltip> */}
+      <TableInsertPopup editor={editor} />
+      <Space wrap>
+          <Tooltip title="Toggle Header Row">
+            <Button icon={<BorderOuterOutlined />} onClick={() => run('toggleHeaderRow')} />
+          </Tooltip>
+
+          <Tooltip title="Add Row Below">
+            <Button icon={<ColumnHeightOutlined />} onClick={() => run('addRowAfter')} />
+          </Tooltip>
+
+          <Tooltip title="Delete Row">
+            <Button icon={<MinusSquareOutlined />} onClick={() => run('deleteRow')} />
+          </Tooltip>
+
+          <Tooltip title="Add Column After">
+            <Button icon={<ColumnWidthOutlined />} onClick={() => run('addColumnAfter')} />
+          </Tooltip>
+
+          <Tooltip title="Delete Column">
+            <Button icon={<MinusSquareOutlined />} onClick={() => run('deleteColumn')} />
+          </Tooltip>
+
+          <Tooltip title="Delete Table">
+            <Button danger icon={<DeleteOutlined />} onClick={() => run('deleteTable')} />
+          </Tooltip>
+        </Space>
       <Divider type="vertical" />
-      {[1, 2, 3].map((level) => (
+      {[1, 2, 3, 4, 5, 6].map((level) => (
         <Button
           key={level}
+          className="rounded-md p-2 text-xs"
           onClick={() => editor.chain().focus().toggleHeading({ level }).run()}
         >
           H{level}
         </Button>
       ))}
-      <Button onClick={() => editor.chain().focus().setParagraph().run()}>
+      <Button className="rounded-md p-2 text-xs" onClick={() => editor.chain().focus().setParagraph().run()}>
         P
       </Button>
     </Space>
   );
 };
 
-const TiptapEditor = (props: any) => {
-  const { editorContent, onChange } = props;
+const UploadImageButton = ({ editor }: any) => {
+  const beforeUpload = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      message.error("Only image files are allowed!");
+      return Upload.LIST_IGNORE;
+    }
+
+    try {
+      const response = await blobService.uploadBlob({
+        file,
+        photoid: nanoid(),
+        thumbnailWidth: 300,
+        thumbnailHeight: 300,
+      });
+
+      const imageUrl = response?.data?.data?.blobUrl;
+      editor.chain().focus().setImage({ src: imageUrl }).run();
+      message.success("Image uploaded and inserted!");
+    } catch (err) {
+      console.error("Upload failed:", err);
+      message.error("Image upload failed.");
+    }
+    return Upload.LIST_IGNORE;
+  };
+
+  return (
+    <Upload accept="image/*" showUploadList={false} beforeUpload={beforeUpload}>
+      <Button className="rounded-md bg-indigo-500 text-white font-semibold border-none flex items-center gap-1" icon={<UploadIcon width={20} height={20} />}>
+        Upload Image
+      </Button>
+    </Upload>
+  );
+};
+
+const EditorToolbar = ({ editor }: any) => {
+  if (!editor) return null;
+
+  return (
+    <div className="flex gap-2 py-2">
+      <Select
+        defaultValue="Arial"
+        style={{ width: 140 }}
+        onChange={(val) => editor.chain().focus().setFontFamily(val).run()}
+        options={[
+          { value: "Arial", label: "Arial" },
+          { value: "Georgia", label: "Georgia" },
+          { value: "Courier New", label: "Courier New" },
+          { value: "Times New Roman", label: "Times New Roman" },
+        ]}
+      />
+      <Tooltip title="Underline">
+        <Button
+          icon={<UnderlineOutlined />}
+          className="rounded-md"
+          onClick={() => editor.chain().focus().toggleUnderline().run()}
+        />
+      </Tooltip>
+
+      <Tooltip title="Strike-through">
+        <Button
+          className="rounded-md"
+          icon={<StrikethroughOutlined />}
+          onClick={() => editor.chain().focus().toggleStrike().run()}
+        />
+      </Tooltip>
+    </div>
+  );
+};
+
+const TiptapEditor = forwardRef((props: any, ref) => {
+  const [htmlInput, setHtmlInput] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const showHtmlModal = () => setIsModalOpen(true);
+  const handleHtmlInsert = () => {
+    if (editor && htmlInput.trim()) {
+      editor.commands.setContent(htmlInput, "html");
+    }
+    setIsModalOpen(false);
+    setHtmlInput("");
+  };
 
   const editor: any = useEditor({
     extensions: [
@@ -174,6 +255,29 @@ const TiptapEditor = (props: any) => {
         orderedList: false,
         listItem: false,
       }),
+      TextStyle.extend({
+        addAttributes() {
+          return {
+            fontSize: {
+              default: null,
+              parseHTML: (element) => element.style.fontSize || null,
+              renderHTML: (attributes) => {
+                if (!attributes.fontSize) {
+                  return {};
+                }
+                return {
+                  style: `font-size: ${attributes.fontSize}`,
+                };
+              },
+            },
+          };
+        },
+      }),
+      FontFamily.configure({
+        types: ["textStyle"],
+      }),
+      Underline,
+      Strike,
       Bold,
       Italic,
       Heading.configure({ levels: [1, 2, 3, 4, 5, 6] }),
@@ -191,23 +295,42 @@ const TiptapEditor = (props: any) => {
       TableHeader,
       CharacterCount.configure({ limit: 10000 }),
     ],
-    content: editorContent,
+    content: "",
     autofocus: true,
-    onUpdate: ({ editor }) => {
-      const html = editor.getHTML(); // or editor.getJSON()
-      onChange(html);
-    },
   });
 
-  useEffect(() => {
-    if (editor && editorContent) {
-      editor.commands.setContent(editorContent);
-    }
-  }, [editorContent, editor]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      getHTML: () => editor?.getHTML(),
+      setContent: (content: any) =>
+        editor?.commands.setContent(content, {
+          parseOptions: { preserveWhitespace: "full" },
+        }),
+    }),
+    [editor]
+  );
 
   return (
     <div className="border border-gray-200 p-2 rounded-md bg-slate-50">
-      <BubbleMenu editor={editor} className="p-1 bg-white shadow-md border rounded-md">
+      <BubbleMenu
+        editor={editor}
+        className="p-1 bg-white shadow-md border rounded-md flex gap-1"
+      >
+        <Select
+          defaultValue="16px"
+          style={{ width: 90 }}
+          onChange={(val: any) => {
+            editor.chain().focus().setMark('textStyle', { fontSize: val }).run()
+          }}
+          options={[
+            { value: "12px", label: "12px" },
+            { value: "14px", label: "14px" },
+            { value: "16px", label: "16px" },
+            { value: "18px", label: "18px" },
+            { value: "24px", label: "24px" },
+          ]}
+        />
         <Tooltip title="Bold">
           <Button
             type="text"
@@ -215,6 +338,7 @@ const TiptapEditor = (props: any) => {
             onClick={() => editor.chain().focus().toggleBold().run()}
           />
         </Tooltip>
+
         <Tooltip title="Italic">
           <Button
             type="text"
@@ -222,24 +346,50 @@ const TiptapEditor = (props: any) => {
             onClick={() => editor.chain().focus().toggleItalic().run()}
           />
         </Tooltip>
-        <button
-          onClick={() => {
-            const url = window.prompt("URL");
-            if (url) {
-              editor
-                .chain()
-                .focus()
-                .extendMarkRange("link")
-                .setLink({ href: url })
-                .run();
-            }
-          }}
-          className={editor?.isActive("link") ? "active" : ""}
-        >
-          Link
-        </button>
+        <Tooltip title="Align Left">
+          <Button
+            type="text"
+            icon={<AlignLeftOutlined />}
+            onClick={() => editor.chain().focus().setTextAlign("left").run()}
+          />
+        </Tooltip>
+
+        <Tooltip title="Align Center">
+          <Button
+            type="text"
+            icon={<AlignCenterOutlined />}
+            onClick={() => editor.chain().focus().setTextAlign("center").run()}
+          />
+        </Tooltip>
+
+        <Tooltip title="Align Right">
+          <Button
+            type="text"
+            icon={<AlignRightOutlined />}
+            onClick={() => editor.chain().focus().setTextAlign("right").run()}
+          />
+        </Tooltip>
+
+        <Tooltip title="Justify">
+          <Button
+            type="text"
+            icon={<MenuAlt4Icon width={20} height={20} />}
+            onClick={() => editor.chain().focus().setTextAlign("justify").run()}
+          />
+        </Tooltip>
       </BubbleMenu>
-      <MenuBar editor={editor} />
+      <div className="flex items-center gap-2">
+        <EditorToolbar editor={editor} />
+        <MenuBar editor={editor} />
+        <UploadImageButton editor={editor} />
+        <Button
+          type="primary"
+          className="rounded-md bg-cyan-500 border-none font-semibold"
+          onClick={showHtmlModal}
+        >
+          Paste HTML
+        </Button>
+      </div>
       <div
         className="prose editor-output mt-2 bg-white"
         style={{
@@ -257,8 +407,23 @@ const TiptapEditor = (props: any) => {
           {editor?.storage.characterCount.characters()}
         </small>
       </div>
+      <Modal
+        title="Paste HTML"
+        open={isModalOpen}
+        onOk={handleHtmlInsert}
+        onCancel={() => setIsModalOpen(false)}
+        okText="Insert"
+        cancelText="Cancel"
+      >
+        <Input.TextArea
+          rows={8}
+          value={htmlInput}
+          onChange={(e) => setHtmlInput(e.target.value)}
+          placeholder="Paste raw HTML here..."
+        />
+      </Modal>
     </div>
   );
-};
+});
 
 export default TiptapEditor;

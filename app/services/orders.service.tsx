@@ -428,11 +428,12 @@ class OrdersService {
 
     })
   }
-  getTemplateByDeptId(deptId: any) {
-    return axios({
+  async getTemplateByDeptId(deptId: any) {
+    const result: any = await axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.getTemplateByDept}?departmentId=${deptId}`
-    })
+    });
+    return result;
   }
   assignTemplatesToTest(data: any) {
     return axios({

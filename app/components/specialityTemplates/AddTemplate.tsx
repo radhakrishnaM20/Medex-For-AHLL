@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import Link from "next/link";
 import {
   Breadcrumb,
@@ -26,6 +27,8 @@ const AddTemplateComponent = (props: any) => {
     (state: RootState) => state.loggedInUserInfo
   );
   // component variables
+  const router: NextRouter = useRouter();
+  const editorRef = useRef<any>(null);
   const [form] = Form.useForm();
   const [selectedTemplate, setSelectedTemplate] = useState<{
     departmentInfo: any;
@@ -39,9 +42,7 @@ const AddTemplateComponent = (props: any) => {
     templateContent: null,
   });
   const [departmentsList, setDepartmentsList] = useState<any[]>([]);
-  const [selectAllCheck, setSelectAllCheck] = useState<boolean>(false);
   const [facilitiesList, setFacilitiesList] = useState<any[]>([]);
-  const [editorContent, setEditorContent] = useState<string | null>(null);
 
   // side-effects
   useEffect(() => {
@@ -54,8 +55,11 @@ const AddTemplateComponent = (props: any) => {
   async function getMapFormValues() {
     const templateInfo = await ordersService.getTemplatesList({templateIds : [templateId]});
     let templateItem = templateInfo?.templates?.templates[0];
+    setSelectedTemplate((prev: any) => ({
+      ...prev, departmentInfo: templateItem?.departmentInfo, facilities: templateItem?.facilities || []
+    }));
     form.setFieldsValue({ templateName: templateItem?.templateName, department: templateItem?.departmentInfo?.departmentId, facilities: templateItem.facilities.map((item: any) => item.facilityId) });
-    setEditorContent(templateItem?.templateContent);
+    editorRef.current?.setContent(templateItem?.templateContent);
   }
 
   async function getDepartmentsLists() {
@@ -70,20 +74,47 @@ const AddTemplateComponent = (props: any) => {
   }
 
   const handleSubmit = async (values: any) => {
-    if (!editorContent?.trim()) {
+    const html = editorRef.current?.getHTML();
+    if (html?.trim() === '<p></p>') {
       message.error("Editor content is required.");
       return;
     }
+    if (mode === 'edit') {
+      let facilitiesItems = values.facilities.map((item: any) => {
+        if (item !== 'select_all') {
+          return { facilityId: item }
+        }
+      });
 
-    const payload = {
-      templateName: values.templateName,
-      departmentInfo: selectedTemplate.departmentInfo,
-      facilites: selectedTemplate.facilities,
-      templateContent: editorContent,
-    };
-    const result: any = await ordersService.createTemplate(payload);
-    console.log("Submit:", result);
-    message.success("Template created successfully.");
+      const payload = {
+        templateId: templateId,
+        templateName: values.templateName,
+        departmentInfo: selectedTemplate.departmentInfo,
+        facilities: facilitiesItems,
+        templateContent: html,
+        isActive: true
+      }
+      const result: any = await ordersService.createTemplate(payload);
+      console.log("Submit:", result);
+      message.success("Template updated successfully.");
+    } else {
+      let facilitiesItems = values.facilities.map((item: any) => {
+        if (item !== 'select_all') {
+          return { facilityId: item }
+        }
+      });
+      const payload = {
+        templateName: values.templateName,
+        departmentInfo: selectedTemplate.departmentInfo,
+        facilities: facilitiesItems,
+        templateContent: html,
+        isActive: true
+      };
+      const result: any = await ordersService.createTemplate(payload);
+      console.log("Submit:", result);
+      message.success("Template created successfully.");
+    }
+    router.push(`/specialityTemplates/templatesDashboard`);
   };
 
   function handleDepartmentSelection(e: any) {
@@ -263,7 +294,7 @@ const AddTemplateComponent = (props: any) => {
           <label className="text-sm text-gray-500 font-semibold mb-1 block">
             Template Content
           </label>
-          <TipTapEditor editorContent={editorContent} onChange={setEditorContent} />
+          <TipTapEditor ref={editorRef} />
         </div>
       </Form>
     </div>

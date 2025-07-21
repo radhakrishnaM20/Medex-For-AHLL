@@ -8,8 +8,8 @@ class BLOB {
     constructor() { }
 
     uploadBlob(reqData: any) {
-        var data = new FormData();
-        data = reqData.file;
+        const data = new FormData();
+        data.append("file", reqData.file);
         return axios({
             method: HTTP_METHODS.POST,
             url: `${this.blobConfig.url}/${this.blobConfig.path.uploadBlob}?id=${reqData.photoid}&thumbnailWidth=${reqData.thumbnailWidth}&thumbnailHeight=${reqData.thumbnailHeight}`,

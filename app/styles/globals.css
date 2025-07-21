@@ -592,7 +592,7 @@ a:hover #iconWrapper {
 
 
 .tiptap-table {
-  table-layout: auto;
+  table-layout: fixed;
   width: 100%;
   border-collapse: collapse;
 }
@@ -600,9 +600,8 @@ a:hover #iconWrapper {
 .tiptap-table th,
 .tiptap-table td {
   border: 1px solid #ccc;
-  word-break: break-word;  /* allows breaking long words */
-  white-space: normal;     /* allows wrapping */
   padding: 8px;
+  position: relative;
 }
 
 .tiptap-table .column-resize-handle {
