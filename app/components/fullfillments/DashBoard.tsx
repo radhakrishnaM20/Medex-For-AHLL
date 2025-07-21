@@ -545,7 +545,7 @@ const FulfillmentsDashboard = () => {
               value={filterState.selectType}
               allowClear
               popupClassName="overflow-x-auto"
-              placeholder="Select Order Status"
+              placeholder="Select Fulfillment Status"
               onChange={(e: any) =>
                 filterDispatch({
                   type: "selectType",
@@ -598,7 +598,7 @@ const FulfillmentsDashboard = () => {
               style={{ marginBottom: 16 }}
             />
           </div>
-          <div className="flex gap-2 items-center mt-4">
+          {/* <div className="flex gap-2 items-center mt-4">
             <Checkbox
               checked={filterState.myOrders}
               onChange={(e: CheckboxChangeEvent) =>
@@ -606,7 +606,7 @@ const FulfillmentsDashboard = () => {
               }
             />
             <label>My Orders</label>
-          </div>
+          </div> */}
 
           <Tooltip title="Search" placement="bottom">
             <Button
