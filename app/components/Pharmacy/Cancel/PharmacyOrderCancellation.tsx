@@ -29,7 +29,7 @@ function CancellationPharmacysDashboard() {
     const router: NextRouter = useRouter();
     const [cancellationInProgress, setCancellationInProgress] = useState([]);
     const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState<boolean>(true);
 
 
     const loggedInUser: any = useAppSelector(

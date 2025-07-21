@@ -426,11 +426,11 @@ function MedeXAppShell({
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
-
+    filters["limit"] = 5;
     const statusCountFilters: any = { ...filters };
-    ["status", "skip", "limit"].forEach(
-      (param) => delete statusCountFilters[param]
-    );
+    // ["status", "skip", "limit"].forEach(
+    //   (param) => delete statusCountFilters[param]
+    // );
     Object.assign(filters, dateFilters);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {

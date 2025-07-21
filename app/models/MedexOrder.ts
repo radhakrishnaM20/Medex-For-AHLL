@@ -18,6 +18,19 @@ export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
 }
 
+export class TabNames {
+  static ORDERS = "Order Cancellation";
+  static DEPOSITS = "Deposits";
+  static CUSTOMORDERS = "Custom Orders";
+  static EMI = "EMI";
+  static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
+  static VALUETRANSFER = "Value Transfer"
+  static RATECARD_APPROVAL = "RateCard Approvals"
+  static PHARMACY = "Pharmacy Return";
+  static PHARMACY_DISCOUNT = "Pharmacy Pending Discount Orders"
+}
+
 export class MedexGenderType {
   static MALE = 'male';
   static FEMALE = 'female';
