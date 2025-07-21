@@ -106,7 +106,6 @@ const ItemsList = ({
               ? truncateToDecimals(Number(taxAmount), 2)
               : 0) + (data?.price ? data.price : 0)
         );
-        debugger;
         data.netValue = Number(netValue);
         data.taxAmount = Number(taxAmount);
         data.taxAfterDiscount = Number(taxAmount);
