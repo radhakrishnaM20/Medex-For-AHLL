@@ -2131,18 +2131,20 @@ const RetailBill = () => {
   // pit-fall
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const getCreditNoteByPatientId = async () => {
-    const creditnote = await creditNoteService.creditnoteByOrderId(
-      router?.query?.orderId,
-      localStorage.getItem('exchangeToken')
-    );
-
-    creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
-      if (router?.query?.orderId === creditNoteData?.orderId) {
-        setCreditNoteId(creditNoteData?.creditNoteId);
-      }
-      creditNoteID = creditNoteData?.creditNoteId;
-      //setCreditNotePopup(true);
-    });
+    if (router?.query?.orderId) {
+      const creditnote = await creditNoteService.creditnoteByOrderId(
+        router?.query?.orderId,
+        localStorage.getItem('exchangeToken')
+      );
+  
+      creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+        if (router?.query?.orderId === creditNoteData?.orderId) {
+          setCreditNoteId(creditNoteData?.creditNoteId);
+        }
+        creditNoteID = creditNoteData?.creditNoteId;
+        //setCreditNotePopup(true);
+      });
+    }
   };
 
   const canceRefund = () => {
