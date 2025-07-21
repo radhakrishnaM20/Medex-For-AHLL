@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { DiscountType } from '../../models/MedexOrder';
+import { DiscountType, truncateToFixed } from '../../models/MedexOrder';
 import TaxModal from "../Billing/TaxModal";
 import RetailPackageSlider from './RetailPackageSlider';
 
@@ -14,21 +14,19 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
   };
 
   // console.log("itemData",itemData)
-  const deleteItem = (contest: any) => {
+  const deleteItem = async(contest: any) => {
     let tempItemData = itemData?.filter((item: any) => {
       if (contest?.itemId !== item?.itemId) {
         return item
       }
     })
-    showRefundDetails(tempItemData)
-    setItemData(tempItemData)
+    await showRefundDetails(tempItemData)
+    setItemData([...tempItemData]);
     const objValueTransfer = {
       lineItems: tempItemData
     }
 
     const input = (document.getElementsByName("randomComboBoxUnique")[0] as HTMLInputElement).value = "";
-
-    // document.getElementsByName("randomComboBoxUnique")[0].value = "";
 
     apiData.valueTransferInfo = objValueTransfer;
     setApiData(apiData)
@@ -149,9 +147,11 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
                       {contest?.status}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {isFloat(contest?.price)
-                        ? Number(contest?.price).toFixed(2)
-                        : contest?.price + '.00'}
+                      {truncateToFixed(Number(contest?.price), 2)
+                        // isFloat(contest?.price)
+                        //   ? Number(contest?.price).toFixed(2)
+                        //   : contest?.price + '.00'
+                      }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       {contest?.quantity}
@@ -174,24 +174,26 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
                       )}
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {isFloat(contest?.price)
-                        ? Number(contest?.price).toFixed(2)
-                        : contest?.price + '.00'}
+                      {
+                        truncateToFixed(Number(contest?.price), 2)
+                        // isFloat(contest?.price)
+                        //   ? Number(contest?.price).toFixed(2)
+                        //   : contest?.price + '.00'
+                      }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {isFloat(contest?.priceAfterDiscount)
-                        ? Number(contest?.priceAfterDiscount).toFixed(2)
-                        : contest?.priceAfterDiscount + '.00'}
+                      {
+                        truncateToFixed(Number(contest?.priceAfterDiscount), 2)
+                        // isFloat(contest?.priceAfterDiscount)
+                        //   ? Number(contest?.priceAfterDiscount).toFixed(2)
+                        //   : contest?.priceAfterDiscount + '.00'
+                      }
                     </td>
                     <td className=" px-6 py-4 flex whitespace-nowrap text-sm text-secondary-500">
                       {contest?.taxAfterDiscount
-                        ? isFloat(contest?.taxAfterDiscount)
-                          ? Number(contest?.taxAfterDiscount).toFixed(2)
-                          : contest?.taxAfterDiscount + '.00'
+                        ? truncateToFixed(Number(contest?.taxAfterDiscount), 2)
                         : contest?.taxAmount
-                          ? isFloat(contest?.taxAmount)
-                            ? Number(contest?.taxAmount).toFixed(2)
-                            : contest?.taxAmount + '.00'
+                          ? truncateToFixed(Number(contest?.taxAmount), 2)
                           : "--"}
                       {Number(contest?.taxAfterDiscount) || Number(contest?.taxAmount) ?
                         <div
@@ -220,14 +222,19 @@ function RetialValueTransferTable({ itemData, setItemData, apiData, setApiData, 
 
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {isFloat(contest?.netValue)
-                        ? Number(contest?.netValue).toFixed(2)
-                        : contest?.netValue + '.00'}
+                      {truncateToFixed(Number(contest?.netValue), 2)
+                        // isFloat(contest?.netValue)
+                        //   ? Number(contest?.netValue).toFixed(2)
+                        //   : contest?.netValue + '.00'
+                      }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                      {isFloat(contest?.totalAfterDiscount)
-                        ? Number(contest?.totalAfterDiscount).toFixed(2)
-                        : contest?.totalAfterDiscount + '.00'}
+                      {
+                        truncateToFixed(Number(contest?.totalAfterDiscount), 2)
+                        // isFloat(contest?.totalAfterDiscount)
+                        //   ? Number(contest?.totalAfterDiscount).toFixed(2)
+                        //   : contest?.totalAfterDiscount + '.00'
+                      }
                     </td>
                     <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
                       <button onClick={() => deleteItem(contest)}>

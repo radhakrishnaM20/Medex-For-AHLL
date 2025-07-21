@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, truncateToFixed } from "../../models/MedexOrder";
 import TaxModal from "../Billing/TaxModal";
 import Slider from "../Billing/slider";
 import { Sku_Category } from "../../models/MedexSku";
@@ -249,9 +249,9 @@ function ValueTransferItemList({
                               ? Number(contest?.sponsorshipAmount.toFixed(2))
                               : 0
                           )} */}
-                        {(
-                          Number(contest?.customerToPay)
-                        ).toFixed(2)}
+                        {
+                          Number(contest?.customerToPay)>0?truncateToFixed(Number(contest?.customerToPay),2):truncateToFixed(Number(contest?.customerAmount),2)
+                        }
                       </td>
 
                       <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">

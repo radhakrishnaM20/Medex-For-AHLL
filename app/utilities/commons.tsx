@@ -45,10 +45,9 @@ export const calculateAge = (days: any, months: any, years: any) => {
 
 export const calculateAgeByDOB = (dobEpoch: number) => {
   if (dobEpoch == null || isNaN(dobEpoch)) {
-    return;
+    return; // Guard clause for invalid input
   }
 
-  // Set both dates to midnight (00:00 UTC)
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.utc().startOf("day");
 
@@ -61,15 +60,13 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
   if (diff.months) {
     ageParts.push(`${Math.floor(diff.months)}Mths`);
   }
-
-  // Days difference is now exact (no partial day rounding issues)
-  const remainingDays = Math.floor(diff.days || 0);
-  if (remainingDays) {
-    ageParts.push(`${remainingDays}Days`);
+  if (diff.days) {
+    ageParts.push(`${Math.floor(diff.days)}Days`);
   }
 
   return ageParts.join(" ");
 };
+
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
@@ -270,21 +267,24 @@ export function formatDate(date: Date): string {
 }
 
 export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
-  const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
-
-  const options: any = {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true, // Use 12-hour format with AM/PM
-    timeZone: "Asia/Kolkata", // Specify the timezone
-    // weekday: "long", // Full name of the weekday
-  };
-
-  return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+  if (unixTimestamp) {
+    const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
+  
+    const options: any = {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true, // Use 12-hour format with AM/PM
+      timeZone: "Asia/Kolkata", // Specify the timezone
+      // weekday: "long", // Full name of the weekday
+    };
+  
+    return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+  }
+  return "--";
 }
 
 export function formatUnixToDDMMYYYY(unixTimestamp: any) {

@@ -20,6 +20,8 @@ import {
   DiscountStatus,
   OrderType,
   DiscountApplyingAs,
+  truncateToFixed,
+  truncateToDecimals,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -220,7 +222,7 @@ const CorporateBill = () => {
           .then((res) => res.data?.order);
 
         // console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
-
+        // debugger;
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -278,16 +280,12 @@ const CorporateBill = () => {
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = Number(
-          medexOrder?.customerToPay.toFixed(2)
-        );
-        apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
-        apiSchemaFormat.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
-        apiSchemaFormat.totalAfterDiscount = Number(
-          medexOrder?.totalAfterDiscount.toFixed(2)
-        );
+        apiSchemaFormat.totalAmount = Number(truncateToFixed(Number(medexOrder?.totalAmount), 2));
+        apiSchemaFormat.employerToPay = Number(truncateToFixed(Number(medexOrder?.employerToPay), 2));
+        apiSchemaFormat.customerToPay = Number(truncateToFixed(Number(medexOrder?.customerToPay), 2));
+        apiSchemaFormat.amountPaid = Number(truncateToFixed(Number(amountPaid), 2));
+        apiSchemaFormat.dueAmount = Number(truncateToFixed(Number(medexOrder?.dueAmount), 2));
+        apiSchemaFormat.totalAfterDiscount = Number(truncateToFixed(Number(medexOrder?.totalAfterDiscount), 2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -329,8 +327,7 @@ const CorporateBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
-        apiSchemaFormat.valueTransferRefundedAmount =
-          medexOrder?.valueTransferRefundedAmount;
+        apiSchemaFormat.valueTransferRefundedAmount = Number(truncateToFixed(Number(medexOrder?.valueTransferRefundedAmount), 2));
         apiSchemaFormat.valueTransferedOrderCount =
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
@@ -340,6 +337,7 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
         setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         // debugger;
@@ -368,7 +366,7 @@ const CorporateBill = () => {
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
-        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setDiscountInfo(() => medexOrder?.discountInfo);
@@ -1064,6 +1062,7 @@ const CorporateBill = () => {
   };
 
   const createPaymentOrder = async () => {
+    // debugger;
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -1071,10 +1070,10 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay =
-        Number(apiSchemaData?.totalAmount?.toFixed(2)) -
-        Number(apiSchemaData?.employerToPay?.toFixed(2));
+        Number(truncateToFixed((Number(apiSchemaData?.totalAmount) -
+          Number(apiSchemaData?.employerToPay)), 2));
       setApiSchemaData((apiSchemaData) => apiSchemaData);
-      Number(apiSchemaData?.employerToPay?.toFixed(2));
+      // Number(apiSchemaData?.employerToPay?.toFixed(2));
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount =
           Number(
@@ -1090,14 +1089,14 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount =
-          (Number(apiSchemaData?.customerToPay) +
+        paymentOrderCreate.checkoutAmount =
+          Number(truncateToFixed(Number((Number(apiSchemaData?.customerToPay) +
             Number(
               apiSchemaData?.valueTransferRefundedAmount
                 ? apiSchemaData?.valueTransferRefundedAmount
                 : 0
             )) *
-          100).toFixed(2);
+            100), 2));
 
         if (!apiSchemaData?.checkoutId) {
           // console.log(paymentOrderCreate, "paymentOrderCreate1");
@@ -1134,16 +1133,16 @@ const CorporateBill = () => {
     } else {
       // debugger;
       if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount = Number(
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(
           apiSchemaData?.customerToPay * 100
-        ).toFixed(2);
+        ), 2));
         if (apiSchemaData?.valueTransferOrderId) {
           paymentOrderCreate.checkoutAmount =
-            (
-              Number(apiSchemaData?.customerToPay?.toFixed(2)) -
+            Number(truncateToFixed(Number((
+              Number(apiSchemaData?.customerToPay) -
               (apiSchemaData?.previousOrderPaidAmount -
                 refundAfterValueTransfer)
-            ).toFixed(2) * 100;
+            ) * 100), 2));
         }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
@@ -1180,11 +1179,10 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-          Number(apiSchemaData?.totalAmount) -
-          Number(apiSchemaData?.employerToPay);
-        apiSchemaData.customerToPay = apiSchemaData?.customerToPay
-          ? Number(apiSchemaData?.customerToPay?.toFixed(2))
-          : apiSchemaData?.customerToPay;
+          Number(truncateToFixed(Number(apiSchemaData?.totalAmount) -
+            Number(apiSchemaData?.employerToPay), 2));
+        apiSchemaData.customerToPay = Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2))
+
         for (const itemData of tableItemData) {
           apiSchemaData.taxAfterDiscount =
             Number(
@@ -1194,7 +1192,7 @@ const CorporateBill = () => {
             ) +
             Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
         }
-        paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay * 100), 2));
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           if (res?.data?.status === "Success") {
@@ -1234,16 +1232,15 @@ const CorporateBill = () => {
             ) +
             Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
         }
-        let checkoutAmount = apiSchemaData?.customerToPay * 100;
+        let checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2));
 
         if (apiSchemaData?.valueTransferOrderId) {
           checkoutAmount =
             (apiSchemaData?.customerToPay -
               (apiSchemaData?.previousOrderPaidAmount -
-                refundAfterValueTransfer)) *
-            100;
+                refundAfterValueTransfer));
         }
-        paymentOrderCreate.checkoutAmount = checkoutAmount;
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(checkoutAmount, 2)) * 100;
         // console.log(apiSchemaData?.customerToPay, apiSchemaData?.previousOrderPaidAmount, apiSchemaData?.dueAmount,
         //   refundAfterValueTransfer, checkoutAmount,
         //   paymentOrderCreate,
@@ -2060,6 +2057,7 @@ const CorporateBill = () => {
                 discountInfo={discountInfo}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           )}

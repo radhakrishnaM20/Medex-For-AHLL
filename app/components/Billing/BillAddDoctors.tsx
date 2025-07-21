@@ -151,7 +151,7 @@ const BillAddDoctors = ({
     setAllDocsFromConsultation(doctorFromIam?.data?.ratecards);
     setRateCardIdsForDoctors(passingRateCards);
     setDiscretionaryDiscountApprovers(() => []);
-    debugger
+    // debugger
     setDiscountApprover(null);
     setAuthorityApproverForDiscretionary((objAuth: any) => ({ ...objAuth, email: null }));
   };

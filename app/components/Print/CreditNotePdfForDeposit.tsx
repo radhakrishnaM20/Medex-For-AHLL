@@ -51,9 +51,10 @@ const CreditNotePdfForDeposit = ({
   const [isCreditNoteFromPostBill, setIsCreditNoteFromPostBill] = useState(false)
   const [userSignature, setUserSignature] = useState<any>();
 
-  const CreditNoteData = () => {
+  const CreditNoteData = async() => {
+    // debugger;
     if (creditNoteDownload) {
-      const data = creditNoteService
+      const data =await creditNoteService
         .getCreditNoteByCreditNoteId(
           creditNoteID ? creditNoteID : creditNoteIdDup,
           authToken
@@ -85,12 +86,14 @@ const CreditNotePdfForDeposit = ({
           // console.log(err);
         });
     } else {
-      const data = creditNoteService
+      // debugger;
+      const data = await creditNoteService
         .getCreditNoteByCreditNoteId(
           creditNoteID ? creditNoteID : creditNoteIdDup,
           authToken
         )
-        .then((response) => {
+        .then(async(response) => {
+          // debugger;
           setCreditNote(response?.data?.CreditNote);
 
           let date = response?.data?.CreditNote?.createdAt;
@@ -102,8 +105,12 @@ const CreditNotePdfForDeposit = ({
             ...creditNote,
             createdAt: new Date(dateString),
           }));
+          
+          let resourceId = response?.data?.CreditNote?.metaInfo?.updatedBy ? response?.data?.CreditNote?.metaInfo?.updatedBy : response?.data?.CreditNote?.metaInfo?.createdBy
+          await iamService.getSignature(resourceId, authToken).then((res) => {
+            setUserSignature({ ...res?.data?.resource })
+          })
         })
-
         .catch((err) => {
           // console.log(err);
         });

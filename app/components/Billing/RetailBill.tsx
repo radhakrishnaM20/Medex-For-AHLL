@@ -21,7 +21,8 @@ import {
   DiscountApplyingAs,
   TransactionSource,
   DISCOUNT_TYPES,
-  OrderType
+  OrderType,
+  truncateToFixed
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 // import BillActionCenter from "./BillActionCenter";
@@ -92,7 +93,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -401,7 +402,8 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
-        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountMode }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -413,7 +415,7 @@ const RetailBill = () => {
         );
         setOneHubUserPreferences(() => preferneces);
         // debugger;
-        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setGetDiscountStatus(() =>
@@ -1002,11 +1004,13 @@ const RetailBill = () => {
 
 
     if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (apiSchemaData.status == MedexOrderStatus.NEW ||
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
+      apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       apiSchemaData.discountInfo.approverInfo = discountApprover;
       apiSchemaData.customerToPay = Number(
         apiSchemaData?.totalAfterDiscount?.toFixed(2)
@@ -1471,11 +1475,13 @@ const RetailBill = () => {
     let tempApiSchemaData = { ...apiSchemaData };
 
     if (
-      tempApiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
         tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
+      tempApiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       tempApiSchemaData.discountInfo.approverInfo = discountApprover;
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
@@ -1590,6 +1596,7 @@ const RetailBill = () => {
   // };
 
   const createPaymentOrder = () => {
+    // debugger;
     // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
     apiSchemaData.lineItems = tableItemData;
@@ -1624,26 +1631,41 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-
+      // debugger;
       apiSchemaData.lineItems = tempTableItemData;
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tempTableItemData;
+      }
+
       setApiSchemaData({ ...apiSchemaData });
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-            Number((tableItemData?.reduce(function (
-              accumulator: any,
-              item: any
-            ) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-            },
-              0))?.toFixed(2))
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`;
+        let objCheckOutAmount: number = (tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          // debugger;
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        },
+          0));
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+          Number(truncateToFixed(objCheckOutAmount * 100, 2));
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1675,6 +1697,7 @@ const RetailBill = () => {
               }
             });
         } else {
+          // debugger;
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {
@@ -1801,18 +1824,31 @@ const RetailBill = () => {
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-        Number((tableItemData?.reduce(function (
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tableItemData;
+      }
+      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
-          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0))?.toFixed(2));
+          0))), 2)) * 100;
 
       let checkout = paymentOrderCreate;
 
@@ -1846,18 +1882,19 @@ const RetailBill = () => {
         }
       });
     } else {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-        Number((tableItemData?.reduce(function (
+      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
-          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
+          0)) * 100), 2)) //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
         //sample like 2000-1650-450 =-100
@@ -2325,9 +2362,21 @@ const RetailBill = () => {
         (apiSchemaData.status == MedexOrderStatus.NEW ||
           apiSchemaData.status == MedexOrderStatus.OPEN)
       ) {
+        apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
         apiSchemaData.discountInfo.approverInfo = discountApprover;
         apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
         apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
+      }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
       }
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
@@ -2506,6 +2555,7 @@ const RetailBill = () => {
                 checkOutButtonDisbale={checkOutButtonDisbale}
                 setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           }

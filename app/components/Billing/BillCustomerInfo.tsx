@@ -49,72 +49,122 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
       return age;
     }
   };
-
   function renderCustomerStatus() {
     return (
-      <div className="flex items-start gap-1">
-        {/* fdeFeedback icons */}
-        {customerDetails?.customerInfo?.appUserInfo?.fdeFeedback?.map(
-          (feedbackType: any, idx: number) => (
-            <Tooltip
-              key={`feedback-${idx}`}
-              placement="right"
-              title={feedbackType?.id}
-            >
-              <img
-                className="h-auto w-auto"
-                src={feedbackType?.src}
-                alt="Feedback"
-              />
-            </Tooltip>
-          )
-        )}
+      <div className="bg-surface border-b">
+        <div className="border-b border-gray-200 px-2 py-4">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-4">
+            <div className="sm:col-span-1">
+              <dt className="text-sm font-medium text-secondary-500">
+                Customer
+              </dt>
+              <dd className="text-base text-secondary-900 flex flex-col">
+                {customerDetails?.customerInfo?.fullName}
+                <span className="text-xs">
+                  (
+                  {customerDetails?.customerInfo?.appUserInfo?.dob
+                    ? calculateAgeByDOB(
+                        customerDetails?.customerInfo?.appUserInfo?.dobInEpoch
+                      )
+                    : calculateAgeByDOB(
+                        customerDetails?.customerInfo?.dobInEpoch
+                      )}{" "}
+                  | {customerDetails?.customerInfo?.gender})
+                </span>
+              </dd>
+              <div className="relative flex items-start grid grid-cols-9">
+                {customerDetails?.customerInfo?.appUserInfo?.fdeFeedback?.map(
+                  (feedbackType: any, idx: any) =>
+                    customerDetails?.customerInfo?.appUserInfo?.fdeFeedback
+                      ?.length ? (
+                      <Tooltip
+                        placement="right"
+                        title={feedbackType?.id}
+                        className="capitalise"
+                      >
+                        <img
+                          className="h-6 w-6 mt-1"
+                          src={feedbackType?.src}
+                          alt="AHLL"
+                        />
+                      </Tooltip>
+                    ) : null
+                )}
+                <div>
+                  {customerDetails?.customerInfo?.appUserInfo
+                    ?.identificationDetails?.isCustomerInternational ? (
+                    <Tooltip placement="right" title={"International"}>
+                      <img
+                        className="h-auto w-auto px-1 mt-1"
+                        src="/customerType/international.png"
+                        alt="AHLL"
+                      />
+                    </Tooltip>
+                  ) : customerDetails?.customerInfo?.appUserInfo
+                      ?.identificationDetails?.isCustomerDomestic ? (
+                    <Tooltip
+                      placement="right"
+                      className="rounded-md"
+                      title={"Domestic"}
+                    >
+                      <img
+                        className="h-auto w-auto px-1"
+                        src="/customerType/domestic.png"
+                        alt="AHLL"
+                      />
+                    </Tooltip>
+                  ) : null}
+                </div>
 
-        {/* International or Domestic icon */}
-        {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
-          ?.isCustomerInternational && (
-          <Tooltip placement="right" title="International">
-            <img
-              className="h-auto w-auto px-1"
-              src="/customerType/international.png"
-              alt="International"
-            />
-          </Tooltip>
-        )}
-        {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
-          ?.isCustomerDomestic && (
-          <Tooltip placement="right" title="Domestic">
-            <img
-              className="h-auto w-auto px-1"
-              src="/customerType/domestic.png"
-              alt="Domestic"
-            />
-          </Tooltip>
-        )}
+                {/* International or Domestic icon */}
+                {customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerInternational && (
+                  <Tooltip placement="right" title="International">
+                    <img
+                      className="h-auto w-auto px-1"
+                      src="/customerType/international.png"
+                      alt="International"
+                    />
+                  </Tooltip>
+                )}
+                {customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerDomestic && (
+                  <Tooltip placement="right" title="Domestic">
+                    <img
+                      className="h-auto w-auto px-1"
+                      src="/customerType/domestic.png"
+                      alt="Domestic"
+                    />
+                  </Tooltip>
+                )}
 
-        {/* MLC icon */}
-        {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
-          ?.isCustomerMlc && (
-          <Tooltip placement="right" title="MLC">
-            <img
-              className="h-auto w-auto px-1"
-              src="/customerType/mlc.png"
-              alt="MLC"
-            />
-          </Tooltip>
-        )}
+                {/* MLC icon */}
+                {customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerMlc && (
+                  <Tooltip placement="right" title="MLC">
+                    <img
+                      className="h-auto w-auto px-1"
+                      src="/customerType/mlc.png"
+                      alt="MLC"
+                    />
+                  </Tooltip>
+                )}
 
-        {/* VIP icon */}
-        {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
-          ?.isCustomerVip && (
-          <Tooltip placement="right" title="VIP">
-            <img
-              className="h-8 w-auto px-1"
-              src="/customerType/vip.png"
-              alt="VIP"
-            />
-          </Tooltip>
-        )}
+                {/* VIP icon */}
+                {customerDetails?.customerInfo?.appUserInfo
+                  ?.identificationDetails?.isCustomerVip && (
+                  <Tooltip placement="right" title="VIP">
+                    <img
+                      className="h-8 w-auto px-1"
+                      src="/customerType/vip.png"
+                      alt="VIP"
+                    />
+                  </Tooltip>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -127,7 +177,10 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           label="Customer Name"
         >
           <div className="flex items-center justify-center gap-1">
-          <span className="w-full">{customerDetails?.customerInfo?.fullName}</span>{renderCustomerStatus()}
+            <span className="w-full">
+              {customerDetails?.customerInfo?.fullName}
+            </span>
+            {renderCustomerStatus()}
           </div>
         </Descriptions.Item>
         <Descriptions.Item
@@ -140,13 +193,22 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           /&nbsp;
           {customerDetails?.customerInfo?.gender}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Mobile Number">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Mobile Number"
+        >
           {customerDetails?.customerInfo?.phone}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Email ID">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Email ID"
+        >
           {customerDetails?.customerInfo?.email}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Address">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Address"
+        >
           {customerDetails?.customerInfo?.address}
         </Descriptions.Item>
       </Descriptions>

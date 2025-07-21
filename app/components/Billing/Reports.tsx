@@ -33,49 +33,52 @@ const Reports = ({ medexUser }: any) => {
 
   const generateReportHandler = async (reportData: any) => {
     setOpenModal(() => true);
-    if (!reportData?.reportUrl) {
+    if (!reportData?.reportUrl || reportData?.reportUrl === '') {
       let objData = [{
         fulfillmentDisplayId: reportData?.reportRefId, reportType: reportData?.reportType
       }]
       const objCustReport = await ahllCustomerReports.regenerateCustomerReportByfulfillmentId(objData);
       // console.log(objCustReport,"generateReportHandler")
       window.open(objCustReport?.data?.reportData?.reportUrl);
-    }
-    else {
+    } else {
       window.open(reportData?.reportUrl);
     }
     setOpenModal(() => false);
   }
 
   const getReport = async (contest: any, header: boolean) => {
-    setOpenModal(() => true);
-    setLoading(true)
-
-    let body: any = {
-      visitId: contest?.additionalParams?.visitDisplayId,
-      fulfillmentDisplayId: contest?.reportRefId,
-      withHeader: header
-    }
-    if (contest?.reportData?.sampleId) {
-      body['Barcode'] = contest?.reportData?.sampleId
-    }
-    if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) {
-      delete body?.fulfillmentDisplayId;
-      delete body?.Barcode
-    }
-    const res = await fulfillmentService.itDoseReportsPrint(body)
-    // console.log(`resresres==>`, res?.data)
-    if (res?.data?.response.retry) {
-      setAlertMessageStatus(true)
-      setAlertMessage("Please try after 5 minutes...")
-      setOpenModal(() => false);
+    if (contest?.reportUrl && (contest?.reportUrl !== "" && contest?.reportUrl !== 'https://core.preprod.ahll.one/blob/blob/Aq8wDvK0OaP-9NW7ELHGG.pdf') && header) {
+      window.open(contest?.reportUrl);
     } else {
+      setOpenModal(() => true);
+      setLoading(true)
+      let body: any = {
+        visitId: contest?.additionalParams?.visitDisplayId,
+        fulfillmentDisplayId: contest?.reportRefId,
+        withHeader: header
+      }
+      if (contest?.reportData?.sampleId) {
+        body['Barcode'] = contest?.reportData?.sampleId
+      }
+      if (contest?.additionalParams?.visitDisplayId === contest?.reportRefId) {
+        delete body?.fulfillmentDisplayId;
+        delete body?.Barcode
+      }
+      const res = await fulfillmentService.itDoseReportsPrint(body)
+      // console.log(`resresres==>`, res?.data)
+      if (res?.data?.response.retry) {
+        setAlertMessageStatus(true)
+        setAlertMessage("Please try after 5 minutes...")
+        setOpenModal(() => false);
+      } else {
+        setLoading(false)
+        window.open(res?.data?.response, '_blank');
+  
+      }
       setLoading(false)
-      window.open(res?.data?.response, '_blank');
-
+      setOpenModal(() => false);
     }
-    setLoading(false)
-    setOpenModal(() => false);
+
   }
 
   useEffect(() => {
@@ -188,14 +191,14 @@ const Reports = ({ medexUser }: any) => {
                                   {contest?.providerInfo?.doctorName}
                                 </td>
                                 <td className="text-left py-4 px-3">
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ? null :
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ? null :
                                     <>
                                       <button className=" text-xs bg-primary-500 mr-4 font-semibold text-white py-1 px-2 border border-primary-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, true)}>With Header</button>
                                       <button className="text-xs bg-red-500  font-semibold text-white py-1 px-2 border border-red-500 hover:border-transparent rounded mt-3" onClick={() => getReport(contest, false)}>Without Header</button>
                                     </>
                                   }
 
-                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" ?
+                                  {contest?.reportType === "RADIOLOGY_REPORT" || contest?.reportType === "CARDIOLOGY_REPORT" || contest?.reportType === 'PROCEDURE_REPORT' ?
                                     <a
                                       rel="noreferrer"
                                       // href={(contest?.reportUrl !== null && contest?.reportUrl !== undefined && !contest?.reportUrl) ? contest?.reportUrl : null}

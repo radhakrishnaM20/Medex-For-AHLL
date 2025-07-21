@@ -435,9 +435,8 @@ function MedeXAppShell({
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
         NProgress.done();
-
         // setLeadList(leadsReponse?.data?.leads);
-        setLeads(leadsReponse?.data?.leads.length);
+        setLeads(leadsReponse?.data?.leads.count);
       })
       .catch((err) => {
         NProgress.done();
