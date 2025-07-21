@@ -1,8 +1,8 @@
-import OrdersDashBoard from "../../components/fullfillments/DashBoard";
+import FulfillmentsDashboard from "../../components/fullfillments/DashBoard";
 
 const ordersDashboard = () => {
     return (
-        <OrdersDashBoard />
+        <FulfillmentsDashboard />
     )
 }
 

@@ -169,48 +169,6 @@ const BillAddDoctors = ({
     setGetDocsFromSearch(() => doctorFromIam?.data?.ratecards?.sort((a: any, b: any) => a?.doctorTariffs?.doctorName?.localeCompare(b?.doctorTariffs?.doctorName)));
     // setGetDocsFromSearch(doctorFromIam?.data?.ratecards);
   };
-  //   const addDoctorDetails = (item: any, getDocsFromSearch: any) => {
-  // console.log(item,"itemememeemmeme")
-  //     let bookingAppointmentTwice = false
-
-  //     tableItemData?.map((tableItem: any) => {
-  //       if (tableItem.itemId === item?.doctorId && tableItem?.careProviderInfo?.specialityInfo?.specialityId === item?.specialityInfo?.specialityId) {
-  //         bookingAppointmentTwice = true
-  //       }
-  //     })
-
-  //     if (bookingAppointmentTwice) {
-  //       setQuery('')
-  //       setAlertMessage('cannot book same appointment twice with same doctor')
-  //       setAlertMessageStatus(true)
-  //       return;
-  //     }
-
-  //     item.rateCardId = getDocsFromSearch?.[0]?.doctorRateCardId;
-  //     item.rateCardName = getDocsFromSearch?.[0]?.doctorRateCardName;
-
-  //     allDocsFromConsultation?.map((doc: any) => {
-  //       doc?.doctorTariffs?.map((docId: any) => {
-  //         if (docId?.doctorId === item?.doctorId) {
-  //           item.rateCardId = getDocsFromSearch?.doctorRateCardId;
-  //           item.rateCardName = getDocsFromSearch?.doctorRateCardName;
-  //           item.serviceType = doc?.serviceType;
-  //           item.skuType = docId?.speciality
-  //             ? docId?.speciality
-  //             : docId?.specialityInfo?.specialityName;
-  //         }
-  //       });
-  //     });
-
-
-  //     setSpecialityName(
-  //       item?.speciality ? item?.speciality : item?.specialityInfo?.specialityName
-  //     );
-  //     setSelectedDoctorDetails(item);
-  //     setQuery('')
-  //     checkVisitType(item);
-  //     setOpenSelectDoctorPopUp(true)
-  //   };
 
   const addDoctorDetails = ({ item, doctorRateCardId }: any, getDocsFromSearch: any) => {
     // console.log('item-1', item, doctorRateCardId, getDocsFromSearch)
@@ -305,15 +263,14 @@ const BillAddDoctors = ({
 
   return (
     <>
-      <div className="border-t bg-onPrimary">
-        <div className="px-2 py-1 grid grid-cols-4 items-center">
-          <h3 className="col-span-1 text-base leading-6 font-semibold text-secondary-900 items-center m-0">
-            Search Doctor
-          </h3>
-          <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
+      <div className="bg-onPrimary">
+        <div className="px-2 grid grid-cols-4 items-center">
+          <div className="w-full flex flex-col gap-1">
+            <label htmlFor="combobox" className="text-md font-semibold">Doctor/ Speciality</label>
             <Combobox
               className="w-80"
               as="div"
+              id="combobox"
               value={
                 query
               }
@@ -322,10 +279,10 @@ const BillAddDoctors = ({
               }}
               disabled={discountApprover ? true : false}
             >
-              <div className="w-100 relative mt-1 sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
+              <div className="w-100 relative sm:col-span-1 max-w-sm focus:ring-indigo-500 cursor-pointer focus:border-indigo-500 shadow-sm border-gray-300 rounded-md">
                 <Combobox.Input
                   placeholder="Search by doctor or speciality..."
-                  className="border w-full rounded-md mt-1  border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
+                  className="border w-full rounded-md border-gray-300 bg-white pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
                   onChange={(e) => {
                     setQuery(e.target.value);
                     //setChangePlaceholder(placeholderData)
@@ -342,7 +299,7 @@ const BillAddDoctors = ({
                         {getDocsFromSearch?.map((items: any, idx) =>
                           items?.doctorTariffs?.filter((obj: any) => obj?.newVisitTariff > 0)?.sort((a: any, b: any) => a?.doctorName?.localeCompare(b?.doctorName))?.map((item: any) => (
                             <Combobox.Option
-                              key={idx}
+                              key={`${items?.doctorRateCardId}-${idx}`}
                               value={{ item, doctorRateCardId: items?.doctorRateCardId }}
                               className={({ active }) =>
                                 classNames(

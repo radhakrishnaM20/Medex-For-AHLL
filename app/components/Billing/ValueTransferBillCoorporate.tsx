@@ -102,7 +102,7 @@ const ValueTransferBillInfo = ({
       const getItems = await sponsorsService.getAgreementBySponsorId(
         employerId
       );
-      let allAgreements = getItems?.data?.agreements;
+      let allAgreements = getItems?.agreements;
       let agreement: any = {};
       allAgreements?.filter((agg: any) => {
         if (agg.agreementId === apiData?.agreementInfo?.agreementId && agg.agreementName === apiData?.agreementInfo?.agreementName) {
@@ -113,7 +113,7 @@ const ValueTransferBillInfo = ({
       // console.log(agreement, "agreementagreementagreementagreement");
       agreementSelectionhandler(agreement);
       allSkusFromRateCards(agreement?.rateCards)
-      setCorporateAgreements(getItems?.data?.agreements);
+      setCorporateAgreements(getItems?.agreements);
     }
   };
 

@@ -1,10 +1,13 @@
 //@ts-nocheck
+import { NextRouter, useRouter } from "next/router";
+import { useState, useEffect, useRef, useReducer } from "react";
+import { Button, message, Tooltip } from "antd";
 import { InformationCircleIcon, PaperClipIcon } from "@heroicons/react/outline";
-import { useRouter } from "next/router";
+import { nanoid } from "nanoid";
+import moment from "moment";
+
 import { useAppSelector } from "../../redux/hooks";
 import blobService from "../../services/blob.service";
-import React, { useState, useEffect, useRef } from "react";
-import { nanoid } from "nanoid";
 import {
   MedexOrderStatus,
   LineItemStatus,
@@ -19,12 +22,38 @@ import MedexCombobox from "../../utilities/combobox";
 import AgreementSlider from "./AgreementSlider";
 import AlertMesseages from "./AlertMesseages";
 import sponsorsService from "../../services/sponsors.service";
-import moment from "moment";
 import iamService from "../../services/iam.service";
 import { onItemSelectionHadler } from "../../utilities/onItemSelection";
 import { Sku_Type } from "../../models/MedexSku";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
-import { Tooltip } from "antd";
+import DebounceSelect from "../../common/DebounceSelect/DebounceSelect";
+import { RootState } from "../../redux/store";
+
+import "antd/dist/antd.css";
+
+type agreementsStateType = {
+  agreementsList: any[];
+  selectedAgreement: any;
+  packagesList: any[];
+  selectedPackage: any;
+}
+
+const agreementsReducer = (state: agreementsStateType, action: any) => {
+  switch (action.type) {
+    case "agreements-list":
+      return { ...state, agreementsList: action.value };
+    case "selected-agreement":
+      return { ...state, selectedAgreement: action.value };
+    case "packages-list":
+      return { ...state, packagesList: action.value };
+    case "selected-package":
+      return { ...state, selectedPackage: action.value };
+    default:
+      return { ...state }; 
+  }
+}
+
+const initialAgreementState = { agreementsList: [], selectedAgreement: null, packagesList: [], selectedPackage: null };
 
 const BillInfo = ({
   apiData,
@@ -41,90 +70,81 @@ const BillInfo = ({
   setShown,
   setDiscountInfo,
 }: any) => {
-  const [show, setShow] = useState(false);
-  const [employeeDocuments, setEmployeeDocuments] = useState({});
-  const [corporateAgreements, setCorporateAgreements] = useState();
-  const [blobUrl, setBlobUrl] = useState([]);
-  const [agreementData, setAgreementData] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [agreementPackages, setAgreementPackages] = useState([]);
-  const [loader, setLoader] = useState(false);
-  const fileInputRef = useRef(null);
-  const [fileInputKey, setFileInputKey] = useState(Date.now());
-  const [parameters, setParameters] = useState<any>([]);
-  const [attachmentInfo, setAttachementInfo] = useState<any>([]);
-  const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
-    useState(false);
-  const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState("");
-  const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
-  const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
-    useState(false);
+  // state variables
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  // component variables
+  const router: NextRouter = useRouter();
+  const fileInputRef = useRef<any>(null);
+  const [agreementsState, agreementsDispatch] = useReducer(agreementsReducer, initialAgreementState);
+  const [show, setShow] = useState<boolean>(false);
+  const [blobUrl, setBlobUrl] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [employeeDocuments, setEmployeeDocuments] = useState<any>({});
+  // const [corporateAgreements, setCorporateAgreements] = useState();
+  // const [agreementData, setAgreementData] = useState("");
+  // const [agreementPackages, setAgreementPackages] = useState([]);
+  // const [loader, setLoader] = useState(false);
+  // const [fileInputKey, setFileInputKey] = useState(Date.now());
+  // const [parameters, setParameters] = useState<any>([]);
+  // const [attachmentInfo, setAttachementInfo] = useState<any>([]);
+  // const [isSelectedDiscretionaryDiscount, setIsSelectedDiscretionaryDisocunt] =
+  //   useState(false);
+  // const [alertMessageForDiscount, setAlertMessageForDisocunt] = useState("");
+  // const [onlyRegFeeIsPresent, setOnlyRegFeeIsPresent] = useState(false);
+  // const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
+  //   useState(false);
 
-  const [selectedDiscInfo, setSelectedDiscInfo] = useState();
+  // const [selectedDiscInfo, setSelectedDiscInfo] = useState();
 
-  const getItemsOfRateCard = async (employerId: any) => {
-    // setBillInstructions();
-    setCorporateAgreements((agreementPackages) => []);
-    if (employerId) {
-      const getItems = await sponsorsService.getAgreementBySponsorId(
-        employerId
-      );
-      // console.log(getItems?.data?.agreements,"getItems?.data?.agreements");
-      setCorporateAgreements(getItems?.data?.agreements);
-    }
-  };
+  // const getItemsOfRateCard = async (employerId: any) => {
+  //   // setBillInstructions();
+  //   setCorporateAgreements((agreementPackages) => []);
+  //   if (employerId) {
+  //     const getItems = await sponsorsService.getAgreementBySponsorId(
+  //       employerId
+  //     );
+  //     // console.log(getItems?.data?.agreements,"getItems?.data?.agreements");
+  //     setCorporateAgreements(getItems?.data?.agreements);
+  //   }
+  // };
 
-  // console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
+  // // console.log(billInstructions, corporateAgreements, agreementPackages, blobUrl, apiData?.employerInfo, "billInstructionsbillInstructions")
 
-  useEffect(() => {
-    getItemsOfRateCard(apiData?.employerInfo?.employerId);
-    setDocumentsRequired(false);
-  }, [apiData?.employerInfo?.employerId]);
+  // useEffect(() => {
+  //   getItemsOfRateCard(apiData?.employerInfo?.employerId);
+  //   setDocumentsRequired(false);
+  // }, [apiData?.employerInfo?.employerId]);
 
-  useEffect(() => {
-    if (apiData?.agreementInfo?.agreementId) {
-      getAgreementsAfterSaveAsDraft();
-    }
-  }, [apiData?.agreementInfo?.agreementId]);
+  // useEffect(() => {
+  //   if (apiData?.agreementInfo?.agreementId) {
+  //     getAgreementsAfterSaveAsDraft();
+  //   }
+  // }, [apiData?.agreementInfo?.agreementId]);
 
   const getAgreementsAfterSaveAsDraft = async () => {
-    setLoader(true);
     const agreement = apiData?.agreementInfo;
-
     if (
-      agreementPackages.length < 1 &&
+      // agreementPackages.length < 1 &&
       apiData?.status == MedexOrderStatus.OPEN
     ) {
-      const agreementData = await sponsorsService.getPackagesByAgreementId(
-        agreement?.agreementId
-      );
-      setAgreementPackages(agreementData?.data?.agreement);
-      setAgreementData(() => agreement);
-      // alert('hi')
+      agreementsDispatch({ type: "agreements-list", value: [{ ...agreement, label: agreement?.agreementName, value: agreement?.agreementId }] });
+      agreementsDispatch({ type: "selected-agreement", value: {label: agreement?.agreementName, value: agreement?.agreementId} });
     }
-    setLoader(false);
   };
 
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
-  const router = useRouter();
+  // const loggedInUser: any = useAppSelector(
+  //   (state: any) => state.loggedInUserInfo
+  // );
+  // const router = useRouter();
 
-  let objOrderId = router.query.orderId;
+  // let objOrderId = router.query.orderId;
 
   const agreementSelectionhandler = async (agreement: any) => {
     setShown(() => false);
-    // console.log(agreement, "agreementInfoagreementInfo");
-    setLoader(true);
     setDocumentsRequired(false);
     setDiscountInfo({});
-
-    // setAgreementData(agreementData => "");
     setBlobUrl((blobUrl) => []);
     setTableItemData(() => []);
-    // setAgreementPackages([...[]]);
-    setAgreementData({ ...agreement });
-    // here we are checking the facility configuration in the agreement
     let objRateCardsByFacility: any = [];
     let objCntRateCardsByFacility: any = [];
     agreement?.rateCards?.map((objRate: any) => {
@@ -197,13 +217,11 @@ const BillInfo = ({
       planName: "",
       planCategory: "",
     };
-    console.log(agreement?.discountPlans?.length, "agreementSelectionhandler");
     if (agreement?.discountPlans?.length === 1) {
       const planInfo = await iamService.getDiscountPlanInfo(
         agreement?.discountPlans?.[0]?.planId
       );
 
-      console.log(planInfo?.data, "agreementSelectionhandler");
       tempDiscountInfo.isApprovalRequired =
         planInfo?.data?.discountPlan?.isApprovalRequired;
       tempDiscountInfo.isDocumentsRequired =
@@ -220,7 +238,7 @@ const BillInfo = ({
       }
 
       setDiscountInfo({ ...planInfo?.data?.discountPlan });
-      setSelectedDiscInfo({ ...planInfo?.data?.discountPlan });
+      // setSelectedDiscInfo({ ...planInfo?.data?.discountPlan });
     }
 
     setApiSchemaData((apiData) => ({
@@ -228,39 +246,6 @@ const BillInfo = ({
       agreementInfo: agreementInfo,
       discountInfo: tempDiscountInfo,
     }));
-
-    const getPackages = await sponsorsService.getPackagesByAgreementId(
-      agreement?.agreementId
-    );
-    setAgreementPackages([...getPackages?.data?.agreement]);
-    setLoader(false);
-  };
-
-  console.log(
-    apiData?.facilityInfo?.facilityId,
-    selectedAgreement?.rateCards,
-    "AAYUV TECHNOLOGIES EKNP10 EKPTA12 TO EKPTA25 HC CREDIT PAN INDIA OP AGREEMENT FY2425"
-  );
-  const packageSelectionhandler = async (selectedPackage: any) => {
-    // let targetFacilityInfo = {
-    //   facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-    //   facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-    // };
-    // const skuSchema = {
-    //   targetFacilityInfo: targetFacilityInfo,
-    //   clientId: selectedPackage?.clientId,
-    //   clientName: selectedPackage?.clientName,
-    //   effectiveFrom: selectedPackage?.package?.effectiveFrom,
-    //   effectiveTo: selectedPackage?.package?.effectiveTo,
-    //   isActive: selectedPackage?.package?.isActive,
-    //   sku: selectedPackage?.package
-    // };
-    // console.log(skuSchema?.sku, apiData, "packageSelectionhandler");
-
-    // const objReturnTableData: any = await onItemSelectionHadler(skuSchema, tableItemData, setParameters, parameters, setAttachementInfo, attachmentInfo, apiData);
-    // console.log(objReturnTableData, "objReturnTableDataobjReturnTableDataobjReturnTableData-111")
-    // setTableItemData(() => objReturnTableData);
-    isCorporateNamesHandler(selectedPackage);
   };
 
   const fileHandler = async (event: any, info: any) => {
@@ -315,17 +300,13 @@ const BillInfo = ({
     fileInput.value = null;
   };
 
-  const [alertMessage, setAlertMessage] = useState("");
-  const [open, setOpen] = useState(false);
-
   const isCorporateNamesHandler = (skuInclusion: any) => {
     setShown(() => false);
     const item = tableItemData?.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
     );
     if (item) {
-      setAlertMessage("Item Already Exist..!");
-      setOpen(true);
+      message.error(`Item Already Exist..!`, 5);
       return;
     }
     let targetFacilityInfo = {
@@ -428,7 +409,7 @@ const BillInfo = ({
         ? skuInclusion?.package?.discountPercent
         : 0,
     };
-
+    let agreementData = agreementsState.agreementsList.find((item: any) => item.agreementId === agreementsState.selectedAgreement);
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
@@ -510,7 +491,6 @@ const BillInfo = ({
     setTableItemData([...tableItemData]);
   };
 
-  // console.log(tableItemData, "capAppontmentPackageChangeHandler");
   const applyDiscountForDiscretionaryDiscount = async (
     discount: any,
     lineItems: any
@@ -522,7 +502,6 @@ const BillInfo = ({
 
     for (let presentItem of lineItems) {
       if (presentItem.itemType !== Sku_Type.REGISTRATION) {
-        setIsSelectedDiscretionaryDisocunt(true);
 
         if (
           presentItem?.discountInfo &&
@@ -608,10 +587,10 @@ const BillInfo = ({
         lineItems?.length === 1 &&
         presentItem.itemType === Sku_Type.REGISTRATION
       ) {
-        setOnlyRegFeeIsPresent(true);
+        // setOnlyRegFeeIsPresent(true);
         tempApiData.discountInfo.discountStatus = DiscountStatus.canProceed;
       } else {
-        setOnlyRegFeeIsPresent(false);
+        // setOnlyRegFeeIsPresent(false);
         tempApiData.discountInfo = discount;
         if (discount?.isApprovalRequired === true) {
           discount.discountStatus = DiscountStatus.pending;
@@ -708,10 +687,7 @@ const BillInfo = ({
     }
   };
 
-  console.log(apiData?.discountInfo, "input data while applying disc plan");
-
   const applyDiscountPlan = async (discountPlanInfo: any, lineItems: any) => {
-    // debugger;
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
     if (
@@ -743,7 +719,6 @@ const BillInfo = ({
           ? (appliedDiscountRuleCount = appliedDiscountRuleCount + 1)
           : (appliedDiscountRuleCount = appliedDiscountRuleCount);
       });
-
       if (appliedDiscountRuleCount) {
         let priceOfItemLessThanDiscount = false;
         tempTableItemData?.map((res) => {
@@ -810,21 +785,11 @@ const BillInfo = ({
           setTableItemData([...tempTableItemData]);
           setApiSchemaData(() => apiData);
         } else if (priceOfItemLessThanDiscount) {
-          setAlertMessageForDisocunt(
-            "Discount not applicable for items which has less price than discount"
-          );
-          setAlertMessageStatusForDisocunt(true);
-          // setDiscountInfo({ ...{} });
+          message.error(`Discount not applicable for items which has less price than discount.`, 5);
         }
         setApiSchemaData({ ...apiData });
       } else {
-        // setDiscountInfo({})
-        // apiData.discountInfo = {}
-        // setApiSchemaData({ ...apiData })
-        setAlertMessageForDisocunt(
-          "disocunt plan is not applicable to any of the items"
-        );
-        setAlertMessageStatusForDisocunt(true);
+        message.warning(`Discount plan is not applicable to any of the items.`, 5);
       }
     } else {
       applyDiscountForDiscretionaryDiscount(
@@ -832,10 +797,6 @@ const BillInfo = ({
         tempTableItemData
       );
     }
-  };
-
-  const showSlider = (e) => {
-    setShow(true);
   };
 
   const deleteDocs = async (uploadedFile) => {
@@ -854,13 +815,13 @@ const BillInfo = ({
       setBlobUrl(() => newBlobUrl);
     }
   };
-  // console.log(blobUrl, apiData?.supportedDocuments, "blobUrlblobUrlblobUrl")
 
   useEffect(() => {
-    getAgreementName();
     if (apiData?.supportedDocuments?.length > 0) {
       setBlobUrl(() => apiData?.supportedDocuments);
-      // console.log(apiData?.supportedDocuments, "apiData?.supportedDocuments1111")
+    }
+    if (apiData?.agreementInfo?.agreementId) {
+      getAgreementsAfterSaveAsDraft();
     }
   }, [
     apiData?.agreementInfo?.agreementName,
@@ -869,71 +830,93 @@ const BillInfo = ({
     blobUrl,
   ]);
 
-  const getAgreementName = () => {
-    if (
-      apiData?.orderType === MedexOrderType.CORPORATE_AGREEMENT &&
-      apiData?.status === MedexOrderStatus.OPEN &&
-      (apiData?.discountInfo?.discountStatus !== DiscountStatus?.approved ||
-        apiData?.discountInfo?.discountStatus === "")
-    ) {
-      document.getElementsByName("randomComboBoxUnique")[0].value =
-        apiData?.agreementInfo?.agreementName;
+  async function handleAgreementName(val: any): Promise<any[]> {
+    if (val && val?.length >= 3) {
+      const response = await sponsorsService.getAgreementBySponsorId(apiData?.employerInfo?.employerId, val);
+      agreementsDispatch({ type: "agreements-list", value: response?.agreements });
+      const agreements = response?.agreements.map((item: any) => { return { label: item.agreementName, value: item.agreementId } });
+      return [ ...agreements ];
+    } else {
+      agreementsDispatch({ type: "agreements-list", value: [] });
+      return [];
     }
-    if (
-      apiData?.orderType == MedexOrderType.CORPORATE_AGREEMENT &&
-      apiData?.status == MedexOrderStatus.NEW &&
-      !apiData?.agreementInfo?.agreementName
-    ) {
-      document.getElementsByName("randomComboBoxUnique")[0].value = "";
+  }
+
+  async function handleAgreementSelection(val: any) {
+    try {
+      agreementsDispatch({ type: "selected-agreement", value: val ? val : null });
+      if (val) {
+        const selectedAg = agreementsState.agreementsList.find((item: any) => item.agreementId === val.value);
+        setSelectedAgreement(selectedAg);
+        await agreementSelectionhandler(selectedAg);
+        setBillInstructions((billInstructions: any) =>
+          selectedAg?.billingInstructions
+            ? selectedAg?.billingInstructions
+            : selectedAg?.instructionsForBilling
+        );
+      } else {
+        setDiscountInfo({});
+        setBlobUrl((blobUrl) => []);
+        setTableItemData(() => []);
+        setSelectedAgreement(null);
+      }
+    } catch (error: any) {
+      console.error(error);
     }
-  };
+  }
+
+  async function handlePackageSearch(val: any) {
+    if (val && val?.length >= 3) {
+      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value, val);
+      agreementsDispatch({ type: "packages-list", value: packageRes?.data?.agreement });
+      let list: any = packageRes?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
+      return [ ...list ];
+    } else {
+      agreementsDispatch({ type: "packages-list", value: [] });
+      return [];
+    }
+  }
+
+  function handlePackageSelection(val: any) {
+    agreementsDispatch({ type: "selected-package", value: val ? val : null });
+    if (val) {
+      let selectedPackage = agreementsState.packagesList.find((item: any) => item.packageId === val.value);
+      isCorporateNamesHandler(selectedPackage);
+    }
+  }
+
+  console.log(apiData);
+
   return (
     <>
-      <div className="w-full py-2">
-        <div className="px-2 grid grid-cols-4">
-          <div className="col-span-1 text-base font-semibold flex items-center">
-            Agreement
+      <div className="w-full">
+        <div className="px-2 pb-2 flex flex-col gap-1">
+          <div className="text-base font-semibold">
+            Agreement Details:
           </div>
-
-          <div className="col-span-3 sm:grid sm:grid-cols-4 sm:gap-2 items-center">
-            <label
-              htmlFor="country"
-              className="col-span-1 block text-sm font-medium text-secondary-700"
-            >
-              Agreement Name:
-            </label>
-            {(apiData.status === MedexOrderStatus.NEW ||
+          <div className="flex gap-1 items-end gap-4 w-full">
+            <div className="flex flex-col gap-1 w-2/3">
+              <label htmlFor="agreementName" className="text-md font-semibold">Agreement Name</label>
+              {
+                (apiData.status === MedexOrderStatus.NEW ||
               apiData.status === MedexOrderStatus.OPEN) &&
               (apiData?.discountInfo?.discountStatus !==
                 DiscountStatus?.approved ||
-                apiData?.discountInfo?.discountStatus === "") ? (
-              <div className="sm:col-span-3 w-[42rem] items-center text-sm text-secondary-900">
-                <MedexCombobox
-                  array={corporateAgreements}
-                  idKey="agreementId"
-                  nameKey="agreementName"
-                  onSelect={agreementSelectionhandler}
-                />
-              </div>
-            ) : (
-              <label
-                htmlFor="country"
-                className="col-span-2 flex text-sm font-medium text-secondary-700 sm:mt-px sm:pt-2"
-              >
-                {apiData?.agreementInfo?.agreementName}
-              </label>
-            )}
-          </div>
-          {selectedAgreement ? (
-            <div className="w-max">
-              <button
-                onClick={(e) => showSlider(e)}
-                className="underline text-blue-800 cursor-pointer font-medium"
-              >
-                Agreement Details
-              </button>
+                apiData?.discountInfo?.discountStatus === "") ? <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
+              }
+              
             </div>
-          ) : null}
+            {selectedAgreement ? (
+              <div className="w-max">
+                <Button
+                  onClick={() => setShow(true)}
+                  className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold"
+                >
+                  View Agreement Info
+                </Button>
+              </div>
+            ) : null}
+          </div>
           {billInstructions?.length > 0 &&
             (apiData?.status === MedexOrderStatus?.NEW ||
               apiData?.status === MedexOrderStatus?.OPEN) ? (
@@ -948,12 +931,6 @@ const BillInfo = ({
                       />
                     </div>
                   </Tooltip>
-                  {/* <div
-                    as="h3"
-                    className="text-lg font-medium leading-6 text-secondary-900"
-                  >
-                    Instructions for Billing
-                  </div> */}
                 </div>
                 <div className="px-4 sm:px-6 lg:px-8">
                   <div className="sm:flex sm:items-center"></div>
@@ -1133,31 +1110,19 @@ const BillInfo = ({
             apiData.status === MedexOrderStatus.OPEN) &&
           (apiData?.discountInfo?.discountStatus !== DiscountStatus?.approved ||
             apiData?.discountInfo?.discountStatus === "") ? (
-          <div className="border-t p-2 grid grid-cols-4 items-center">
-            <div className="col-span-1 text-base font-semibold">Package</div>
-            <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
+          <div className="p-2 flex flex-col gap-1">
+            <div className="text-base font-semibold">Package Details:</div>
+            <div className="flex flex-col gap-1">
               <label
-                htmlFor="country"
-                className="col-span-1 block text-sm font-medium text-secondary-700 sm:mt-px"
+                htmlFor="package"
+                className="text-md font-semibold"
               >
-                Add Package
+                Package Name
               </label>
-              {/*<dt className="text-sm font-medium text-gray-500">Select an Agreement</dt>*/}
-              <div className="sm:col-span-5 w-full items-center text-sm text-secondary-900 ">
-                <MedexCombobox
-                  array={agreementPackages}
-                  idKey="package.skuId"
-                  nameKey="package.skuName"
-                  onSelect={packageSelectionhandler}
-                  clearOnSelection={true}
-                />
-              </div>
-              {/* <div className="mb-6 mr-20">{loader ? <Loader /> : null}</div> */}
+              <DebounceSelect id="package" value={null} className="w-1/2" fetchOptions={handlePackageSearch} onChange={handlePackageSelection} allowClear placeholder="Search and Select the Package" />
             </div>
           </div>
         ) : null}
-
-        {/* <Slider show={show} setShow={setShow} tableItemData={tableItemData} /> */}
         <AgreementSlider
           apiData={apiData}
           show={show}
@@ -1166,12 +1131,12 @@ const BillInfo = ({
         />
       </div>
       <div>
-        <AlertMesseages
+        {/* <AlertMesseages
           message={alertMessage}
           open={open}
           setOpen={setOpen}
           apiSchemaData={apiData}
-        />
+        /> */}
       </div>
     </>
   );

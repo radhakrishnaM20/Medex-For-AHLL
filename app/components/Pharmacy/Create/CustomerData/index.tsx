@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { NextRouter, useRouter } from "next/router";
@@ -280,10 +281,6 @@ const CustomerDataComponent = () => {
       }
     }
   }, [getScopes]);
-
-  useEffect(() => {
-    console.log([prescription]);
-  }, [prescription]);
 
   const handleCustomerSelect = async (customerData: any): Promise<void> => {
     if (customerInfo && Object.keys(customerInfo).length > 0) {

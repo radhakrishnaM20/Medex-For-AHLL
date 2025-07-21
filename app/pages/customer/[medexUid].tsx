@@ -243,7 +243,7 @@ export default function MedexUid() {
     );
     const patage = medexUserData?.appUserInfo?.age?.toString().split(",");
     SetAge(patage?.[0]);
-    SetMonths("Years" || patage[1]);
+    // SetMonths("Years" || patage[1]);
     SetPrisamuhid(medexUserData?.prismUHID);
     setRegistrationInfo({
       registrationFeeRequired:

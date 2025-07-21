@@ -106,7 +106,6 @@ const ItemsList = ({
               ? truncateToDecimals(Number(taxAmount), 2)
               : 0) + (data?.price ? data.price : 0)
         );
-        debugger;
         data.netValue = Number(netValue);
         data.taxAmount = Number(taxAmount);
         data.taxAfterDiscount = Number(taxAmount);
@@ -349,7 +348,6 @@ const ItemsList = ({
           data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)));
         }
         data.customerAmount = data?.totalAfterDiscount - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
-        // debugger;
         console.log(data.totalAfterDiscount, data.sponsorTaxAmount, ApiData?.discountInfo, "data.priceAfterDiscountdata.priceAfterDiscount-111");
 
         if (data?.discountInfo?.isDiscountApplicable === true && ApiData?.discountInfo?.planCategory?.length > 0 &&

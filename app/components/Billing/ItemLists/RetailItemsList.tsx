@@ -587,7 +587,6 @@ const RetailItemsList = ({
 
         } else {
           tableItemData?.forEach((items: any) => {
-            debugger;
             if (
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
