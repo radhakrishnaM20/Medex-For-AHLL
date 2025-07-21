@@ -1168,7 +1168,7 @@ const BillAddItem = ({
       <Drawer
         title="Items List"
         width={500}
-        destroyOnClose
+        destroyOnClose={true}
         open={showDrawer}
         onClose={() => setShowDrawer(false)}
       >
