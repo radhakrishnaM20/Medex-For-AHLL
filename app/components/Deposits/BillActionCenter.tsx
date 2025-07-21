@@ -482,7 +482,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <div className="overflow-y-scroll scrollbar-hide">
         <div className="w-full">
-          <div className="justify-between p-2 m-2 shadow-md rounded-md flex items-center">
+          <div className="justify-between p-2 m-2 shadow-md border rounded-md flex items-center">
             <div className="flex items-center gap-2">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>
