@@ -264,7 +264,7 @@ const BillAddDoctors = ({
   return (
     <>
       <div className="bg-onPrimary">
-        <div className="px-2 grid grid-cols-4 items-center">
+        <div className="grid grid-cols-4 items-center">
           <div className="w-full flex flex-col gap-1">
             <label htmlFor="combobox" className="text-md font-semibold">Doctor/ Speciality</label>
             <Combobox

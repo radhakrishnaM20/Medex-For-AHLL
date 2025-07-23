@@ -825,7 +825,7 @@ export default function CreateDeposit() {
   };
 
   function renderHeader(data: any) {
-    
+
     function routeToCustomerPage() {
       router.push(`/customer/${data?.customerInfo?.medexUID}`);
     }
@@ -840,19 +840,13 @@ export default function CreateDeposit() {
 
   return (
     <>
-      <div>
-        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
-      </div>
-      <div>
-        <DailogBox
-          open={dialogOpen}
-          setOpen={setDialogOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        <Modal onClose={() => setOpenModal(false)} show={openModal} />
-      </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+      <DailogBox
+        open={dialogOpen}
+        setOpen={setDialogOpen}
+        titleDataValue={titleDataValue}
+      />
+      <Modal onClose={() => setOpenModal(false)} show={openModal} />
 
       <div className="overflow-y-scroll w-full h-screen">
         <BillActionCenter
@@ -896,7 +890,9 @@ export default function CreateDeposit() {
             </Panel>
           </Collapse>
         </div>
-        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        <div className="px-2">
+          <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        </div>
         <BillAddItem
           apiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

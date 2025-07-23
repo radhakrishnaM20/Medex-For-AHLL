@@ -2450,14 +2450,11 @@ const RetailBill = () => {
 
   return (
     <>
-      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
-      </div>
-      <div>
         {alertMessageStatus && (
           <QantityPopup
             quantity={quantity}
@@ -2468,8 +2465,6 @@ const RetailBill = () => {
             message={alertMessage}
           />
         )}
-      </div>
-      <div>
         {alertMessageForDiscount && (
           <AlertMesseages
             open={alertMessageStatusForDisocunt}
@@ -2477,9 +2472,6 @@ const RetailBill = () => {
             message={alertMessageForDiscount}
           />
         )}
-      </div>
-
-      <div>
         <DownloadPopupEstimate
           orderID={estimateOrderId}
           open={showPopupEstimate}
@@ -2487,17 +2479,12 @@ const RetailBill = () => {
           printEstimate={printEstimate}
           setPrintEstimate={setPrintEstimate}
         />
-      </div>
-
-      <div>
         <CreditNotePopup
           creditNoteID={creditNoteId}
           open={creditNotePopup}
           setOpen={setCreditNotePopup}
         />
-      </div>
-
-      <div className="flex flex-col p-2 bg-white shadow-md rounded-md" style={{ height: "calc(100vh - 20px)" }}>
+      <div className="flex flex-col p-2 bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
         <div className="border-b">
           {
             showActionCenter && shown &&
@@ -2602,18 +2589,20 @@ const RetailBill = () => {
           ) : null}
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
-          <Reffered
-            ApiData={apiSchemaData}
-            parentType={"orders"}
-            setApiSchemaData={setApiSchemaData}
-          />
-          {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
-            <GenericDocUpload
+        <div className="flex flex-col">
+          <div className="flex gap-4 items-start">
+            <Reffered
               ApiData={apiSchemaData}
+              parentType={"orders"}
               setApiSchemaData={setApiSchemaData}
             />
-          ) : null}
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
+              <GenericDocUpload
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+              />
+            ) : null}
+          </div>
 
           <div className="flex">
             <PrescribedDoctor
@@ -2621,60 +2610,55 @@ const RetailBill = () => {
               setApiSchemaData={setApiSchemaData}
             />
           </div>
-
-          <div>
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
-              (apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
-              ? (
-                <BillAddItem
-                  searchItemFrom={SearchItemFrom.RATE_CARD}
-                  apiSchemaData={apiSchemaData?.customerInfo}
-                  setApiSchemaData={setApiSchemaData}
-                  rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-                  // onItemSelected={onItemSelected}
-                  orderType={OrderType?.RETAIL}
-                  itemsFromRateCard={itemsFromRateCard}
-                  setItemsFromRateCard={setItemsFromRateCard}
-                  tableItemData={tableItemData}
-                  setTableItemData={setTableItemData}
-                  discountApprover={discountApprover}
-                  setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-                // apiData = {apiSchemaData}
-                />
-              ) : null}
-          </div>
-          <div>
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
-              (apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
-              <BillAddDoctors
+          {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+            (apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
+            ? (
+              <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
+                apiSchemaData={apiSchemaData?.customerInfo}
+                setApiSchemaData={setApiSchemaData}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 // onItemSelected={onItemSelected}
-                consultationData={consultationData}
-                orderType={apiSchemaData?.orderType}
-                ApiData={apiSchemaData}
+                orderType={OrderType?.RETAIL}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
-                open={openConsultation}
-                setOpen={setOpenConsultation}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}
-                setApiData={setApiSchemaData}
-                ApiData={apiSchemaData}
-                setDiscountInfo={setDiscountInfo}
-                discountInfo={discountInfo}
                 discountApprover={discountApprover}
-                setDiscountApprover={setDiscountApprover}
-                setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                 setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+              // apiData = {apiSchemaData}
               />
             ) : null}
-          </div>
-          <div className="p-2 flex flex-col gap-1 items-start content-center">
+          {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+            (apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
+            <BillAddDoctors
+              searchItemFrom={SearchItemFrom.RATE_CARD}
+              rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+              // onItemSelected={onItemSelected}
+              consultationData={consultationData}
+              orderType={apiSchemaData?.orderType}
+              ApiData={apiSchemaData}
+              itemsFromRateCard={itemsFromRateCard}
+              setItemsFromRateCard={setItemsFromRateCard}
+              open={openConsultation}
+              setOpen={setOpenConsultation}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              setApiData={setApiSchemaData}
+              ApiData={apiSchemaData}
+              setDiscountInfo={setDiscountInfo}
+              discountInfo={discountInfo}
+              discountApprover={discountApprover}
+              setDiscountApprover={setDiscountApprover}
+              setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+              setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+            />
+          ) : null}
+          <div className="py-2 flex flex-col gap-1 items-start content-center">
             <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
             <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
           </div>

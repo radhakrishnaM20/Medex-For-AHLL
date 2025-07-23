@@ -1973,28 +1973,21 @@ const CorporateBill = () => {
 
   return (
     <>
-      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
-      </div>
-      <div>
-        <div>
           <DownloadPopupEstimate
             orderID={estimateOrderId}
             open={showEstimatePopup}
             setOpen={setShowEstimatePopup}
           />
-        </div>
-        <div>
           <CreditNotePopup
             creditNoteID={creditNoteId}
             open={creditNotePopup}
             setOpen={setCreditNotePopup}
           />
-        </div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
@@ -2002,8 +1995,7 @@ const CorporateBill = () => {
             message={alertMessage}
           />
         ) : null}
-      </div>
-      <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
+      <div className="flex flex-col p-2 h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
           {showActionCenter && shown && (
             <Suspense fallback={<Loader1 />}>
@@ -2064,7 +2056,7 @@ const CorporateBill = () => {
           )}
         </div>
         <div
-          className={`px-2 grid gap-1 ${
+          className={`grid gap-1 ${
             apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"
@@ -2183,7 +2175,7 @@ const CorporateBill = () => {
             </>
           ) : null}
 
-          <div className="flex flex-col gap-1 w-full px-2 pb-2">
+          <div className="flex flex-col gap-1 w-full pb-2">
             <label className="text-md font-semibold">Remarks</label>
             <TextArea
               id="txtRemarks"
