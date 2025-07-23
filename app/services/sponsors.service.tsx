@@ -5,11 +5,21 @@ class SponsorsService {
     iamConfig = configService.iamMaster();
     constructor() { }
 
-    async getEmployers() {
-        return await axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployers}`,
-        });
+    async getEmployers(search?: string) {
+        if (search) {
+            const params: any = new URLSearchParams();
+            params.append('search', search);
+            const queryString = params.toString() ? `?${params.toString()}` : "";
+            return await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployers}${queryString}`,
+            });
+        } else {
+            return await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getEmployers}`,
+            });
+        }
     }
     async getEmployersByName(employerName: any) {
         return await axios({
@@ -18,14 +28,22 @@ class SponsorsService {
         })
     }
 
-    getAgreementBySponsorId(employerId: string) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}`,
-            params: {
-                employerId
-            }
-        });
+    async getAgreementBySponsorId(employerId: string, searchText?: any) {
+        try {
+            const params: any = new URLSearchParams();
+            // Append parameters only if they exist
+            if (employerId) params.append("employerId", employerId);
+            if (searchText) params.append("searchText", searchText);
+            // Build the request URL with query parameters
+            const queryString = params.toString() ? `?${params.toString()}` : "";
+            const response = await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getAgreements}${queryString}`,
+            });
+            return response?.data;
+        } catch (error: any) {
+            console.error(error);
+        }
     }
 
     getAgreementBEmployerIdAndAgreementId(employerId: string, agreementId: string, agreementName: string) {
@@ -35,11 +53,18 @@ class SponsorsService {
         });
     }
 
-    getPackagesByAgreementId(agreementId: any) {
-        return axios({
-            method: HTTP_METHODS.GET,
-            url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages`
-        });
+    async getPackagesByAgreementId(agreementId: any, searchText?: string) {
+        if (searchText) {
+            return await axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages?searchText=${searchText}`
+            });
+        } else {
+            return axios({
+                method: HTTP_METHODS.GET,
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages`
+            });
+        }
     }
     getPackagesByAgreementIdAndPackageIds(agreementId: any, packageIds: any) {
         return axios({

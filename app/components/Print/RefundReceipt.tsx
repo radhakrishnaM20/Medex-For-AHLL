@@ -723,7 +723,7 @@ const RefundReceipt = ({
                   <div className="lg:text-xs print:text-[.6rem]  font-serif font-bold text-gray-600 ml-2">
                     {/* {creditNote?.refundedInfo?.map((item: any, idx: any) => idx === creditNote?.refundedInfo?.length - 1 ? (item?.refundedMode ? (item?.refundedMode==="medex_patientDeposit"?"Deposit" :item?.refundedMode ) : '--') : item?.refundedMode==="medex_patientDeposit" ? "Deposit" + " " : item?.refundedMode + ",")}                 */}
                     {creditNote?.[0]?.refundedMode
-                      ? creditNote?.[0]?.refundedMode
+                      ? creditNote?.[0]?.paymentGateway === 'medex_patientDeposit' ? 'Deposit' : creditNote?.[0]?.refundedMode
                       : creditNote?.[0]?.refundInfo?.refundMode ? creditNote?.[0]?.refundInfo?.refundMode : " "}
                   </div>
                 </div>

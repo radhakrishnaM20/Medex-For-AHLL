@@ -4,7 +4,8 @@ import {
   LineItemStatus,
   MedexOrderStatus,
   MedexOrderType,
-  ValueTransferItemStatus, DiscountStatus, DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES,
+  DISCOUNT_APPLICABLE_TYPE, DISCOUNT_TYPES,
+  ValueTransferItemStatus, DiscountStatus, truncateToFixed, truncateToDecimals,
 } from "../../../models/MedexOrder";
 import AlertMesseages from "../AlertMesseages";
 import Slider from "../slider";
@@ -642,7 +643,7 @@ const CorporateItemsList = ({
 
   return (
     <>
-      <div className="flex flex-col border p-2">
+      <div className="flex flex-col border p-2 rounded-md">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
@@ -1176,26 +1177,22 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable
-                                ? (contest?.priceAfterDiscount ? isFloat(contest?.priceAfterDiscount)
-                                  ? Number(contest?.priceAfterDiscount)?.toFixed(2)
-                                  : contest?.priceAfterDiscount + '.00' :
-                                  isFloat(contest?.price)
-                                    ? contest?.price
-                                    : contest?.price + '.00') : "Not Aplicable"
+                                ? (contest?.priceAfterDiscount ?
+                                  truncateToDecimals(Number(contest?.priceAfterDiscount), 2) :
+                                  truncateToDecimals(Number(contest?.price), 2)
+                                ) : "Not Aplicable"
                               }
                             </td>
                           )}
 
                           <td className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
-                            {contest?.taxAfterDiscount
-                              ? (isFloat(contest?.taxAfterDiscount)
-                                ? Number(contest?.taxAfterDiscount)?.toFixed(2)
-                                : parseFloat(contest?.taxAfterDiscount) + '.00')
-                              : contest?.taxAmount
-                                ? isFloat(contest?.taxAmount)
-                                  ? Number(contest?.taxAmount)?.toFixed(2)
-                                  : parseFloat(contest?.taxAmount) + '.00'
-                                : "--"}
+                            {
+                              contest?.taxAfterDiscount
+                                ? truncateToDecimals(Number(contest?.taxAfterDiscount), 2)
+                                : contest?.taxAmount
+                                  ? truncateToDecimals(Number(contest?.taxAmount), 2)
+                                  : "--"
+                            }
                             <div
                               className="mt-1 relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                               data-tip="Open Tax"
@@ -1226,7 +1223,8 @@ const CorporateItemsList = ({
                             className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider"
                           >
                             {
-                              isFloat(Number(contest?.sponsorshipAmount)) ? Number(contest?.sponsorshipAmount).toFixed(2) : Number(contest?.sponsorshipAmount) + '.00'
+                              truncateToDecimals(Number(contest?.sponsorshipAmount), 2)
+                              // isFloat(Number(contest?.sponsorshipAmount)) ? Number(contest?.sponsorshipAmount).toFixed(2) : Number(contest?.sponsorshipAmount) + '.00'
                             }
                             <span>
                               ({contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0}%)
@@ -1240,16 +1238,20 @@ const CorporateItemsList = ({
 
                           <td scope="col" className="px-2 py-3 text-left text-xs font-medium text-gray-600 tracking-wider">
                             {contest?.netValue
-                              ? isFloat(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)
-                                ? Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toFixed(2)
-                                : parseFloat((contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toString()) + '.00'
-                              : "--"}(
+                              ?
+                              truncateToDecimals(Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100), 2)
+                              // isFloat(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)
+                              //   ? Number(contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toFixed(2)
+                              //   : parseFloat((contest?.netValue * (100 - Number(contest?.sponsorshipInfo?.sponsorship ? contest?.sponsorshipInfo?.sponsorship : 0)) / 100)?.toString()) + '.00'
+                              : "--"
+                            }
+                            (
                             {contest?.discountInfo?.isDiscountApplicable ||
                               (contest?.discountInfo?.discount > 0 &&
                                 contest?.discountInfo?.discountType) ? (
                               <div className="flex">
                                 <p>
-                                  {contest?.discountInfo?.discount}
+                                  {truncateToFixed(Number(contest?.discountInfo?.discount ? contest?.discountInfo?.discount : 0), 2)}
                                   {contest?.discountInfo?.discountType ===
                                     DiscountType.PERCENTAGE
                                     ? "%"
@@ -1852,13 +1854,9 @@ const CorporateItemsList = ({
                               </td>
                               <td className="px-2 py-4 whitespace-nowrap text-sm mt-5 text-gray-500 flex">
                                 {contest.taxAfterDiscount
-                                  ? (isFloat(contest?.taxAfterDiscount)
-                                    ? (Number(contest?.taxAfterDiscount)?.toFixed(2))
-                                    : contest?.taxAfterDiscount + '.00')
+                                  ? truncateToFixed(Number(contest?.taxAfterDiscount), 2)
                                   : contest.taxAmount
-                                    ? (isFloat(contest?.taxAmount)
-                                      ? (Number(contest?.taxAmount)?.toFixed(2))
-                                      : contest?.taxAmount + '.00')
+                                    ? truncateToFixed(Number(contest?.taxAmount), 2)
                                     : "--"}
                                 <div
                                   className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -1910,16 +1908,14 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.customerToPay
-                                  ? (isFloat(contest?.customerToPay)
-                                    ? (Number(contest?.customerToPay)?.toFixed(2))
-                                    : contest?.customerToPay + '.00')
+                                  ? truncateToFixed(Number(contest?.customerToPay), 2)
                                   : "---"}
                                 ({contest?.discountInfo?.isDiscountApplicable ||
                                   (contest?.discountInfo?.discount > 0 &&
                                     contest?.discountInfo?.discountType) ? (
                                   <div className="flex">
                                     <p>
-                                      {contest?.discountInfo?.discount}
+                                      {truncateToFixed(Number(contest?.discountInfo?.discount), 2)}
                                       {contest?.discountInfo?.discountType ===
                                         DiscountType.PERCENTAGE
                                         ? "%"
@@ -1935,9 +1931,7 @@ const CorporateItemsList = ({
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.customerAmount
-                                  ? (isFloat(contest?.customerAmount)
-                                    ? (Number(contest?.customerAmount)?.toFixed(2))
-                                    : contest?.customerAmount + '.00')
+                                  ? truncateToFixed(Number(contest?.customerAmount), 2)
                                   : "---"}
 
                               </td>

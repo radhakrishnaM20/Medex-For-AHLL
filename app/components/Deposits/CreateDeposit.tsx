@@ -29,8 +29,10 @@ import {
 import * as moment from "moment";
 import DepositCheckoutPrint from "../Print/DepositCheckoutPrint";
 import Reffered from "../Billing/Reffered";
+import { Button, Collapse } from "antd";
 
 export default function CreateDeposit() {
+  const { Panel } = Collapse;
   const [depositDetails, setDepositDetails] = useState([]);
   const [apiSchemaData, setApiSchemaData] = useState(() => { });
   const [tableItemData, setTableItemData] = useState(() => []);
@@ -822,21 +824,29 @@ export default function CreateDeposit() {
     setDisableButton(true);
   };
 
+  function renderHeader(data: any) {
+
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <span className="font-semibold">{data?.customerInfo?.fullName} &nbsp;-&nbsp;</span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
   return (
     <>
-      <div>
-        <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
-      </div>
-      <div>
-        <DailogBox
-          open={dialogOpen}
-          setOpen={setDialogOpen}
-          titleDataValue={titleDataValue}
-        />
-      </div>
-      <div>
-        <Modal onClose={() => setOpenModal(false)} show={openModal} />
-      </div>
+      <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
+      <DailogBox
+        open={dialogOpen}
+        setOpen={setDialogOpen}
+        titleDataValue={titleDataValue}
+      />
+      <Modal onClose={() => setOpenModal(false)} show={openModal} />
 
       <div className="overflow-y-scroll w-full h-screen">
         <BillActionCenter
@@ -858,8 +868,31 @@ export default function CreateDeposit() {
           setDisableCheckoutBtn={setDisableCheckoutBtn}
           partialAmount={partialAmount}
         />
-        <BillCustomerInfo customerDetails={apiSchemaData} />
-        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        {/* <BillCustomerInfo customerDetails={apiSchemaData} /> */}
+        <div
+          className={`px-2 grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["1"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+        </div>
+        <div className="px-2">
+          <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
+        </div>
         <BillAddItem
           apiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

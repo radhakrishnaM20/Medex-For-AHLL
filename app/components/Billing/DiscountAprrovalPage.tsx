@@ -1,7 +1,4 @@
-
-
 //@ts-nocheck
-
 import { useState } from "react";
 import ItemsList from "./ItemsList";
 import BillTotal from "./BillTotal";
@@ -34,8 +31,10 @@ import ratecardService from "../../services/ratecards.service";
 import checkoutService from "../../services/checkout.service";
 import { Sku_Type } from "../../models/MedexSku";
 import BillTotalForApproval from "./BillTotalForApproval";
+import { Button, Collapse } from "antd";
 
 const DiscountApproval = () => {
+  const { Panel } = Collapse;
   const router = useRouter();
   const queryId: any = router.query?.visitId;
   let objOrderId: any = router.query.orderId;
@@ -43,7 +42,7 @@ const DiscountApproval = () => {
     (state: any) => state.loggedInUserInfo
   );
 
-  const apiSchemaFormat = ordersSchema;
+  const apiSchemaFormat: any = ordersSchema;
   (apiSchemaFormat.clientId = loggedInUser?.appId),
     (apiSchemaFormat.orderId = objOrderId ? objOrderId : null),
     (apiSchemaFormat.facilityInfo = {
@@ -51,9 +50,9 @@ const DiscountApproval = () => {
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
 
-  const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
-  const [partialAmount, setpartialAmount] = useState(0);
-  const [tableItemData, setTableItemData] = useState([]);
+  const [apiSchemaData, setApiSchemaData] = useState<any>(apiSchemaFormat);
+  const [partialAmount, setpartialAmount] = useState<any>(0);
+  const [tableItemData, setTableItemData] = useState<any[]>([]);
   const [approvalStatus, setApprovalStatus] = useState(false)
   const [hidecancel, setHideCancel] = useState(false);
   const [titleDataValue, setTitleDatavalue] = useState("");
@@ -74,7 +73,7 @@ const DiscountApproval = () => {
   const [cancelledItems, setCancelledItems] = useState<any>([]);
   const [totalRefundableAmount, setTotalRefundableAmount] = useState(0);
   const [totalRefundedAmount, setTotalRefundedAmount] = useState(0);
-  const [allItemsFromRateCard, setAllItemsFromRateCard] = useState([])
+  const [allItemsFromRateCard, setAllItemsFromRateCard] = useState<any>([])
   const [getAllSkuDataBySkuId, setAllSkuDataBySkuId] = useState([])
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [totalAfterDiscountForEmail, setTotalAfterDiscountForEmail] = useState<any>()
@@ -134,7 +133,7 @@ const DiscountApproval = () => {
 
     try {
       if (router.query.orderId) {
-        const medexOrder = await ordersService.getOrderByOrderId(
+        const medexOrder: any = await ordersService.getOrderByOrderId(
           objOrderId,
           loggedInUser?.decodedTokenInfo?.facility?.facilityId
         ).then((res) => res.data?.order);
@@ -348,11 +347,11 @@ const DiscountApproval = () => {
 
   }
 
-  const callRateCardItems = async (tempAllRateCards) => {
+  const callRateCardItems = async (tempAllRateCards: any) => {
     const skuFromRateCards = await ratecardService.allRateCardSkus(
       tempAllRateCards
     );
-    const tempAllRateCardItems = [];
+    const tempAllRateCardItems: any[] = [];
 
     skuFromRateCards?.data?.rateCards?.map((item: any) => {
       item?.skus?.map((sku: any) => {
@@ -374,7 +373,7 @@ const DiscountApproval = () => {
 
   }
 
-  const paymentOrderCreate = {
+  const paymentOrderCreate: any = {
     clientId: apiSchemaData?.clientId,
     facilityInfo: apiSchemaData?.facilityInfo,
     orderRefId: apiSchemaData?.orderId ? apiSchemaData?.orderId : "",
@@ -1096,6 +1095,27 @@ const DiscountApproval = () => {
     setApiSchemaData({ ...tempApiData })
   };
 
+  function renderHeader(data: any) {
+      function routeToCustomerPage() {
+        router.push(`/customer/${data?.customerInfo?.medexUID}`);
+      }
+      return (
+        <div className="">
+          <span className="">Customer Info: </span>
+          <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+        </div>
+      )
+    }
+  
+    function renderSponsorInfo() {
+      return (
+        <div className="flex items-center">
+          <span>Sponsor Info: </span>
+          <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+        </div>
+      )
+    }
+
   return (
     <>
       <div>
@@ -1145,20 +1165,49 @@ const DiscountApproval = () => {
           {loading ? <Loader /> : null}
         </div>
         <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+          <div
+          className={`px-2 grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
 
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
+        </div>
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />
-
-          {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
 
           <ApplyDiscount
             applyDiscount={applyDiscount}
@@ -1183,6 +1232,7 @@ const DiscountApproval = () => {
             setDiscretionaryPercentage={setDiscretionaryPercentage}
             discretionaryDiscountable={discretionaryDiscountable}
             setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
             setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />
 

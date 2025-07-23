@@ -44,14 +44,15 @@ export const calculateAge = (days: any, months: any, years: any) => {
 };
 
 export const calculateAgeByDOB = (dobEpoch: number) => {
+  // debugger;
   if (dobEpoch == null || isNaN(dobEpoch)) {
-    return;
+    return; // Guard clause for invalid input
   }
+  
+  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
+  const today = DateTime.utc().startOf("day");
 
-  const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" });
-  const today = DateTime.utc();
-
-  const diff: any = today.diff(dob, ["years", "months", "days"]).toObject();
+  const diff = today.diff(dob, ["years", "months", "days"]).toObject();
 
   const ageParts = [];
   if (diff.years) {
@@ -60,14 +61,13 @@ export const calculateAgeByDOB = (dobEpoch: number) => {
   if (diff.months) {
     ageParts.push(`${Math.floor(diff.months)}Mths`);
   }
-  // Days inclusive
-  const inclusiveDays = Math.ceil(diff.days);
-  if (inclusiveDays) {
-    ageParts.push(`${inclusiveDays}Days`);
+  if (diff.days) {
+    ageParts.push(`${Math.floor(diff.days)}Days`);
   }
 
   return ageParts.join(" ");
 };
+
 
 export const dobInEpochToAge = (dob: any) => {
   if (dob == null || dob === "") {
@@ -149,24 +149,24 @@ export const getDetailedAgeFromEpoch = (dobInEpoch: number): string => {
   if (dobInEpoch) {
     const dob = new Date(dobInEpoch * 1000); // Convert epoch to Date
     const today = new Date();
-  
+
     let years = today.getFullYear() - dob.getFullYear();
     let months = today.getMonth() - dob.getMonth();
     let days = today.getDate() - dob.getDate();
-  
+
     // Adjust if the birthday hasn't happened yet this month
     if (days < 0) {
       months--;
       const previousMonth = new Date(today.getFullYear(), today.getMonth(), 0); // Last day of previous month
       days += previousMonth.getDate();
     }
-  
+
     // Adjust if the birth month hasn't occurred yet this year
     if (months < 0) {
       years--;
       months += 12;
     }
-  
+
     return `${years} Yrs ${months} Mths ${days} Days`;
   } else {
     return "--";
@@ -268,21 +268,24 @@ export function formatDate(date: Date): string {
 }
 
 export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
-  const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
+  if (unixTimestamp) {
+    const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
 
-  const options: any = {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true, // Use 12-hour format with AM/PM
-    timeZone: "Asia/Kolkata", // Specify the timezone
-    // weekday: "long", // Full name of the weekday
-  };
+    const options: any = {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true, // Use 12-hour format with AM/PM
+      timeZone: "Asia/Kolkata", // Specify the timezone
+      // weekday: "long", // Full name of the weekday
+    };
 
-  return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+    return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
+  }
+  return "--";
 }
 
 export function formatUnixToDDMMYYYY(unixTimestamp: any) {
@@ -464,13 +467,13 @@ export async function convertIntoOrderObj(
     totalTaxAmounts: [
       {
         type: "CGST",
-        amount:  roundToTwo(
+        amount: roundToTwo(
           data.lineItems.reduce((accm: any, item: any) => accm + item.cgstAfterDiscount, 0)
         ),
       },
       {
         type: "SGST",
-        amount:  roundToTwo(
+        amount: roundToTwo(
           data.lineItems.reduce((accm: any, item: any) => accm + item.sgstAfterDiscount, 0)
         ),
       }
@@ -535,8 +538,8 @@ export async function convertIntoOrderObj(
       discountStatus: activeDiscount.discountStatus
         ? activeDiscount.discountStatus
         : activeDiscount.isApprovalRequired
-        ? DiscountStatus.pending
-        : DiscountStatus.canProceed,
+          ? DiscountStatus.pending
+          : DiscountStatus.canProceed,
       isApprovalRequired: activeDiscount.isApprovalRequired,
       isDocumentsRequired: false,
       planId: activeDiscount.planId,
@@ -584,10 +587,10 @@ export async function convertOrderObjIntoUserAndOrder(data: any) {
   return { lineItems: lineItems, user: userData };
 }
 
-export function roundToTwo(value: number): number {
-    const factor = Math.pow(10, 2);
-    return Math.round(value * factor) / factor;
-  }
+export function roundToTwo(value: number) {
+  const factor = Math.pow(10, 2);
+  return Math.round(value * factor) / factor;
+}
 
 export function toConstantCase(str: string) {
   return str
@@ -809,9 +812,8 @@ export const getAgeFromEpoch = (dob: any) => {
         yearAge--;
       }
     }
-    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-      monthAge == -1 ? 11 : monthAge
-    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
     return age;
   }
 };

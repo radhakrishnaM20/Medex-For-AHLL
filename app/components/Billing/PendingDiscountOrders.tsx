@@ -7,6 +7,7 @@ import {
   DiscountStatus,
   MedexOrderStatus,
   MedexOrderType,
+  truncateToFixed,
 } from "../../models/MedexOrder";
 import Router from "next/router";
 import Loader from "./Loader";
@@ -220,9 +221,7 @@ function PendingDiscountOrders() {
                         {/* {contest?.totalAfterDiscount
                             ? contest?.totalAfterDiscount
                             : contest?.totalAmount} */}
-                        {isFloat(contest?.totalAfterDiscount)
-                          ? contest?.totalAfterDiscount
-                          : contest?.totalAfterDiscount + '.00'}
+                        {truncateToFixed(Number(contest?.totalAfterDiscount),2)}
                       </td>
                       <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
                         {contest?.orderType}

@@ -21,7 +21,8 @@ import {
   DiscountApplyingAs,
   TransactionSource,
   DISCOUNT_TYPES,
-  OrderType
+  OrderType,
+  truncateToFixed
 } from "../../models/MedexOrder";
 import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 // import BillActionCenter from "./BillActionCenter";
@@ -63,6 +64,7 @@ import { DISCOUNT_APPLICABLE_TYPE } from "../../models/MedexOrder";
 import skuservice from "../../services/sku.service";
 import OrderStatus from "./OrdersStatus";
 import dynamic from "next/dynamic";
+import { Button, Collapse } from "antd";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
@@ -77,6 +79,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   ssr: false
 });
 const RetailBill = () => {
+  const { Panel } = Collapse;
   const router = useRouter();
   const queryId: any = router?.query?.visitId;
   let objOrderId: any = router?.query?.orderId;
@@ -90,7 +93,7 @@ const RetailBill = () => {
   const [discretionaryDiscountable, setDiscretionaryDiscountable] =
     useState<any>(0);
 
-  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null, amount: null, percentage: null });
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -399,7 +402,8 @@ const RetailBill = () => {
         apiSchemaFormat.remarks = medexOrder?.remarks;
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = medexOrder?.depositId;
-        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
+        setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountMode }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         setTableItemData(() => medexOrder?.lineItems);
         setRemarks(() => medexOrder?.remarks);
@@ -411,7 +415,7 @@ const RetailBill = () => {
         );
         setOneHubUserPreferences(() => preferneces);
         // debugger;
-        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setGetDiscountStatus(() =>
@@ -808,6 +812,9 @@ const RetailBill = () => {
               taxGroupId: "",
               taxGroupName: "",
             },
+            discountInfo: {
+              isDiscountApplicable: true
+            },
             totalAfterDiscount: Number(
               medexOrder?.data?.ahllVisit?.registrationInfo?.registrationFee
             ),
@@ -997,11 +1004,13 @@ const RetailBill = () => {
 
 
     if (
-      apiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || apiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (apiSchemaData.status == MedexOrderStatus.NEW ||
         apiSchemaData.status == MedexOrderStatus.OPEN)
     ) {
+      apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       apiSchemaData.discountInfo.approverInfo = discountApprover;
       apiSchemaData.customerToPay = Number(
         apiSchemaData?.totalAfterDiscount?.toFixed(2)
@@ -1466,11 +1475,13 @@ const RetailBill = () => {
     let tempApiSchemaData = { ...apiSchemaData };
 
     if (
-      tempApiSchemaData?.discountInfo?.planCategory ===
-      DiscountApplyingAs.DiscretionaryDiscount &&
+      (tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.DiscretionaryDiscount || tempApiSchemaData?.discountInfo?.planCategory ===
+        DiscountApplyingAs.ServiceWise_Discount) &&
       (tempApiSchemaData?.status === MedexOrderStatus.NEW ||
         tempApiSchemaData?.status === MedexOrderStatus.OPEN)
     ) {
+      tempApiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
       tempApiSchemaData.discountInfo.approverInfo = discountApprover;
       tempApiSchemaData.customerToPay = tempApiSchemaData?.totalAfterDiscount;
     }
@@ -1585,6 +1596,7 @@ const RetailBill = () => {
   // };
 
   const createPaymentOrder = () => {
+    // debugger;
     // console.log(partialAmount,apiSchemaData?.totalAfterDiscount,"apiSchemaData?.totalAfterDiscountapiSchemaData?.totalAfterDiscount")
     let openDate = moment(new Date()).unix();
     apiSchemaData.lineItems = tableItemData;
@@ -1619,26 +1631,41 @@ const RetailBill = () => {
           lineItemsData.discountInRupees = 0;
         }
       });
-
+      // debugger;
       apiSchemaData.lineItems = tempTableItemData;
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tempTableItemData;
+      }
+
       setApiSchemaData({ ...apiSchemaData });
 
       ordersService.createOrdersData(apiSchemaData).then((res) => {
         let orderId = res?.data?.orderId;
         paymentOrderCreate.orderRefId = orderId;
-        (paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`),
-          (paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`),
-          paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-            Number((tableItemData?.reduce(function (
-              accumulator: any,
-              item: any
-            ) {
-              return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
-            },
-              0))?.toFixed(2))
+        paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}`;
+        paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/retailBill?orderId=${orderId}&print=no`;
+        let objCheckOutAmount: number = (tableItemData?.reduce(function (
+          accumulator: any,
+          item: any
+        ) {
+          // debugger;
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
+        },
+          0));
+        paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+          Number(truncateToFixed(objCheckOutAmount * 100, 2));
 
         if (!apiSchemaData?.checkoutId) {
           checkoutService
@@ -1670,6 +1697,7 @@ const RetailBill = () => {
               }
             });
         } else {
+          // debugger;
           checkoutService
             .paymentCheckoutCreate(paymentOrderCreate)
             .then((res) => {
@@ -1796,18 +1824,31 @@ const RetailBill = () => {
       apiSchemaData?.status === MedexOrderStatus.OPEN &&
       apiSchemaData?.checkoutId
     ) {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-        Number((tableItemData?.reduce(function (
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
+        apiSchemaData.lineItems = tableItemData;
+      }
+      paymentOrderCreate.checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
-          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0))?.toFixed(2));
+          0))), 2)) * 100;
 
       let checkout = paymentOrderCreate;
 
@@ -1822,7 +1863,6 @@ const RetailBill = () => {
             })
             .then((res) => {
               if (res?.data?.status === "Success") {
-                // debugger
                 //apiSchemaData.checkoutId = res?.data?.checkoutId;
                 let razorpayLink = checkoutService.connectRazorpaygateway(
                   apiSchemaData?.checkoutId,
@@ -1842,18 +1882,19 @@ const RetailBill = () => {
         }
       });
     } else {
+      // debugger;
       apiSchemaData.lineItems = tableItemData;
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
       }
-      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? apiSchemaData?.customerToPay * 100 :
-        Number((tableItemData?.reduce(function (
+      let checkoutAmount = apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved ? Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2)) * 100 :
+        Number(truncateToFixed(Number((tableItemData?.reduce(function (
           accumulator: any,
           item: any
         ) {
-          return Number(accumulator) + Number(item?.totalAfterDiscount * 100);
+          return Number(accumulator) + Number(item?.totalAfterDiscount);
         },
-          0))?.toFixed(2)); //apiSchemaData?.customerToPay * 100;
+          0)) * 100), 2)) //apiSchemaData?.customerToPay * 100;
 
       if (apiSchemaData?.valueTransferOrderId) {
         //sample like 2000-1650-450 =-100
@@ -2086,21 +2127,24 @@ const RetailBill = () => {
       setpartialAmount(apiSchemaData?.totalAfterDiscount);
     }
   };
-
+  
+  // pit-fall
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const getCreditNoteByPatientId = async () => {
-    const creditnote = await creditNoteService.getCreditnoteByPatientId(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      apiSchemaData?.customerInfo?.appUserId
-    );
-
-    creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
-      if (router?.query?.orderId === creditNoteData?.orderId) {
-        setCreditNoteId(creditNoteData?.creditNoteId);
-      }
-      creditNoteID = creditNoteData?.creditNoteId;
-      //setCreditNotePopup(true);
-    });
+    if (router?.query?.orderId) {
+      const creditnote = await creditNoteService.creditnoteByOrderId(
+        router?.query?.orderId,
+        localStorage.getItem('exchangeToken')
+      );
+  
+      creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
+        if (router?.query?.orderId === creditNoteData?.orderId) {
+          setCreditNoteId(creditNoteData?.creditNoteId);
+        }
+        creditNoteID = creditNoteData?.creditNoteId;
+        //setCreditNotePopup(true);
+      });
+    }
   };
 
   const canceRefund = () => {
@@ -2320,9 +2364,21 @@ const RetailBill = () => {
         (apiSchemaData.status == MedexOrderStatus.NEW ||
           apiSchemaData.status == MedexOrderStatus.OPEN)
       ) {
+        apiSchemaData.discountInfo.discountMode = serviceWiseDiscount?.discountMode;
         apiSchemaData.discountInfo.approverInfo = discountApprover;
         apiSchemaData.customerToPay = apiSchemaData.totalAfterDiscount;
         apiSchemaData.dueAmount = apiSchemaData.totalAfterDiscount;
+      }
+      if (apiSchemaData?.discountInfo?.planCategory === null || !apiSchemaData?.discountInfo?.planCategory) {
+        for (const itemData of tempTableItemData) {
+          itemData.serviceWiseAmount = 0;
+          if (itemData?.discountInfo?.discount) {
+            itemData.discountInfo.discount = 0;
+          }
+          if (itemData?.discountInfo?.discountRule) {
+            itemData.discountInfo.discountRule = 0;
+          }
+        }
       }
       for (const itemData of tempTableItemData) {
         apiSchemaData.taxAfterDiscount = Number(apiSchemaData?.taxAfterDiscount ? apiSchemaData?.taxAfterDiscount : 0) + Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0)
@@ -2370,16 +2426,35 @@ const RetailBill = () => {
 
   console.log(apiSchemaData, "apiSchemaDataapiSchemaDataapiSchemaData")
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <span className="font-semibold">{data?.customerInfo?.fullName} &nbsp;-&nbsp;</span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+      </div>
+    )
+  }
+
   return (
     <>
-      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
-      </div>
-      <div>
         {alertMessageStatus && (
           <QantityPopup
             quantity={quantity}
@@ -2390,8 +2465,6 @@ const RetailBill = () => {
             message={alertMessage}
           />
         )}
-      </div>
-      <div>
         {alertMessageForDiscount && (
           <AlertMesseages
             open={alertMessageStatusForDisocunt}
@@ -2399,9 +2472,6 @@ const RetailBill = () => {
             message={alertMessageForDiscount}
           />
         )}
-      </div>
-
-      <div>
         <DownloadPopupEstimate
           orderID={estimateOrderId}
           open={showPopupEstimate}
@@ -2409,27 +2479,12 @@ const RetailBill = () => {
           printEstimate={printEstimate}
           setPrintEstimate={setPrintEstimate}
         />
-      </div>
-
-      <div>
         <CreditNotePopup
           creditNoteID={creditNoteId}
           open={creditNotePopup}
           setOpen={setCreditNotePopup}
         />
-      </div>
-      {/* <div>
-        {alertMessageStatus ? (
-          <AlertMesseages
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        ) : null}
-
-      </div> */}
-
-      <div className="flex flex-col h-screen">
+      <div className="flex flex-col p-2 bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
         <div className="border-b">
           {
             showActionCenter && shown &&
@@ -2490,34 +2545,64 @@ const RetailBill = () => {
                 checkOutButtonDisbale={checkOutButtonDisbale}
                 setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                 cleardiscountButtonDisbale={cleardiscountButtonDisbale}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           }
 
         </div>
+        <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
 
-        <div className="border-b">
-          <BillCustomerInfo customerDetails={apiSchemaData} />
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
         </div>
 
-
-        <div className="flex-1 overflow-y-auto scrollbar-hide overflow-x-hidden mb-12">
-          {apiSchemaData?.employerInfo?.employerId === null ||
-            apiSchemaData?.employerInfo?.employerId === undefined ||
-            apiSchemaData?.employerInfo?.employerId === "" ? null : (
-            <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-          )}
-          <Reffered
-            ApiData={apiSchemaData}
-            parentType={"orders"}
-            setApiSchemaData={setApiSchemaData}
-          />
-          {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
-            <GenericDocUpload
+        <div className="flex flex-col">
+          <div className="flex gap-4 items-start">
+            <Reffered
               ApiData={apiSchemaData}
+              parentType={"orders"}
               setApiSchemaData={setApiSchemaData}
             />
-          ) : null}
+            {apiSchemaData?.status === MedexOrderStatus.CLOSED ? (
+              <GenericDocUpload
+                ApiData={apiSchemaData}
+                setApiSchemaData={setApiSchemaData}
+              />
+            ) : null}
+          </div>
 
           <div className="flex">
             <PrescribedDoctor
@@ -2525,66 +2610,57 @@ const RetailBill = () => {
               setApiSchemaData={setApiSchemaData}
             />
           </div>
-
-          <div>
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
-              (apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
-              ? (
-                <BillAddItem
-                  searchItemFrom={SearchItemFrom.RATE_CARD}
-                  apiSchemaData={apiSchemaData?.customerInfo}
-                  setApiSchemaData={setApiSchemaData}
-                  rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
-                  // onItemSelected={onItemSelected}
-                  orderType={OrderType?.RETAIL}
-                  itemsFromRateCard={itemsFromRateCard}
-                  setItemsFromRateCard={setItemsFromRateCard}
-                  tableItemData={tableItemData}
-                  setTableItemData={setTableItemData}
-                  discountApprover={discountApprover}
-                  setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-                // apiData = {apiSchemaData}
-                />
-              ) : null}
-          </div>
-          <div>
-            {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
-              apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
-              (apiSchemaData?.discountInfo?.discountStatus !==
-                DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
-              <BillAddDoctors
+          {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+            (apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === "")
+            ? (
+              <BillAddItem
                 searchItemFrom={SearchItemFrom.RATE_CARD}
+                apiSchemaData={apiSchemaData?.customerInfo}
+                setApiSchemaData={setApiSchemaData}
                 rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
                 // onItemSelected={onItemSelected}
-                consultationData={consultationData}
-                orderType={apiSchemaData?.orderType}
-                ApiData={apiSchemaData}
+                orderType={OrderType?.RETAIL}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
-                open={openConsultation}
-                setOpen={setOpenConsultation}
                 tableItemData={tableItemData}
                 setTableItemData={setTableItemData}
-                setApiData={setApiSchemaData}
-                ApiData={apiSchemaData}
-                setDiscountInfo={setDiscountInfo}
-                discountInfo={discountInfo}
                 discountApprover={discountApprover}
-                setDiscountApprover={setDiscountApprover}
-                setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                 setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+              // apiData = {apiSchemaData}
               />
             ) : null}
-          </div>
-          <div className="py-3 px-2 flex gap-4 content-center">
-            <h3 className="m-0 text-base leading-6 font-medium text-secondary-900 items-center">
-              Remarks
-            </h3>
-            <div className=" w-full items-center flex justify-between">
-              <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-3/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
-            </div>
+          {(apiSchemaData?.status === MedexOrderStatus.OPEN ||
+            apiSchemaData?.status === MedexOrderStatus.NEW || apiSchemaData?.status === "") &&
+            (apiSchemaData?.discountInfo?.discountStatus !==
+              DiscountStatus.approved || apiSchemaData?.discountInfo?.discountStatus === "") ? (
+            <BillAddDoctors
+              searchItemFrom={SearchItemFrom.RATE_CARD}
+              rateCardId={apiSchemaData?.rateCardInfo?.rateCardId}
+              // onItemSelected={onItemSelected}
+              consultationData={consultationData}
+              orderType={apiSchemaData?.orderType}
+              ApiData={apiSchemaData}
+              itemsFromRateCard={itemsFromRateCard}
+              setItemsFromRateCard={setItemsFromRateCard}
+              open={openConsultation}
+              setOpen={setOpenConsultation}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              setApiData={setApiSchemaData}
+              ApiData={apiSchemaData}
+              setDiscountInfo={setDiscountInfo}
+              discountInfo={discountInfo}
+              discountApprover={discountApprover}
+              setDiscountApprover={setDiscountApprover}
+              setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+              setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+            />
+          ) : null}
+          <div className="py-2 flex flex-col gap-1 items-start content-center">
+            <label htmlFor="txtRemarks" className="text-md font-semibold">Remarks</label>
+            <textarea id="txtRemarks" disabled={apiSchemaData?.status === MedexOrderStatus?.OPEN || apiSchemaData?.status === MedexOrderStatus?.NEW || apiSchemaData?.status === MedexOrderStatus?.PENDING ? false : true} style={{ resize: 'none' }} name="txtRemarks" value={remarks ? remarks : apiSchemaData?.remarks} onChange={(e: any) => onChangeRemarksHandler(e)} placeholder="Enter Remarks" className="border pl-4 w-2/4 rounded-md mr-2 border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"></textarea>
           </div>
           <ItemsList
             ApiData={apiSchemaData}

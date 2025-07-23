@@ -14,6 +14,7 @@ import {
   MedexOrderStatus,
   MedexOrderType,
   OrderType,
+  truncateToDecimals,
   truncateToFixed,
 } from "../../models/MedexOrder";
 import { useRouter } from "next/router";
@@ -1066,6 +1067,7 @@ const BillTotal = ({
   };
 
   useEffect(() => {
+    //debugger;
     if (totalDueAmount > 0) {
       setCheckoutHide(true);
     } else {
@@ -1112,6 +1114,7 @@ const BillTotal = ({
 
 
   useEffect(() => {
+    // debugger;
     setTotalBillAmount(() => localTotalBillAmount);
     setSponsorshipTotalAmount(() => localSponshipAmount);
     setTotalAfterDiscount(() => Number(localTotalAfterDiscount));
@@ -1176,6 +1179,7 @@ const BillTotal = ({
       return accumulator + total;
     }, 0);
 
+    console.log(localTotalAfterDiscount, "getTotalAfterDiscountAmount");
     // if (apiSchemaData?.discountInfo?.planCategory === DISCOUNT_TYPES?.DISCRETIONARY && apiSchemaData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
     //   if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
     //     localTotalAfterDiscount = Number(((Number(100 - apiSchemaData?.discountInfo?.discountInfo?.discountValue) * Number(localTotalAfterDiscount)) / 100)?.toFixed(2));
@@ -1543,15 +1547,15 @@ const BillTotal = ({
 
     // let afterDiscretionary = Number(((activeLineItemsSum) * DescritionaryLevelPercentage) / 100);
     let afterDiscretionary = Number(activeLineItemsSum) + Number(activeLineItemsRegSum);
-    debugger
+    // debugger
     afterDiscretionary = Number(afterDiscretionary);
     let afterpostBill = Number(Number(((afterDiscretionary * postBillWisePercentage) / 100)));
-    debugger;
+    // debugger;
     tempDueAmount = (Number(totalPaidAmount ? Number(totalPaidAmount) : 0)) + Number(apiSchemaData?.employerToPay) - Number(cancelledSponserShipLineItemsSum) - Number(apiSchemaData?.valueTransferRefundedAmount ? Number(Number(apiSchemaData?.valueTransferRefundedAmount)) : 0) - Number(apiSchemaData?.refundAmount ? Number(Number(apiSchemaData?.refundAmount)) : 0) - Number(postBillPercentage > 0 ? (apiSchemaData?.postBillDiscount?.refundOnPostBill ? Number(Number(apiSchemaData?.postBillDiscount?.refundOnPostBill)) : 0) : 0) - Number(afterpostBill);
     console.log(tempDueAmount, postBillPercentage, DiscretionaryPercentage, afterpostBill, activeLineItemsRegSum, activeLineItemsSum, apiSchemaData?.employerToPay, apiSchemaData?.agreementInfo?.sponsorshipPercent, "DiscretionaryPercentageDiscretionaryPercentage")
     if (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING) {
       tempDueAmount = apiSchemaData?.valueTransferInfo?.dueAmount
-        ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount).toFixed(2))
+        ? -Number((apiSchemaData?.valueTransferInfo?.dueAmount))
         : apiSchemaData?.valueTransferInfo?.refundAmount
           ? apiSchemaData?.valueTransferInfo?.refundAmount
           : 0;
@@ -1794,9 +1798,11 @@ const BillTotal = ({
                         {apiSchemaData?.postBillDiscount?.discountStatus ===
                           DiscountStatus.rejected
                           ? 0
-                          : isFloat(Number(refundAfterPostBill))
-                            ? Number(refundAfterPostBill).toFixed(2)
-                            : Number(refundAfterPostBill) + ".00"}
+                          : truncateToFixed(Number(refundAfterPostBill), 2)
+                          // isFloat(Number(refundAfterPostBill))
+                          //   ? Number(refundAfterPostBill)
+                          //   : Number(refundAfterPostBill) + ".00"
+                        }
                       </div>
                     </dd>
                   </div>
@@ -1845,7 +1851,7 @@ const BillTotal = ({
                 </dd>
               </div>
             ) : null}
-            {Number(totalRefundableAmount.toFixed(2)) > 0 &&
+            {Number(totalRefundableAmount) > 0 &&
               (apiSchemaData?.status === VALUE_TRANSFER_APPROVAL_PENDING ||
                 apiSchemaData?.status ===
                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
@@ -1894,20 +1900,27 @@ const BillTotal = ({
               </div>
             ) : null}
 
-            {apiSchemaData?.valueTransferRefundedAmount > 0 ? (
+            {Number(apiSchemaData?.valueTransferRefundedAmount) > 0 ? (
               <div className="px-4 py-5 sm:p-6">
-                <dt className="text-base font-normal text-gray-900">
-                 Value Trasnferred Refunded Amount
-                </dt>
+                <dt className="text-base font-normal text-gray-900">Value Transfer Refunded Amount</dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">
-                    <span className="mr-2 text-sm font-medium text-gray-500">
-                      INR
-                    </span>
-
-                    {isFloat(apiSchemaData?.valueTransferRefundedAmount)
-                      ? Number(apiSchemaData?.valueTransferRefundedAmount).toFixed(2)
-                      : apiSchemaData?.valueTransferRefundedAmount + ".00"}
+                    <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                    {truncateToFixed(Number(apiSchemaData?.valueTransferRefundedAmount), 2)
+                    }
+                  </div>
+                </dd>
+              </div>
+            ) : null}
+            
+            {Number(apiSchemaData?.valueTransferInfo?.dueAmount)>0 && apiSchemaData?.status===MedexOrderStatus?.VALUE_TRANSFER_APPROVAL_PENDING ? (
+              <div className="px-4 py-5 sm:p-6">
+                <dt className="text-base font-normal text-gray-900">To be Payable Amount</dt>
+                <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
+                  <div className="flex items-baseline text-2xl font-semibold">
+                    <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
+                    {truncateToFixed(Number(apiSchemaData?.valueTransferInfo?.dueAmount), 2)
+                    }
                   </div>
                 </dd>
               </div>

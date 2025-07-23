@@ -736,17 +736,20 @@ const PrintDropdownAction = ({ printText, orderInfo, onSelect }: any) => {
 
         doc.setFontSize(pageSize === "a5" ? 6 : 8);
         doc.setFont("TitilliumWeb-SemiBold", "normal");
-
-        const summaryData = [
-          ["Bill Amount", `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-`],
+        let summaryData = [
+          ["Bill Amount", `${Number(objOrderData?.totalAmount).toFixed(2)} /-`],
           [
             "Disc. Amount",
             `${Number(
               objOrderData?.totalAmount - objOrderData?.totalAfterDiscount
             ).toFixed(2)} /-`,
           ],
+          ['Net Amount', `${Number(objOrderData?.totalAfterDiscount).toFixed(2)} /-` ],
           ["Paid Amount", `${Number(objOrderData?.amountPaid).toFixed(2)} /-`],
         ];
+        if (objOrderData?.dueAmount > 0) {
+          summaryData = [...summaryData, ['Due Amount', `${Number(objOrderData?.dueAmount).toFixed(2)} /-`]]
+        }
 
         // Calculate max widths
         let maxLabelWidth = 0;

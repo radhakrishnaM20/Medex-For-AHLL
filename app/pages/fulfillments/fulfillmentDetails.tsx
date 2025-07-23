@@ -10,6 +10,9 @@ import { MedexOrderType } from "../../models/MedexOrder";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import { Button } from "antd";
+import "antd/dist/antd.css";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 const FulfillmentDetails = () => {
   const [open, setOpen] = useState<boolean>(false);
@@ -180,141 +183,137 @@ const FulfillmentDetails = () => {
   };
 
   return (
-    <div className="overflow-y-scroll h-screen">
+    <div className="overflow-y-scroll h-screen m-2">
 
       {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.isFulfillmentPageEnable ?
         <div>
-          <div className="flex justify-between items-center h-20 bg-surface mb-10">
-            <div className="lg:ml-6 text-2xl flex font-bold">Item Fulfillment</div>
-            <div className="flex mr-4">
-              <button
+          <div className="flex justify-between items-center shadow-md rounded-md p-2 bg-gray-100">
+            <div className="text-xl flex font-semibold">Item Fulfillment</div>
+            <div className="flex gap-2 items-center">
+              <Button
                 onClick={() => {
                   setShowTrackingModal(true);
                   setSelectedTrackingItem(fulfillment);
                   openItemTrackDailog(fulfillment);
                 }}
-                className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow mr-2"
+                className="text-blue-500 font-semibold border border-blue-500 bg-white rounded-md"
               >
                 Track Fulfillment
-              </button>
+              </Button>
               {oneHubUserPreferences?.preferenceInfo.fullfillment.fulfillmentPage.config.isUpdateFulfillmentEnable ?
-                <button
+                <Button
                   onClick={openDailog}
-                  className="cursor:alias bg-trasnparent hover:bg-blue-500 text-blue-600 hover:text-white font-normal font-sarif py-1 px-2 border border-blue-500 rounded shadow"
+                  className="bg-white border border-green-500 text-green-500 rounded-md font-semibold"
                 >
                   Update Fulfillment
-                </button>
+                </Button>
                 : null}
             </div>
           </div>
           
-          <div className="bg-white -mt-4 px-4 py-4 sm:px-6 rounded-lg shadow-md">
-          <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
-              <div>
-                <div className="bg-surface border-b">
-                <div className="flex justify-between mr-4 ">
-                  <div className="text-lg leading-6 font-bold text-gray-900 mt-2 pl-3">
-                    Customer Details
-                  </div>
-                  <button
-                    onClick={openProfile}
-                    className="mt-5 text-green-900 hover:text-white border border-green-900 hover:bg-green-900 focus:ring-4 focus:outline-none focus:ring-green-900 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-green-900 dark:text-green-900 dark:hover:text-white dark:hover:bg-green-900 dark:focus:ring-green-800"
-                  >
-                    Open Profile
-                  </button>
+          <div className="bg-gray-100 p-2 mt-2 flex flex-col gap-2 rounded-md shadow-md">
+            <div className="bg-white rounded-md p-2">
+              <div className="flex justify-between items-center">
+                <div className="text-base leading-6 font-semibold text-gray-900">
+                  Customer Details
                 </div>
-                  <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
-                    {fulfillment?.customerInfo?.appUserDisplayId ? (
-                      <>
-                        <div className="font-semibold text-md text-gray-500">
-                          Cusomter Id:
-                        </div>
-                        <div className="font-normal text-md text-gray-800">
-                          {fulfillment?.customerInfo?.appUserDisplayId
-                            ? fulfillment?.customerInfo?.appUserDisplayId
-                            : "--"}
-                        </div>
-                      </>
-                    ) : null}
-                    <div className="font-semibold text-md text-gray-500">
-                      Customer Name:
+                <Button
+                  onClick={openProfile}
+                  className="rounded-md bg-gray-700 text-white font-semibold border-gray-700"
+                >
+                  Open Profile
+                </Button>
+              </div>
+              <div className="grid grid-cols-4 h-max gap-2 px-2 py-2">
+                {fulfillment?.customerInfo?.appUserDisplayId ? (
+                  <>
+                    <div className="font-semibold text-md text-gray-700">
+                      Customer Id:
                     </div>
-                    <div className="font-normal text-md text-gray-800">
-                      {fulfillment?.customerInfo?.fullName
-                        ? fulfillment?.customerInfo?.fullName
+                    <div className="font-normal text-md text-gray-900">
+                      {fulfillment?.customerInfo?.appUserDisplayId
+                        ? fulfillment?.customerInfo?.appUserDisplayId
                         : "--"}
                     </div>
-                    <div className="font-semibold text-md text-gray-500">Email</div>
-                    <div className="font-normal text-md text-gray-800 break-words">
-                      {fulfillment?.customerInfo?.email
-                        ? fulfillment?.customerInfo?.email
-                        : "--"}
-                    </div>
-                    <div className="font-semibold text-md text-gray-500">Date-Of-Birth</div>
-                    <div className="font-normal text-md text-gray-800">
-                      {fulfillment?.customerInfo?.dobInEpoch ? moment.unix(fulfillment?.customerInfo?.dobInEpoch).format('DD-MM-YYYY') : "--"}
-                    </div>
-                    <div className="font-semibold text-md text-gray-500">Gender</div>
-                    <div className="font-normal text-md text-gray-800">
-                      {fulfillment?.customerInfo?.gender ? fulfillment?.customerInfo?.gender : "--"}
-                    </div>
-                    <div className="font-semibold text-md text-gray-500">Address</div>
-                    <div className="font-normal text-md text-gray-800">
-                      {fulfillment?.customerInfo?.address ? fulfillment?.customerInfo?.address : "--"}
-                    </div>
-                  </div>
+                  </>
+                ) : null}
+                <div className="font-semibold text-md text-gray-700">
+                  Customer Name:
+                </div>
+                <div className="font-normal text-md text-gray-900">
+                  {fulfillment?.customerInfo?.fullName
+                    ? fulfillment?.customerInfo?.fullName
+                    : "--"}
+                </div>
+                <div className="font-semibold text-md text-gray-700">Email:</div>
+                <div className="font-normal text-md text-gray-900 break-words">
+                  {fulfillment?.customerInfo?.email
+                    ? fulfillment?.customerInfo?.email
+                    : "--"}
+                </div>
+                <div className="font-semibold text-md text-gray-700">Date-Of-Birth:</div>
+                <div className="font-normal text-md text-gray-900">
+                  {fulfillment?.customerInfo?.dobInEpoch ? moment.unix(fulfillment?.customerInfo?.dobInEpoch).format('DD-MM-YYYY') : "--"}
+                </div>
+                <div className="font-semibold text-md text-gray-700">Gender:</div>
+                <div className="font-normal text-md text-gray-900">
+                  {fulfillment?.customerInfo?.gender ? fulfillment?.customerInfo?.gender : "--"}
+                </div>
+                <div className="font-semibold text-md text-gray-700">Address:</div>
+                <div className="font-normal h-max text-md text-gray-900">
+                  {fulfillment?.customerInfo?.address ? fulfillment?.customerInfo?.address : "--"}
                 </div>
               </div>
             </div>
             {fulfillment ? (
-              <div className="mb-4 border bg-white rounded-lg -m-4 shadow-md">
-                <div className="text-lg leading-6 font-bold text-gray-900 pl-3 pt-2">
+              <div className="bg-white rounded-lg shadow-md p-2">
+                <div className="text-base leading-6 font-semibold text-gray-900">
                   Fulfillment Details
                 </div>
-                <div className="grid grid-cols-4 gap-4 p-4">
-                  <div className="font-semibold text-md text-gray-500">
+                <div className="grid grid-cols-4 gap-4 p-2">
+                  <div className="font-semibold text-md text-gray-700">
                     Fulfillment Id:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.fulfillmentDisplayId
                       ? fulfillment?.fulfillmentDisplayId
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
+                  <div className="font-semibold text-md text-gray-700">
                     Fulfillment Status:
                   </div>
                   <div className="font-normal text-md text-gray-800">
-                    {fulfillment?.status ? fulfillment?.status : "--"}
+                    <StatusBadge status={fulfillment?.status || ""} />
                   </div>
                 </div>
               </div>
             ) : null}
             {fulfillment?.orderInfo ? (
-              <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
-                <div className="flex justify-between mr-4 mt-1">
-                  <div className="text-lg leading-6 font-bold text-gray-900 pl-3">
+              <div className="bg-white rounded-lg shadow-md">
+                <div className="flex justify-between p-2 items-center">
+                  <div className="text-base leading-6 font-semibold text-gray-900">
                     Order Details
                   </div>
-                  <button
+                  <Button
                     onClick={openBill}
-                    className="text-blue-700 hover:text-white border border-blue-700 hover:bg-blue-500 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-2 py-1 text-center mr-2 mb-2 dark:border-blue-500 dark:text-blue-500 dark:hover:text-white dark:hover:bg-blue-600 dark:focus:ring-blue-800"
+                    className="bg-green-700 text-white border-green-700 rounded-md font-semibold"
                   >
                     View Order
-                  </button>
+                  </Button>
                 </div>
-                <div className="grid grid-cols-4 gap-4 pl-3 mb-4">
-                  <div className="font-semibold text-md text-gray-500">
+                <div className="grid grid-cols-4 gap-4 px-4 pb-2">
+                  <div className="font-semibold text-md text-gray-700">
                     Order Id:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment.orderInfo?.orderDisplayId
                       ? fulfillment.orderInfo?.orderDisplayId
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
+                  <div className="font-semibold text-md text-gray-700">
                     Order Closed At:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment.orderInfo?.orderClosedAt
                       ? moment
                         .unix(fulfillment.orderInfo?.orderClosedAt)
@@ -325,9 +324,9 @@ const FulfillmentDetails = () => {
               </div>
             ) : null}
             {fulfillment?.itemInfo ? (
-              <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
-                <div className="flex justify-between mt-2 mr-4 mb-4">
-                  <h3 className="text-lg leading-6 font-bold text-gray-900 pl-3">
+              <div className="bg-white rounded-lg shadow-md">
+                <div className="flex justify-between p-2">
+                  <h3 className="text-base leading-6 font-semibold text-gray-900">
                     Item Details
                   </h3>
                   {fulfillment.itemInfo.itemType === "package" ? (
@@ -339,55 +338,55 @@ const FulfillmentDetails = () => {
                     </button>
                   ) : null}
                 </div>
-                <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
-                  <div className="font-semibold text-md text-gray-500">Name:</div>
-                  <div className="font-normal text-md text-gray-800 break-words">
+                <div className="grid grid-cols-4 gap-2 px-4">
+                  <div className="font-semibold text-md text-gray-700">Name:</div>
+                  <div className="font-normal text-md text-gray-900 break-words">
                     {fulfillment?.itemInfo?.itemName
                       ? fulfillment?.itemInfo?.itemName
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
+                  <div className="font-semibold text-md text-gray-700">
                     Unit Price:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.unitPrice
                       ? Number(+fulfillment?.itemInfo?.unitPrice)?.toFixed(2)
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
+                  <div className="font-semibold text-md text-gray-700">
                     Quantity:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.quantity
                       ? Number(+fulfillment?.itemInfo?.quantity)?.toFixed(2)
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">Price:</div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-semibold text-md text-gray-700">Price:</div>
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.price
                       ? Number(+fulfillment?.itemInfo?.price)?.toFixed(2)
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">Group:</div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-semibold text-md text-gray-700">Group:</div>
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.group?.groupName
                       ? fulfillment?.itemInfo?.group?.groupName
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
+                  <div className="font-semibold text-md text-gray-700">
                     Sub Group:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.subGroup?.subGroupName
                       ? fulfillment?.itemInfo?.subGroup?.subGroupName
                       : "--"}
                   </div>
                   {fulfillment?.itemInfo ? (
                     <>
-                      <div className="font-semibold text-md text-gray-500">
+                      <div className="font-semibold text-md text-gray-700">
                         Item Type:
                       </div>
-                      <div className="font-normal text-md text-gray-800">
+                      <div className="font-normal text-md text-gray-900">
                         {fulfillment?.itemInfo?.itemType
                           ? fulfillment?.itemInfo?.itemType
                           : "--"}
@@ -497,32 +496,32 @@ const FulfillmentDetails = () => {
               </div>
             ) : null}
             {fulfillment?.itemInfo?.careProviderInfo?.careProviderName ? (
-              <div className="mb-4 border bg-white rounded-lg -m-4 mt-1 shadow-md">
-                <div className="flex justify-between mt-2 mr-4 mb-4">
-                  <h3 className="text-lg leading-6 font-bold text-gray-900 pl-3">
+              <div className="bg-white rounded-lg shadow-md">
+                <div className="flex justify-between p-2">
+                  <h3 className="text-base leading-6 font-semibold text-gray-900">
                     Doctor Details
                   </h3>
 
                 </div>
-                <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
-                  <div className="font-semibold text-md text-gray-500">Name:</div>
-                  <div className="font-normal text-md text-gray-800">
+                <div className="grid grid-cols-4 gap-2 px-4 pb-2">
+                  <div className="font-semibold text-md text-gray-700">Name:</div>
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.careProviderInfo?.careProviderName
                       ? fulfillment?.itemInfo?.careProviderInfo?.careProviderName
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
-                    specality:
+                  <div className="font-semibold text-md text-gray-700">
+                    Speciality:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.careProviderInfo?.specialityInfo
                       ? fulfillment?.itemInfo?.careProviderInfo?.specialityInfo?.specialityName
                       : "--"}
                   </div>
-                  <div className="font-semibold text-md text-gray-500">
-                    visit Type
+                  <div className="font-semibold text-md text-gray-700">
+                    Visit Type
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.itemInfo?.careProviderInfo?.visitType
                       ? fulfillment?.itemInfo?.careProviderInfo?.visitType
                       : "--"}
@@ -536,15 +535,15 @@ const FulfillmentDetails = () => {
             ) : null}
             
             {fulfillment?.facilityInfo ? (
-              <div className="lg:mb-10 border bg-white rounded-lg -m-4 mt-1 shadow-md">
-                <h3 className="text-lg leading-6 font-bold text-gray-900 mr-4 mb-4 mt-2 pl-3">
+              <div className="bg-white rounded-lg shadow-md p-2">
+                <h3 className="text-base leading-6 font-semibold text-gray-900">
                   Facility Details
                 </h3>
-                <div className="grid grid-cols-4 gap-4 pl-3 mb-2">
-                  <div className="font-semibold text-md text-gray-500">
-                    Facility Name
+                <div className="grid grid-cols-4 gap-2 px-2 pb-2">
+                  <div className="font-semibold text-md text-gray-700">
+                    Facility Name:
                   </div>
-                  <div className="font-normal text-md text-gray-800">
+                  <div className="font-normal text-md text-gray-900">
                     {fulfillment?.facilityInfo?.facilityName
                       ? fulfillment?.facilityInfo?.facilityName
                       : "--"}

@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import DepositItemsList from "../Deposits/DepositItemList";
 import DepositBillTotal from "../Deposits/DepositBillTotal";
@@ -14,8 +14,10 @@ import { Sku_Type } from "../../models/MedexSku";
 import iamService from "../../services/iam.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import Reffered from "../Billing/Reffered";
+import { Button, Collapse } from "antd";
 
 export default function Deposits() {
+  const {Panel} = Collapse;
   const [apiSchemaData, setApiSchemaData] = useState({});
   const [tableItemData, setTableItemData] = useState([]);
   const [hidecancel, setHideCancel] = useState(false);
@@ -361,6 +363,18 @@ export default function Deposits() {
     getDeposit();
   }, [router?.query?.depositId, getScopes?.length]);
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
   return (
     <>
       <div className="flex flex-col max-h-[51rem] overflow-y-auto ">
@@ -392,7 +406,27 @@ export default function Deposits() {
          proceedToCheckOut={proceedToCheckOut}
          createOrder={createOrder}
         /> */}
-        <BillCustomerInfo customerDetails={apiSchemaData} />
+        <div
+          className={`px-2 grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["1"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+        </div>
         <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
 
         <DepositItemsList

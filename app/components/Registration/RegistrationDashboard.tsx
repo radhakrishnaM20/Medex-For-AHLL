@@ -1079,13 +1079,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
     if (generalDetails?.dob) {
       const [day, month, year] = moment(generalDetails?.dob)?.format('DD/MM/YYYY')?.split("/");
-      const givenDate = new Date(`${year}-${month}-${day}`);
+      const givenDate = DateTime.utc(year, month, day).startOf('day')
       // const givenDate = new Date(generalDetails?.dob);
-      const today = new Date();
-
-      const yearDifference = today.getFullYear() - givenDate.getFullYear();
-      const monthDifference = today.getMonth() - givenDate.getMonth();
-      const dayDifference = today.getDate() - givenDate.getDate();
+      const today = DateTime.utc().startOf('day');
+      const diff = today.diff(givenDate, ["years", "months", "days"]).toObject();
+      const yearDifference = diff.years;
+      const monthDifference = diff.months;
+      const dayDifference = Math.floor(diff.days || 0);
 
       let totalYears = yearDifference;
 
@@ -1099,12 +1099,21 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     } else if (generalDetails?.dobInEpoch) {
-      const date = moment.unix(generalDetails?.dobInEpoch).tz("Asia/Kolkata"); //moment.unix(generalDetails?.dobInEpoch)?.utc();
-      const today = new Date();
+      // moment version of DOB
+      const momentDate = moment.unix(generalDetails?.dobInEpoch).utc().startOf('day');
 
-      let yearDifference = today.getFullYear() - date.year();
-      const monthDifference = today.getMonth() - date.month();
-      const dayDifference = today.getDate() - date.day();
+      // convert to Luxon
+      const dob = DateTime.fromJSDate(momentDate.toDate()).startOf('day');
+
+      // today's date in Luxon
+      const today = DateTime.utc().startOf("day");
+
+      // difference
+      const diff = today.diff(dob, ["years", "months", "days"]).toObject();
+
+      let yearDifference = diff.years;
+      const monthDifference = diff.months;
+      const dayDifference = Math.floor(diff.days || 0);
       if (monthDifference < 0 || (monthDifference === 0 && dayDifference < 0)) {
         yearDifference--;
       }
@@ -2908,49 +2917,42 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   }
 
   function calculateAge(dob: any) {
-    // debugger;
-    if (dob == null || dob === undefined || dob==="Invalid date") {
+    if (!dob || dob === "Invalid date") {
       return;
     }
 
-    let dobString: any
-    if (typeof dob === "string" && dob?.includes("/")) {
-      dobString = dob;
+    let dobDate: DateTime;
+
+    // Handle DD/MM/YYYY string
+    if (typeof dob === "string" && dob.includes("/")) {
+      const [day, month, year] = dob.split("/").map(Number);
+      dobDate = DateTime.utc(year, month, day).startOf("day");
     } else {
-      dobString = moment(dob)?.format('DD/MM/YYYY');
+      // Assume epoch or JS Date object
+      if (typeof dob === "number") {
+        dobDate = DateTime.fromSeconds(dob).startOf("day");
+      } else {
+        // JS Date
+        dobDate = DateTime.fromJSDate(new Date(dob)).startOf("day");
+      }
     }
-    // console.log(dobString, "calculateAgecalculateAge");
-    const [day, months, years]: any = dobString?.split("/");
 
-    const dobDate = new Date(years, months - 1, day);
-    // debugger;
-    let monthAge: any;
-    let yearAge: any;
-    let dateAge: any;
-    let unix = moment(dob, "DD/MM/YYYY").unix();
-    const dobVal = DateTime.fromSeconds(unix, { zone: "utc" });
-    const today = DateTime.utc();
-    
-    const diff: any = today.diff(dobVal, ["years", "months", "days"]).toObject();
-    let dobMoment = moment(dobDate);
+    const today = DateTime.utc().startOf("day");
 
-    // let today = moment(); // Today's date as a Moment.js object
-    yearAge = diff.years // Get years difference
-    // dobMoment.add(yearAge, "years"); // Adjust dobMoment by adding the years
+    const diff = today.diff(dobDate, ["years", "months", "days"]).toObject();
 
-    monthAge = diff.months // today.diff(dobMoment, "months"); // Get remaining months difference
-    // dobMoment.add(monthAge, "months"); // Adjust dobMoment by adding the months
+    const yearAge = Math.floor(diff.years ?? 0);
+    const monthAge = Math.floor(diff.months ?? 0);
+    const dateAge = Math.floor(diff.days ?? 0);
 
-    dateAge = Math.ceil(diff.days); //today.diff(dobMoment, "days");
-
-    if (Number(yearAge) >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
-      setAgeMonth(0);
-
-      setAgeDay(0);
+    // Validation for baby title
+    if (yearAge >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       setAgeYear(0);
-      setTitleDatavalue("Baby age should not be more then 15 year(s)"), setOpen(true);
+      setAgeMonth(0);
+      setAgeDay(0);
+      setTitleDatavalue("Baby age should not be more than 15 year(s)");
+      setOpen(true);
       dateValue = null;
-
       setGeneralDetails({
         ...generalDetails,
         dob: null,
@@ -2959,63 +2961,47 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       });
       setDobValidation(() => true);
       return;
-    } else {
-      if (yearAge > 125) {
-        setAgeMonth(0);
-
-        setAgeDay(0);
-        setAgeYear(0);
-        setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-        dateValue = null;
-
-        setGeneralDetails({
-          ...generalDetails,
-          dob: null,
-          dobInEpoch: null,
-          ahllDobInEpoch: null,
-        });
-        setDobValidation(() => true);
-        return;
-      }
-
-      if (yearAge === 125) {
-        if (monthAge > 0 || dateAge > 0) {
-          setAgeMonth(0);
-
-          setAgeDay(0);
-          setAgeYear(0);
-          setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-          dateValue = null;
-
-          setGeneralDetails({
-            ...generalDetails,
-            dob: null,
-            dobInEpoch: null,
-            ahllDobInEpoch: null,
-          });
-          setDobValidation(() => true);
-          return;
-        }
-      }
     }
 
+    // Validation for max age
+    if (yearAge > 125 || (yearAge === 125 && (monthAge > 0 || dateAge > 0))) {
+      setAgeYear(0);
+      setAgeMonth(0);
+      setAgeDay(0);
+      setTitleDatavalue("Age cannot exceed 125 years.");
+      setOpen(true);
+      dateValue = null;
+      setGeneralDetails({
+        ...generalDetails,
+        dob: null,
+        dobInEpoch: null,
+        ahllDobInEpoch: null,
+      });
+      setDobValidation(() => true);
+      return;
+    }
+
+    // Final sanity check for Baby title again
     if (yearAge >= 15 && schemaData?.appUserInfo?.title === "Baby.") {
       resetState("Year(s) should not be more than 15.");
       return;
     }
 
-    // Set age and details in the state
+    // Set values in state
     setAgeYear(yearAge);
     setAgeMonth(monthAge);
     setAgeDay(dateAge);
 
-    let objDateValue = moment(dobDate)?.format("DD/MM/YYYY"); //.add(12, "hours")
-    // console.log(objDateValue,"calculateAgecalculateAge-1234567");
+    const formattedDOB = dobDate.toFormat("dd/MM/yyyy");
+    const dobEpoch = Math.floor(dobDate.toSeconds());
+    
+    dateValue = formattedDOB;
+
     setGeneralDetails({
       ...generalDetails,
-      dob: objDateValue,
-      dobInEpoch: moment(dobDate).unix(),
-      ahllDobInEpoch: moment(dobDate).unix(),
+      dob: formattedDOB,
+      dobInEpoch: dobEpoch,
+      ahllDobInEpoch: dobEpoch,
     });
 
     setDobValidation(() => false);
@@ -3025,120 +3011,84 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     years: number | null,
     months: number | null,
     days: number | null
-  ): Date {
-    // debugger;
-    if (years?.length || months?.length || days?.length) {
+  ): Date | void {
+    const isAnyAgePartProvided = !!(years || months || days);
+
+    if (isAnyAgePartProvided) {
       setNewDateSelected(true);
       setAuthenticatedDOB(false);
     } else {
       setAuthenticatedDOB(true);
     }
+
+    // Validate for "Baby." title
     if (schemaData?.appUserInfo?.title === "Baby.") {
-      let objReturn = validateBabyAge(years, months, days);
-      if (objReturn !== "") {
+      const validationMsg = validateBabyAge(years, months, days);
+      if (validationMsg !== "") return;
+    } else {
+      // Max age check
+      if (years > 125 || (years === 125 && (months || days))) {
+        resetDOBState("Age cannot exceed 125 years.");
         return;
       }
-    } else {
-      if (years > 125) {
-        setAgeMonth(0);
 
-        setAgeDay(0);
-        setAgeYear(0);
-        setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-        dateValue = null;
-
-        setGeneralDetails({
-          ...generalDetails,
-          dob: null,
-          dobInEpoch: null,
-          ahllDobInEpoch: null,
-        });
-        setDobValidation(() => true);
+      // Month/day overflow check
+      if (years < 125 && (months > 11 || days > 30)) {
+        resetDOBState("Months are not allowed more than 11 or Days more than 30.");
         return;
       }
-      if (years === 125) {
-        if (months > 0 || days > 0) {
-          setAgeMonth(0);
-
-          setAgeDay(0);
-          setAgeYear(0);
-          setTitleDatavalue("Age cannot exceed 125 years."), setOpen(true);
-          dateValue = null;
-
-          setGeneralDetails({
-            ...generalDetails,
-            dob: null,
-            dobInEpoch: null,
-            ahllDobInEpoch: null,
-          });
-          setDobValidation(() => true);
-          return;
-        }
-      }
-      if (years < 125) {
-        if (months > 11 || days > 30) {
-          setAgeMonth(0);
-
-          setAgeDay(0);
-          setAgeYear(0);
-          setTitleDatavalue(
-            "Months are not allowed more then 11 or Days are not allowed more then 30 when Age is provided ."
-          ),
-            setOpen(true);
-          dateValue = null;
-
-          setGeneralDetails({
-            ...generalDetails,
-            dob: null,
-            dobInEpoch: null,
-            ahllDobInEpoch: null,
-          });
-          setDobValidation(() => true);
-          return;
-        }
-      }
     }
-    setAgeYear(() => Number(years));
-    setAgeMonth(() => Number(months));
 
-    setAgeDay(() => Number(days));
-    let dob = moment();
-    // Subtract the years, months, and days
-    dob = dob
-      .subtract(years, "years")
-      .subtract(months, "months")
-      .subtract(days - 1, "days");
+    // Save the numeric parts of the age
+    setAgeYear(Number(years));
+    setAgeMonth(Number(months));
+    setAgeDay(Number(days));
 
-    // dob = dob.subtract(1, "days");
-    if (!years && !months && !days) {
-      dateValue = null;
+    // Calculate UTC DOB
+    let dobUTC = DateTime.utc().startOf("day").minus({
+      years: years ?? 0,
+      months: months ?? 0,
+      days: days ?? 0,
+    });
 
-      setGeneralDetails({
-        ...generalDetails,
-        dob: null,
-        dobInEpoch: null,
-        ahllDobInEpoch: null,
-      });
-    } else {
-      // if (years && months) {
-      //   dob = dob.subtract(1, "days");
-      // }
-      dateValue = dob.format("DD/MM/YYYY");
-      setGeneralDetails({
-        ...generalDetails,
-        dob: dateValue,
-        dobInEpoch: moment(dateValue, "DD/MM/YYYY")
-          .add(5, 'hours')  // Add 5 hours
-          .add(30, 'minutes')  // Add 30 minutes
-          .unix(),
-        ahllDobInEpoch: moment(dateValue, "DD/MM/YYYY")
-          .add(5, 'hours')  // Add 5 hours
-          .add(30, 'minutes')  // Add 30 minutes
-          .unix(),
-      });
-      setDobValidation(() => false);
+    if (!isAnyAgePartProvided) {
+      resetDOBState(null); // clear DOB
+      return;
     }
+
+    const formattedDOB = dobUTC.toFormat("dd/MM/yyyy"); // in UTC
+    const epochUTC = Math.floor(dobUTC.toSeconds()); // in seconds, UTC
+
+    dateValue = formattedDOB;
+
+    setGeneralDetails({
+      ...generalDetails,
+      dob: formattedDOB,
+      dobInEpoch: epochUTC,
+      ahllDobInEpoch: epochUTC,
+    });
+
+    setDobValidation(() => false);
   }
+
+function resetDOBState(message: string | null) {
+  setAgeYear(0);
+  setAgeMonth(0);
+  setAgeDay(0);
+  if (message) {
+    setTitleDatavalue(message);
+    setOpen(true);
+  }
+  dateValue = null;
+  setGeneralDetails({
+    ...generalDetails,
+    dob: null,
+    dobInEpoch: null,
+    ahllDobInEpoch: null,
+  });
+  setDobValidation(() => true);
+}
+
 
   function validateBabyAge(
     years: number | null,
@@ -5183,21 +5133,35 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         }
                                         selected={
                                           generalDetails?.dob
-                                            ? moment(
-                                              generalDetails?.dob,
-                                              "DD/MM/YYYY"
-                                            ).toDate() //.add(8, "hours")
+                                            ? DateTime.fromFormat(generalDetails?.dob, "dd/MM/yyyy", { zone: "utc" })
+                                                .startOf("day")
+                                                .toJSDate()
                                             : dateValue
-                                              ? moment(
-                                                dateValue,
-                                                "DD/MM/YYYY"
-                                              ).toDate()//.add(8, "hours")
-                                              : null
+                                            ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
+                                                .startOf("day")
+                                                .toJSDate()
+                                            : null
                                         }
-                                        onChange={(e) => {
-                                          ValidateDobFunction();
-                                          calculateAge(e);
-                                          setIsDateAuthentic(true);
+                                        onChange={(date) => {
+                                          if (date) {
+                                            // Convert JS Date to Luxon UTC start of day
+                                            const utcDOB = DateTime.fromJSDate(date, { zone: "utc" }).startOf("day");
+
+                                            // Save formatted and epoch values
+                                            const formattedDOB = utcDOB.toFormat("dd/MM/yyyy");
+                                            const unixEpoch = Math.floor(utcDOB.toSeconds());
+
+                                            setGeneralDetails((prev) => ({
+                                              ...prev,
+                                              dob: formattedDOB,
+                                              dobInEpoch: unixEpoch,
+                                              ahllDobInEpoch: unixEpoch,
+                                            }));
+
+                                            setIsDateAuthentic(true);
+                                            ValidateDobFunction();
+                                            calculateAge(formattedDOB);
+                                          }
                                         }}
                                         // onBlur={(e) => AgeValidationFun(e)}
                                         className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
@@ -5254,10 +5218,13 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                       {...field}
                                       selected={
                                         generalDetails?.dob
-                                          ? moment(
-                                            generalDetails?.dob,
-                                            "DD/MM/YYYY"
-                                          ).toDate()//.add(8, "hours")
+                                          ? DateTime.fromFormat(generalDetails?.dob, "dd/MM/yyyy", { zone: "utc" })
+                                              .startOf("day")
+                                              .toJSDate()
+                                          : dateValue
+                                          ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
+                                              .startOf("day")
+                                              .toJSDate()
                                           : null
                                       }
                                       dateFormat="dd/MM/yyyy"
@@ -5273,10 +5240,26 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                         router?.query?.editStatus === "true" &&
                                         !router?.query?.comingFromPrism
                                       }
-                                      onChange={(e) => {
-                                        ValidateDobFunction();
-                                        calculateAge(e);
-                                        setIsDateAuthentic(true);
+                                      onChange={(date) => {
+                                        if (date) {
+                                          // Convert JS Date to Luxon UTC start of day
+                                          const utcDOB = DateTime.fromJSDate(date, { zone: "utc" }).startOf("day");
+
+                                          // Save formatted and epoch values
+                                          const formattedDOB = utcDOB.toFormat("dd/MM/yyyy");
+                                          const unixEpoch = Math.floor(utcDOB.toSeconds());
+
+                                          setGeneralDetails((prev) => ({
+                                            ...prev,
+                                            dob: formattedDOB,
+                                            dobInEpoch: unixEpoch,
+                                            ahllDobInEpoch: unixEpoch,
+                                          }));
+
+                                          setIsDateAuthentic(true);
+                                          ValidateDobFunction();
+                                          calculateAge(formattedDOB);
+                                        }
                                       }}
                                       // onBlur={(e) => AgeValidationFun(e)}
                                       className="date-format w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"

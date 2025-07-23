@@ -494,7 +494,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                       </div>
                     </div>
                     <div className="lg:mt-4 print:pt-2">
-                      <div className="flex justify-between">
+                      <div className="flex gap-2 justify-between">
                         <div className="flex gap-2">
                           <div className="">
                             <div className="font-semibold lg:text-xs print:text-[.8rem] font-Bahnschrift">
@@ -613,7 +613,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                           </div>
                         </div>
                         <div className="pr-6 flex gap-2">
-                          <div>
+                          <div className="w-max">
                             <div className="font-semibold lg:text-xs print:text-[.8rem] font-Bahnschrift">
                               Bill No.
                             </div>
@@ -1369,19 +1369,19 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                 </div>
                               </div>
                             ) : (objOrderData?.payments.length ? <div className="flex w-full gap-2">
-                                <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] pr-2 basis-[20%]">
-                                  Payments
-                                </div>
-                                <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[40%]">
-                                  Receipt No
-                                </div>
-                                <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
-                                  Mode
-                                </div>
-                                <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
-                                  Amount
-                                </div>
-                              </div>: null)}
+                              <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] pr-2 basis-[20%]">
+                                Payments
+                              </div>
+                              <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[40%]">
+                                Receipt No
+                              </div>
+                              <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
+                                Mode
+                              </div>
+                              <div className="border-t-2 border-b-2 border-gray-800 font-semibold font-Bahnschrift text-xs print:text-[.8rem] px-2 basis-[20%]">
+                                Amount
+                              </div>
+                            </div> : null)}
                           </div>
                           {invoiceData?.payments?.length ? (
                             <>
@@ -1410,32 +1410,32 @@ const Invoicepdf = ({ userSignature, objOrderData,
                               ))}
                             </>
                           ) : <>
-                              <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift font-semibold text-left">
-                                Settlement
-                              </div>
-                              {objOrderData?.payments?.map((data: any, idx: any) => (
-                                <div key={idx} className="flex mt-2 w-full">
-                                  <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left pr-2">
-                                    {dateNew(data?.paymentDate) ? dateNew(data?.paymentDate) : "-"}
-                                  </div>
-                                  <div className="basis-[40%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2">
-                                    {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
-                                  </div>
-                                  <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
-                                    {data?.paymentMethod === "medex_patientDeposit"
-                                      ? "Deposit"
-                                      : data?.paymentMethod || "--"}
-                                  </div>
-                                  <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-right pl-2">
-                                    {isFloat(Number(data?.paymentAmount / 100))
-                                      ? Number(data?.paymentAmount / 100).toFixed(2)
-                                      : Number(data?.paymentAmount) / 100 + ".00" || "0.00"}
-                                  </div>
+                            <div className="lg:text-xs print:text-[.8rem] font-Bahnschrift font-semibold text-left">
+                              Settlement
+                            </div>
+                            {objOrderData?.payments?.map((data: any, idx: any) => (
+                              <div key={idx} className="flex mt-2 w-full">
+                                <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left pr-2">
+                                  {dateNew(data?.paymentDate) ? dateNew(data?.paymentDate) : "-"}
                                 </div>
-                              ))}
-                            </>}
+                                <div className="basis-[40%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2">
+                                  {data?.paymentDisplayId ? data?.paymentDisplayId : "--"}
+                                </div>
+                                <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-left px-2 break-words">
+                                  {data?.paymentMethod === "medex_patientDeposit"
+                                    ? "Deposit"
+                                    : data?.paymentMethod || "--"}
+                                </div>
+                                <div className="basis-[20%] lg:text-xs print:text-[.8rem] font-Bahnschrift text-right pl-2">
+                                  {isFloat(Number(data?.paymentAmount / 100))
+                                    ? Number(data?.paymentAmount / 100).toFixed(2)
+                                    : Number(data?.paymentAmount) / 100 + ".00" || "0.00"}
+                                </div>
+                              </div>
+                            ))}
+                          </>}
                         </div>
-                      
+
                         <div className="">
                           <div className="flex">
                             <div className="flex">
@@ -1631,7 +1631,7 @@ const Invoicepdf = ({ userSignature, objOrderData,
                                   </div>
                                 ) : null}
 
-                                
+
                               </div>
                             </div>
                           </div>
@@ -1686,7 +1686,8 @@ const Invoicepdf = ({ userSignature, objOrderData,
           </table>
           <div className="footer1">
             <div className="border border-gray-900"></div>
-            {consultation ? <p className="font-semibold lg:text-xs print:text-[.8rem] text-gray-800 font-Bahnschrift">Consultation validity is only 7 days from the date of Bill Generation</p> : null}
+            {/* below code is commented due to operational call from bapiraju */}
+            {/* {consultation ? <p className="font-semibold lg:text-xs print:text-[.8rem] text-gray-800 font-Bahnschrift">Consultation validity is only 7 days from the date of Bill Generation</p> : null} */}
             <div className="flex print:max-h-[6rem] pb-4">
               <img className="print:w-[49rem]" src={footerContentPref} />
             </div>

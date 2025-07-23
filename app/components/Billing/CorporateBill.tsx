@@ -20,6 +20,8 @@ import {
   DiscountStatus,
   OrderType,
   DiscountApplyingAs,
+  truncateToFixed,
+  truncateToDecimals,
 } from "../../models/MedexOrder";
 // import BillActionCenter from "./BillActionCenter";
 import BillCustomerInfo from "./BillCustomerInfo";
@@ -50,6 +52,7 @@ import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
 import PrescribedDoctor from "./PrescribedDoctor";
+import { Button, Collapse, Input } from "antd";
 
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
@@ -63,6 +66,10 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   },
   ssr: false
 });
+
+const { Panel } = Collapse;
+const { TextArea } = Input;
+
 const CorporateBill = () => {
   const router = useRouter();
   const queryId: any = router.query?.visitId;
@@ -215,7 +222,7 @@ const CorporateBill = () => {
           .then((res) => res.data?.order);
 
         // console.log(medexOrder, "medexOrdermedexOrdermedexOrdermedexOrder-11111");
-
+        // debugger;
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         paymentOrderCreate.medexOrderId = objOrderId;
@@ -273,16 +280,12 @@ const CorporateBill = () => {
         apiSchemaFormat.agreementInfo = medexOrder?.agreementInfo;
         apiSchemaFormat.lineItems = medexOrder?.lineItems;
 
-        apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
-        apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
-        apiSchemaFormat.customerToPay = Number(
-          medexOrder?.customerToPay.toFixed(2)
-        );
-        apiSchemaFormat.amountPaid = Number(amountPaid.toFixed(2));
-        apiSchemaFormat.dueAmount = Number(medexOrder?.dueAmount.toFixed(2));
-        apiSchemaFormat.totalAfterDiscount = Number(
-          medexOrder?.totalAfterDiscount.toFixed(2)
-        );
+        apiSchemaFormat.totalAmount = Number(truncateToFixed(Number(medexOrder?.totalAmount), 2));
+        apiSchemaFormat.employerToPay = Number(truncateToFixed(Number(medexOrder?.employerToPay), 2));
+        apiSchemaFormat.customerToPay = Number(truncateToFixed(Number(medexOrder?.customerToPay), 2));
+        apiSchemaFormat.amountPaid = Number(truncateToFixed(Number(amountPaid), 2));
+        apiSchemaFormat.dueAmount = Number(truncateToFixed(Number(medexOrder?.dueAmount), 2));
+        apiSchemaFormat.totalAfterDiscount = Number(truncateToFixed(Number(medexOrder?.totalAfterDiscount), 2));
 
         apiSchemaFormat.openInfo.openedAt = medexOrder?.openInfo?.openedAt;
         apiSchemaFormat.openInfo.openedBy = medexOrder?.openInfo?.openedBy;
@@ -324,8 +327,7 @@ const CorporateBill = () => {
         apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
         apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
-        apiSchemaFormat.valueTransferRefundedAmount =
-          medexOrder?.valueTransferRefundedAmount;
+        apiSchemaFormat.valueTransferRefundedAmount = Number(truncateToFixed(Number(medexOrder?.valueTransferRefundedAmount), 2));
         apiSchemaFormat.valueTransferedOrderCount =
           medexOrder?.valueTransferedOrderCount;
         apiSchemaFormat.invoiceBlobUrl = medexOrder?.invoiceBlobUrl;
@@ -335,6 +337,7 @@ const CorporateBill = () => {
         apiSchemaFormat.deletedLineItems = medexOrder?.deletedLineItems || [];
         apiSchemaFormat.depositId = null;
         apiSchemaFormat.orderCategory = medexOrder?.orderCategory;
+        apiSchemaFormat.billDateInfo = medexOrder?.billDateInfo;
         setServiceWiseDiscount((objService: any) => ({ ...objService, serviceWiseType: medexOrder?.discountInfo?.planCategory, discountMode: medexOrder?.discountInfo?.discountInfo?.discountType }));
         setDiscretionaryDiscountable(() => medexOrder?.discountInfo?.discountInfo?.discountValue);
         // debugger;
@@ -363,7 +366,7 @@ const CorporateBill = () => {
         setTableItemData(() => medexOrder?.lineItems);
         setApiSchemaData({ ...apiSchemaFormat });
 
-        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus!==DiscountStatus?.rejected) {
+        if (medexOrder?.discountInfo?.approverInfo && medexOrder?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           setDiscountApprover(() => medexOrder?.discountInfo?.approverInfo);
         }
         setDiscountInfo(() => medexOrder?.discountInfo);
@@ -1059,6 +1062,7 @@ const CorporateBill = () => {
   };
 
   const createPaymentOrder = async () => {
+    // debugger;
     let openDate = moment(new Date()).unix();
     if (queryId) {
       apiSchemaData.openInfo.openedAt = openDate;
@@ -1066,10 +1070,10 @@ const CorporateBill = () => {
       apiSchemaData.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
       apiSchemaData.lineItems = tableItemData;
       apiSchemaData.customerToPay =
-        Number(apiSchemaData?.totalAmount?.toFixed(2)) -
-        Number(apiSchemaData?.employerToPay?.toFixed(2));
+        Number(truncateToFixed((Number(apiSchemaData?.totalAmount) -
+          Number(apiSchemaData?.employerToPay)), 2));
       setApiSchemaData((apiSchemaData) => apiSchemaData);
-      Number(apiSchemaData?.employerToPay?.toFixed(2));
+      // Number(apiSchemaData?.employerToPay?.toFixed(2));
       for (const itemData of tableItemData) {
         apiSchemaData.taxAfterDiscount =
           Number(
@@ -1085,14 +1089,14 @@ const CorporateBill = () => {
         paymentOrderCreate.orderRefId = orderId;
         paymentOrderCreate.successCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
         paymentOrderCreate.failureCallback = `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}/billing/corporatebill?orderId=${orderId}`;
-        (paymentOrderCreate.checkoutAmount =
-          (Number(apiSchemaData?.customerToPay) +
+        paymentOrderCreate.checkoutAmount =
+          Number(truncateToFixed(Number((Number(apiSchemaData?.customerToPay) +
             Number(
               apiSchemaData?.valueTransferRefundedAmount
                 ? apiSchemaData?.valueTransferRefundedAmount
                 : 0
             )) *
-          100).toFixed(2);
+            100), 2));
 
         if (!apiSchemaData?.checkoutId) {
           // console.log(paymentOrderCreate, "paymentOrderCreate1");
@@ -1129,16 +1133,16 @@ const CorporateBill = () => {
     } else {
       // debugger;
       if (!apiSchemaData?.checkoutId) {
-        paymentOrderCreate.checkoutAmount = Number(
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(
           apiSchemaData?.customerToPay * 100
-        ).toFixed(2);
+        ), 2));
         if (apiSchemaData?.valueTransferOrderId) {
           paymentOrderCreate.checkoutAmount =
-            (
-              Number(apiSchemaData?.customerToPay?.toFixed(2)) -
+            Number(truncateToFixed(Number((
+              Number(apiSchemaData?.customerToPay) -
               (apiSchemaData?.previousOrderPaidAmount -
                 refundAfterValueTransfer)
-            ).toFixed(2) * 100;
+            ) * 100), 2));
         }
         checkoutService
           .paymentCheckoutCreate(paymentOrderCreate)
@@ -1175,11 +1179,10 @@ const CorporateBill = () => {
       ) {
         apiSchemaData.lineItems = tableItemData;
         apiSchemaData.customerToPay =
-          Number(apiSchemaData?.totalAmount) -
-          Number(apiSchemaData?.employerToPay);
-        apiSchemaData.customerToPay = apiSchemaData?.customerToPay
-          ? Number(apiSchemaData?.customerToPay?.toFixed(2))
-          : apiSchemaData?.customerToPay;
+          Number(truncateToFixed(Number(apiSchemaData?.totalAmount) -
+            Number(apiSchemaData?.employerToPay), 2));
+        apiSchemaData.customerToPay = Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2))
+
         for (const itemData of tableItemData) {
           apiSchemaData.taxAfterDiscount =
             Number(
@@ -1189,7 +1192,7 @@ const CorporateBill = () => {
             ) +
             Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
         }
-        paymentOrderCreate.checkoutAmount = apiSchemaData?.customerToPay * 100;
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay * 100), 2));
         let checkout = paymentOrderCreate;
         ordersService.createOrdersData(apiSchemaData).then((res) => {
           if (res?.data?.status === "Success") {
@@ -1229,16 +1232,15 @@ const CorporateBill = () => {
             ) +
             Number(itemData?.taxAfterDiscount ? itemData?.taxAfterDiscount : 0);
         }
-        let checkoutAmount = apiSchemaData?.customerToPay * 100;
+        let checkoutAmount = Number(truncateToFixed(Number(apiSchemaData?.customerToPay), 2));
 
         if (apiSchemaData?.valueTransferOrderId) {
           checkoutAmount =
             (apiSchemaData?.customerToPay -
               (apiSchemaData?.previousOrderPaidAmount -
-                refundAfterValueTransfer)) *
-            100;
+                refundAfterValueTransfer));
         }
-        paymentOrderCreate.checkoutAmount = checkoutAmount;
+        paymentOrderCreate.checkoutAmount = Number(truncateToFixed(checkoutAmount, 2)) * 100;
         // console.log(apiSchemaData?.customerToPay, apiSchemaData?.previousOrderPaidAmount, apiSchemaData?.dueAmount,
         //   refundAfterValueTransfer, checkoutAmount,
         //   paymentOrderCreate,
@@ -1503,9 +1505,9 @@ const CorporateBill = () => {
 
   const getCreditNoteByPatientId = async () => {
     // console.log(loggedInUser, "loggedinUser");
-    const creditnote = await creditNoteService.getCreditnoteByPatientId(
-      loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-      apiSchemaData?.customerInfo?.appUserId
+    const creditnote = await creditNoteService.creditnoteByOrderId(
+      router?.query?.orderId,
+      localStorage.getItem('exchangeToken')
     );
 
     creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
@@ -1947,30 +1949,45 @@ const CorporateBill = () => {
     </div>
   );
 
+  function renderHeader(data: any) {
+    function routeToCustomerPage() {
+      router.push(`/customer/${data?.customerInfo?.medexUID}`);
+    }
+    return (
+      <div className="">
+        <span className="">Customer Info: </span>
+        <span className="font-semibold">{data?.customerInfo?.fullName} &nbsp;-&nbsp;</span>
+        <Button onClick={() => routeToCustomerPage()} type="text" className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+      </div>
+    )
+  }
+
+  function renderSponsorInfo() {
+    return (
+      <div className="flex items-center">
+        <span>Sponsor Info: </span>
+        <span className="text-md font-semibold">&nbsp;{apiSchemaData?.employerInfo?.employerName}</span>
+      </div>
+    )
+  }
+
   return (
     <>
-      <div>
         <DailogBox
           open={open}
           setOpen={setOpen}
           titleDataValue={titleDataValue}
         />
-      </div>
-      <div>
-        <div>
           <DownloadPopupEstimate
             orderID={estimateOrderId}
             open={showEstimatePopup}
             setOpen={setShowEstimatePopup}
           />
-        </div>
-        <div>
           <CreditNotePopup
             creditNoteID={creditNoteId}
             open={creditNotePopup}
             setOpen={setCreditNotePopup}
           />
-        </div>
         {alertMessageStatus ? (
           <AlertMesseages
             open={alertMessageStatus}
@@ -1978,8 +1995,7 @@ const CorporateBill = () => {
             message={alertMessage}
           />
         ) : null}
-      </div>
-      <div className="flex flex-col h-screen overflow-y-auto overflow-x-auto">
+      <div className="flex flex-col p-2 h-screen overflow-y-auto overflow-x-auto">
         <div className="flex border-b">
           {showActionCenter && shown && (
             <Suspense fallback={<Loader1 />}>
@@ -2034,15 +2050,50 @@ const CorporateBill = () => {
                 discountInfo={discountInfo}
                 itemsFromRateCard={itemsFromRateCard}
                 setItemsFromRateCard={setItemsFromRateCard}
+                serviceWiseDiscount={serviceWiseDiscount}
               />
             </Suspense>
           )}
         </div>
-        <BillCustomerInfo customerDetails={apiSchemaData} />
+        <div
+          className={`grid gap-1 ${
+            apiSchemaData?.employerInfo?.employerId
+              ? "grid-cols-1"
+              : "grid-cols-1"
+          }`}
+        >
+          {/* Customer */}
+          <Collapse
+            defaultActiveKey={["0"]}
+            className="mt-1 customCollapse"
+          >
+            <Panel
+              header={renderHeader(apiSchemaData)}
+              key="1"
+              className="bg-white"
+            >
+              <BillCustomerInfo customerDetails={apiSchemaData} />
+            </Panel>
+          </Collapse>
+
+          {/* Sponsor (only if present) */}
+          {apiSchemaData?.employerInfo?.employerId ? (
+            <Collapse
+              defaultActiveKey={["0"]}
+              className="mb-1 customCollapse sponsorInfo"
+            >
+              <Panel
+                header={renderSponsorInfo()}
+                key="1"
+                className="bg-white"
+              >
+                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+              </Panel>
+            </Collapse>
+          ) : null}
+        </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-scroll mb-12">
-          <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
-
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
@@ -2124,28 +2175,24 @@ const CorporateBill = () => {
             </>
           ) : null}
 
-          <div className="py-3 px-2 grid grid-cols-4 content-center">
-            <h3 className="pt-0 col-span-1 text-base leading-6 font-semibold text-secondary-900 items-center">
-              Remarks
-            </h3>
-            <div className="col-span-3 w-full items-center flex justify-between sm:grid-cols-3">
-              <textarea
-                id="txtRemarks"
-                disabled={
-                  apiSchemaData?.status === MedexOrderStatus?.OPEN ||
-                    apiSchemaData?.status === MedexOrderStatus?.NEW ||
-                    apiSchemaData?.status === MedexOrderStatus?.PENDING
-                    ? false
-                    : true
-                }
-                style={{ resize: "none" }}
-                name="txtRemarks"
-                value={remarks ? remarks : apiSchemaData?.remarks}
-                onChange={(e: any) => onChangeRemarksHandler(e)}
-                placeholder="Enter Remarks"
-                className="border w-full rounded-md border-gray-300 bg-white py-2 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm"
-              ></textarea>
-            </div>
+          <div className="flex flex-col gap-1 w-full pb-2">
+            <label className="text-md font-semibold">Remarks</label>
+            <TextArea
+              id="txtRemarks"
+              disabled={
+                apiSchemaData?.status === MedexOrderStatus?.OPEN ||
+                  apiSchemaData?.status === MedexOrderStatus?.NEW ||
+                  apiSchemaData?.status === MedexOrderStatus?.PENDING
+                  ? false
+                  : true
+              }
+              style={{ resize: "none" }}
+              name="txtRemarks"
+              value={remarks ? remarks : apiSchemaData?.remarks}
+              onChange={(e: any) => onChangeRemarksHandler(e)}
+              placeholder="Enter Remarks"
+              className="w-1/2 rounded-md"
+            ></TextArea>
           </div>
           {apiSchemaData?.employerInfo?.employerId ? (
             <BillCoorporate

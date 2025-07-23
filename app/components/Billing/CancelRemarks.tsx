@@ -140,6 +140,7 @@ const CancelRemarksDialogBox = ({
 
   // console.log(disabled, refundDetailsBank, "disbaleddisbaleddisbaleddisbaleddisbaled");
   useEffect(() => {
+    // debugger;
     if (getScopes?.length > 0) {
       const scopesFromPreference = getScopes?.filter(
         (AllScopes: any) =>
@@ -185,9 +186,11 @@ const CancelRemarksDialogBox = ({
       Number(ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship) >= 100 ||
       ApiData?.dueAmount > 0
     ) {
+      ApiData.cancelRefBillNo = refBillNo;
+      setApiSchemaData(() => ApiData);
       cancelPackage();
     } else {
-      if(ApiData.status !== MedexOrderStatus.SELFCREDIT && (refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined || refundDetailsBank?.refundMode===''||refundDetailsBank?.refundMode===' ')){
+      if (Number(ApiData.totalAfterDisocunt) > 0 && (refundDetailsBank?.refundMode === null || refundDetailsBank?.refundMode === undefined || refundDetailsBank?.refundMode === '' || refundDetailsBank?.refundMode === ' ')) {
         setAlertMessage("Please Select Refund Mode");
         setAlertMessageStatus(true);
         setOpenModal(() => false);
@@ -535,41 +538,41 @@ const CancelRemarksDialogBox = ({
                           {/* Refund Mode */}
                           <div className="grid grid-cols-2 gap-4 mt-2">
                             {
-                            ApiData?.status !== MedexOrderStatus.SELFCREDIT && ApiData?.payments?.length>0 && 
-                            <div>
-                              <label className="text-sm">
-                                Refund Mode{" "}
-                                <span className="text-red-600 pr-2">*</span>
-                              </label>
-                              <select
-                                id="refundMode"
-                                name="refundMode"
-                                disabled={controlDisbale}
-                                value={
-                                  refundDetailsBank?.refundMode
-                                    ? refundDetailsBank?.refundMode
-                                    : ApiData?.refundInfo?.refundMode
-                                }
-                                onChange={(e) => getBankDetails(e)}
-                                className="w-full mt-1 p-2 border rounded-md"
-                              >
-                                <option value=""> Select </option>
-                                <option value="refundable">Refundable</option>
-                                <option value="nonRefundable">
-                                  Non-Refundable
-                                </option>
-                                {cancelRequestedCount ===
-                                  ApiData?.lineItems?.length ||
-                                  (cancelRequestedCount ===
-                                    ApiData?.lineItems?.length &&
-                                    ApiData?.status !==
-                                    MedexOrderStatus?.CLOSED) ? (
-                                  <option value="cancelWithoutRefundable">
-                                    Cancel-Without-Refund
+                              ApiData?.payments?.length > 0 &&
+                              <div>
+                                <label className="text-sm">
+                                  Refund Mode{" "}
+                                  <span className="text-red-600 pr-2">*</span>
+                                </label>
+                                <select
+                                  id="refundMode"
+                                  name="refundMode"
+                                  disabled={controlDisbale}
+                                  value={
+                                    refundDetailsBank?.refundMode
+                                      ? refundDetailsBank?.refundMode
+                                      : ApiData?.refundInfo?.refundMode
+                                  }
+                                  onChange={(e) => getBankDetails(e)}
+                                  className="w-full mt-1 p-2 border rounded-md"
+                                >
+                                  <option value=""> Select </option>
+                                  <option value="refundable">Refundable</option>
+                                  <option value="nonRefundable">
+                                    Non-Refundable
                                   </option>
-                                ) : null}
-                              </select>
-                            </div>
+                                  {cancelRequestedCount ===
+                                    ApiData?.lineItems?.length ||
+                                    (cancelRequestedCount ===
+                                      ApiData?.lineItems?.length &&
+                                      ApiData?.status !==
+                                      MedexOrderStatus?.CLOSED) ? (
+                                    <option value="cancelWithoutRefundable">
+                                      Cancel-Without-Refund
+                                    </option>
+                                  ) : null}
+                                </select>
+                              </div>
                             }
                             {(refundDetailsBank?.refundMode === "refundable" && showPaymentMode) ? (
                               <div className="flex flex-col gap-1">

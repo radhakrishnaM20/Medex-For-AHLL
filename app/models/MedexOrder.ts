@@ -18,6 +18,19 @@ export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
 }
 
+export class TabNames {
+  static ORDERS = "Order Cancellation";
+  static DEPOSITS = "Deposits";
+  static CUSTOMORDERS = "Custom Orders";
+  static EMI = "EMI";
+  static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
+  static VALUETRANSFER = "Value Transfer"
+  static RATECARD_APPROVAL = "RateCard Approvals"
+  static PHARMACY = "Pharmacy Return";
+  static PHARMACY_DISCOUNT = "Pharmacy Pending Discount Orders"
+}
+
 export class MedexGenderType {
   static MALE = 'male';
   static FEMALE = 'female';
@@ -78,26 +91,26 @@ export class USER_REGISTRARION {
   static USER_REGISTRATION_FEE = "USER_REGISTRATION_FEE"
 }
 export class MedexOrderStatus {
-  static NEW = 'New Visit';
-  static OPEN = "open";
-  static CLOSED = "closed";
-  static SELFCREDIT = 'Self_Credit';
-  static PARTIALLY_CANCELLED = "partially_cancelled";
-  static CANCELLED = "cancelled";
-  static HIDDEN = false;
-  static PENDING = "pending";
-  static CANCELLATION_IN_PROGRESS = "Cancellation_In_Progress";
-  static CUSTOM_APPROVAL_IN_PROGRESS = "custom_approval_in_progress";
-  static EMI_APPROVAL_IN_PROGRESS = "emi_approval_in_progress";
-  static REJECTED = "rejected";
-  static CANCEL_REQUEST_REJECTED = "Cancellation_Request_Rejected";
-  static VALUE_TRANSFER_APPROVAL_PENDING = "Value_Transfer_In_Progress";
-  static DISCOUNT_PENDING = "Discount_In_Progress";
-  static DEPOSITED = 'Deposited';
-  static CONVERTED = 'Converted';
-  static CANCELLED_WITH_VALUE_TRANSFER = "Cancelled_With_ValueTransfer";
-  static PARTIALLY_CONVERTED = 'Partially_Converted';
-  static POSTBILL_DISCOUNT = "Post Bill Discount";
+  static NEW: string = 'New Visit';
+  static OPEN: string = "open";
+  static CLOSED: string = "closed";
+  static SELFCREDIT: string = 'Self_Credit';
+  static PARTIALLY_CANCELLED: string = "partially_cancelled";
+  static CANCELLED: string = "cancelled";
+  static HIDDEN: boolean = false;
+  static PENDING: string = "pending";
+  static CANCELLATION_IN_PROGRESS: string = "Cancellation_In_Progress";
+  static CUSTOM_APPROVAL_IN_PROGRESS: string = "custom_approval_in_progress";
+  static EMI_APPROVAL_IN_PROGRESS: string = "emi_approval_in_progress";
+  static REJECTED: string = "rejected";
+  static CANCEL_REQUEST_REJECTED: string = "Cancellation_Request_Rejected";
+  static VALUE_TRANSFER_APPROVAL_PENDING: string = "Value_Transfer_In_Progress";
+  static DISCOUNT_PENDING: string = "Discount_In_Progress";
+  static DEPOSITED: string = 'Deposited';
+  static CONVERTED: string = 'Converted';
+  static CANCELLED_WITH_VALUE_TRANSFER: string = "Cancelled_With_ValueTransfer";
+  static PARTIALLY_CONVERTED: string = 'Partially_Converted';
+  static POSTBILL_DISCOUNT: string = "Post Bill Discount";
 }
 export class MedexDiagnosisStatus {
   static PATIENT_ARRIVED = "Patient Arrived";
@@ -542,5 +555,9 @@ export class Pacs_Proc_Priority {
 
 export function truncateToFixed(num: number, decimals: number) {
   const factor = Math.pow(10, 2);
-  return (Math.trunc(num * factor) / factor).toFixed(decimals);
+  return (Math.round(num * factor) / factor).toFixed(decimals);
+}
+export function truncateToDecimals(value: number, decimals: number) {
+  const factor = Math.pow(10, decimals);
+  return Math.floor(value * factor) / factor;
 }
