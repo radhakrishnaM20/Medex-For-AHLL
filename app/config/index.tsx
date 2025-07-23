@@ -343,7 +343,8 @@ class CONFIG {
           reset: "approval-hierarchy/resetOrderApprovalStatus",
           resetDeposit: "approval-hierarchy/resetDepositApprovalStatus",
           getCommanApprovalList: "approval-hierarchy/pendingApprovalList",
-          approvalTrack: "approval-hierarchy/trackingApprovalListBySourceId"
+          approvalTrack: "approval-hierarchy/trackingApprovalListBySourceId",
+          allApprovalList:"approval-hierarchy/allApprovalList"
         },
         cashAcknowledgements: {
           createCashAcknowledgements: "cashacknowledgement/createAcknowledgements",

@@ -1712,20 +1712,20 @@ const RetailItemsList = ({
                               {
                                 serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ?
                                   <>
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.discountInfo?.isDiscountApplicable ||
-                                    (contest?.discountInfo?.discount > 0 &&
-                                      contest?.discountInfo?.discountType) ? (
-                                    <div className="flex">
-                                      <p>
-                                        {truncateToDecimals(Number(contest?.serviceWiseAmount?contest?.serviceWiseAmount:0), 2)}{"₹"}
-                                      </p>
-                                    </div>
-                                  ) : (
-                                    "Not Applicable"
-                                  )}
-                                </td>
-                                 </> : null
+                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      {contest?.discountInfo?.isDiscountApplicable ||
+                                        (contest?.discountInfo?.discount > 0 &&
+                                          contest?.discountInfo?.discountType) ? (
+                                        <div className="flex">
+                                          <p>
+                                            {truncateToDecimals(Number(contest?.serviceWiseAmount ? contest?.serviceWiseAmount : 0), 2)}{"₹"}
+                                          </p>
+                                        </div>
+                                      ) : (
+                                        "Not Applicable"
+                                      )}
+                                    </td>
+                                  </> : null
                               }
                             </>
                           }
@@ -1835,7 +1835,7 @@ const RetailItemsList = ({
                               }
                             </td>
                           }
-
+                          {console.log(!isEditable, discountApprover, "!isEditable , discountApprover")}
                           {isEditable ||
                             contest?.itemType === Sku_Type.REGISTRATION ? (
                             <td

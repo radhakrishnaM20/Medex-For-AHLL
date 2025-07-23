@@ -377,7 +377,7 @@ const ReportDashboards = (tableId: any) => {
     <body>
     <div class="header">
     <h2>
-      <center>${selectedReport?.includes("Pharmacy") ? `Pharmacy`: ''}Collection Report From <b>${moment
+      <center>${selectedReport?.includes("Pharmacy") ? `Pharmacy` : ''}Collection Report From <b>${moment
         .unix(dateFilters?.from)
         .format("DD-MM-YYYY, HH:mm:ss")}</b> to <b>${moment
           .unix(dateFilters?.to)
@@ -1278,9 +1278,9 @@ const ReportDashboards = (tableId: any) => {
     setReportTypeSelectedValue(e);
     setLoading(true);
     let selectedReport =
-    await masterApprovalService.getSelectedReportInputFields(
-      e.reportTemplateId
-    );
+      await masterApprovalService.getSelectedReportInputFields(
+        e.reportTemplateId
+      );
     setReportTemplateColumns(
       selectedReport?.data?.reportTemplate?.reportTemplateColumns
     );
@@ -1730,6 +1730,7 @@ const ReportDashboards = (tableId: any) => {
         selectedReport?.data?.reportTemplate?.reportTemplateType ==
         PREFERENCE_TYPES?.PATIENT_DETAILS
       ) {
+        debugger;
         reportTypeeeeee = PREFERENCE_TYPES?.PATIENT_DETAILS;
         reportBody = {
           data: [
@@ -1947,28 +1948,30 @@ const ReportDashboards = (tableId: any) => {
           reportBody.data[0].resourceIds = [loggedInUser?.resourceId];
         }
 
-        let selectedReportColumns: any = await ordersService.getReportList(
+        debugger;
+
+        let selectedReportColumns1: any = await ordersService.getReportList(
           loggedInUser?.decodedTokenInfo?.azp,
           selectedReport?.data?.reportTemplate?.reportTemplateName,
           reportBody
         );
         let list: any = [];
-        selectedReportColumns?.data?.data?.filter((ele: any) => {
+        selectedReportColumns1?.data?.data?.forEach((ele: any) => {
           list.push(ele?.fullName);
         });
-
-        console.log("selectedReportColumns?.data?.data", selectedReportColumns?.data?.data);
+        debugger;
+        console.log("selectedReportColumns?.data?.data", selectedReportColumns1?.data?.data);
         // 
 
         let cancelledBillZRecords: any = [];
-        const cancelledBill = selectedReportColumns?.data?.data?.filter(
+        const cancelledBill:any = selectedReportColumns1?.data?.data?.filter(
           (record: any) =>
             cancelledBillZRecords.push(record.creditFor === "cancel")
         );
 
         setCancelledBill(cancelledBillZRecords);
 
-        const objSkipSelfWithdraw = selectedReportColumns?.data?.data?.filter(
+        const objSkipSelfWithdraw1:any = selectedReportColumns1?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundedInfo === null ||
             !objItems?.paymentInfo?.filter((objPays: any) =>
@@ -1979,7 +1982,7 @@ const ReportDashboards = (tableId: any) => {
               )
             )
         );
-        const objSelfWithdraw = selectedReportColumns?.data?.data?.filter(
+        const objSelfWithdraw1:any = selectedReportColumns1?.data?.data?.filter(
           (objItems: any) =>
             objItems?.refundInfo === null ||
             objItems?.paymentInfo?.filter((objPays: any) =>
@@ -1992,31 +1995,31 @@ const ReportDashboards = (tableId: any) => {
 
         // 
 
-        let combineResult: any;
-        if (objSelfWithdraw?.length) {
-          combineResult = objSkipSelfWithdraw.concat(objSelfWithdraw);
+        let combineResult1: any;
+        if (objSelfWithdraw1?.length) {
+          combineResult1 = objSkipSelfWithdraw1.concat(objSelfWithdraw1);
         } else {
-          combineResult = objSkipSelfWithdraw;
+          combineResult1 = objSkipSelfWithdraw1;
         }
-        let userCombinations: any = [];
+        let userCombinations1: any = [];
         if (myTransactions === true) {
-          combineResult?.map((objCom: any) => {
+          combineResult1?.map((objCom: any) => {
             if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)) {
-              userCombinations.push(objCom);
+              userCombinations1.push(objCom);
             }
           });
         } else {
-          userCombinations = combineResult;
+          userCombinations1 = combineResult1;
         }
 
-        console.log("selectedReportColumns?.data?.data?-123", userCombinations);
+        console.log("selectedReportColumns?.data?.data?-123", userCombinations1);
         const uniqueItems = Array.from(new Set(list));
         setResourceList(uniqueItems);
-        let transformedData: any = [];
-        let transformedDataBeforeDateFilter: any = [];
+        let transformedData1: any = [];
+        let transformedDataBeforeDateFilter1: any = [];
         let depositData: any = [];
 
-        transformedDataBeforeDateFilter = userCombinations?.flatMap(
+        transformedDataBeforeDateFilter1 = userCombinations1?.flatMap(
           (item: any) =>
             item?.payments?.map((ele: any) => ({
               paymentDate: ele?.paymentDate,
@@ -2070,13 +2073,13 @@ const ReportDashboards = (tableId: any) => {
         // 
         // console.log(loggedInUser,"loggedInUserloggedInUserloggedInUser")
         if (myTransactions === true) {
-          transformedData = transformedDataBeforeDateFilter?.filter(
+          transformedData1 = transformedDataBeforeDateFilter1?.filter(
             (objPayment: any) =>
               objPayment?.paymentDate >= dateFilters?.from &&
               objPayment?.paymentDate <= dateFilters?.to && objPayment?.userName === loggedInUser?.username
           );
         } else {
-          transformedData = transformedDataBeforeDateFilter?.filter(
+          transformedData1 = transformedDataBeforeDateFilter1?.filter(
             (objPayment: any) =>
               objPayment?.paymentDate >= dateFilters?.from &&
               objPayment?.paymentDate <= dateFilters?.to
@@ -2084,7 +2087,7 @@ const ReportDashboards = (tableId: any) => {
         }
 
         // 
-        const totalAmount = transformedData?.reduce(
+        const totalAmount = transformedData1?.reduce(
           (sum: any, entry: any) => sum + entry?.receiptAmount / 100,
           0
         );
@@ -2092,7 +2095,7 @@ const ReportDashboards = (tableId: any) => {
         // console.log("")
         const nestedPaymentData: any = {};
 
-        transformedData
+        transformedData1
           ?.sort((a: any, b: any) => b?.paymentDate - a?.paymentDate)
           ?.forEach((payment: any) => {
             const paymentMethod = payment?.paymentMethod;
@@ -2111,20 +2114,20 @@ const ReportDashboards = (tableId: any) => {
           })
         );
 
-        console.log(arrayOfObjects, transformedData, "arrayOfObjects");
+        console.log(arrayOfObjects, transformedData1, "arrayOfObjects");
         setTotalAmountTotal(totalAmount);
         setTableDataForMapping(
-          transformedData?.sort(
+          transformedData1?.sort(
             (a: any, b: any) => b.paymentDate - a.paymentDate
           )
         );
         setBeforeTableData(
-          transformedData?.sort(
+          transformedData1?.sort(
             (a: any, b: any) => b.paymentDate - a.paymentDate
           )
         );
         setData(
-          transformedData?.sort(
+          transformedData1?.sort(
             (a: any, b: any) => b.paymentDate - a.paymentDate
           )
         );
@@ -2528,7 +2531,7 @@ const ReportDashboards = (tableId: any) => {
                 <table id={tableId} className="w-full p-2 m-1 divide-gray-200">
                   {/* <table id={tableId} className="w-full p-5  divide-gray-200"> */}
                   <thead className="w-full mr-16 bg-gray-100">
-                    {currentPostInPage.length > 0 ? (
+                    {currentPostInPage?.length > 0 ? (
                       <>
                         {selectedReportTypeForTabledata ===
                           PREFERENCE_TYPES?.PATIENT_DETAILS ? (
