@@ -351,6 +351,11 @@ const RetailItemsList = ({
       }
     }
     setTableItemData([...tableItemData]);
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
+    setDiscretionaryDiscountApprovers(() => []);
+    setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
   };
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
@@ -382,6 +387,11 @@ const RetailItemsList = ({
       }
     }
     setTableItemData(tableData);
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
+    setDiscretionaryDiscountApprovers(() => []);
+    setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
   };
   const checkBoxHandler = (e: any, context: any, idx: any) => {
 

@@ -24,6 +24,7 @@ import QantityPopup from "./QuantityPopup";
 import AskToAddItem from "./AskToAddItem";
 
 import "antd/dist/antd.css";
+import moment from "moment";
 
 export class SearchItemFrom {
   static SKU = "sku";
@@ -1056,16 +1057,20 @@ const BillAddItem = ({
         };
         let result: any = await ratecardService.rateCardSkuByText(payload);
         const { list, count } = result.data.skus;
-        setTotalCount(count);
-        console.log(pageSize);
-        const renderedList = list.map((item: any, i: number) => {
-          const index = (page - 1) * pageSize + i + 1;
-          return {
-            key: String(index),
-            name: item.sku.skuName,
-          };
-        });
-        resolve({ data: renderedList, total: count });
+        setTotalCount(count || 0);
+        if (list) {
+          const renderedList = list?.map((item: any, i: number) => {
+            const index = (page - 1) * pageSize + i + 1;
+            return {
+              key: String(index),
+              name: item.sku.skuName,
+            };
+          });
+          resolve({ data: renderedList, total: count });
+        } else {
+          message.error("No items found for the selected criteria.");
+          return resolve({ data: [], total: 0 });
+        }
       }, 800);
     });
   }
@@ -1173,6 +1178,7 @@ const BillAddItem = ({
         onClose={() => setShowDrawer(false)}
       >
         <InfiniteScrollWindow
+          refreshKey={showDrawer}
           columns={[
             { title: "S.No", dataIndex: "key", width: "12%" },
             { title: "Item Name", dataIndex: "name", width: "80%" },

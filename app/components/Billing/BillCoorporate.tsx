@@ -409,7 +409,8 @@ const BillInfo = ({
         ? skuInclusion?.package?.discountPercent
         : 0,
     };
-    let agreementData = agreementsState.agreementsList.find((item: any) => item.agreementId === agreementsState.selectedAgreement);
+    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value);
+    // debugger;
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
       itemId: skuInclusion?.package?.skuId,
