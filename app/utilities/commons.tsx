@@ -43,7 +43,7 @@ export const calculateAge = (days: any, months: any, years: any) => {
   return ageParts.join(" ");
 };
 
-export const calculateAgeByDOB = (dobEpoch: number) => {
+export const calculateAgeByDOB = (dobEpoch: any) => {
   if (dobEpoch == null || isNaN(dobEpoch)) {
     return; // Guard clause for invalid input
   }

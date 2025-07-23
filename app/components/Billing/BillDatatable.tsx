@@ -191,8 +191,9 @@ const BillDataTable = () => {
       title: "S.No",
       dataIndex: "key",
       key: "key",
+      width: 80,
       render: (value: any, record: any, index: number) => (
-        <div className="w-12">{value}</div>
+        <div className="w-max">{value}</div>
       ),
       fixed: "left",
     },
@@ -246,7 +247,7 @@ const BillDataTable = () => {
             </div>
           );
         }
-        return <div className="w-28">--</div>
+        return <div className="w-max">--</div>
       },
       fixed: "left",
     },
