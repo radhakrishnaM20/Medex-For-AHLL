@@ -312,7 +312,7 @@ const ItemsList = ({
 
   }
   const corporateItemsCalculation = async (tableData: any, taxGroups: any) => {
-    // debugger;
+    debugger;
     let taxTypes = getScopes?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
@@ -342,10 +342,10 @@ const ItemsList = ({
         data.discountAmount = Number((Number(data?.netValue) - Number(data?.totalAfterDiscount)));
         data.taxAmounts = taxAmounts;
         data.taxGroup = taxGroup;
-        // debugger;
-        if (data?.discountInfo?.discountType === DiscountType.PERCENTAGE && data?.isWaivedOff) {
-          data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
-          data.totalAfterDiscount = Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)));
+        debugger;
+        if (data?.isWaivedOff) {
+          data.priceAfterDiscount = 0; //Number(data.priceAfterDiscount) - Number(data?.price ? Number(data.price) * Number(data?.discountInfo?.discount) / 100 : 0);
+          data.totalAfterDiscount = 0;//Number(data.totalAfterDiscount) - Number(Number((Number(netValue) * Number(data?.discountInfo?.discount) / 100)));
         }
         data.customerAmount = data?.totalAfterDiscount - (data?.sponsorshipAmount ? data?.sponsorshipAmount : 0);
         console.log(data.totalAfterDiscount, data.sponsorTaxAmount, ApiData?.discountInfo, "data.priceAfterDiscountdata.priceAfterDiscount-111");
