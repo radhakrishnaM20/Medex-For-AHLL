@@ -15,7 +15,7 @@ export interface InfiniteScrollWindowProps<RecordType> {
     total: number;
   }>;
   count: number;
-  refreshKey: number;
+  refreshKey: boolean;
   pageSize?: number;
   rowHeight?: number;
   height?: number;

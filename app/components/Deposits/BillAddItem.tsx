@@ -33,7 +33,7 @@ const GroupReducer = (state: groupStateType, action: any) => {
   }
 };
 
-const objparamsSchema: {parameterType: string, parameterValue: string} = {
+const objparamsSchema: { parameterType: string, parameterValue: string } = {
   parameterType: "",
   parameterValue: ""
 };
@@ -143,7 +143,7 @@ const BillAddItem = ({
   // const [parameters, setParameters] = useState<any>([]);
   // const [attachmentInfo, setAttachementInfo] = useState<any>([]);
 
-  
+
   // const [cursor, setCursor] = useState<number>(0);
   // let divRef: any = useRef(null);
   // let listRef: any = useRef(null);
@@ -350,7 +350,7 @@ const BillAddItem = ({
           itemId: items?.sku?.skuId
             ? items?.sku?.skuId
             : items?.itemInfo?.itemId,
-            itemDisplayId: items?.sku?.skuDisplayId
+          itemDisplayId: items?.sku?.skuDisplayId
             ? items?.sku?.skuDisplayId
             : items?.itemInfo?.itemDisplayId,
           itemName: items?.sku?.skuName
@@ -479,7 +479,7 @@ const BillAddItem = ({
     sortOrder: "asc" | "desc"
   ): Promise<{ data: any[]; total: number }> {
     return new Promise((resolve) => {
-      setTimeout(async() => {
+      setTimeout(async () => {
         let ratecardIds: any = rateCards.map((item: any) => item.rateCardId);
         let payload: any = {
           ratecardIds: ratecardIds.join(","),
@@ -506,26 +506,26 @@ const BillAddItem = ({
   }
 
   async function getItemsFromRateCards(val: any): Promise<any[]> {
-      if (val.length >= 3) {
-        let ratecardIds: any = rateCards.map((item: any) => item.rateCardId);
-        let payload: any = {
-          searchText: val,
-          ratecardIds: ratecardIds.join(","),
-          skuGroupId: groupState.selectedGroup,
-          skuSubGroupId: groupState.selectedSubGroup,
-        };
-        let result: any = await ratecardService.rateCardSkuByText(payload);
-        let skusList: any[] = [...result?.data?.skus];
-        let skuList: any[] = skusList.map((item: any) => {
-          return { ...item, value: item?.sku?.skuId, label: item?.sku?.skuName };
-        });
-        setSearchItemsList((prev: any) => [...skuList]);
-        return [...skuList];
-      } else {
-        setSearchItemsList([]);
-        return [];
-      }
+    if (val.length >= 3) {
+      let ratecardIds: any = rateCards.map((item: any) => item.rateCardId);
+      let payload: any = {
+        searchText: val,
+        ratecardIds: ratecardIds.join(","),
+        skuGroupId: groupState.selectedGroup,
+        skuSubGroupId: groupState.selectedSubGroup,
+      };
+      let result: any = await ratecardService.rateCardSkuByText(payload);
+      let skusList: any[] = [...result?.data?.skus];
+      let skuList: any[] = skusList.map((item: any) => {
+        return { ...item, value: item?.sku?.skuId, label: item?.sku?.skuName };
+      });
+      setSearchItemsList((prev: any) => [...skuList]);
+      return [...skuList];
+    } else {
+      setSearchItemsList([]);
+      return [];
     }
+  }
 
   return (
     // <div className="bg-white">
@@ -736,16 +736,16 @@ const BillAddItem = ({
       <div className="flex flex-col gap-1">
         <label className="text-md font-semibold">Search and Add an Item</label>
         <DebounceSelect
-            disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === ""|| apiData?.depositStatus === null) ? false : true}
-            value={null}
-            id="itemSearch"
-            optionKey="skuId"
-            placeholder="Search and Add an Item"
-            noFoundContent="No Item Found"
-            className="w-80"
-            fetchOptions={getItemsFromRateCards}
-            onChange={(value: any) => addFilteredItems(value)}
-            optionRender={customOptionRender}
+          disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === "" || apiData?.depositStatus === null) ? false : true}
+          value={null}
+          id="itemSearch"
+          optionKey="skuId"
+          placeholder="Search and Add an Item"
+          noFoundContent="No Item Found"
+          className="w-80"
+          fetchOptions={getItemsFromRateCards}
+          onChange={(value: any) => addFilteredItems(value)}
+          optionRender={customOptionRender}
         />
       </div>
       <div className="flex flex-col gap-1 items-start">
@@ -754,7 +754,7 @@ const BillAddItem = ({
         </label>
         <Select
           allowClear
-          disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === ""|| apiData?.depositStatus === null) ? false : true}
+          disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === "" || apiData?.depositStatus === null) ? false : true}
           id="selectGroup"
           value={groupState.selectedGroup}
           onChange={(e: any) => handleGroupSelection(e)}
@@ -763,16 +763,16 @@ const BillAddItem = ({
         >
           {groupState.groups
             ? groupState.groups
-                ?.sort((a: any, b: any) =>
-                  a?.skuGroupName?.localeCompare(b?.skuGroupName)
-                )
-                ?.map((res: any, idx: any) => {
-                  return (
-                    <Select.Option key={idx} value={res?.skuGroupId}>
-                      {res?.skuGroupName}
-                    </Select.Option>
-                  );
-                })
+              ?.sort((a: any, b: any) =>
+                a?.skuGroupName?.localeCompare(b?.skuGroupName)
+              )
+              ?.map((res: any, idx: any) => {
+                return (
+                  <Select.Option key={idx} value={res?.skuGroupId}>
+                    {res?.skuGroupName}
+                  </Select.Option>
+                );
+              })
             : ""}
         </Select>
       </div>
@@ -783,7 +783,7 @@ const BillAddItem = ({
           </label>
           <Select
             id="subGroup"
-            disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === ""|| apiData?.depositStatus === null) ? false : true}
+            disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === "" || apiData?.depositStatus === null) ? false : true}
             value={groupState.selectedSubGroup}
             allowClear
             onChange={(e: any) =>
@@ -794,16 +794,16 @@ const BillAddItem = ({
           >
             {groupState.subGroups
               ? groupState.subGroups
-                  ?.sort((a: any, b: any) =>
-                    a?.skuSubGroupName?.localeCompare(b?.skuSubGroupName)
-                  )
-                  ?.map((res: any, idx: any) => {
-                    return (
-                      <Select.Option key={idx} value={res?.skuSubGroupId}>
-                        {res?.skuSubGroupName}
-                      </Select.Option>
-                    );
-                  })
+                ?.sort((a: any, b: any) =>
+                  a?.skuSubGroupName?.localeCompare(b?.skuSubGroupName)
+                )
+                ?.map((res: any, idx: any) => {
+                  return (
+                    <Select.Option key={idx} value={res?.skuSubGroupId}>
+                      {res?.skuSubGroupName}
+                    </Select.Option>
+                  );
+                })
               : ""}
           </Select>
         </div>
@@ -814,7 +814,7 @@ const BillAddItem = ({
         <label>&nbsp;</label>
         <Button
           onClick={() => setShowDrawer(true)}
-          disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === ""|| apiData?.depositStatus === null) ? false : true}
+          disabled={(apiData?.depositStatus === DepositStatus?.NEW || apiData?.depositStatus === "" || apiData?.depositStatus === null) ? false : true}
           className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold w-max"
         >
           View Items
@@ -828,6 +828,7 @@ const BillAddItem = ({
         onClose={() => setShowDrawer(false)}
       >
         <InfiniteScrollWindow
+          refreshKey={showDrawer}
           columns={[
             { title: "S.No", dataIndex: "key", width: "12%" },
             { title: "Item Name", dataIndex: "name", width: "80%" },
