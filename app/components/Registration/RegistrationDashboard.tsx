@@ -28,7 +28,7 @@ import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import { Combobox } from "@headlessui/react";
-import { MedexRegistrationStatus } from "../../models/MedexOrder";
+import { MedexRegistrationStatus, truncateToFixed } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal";
@@ -3050,8 +3050,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     //   months: months ?? 0,
     //   days: Number(days) ?? 0,
     // });
+    let totalDays = 0;
 
-    const totalDays = Number(years) * 365.25 + Number(months) * 30 + Number(days); // rough
+    if (years === 0) {
+      totalDays = truncateToFixed(Number(months) * 30.25 + Number(days));
+    } else {
+      totalDays = Number(years) * 365.25 + Number(months) * 30 + Number(days); // rough
+    }
+
     let dobUTC = DateTime.utc().startOf('day').minus({ days: totalDays });
 
     if (!isAnyAgePartProvided) {
