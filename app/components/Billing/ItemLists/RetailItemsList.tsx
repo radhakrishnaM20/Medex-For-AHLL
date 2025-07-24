@@ -319,6 +319,7 @@ const RetailItemsList = ({
     setDiscretionaryDiscountApprovers(() => []);
   };
 
+  console.log(discountApprover,"discountApproverdiscountApproverdiscountApprover");
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
@@ -357,8 +358,10 @@ const RetailItemsList = ({
     setTableItemData([...tableItemData]);
     setApiSchemaData(() => ApiData);
   };
+
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
+    debugger;
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
       if (tableData[idx].discountInfo.discountType == DiscountType.PERCENTAGE) {
@@ -386,6 +389,7 @@ const RetailItemsList = ({
           tableData[idx].unitPrice * tableData[idx].quantity;
       }
     }
+
     setTableItemData(tableData);
     ApiData.discountInfo.approverInfo = {};
     setDiscountApprover(() => { });
@@ -393,6 +397,7 @@ const RetailItemsList = ({
     setTableItemData([...tableItemData]);
     setApiSchemaData(() => ApiData);
   };
+
   const checkBoxHandler = (e: any, context: any, idx: any) => {
 
     if (e.target.checked) {
@@ -1597,7 +1602,7 @@ const RetailItemsList = ({
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
                                       Sku_Type.REGISTRATION ||
-                                      contest?.itemType === Sku_Type.SCM_PACKAGE || discountApprover
+                                      contest?.itemType === Sku_Type.SCM_PACKAGE ||(discountApprover&& Object?.keys(discountApprover).length > 0)
                                       ? true
                                       : false
                                   }
@@ -1625,7 +1630,7 @@ const RetailItemsList = ({
                                       ApiData?.status ==
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
-                                      Sku_Type.REGISTRATION || discountApprover
+                                      Sku_Type.REGISTRATION || (discountApprover&&Object?.keys(discountApprover).length > 0)
                                       ? true
                                       : false
                                   }

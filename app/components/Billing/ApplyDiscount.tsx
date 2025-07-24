@@ -1026,7 +1026,7 @@ function ApplyDiscount({
     else {
       let tempDiscountInfo = {
         discountInfo: {
-          discountValue: objPerntg > 0 ? objPerntg?.toFixed(4) : discretionaryPercentage,
+          discountValue: objPerntg > 0 ? objPerntg : discretionaryPercentage,
           discountType: DiscountType?.PERCENTAGE
         },
         discountStatus: DiscountStatus.pending,
