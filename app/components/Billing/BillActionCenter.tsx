@@ -3007,7 +3007,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="flex justify-between items-center rounded-md border bg-gray-50 shadow-md py-2 px-2 mb-1">
+        <div className="flex justify-between items-center rounded-md border bg-blue-50 shadow-md py-2 px-2 mb-1">
           <div className="flex gap-2 items-center">
             <Breadcrumb className="font-semibold">
                 <Breadcrumb.Item key={"home"}>
@@ -3543,13 +3543,13 @@ const BillActionCenter = ({
               ) : null}
 
               {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
-                <button
+                <Button
                   onClick={(e) => depositServicePrint(ApiData?.depositId)}
                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
-                  className="inline-flex items-center mx-4 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="inline-flex items-center ml-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 border-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Deposit Service Print
-                </button>
+                </Button>
 
               ) : null}
 
