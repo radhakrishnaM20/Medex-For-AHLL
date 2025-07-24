@@ -2484,8 +2484,8 @@ const RetailBill = () => {
           open={creditNotePopup}
           setOpen={setCreditNotePopup}
         />
-      <div className="flex flex-col p-2 bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
-        <div className="border-b">
+      <div className="flex flex-col bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
+        <div className="sticky top-2 p-2 pb-2 z-10 bg-white border-b">
           {
             showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
@@ -2550,7 +2550,6 @@ const RetailBill = () => {
             </Suspense>
           }
 
-        </div>
         <div
           className={`grid gap-1 ${
             apiSchemaData?.employerInfo?.employerId
@@ -2588,8 +2587,9 @@ const RetailBill = () => {
             </Collapse>
           ) : null}
         </div>
+        </div>
 
-        <div className="flex flex-col">
+        <div className="flex flex-col p-2">
           <div className="flex gap-4 items-start">
             <Reffered
               ApiData={apiSchemaData}
