@@ -1083,7 +1083,7 @@ const BillAddItem = ({
             Search and Add an Item
           </label>
           <DebounceSelect
-            disabled={discountApprover}
+            disabled={discountApprover && Object.keys(discountApprover).length > 0}
             value={null}
             id="itemSearch"
             optionKey="skuId"
