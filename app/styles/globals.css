@@ -501,3 +501,7 @@ a:hover #iconWrapper {
     border-bottom-left-radius: 0px !important;
     border-bottom-right-radius: 0px !important;
 }
+
+#viewLogBtn span {
+    text-decoration: underline;
+}

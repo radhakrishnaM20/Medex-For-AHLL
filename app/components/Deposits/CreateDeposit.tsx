@@ -849,46 +849,47 @@ export default function CreateDeposit() {
       <Modal onClose={() => setOpenModal(false)} show={openModal} />
 
       <div className="overflow-y-scroll w-full h-screen">
-        <BillActionCenter
-          ApiData={apiSchemaData}
-          setApiSchemaData={setApiSchemaData}
-          updateHandler={updateHandler}
-          partialAmountChange={partialAmountChange}
-          hidecancel={hidecancel}
-          setHideCancel={setHideCancel}
-          tableItemData={tableItemData}
-          createPaymentOrder={createPaymentOrder}
-          loading={loading}
-          setLoading={setLoading}
-          updateDepositToOrder={updateDepositToOrder}
-          checkBoxDisable={checkBoxDisable}
-          disableButton={disableButton}
-          setDisableButton={setDisableButton}
-          disableCheckoutBtn={disableCheckoutBtn}
-          setDisableCheckoutBtn={setDisableCheckoutBtn}
-          partialAmount={partialAmount}
-        />
-        {/* <BillCustomerInfo customerDetails={apiSchemaData} /> */}
-        <div
-          className={`px-2 grid gap-1 ${
-            apiSchemaData?.employerInfo?.employerId
-              ? "grid-cols-1"
-              : "grid-cols-1"
-          }`}
-        >
-          {/* Customer */}
-          <Collapse
-            defaultActiveKey={["1"]}
-            className="mt-1 customCollapse"
+        <div className="sticky top-0 pb-2 bg-white border-b" style={{ zIndex: 7 }}>
+          <BillActionCenter
+            ApiData={apiSchemaData}
+            setApiSchemaData={setApiSchemaData}
+            updateHandler={updateHandler}
+            partialAmountChange={partialAmountChange}
+            hidecancel={hidecancel}
+            setHideCancel={setHideCancel}
+            tableItemData={tableItemData}
+            createPaymentOrder={createPaymentOrder}
+            loading={loading}
+            setLoading={setLoading}
+            updateDepositToOrder={updateDepositToOrder}
+            checkBoxDisable={checkBoxDisable}
+            disableButton={disableButton}
+            setDisableButton={setDisableButton}
+            disableCheckoutBtn={disableCheckoutBtn}
+            setDisableCheckoutBtn={setDisableCheckoutBtn}
+            partialAmount={partialAmount}
+          />
+          <div
+            className={`px-2 grid gap-1 ${
+              apiSchemaData?.employerInfo?.employerId
+                ? "grid-cols-1"
+                : "grid-cols-1"
+            }`}
           >
-            <Panel
-              header={renderHeader(apiSchemaData)}
-              key="1"
-              className="bg-white"
+            {/* Customer */}
+            <Collapse
+              defaultActiveKey={["1"]}
+              className="mt-1 customCollapse"
             >
-              <BillCustomerInfo customerDetails={apiSchemaData} />
-            </Panel>
-          </Collapse>
+              <Panel
+                header={renderHeader(apiSchemaData)}
+                key="1"
+                className="bg-white"
+              >
+                <BillCustomerInfo customerDetails={apiSchemaData} />
+              </Panel>
+            </Collapse>
+          </div>
         </div>
         <div className="px-2">
           <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />

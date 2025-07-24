@@ -535,7 +535,7 @@ const BillActionCenter = ({
               </div>
             ) : null}
             {ApiData?.changelog?.length > 0 ? (
-              <Button onClick={() => setShowModal(true)} type="text" style={{ textDecoration: "underline" }} className="text-blue-500 font-semibold italic text-underline m-0 p-0">View Log</Button>
+              <Button onClick={() => setShowModal(true)} type="text" id="viewLogBtn" className="text-blue-500 font-semibold italic text-underline m-0 p-0">View Log</Button>
             ) : null}
 
             <div className="flex items-center gap-2">

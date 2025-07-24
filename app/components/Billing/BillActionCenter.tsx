@@ -2849,38 +2849,38 @@ const BillActionCenter = ({
       >
         <div className="shadow overflow-scroll sm:rounded-lg -mt-11 -mx-6">
           <div className="px-4 py-4 bg-surface">
-            <h5 className="text-md leading-6 font-medium text-gray-900">
+            <h5 className="text-base m-0 leading-6 font-semibold text-gray-900 flex justify-start">
               View Log Details
             </h5>
           </div>
           <div className="flex flex-col lg:h-[17rem] overflow-x-scroll">
-            <div className="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
-              <div className="inline-block min-w-full align-middle md:px-6 lg:px-8">
+            <div className="overflow-x-auto">
+              <div className="inline-block min-w-full align-middle">
                 <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5">
                   <table className=" min-w-full divide-y divide-gray-300">
                     <thead className="bg-gray-100">
                       <tr>
                         <th
                           scope="col"
-                          className="py-3.5 pl-4 pr-3 text-center text-sm font-semibold text-gray-900 sm:pl-6"
+                          className="text-center text-sm font-semibold text-gray-900 p-3"
                         >
                           Order Status
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                          className="text-center text-sm font-semibold text-gray-900 p-3"
                         >
                           Updated By
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                          className="text-center text-sm font-semibold text-gray-900 p-3"
                         >
                           Comments
                         </th>
                         <th
                           scope="col"
-                          className="px-3 py-3.5 text-center text-sm font-semibold text-gray-900"
+                          className="text-center text-sm font-semibold text-gray-900 p-3"
                         >
                           Updated At
                         </th>
@@ -2889,26 +2889,16 @@ const BillActionCenter = ({
                     <tbody className=" divide-y divide-gray-200 bg-onPrimary">
                       {ApiData?.changelog?.map((log: any, idx: any) => (
                         <tr key={idx}>
-                          <td className="whitespace-nowrap text-left py-4 pl-4 pr-3 text-sm font-medium text-gray-500 sm:pl-6">
-                            {log?.status}
+                          <td className="whitespace-nowrap text-center text-sm font-medium text-gray-500 p-3">
+                            <StatusBadge status={log?.status} />
                           </td>
-                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">
                             {log?.emailId}
                           </td>
-                          {/* {log?.status !==
-                            MedexOrderStatus?.CANCELLATION_IN_PROGRESS ? (
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              --
-                            </td>
-                          ) : (
-                            <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                              {ApiData?.cancelInfo?.cancelReason}
-                            </td>
-                          )} */}
-                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
-                            {log?.remarks ? log?.remarks : "---"}
+                          <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">
+                            {log?.remarks ? log?.remarks : "--"}
                           </td>
-                          <td className="whitespace-nowrap text-center px-3 py-4 text-sm text-gray-500">
+                          <td className="whitespace-nowrap text-center p-3 text-sm text-gray-700">
                             {dateNew(log?.updatedAt)}{" "}
                             <span>
                               {" "}
@@ -3027,7 +3017,7 @@ const BillActionCenter = ({
           </div>
           {
             ApiData?.orderId ? 
-            <Button type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
+            <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
           }
 
           {/* {ApiData?.visitDisplayId ? (

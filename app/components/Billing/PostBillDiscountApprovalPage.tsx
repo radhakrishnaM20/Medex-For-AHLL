@@ -220,6 +220,9 @@ const PostBillDiscountApprovalPage = () => {
         apiSchemaFormat.payments = medexOrder?.payments;
         apiSchemaFormat.supportedDocuments = medexOrder?.supportedDocuments;
         apiSchemaFormat.orderType = medexOrder?.orderType;
+        apiSchemaFormat.orderBillId = medexOrder?.orderBillId;
+        apiSchemaFormat.visitDisplayId = medexOrder?.visitDisplayId;
+        apiSchemaFormat.changelog = medexOrder?.changelog;
 
         setTableItemData(() => medexOrder?.lineItems);
         //apiSchemaData.push(apiSchemaFormat)
@@ -247,6 +250,7 @@ const PostBillDiscountApprovalPage = () => {
     apiSchemaData.lineItems = tableItemData;
 
     // apiSchemaData.totalAfterDiscount = apiSchemaData.totalAfterDiscount * 100;
+    
     setApiSchemaData(apiSchemaData);
     AHLLBilling.createOrdersData(apiSchemaData).then((res) => {
       if (res?.data?.status == "Success") {
@@ -1120,12 +1124,14 @@ const PostBillDiscountApprovalPage = () => {
             </Collapse>
           ) : null}
         </div>
+        <div className="px-2">
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />
+        </div>
 
 
           <ApplyDiscount
