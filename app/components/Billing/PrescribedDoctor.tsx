@@ -110,90 +110,100 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   const consultingDoctorHandler = async (e: any, option: any) => {
     setLoading(() => true);
-    let objConsultingDoc = {
-      doctorId: e,
-      doctorName: option?.children || "",
-    };
-    let objDocData: any;
-    let ResourceInfoFromEMRSchema: any = {};
-    ApiData?.lineItems?.map((objItems: any) => {
-      if (
-        objItems?.itemType === Sku_Type?.PACKAGE ||
-        objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
-      ) {
-        objDocData = objItems?.inclusions
-          ?.filter(
-            (objInclusns: any) =>
-              objInclusns?.itemType === Sku_Type?.CONSULTATION &&
-              objInclusns?.careProviderInfo?.careProviderId?.length > 0
-          )
-          ?.filter(
-            (objIncs: any) =>
-              objIncs?.careProviderInfo?.careProviderId === optionsData[1]
-          );
-        objConsultingDoc.departmentName =
-          objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.[0]?.careProviderInfo?.careProviderId;
-      } else if (
-        objItems?.itemType !== Sku_Type?.PACKAGE &&
-        objItems?.itemType === Sku_Type?.CONSULTATION
-      ) {
-        objDocData = objItems;
-        objConsultingDoc.departmentName =
-          objDocData?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.careProviderInfo?.careProviderId;
-      }
-    });
-
-    await iamService
-      .getSignature(
-        objConsultingDoc?.doctorId,
-        loggedInUser?.decodedTokenInfo?.token
-      )
-      .then((objDoc: any) => {
-        if (objDoc?.data?.resource) {
-          objConsultingDoc.qualification =
-            objDoc?.data?.resource?.qualification;
-          objConsultingDoc.registrationNo =
-            objDoc?.data?.resource?.registrationId;
-          ResourceInfoFromEMRSchema = {
-            qualification: objDoc?.data?.resource?.qualification,
-            registrationId: objDoc?.data?.resource?.registrationId,
-            fullName: objDoc?.data?.resource?.user_metadata?.fullName,
-          };
+    if (e) {
+      let objConsultingDoc = {
+        doctorId: e,
+        doctorName: option?.children || "",
+      };
+      let objDocData: any;
+      let ResourceInfoFromEMRSchema: any = {};
+      ApiData?.lineItems?.map((objItems: any) => {
+        if (
+          objItems?.itemType === Sku_Type?.PACKAGE ||
+          objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
+        ) {
+          objDocData = objItems?.inclusions
+            ?.filter(
+              (objInclusns: any) =>
+                objInclusns?.itemType === Sku_Type?.CONSULTATION &&
+                objInclusns?.careProviderInfo?.careProviderId?.length > 0
+            )
+            ?.filter(
+              (objIncs: any) =>
+                objIncs?.careProviderInfo?.careProviderId === optionsData[1]
+            );
+          objConsultingDoc.departmentName =
+            objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.[0]?.careProviderInfo?.careProviderId;
+        } else if (
+          objItems?.itemType !== Sku_Type?.PACKAGE &&
+          objItems?.itemType === Sku_Type?.CONSULTATION
+        ) {
+          objDocData = objItems;
+          objConsultingDoc.departmentName =
+            objDocData?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.careProviderInfo?.careProviderId;
         }
       });
-    if (
-      !ResourceInfoFromEMRSchema?.qualification ||
-      !ResourceInfoFromEMRSchema?.registrationId
-    ) {
-      await emrService
-        .getEmrResourceInfo(objConsultingDoc?.doctorId)
-        .then((res) => {
-          if (res?.data?.data?.length > 0) {
-            res?.data?.data?.map((item) => {
-              if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-                ResourceInfoFromEMRSchema = {
-                  qualification: item?.attributes?.qualification,
-                  registrationId: item?.attributes?.registrationId,
-                  fullName: item?.attributes?.fullName,
-                };
-              }
-            });
+  
+      await iamService
+        .getSignature(
+          objConsultingDoc?.doctorId,
+          loggedInUser?.decodedTokenInfo?.token
+        )
+        .then((objDoc: any) => {
+          if (objDoc?.data?.resource) {
             objConsultingDoc.qualification =
-              ResourceInfoFromEMRSchema?.qualification;
+              objDoc?.data?.resource?.qualification;
             objConsultingDoc.registrationNo =
-              ResourceInfoFromEMRSchema?.registrationId;
-          } else {
-            setEmrResourceInfoFromEMR({});
+              objDoc?.data?.resource?.registrationId;
+            ResourceInfoFromEMRSchema = {
+              qualification: objDoc?.data?.resource?.qualification,
+              registrationId: objDoc?.data?.resource?.registrationId,
+              fullName: objDoc?.data?.resource?.user_metadata?.fullName,
+            };
           }
         });
+      if (
+        !ResourceInfoFromEMRSchema?.qualification ||
+        !ResourceInfoFromEMRSchema?.registrationId
+      ) {
+        await emrService
+          .getEmrResourceInfo(objConsultingDoc?.doctorId)
+          .then((res) => {
+            if (res?.data?.data?.length > 0) {
+              res?.data?.data?.map((item) => {
+                if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+                  ResourceInfoFromEMRSchema = {
+                    qualification: item?.attributes?.qualification,
+                    registrationId: item?.attributes?.registrationId,
+                    fullName: item?.attributes?.fullName,
+                  };
+                }
+              });
+              objConsultingDoc.qualification =
+                ResourceInfoFromEMRSchema?.qualification;
+              objConsultingDoc.registrationNo =
+                ResourceInfoFromEMRSchema?.registrationId;
+            } else {
+              setEmrResourceInfoFromEMR({});
+            }
+          });
+      }
+      setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema);
+      setPrescriptionButtonEnable(true);
+      setSelectedDoctors({ ...objConsultingDoc });
+    } else {
+      setEmrResourceInfoFromEMR(() => {});
+      setPrescriptionButtonEnable(false);
+      setSelectedDoctors({ doctorId: "",
+        doctorName: "",
+        qualification: "",
+        registrationNo: "",
+        departmentName: "", });
     }
-    setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema);
-    setPrescriptionButtonEnable(true);
-    setSelectedDoctors({ ...objConsultingDoc });
     setLoading(() => false);
   };
 
@@ -604,9 +614,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                   ApiData?.status === MedexOrderStatus.CLOSED ||
                   ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                   ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                  disabled}
+                  ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
+                  || disabled}
               onChange={(newValue) => handlePrescribedDocSelection(newValue)}
               onClear={() => setPrescribedDoc(null)}
               debounceTimeout={500} />
@@ -620,7 +629,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                   ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                   ApiData?.status === MedexOrderStatus.CANCELLED ||
                   ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
+                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
                   disabled
                 } placeholder="Select Source Of Awareness">
                   {sourceOfAwarenessList?.map(

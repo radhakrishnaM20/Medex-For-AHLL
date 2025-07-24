@@ -560,7 +560,7 @@ function MedeXAppShell({
 
               {/* Profile dropdown */}
 
-              <Menu as="div" className="flex-shrink-0 relative ml-1">
+              <Menu as="div" className="flex-shrink-0 relative ml-1" style={{ zIndex: 8 }}>
                 <div>
                   <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
                     <span className="sr-only">Open user menu</span>
