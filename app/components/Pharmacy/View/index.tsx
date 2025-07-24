@@ -435,7 +435,7 @@ const OrderViewComponent = () => {
 
   function generateRefundAmount(amtType: string) {
     if (amtType === "remaining") {
-      debugger
+      // debugger
       return roundToTwo(orderInfo?.totalAfterDiscount - orderInfo?.amountPaid);
       // if (
       //   orderInfo.dueAmount !== 0 ||
