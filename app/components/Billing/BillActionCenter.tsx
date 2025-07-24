@@ -3017,7 +3017,7 @@ const BillActionCenter = ({
           </div>
           {
             ApiData?.orderId ? 
-            <Button type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
+            <Button id="viewLogBtn" type="text" onClick={() => setShowModal(true)} className="font-semibold italic p-0 m-0 text-blue-500">View Log</Button> : null
           }
 
           {/* {ApiData?.visitDisplayId ? (
