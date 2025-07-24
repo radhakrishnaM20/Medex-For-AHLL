@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { useEffect, useState } from "react";
-import { Select } from "antd";
+import { Button, Select } from "antd";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 
 import { MedexOrderStatus, MedexOrderType, ahllServiceTypes } from "../../models/MedexOrder";
@@ -16,15 +16,16 @@ import emrService from "../../services/emr.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import AlertMesseages from "./AlertMesseages";
+import { RootState } from "../../redux/store";
 import Loader from "./Loader";
 
 import "antd/dist/antd.css";
-import { RootState } from "../../redux/store";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
+const { Option } = Select;
 function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchedValue, setSearchedValue] = useState<any>("");
   const [awarenessOptionsData, setAwarenessOptionsData] = useState<any[]>([]);
@@ -107,12 +108,11 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setAwarenessDataValue(awarenessDataValue);
   };
 
-  const consultingDoctorHandler = async (e: any) => {
+  const consultingDoctorHandler = async (e: any, option: any) => {
     setLoading(() => true);
-    const optionsData = optionHandler(e);
     let objConsultingDoc = {
-      doctorId: optionsData[1],
-      doctorName: optionsData[0],
+      doctorId: e,
+      doctorName: option?.children || "",
     };
     let objDocData: any;
     let ResourceInfoFromEMRSchema: any = {};
@@ -647,81 +647,73 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                 ))
           )?.length > 0 ? (
             <>
-              <div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                Consulting Doctor(s) :
-              </div>
-              <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
-                <div className="sm:col-span-1">
-                  <select onChange={(e) => consultingDoctorHandler(e)} className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
-                    <option value="none" hidden>
-                      -- Select --
-                    </option>
-                    {ApiData?.lineItems?.map((objItems: any) => {
-                      if (
-                        objItems?.itemType === Sku_Type?.PACKAGE ||
-                        objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
-                      ) {
-                        return objItems?.inclusions
-                          ?.filter(
-                            (objInclusns: any) =>
-                              (objInclusns?.itemType ===
-                                Sku_Type?.CONSULTATION ||
-                                objInclusns?.itemType ===
-                                  Sku_Type?.PROCEDURE) &&
-                              objInclusns?.careProviderInfo?.careProviderId
-                                ?.length > 0
-                          )
-                          ?.map((objIncs: any) => (
-                            <option
-                              className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                              key={objIncs?.careProviderInfo?.careProviderId}
-                              value={objIncs?.careProviderInfo?.careProviderId}
-                            >
-                              {objIncs?.careProviderInfo?.careProviderName}
-                            </option>
-                          ));
-                      } else if (
-                        objItems?.itemType !== Sku_Type?.PACKAGE &&
-                        (objItems?.itemType === Sku_Type?.CONSULTATION ||
-                          objItems?.itemType === Sku_Type?.PROCEDURE)
-                      ) {
-                        return (
-                          <option
-                            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                            key={objItems?.careProviderInfo?.careProviderId}
-                            value={objItems?.careProviderInfo?.careProviderId}
+              <div className="flex flex-col gap-1 items-start">
+                <label className="text-md font-semibold" htmlFor="consultingDoctor">Consulting Doctor(s)</label>
+                <Select placeholder="Select Conducting Doctor(s)" allowClear onChange={(e, option) => consultingDoctorHandler(e, option)} className="text-left w-60 rounded-md">
+                  {ApiData?.lineItems?.map((objItems: any) => {
+                    if (
+                      objItems?.itemType === Sku_Type?.PACKAGE ||
+                      objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
+                    ) {
+                      return objItems?.inclusions
+                        ?.filter(
+                          (objInclusns: any) =>
+                            (objInclusns?.itemType ===
+                              Sku_Type?.CONSULTATION ||
+                              objInclusns?.itemType ===
+                                Sku_Type?.PROCEDURE) &&
+                            objInclusns?.careProviderInfo?.careProviderId
+                              ?.length > 0
+                        )
+                        ?.map((objIncs: any) => (
+                          <Option
+                            key={objIncs?.careProviderInfo?.careProviderId}
+                            value={objIncs?.careProviderInfo?.careProviderId}
                           >
-                            {objItems?.careProviderInfo?.careProviderName}
-                          </option>
-                        );
-                      }
-                      return null; // Add this to handle other cases or return nothing if conditions are not met
-                    })}
-                    {/* {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
-                      <option
-                        className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                        key={objConsult?.itemId}
-                        value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
-                      >
-                        {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
-                      </option>))} */}
-                  </select>
-                </div>
+                            {objIncs?.careProviderInfo?.careProviderName}
+                          </Option>
+                        ));
+                    } else if (
+                      objItems?.itemType !== Sku_Type?.PACKAGE &&
+                      (objItems?.itemType === Sku_Type?.CONSULTATION ||
+                        objItems?.itemType === Sku_Type?.PROCEDURE)
+                    ) {
+                      return (
+                        <Option
+                          key={objItems?.careProviderInfo?.careProviderId}
+                          value={objItems?.careProviderInfo?.careProviderId}
+                        >
+                          {objItems?.careProviderInfo?.careProviderName}
+                        </Option>
+                      );
+                    }
+                    return null; // Add this to handle other cases or return nothing if conditions are not met
+                  })}
+                  {/* {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
+                    <option
+                      className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                      key={objConsult?.itemId}
+                      value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
+                    >
+                      {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
+                    </option>))} */}
+                </Select>
               </div>
+              {/* <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+                <div className="sm:col-span-1">
+                </div>
+              </div> */}
               {loading ? (
                 <Loader loading={loading} />
               ) : PrescriptionButtonEnable ? (
-                <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                  <div>
-                    <div>
-                      <button
-                        className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
+                <div className="flex flex-col gap-1 items-start">
+                  <label className="text-sm font-semibold">&nbsp;</label>
+                      <Button
+                        className="bg-green-50 border-green-500 font-semibold rounded-md text-green-700 hover:bg-green-100 hover:text-green-800"
                         onClick={() => printAll()}
                       >
                         Prescription
-                      </button>
-                    </div>
-                  </div>
+                      </Button>
                 </div>
               ) : null}
             </>
