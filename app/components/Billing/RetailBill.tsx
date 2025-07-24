@@ -2485,7 +2485,7 @@ const RetailBill = () => {
           setOpen={setCreditNotePopup}
         />
       <div className="flex flex-col bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
-        <div className="sticky top-2 p-2 pb-2 z-10 bg-white border-b">
+        <div className="sticky top-0 p-2 pb-2 z-10 bg-white border-b">
           {
             showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
