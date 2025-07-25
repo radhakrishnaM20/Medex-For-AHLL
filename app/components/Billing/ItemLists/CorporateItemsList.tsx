@@ -426,7 +426,7 @@ const CorporateItemsList = ({
                         >
                           PACKAGE NAME
                           {ApiData?.status === MedexOrderStatus?.CLOSED &&
-                            tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE) ?
+                            tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE ||items?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ?
                             <span className="flex">
                               <div
                                 className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -667,7 +667,7 @@ const CorporateItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
-                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) ? <>
+                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? <>
                                 <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
                                 /></> : null
