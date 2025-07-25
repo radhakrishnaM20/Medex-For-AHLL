@@ -74,7 +74,7 @@ const ItemsList = ({
   useEffect(() => {
 
     (async () => {
-      
+
       debugger;
       if (tableItemData?.length > 0 && (router?.pathname?.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
@@ -392,13 +392,6 @@ const ItemsList = ({
             data.customerAmount = 0;
             data.sponsorshipAmount = Number(Number((Number(data?.sponsorshipAmount) * Number(data?.discountInfo?.discount / 100))));
           }
-          // else if (data?.itemType === Sku_Type?.REGISTRATION && (data?.isWaivedOff === false || !data?.isWaivedOff)) {
-          //   data.taxAfterDiscount = Number((Number(taxAmount))?.toFixed(4));
-          //   data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) - Number(data.sponsorshipAmount))?.toFixed(4));
-          //   data.totalAfterDiscount = Number((Number(data?.totalAfterDiscount))?.toFixed(4));
-          //   data.customerAmount = Number((Number(data?.totalAfterDiscount) - Number(data.sponsorshipAmount))?.toFixed(4));
-          //   data.sponsorshipAmount = Number(Number((Number(data?.sponsorshipAmount) * Number(data?.discountInfo?.discount / 100)))?.toFixed(4));
-          // } 
           else {
             // debugger;
             data.taxAfterDiscount = Number(Number((Number(taxAmount) * (100 - Number(ApiData?.discountInfo?.discountInfo?.discountValue))) / 100));
@@ -413,6 +406,8 @@ const ItemsList = ({
         }
         else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && data?.serviceWiseAmount > 0 && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           console.log(ApiData?.discountInfo?.planCategory, "without discount plan");
+          debugger;
+          let sponsorPercentage = Number(100 - Number(data?.sponsorshipInfo?.sponsorship || 0));
           if (data?.itemType === Sku_Type?.REGISTRATION && data?.isWaivedOff === true) {
             data.taxAfterDiscount = 0;
             data.priceAfterDiscount = 0;
@@ -426,11 +421,11 @@ const ItemsList = ({
             data.taxAfterDiscount = Number(taxAmount) * objDiscValue;
             data.taxAfterDiscount = Number(data.taxAfterDiscount / 100);
             data.priceAfterDiscount = Number(data?.priceAfterDiscount) * objDiscValue;
-            data.priceAfterDiscount = Number(truncateToDecimals(Number(data.priceAfterDiscount / 100), 2));
-            data.totalAfterDiscount = Number(data?.totalAfterDiscount) * objDiscValue;
-            data.totalAfterDiscount = Number(truncateToDecimals(Number(data.totalAfterDiscount / 100), 2));
-            data.customerAmount = Number(data?.totalAfterDiscount);
-            data.customerToPay = Number(data?.totalAfterDiscount);
+            data.priceAfterDiscount = Number(truncateToFixed(Number(data.priceAfterDiscount / 100), 2));
+            data.customerAmount = Number((Number(data?.totalAfterDiscount * sponsorPercentage) / 100) * (objDiscValue / 100));
+            data.totalAfterDiscount = Number(truncateToFixed((Number(data.sponsorshipAmount) + Number(data.customerAmount)), 2));
+
+            data.customerToPay = Number(data.customerAmount);
 
             // data.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100));
             // data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100)));

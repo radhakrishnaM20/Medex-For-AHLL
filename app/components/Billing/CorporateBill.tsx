@@ -2295,6 +2295,7 @@ const CorporateBill = () => {
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                  setDiscountApprover={setDiscountApprover}
                 />
               </div>
               <>

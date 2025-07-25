@@ -46,10 +46,11 @@ const CorporateItemsList = ({
   setDiscretionaryPercentage,
   discretionaryDiscountable,
   setDiscretionaryDiscountable,
-  discountApprover,
   discretionaryDiscountApprovers,
   setDiscretionaryDiscountApprovers,
   setActionDisabled,
+  discountApprover,
+  setDiscountApprover,
 }: any) => {
   const [show, setShow] = useState(false);
   const [showApprovalsSlider, setShowApprovalsSlider] = useState(false);
@@ -374,7 +375,7 @@ const CorporateItemsList = ({
 
       }, 0);
       console.log(ApiData.discountInfo, objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
-      objTotalPercentage = (Number(objTotalPercentage) / Number(ApiData?.totalAmount)) * 100;
+      objTotalPercentage = (Number(objTotalPercentage) / (Number(ApiData?.totalAmount)-Number(ApiData?.employerToPay))) * 100;
       setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
       setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
       if (ApiData?.discountInfo?.discountInfo?.discountValue) {
@@ -392,8 +393,10 @@ const CorporateItemsList = ({
       .replace(/(\..*?)\..*/g, '$1');
 
     contest.serviceWiseAmount = val ? val : 0;
+    let sponsorPercentage = Number(100 - Number(contest?.sponsorshipInfo?.sponsorship || 0));
+    let objcustomerAmount = Number(((Number(contest?.unitPrice) + Number(contest?.taxAmount)) * Number(sponsorPercentage)) / 100);
     if (val) {
-      if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount))) {
+      if (Number(val) > (Number(objcustomerAmount))) {
         setAlertMessage("value is exceeded then unit price");
         setAlertMessageStatus(true);
         contest.serviceWiseAmount = 0;
@@ -411,16 +414,15 @@ const CorporateItemsList = ({
           }
         }
         contest.discountInfo = discountInfo;
-        return;
-
       } else {
         tableItemData?.forEach((items: any) => {
           if (
             items?.itemId === contest?.itemId &&
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
-
-            let objCalculatePercentage = Number(Number(val) / (Number(contest?.unitPrice) + Number(contest?.taxAmount))) * Number(100);
+            let sponsorPercentage = Number(100 - Number(contest?.sponsorshipInfo?.sponsorship || 0));
+            let objcustomerAmount = Number(((Number(contest?.unitPrice) + Number(contest?.taxAmount)) * Number(sponsorPercentage)) / 100);
+            let objCalculatePercentage = Number(Number(val) / objcustomerAmount) * Number(100);
 
             let discountInfo: any = {
               isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -443,11 +445,15 @@ const CorporateItemsList = ({
             let taxAmount = Number(contest?.taxAmount ?? 0);
             let testValue = Number(val ?? 0);
 
-            let objTestAmt = unitPrice + taxAmount;
+            // let objTestAmt = unitPrice + taxAmount;
+
+            let sponsorPercentage = Number(100 - Number(contest?.sponsorshipInfo?.sponsorship || 0));
+            let objcustomerAmount = Number(((unitPrice + taxAmount) * Number(sponsorPercentage)) / 100);
+
 
             let objCalculatePercentage = 0;
-            if (objTestAmt > 0) {
-              objCalculatePercentage = (100 / objTestAmt) * testValue;
+            if (objcustomerAmount > 0) {
+              objCalculatePercentage = Number(Number(val) / objcustomerAmount) * Number(100);
             }
 
             let discountInfo: any = {
@@ -511,8 +517,11 @@ const CorporateItemsList = ({
         }
       });
     }
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
     setDiscretionaryDiscountApprovers(() => []);
     setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
 
   }
 
@@ -528,7 +537,7 @@ const CorporateItemsList = ({
         setAlertMessage("value is exceeded then unit price");
         setAlertMessageStatus(true);
         contest.serviceWiseAmount = 0;
-        return;
+        // return;
       } else {
         tableItemData?.forEach((items: any) => {
           if (
@@ -536,7 +545,9 @@ const CorporateItemsList = ({
             items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
           ) {
             // debugger;
-            let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+            let sponsorPercentage = Number(100 - Number(contest?.sponsorshipInfo?.sponsorship || 0));
+            let objcustomerAmount = Number(((Number(contest?.unitPrice) + Number(contest?.taxAmount)) * Number(sponsorPercentage)) / 100);
+            let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(objcustomerAmount));
 
             let discountInfo: any = {
               isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -580,8 +591,11 @@ const CorporateItemsList = ({
         }
       });
     }
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
     setDiscretionaryDiscountApprovers(() => []);
     setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
   }
 
   const capAppontmentPackageChangeHandler = (text: any, index: any) => {
@@ -680,7 +694,7 @@ const CorporateItemsList = ({
                           className="px-2 py-3 flex mt-3 text-left text-xs font-medium  tracking-wider"
                         >
                           PACKAGE NAME
-                          {(ApiData?.status === MedexOrderStatus?.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
+                          {(ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
                             tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE) ?
                             <span className="flex">
                               <div
@@ -830,7 +844,7 @@ const CorporateItemsList = ({
                         Cancel
                       </th>
                     ) : null}
-                    {(ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                       ApiData?.status ===
                       MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                       ApiData.status ===
@@ -973,19 +987,15 @@ const CorporateItemsList = ({
 
                           {MedexOrderType.CUSTOM === ApiData?.orderType ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {Number(contest?.maxCustomPrice)?.toFixed(2)}
+                              {truncateToFixed(Number(contest?.maxCustomPrice), 2)}
                             </td>
                           ) : null}
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
                             {
                               contest?.item?.itemPrice ?
-                                isFloat(contest?.item?.itemPrice)
-                                  ? Number(contest?.item?.itemPrice)?.toFixed(2)
-                                  : contest?.item?.itemPrice + '.00' :
-                                isFloat(contest?.unitPrice)
-                                  ? Number(contest?.unitPrice)?.toFixed(2)
-                                  : contest?.unitPrice + '.00'
+                                truncateToFixed(Number(contest?.item?.itemPrice), 2) :
+                                truncateToFixed(Number(contest?.unitPrice), 2)
                             }
                           </td>
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
@@ -1031,7 +1041,7 @@ const CorporateItemsList = ({
                             <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
                               {contest?.discountInfo?.isDiscountApplicable ? (
                                 <div className="flex">
-                                  <p>{contest?.discountInfo?.discount}</p>
+                                  <p>{truncateToFixed(Number(contest?.discountInfo?.discount || 0), 2)}</p>
 
                                   <div>
                                     <p>
@@ -1081,7 +1091,7 @@ const CorporateItemsList = ({
                                             DiscountStatus?.approved &&
                                             ApiData.status === MedexOrderStatus.OPEN
                                             ? true
-                                            : false) || discountApprover
+                                            : false) || (discountApprover && Object?.keys(discountApprover).length > 0)
                                           ? true
                                           : !isEditable
                                       }
@@ -1137,7 +1147,7 @@ const CorporateItemsList = ({
                                               DiscountStatus?.approved &&
                                               ApiData.status === MedexOrderStatus.OPEN
                                               ? true
-                                              : false) || discountApprover
+                                              : false) || (discountApprover && Object?.keys(discountApprover).length > 0)
                                             ? true
                                             : !isEditable
                                         }
@@ -1158,7 +1168,7 @@ const CorporateItemsList = ({
                                       contest?.discountInfo?.discountType) ? (
                                     <div className="flex">
                                       <p>
-                                        {contest?.discountInfo?.discount}
+                                        {truncateToFixed(Number(contest?.discountInfo?.discount || 0), 2)}
                                         {contest?.discountInfo?.discountType ===
                                           DiscountType.PERCENTAGE
                                           ? "%"
@@ -1286,7 +1296,8 @@ const CorporateItemsList = ({
                             MedexOrderType.CORPORATE_AGREEMENT ? (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                               {
-                                isFloat(Number(contest?.customerAmount)) ? (Number(contest?.customerAmount)).toFixed(2) : (Number(contest?.customerAmount)) + '.00'
+                                truncateToFixed(Number(contest?.customerAmount), 2)
+                                // isFloat(Number(contest?.customerAmount)) ? (Number(contest?.customerAmount)).toFixed(2) : (Number(contest?.customerAmount)) + '.00'
                               }
                             </td>
                           ) : null}
@@ -1333,8 +1344,8 @@ const CorporateItemsList = ({
                           )}
 
                           {hidecancel === true ? (
-                            ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                            ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                              ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                               ApiData?.lineItems?.some(
@@ -1379,8 +1390,8 @@ const CorporateItemsList = ({
                             ) : (
                               <div className=" bg-gray-100">aa</div>
                             )
-                          ) : ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                          ) : ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                            ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                             ApiData?.lineItems?.some(
@@ -1412,7 +1423,7 @@ const CorporateItemsList = ({
                             null
                           )}
 
-                          {(ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                             ApiData.status ===
                             MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING) &&
                             ApiData?.orderType ===
@@ -1978,8 +1989,8 @@ const CorporateItemsList = ({
                               )}
 
                               {hidecancel === true ? (
-                                ApiData?.status === MedexOrderStatus.PENDING ||ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                                  ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                                ApiData?.status === MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                                  ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                                   ApiData?.status ===
                                   MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                                   ApiData?.lineItems?.some(
@@ -1998,7 +2009,7 @@ const CorporateItemsList = ({
                                           (ApiData?.status ===
                                             MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                             ApiData?.status ===
-                                            MedexOrderStatus?.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                                            MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                                             ApiData?.status ===
                                             MedexOrderStatus?.CANCELLED) &&
                                           contest?.status ===
@@ -2033,7 +2044,7 @@ const CorporateItemsList = ({
                                 )
                               ) : ApiData?.status ===
                                 MedexOrderStatus.PENDING || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                                ApiData?.status === MedexOrderStatus.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                                ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                                 ApiData?.status ===
                                 MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
                                 ApiData?.lineItems?.some(
@@ -2053,7 +2064,7 @@ const CorporateItemsList = ({
                                         (ApiData?.status ===
                                           MedexOrderStatus?.CANCELLATION_IN_PROGRESS ||
                                           ApiData?.status ===
-                                          MedexOrderStatus?.CLOSED ||ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED||
+                                          MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                                           ApiData?.status ===
                                           MedexOrderStatus?.CANCELLED) &&
                                         contest?.status ===
