@@ -83,7 +83,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(apiData?.totalAmount), 2)
+                                        truncateToFixed(Number(apiData?.totalAmount), 2)
                                     }
                                 </div>
                             </dd>
@@ -117,7 +117,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     <span className="mr-2 text-sm font-medium text-gray-500">
                                         INR
                                     </span>
-                                    {truncateToDecimals(Number(apiData?.employerToPay), 2)
+                                    {truncateToFixed(Number(apiData?.employerToPay), 2)
                                     }
                                 </div>
                             </dd>
@@ -132,7 +132,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                     INR
                                 </span>
                                 {
-                                    truncateToDecimals(Number(apiData?.amountPaid), 2)
+                                    truncateToFixed(Number(apiData?.amountPaid), 2)
                                 // isFloat(apiData?.amountPaid)
                                 //     ? Number(apiData?.amountPaid).toFixed(2)
                                 //     : apiData?.amountPaid + '.00'
@@ -161,7 +161,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                 <span className="mr-2 text-sm font-medium text-gray-500">
                                     INR
                                 </span>
-                                {apiData?.dueAmount === null ? 0.00 :truncateToDecimals(Number(apiData?.dueAmount), 2)
+                                {apiData?.dueAmount === null ? 0.00 :truncateToFixed(Number(apiData?.dueAmount), 2)
                                     // isFloat(apiData?.dueAmount)
                                     //     ? Number(apiData?.dueAmount).toFixed(2)
                                     //     : apiData?.dueAmount + '.00'
@@ -192,7 +192,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(apiData?.refundableAmount), 2)
+                                        truncateToFixed(Number(apiData?.refundableAmount), 2)
                                         // isFloat(apiData?.refundableAmount)
                                         //     ? Number(apiData?.refundableAmount).toFixed(2)
                                         //     : apiData?.refundableAmount + '.00'
@@ -215,7 +215,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(localRefundToSponsor), 2)
+                                        truncateToFixed(Number(localRefundToSponsor), 2)
                                         // isFloat(localRefundToSponsor)
                                         //     ? Number(localRefundToSponsor).toFixed(2)
                                         //     : localRefundToSponsor + '.00'
@@ -240,7 +240,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(refundOnPostBill),2)
+                                        truncateToFixed(Number(refundOnPostBill),2)
                                         // isFloat(refundOnPostBill)
                                         //     ? Number(refundOnPostBill).toFixed(2)
                                         //     : refundOnPostBill + '.00'
@@ -264,7 +264,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(localRefundedToSponsor),2)
+                                        truncateToFixed(Number(localRefundedToSponsor),2)
                                         // isFloat(localRefundedToSponsor)
                                         //     ? Number(localRefundedToSponsor).toFixed(2)
                                         //     : localRefundedToSponsor + '.00'
@@ -287,7 +287,7 @@ function BillTotalForApproval({ apiData, isDiscountEnabled }: any) {
                                         INR
                                     </span>
                                     {
-                                        truncateToDecimals(Number(refundOnCancel),2)
+                                        truncateToFixed(Number(refundOnCancel),2)
                                     // isFloat(Number(refundOnCancel))
                                     //     ? Number(refundOnCancel).toFixed(2)
                                     //     : Number(refundOnCancel) + '.00'
