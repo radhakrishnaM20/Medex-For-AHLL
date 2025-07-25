@@ -1423,6 +1423,9 @@ function QuickEnquiry() {
                                     setTableItemData={setTableItemData}
                                     selectedAgreement={selectedAgreement}
                                     setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                                    discountApprover={discountApprover}
+                                    setDiscountApprover={setDiscountApprover}
+                                    setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
                                 />
                             }
                         </div>
