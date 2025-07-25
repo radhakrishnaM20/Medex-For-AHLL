@@ -52,8 +52,9 @@ import BillAddItem, { SearchItemFrom } from "./BillAddItem";
 import BillAddDoctors from "./BillAddDoctors";
 import ApplyDiscount from "./ApplyDiscount";
 import PrescribedDoctor from "./PrescribedDoctor";
-import { Button, Collapse, Input } from "antd";
+import { Button, Collapse, Input, Select } from "antd";
 
+const { Option } = Select;
 const BillTotal = dynamic(() => import('./BillTotal'), {
   loading: () => { return (<p className="text-red-400">Data is loading.Please wait...</p>) },
   ssr: false
@@ -1614,71 +1615,80 @@ const CorporateBill = () => {
     setConsultingDoctors(() => objConsultDoctors);
   };
 
-  const consultingDoctorHandler = async (e: any) => {
+  const consultingDoctorHandler = async (e: any, option: any) => {
     setPrescriptionLoading(() => true);
-    const optionsData = optionHandler(e);
-    // console.log("optionsDataoptionsData", optionsData, e, consultingDoctors)
-    let objConsultingDoc = {
-      doctorId: optionsData[1],
-      doctorName: optionsData[0],
-    };
-    let objDocData: any;
-    apiSchemaData?.lineItems?.map((objItems: any) => {
-      if (
-        objItems?.itemType === Sku_Type?.PACKAGE ||
-        objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
-      ) {
-        objDocData = objItems?.inclusions
-          ?.filter(
-            (objInclusns: any) =>
-              (objInclusns?.itemType === Sku_Type?.CONSULTATION ||
-                objInclusns?.itemType === Sku_Type?.PROCEDURE) &&
-              objInclusns?.careProviderInfo?.careProviderId?.length > 0
-          )
-          ?.filter(
-            (objIncs: any) =>
-              objIncs?.careProviderInfo?.careProviderId === optionsData[1]
-          );
-        // console.log("objDocDataobjDocData", objDocData)
-        objConsultingDoc.departmentName =
-          objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.[0]?.careProviderInfo?.careProviderId;
-      } else if (
-        objItems?.itemType !== Sku_Type?.PACKAGE &&
-        objItems?.itemType !== Sku_Type?.PROHEALTH_PACKAGE &&
-        (objItems?.itemType === Sku_Type?.CONSULTATION ||
-          objItems?.itemType === Sku_Type?.PROCEDURE)
-      ) {
-        objDocData = objItems;
-        objConsultingDoc.departmentName =
-          objDocData?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.careProviderInfo?.careProviderId;
-      }
-    });
-    // console.log(objDocData, objConsultingDoc, "objDocData11111")
-
-    await iamService.getSignature(objConsultingDoc?.doctorId).then((res) => {
-      // console.log(res?.data?.data, `ress===>1`)
-      if (res?.data?.resource) {
-        let ResourceInfoFromEMRSchema: any = {};
-        if (objConsultingDoc?.doctorId === res?.data?.resource?.resourceId) {
-          ResourceInfoFromEMRSchema = {
-            qualification: res?.data?.resource?.qualification,
-            registrationId: res?.data?.resource?.registrationId,
-            fullName: res?.data?.resource?.user_metadata?.fullName,
-          };
-          // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
-          setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+    if (e) {
+      let objConsultingDoc = {
+        doctorId: e,
+        doctorName: option?.children || "",
+      };
+      let objDocData: any;
+      apiSchemaData?.lineItems?.map((objItems: any) => {
+        if (
+          objItems?.itemType === Sku_Type?.PACKAGE ||
+          objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
+        ) {
+          objDocData = objItems?.inclusions
+            ?.filter(
+              (objInclusns: any) =>
+                (objInclusns?.itemType === Sku_Type?.CONSULTATION ||
+                  objInclusns?.itemType === Sku_Type?.PROCEDURE) &&
+                objInclusns?.careProviderInfo?.careProviderId?.length > 0
+            )
+            ?.filter(
+              (objIncs: any) =>
+                objIncs?.careProviderInfo?.careProviderId === optionsData[1]
+            );
+          // console.log("objDocDataobjDocData", objDocData)
+          objConsultingDoc.departmentName =
+            objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.[0]?.careProviderInfo?.careProviderId;
+        } else if (
+          objItems?.itemType !== Sku_Type?.PACKAGE &&
+          objItems?.itemType !== Sku_Type?.PROHEALTH_PACKAGE &&
+          (objItems?.itemType === Sku_Type?.CONSULTATION ||
+            objItems?.itemType === Sku_Type?.PROCEDURE)
+        ) {
+          objDocData = objItems;
+          objConsultingDoc.departmentName =
+            objDocData?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.careProviderInfo?.careProviderId;
         }
-      } else {
-        setEmrResourceInfoFromEMR({});
-      }
-    });
-    setPrescriptionLoading(() => false);
-    setPrescriptionButtonEnable(true);
-    setSelectedDoctors({ ...objConsultingDoc });
+      });
+      // console.log(objDocData, objConsultingDoc, "objDocData11111")
+  
+      await iamService.getSignature(objConsultingDoc?.doctorId).then((res) => {
+        // console.log(res?.data?.data, `ress===>1`)
+        if (res?.data?.resource) {
+          let ResourceInfoFromEMRSchema: any = {};
+          if (objConsultingDoc?.doctorId === res?.data?.resource?.resourceId) {
+            ResourceInfoFromEMRSchema = {
+              qualification: res?.data?.resource?.qualification,
+              registrationId: res?.data?.resource?.registrationId,
+              fullName: res?.data?.resource?.user_metadata?.fullName,
+            };
+            // console.log(ResourceInfoFromEMRSchema, "ResourceInfoFromEMRSchema")
+            setEmrResourceInfoFromEMR({ ...ResourceInfoFromEMRSchema });
+          }
+        } else {
+          setEmrResourceInfoFromEMR({});
+        }
+      });
+      setPrescriptionLoading(() => false);
+      setPrescriptionButtonEnable(true);
+      setSelectedDoctors({ ...objConsultingDoc });
+    } else {
+      setEmrResourceInfoFromEMR(() => {});
+      setPrescriptionLoading(() => false);
+      setPrescriptionButtonEnable(false);
+      setSelectedDoctors({ doctorId: "",
+        doctorName: "",
+        qualification: "",
+        registrationNo: "",
+        departmentName: "", });
+    }
   };
 
   const fetchPreferences = async (preferenceType) => {
@@ -2099,24 +2109,17 @@ const CorporateBill = () => {
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
-
           {apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
-            <>
-              <div className="ml-2 my-4 flex items-center">
-                {" "}
-                {/* Use flex to align items horizontally and justify-between to evenly space them */}
-                <div className="font-semibold text-base w-1/4">
-                  Consulting Doctor(s) :
-                </div>{" "}
-                {/* Set a fixed width for the label */}
-                <select
-                  onChange={(e) => consultingDoctorHandler(e)}
-                  className="rounded-md border border-gray-300 bg-white shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm p-0 px-2 w-60"
-                  style={{ height: "32px" }}
+            <div className="flex gap-4 items-center">
+              <div className="flex items-center gap-4">
+              <div className="flex flex-col gap-1 items-start">
+                <label className="text-md font-semibold" htmlFor="consultingDoctor">Consulting Doctor(s)</label>
+                <Select
+                  onChange={(e: any, option: any) => consultingDoctorHandler(e, option)}
+                  allowClear
+                  placeholder="Select Consulting Doctor(s)"
+                  className="rounded-md w-60"
                 >
-                  <option value="none" hidden>
-                    -- Select --
-                  </option>
                   {apiSchemaData?.lineItems?.map((objItems: any) => {
                     if (
                       objItems?.itemType === Sku_Type?.PACKAGE ||
@@ -2145,34 +2148,37 @@ const CorporateBill = () => {
                         objItems?.itemType === Sku_Type?.PROCEDURE)
                     ) {
                       return (
-                        <option
-                          className=" mt-1 rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                        <Option
                           key={objItems?.careProviderInfo?.careProviderIdd}
                           value={objItems?.careProviderInfo?.careProviderId}
                         >
                           {objItems?.careProviderInfo?.careProviderName}
-                        </option>
+                        </Option>
                       );
                     }
                     return null; // Add this to handle other cases or return nothing if conditions are not met
                   })}
-                </select>
+                </Select>
+                </div>
                 {prescriptionLoading ? (
                   <Loader loading={prescriptionLoading} />
                 ) : PrescriptionButtonEnable ? (
-                  <button
-                    className="w-1/3 ml-4 p-3 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-8 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                    onClick={() => printAll()}
-                  >
-                    Prescription
-                  </button>
+                  <div className="flex flex-col gap-1 items-start">
+                  <label className="text-sm font-semibold">&nbsp;</label>
+                      <Button
+                        className="bg-green-50 border-green-500 font-semibold rounded-md text-green-700 hover:bg-green-100 hover:text-green-800"
+                        onClick={() => printAll()}
+                      >
+                        Prescription
+                      </Button>
+                </div>
                 ) : null}
               </div>
               <GenericDocUpload
                 ApiData={apiSchemaData}
                 setApiSchemaData={setApiSchemaData}
               />
-            </>
+            </div>
           ) : null}
 
           <div className="flex flex-col gap-1 w-full pb-2">
