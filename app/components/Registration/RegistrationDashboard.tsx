@@ -3045,20 +3045,24 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setAgeDay(Number(days));
 
     // Calculate UTC DOB
-    // let dobUTC = DateTime.utc().startOf("day")?.minus({
-    //   years: years ?? 0,
-    //   months: months ?? 0,
-    //   days: Number(days) ?? 0,
-    // });
-    let totalDays = 0;
+    let dobUTC = DateTime.utc()?.minus({
+      years: years ?? 0,
+      months: months ?? 0,
+      days: Number(days) ?? 0,
+    });
 
-    if (years === 0) {
-      totalDays = truncateToFixed(Number(months) * 30.25 + Number(days));
-    } else {
-      totalDays = Number(years) * 365.25 + Number(months) * 30 + Number(days); // rough
-    }
+    // let totalDays = 0;
+    // // Duration to calculate: 29 years, 11 months, 29 days
+    // const duration = { years: years, months: months, days: days };
 
-    let dobUTC = DateTime.utc().startOf('day').minus({ days: totalDays });
+    // // Start from a known reference date (e.g., today or a fixed date)
+    // const start = DateTime.utc().startOf('day'); 
+    // const end = start.plus(duration);
+
+    // // Calculate the difference in total days
+    //  totalDays = end.diff(start, 'days').days;
+
+    // let dobUTC = DateTime.utc().startOf('day').minus({ days: totalDays });
 
     if (!isAnyAgePartProvided) {
       resetDOBState(null); // clear DOB
