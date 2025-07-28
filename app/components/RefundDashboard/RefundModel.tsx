@@ -503,6 +503,7 @@ const RefundModel = ({}: any) => {
   };
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
+    // debugger;
     const deduction =
       Number(creditNoteAPIData?.creditAmount) -
       Number(totalUpdatedAmount) -
