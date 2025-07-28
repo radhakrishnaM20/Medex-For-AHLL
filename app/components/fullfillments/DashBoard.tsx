@@ -37,9 +37,7 @@ import "antd/dist/antd.css";
 const filters = {
   dateRange: [moment().startOf("day"), moment().endOf("day")],
   inputSearch: "",
-  orderType: null,
   selectType: null,
-  myOrders: true,
 };
 const selectOptions = [
   {
@@ -72,10 +70,6 @@ const FilterModeForDataReducer = (state: any, action: any) => {
       return { ...state, dateRange: action.value };
     case "selectType":
       return { ...state, selectType: action.value };
-    case "orderType":
-      return { ...state, orderType: action.value };
-    case "myOrders":
-      return { ...state, myOrders: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -138,7 +132,7 @@ const FulfillmentsDashboard = () => {
   useEffect(() => {
     (async () => {
       setLoading(true);
-      debouncedFetchProducts({ dates: filters.dateRange, myOrders: true });
+      debouncedFetchProducts({ dates: filters.dateRange });
     })();
 
     if (getScopes) {
@@ -343,7 +337,7 @@ const FulfillmentsDashboard = () => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
-    const { dateRange, inputSearch, selectType, orderType, myOrders } =
+    const { dateRange, inputSearch, selectType } =
       filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
@@ -353,15 +347,12 @@ const FulfillmentsDashboard = () => {
         dates: dateRange,
         search: inputSearch,
         billType: selectType,
-        orderType: orderType,
-        myOrders: myOrders,
       };
     } else {
       payload = {
         dates: filters.dateRange,
         limit: paginationState.pageSize,
         skip: paginationState.currentPage - 1,
-        myOrders: myOrders,
       };
     }
     setLoading(true);
@@ -376,7 +367,7 @@ const FulfillmentsDashboard = () => {
   }
 
   function handleChange(page: any, pageSize: any): any {
-    const { dateRange, inputSearch, selectType, orderType, myOrders } =
+    const { dateRange, inputSearch, selectType } =
       filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
@@ -386,8 +377,6 @@ const FulfillmentsDashboard = () => {
         dates: dateRange,
         search: inputSearch,
         billType: selectType,
-        orderType: orderType,
-        myOrders: myOrders,
       };
     } else {
       payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };

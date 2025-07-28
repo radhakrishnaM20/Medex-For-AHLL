@@ -503,6 +503,7 @@ const RefundModel = ({}: any) => {
   };
 
   const handleRefundAmountForCombinePaymentMode = (e: any) => {
+    // debugger;
     const deduction =
       Number(creditNoteAPIData?.creditAmount) -
       Number(totalUpdatedAmount) -
@@ -1628,8 +1629,8 @@ const RefundModel = ({}: any) => {
                               min="0"
                               {...field}
                               onChange={handleRefundAmountForCombinePaymentMode}
-                              defaultValue={truncateToDecimals(Number(defaultValueForCombine),2)}
-                              value={truncateToDecimals(Number(defaultValueForCombine),2)}
+                              defaultValue={truncateToFixed(Number(defaultValueForCombine),2)}
+                              value={truncateToFixed(Number(defaultValueForCombine),2)}
                               className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
                               // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                               placeholder="Refund Amount"
