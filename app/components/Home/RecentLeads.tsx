@@ -29,12 +29,14 @@ const RecentLeads = () => {
         const res = await leadsService.leadsList(`facilityId=${loggedInUser?.decodedTokenInfo?.facility?.facilityId}`)
 
        dt = res?.data?.leads;
-       const filtered = dt.filter(
-         (order) =>
-           order?.metaInfo?.createdAt <= currentTimeStamp &&
-           order?.metaInfo?.createdAt >= startTimeStamp
-       );
-       const top = filtered.sort();
+       if(dt?.length>0){
+         const filtered = dt?.filter(
+           (order) =>
+             order?.metaInfo?.createdAt <= currentTimeStamp &&
+             order?.metaInfo?.createdAt >= startTimeStamp
+         );
+         const top = filtered.sort();
+       }
     let arr = [];
     for (let i = 0; i < 6; i++) {
       if (top[i]) arr.push(top[i]);
