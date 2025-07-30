@@ -510,7 +510,7 @@ const RefundModel = ({}: any) => {
       Number(defaultValueForDeposit ? defaultValueForDeposit : 0) -
       Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0);
 
-    if (deduction >= e.target.value) {
+    if (Number(truncateToFixed(Number(deduction),2)) >= e.target.value) {
       setDefaultValueForCombine(e.target.value);
       // setDefaultValueForDeposit(e.target.value);
     } else {

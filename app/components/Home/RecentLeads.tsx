@@ -25,24 +25,26 @@ const RecentLeads = () => {
 
   const callAPI = async () => {
     let dt: any = [];
-  
-    if  (loggedInUser?.decodedTokenInfo?.facility?.facilityId === undefined){
+
+    if (loggedInUser?.decodedTokenInfo?.facility?.facilityId === undefined) {
       return
-    } else{
-      const res = await leadsService.leadsList({from: moment(new Date()).startOf('day').unix(), to: moment(new Date()).endOf('day').unix(), limit: 5, facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId})
+    } else {
+      const res = await leadsService.leadsList({ from: moment(new Date()).startOf('day').unix(), to: moment(new Date()).endOf('day').unix(), limit: 5, facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId })
 
       dt = res?.data?.leads?.list;
-      const filtered = dt.filter(
-         (order) =>
-           order?.metaInfo?.createdAt <= currentTimeStamp &&
-           order?.metaInfo?.createdAt >= startTimeStamp
-       );
-       const top = filtered.sort();
-    let arr = [];
-    for (let i = 0; i < 6; i++) {
-      if (top[i]) arr.push(top[i]);
-    }
-    setLeadsData(arr);
+      if (dt?.length) {
+        const filtered = dt?.filter(
+          (order) =>
+            order?.metaInfo?.createdAt <= currentTimeStamp &&
+            order?.metaInfo?.createdAt >= startTimeStamp
+        );
+        const top = filtered.sort();
+      }
+      let arr = [];
+      for (let i = 0; i < 6; i++) {
+        if (top[i]) arr.push(top[i]);
+      }
+      setLeadsData(arr);
     }
   };
 
@@ -100,7 +102,7 @@ const RecentLeads = () => {
                       </div>
                       {
                         res?.leadStatus === 'CREATED' ? <Badge text={"Created"} color="green" className="bg-green-50 border-green-500 rounded-md px-2 border-2" />
-                        : <Badge text={"Converted"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
+                          : <Badge text={"Converted"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />
                       }
                       {/* <a
                         // onClick={(e) => routeHandler(res)}
@@ -112,8 +114,8 @@ const RecentLeads = () => {
                         // }}
                         className={" cursor-pointer bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"}
                       > */}
-                        {/* {res?.status} */}
-                        {/* {res?.leadStatus} */}
+                      {/* {res?.status} */}
+                      {/* {res?.leadStatus} */}
                       {/* </a> */}
                     </div>
                   </li>
