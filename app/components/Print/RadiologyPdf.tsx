@@ -374,6 +374,7 @@ const RadiologyPdf = ({
                     <div className="mt-1">{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
                       ? getEmrDoctorInfoFromEMR?.specialization : "Radiology"}</div>
                   </td>
+                  
                 </tr>
               </tbody>
 
