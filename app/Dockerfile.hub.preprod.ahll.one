@@ -26,22 +26,22 @@ RUN echo NEXT_PUBLIC_AUTH0_CONNECTION=ahll-preprod-db >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_AUDIENCE=https://preprod.medeintegra.dev >> .env.local
 
 # App URLs
-RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.preprod.clinics.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.preprod.clinics.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.preprod.clinics.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_IAM_URI=https://admin.preprod.clinics.apollohl.com >> .env.local 
-RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_AUTH0_ORIGIN=https://hub.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_APP_URI=https://checkout.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_EMR_APP_URI=https://emrstudio.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_IAM_URI=https://admin.preprod.ahll.one >> .env.local 
+RUN echo NEXT_PUBLIC_SCM_URI=https://scm.preprod.ahll.one >> .env.local
 
-RUN echo NEXT_PUBLIC_MEDEX_IAM=https://core.preprod.clinics.apollohl.com/iam >> .env.local
-RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://core.preprod.clinics.apollohl.com/masters >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM=https://core.preprod.ahll.one/iam >> .env.local
+RUN echo NEXT_PUBLIC_MEDEX_IAM_MASTERS=https://core.preprod.ahll.one/masters >> .env.local
 RUN echo NEXT_PUBLIC_MEDEX_APOLLO=https://payments.play.medeintegra.dev >> .env.local
-RUN echo NEXT_PUBLIC_ORDERS_URI=https://hub.preprod.clinics.apollohl.com/orders >> .env.local
-RUN echo NEXT_PUBLIC_BLOB_URI=https://core.preprod.clinics.apollohl.com/blob >> .env.local
-RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.preprod.clinics.apollohl.com/communication >> .env.local
-RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.preprod.clinics.apollohl.com/checkout >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_ORDERS_URI=https://hub.preprod.ahll.one/orders >> .env.local
+RUN echo NEXT_PUBLIC_BLOB_URI=https://core.preprod.ahll.one/blob >> .env.local
+RUN echo NEXT_PUBLIC_COMMUNICATION_URI=https://core.preprod.ahll.one/communication >> .env.local
+RUN echo NEXT_PUBLIC_CHECKOUT_API_URI=https://hub.preprod.ahll.one/checkout >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI= https://scm.preprod.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_ONE_APOLLO_URI=https://pp-proxygate.apollo247.in/apollohll/lms-api >> .env.local
-RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.preprod.clinics.apollohl.com/admin/auth/login >> .env.local
+RUN echo NEXT_PUBLIC_EMR_STRAPI_APP_URI=https://emr.preprod.ahll.one/admin/auth/login >> .env.local
 
 RUN echo NEXT_PUBLIC_MERCHANT_ID=GPuff1BvjdrgN8 >> .env.local
 RUN echo SHOW_PROGRESS_BAR=true >> .env.local
@@ -49,9 +49,9 @@ RUN echo SHOW_PROGRESS_BAR=true >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_API_URI=https://novu.play.hng.one/api/novu >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_SOCKET_URI=https://novu.play.hng.one >> .env.local
 RUN echo NEXT_PUBLIC_NOVU_APPLICATION_IDENTIFIER=d1G9XH7kjT_G >> .env.local
-RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.preprod.clinics.apollohl.com/api >> .env.local
-RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.clinics.apollohl.com >> .env.local
-RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.clinics.apollohl.com >> .env.local
+RUN echo NEXT_PUBLIC_EMR_RESOURCE_API_URI = https://emr.preprod.ahll.one/api >> .env.local
+RUN echo NEXT_PUBLIC_SCM_API_URI = https://scm.preprod.ahll.one >> .env.local
+RUN echo NEXT_PUBLIC_HASURA_URI= https://hasura.reports.ahll.one >> .env.local
 RUN echo NEXT_PUBLIC_TEMPORAL_SERVER_ADDRESS=http://35.154.164.144:8080/ >> .env.local
 
 RUN echo NEXT_PUBLIC_GENERATEBARCODEBYSAMPLETYPE=true >> .env.local
