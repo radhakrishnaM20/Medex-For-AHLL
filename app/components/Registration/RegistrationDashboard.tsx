@@ -5698,6 +5698,30 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                                 >
                                   Telugu
                                 </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Tamil
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Kannada
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Malayalam
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Marathi
+                                </option>
                               </select>
                             )}
                             name="preferredLanguage"
