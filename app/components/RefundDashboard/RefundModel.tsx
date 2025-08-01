@@ -27,7 +27,7 @@ import { RootState } from "../../redux/store";
 import { Tooltip } from "antd";
 import "antd/dist/antd.css";
 
-const RefundModel = ({}: any) => {
+const RefundModel = ({ }: any) => {
   const router = useRouter();
   const { authToken }: any = useRouter().query;
   // const orderId: any = router.query.orderId;
@@ -181,7 +181,7 @@ const RefundModel = ({}: any) => {
         ) {
           setPaymentMode(
             res?.data?.CreditNote?.refundInfo?.paymentMode ||
-              res?.data?.CreditNote?.creditTo?.paymentMode
+            res?.data?.CreditNote?.creditTo?.paymentMode
           );
         }
         if (
@@ -219,40 +219,40 @@ const RefundModel = ({}: any) => {
 
     refundedNEFTAmount = data?.refundedInfo?.length
       ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-          if (
-            item.refundedMode !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT &&
-            item.refundedMode !== PAYMENT_MODES_RESPONSE?.DEPOSIT
-          ) {
-            return Number(accumulator) + Number(item?.refundedAmount);
-          } else {
-            return Number(accumulator);
-          }
-        }, 0)
+        if (
+          item.refundedMode !== PAYMENT_MODES_RESPONSE?.LOYALTYPOINT &&
+          item.refundedMode !== PAYMENT_MODES_RESPONSE?.DEPOSIT
+        ) {
+          return Number(accumulator) + Number(item?.refundedAmount);
+        } else {
+          return Number(accumulator);
+        }
+      }, 0)
       : 0;
 
     refundedLoyaltyPointsAmount = data?.refundedInfo?.length
       ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-          if (item.refundedMode === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
-            return Number(accumulator) + Number(item?.refundedAmount);
-          } else {
-            return Number(accumulator);
-          }
-        }, 0)
+        if (item.refundedMode === PAYMENT_MODES_RESPONSE?.LOYALTYPOINT) {
+          return Number(accumulator) + Number(item?.refundedAmount);
+        } else {
+          return Number(accumulator);
+        }
+      }, 0)
       : 0;
     refundedMedexDepositAmount = data?.refundedInfo?.length
       ? data?.refundedInfo?.reduce(function (accumulator: any, item: any) {
-          if (item.refundedMode === PAYMENT_MODES_RESPONSE?.DEPOSIT) {
-            return Number(accumulator) + Number(item?.refundedAmount);
-          } else {
-            return Number(accumulator);
-          }
-        }, 0)
+        if (item.refundedMode === PAYMENT_MODES_RESPONSE?.DEPOSIT) {
+          return Number(accumulator) + Number(item?.refundedAmount);
+        } else {
+          return Number(accumulator);
+        }
+      }, 0)
       : 0;
 
     setTotalUpdatedAMount(
       Number(refundedNEFTAmount) +
-        Number(refundedLoyaltyPointsAmount) +
-        Number(refundedMedexDepositAmount)
+      Number(refundedLoyaltyPointsAmount) +
+      Number(refundedMedexDepositAmount)
     );
 
     if (data?.orderId) {
@@ -282,7 +282,7 @@ const RefundModel = ({}: any) => {
           return Number(accumulator);
         }
       },
-      0);
+        0);
       loyaltyPointsAmount = medexOrder?.data?.order?.payments?.reduce(function (
         accumulator: any,
         item: any
@@ -293,7 +293,7 @@ const RefundModel = ({}: any) => {
           return Number(accumulator);
         }
       },
-      0);
+        0);
       medexDepositAmount = medexOrder?.data?.order?.payments?.reduce(function (
         accumulator: any,
         item: any
@@ -304,7 +304,7 @@ const RefundModel = ({}: any) => {
           return Number(accumulator);
         }
       },
-      0);
+        0);
     } else if (data?.depositId) {
       setPaymentDetails([]);
       medexOrder = await depositservice
@@ -326,7 +326,7 @@ const RefundModel = ({}: any) => {
           Number(accumulator);
         }
       },
-      0);
+        0);
 
       loyaltyPointsAmount = medexOrder[0]?.payments?.reduce(function (
         accumulator: any,
@@ -338,7 +338,7 @@ const RefundModel = ({}: any) => {
           Number(accumulator);
         }
       },
-      0);
+        0);
       medexDepositAmount = medexOrder[0]?.payments?.reduce(function (
         accumulator: any,
         item: any
@@ -349,7 +349,7 @@ const RefundModel = ({}: any) => {
           Number(accumulator);
         }
       },
-      0);
+        0);
     } else if (data?.patientDepositId) {
       medexOrder =
         await patientDepositService.getPatientDepositHistoryByAppUserId(
@@ -387,9 +387,9 @@ const RefundModel = ({}: any) => {
 
     if (
       Number(data?.creditAmount) -
-        Number(refundedNEFTAmount) -
-        Number(refundedLoyaltyPointsAmount) -
-        Number(refundedMedexDepositAmount) >=
+      Number(refundedNEFTAmount) -
+      Number(refundedLoyaltyPointsAmount) -
+      Number(refundedMedexDepositAmount) >=
       0
     ) {
       setRefundAmountForCombinePaymentMode(
@@ -455,9 +455,8 @@ const RefundModel = ({}: any) => {
           yearAge--;
         }
       }
-      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${
-        monthAge == -1 ? 11 : monthAge
-      }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
+      let age = `${yearAge > 0 ? yearAge + "Yrs" : ""}  ${monthAge == -1 ? 11 : monthAge
+        }Mths  ${dateAge > 0 ? dateAge + "Days" : ""} `;
       return age;
     }
   };
@@ -510,7 +509,7 @@ const RefundModel = ({}: any) => {
       Number(defaultValueForDeposit ? defaultValueForDeposit : 0) -
       Number(defaultValueForLoyaltyPoint ? defaultValueForLoyaltyPoint : 0);
 
-    if (Number(truncateToFixed(Number(deduction),2)) >= e.target.value) {
+    if (Number(truncateToFixed(Number(deduction), 2)) >= e.target.value) {
       setDefaultValueForCombine(e.target.value);
       // setDefaultValueForDeposit(e.target.value);
     } else {
@@ -804,10 +803,10 @@ const RefundModel = ({}: any) => {
     totalRefundedAmount =
       tempRefundAmountArray.length > 0
         ? totalRefundedAmount +
-          tempRefundAmountArray?.reduce(
-            (total: number, mode: any) => total + mode.refundedAmount,
-            0
-          )
+        tempRefundAmountArray?.reduce(
+          (total: number, mode: any) => total + mode.refundedAmount,
+          0
+        )
         : 0;
     let CreditNotesData = {
       creditNoteId: creditNoteAPIData?.creditNoteId,
@@ -818,7 +817,7 @@ const RefundModel = ({}: any) => {
       clientId: creditNoteAPIData?.clientId,
       status:
         Number(creditNoteAPIData?.creditAmount) ===
-        Number(totalUpdatedAmount) + Number(totalRefundedAmount)
+          Number(totalUpdatedAmount) + Number(totalRefundedAmount)
           ? "refunded"
           : "partially refunded",
       creditNoteDisplayId: creditNoteAPIData?.creditNoteDisplayId,
@@ -1000,9 +999,9 @@ const RefundModel = ({}: any) => {
                   <dt className="text-sm font-medium text-secondary-500">
                     Customer Identifier
                   </dt>
-                    <dd className="m-0 mr-4 inline-flex font-semibold underline flex items-center gap-1 text-blue-900">
-                      <IdentificationIcon width={20} height={20} />
-                  <Tooltip title="Customer Dashboard">
+                  <dd className="m-0 mr-4 inline-flex font-semibold underline flex items-center gap-1 text-blue-900">
+                    <IdentificationIcon width={20} height={20} />
+                    <Tooltip title="Customer Dashboard">
                       <button
                         className="font-semibold text-md"
                         onClick={() =>
@@ -1013,8 +1012,8 @@ const RefundModel = ({}: any) => {
                           ? customerDetails?.appUserDisplayId
                           : customerDetails?.uhid}
                       </button>
-                  </Tooltip>
-                    </dd>
+                    </Tooltip>
+                  </dd>
                 </div>
               </div>
 
@@ -1028,7 +1027,7 @@ const RefundModel = ({}: any) => {
                   </span>
                   <span></span>
                   <span className="lg:break-all flex items-center gap-1">
-                   <MailIcon width={16} height={16} /> {customerDetails?.email}
+                    <MailIcon width={16} height={16} /> {customerDetails?.email}
                   </span>
                 </dd>
               </div>
@@ -1151,14 +1150,14 @@ const RefundModel = ({}: any) => {
                   <a>
                     {creditNoteAPIData?.createdAt
                       ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(
-                          creditNoteAPIData?.createdAt
-                        )
+                        creditNoteAPIData?.createdAt
+                      )
                         ? new Date(
-                            creditNoteAPIData?.createdAt
-                          ).toLocaleString()
+                          creditNoteAPIData?.createdAt
+                        ).toLocaleString()
                         : new Date(
-                            creditNoteAPIData?.createdAt * 1000
-                          ).toLocaleString()
+                          creditNoteAPIData?.createdAt * 1000
+                        ).toLocaleString()
                       : "--"}
                   </a>
                 </dd>
@@ -1276,130 +1275,130 @@ const RefundModel = ({}: any) => {
                           <tbody className="bg-onPrimary divide-y divide-gray-200">
                             {creditNoteAPIData?.lineItems?.[0]
                               ? creditNoteAPIData?.lineItems.map(
-                                  (contest: any, idx: any) => {
-                                    return (
-                                      <tr key={idx}>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {idx + 1}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.itemName
-                                            ? contest?.itemName
-                                            : "--"}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.rateCardInfo?.rateCardName
-                                            ? contest?.rateCardInfo
-                                                ?.rateCardName
-                                            : "--"}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.status
-                                            ? contest?.status
-                                            : "--"}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.unitPrice
-                                            ? isFloat(
-                                                Number(contest?.unitPrice)
-                                              )
-                                              ? Number(
-                                                  contest?.unitPrice
-                                                ).toFixed(2)
-                                              : Number(contest?.unitPrice) +
-                                                ".00"
-                                            : "0.00"}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.quantity
-                                            ? Number(contest?.quantity)
-                                            : 0}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {contest?.discountInfo?.discount
+                                (contest: any, idx: any) => {
+                                  return (
+                                    <tr key={idx}>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {idx + 1}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.itemName
+                                          ? contest?.itemName
+                                          : "--"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.rateCardInfo?.rateCardName
+                                          ? contest?.rateCardInfo
+                                            ?.rateCardName
+                                          : "--"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.status
+                                          ? contest?.status
+                                          : "--"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.unitPrice
+                                          ? isFloat(
+                                            Number(contest?.unitPrice)
+                                          )
                                             ? Number(
-                                                contest?.discountInfo?.discount
-                                              )
-                                            : 0}
-                                          {"%"}
-                                        </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {isNaN(contest?.price)
-                                            ? "0.00"
-                                            : isFloat(Number(contest?.price))
+                                              contest?.unitPrice
+                                            ).toFixed(2)
+                                            : Number(contest?.unitPrice) +
+                                            ".00"
+                                          : "0.00"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.quantity
+                                          ? Number(contest?.quantity)
+                                          : 0}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {contest?.discountInfo?.discount
+                                          ? Number(
+                                            contest?.discountInfo?.discount
+                                          )
+                                          : 0}
+                                        {"%"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {isNaN(contest?.price)
+                                          ? "0.00"
+                                          : isFloat(Number(contest?.price))
                                             ? Number(contest?.price).toFixed(2)
                                             : Number(contest?.price) + ".00"}
-                                        </td>
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {isNaN(contest?.priceAfterDiscount)
+                                          ? "0.00"
+                                          : isFloat(
+                                            Number(
+                                              contest?.priceAfterDiscount
+                                            )
+                                          )
+                                            ? Number(
+                                              contest?.priceAfterDiscount
+                                            ).toFixed(2)
+                                            : Number(
+                                              contest?.priceAfterDiscount
+                                            ) + ".00"}
+                                      </td>
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {isNaN(contest?.taxAmount)
+                                          ? "0.00"
+                                          : isFloat(
+                                            Number(contest?.taxAmount)
+                                          )
+                                            ? Number(
+                                              contest?.taxAmount
+                                            ).toFixed(2)
+                                            : Number(contest?.taxAmount) +
+                                            ".00"}
+                                      </td>
+                                      {creditNoteAPIData?.sponsorshipAmount ? (
                                         <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {isNaN(contest?.priceAfterDiscount)
+                                          {isNaN(contest?.sponsorshipAmount)
                                             ? "0.00"
                                             : isFloat(
-                                                Number(
-                                                  contest?.priceAfterDiscount
-                                                )
+                                              Number(
+                                                contest?.sponsorshipAmount
                                               )
-                                            ? Number(
-                                                contest?.priceAfterDiscount
+                                            )
+                                              ? Number(
+                                                contest?.sponsorshipAmount
                                               ).toFixed(2)
-                                            : Number(
-                                                contest?.priceAfterDiscount
+                                              : Number(
+                                                contest?.sponsorshipAmount
                                               ) + ".00"}
                                         </td>
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {isNaN(contest?.taxAmount)
-                                            ? "0.00"
-                                            : isFloat(
-                                                Number(contest?.taxAmount)
-                                              )
+                                      ) : null}
+                                      <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
+                                        {/* {contest?.netValue ? contest?.netValue : 0} */}
+                                        {contest.totalAfterDiscount
+                                          ? isFloat(
+                                            Number(
+                                              contest.totalAfterDiscount
+                                            )
+                                          )
                                             ? Number(
-                                                contest?.taxAmount
-                                              ).toFixed(2)
-                                            : Number(contest?.taxAmount) +
-                                              ".00"}
-                                        </td>
-                                        {creditNoteAPIData?.sponsorshipAmount ? (
-                                          <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                            {isNaN(contest?.sponsorshipAmount)
-                                              ? "0.00"
-                                              : isFloat(
-                                                  Number(
-                                                    contest?.sponsorshipAmount
-                                                  )
-                                                )
-                                              ? Number(
-                                                  contest?.sponsorshipAmount
-                                                ).toFixed(2)
-                                              : Number(
-                                                  contest?.sponsorshipAmount
-                                                ) + ".00"}
-                                          </td>
-                                        ) : null}
-                                        <td className=" px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-                                          {/* {contest?.netValue ? contest?.netValue : 0} */}
-                                          {contest.totalAfterDiscount
-                                            ? isFloat(
-                                                Number(
-                                                  contest.totalAfterDiscount
-                                                )
-                                              )
-                                              ? Number(
-                                                  contest.totalAfterDiscount
-                                                ).toFixed(2)
-                                              : Number(
-                                                  contest.totalAfterDiscount
-                                                ) + ".00"
-                                            : contest.netValue
+                                              contest.totalAfterDiscount
+                                            ).toFixed(2)
+                                            : Number(
+                                              contest.totalAfterDiscount
+                                            ) + ".00"
+                                          : contest.netValue
                                             ? isFloat(Number(contest.netValue))
                                               ? Number(
-                                                  contest.netValue
-                                                ).toFixed(2)
+                                                contest.netValue
+                                              ).toFixed(2)
                                               : Number(contest.netValue) + ".00"
                                             : "0.00"}
-                                        </td>
-                                      </tr>
-                                    );
-                                  }
-                                )
+                                      </td>
+                                    </tr>
+                                  );
+                                }
+                              )
                               : null}
                           </tbody>
                         </table>
@@ -1552,7 +1551,7 @@ const RefundModel = ({}: any) => {
           )}
         </div>
         {creditNoteAPIData?.creditTo?.clientType === "employer" ||
-        creditNoteAPIData?.status === "cancel_without_refund" ? null : (
+          creditNoteAPIData?.status === "cancel_without_refund" ? null : (
           <>
             {creditNoteAPIData?.status !== "refunded" ? (
               <div>
@@ -1629,8 +1628,8 @@ const RefundModel = ({}: any) => {
                               min="0"
                               {...field}
                               onChange={handleRefundAmountForCombinePaymentMode}
-                              defaultValue={truncateToFixed(Number(defaultValueForCombine),2)}
-                              value={truncateToFixed(Number(defaultValueForCombine),2)}
+                              defaultValue={Number(defaultValueForCombine)}
+                              value={Number(defaultValueForCombine)}
                               className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
                               // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                               placeholder="Refund Amount"
@@ -1674,7 +1673,7 @@ const RefundModel = ({}: any) => {
                                 handleRefundDateForCombinePayementMode(e)
                               }
                               className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2 shadow-sm"
-                              // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
+                            // className="block w-full h-6 -mt-1 border-0 p-0 text-gray-900 placeholder-gray-500 focus:ring-0 sm:text-sm"
                             />
                           )}
                           name="refundDate"
@@ -1722,7 +1721,7 @@ const RefundModel = ({}: any) => {
 
                         {errors.transactionIdForCombinedPaymentMode &&
                           errors.transactionIdForCombinedPaymentMode.type ===
-                            "required" && (
+                          "required" && (
                             <p
                               role="alert"
                               className="text-red-500 text-xs pt-1"
@@ -2181,8 +2180,8 @@ const RefundModel = ({}: any) => {
                                       onChange={
                                         handleRefundAmountForLoyaltyPoint
                                       }
-                                      defaultValue={truncateToFixed(Number(defaultValueForLoyaltyPoint),2)}
-                                      value={truncateToFixed(Number(defaultValueForLoyaltyPoint),2)}
+                                      defaultValue={Number(defaultValueForLoyaltyPoint)}
+                                      value={Number(defaultValueForLoyaltyPoint)}
                                       className="relative col-span-6 h-8 md:col-span-6 rounded-md border border-gray-300 px-3 py-2"
                                       // className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                                       placeholder="Refund Amount"
