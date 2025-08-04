@@ -380,7 +380,8 @@ class CONFIG {
           cashRestrictByDepositId: 'deposits/cashRestrictByDepositId',
           updateDepositReceiptUrl: "deposits/updateDepositReceiptUrl",
           getDepositHistories: "deposits/getDepositHistories",
-          updateReferralInfo: 'deposits/updateReferralInfo'
+          updateReferralInfo: 'deposits/updateReferralInfo',
+          updateTransactionKey: 'deposits/updateTransactionKey'
         },
         walletApi: {
           createWallet: "wallet/create",

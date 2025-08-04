@@ -354,7 +354,7 @@ export default function CreateDeposit() {
       ) {
 
         if (
-          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
+          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
             tableItemData?.[0]?.isFullAmountApplicable === true &&
             Number(tableItemData?.[0]?.netValue?.toFixed(2)) *
             Number(tableItemData?.[0]?.quantity) ===
@@ -364,7 +364,7 @@ export default function CreateDeposit() {
           tableItemData?.[0]?.itemType === "service" ||
           tableItemData?.[0]?.itemType === "custom" ||
           tableItemData?.[0]?.itemType === "consultation" ||
-          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
+          ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
             tableItemData?.[0]?.isFullAmountApplicable !== true)
         ) {
           if (
@@ -578,7 +578,7 @@ export default function CreateDeposit() {
     let convertDepositToOrder = null;
     if (
       (convertToOrder?.length === 0 &&
-        (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE &&tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE)) ||
+        (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE && tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE)) ||
       (convertToOrder?.length === 0 &&
         tableItemData?.[0]?.packageCategory ===
         Sku_Category?.MULTI_VISIT_PACKAGE)
@@ -618,7 +618,7 @@ export default function CreateDeposit() {
       orderSchemaFormat.supportedDocuments =
         depositSchemaFormat?.supportedDocuments;
 
-      if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE&&tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) {
+      if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE && tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.lineItems = convertToOrder;
         orderSchemaFormat.totalAmount = convertToOrder?.[0]?.netValue;
@@ -645,7 +645,7 @@ export default function CreateDeposit() {
           createOrder: orderSchemaFormat,
         };
       } else if (
-        (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
+        (tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) &&
         tableItemData?.[0]?.packageCategory !==
         Sku_Category?.MULTI_VISIT_PACKAGE
       ) {
@@ -748,7 +748,11 @@ export default function CreateDeposit() {
 
       const medexDeposit: any = await depositservice
         .getDepositsByDepositId(depositId)
-      // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
+
+      const updateTransactionKey: any = await depositservice
+        .updateTransactionKey(depositId);
+      convertDepositToOrder.createOrder.DepositTransactionKey = updateTransactionKey?.data?.depositData?.DepositTransactionKey;
+
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
         depositservice.depositToOrder(convertDepositToOrder).then((res) => {
           let orderId: any = res?.data?.data?.orderId;
@@ -820,7 +824,7 @@ export default function CreateDeposit() {
           setDisableCheckoutBtn={setDisableCheckoutBtn}
           partialAmount={partialAmount}
         />
-        <BillCustomerInfo customerDetails={apiSchemaData} />    
+        <BillCustomerInfo customerDetails={apiSchemaData} />
         <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
         <BillAddItem
           apiData={apiSchemaData}
