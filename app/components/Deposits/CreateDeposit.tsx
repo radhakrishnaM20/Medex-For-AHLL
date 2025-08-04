@@ -788,7 +788,11 @@ export default function CreateDeposit() {
 
       const medexDeposit: any = await depositservice
         .getDepositsByDepositId(depositId)
-      // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
+
+      const updateTransactionKey: any = await depositservice
+        .updateTransactionKey(depositId);
+      convertDepositToOrder.createOrder.DepositTransactionKey = updateTransactionKey?.data?.depositData?.DepositTransactionKey;
+
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
         depositservice.depositToOrder(convertDepositToOrder).then((res) => {
           let orderId: any = res?.data?.data?.orderId;
@@ -849,51 +853,27 @@ export default function CreateDeposit() {
       <Modal onClose={() => setOpenModal(false)} show={openModal} />
 
       <div className="overflow-y-scroll w-full h-screen">
-        <div className="sticky top-0 pb-2 bg-white border-b" style={{ zIndex: 7 }}>
-          <BillActionCenter
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            updateHandler={updateHandler}
-            partialAmountChange={partialAmountChange}
-            hidecancel={hidecancel}
-            setHideCancel={setHideCancel}
-            tableItemData={tableItemData}
-            createPaymentOrder={createPaymentOrder}
-            loading={loading}
-            setLoading={setLoading}
-            updateDepositToOrder={updateDepositToOrder}
-            checkBoxDisable={checkBoxDisable}
-            disableButton={disableButton}
-            setDisableButton={setDisableButton}
-            disableCheckoutBtn={disableCheckoutBtn}
-            setDisableCheckoutBtn={setDisableCheckoutBtn}
-            partialAmount={partialAmount}
-          />
-          <div
-            className={`px-2 grid gap-1 ${
-              apiSchemaData?.employerInfo?.employerId
-                ? "grid-cols-1"
-                : "grid-cols-1"
-            }`}
-          >
-            {/* Customer */}
-            <Collapse
-              defaultActiveKey={["1"]}
-              className="mt-1 customCollapse"
-            >
-              <Panel
-                header={renderHeader(apiSchemaData)}
-                key="1"
-                className="bg-white"
-              >
-                <BillCustomerInfo customerDetails={apiSchemaData} />
-              </Panel>
-            </Collapse>
-          </div>
-        </div>
-        <div className="px-2">
-          <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-        </div>
+        <BillActionCenter
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          updateHandler={updateHandler}
+          partialAmountChange={partialAmountChange}
+          hidecancel={hidecancel}
+          setHideCancel={setHideCancel}
+          tableItemData={tableItemData}
+          createPaymentOrder={createPaymentOrder}
+          loading={loading}
+          setLoading={setLoading}
+          updateDepositToOrder={updateDepositToOrder}
+          checkBoxDisable={checkBoxDisable}
+          disableButton={disableButton}
+          setDisableButton={setDisableButton}
+          disableCheckoutBtn={disableCheckoutBtn}
+          setDisableCheckoutBtn={setDisableCheckoutBtn}
+          partialAmount={partialAmount}
+        />
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
         <BillAddItem
           apiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}
