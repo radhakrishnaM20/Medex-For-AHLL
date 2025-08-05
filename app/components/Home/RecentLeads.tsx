@@ -39,12 +39,13 @@ const RecentLeads = () => {
             order?.metaInfo?.createdAt >= startTimeStamp
         );
         const top = filtered.sort();
+        let arr = [];
+        for (let i = 0; i < 6; i++) {
+          if (top[i]) arr.push(top[i]);
+        }
+        setLeadsData(arr);
       }
-      let arr = [];
-      for (let i = 0; i < 6; i++) {
-        if (top[i]) arr.push(top[i]);
-      }
-      setLeadsData(arr);
+     
     }
   };
 
@@ -91,7 +92,7 @@ const RecentLeads = () => {
           <div className="flow-root mt-3">
             <ul role="list" className="-my-5 divide-y divide-gray-200">
               {leadsData
-                ? leadsData.map((res: any, idx: any) => (
+                ? leadsData?.map((res: any, idx: any) => (
                   <li key={idx} className="py-4">
                     <div className="flex items-center space-x-4">
                       <div className="flex-1 items-center min-w-0">
