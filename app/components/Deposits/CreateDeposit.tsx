@@ -791,7 +791,7 @@ export default function CreateDeposit() {
 
       const updateTransactionKey: any = await depositservice
         .updateTransactionKey(depositId);
-      convertDepositToOrder.createOrder.DepositTransactionKey = updateTransactionKey?.data?.depositData?.DepositTransactionKey;
+      convertDepositToOrder.createOrder.depositTransactionKey = updateTransactionKey?.data?.depositData?.depositTransactionKey;
 
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
         depositservice.depositToOrder(convertDepositToOrder).then((res) => {
