@@ -383,6 +383,7 @@ class CONFIG {
           getDepositHistories: "deposits/getDepositHistories",
           updateReferralInfo: 'deposits/updateReferralInfo',
           updateCheckoutIdByDepositId: "deposits/updateCheckoutIdByDepositId",
+          updateTransactionKey: 'deposits/updateTransactionKey'
         },
         walletApi: {
           createWallet: "wallet/create",

@@ -12,7 +12,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
     }
   }, [customerDetails?.customerInfo]);
 
-  console.log(customerDetails?.customerInfo?.appUserInfo?.dob,customerDetails?.customerInfo?.appUserInfo?.dobInEpoch)
+  console.log(customerDetails?.customerInfo,"customerDetails?.customerInfocustomerDetails?.customerInfo");
 
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
@@ -132,8 +132,8 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           className="text-gray-700 font-semibold"
           label="Age/ Gender"
         >
-          {customerDetails?.customerInfo?.appUserInfo?.dobInEpoch
-            ? calculateAgeByDOB(customerDetails?.customerInfo?.appUserInfo?.dobInEpoch)
+          {customerDetails?.customerInfo?.dobInEpoch
+            ? calculateAgeByDOB(customerDetails?.customerInfo?.dobInEpoch)
             : dobInEpochToAge(customerDetails?.customerInfo?.dob)}
           /&nbsp;
           {customerDetails?.customerInfo?.gender}

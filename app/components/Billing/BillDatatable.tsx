@@ -263,11 +263,12 @@ const BillDataTable = () => {
       title: "UHID",
       dataIndex: "prismUHID",
       key: "prismUHID",
+      width: 180,
       render: (value: any, record: any, index: number) => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-32 underline text-blue-500 cursor-pointer"
+            className="w-max underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>

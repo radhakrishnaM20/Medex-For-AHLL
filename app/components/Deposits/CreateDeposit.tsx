@@ -788,7 +788,11 @@ export default function CreateDeposit() {
 
       const medexDeposit: any = await depositservice
         .getDepositsByDepositId(depositId)
-      // console.log(medexDeposit?.data?.depositData?.metaInfo?.updatedAt, apiSchemaData?.metaInfo?.updatedAt,"apiSchemaData?.metaInfo?.updatedAt")
+
+      const updateTransactionKey: any = await depositservice
+        .updateTransactionKey(depositId);
+      convertDepositToOrder.createOrder.DepositTransactionKey = updateTransactionKey?.data?.depositData?.DepositTransactionKey;
+
       if (medexDeposit?.data?.depositData?.metaInfo?.updatedAt === apiSchemaData?.metaInfo?.updatedAt) {
         depositservice.depositToOrder(convertDepositToOrder).then((res) => {
           let orderId: any = res?.data?.data?.orderId;
@@ -868,31 +872,8 @@ export default function CreateDeposit() {
           setDisableCheckoutBtn={setDisableCheckoutBtn}
           partialAmount={partialAmount}
         />
-        {/* <BillCustomerInfo customerDetails={apiSchemaData} /> */}
-        <div
-          className={`px-2 grid gap-1 ${
-            apiSchemaData?.employerInfo?.employerId
-              ? "grid-cols-1"
-              : "grid-cols-1"
-          }`}
-        >
-          {/* Customer */}
-          <Collapse
-            defaultActiveKey={["1"]}
-            className="mt-1 customCollapse"
-          >
-            <Panel
-              header={renderHeader(apiSchemaData)}
-              key="1"
-              className="bg-white"
-            >
-              <BillCustomerInfo customerDetails={apiSchemaData} />
-            </Panel>
-          </Collapse>
-        </div>
-        <div className="px-2">
-          <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
-        </div>
+        <BillCustomerInfo customerDetails={apiSchemaData} />
+        <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
         <BillAddItem
           apiData={apiSchemaData}
           setApiSchemaData={setApiSchemaData}

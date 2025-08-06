@@ -151,11 +151,11 @@ const CardiologyPdf = ({
       >
         <div id="data">
           <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full" style={{ paddingBottom: "4px"}}>
+            <div className="radioheader1 w-full" style={{ paddingBottom: "4px" }}>
               <div style={{ height: "230px" }} className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
                 {status === undefined || status === "true" ? (
                   <img style={{ height: "60px" }} className="w-full print:w-[49rem]" src={headerPref} />
-                ) : <div style={{ height: "60px" }}></div> }
+                ) : <div style={{ height: "60px" }}></div>}
                 {/* Single Card Container */}
                 <div style={{ height: '150px' }} className="border border-gray-300 rounded p-2 w-full max-h-[175px]">
                   <div className="w-full flex justify-between">
@@ -197,7 +197,7 @@ const CardiologyPdf = ({
                         [
                           "UHID",
                           cardiologyData?.customerInfo?.appUserDisplayId ||
-                            "--",
+                          "--",
                         ],
                         [
                           "OP Visit No.",
@@ -207,10 +207,10 @@ const CardiologyPdf = ({
                           "Printed On",
                           cardiologyData?.reportNotes?.length
                             ? formatDateIST(
-                                cardiologyData.reportNotes[
-                                  cardiologyData.reportNotes.length - 1
-                                ].updatedAt
-                              )
+                              cardiologyData.reportNotes[
+                                cardiologyData.reportNotes.length - 1
+                              ].updatedAt
+                            )
                             : "--",
                         ],
                       ].map(([label, value]) => (
@@ -263,16 +263,16 @@ const CardiologyPdf = ({
                       {/* Employer Id if corporate */}
                       {cardiologyData?.orderInfo?.orderType ===
                         OrderType?.CORPORATE_AGREEMENT && (
-                        <div className="flex w-full text-sm items-center">
-                          <div className="w-5/12 text-sm text-left font-semibold">
-                            Employer Id
+                          <div className="flex w-full text-sm items-center">
+                            <div className="w-5/12 text-sm text-left font-semibold">
+                              Employer Id
+                            </div>
+                            <div className="w-1/12 text-sm text-left">:</div>
+                            <div className="w-6/12 text-sm text-left break-words -ml-4">
+                              {cardiologyData?.employerInfo?.employeeId || "--"}
+                            </div>
                           </div>
-                          <div className="w-1/12 text-sm text-left">:</div>
-                          <div className="w-6/12 text-sm text-left break-words -ml-4">
-                            {cardiologyData?.employerInfo?.employeeId || "--"}
-                          </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   </div>
                 </div>
@@ -280,7 +280,7 @@ const CardiologyPdf = ({
                 <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
                   <div className="border border-black"></div>
                   {cardiologyData?.serviceType ===
-                  "AHLL_CARDIOLOGY_CONSULTATION" ? (
+                    "AHLL_CARDIOLOGY_CONSULTATION" ? (
                     <h3 className="font-bold text-base">
                       DEPARTMENT OF CARDIOLOGY
                     </h3>
@@ -373,7 +373,8 @@ const CardiologyPdf = ({
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div>Cardiology</div>
+                    <div>{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
+                      ? getEmrDoctorInfoFromEMR?.specialization : "Cardiology"}</div>
                   </td>
                 </tr>
               </tbody>
@@ -386,7 +387,7 @@ const CardiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
+              {status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />

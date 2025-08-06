@@ -319,12 +319,12 @@ const OrderDiscountPendingView = () => {
                 title={"Discount Amount:"}
                 prefix={"₹"}
                 value={`${
-                  orderInfo?.discountInfo?.discountInfo.discount
+                  orderInfo?.discountInfo?.discountInfo?.discount
                 }`}
               /> : <Statistic
                 title={"Discount Percentage:"}
                 value={`${
-                  orderInfo?.discountInfo?.discountInfo.discount
+                  orderInfo?.discountInfo?.discountInfo?.discount
                 }`}
                 suffix="%"
               />}

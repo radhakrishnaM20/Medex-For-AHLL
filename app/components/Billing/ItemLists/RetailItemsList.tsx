@@ -322,6 +322,7 @@ const RetailItemsList = ({
   console.log(discountApprover,"discountApproverdiscountApproverdiscountApprover");
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {
+      debugger;
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
       if (
@@ -350,6 +351,17 @@ const RetailItemsList = ({
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
+      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.PERCENTAGE) {
+        let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+        tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+      }
+      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.RUPEE) {
+        let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+        let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+        tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+        tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+      }
+      console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
     setTableItemData([...tableItemData]);
     ApiData.discountInfo.approverInfo = {};
@@ -388,6 +400,17 @@ const RetailItemsList = ({
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity;
       }
+      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.PERCENTAGE) {
+        let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+        tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+      }
+      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.RUPEE) {
+        let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+        let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+        tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+        tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+      }
+      console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
 
     setTableItemData(tableData);
@@ -571,7 +594,7 @@ const RetailItemsList = ({
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
     // setAuthorityApproverForDiscretionary(()=>"");
-    //debugger;
+    debugger;
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
@@ -580,7 +603,7 @@ const RetailItemsList = ({
     if (isValid) {
       contest.serviceWiseAmount = val ? val : 0;
       if (val) {
-        if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount))) {
+        if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount)) * contest?.quantity) {
           setAlertMessage("value is exceeded then unit price");
           setAlertMessageStatus(true);
           contest.serviceWiseAmount = 0;
@@ -606,6 +629,7 @@ const RetailItemsList = ({
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
             ) {
+              debugger;
               if (items?.itemType === Sku_Type?.REGISTRATION) {
                 if (items?.isWaivedOff === true) {
                   let objCalculatePercentage: number = 100;
@@ -649,7 +673,7 @@ const RetailItemsList = ({
                 }
               }
               else {
-                let objCalculatePercentage: number = Number(Number(val) / (Number(truncateToDecimals(Number(contest?.unitPrice), 2)) + Number(truncateToDecimals(Number(contest?.taxAmount), 2)))) * Number(100);
+                let objCalculatePercentage: number = Number(Number(val) / Number(contest?.netValue)) * Number(100);
                 if (objCalculatePercentage > 100) {
                   objCalculatePercentage = 100;
                 }
@@ -894,7 +918,7 @@ const RetailItemsList = ({
               }
               else {
                 // debugger;
-                let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+                let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.netValue));
 
                 let discountInfo: any = {
                   isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -943,7 +967,7 @@ const RetailItemsList = ({
               items.discountInfo = discountInfo;
             }
             else {
-              let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+              let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.netValue));
 
               let discountInfo: any = {
                 isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -1729,20 +1753,20 @@ const RetailItemsList = ({
                               {
                                 serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ?
                                   <>
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.discountInfo?.isDiscountApplicable ||
-                                    (contest?.discountInfo?.discount > 0 &&
-                                      contest?.discountInfo?.discountType) ? (
-                                    <div className="flex">
-                                      <p>
-                                        {truncateToDecimals(Number(contest?.serviceWiseAmount?contest?.serviceWiseAmount:0), 2)}{"₹"}
-                                      </p>
-                                    </div>
-                                  ) : (
-                                    "Not Applicable"
-                                  )}
-                                </td>
-                                 </> : null
+                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      {contest?.discountInfo?.isDiscountApplicable ||
+                                        (contest?.discountInfo?.discount > 0 &&
+                                          contest?.discountInfo?.discountType) ? (
+                                        <div className="flex">
+                                          <p>
+                                            {truncateToDecimals(Number(contest?.serviceWiseAmount ? contest?.serviceWiseAmount : 0), 2)}{"₹"}
+                                          </p>
+                                        </div>
+                                      ) : (
+                                        "Not Applicable"
+                                      )}
+                                    </td>
+                                  </> : null
                               }
                             </>
                           }
@@ -1848,7 +1872,10 @@ const RetailItemsList = ({
 
                           {
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {truncateToDecimals(Number(contest?.totalAfterDiscount), 2)
+                              {
+                                isFloat(Number(contest?.totalAfterDiscount))
+                                  ? Number(contest?.totalAfterDiscount?.toFixed(2))
+                                  : Number(contest?.totalAfterDiscount?.toFixed(2)) + ".00"
                               }
                             </td>
                           }

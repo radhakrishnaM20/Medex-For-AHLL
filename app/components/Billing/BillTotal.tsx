@@ -1632,8 +1632,13 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
 
-                  {truncateToFixed(Number(totalBillAmount), 2)
-                  }
+                  {/* {truncateToFixed(Number(totalBillAmount?totalBillAmount:0), 2)} */}
+                  {totalBillAmount >= 0
+                    ? isFloat(Number(totalBillAmount))
+                    ? Number(totalBillAmount?.toFixed(2))
+                    : Number(totalBillAmount?.toFixed(2)) + ".00"
+                    : "--"}
+                  
                 </div>
               </dd>
             </div>
@@ -1645,7 +1650,7 @@ const BillTotal = ({
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
-                  {truncateToFixed(Number(sponsorshipTotalAmount), 2)
+                  {truncateToDecimals(Number(sponsorshipTotalAmount), 2)
                   }
                 </div>
               </dd>
@@ -1659,7 +1664,9 @@ const BillTotal = ({
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
                   {totalAfterDiscount >= 0
-                    ? truncateToFixed(Number(totalAfterDiscount), 2)
+                    ? isFloat(Number(totalAfterDiscount))
+                    ? Number(totalAfterDiscount?.toFixed(2))
+                    : Number(totalAfterDiscount?.toFixed(2)) + ".00"
                     : "--"}
                 </div>
               </dd>
@@ -1746,7 +1753,9 @@ const BillTotal = ({
                 {
                   tableItemData?.length === 0 ? "0.00" :
                     Number(totalDueAmount) >= 0
-                      ? truncateToFixed(Number(totalDueAmount), 2)
+                      ? isFloat(Number(totalDueAmount))
+                      ? Number(totalDueAmount?.toFixed(2))
+                      : Number(totalDueAmount?.toFixed(2)) + ".00"
                       : totalDueAmount + ".00"
                   // apiSchemaData?.valueTransferInfo?.dueAmount > 0
                   //   ? isFloat(apiSchemaData?.valueTransferInfo?.dueAmount)
@@ -1812,7 +1821,7 @@ const BillTotal = ({
             {refundOnCancel > 0 ? (
               <div className="px-4 py-5 sm:p-6">
                 <dt className="text-base font-normal text-gray-900">
-                  Refunded Amount
+                 Total Refunded Amount
                 </dt>
                 <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                   <div className="flex items-baseline text-2xl font-semibold">

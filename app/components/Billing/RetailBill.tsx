@@ -74,7 +74,7 @@ const BillActionCenter = dynamic(() => import('./BillActionCenter'), {
   loading: () => {
     return setTimeout(() => {
       (<p className="text-red-400">Action buttons are loading.Please wait...</p>)
-    }, 2000);
+    }, 1000);
   },
   ssr: false
 });
@@ -1473,7 +1473,7 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
-
+    debugger;
     if (
       (tempApiSchemaData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount || tempApiSchemaData?.discountInfo?.planCategory ===
@@ -2127,7 +2127,7 @@ const RetailBill = () => {
       setpartialAmount(apiSchemaData?.totalAfterDiscount);
     }
   };
-  
+
   // pit-fall
   const [creditNoteId, setCreditNoteId] = useState<any>();
   const getCreditNoteByPatientId = async () => {
@@ -2136,7 +2136,7 @@ const RetailBill = () => {
         router?.query?.orderId,
         localStorage.getItem('exchangeToken')
       );
-  
+
       creditnote?.data?.CreditNote?.map((creditNoteData: any) => {
         if (router?.query?.orderId === creditNoteData?.orderId) {
           setCreditNoteId(creditNoteData?.creditNoteId);
@@ -2450,42 +2450,42 @@ const RetailBill = () => {
 
   return (
     <>
-        <DailogBox
-          open={open}
-          setOpen={setOpen}
-          titleDataValue={titleDataValue}
+      <DailogBox
+        open={open}
+        setOpen={setOpen}
+        titleDataValue={titleDataValue}
+      />
+      {alertMessageStatus && (
+        <QantityPopup
+          quantity={quantity}
+          tableItemData={tableItemData}
+          setTableItemData={setTableItemData}
+          open={alertMessageStatus}
+          setOpen={setAlertMessageStatus}
+          message={alertMessage}
         />
-        {alertMessageStatus && (
-          <QantityPopup
-            quantity={quantity}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            open={alertMessageStatus}
-            setOpen={setAlertMessageStatus}
-            message={alertMessage}
-          />
-        )}
-        {alertMessageForDiscount && (
-          <AlertMesseages
-            open={alertMessageStatusForDisocunt}
-            setOpen={setAlertMessageStatusForDisocunt}
-            message={alertMessageForDiscount}
-          />
-        )}
-        <DownloadPopupEstimate
-          orderID={estimateOrderId}
-          open={showPopupEstimate}
-          setOpen={setShowPopupEstimate}
-          printEstimate={printEstimate}
-          setPrintEstimate={setPrintEstimate}
+      )}
+      {alertMessageForDiscount && (
+        <AlertMesseages
+          open={alertMessageStatusForDisocunt}
+          setOpen={setAlertMessageStatusForDisocunt}
+          message={alertMessageForDiscount}
         />
-        <CreditNotePopup
-          creditNoteID={creditNoteId}
-          open={creditNotePopup}
-          setOpen={setCreditNotePopup}
-        />
+      )}
+      <DownloadPopupEstimate
+        orderID={estimateOrderId}
+        open={showPopupEstimate}
+        setOpen={setShowPopupEstimate}
+        printEstimate={printEstimate}
+        setPrintEstimate={setPrintEstimate}
+      />
+      <CreditNotePopup
+        creditNoteID={creditNoteId}
+        open={creditNotePopup}
+        setOpen={setCreditNotePopup}
+      />
       <div className="flex flex-col bg-white shadow-md rounded-md h-max" style={{ height: "calc(100vh - 20px)" }}>
-        <div className="sticky top-2 p-2 pb-2 z-10 bg-white border-b">
+        <div className="sticky top-0 p-2 pb-2 bg-white border-b" style={{ zIndex: 7 }}>
           {
             showActionCenter && shown &&
             <Suspense fallback={<Loader />}>
@@ -2550,43 +2550,42 @@ const RetailBill = () => {
             </Suspense>
           }
 
-        <div
-          className={`grid gap-1 ${
-            apiSchemaData?.employerInfo?.employerId
-              ? "grid-cols-1"
-              : "grid-cols-1"
-          }`}
-        >
-          {/* Customer */}
-          <Collapse
-            defaultActiveKey={["0"]}
-            className="mt-1 customCollapse"
+          <div
+            className={`grid gap-1 ${apiSchemaData?.employerInfo?.employerId
+                ? "grid-cols-1"
+                : "grid-cols-1"
+              }`}
           >
-            <Panel
-              header={renderHeader(apiSchemaData)}
-              key="1"
-              className="bg-white"
-            >
-              <BillCustomerInfo customerDetails={apiSchemaData} />
-            </Panel>
-          </Collapse>
-
-          {/* Sponsor (only if present) */}
-          {apiSchemaData?.employerInfo?.employerId ? (
+            {/* Customer */}
             <Collapse
               defaultActiveKey={["0"]}
-              className="mb-1 customCollapse sponsorInfo"
+              className="mt-1 customCollapse"
             >
               <Panel
-                header={renderSponsorInfo()}
+                header={renderHeader(apiSchemaData)}
                 key="1"
                 className="bg-white"
               >
-                <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+                <BillCustomerInfo customerDetails={apiSchemaData} />
               </Panel>
             </Collapse>
-          ) : null}
-        </div>
+
+            {/* Sponsor (only if present) */}
+            {apiSchemaData?.employerInfo?.employerId ? (
+              <Collapse
+                defaultActiveKey={["0"]}
+                className="mb-1 customCollapse sponsorInfo"
+              >
+                <Panel
+                  header={renderSponsorInfo()}
+                  key="1"
+                  className="bg-white"
+                >
+                  <BillSponsorInfo sponsorInfo={apiSchemaData?.employerInfo} />
+                </Panel>
+              </Collapse>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-col p-2">
