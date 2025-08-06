@@ -761,25 +761,25 @@ function RetailValueTransferBillInfo({
     // below code is commented due to not apply below discount types while doing value tranfer
     
     //#region 
-    // if (apiData?.discountInfo?.planCategory ===
-    //   DiscountApplyingAs.DiscretionaryDiscount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+    if (apiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.DiscretionaryDiscount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
 
-    //   lineItemsSchema.taxAfterDiscount = Number(Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100)));
-    //   lineItemsSchema.priceAfterDiscount = Number(Number((Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100))));
-    //   let objdiscountAmount = (Number(apiData?.discountInfo?.discountInfo?.discountValue) / 100);
-    //   objdiscountAmount = Number(lineItemsSchema?.totalAfterDiscount) * Number(objdiscountAmount);
-    //   lineItemsSchema.totalAfterDiscount = Number(Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(objdiscountAmount))));
-    //   lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
-    // }
-    // if (apiData?.discountInfo?.planCategory ===
-    //   DiscountApplyingAs.ServiceWise_Discount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
-    //   console.log(lineItemsSchema, apiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
+      lineItemsSchema.taxAfterDiscount = Number(Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100)));
+      lineItemsSchema.priceAfterDiscount = Number(Number((Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100))));
+      let objdiscountAmount = (Number(apiData?.discountInfo?.discountInfo?.discountValue) / 100);
+      objdiscountAmount = Number(lineItemsSchema?.totalAfterDiscount) * Number(objdiscountAmount);
+      lineItemsSchema.totalAfterDiscount = Number(Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(objdiscountAmount))));
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
+    }
+    if (apiData?.discountInfo?.planCategory ===
+      DiscountApplyingAs.ServiceWise_Discount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      console.log(lineItemsSchema, apiData?.discountInfo?.discountInfo?.discountValue, "without discount plan");
 
-    //   lineItemsSchema.taxAfterDiscount = Number((Number((Number(taxAmount)) * (100 - Number(lineItemsSchema?.discountInfo?.discount))) / 100));
-    //   lineItemsSchema.priceAfterDiscount = Number(Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100));
-    //   lineItemsSchema.totalAfterDiscount = Number((Number(lineItemsSchema?.totalAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100)));
-    //   lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
-    // }
+      lineItemsSchema.taxAfterDiscount = Number((Number((Number(taxAmount)) * (100 - Number(lineItemsSchema?.discountInfo?.discount))) / 100));
+      lineItemsSchema.priceAfterDiscount = Number(Number(lineItemsSchema?.priceAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100));
+      lineItemsSchema.totalAfterDiscount = Number((Number(lineItemsSchema?.totalAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100)));
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
+    }
     //#endregion
 
     lineItemsSchema.taxAmounts = taxAmounts;

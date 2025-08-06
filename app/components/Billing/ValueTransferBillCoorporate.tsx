@@ -647,22 +647,22 @@ const ValueTransferBillInfo = ({
     
     //#region 
     
-    // if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+    if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
 
-    //   lineItemsSchema.taxAfterDiscount = Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100));
-    //   lineItemsSchema.sponsorTaxAmount = Number(Number((taxAmount * lineItemsSchema?.sponsorshipInfo?.sponsorship) / 100));
-    //   lineItemsSchema.sponsorshipAmount = Number(Number((Number(lineItemsSchema?.netValue) * Number(lineItemsSchema?.sponsorshipInfo?.sponsorship / 100))));
-    //   lineItemsSchema.priceAfterDiscount = Number(((Number(lineItemsSchema?.netValue)) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100)));
-    //   // data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data.sponsorTaxAmount);
-    //   lineItemsSchema.totalAfterDiscount = (Number(lineItemsSchema.priceAfterDiscount) * (100 - Number(lineItemsSchema?.sponsorshipInfo?.sponsorship)) / 100) + Number(lineItemsSchema?.sponsorshipAmount);
-    //   lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(lineItemsSchema?.sponsorshipAmount)));
-    // }
-    // else if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
-    //   data.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100));
-    //   data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100)));
-    //   data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100))));
-    //   data.customerAmount = Number((Number(data?.totalAfterDiscount)));
-    // }
+      lineItemsSchema.taxAfterDiscount = Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100));
+      lineItemsSchema.sponsorTaxAmount = Number(Number((taxAmount * lineItemsSchema?.sponsorshipInfo?.sponsorship) / 100));
+      lineItemsSchema.sponsorshipAmount = Number(Number((Number(lineItemsSchema?.netValue) * Number(lineItemsSchema?.sponsorshipInfo?.sponsorship / 100))));
+      lineItemsSchema.priceAfterDiscount = Number(((Number(lineItemsSchema?.netValue)) * Number((100 - apiData?.discountInfo?.discountInfo?.discountValue) / 100)));
+      // data.priceAfterDiscount = Number(data.priceAfterDiscount) - Number(data.sponsorTaxAmount);
+      lineItemsSchema.totalAfterDiscount = (Number(lineItemsSchema.priceAfterDiscount) * (100 - Number(lineItemsSchema?.sponsorshipInfo?.sponsorship)) / 100) + Number(lineItemsSchema?.sponsorshipAmount);
+      lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount) - Number(lineItemsSchema?.sponsorshipAmount)));
+    }
+    else if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
+      data.taxAfterDiscount = Number(Number(Number((Number(taxAmount)) * (100 - Number(data?.discountInfo?.discount))) / 100));
+      data.priceAfterDiscount = Number((Number(data?.priceAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100)));
+      data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100))));
+      data.customerAmount = Number((Number(data?.totalAfterDiscount)));
+    }
 
     //#endregion
 
