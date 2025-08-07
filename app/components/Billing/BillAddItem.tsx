@@ -165,7 +165,7 @@ const BillAddItem = ({
       // debugger;
       let skusList: any[] = [...result?.data?.skus];
       let skuList: any[] = skusList.map((item: any) => {
-        return { ...item, value: item?.sku?.skuId, label: item?.sku?.skuName, rateCardId: item?.rateCardId };
+        return { ...item, value: `${item?.sku?.skuId ?? ''}~${item?.rateCardId ?? ''}`, label: item?.sku?.skuName };
       });
       setSearchItemsList((prev: any) => [...skuList]);
       return [...skuList];
@@ -193,8 +193,9 @@ const BillAddItem = ({
     try {
       // console.log(value, "addItemToLineitem");
       // debugger;
+      const parts = value?.value?.split('~') ?? []
       const skuInfo: any = searchItemsList.find(
-        (item: any) => item.sku?.skuId === value.value
+        (item: any) => item?.sku?.skuId === parts[0] &&item?.rateCardId===parts[1]
       );
       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
         skuInfo?.rateCardId,

@@ -243,8 +243,10 @@ const BillAddItem = ({
   // };
 
   const addFilteredItems = async (val: any) => {
+
+    const parts = val?.value?.split('~') ?? [];
     const skuInfo: any = searchItemsList.find(
-      (item: any) => item.sku?.skuId === val.value
+      (item: any) => item?.sku?.skuId === parts[0] && item?.rateCardId === parts[1]
     );
     const skuData: any = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
       skuInfo?.rateCardId,
@@ -404,9 +406,12 @@ const BillAddItem = ({
           careProviderInfo: careProviderInfo,
           packageCategory: items?.sku?.packageCategory,
           status: LineItemStatus?.CREATED,
-
+          rateCardInfo: {
+            rateCardId: items?.rateCardId,
+            rateCardName: items?.rateCardName,
+          },
         };
-
+        debugger;
         setApiSchemaData(apiData);
         tableItemData.push(lineItem);
       }
@@ -517,7 +522,7 @@ const BillAddItem = ({
       let result: any = await ratecardService.rateCardSkuByText(payload);
       let skusList: any[] = [...result?.data?.skus];
       let skuList: any[] = skusList.map((item: any) => {
-        return { ...item, value: item?.sku?.skuId, label: item?.sku?.skuName };
+        return { ...item, value: `${item?.sku?.skuId ?? ''}~${item?.rateCardId ?? ''}`, label: item?.sku?.skuName };
       });
       setSearchItemsList((prev: any) => [...skuList]);
       return [...skuList];
