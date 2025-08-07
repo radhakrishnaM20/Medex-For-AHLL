@@ -163,7 +163,7 @@ function ApplyDiscount({
 
   console.log(apiSchemaData?.discountInfo, discretionaryDiscountable, selectedDiscountType, "apiSchemaData?.discountInfo1111-111");
   useEffect(() => {
-    debugger;
+    // debugger;
     setSelectedDiscountType(() => apiSchemaData?.discountInfo?.planCategory ? apiSchemaData?.discountInfo?.planCategory : selectedDiscountType);
     setDiscretionaryPercentage(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue ? apiSchemaData?.discountInfo?.discountInfo?.discountValue : discretionaryPercentage));
     if (apiSchemaData?.discountInfo?.approverInfo) {
@@ -551,7 +551,7 @@ function ApplyDiscount({
     setDiscountInfo(() => { });
     if (clearType === true) {
       setSelectedDiscountType(() => "");
-      setServiceWiseDiscount((serviceWiseDiscount: any) => ({ ...serviceWiseDiscount, serviceWiseType: "", discountMode: 0 }))
+      setServiceWiseDiscount((serviceWiseDiscount: any) => ({ ...serviceWiseDiscount, serviceWiseType: "", discountMode: "" }))
     }
 
     setDiscountApprover()
@@ -812,7 +812,7 @@ function ApplyDiscount({
   };
 
 
-  const getApprovers = async () => {
+  const getApprovers = async (objBoolean:boolean) => {
 
     setIsDiscountCleared(() => false)
     setDiscountApprover(() => { });
@@ -824,7 +824,7 @@ function ApplyDiscount({
     let objPerntg = 0;
     if ((serviceWiseDiscount?.serviceWiseType === DiscountApplyingAs?.DiscretionaryDiscount && serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase())
       || (apiSchemaData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiSchemaData?.discountInfo?.discountInfo?.discountType?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase())) {
-      debugger;
+      // debugger;
       if (apiSchemaData?.orderType === MedexOrderType?.RETAIL) {
 
         // if (apiSchemaData?.discountInfo?.discountInfo?.discountValue) {
@@ -848,7 +848,7 @@ function ApplyDiscount({
         }
         let objValue = Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0);
         console.log(objValue, Number(truncateToFixed(Number(activeLineItemsSum), 4)), (isRegWaveOff === true ? Number(regWaive) : 0), Number(discretionaryDiscountable), "Number(discretionaryDiscountable)Number(discretionaryDiscountable)")
-        if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE) {
+        if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE && objBoolean!==true) {
           setDiscretionaryPercentage(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue));
           setDiscretionaryDiscountable(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue));
         } else {
@@ -936,7 +936,7 @@ function ApplyDiscount({
       //   };
       //   return;
       // }
-      debugger;
+      // debugger;
       setDiscretionaryPercentage(() => Number(discretionaryDiscountable));
       setDiscretionaryDiscountable(() => Number(discretionaryDiscountable));
     }
@@ -1003,7 +1003,7 @@ function ApplyDiscount({
       setDiscretionaryDiscountable(() => Number(objPerntg));
     }
 
-    debugger;
+    // debugger;
 
     let tempApproverListWithCount: any = [];
     const objApprovalList = await iamService.getApprovalAuthorityList(
@@ -1326,7 +1326,7 @@ function ApplyDiscount({
                     data-tip="Select Approvers"
                   >
                     <button
-                      onClick={() => getApprovers()}
+                      onClick={() => getApprovers(true)}
                       className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md"
                     >
                       <svg

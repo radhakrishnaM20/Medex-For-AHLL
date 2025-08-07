@@ -1473,7 +1473,7 @@ const RetailBill = () => {
 
   const updateOpenOrder = () => {
     let tempApiSchemaData = { ...apiSchemaData };
-    debugger;
+    // debugger;
     if (
       (tempApiSchemaData?.discountInfo?.planCategory ===
         DiscountApplyingAs.DiscretionaryDiscount || tempApiSchemaData?.discountInfo?.planCategory ===

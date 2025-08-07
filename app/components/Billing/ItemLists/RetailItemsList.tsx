@@ -321,7 +321,7 @@ const RetailItemsList = ({
 
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {
-      debugger;
+      // debugger;
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
       if (
@@ -350,15 +350,22 @@ const RetailItemsList = ({
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
-      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.PERCENTAGE) {
-        let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
-        tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
-      }
-      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.RUPEE) {
-        let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
-        let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
-        tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
-        tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+      // debugger;
+      if (serviceWiseDiscount?.serviceWiseType !== "" && serviceWiseDiscount?.serviceWiseType !== null && serviceWiseDiscount?.serviceWiseType !== undefined) {
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+          let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+          tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+        }
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+          let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+          let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+         if(tableItemData[idx]?.discountInfo?.discount){
+           tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+         }
+         if(tableItemData[idx]?.discountInfo?.discountRule?.discountValue){
+           tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+         }
+        }
       }
       console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
@@ -371,7 +378,7 @@ const RetailItemsList = ({
   };
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
-    debugger;
+    // debugger;
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
       if (tableData[idx].discountInfo.discountType == DiscountType.PERCENTAGE) {
@@ -398,15 +405,35 @@ const RetailItemsList = ({
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity;
       }
-      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.PERCENTAGE) {
-        let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
-        tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
-      }
-      if (serviceWiseDiscount?.discountMode?.toUpperCase() === DiscountType?.RUPEE) {
-        let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
-        let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
-        tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
-        tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+      if (serviceWiseDiscount?.serviceWiseType !== "" && serviceWiseDiscount?.serviceWiseType !== null && serviceWiseDiscount?.serviceWiseType !== undefined) {
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+          let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+          tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+        }
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+          let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+          if (Number((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity) < tableItemData[idx]?.serviceWiseAmount) {
+            tableItemData[idx].serviceWiseAmount = 0;
+            if(tableItemData[idx]?.discountInfo?.discountRule?.discountValue ){
+
+              tableItemData[idx].discountInfo.discountRule.discountValue = 0;
+            }
+            if(tableItemData[idx]?.discountInfo?.discount){
+
+              tableItemData[idx].discountInfo.discount=0;
+            }
+          }
+          else {
+            let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+           if(tableItemData[idx]?.discountInfo?.discount){
+            tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+           }
+            
+            if(tableItemData[idx]?.discountInfo?.discountRule?.discountValue){
+              tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+            }
+          }
+        }
       }
       console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
@@ -590,7 +617,7 @@ const RetailItemsList = ({
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
     // setAuthorityApproverForDiscretionary(()=>"");
-    debugger;
+    // debugger;
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
@@ -625,7 +652,7 @@ const RetailItemsList = ({
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
             ) {
-              debugger;
+              // debugger;
               if (items?.itemType === Sku_Type?.REGISTRATION) {
                 if (items?.isWaivedOff === true) {
                   let objCalculatePercentage: number = 100;
