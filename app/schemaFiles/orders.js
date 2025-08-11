@@ -21,6 +21,7 @@ export const ordersSchema = {
     email: "",
     phone: "",
     address: "",
+    reg_Date: ""
     // fdeFeedback:"",
   },
   facilityInfo: {
@@ -52,7 +53,7 @@ export const ordersSchema = {
     planId: '',
     planName: '',
     planCategory: '',
-    discountRules:[]
+    discountRules: []
   },
 
   employerInfo: {
@@ -161,8 +162,8 @@ export const ordersSchema = {
   remarks: "",
   taxAfterDiscount: 0.00,
   orderCancellationDays: 0,
-  depositId:null,
-  orderCategory:null
+  depositId: null,
+  orderCategory: null
 };
 
 

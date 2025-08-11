@@ -604,6 +604,7 @@ const BillAddItem = ({
           packageCategory: items?.sku?.packageCategory,
           isZenApplicable: items?.sku?.isZenApplicable,
         };
+        
         if (lineItemsSchema.isIncrementAllowed === true) {
           lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
         }

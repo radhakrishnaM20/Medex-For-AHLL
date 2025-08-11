@@ -110,7 +110,9 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
         (depositSchemaFormat.customerInfo.appUserInfo =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo),
-        (depositSchemaFormat.referralInfo.referralId = ""),
+        apiSchemaFormat.customerInfo.reg_Date =
+        medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.reg_Date;
+      (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),
         (depositSchemaFormat.referralInfo.clientId = ""),
         (depositSchemaFormat.referralInfo.referralTypeId = ""),
@@ -197,8 +199,9 @@ export default function CreateDeposit() {
               res?.data?.depositData?.customerInfo?.address),
             (depositSchemaFormat.customerInfo.appUserInfo =
               res?.data?.depositData?.customerInfo?.appUserInfo),
-            (depositSchemaFormat.referralInfo.referralId =
-              res?.data?.depositData?.referralInfo?.referralId),
+            depositSchemaFormat.customerInfo.reg_Date = res?.data?.depositData?.customerInfo?.reg_Date;
+          (depositSchemaFormat.referralInfo.referralId =
+            res?.data?.depositData?.referralInfo?.referralId),
             (depositSchemaFormat.referralInfo.referralType =
               res?.data?.depositData?.referralInfo?.referralType),
             (depositSchemaFormat.referralInfo.referralTypeId =
@@ -439,11 +442,11 @@ export default function CreateDeposit() {
                   if (!apiSchemaData?.checkoutId) {
                     checkoutService
                       .paymentCheckoutCreate(paymentOrderCreate)
-                      .then(async(res) => {
+                      .then(async (res) => {
                         if (res?.data?.status === "Success") {
                           apiSchemaData.checkoutId = res?.data?.checkoutId;
                           // router.reload(`window.location/?orderId=${apiSchemaData?.orderId}`);
-                         await depositservice
+                          await depositservice
                             .updateCheckoutIdByDepositId(
                               apiSchemaData?.depositId,
                               apiSchemaData?.checkoutId

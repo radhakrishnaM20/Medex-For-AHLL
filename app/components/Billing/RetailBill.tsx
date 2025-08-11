@@ -281,6 +281,9 @@ const RetailBill = () => {
         apiSchemaFormat.customerInfo.appUserInfo =
           medexOrder?.customerInfo?.appUserInfo;
 
+          apiSchemaFormat.customerInfo.reg_Date =
+          medexOrder?.customerInfo?.reg_Date;
+
         apiSchemaFormat.rateCardInfo.rateCardId =
           medexOrder?.rateCardInfo?.rateCardId;
         apiSchemaFormat.rateCardInfo.rateCardName =
@@ -562,6 +565,8 @@ const RetailBill = () => {
           getLead?.data?.lead?.customerInfo?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           getLead?.data?.lead?.customerInfo?.gender;
+          apiSchemaFormat.customerInfo.reg_Date =
+          getLead?.data?.lead?.customerInfo?.reg_Date;
         apiSchemaFormat.postBillDiscount = {};
         apiSchemaFormat.employerInfo.employerId =
           medexOrder?.data?.employerInfo?.employerId;
@@ -955,6 +960,8 @@ const RetailBill = () => {
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.dobInEpoch;
         apiSchemaFormat.customerInfo.gender =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.gender;
+          apiSchemaFormat.customerInfo.reg_Date =
+          medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.reg_Date;
 
         apiSchemaFormat.customerInfo.address =
           medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address ? medexOrder?.data?.ahllVisit?.patientDetails?.[0]?.address : null;

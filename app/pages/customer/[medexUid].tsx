@@ -419,6 +419,7 @@ export default function MedexUid() {
           appUserId: medexUser?.appUserId,//AppUserId,
           appUserDisplayId: medexUser?.appUserDisplayId,//AppUserDisplayId,
           appUserInfo: medexUser?.appUserInfo,
+          reg_Date:medexUser?.metaInfo?.createdAt,
         },
       ],
       orderType: flowName,
