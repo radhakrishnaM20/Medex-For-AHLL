@@ -643,6 +643,10 @@ const ValueTransferBillInfo = ({
     lineItemsSchema.taxAmounts = taxAmounts;
     lineItemsSchema.taxGroup = taxGroup;
 
+    // below code is commented due to not apply below discount types while doing value tranfer
+    
+    //#region 
+    
     if (apiData?.discountInfo?.planCategory === DiscountApplyingAs?.DiscretionaryDiscount && apiData?.discountInfo?.planName === DISCOUNT_TYPES?.DISCRETIONARY && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
 
       lineItemsSchema.taxAfterDiscount = Number(Number((Number(taxAmount) * (100 - Number(apiData?.discountInfo?.discountInfo?.discountValue))) / 100));
@@ -659,6 +663,8 @@ const ValueTransferBillInfo = ({
       data.totalAfterDiscount = Number(Number((Number(data?.totalAfterDiscount) * Number((100 - Number(data?.discountInfo?.discount)) / 100))));
       data.customerAmount = Number((Number(data?.totalAfterDiscount)));
     }
+
+    //#endregion
 
     setModifiedTableItemData([]);
 

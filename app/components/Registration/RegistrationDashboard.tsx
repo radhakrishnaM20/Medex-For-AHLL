@@ -2922,7 +2922,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     let dobDate: DateTime;
-
+    // debugger;
     // Handle DD/MM/YYYY string
     if (typeof dob === "string" && dob.includes("/")) {
       const [day, month, year] = dob.split("/").map(Number);
@@ -2986,7 +2986,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       resetState("Year(s) should not be more than 15.");
       return;
     }
-
+    // debugger;
     // Set values in state
     setAgeYear(yearAge);
     setAgeMonth(monthAge);

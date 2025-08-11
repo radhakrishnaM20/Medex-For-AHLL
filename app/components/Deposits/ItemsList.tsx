@@ -546,6 +546,8 @@ const ItemsList = ({
     setConvertToOrder([...convertToOrder]);
   };
 
+  console.log(tableItemData,"tableItemDatatableItemDatatableItemData");
+
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {
@@ -610,6 +612,12 @@ const ItemsList = ({
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       SKU Code
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                     RateCard Name
                     </th>
                     <th
                       scope="col"
@@ -701,11 +709,6 @@ const ItemsList = ({
                           <td className=" px-6 py-4 text-center  text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType?.RETAIL ? (
-                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
-                            </td>
-                          ) : null}
 
                           <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             <div>
@@ -725,7 +728,10 @@ const ItemsList = ({
                           <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             {contest?.itemCode}
                           </td>
-
+                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                              {contest?.rateCardInfo?.rateCardName}
+                            </td>
+                          
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
                             {contest?.group?.groupName}
                           </td>
