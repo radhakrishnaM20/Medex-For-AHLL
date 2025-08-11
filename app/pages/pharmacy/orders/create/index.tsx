@@ -29,7 +29,7 @@ const CreateOrderPage = () => {
             let result = await pharmacyUsersService.getAllProductsInFacility(decodedTokenInfo.facility.facilityId);
             if (result && result.length > 0) {
                 result = result?.map((item: any) => {
-                  return { key: item.item_id, label: item.item_name, value: item.item_id }
+                  return { key: item.item_id, label: item.item_name, value: item.item_code }
                 })
                 dispatch(addProductsAvailableInFacility(result));
             }
