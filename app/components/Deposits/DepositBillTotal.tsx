@@ -47,7 +47,8 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {truncateToFixed(Number(tableItemData?.[0]?.netValue),2)}
+
+                {tableItemData?.[0]?.netValue>0?truncateToFixed(Number(tableItemData?.[0]?.netValue),2):'0.00'}
                 {/* {tableItemData?.[0]?.netValue ?
                   isFloat(tableItemData?.[0]?.netValue)
                     ? Number(tableItemData?.[0]?.netValue?.toFixed(2))
@@ -153,7 +154,7 @@ export default function BillTotal({
                   INR
                 </span>
                 {apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? '0.00' :
-                truncateToFixed( Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount)),2)
+                apiSchemaData?.totalAmount ?truncateToFixed( Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount)),2): "0.00"
                   // apiSchemaData?.totalAmount ?
                   //   isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
                   //     ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
