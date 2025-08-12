@@ -25,7 +25,7 @@ export default function BillTotal({
       ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
       totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount: (Number(tableItemData?.[0]?.netValue))
     }))
-    setpartialAmount(() => truncateToFixed((Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)),2))
+    setpartialAmount(() => truncateToFixed((Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), 2))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
 
@@ -48,7 +48,7 @@ export default function BillTotal({
                   INR
                 </span>
 
-                {tableItemData?.[0]?.netValue>0?truncateToFixed(Number(tableItemData?.[0]?.netValue),2):'0.00'}
+                {tableItemData?.[0]?.netValue > 0 ? truncateToFixed(Number(tableItemData?.[0]?.netValue), 2) : '0.00'}
                 {/* {tableItemData?.[0]?.netValue ?
                   isFloat(tableItemData?.[0]?.netValue)
                     ? Number(tableItemData?.[0]?.netValue?.toFixed(2))
@@ -154,12 +154,12 @@ export default function BillTotal({
                   INR
                 </span>
                 {apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? '0.00' :
-                apiSchemaData?.totalAmount ?truncateToFixed( Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount)),2): "0.00"
+                  apiSchemaData?.totalAmount ? truncateToFixed(Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount)), 2) : "0.00"
                   // apiSchemaData?.totalAmount ?
                   //   isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
                   //     ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
                   //     : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"
-                      }
+                }
               </div>
             </dd>
           </div>

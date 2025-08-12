@@ -110,7 +110,7 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
         (depositSchemaFormat.customerInfo.appUserInfo =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo),
-          depositSchemaFormat.customerInfo.reg_Date =
+        depositSchemaFormat.customerInfo.reg_Date =
         medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.reg_Date;
       (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),
@@ -151,6 +151,8 @@ export default function CreateDeposit() {
       depositSchemaFormat.facilityInfo = {
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+        facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
       };
       // depositSchemaFormat.orderId = null
       if (getScopes?.length > 0) {
@@ -243,6 +245,10 @@ export default function CreateDeposit() {
             facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
             facilityName:
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+            facilityDisplayId:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+            facilityType:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityType,
           };
           depositSchemaFormat.paidAmount = res?.data?.depositData?.paidAmount;
           depositSchemaFormat.availableAmount =
@@ -253,7 +259,7 @@ export default function CreateDeposit() {
           depositSchemaFormat.refundedAmount = res?.data?.depositData?.amount;
           depositSchemaFormat.visitId = res?.data?.depositData?.visitId;
           depositSchemaFormat.metaInfo = res?.data?.depositData?.metaInfo;
-          depositSchemaFormat.checkoutId = res?.dta?.depositData?.checkoutId;
+          depositSchemaFormat.checkoutId = res?.data?.depositData?.checkoutId;
 
           // console.log(res?.data?.depositData?.totalAmount, Number((res?.data?.depositData?.paidAmount?.toFixed(2))), "res?.data?.depositData?.paidAmount")
           // depositSchemaFormat.metaInfo?.updatedBy = res?.data?.depositData?.metaInfo?.updatedBy;
@@ -660,7 +666,7 @@ export default function CreateDeposit() {
       orderSchemaFormat.orderType = MedexOrderType?.RETAIL;
       orderSchemaFormat.supportedDocuments =
         depositSchemaFormat?.supportedDocuments;
-
+      // debugger;
       if (tableItemData?.[0]?.itemType !== Sku_Type?.PACKAGE && tableItemData?.[0]?.itemType !== Sku_Type?.PROHEALTH_PACKAGE) {
         orderSchemaFormat.totalAfterDiscount = convertToOrder?.[0]?.netValue;
         orderSchemaFormat.lineItems = convertToOrder;
