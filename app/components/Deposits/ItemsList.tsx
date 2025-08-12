@@ -514,7 +514,7 @@ const ItemsList = ({
         sacNumber: content?.sacNumber,
 
         quantity: 1,
-        price: (Number(content?.price.toFixed(2))),
+        price: (Number(content?.price)),
 
         group: content?.group,
         subGroup: content?.subGroup,
@@ -526,14 +526,14 @@ const ItemsList = ({
         remarks: content?.remarks,
         sponsorshipAmount: content?.sponsorshipAmount,
 
-        taxAmount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
+        taxAmount: content?.taxAmount ? (Number(content?.taxAmount)) : 0,
 
-        taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
+        taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount)) : 0,
 
-        netValue: (Number(content?.netValue.toFixed(2))),
+        netValue: (Number(content?.netValue)),
 
         taxGroup: content?.taxGroup,
-        totalAfterDiscount: (Number(content?.netValue.toFixed(2))),
+        totalAfterDiscount: (Number(content?.netValue)),
         chargeHeadInfo: content?.chargeHeadInfo,
       };
 
