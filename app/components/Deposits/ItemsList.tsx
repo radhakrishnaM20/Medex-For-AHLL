@@ -273,7 +273,7 @@ const ItemsList = ({
             (lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice),
             (lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity),
             (lineItemSchemaFormat.price = (
-              Number(tableItemData?.[j]?.price.toFixed(2)) /
+              Number(tableItemData?.[j]?.price) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.group = tableItemData?.[j]?.group),
@@ -290,20 +290,20 @@ const ItemsList = ({
             (lineItemSchemaFormat.sponsorshipAmount =
               tableItemData?.[j]?.sponsorshipAmount),
             (lineItemSchemaFormat.taxAmount = (
-              Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
+              Number(tableItemData?.[j]?.taxAmount) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxAfterDiscount = (
-              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
+              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount) /
                 Number(tableItemData?.[j]?.quantity) : 0
             )),
             (lineItemSchemaFormat.netValue = (
-              Number(tableItemData?.[j]?.netValue.toFixed(2)) /
+              Number(tableItemData?.[j]?.netValue) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup),
             (lineItemSchemaFormat.totalAfterDiscount = (
-              Number(tableItemData?.[j]?.netValue.toFixed(2)) /
+              Number(tableItemData?.[j]?.netValue) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo
@@ -379,7 +379,7 @@ const ItemsList = ({
             schemaObject.inclusions = obj?.inclusions;
             schemaObject.unitPrice = obj?.skuPrice;
             schemaObject.quantity = obj?.skuQuantity;
-            schemaObject.price = (Number(obj?.skuPrice.toFixed(2)));
+            schemaObject.price = (Number(obj?.skuPrice));
             schemaObject.group = obj?.skuGroup;
             schemaObject.subGroup = obj?.skuSubGroup;
             schemaObject.chargeHeadInfo = obj?.chargeHeadInfo;
@@ -394,9 +394,9 @@ const ItemsList = ({
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = 0; //(Number(obj?.taxAmount?.toFixed(2)));
             schemaObject.taxAfterDiscount = 0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
-            schemaObject.netValue = Number(Number(obj?.skuPrice?.toFixed(2)));
+            schemaObject.netValue = Number(Number(obj?.skuPrice));
             schemaObject.taxGroup = obj?.taxGroup;
-            schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice.toFixed(2)));
+            schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice));
             schemaObject.consumedQuantity = ApiData?.convertedInfo
               ? objConsumedQty
               : obj?.consumedQuantity;
