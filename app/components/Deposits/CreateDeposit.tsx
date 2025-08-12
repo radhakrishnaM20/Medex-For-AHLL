@@ -110,7 +110,7 @@ export default function CreateDeposit() {
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.address),
         (depositSchemaFormat.customerInfo.appUserInfo =
           medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.appUserInfo),
-        apiSchemaFormat.customerInfo.reg_Date =
+          depositSchemaFormat.customerInfo.reg_Date =
         medexDeposit?.data?.ahllVisit?.patientDetails?.[0]?.reg_Date;
       (depositSchemaFormat.referralInfo.referralId = ""),
         (depositSchemaFormat.referralInfo.referralType = ""),

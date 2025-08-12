@@ -156,6 +156,7 @@ export const MapTemplates = () => {
   };
   // console.log(skuList, "skuListskuListskuListskuList");
   const selectedTestHandler = async (tests: any) => {
+    // debugger;
     setTestId({ ...testId, testId: tests?.skuId, testName: tests?.skuName });
     // let filter: any = {};
     // filter["testId"] = tests?.skuId;
@@ -164,6 +165,7 @@ export const MapTemplates = () => {
       tests?.skuId,
       departmentInfo?.departmentId
     );
+    // debugger;
 
     dataBindingSchema.departmentId =
       assignedTests?.data?.temlateForTest?.departmentInfo?.departmentId;
