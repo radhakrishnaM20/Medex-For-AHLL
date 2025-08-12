@@ -411,7 +411,7 @@ const BillAddItem = ({
             rateCardName: items?.rateCardName,
           },
         };
-        debugger;
+        // debugger;
         setApiSchemaData(apiData);
         tableItemData.push(lineItem);
       }
