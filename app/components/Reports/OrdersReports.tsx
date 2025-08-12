@@ -783,7 +783,7 @@ function OrdersReports() {
 
       // Fetch data from API
       let finalData = await ordersService.getDailySummaryReport(body);
-      setFacilityIDsForSummaryData(() => finalData?.data?.data);
+      setFacilityIDsForSummaryData(() => finalData?.data?.data || []);
       setOpenDialogBoxForSummary(true);
       setLoading(() => false);
     } else if (reportName === ResourcesReport) {
