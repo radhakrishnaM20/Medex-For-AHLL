@@ -128,7 +128,7 @@ const ItemsList = ({
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
       tempTableItemData?.map((data: any) => {
-        debugger;
+        // debugger;
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
         data.taxAmount = Number(taxAmount);
         data.netValue = data.price + Number(taxAmount);
@@ -168,7 +168,7 @@ const ItemsList = ({
       });
       setTableItemData(() => tempTableItemData);
     }
-    debugger;
+    // debugger;
     if (selectedOrderItems?.length > 0) {
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
@@ -358,7 +358,7 @@ const ItemsList = ({
 
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
-            schemaObject.itemDisplayId = obj?.itemDisplayId;
+            schemaObject.itemDisplayId = obj?.skuDisplayId;
             schemaObject.itemName = obj?.skuName;
             schemaObject.itemCode = obj?.skuCode;
             schemaObject.itemDescription = obj?.skuDescription;
@@ -424,7 +424,7 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroup?.taxGroupId
     );
-    debugger;
+    // debugger;
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax?.taxPercentage)
@@ -463,7 +463,7 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-
+    // debugger;
     // console.log(content, "contentcontentcontent");
     if (e.target.checked) {
       let parametersInfo: any = [];

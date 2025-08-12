@@ -520,12 +520,18 @@ const BillAddItem = ({
         skuSubGroupId: groupState.selectedSubGroup,
       };
       let result: any = await ratecardService.rateCardSkuByText(payload);
-      let skusList: any[] = [...result?.data?.skus];
-      let skuList: any[] = skusList.map((item: any) => {
-        return { ...item, value: `${item?.sku?.skuId ?? ''}~${item?.rateCardId ?? ''}`, label: item?.sku?.skuName };
-      });
-      setSearchItemsList((prev: any) => [...skuList]);
-      return [...skuList];
+      if (result?.data?.skus) {
+        let skusList: any[] = [...result?.data?.skus];
+        let skuList: any[] = skusList.map((item: any) => {
+          return { ...item, value: `${item?.sku?.skuId ?? ''}~${item?.rateCardId ?? ''}`, label: item?.sku?.skuName };
+        });
+        setSearchItemsList((prev: any) => [...skuList]);
+        return [...skuList];
+      }
+      else {
+        setSearchItemsList([]);
+        return [];
+      }
     } else {
       setSearchItemsList([]);
       return [];
