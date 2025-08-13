@@ -125,9 +125,9 @@ let  JSONTOExcelData:any;
     setAgreementList(callingAgreementList?.agreements);
   };
 
-  const packagesByAgreementId = async (agreementId: any) => {
+  const packagesByAgreementId = async (agreementId: any,agreementName:any) => {
     const callingPackageList = await sponsorsService.getPackagesByAgreementId(
-      agreementId
+      agreementId,agreementName
     );
     setPackageList(callingPackageList?.data?.agreement);
   };
@@ -220,7 +220,7 @@ let  JSONTOExcelData:any;
 
     setAgreementDetails(tempAgreementDetails);
     setSelectedAgreementName(selectedAgreement || []);
-    packagesByAgreementId(selectedAgreement?.[0]?.agreementId);
+    packagesByAgreementId(selectedAgreement?.[0]?.agreementId,selectedAgreement?.[0]?.agreementName);
   };
 
   const handlePackageName = (selectedPackageList: any) => {
