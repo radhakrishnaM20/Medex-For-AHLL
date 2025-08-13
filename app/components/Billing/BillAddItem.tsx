@@ -443,6 +443,8 @@ const BillAddItem = ({
               loggedInUser?.decodedTokenInfo?.facility?.facilityName,
             facilityDisplayId:
               loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+              facilityCode:
+              loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
           };
         const chargeHeadInfo = {
           chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId
@@ -604,7 +606,7 @@ const BillAddItem = ({
           packageCategory: items?.sku?.packageCategory,
           isZenApplicable: items?.sku?.isZenApplicable,
         };
-        
+
         if (lineItemsSchema.isIncrementAllowed === true) {
           lineItemsSchema.minimumUnitPrice = lineItemsSchema?.unitPrice;
         }
