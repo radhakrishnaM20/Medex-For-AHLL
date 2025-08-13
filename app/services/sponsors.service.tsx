@@ -53,16 +53,16 @@ class SponsorsService {
         });
     }
 
-    async getPackagesByAgreementId(agreementId: any, searchText?: string) {
+    async getPackagesByAgreementId(agreementId: any,agreementName:any, searchText?: string) {
         if (searchText) {
             return await axios({
                 method: HTTP_METHODS.GET,
-                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages?searchText=${searchText}`
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/${agreementName}/packages?searchText=${searchText}`
             });
         } else {
             return axios({
                 method: HTTP_METHODS.GET,
-                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/packages`
+                url: `${this.iamConfig.url}/${this.iamConfig.path.employers.getPackagesByAgreementId}/${agreementId}/${agreementName}/packages`
             });
         }
     }
