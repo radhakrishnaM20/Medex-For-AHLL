@@ -1641,7 +1641,7 @@ const CorporateBill = () => {
             )
             ?.filter(
               (objIncs: any) =>
-                objIncs?.careProviderInfo?.careProviderId === optionsData[1]
+                objIncs?.careProviderInfo?.careProviderId === e
             );
           // console.log("objDocDataobjDocData", objDocData)
           objConsultingDoc.departmentName =
