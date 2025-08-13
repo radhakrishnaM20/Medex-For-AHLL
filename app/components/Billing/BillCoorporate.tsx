@@ -122,6 +122,7 @@ const BillInfo = ({
   // }, [apiData?.agreementInfo?.agreementId]);
 
   const getAgreementsAfterSaveAsDraft = async () => {
+    // debugger;
     const agreement = apiData?.agreementInfo;
     if (
       // agreementPackages.length < 1 &&
@@ -326,7 +327,7 @@ const BillInfo = ({
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-    debugger;
+    // debugger;
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -409,7 +410,8 @@ const BillInfo = ({
         ? skuInclusion?.package?.discountPercent
         : 0,
     };
-    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value);
+    // debugger;
+    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value?.split('~')[0]&&item?.agreementName === agreementsState?.selectedAgreement?.value?.split('~')[1]);
     // debugger;
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -835,7 +837,8 @@ const BillInfo = ({
     if (val && val?.length >= 3) {
       const response = await sponsorsService.getAgreementBySponsorId(apiData?.employerInfo?.employerId, val);
       agreementsDispatch({ type: "agreements-list", value: response?.agreements });
-      const agreements = response?.agreements.map((item: any) => { return { label: item.agreementName, value: item.agreementId } });
+      // debugger;
+      const agreements = response?.agreements.map((item: any) => { return { label: item.agreementName, value: `${item.agreementId}~${item?.agreementName}` } });
       return [...agreements];
     } else {
       agreementsDispatch({ type: "agreements-list", value: [] });
@@ -847,8 +850,8 @@ const BillInfo = ({
     try {
       agreementsDispatch({ type: "selected-agreement", value: val ? val : null });
       if (val) {
-        debugger;
-        const selectedAg = agreementsState?.agreementsList?.find((item: any) => item.agreementId === val?.value && item?.agreementName===val?.label);
+        // debugger;
+        const selectedAg = agreementsState?.agreementsList?.find((item: any) => item.agreementId === val?.value?.split('~')[0] && item?.agreementName === val?.value?.split('~')[1]);
         setSelectedAgreement(selectedAg);
         await agreementSelectionhandler(selectedAg);
         setBillInstructions((billInstructions: any) =>
@@ -868,9 +871,9 @@ const BillInfo = ({
   }
 
   async function handlePackageSearch(val: any) {
-    debugger;
+    // debugger;
     if (val && val?.length >= 3) {
-      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value,agreementsState.selectedAgreement?.label, val);
+      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0], agreementsState.selectedAgreement?.label, val);
       agreementsDispatch({ type: "packages-list", value: packageRes?.data?.agreement });
       let list: any = packageRes?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
       return [...list];
@@ -905,8 +908,8 @@ const BillInfo = ({
                   apiData.status === MedexOrderStatus.OPEN) &&
                   (apiData?.discountInfo?.discountStatus !==
                     DiscountStatus?.approved ||
-                    apiData?.discountInfo?.discountStatus === "") ? 
-                    <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
+                    apiData?.discountInfo?.discountStatus === "") ?
+                  <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
               }
 
             </div>

@@ -939,7 +939,7 @@ function QuickEnquiry() {
     }
 
     const agreementSelectionhandler = async (agreement: any) => {
-       
+
         setShown(() => false);
         setLoader(true)
         setDocumentsRequired(false);
@@ -966,7 +966,7 @@ function QuickEnquiry() {
             : agreement?.instructionsForBilling));
 
         const getPackages = await sponsorsService.getPackagesByAgreementId(
-            agreement?.agreementId
+            agreement?.agreementId, agreement?.agreementName
         );
         let agreementInfo = {
             agreementId: agreement?.agreementId,
@@ -1154,7 +1154,7 @@ function QuickEnquiry() {
             setAllEmployers(result.data.employers);
             let employrs: any = result.data.employers;
             employrs = employrs.map((item: any) => { return { ...item, label: item.employerName, value: item.employerId } });
-            return [ ...employrs ];
+            return [...employrs];
         } else {
             return [];
         }
@@ -1165,8 +1165,8 @@ function QuickEnquiry() {
             const result: any = await sponsorsService.getAgreementBySponsorId(selectedEmplyer.value, val);
             setCorporateAgreements(result.agreements);
             let employrs: any = result.agreements;
-            employrs = employrs.map((item: any) => { return { ...item, label: item.agreementName, value: item.agreementId } });
-            return [ ...employrs ];
+            employrs = employrs.map((item: any) => { return { ...item, label: item.agreementName, value: `${item.agreementId}~${item?.agreementName}` } });
+            return [...employrs];
         } else {
             return [];
         }
@@ -1177,21 +1177,22 @@ function QuickEnquiry() {
             const result: any = await sponsorsService.getPackagesByAgreementId(selectedAgreement?.agreementId, val);
             setAgreementSubFilterData(result?.data?.agreement);
             let list: any = result?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
-            return [ ...list ];
+            return [...list];
         } else {
             return [];
         }
     }
 
     function selectEmployerName(val: any) {
-        let items: any = allEmployers.find((item: any) => item.employerId === val.value );
+        let items: any = allEmployers.find((item: any) => item.employerId === val.value);
         setSelectedEmplyer(val);
         setDisableEmp(true);
         setApiSchemaData((objApiData: any) => ({ ...objApiData, employerInfo: { employerId: items?.employerId, employerName: items?.employerName }, orderType: MedexOrderType?.CORPORATE_AGREEMENT }));
     }
 
     function selectAgreement(val: any) {
-        let items: any = corporateAgreements.find((item: any) => item.agreementId === val.value);
+        // debugger;
+        let items: any = corporateAgreements.find((item: any) => item.agreementId === val.value?.split('~')[0] && item?.agreementName === val.value?.split('~')[1]);
         setSelectedAg(val);
         agreementSelectionhandler(items);
     }
@@ -1239,24 +1240,24 @@ function QuickEnquiry() {
                     <DebounceSelect disabled={disableEmp} value={selectedEmplyer} onChange={selectEmployerName} className="w-80" id="employers" placeholder="Search and Select an Employer" fetchOptions={searchEmployers} />
                 </div>
                 <div className="flex w-full items-end gap-4">
-                <div className="px-2 flex flex-col gap-1 w-2/3">
-                    <label htmlFor="agreement" className="text-md font-semibold">Agreement</label>
-                    <DebounceSelect disabled={handleDisable()} value={selectedAg} onChange={selectAgreement} className="w-full" id="agreement" placeholder="Search and Select an Agreement" fetchOptions={searchAgreements} />
-                </div>
-                {selectedAgreement ? (
-              <div className="w-max">
-                <Button
-                  onClick={() => setShow(true)}
-                  className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold"
-                >
-                  View Agreement Info
-                </Button>
-              </div>
-            ) : null}
+                    <div className="px-2 flex flex-col gap-1 w-2/3">
+                        <label htmlFor="agreement" className="text-md font-semibold">Agreement</label>
+                        <DebounceSelect disabled={handleDisable()} value={selectedAg} onChange={selectAgreement} className="w-full" id="agreement" placeholder="Search and Select an Agreement" fetchOptions={searchAgreements} />
+                    </div>
+                    {selectedAgreement ? (
+                        <div className="w-max">
+                            <Button
+                                onClick={() => setShow(true)}
+                                className="rounded-md bg-primary-300 border-primary-300 text-white font-semibold"
+                            >
+                                View Agreement Info
+                            </Button>
+                        </div>
+                    ) : null}
                 </div>
                 <div className="px-2 flex flex-col gap-1">
                     <label htmlFor="package" className="text-md font-semibold">Package</label>
-                    <DebounceSelect disabled={selectedAgreement ? false: true} value={null} onChange={selectPackage} className="w-2/3" id="package" placeholder="Search and Select the Package" fetchOptions={searchPackages} />
+                    <DebounceSelect disabled={selectedAgreement ? false : true} value={null} onChange={selectPackage} className="w-2/3" id="package" placeholder="Search and Select the Package" fetchOptions={searchPackages} />
                 </div>
                 {/* <div className="border-t p-4 grid grid-cols-4">
                     <div className="col-span-3 sm:grid sm:grid-cols-6 sm:gap-4 sm:items-center">
