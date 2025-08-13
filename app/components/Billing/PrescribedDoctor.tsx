@@ -130,7 +130,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             )
             ?.filter(
               (objIncs: any) =>
-                objIncs?.careProviderInfo?.careProviderId === optionsData[1]
+                objIncs?.careProviderInfo?.careProviderId === e
             );
           objConsultingDoc.departmentName =
             objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
@@ -147,7 +147,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
             objDocData?.careProviderInfo?.careProviderId;
         }
       });
-  
+
       await iamService
         .getSignature(
           objConsultingDoc?.doctorId,
@@ -196,13 +196,15 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
       setPrescriptionButtonEnable(true);
       setSelectedDoctors({ ...objConsultingDoc });
     } else {
-      setEmrResourceInfoFromEMR(() => {});
+      setEmrResourceInfoFromEMR(() => { });
       setPrescriptionButtonEnable(false);
-      setSelectedDoctors({ doctorId: "",
+      setSelectedDoctors({
+        doctorId: "",
         doctorName: "",
         qualification: "",
         registrationNo: "",
-        departmentName: "", });
+        departmentName: "",
+      });
     }
     setLoading(() => false);
   };
@@ -252,15 +254,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           yearAge--;
         }
       }
-      let age = `${
-        yearAge > 0
+      let age = `${yearAge > 0
           ? yearAge + "Y"
           : monthAge > 0
-          ? monthAge + "M"
-          : daysAge > 0
-          ? daysAge + "D"
-          : ""
-      }`;
+            ? monthAge + "M"
+            : daysAge > 0
+              ? daysAge + "D"
+              : ""
+        }`;
 
       // console.log(age, diffDays, diffMonths, diffYears, currentDay, "dobInEpochToAgedobInEpochToAge");
       return age;
@@ -449,68 +450,58 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item1">:&nbsp${
-                              dd + "/" + mm + "/" + yyyy
-                            }</div>
+                            <div class="grid-item1">:&nbsp${dd + "/" + mm + "/" + yyyy
+      }</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.departmentName === undefined ||
-                              selectedDoctors?.departmentName === null
-                                ? "--"
-                                : selectedDoctors?.departmentName
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.departmentName === undefined ||
+        selectedDoctors?.departmentName === null
+        ? "--"
+        : selectedDoctors?.departmentName
+      }</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item1">:&nbsp${
-                              ApiData?.customerInfo?.fullName
-                            }</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.fullName
+      }</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.doctorName !== undefined ||
-                              selectedDoctors?.doctorName !== null
-                                ? selectedDoctors?.doctorName
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.doctorName !== undefined ||
+        selectedDoctors?.doctorName !== null
+        ? selectedDoctors?.doctorName
+        : "--"
+      }</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item1">:&nbsp${
-                              ApiData?.customerInfo?.appUserDisplayId
-                            }</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.appUserDisplayId
+      }</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.registrationNo
-                                ? selectedDoctors?.registrationNo !==
-                                    undefined ||
-                                  selectedDoctors?.registrationNo !== null
-                                  ? selectedDoctors?.registrationNo
-                                  : "--"
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.registrationNo
+        ? selectedDoctors?.registrationNo !==
+          undefined ||
+          selectedDoctors?.registrationNo !== null
+          ? selectedDoctors?.registrationNo
+          : "--"
+        : "--"
+      }</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item1">:&nbsp${dobInEpochToAge(
-                              dateNew(ApiData?.customerInfo?.dobInEpoch)
-                            )}/ ${ApiData?.customerInfo?.gender}
+        dateNew(ApiData?.customerInfo?.dobInEpoch)
+      )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.qualification
-                                ? selectedDoctors?.qualification !== null ||
-                                  selectedDoctors?.qualification !== undefined
-                                  ? selectedDoctors?.qualification
-                                  : "--"
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.qualification
+        ? selectedDoctors?.qualification !== null ||
+          selectedDoctors?.qualification !== undefined
+          ? selectedDoctors?.qualification
+          : "--"
+        : "--"
+      }</div>
                             <div class="grid-item1">Consulation Timing</div>
-                            <div class="grid-item1">:&nbsp${
-                              appointmentSlotTime
-                                ? appointmentSlotTime
-                                : `${
-                                    new Date().getHours() % 12 || 12
-                                  }:${new Date()
-                                    .getMinutes()
-                                    .toString()
-                                    .padStart(2, "0")} ${
-                                    new Date().getHours() >= 12 ? "PM" : "AM"
-                                  }`
-                            }</div>                         </div>
+                            <div class="grid-item1">:&nbsp${appointmentSlotTime
+        ? appointmentSlotTime
+        : `${new Date().getHours() % 12 || 12
+        }:${new Date()
+          .getMinutes()
+          .toString()
+          .padStart(2, "0")} ${new Date().getHours() >= 12 ? "PM" : "AM"
+        }`
+      }</div>                         </div>
                       </div>
                    </div>
                 </td>
@@ -553,7 +544,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     });
   };
 
-  async function handleDoctorChange(val: any): Promise<any[]> {    
+  async function handleDoctorChange(val: any): Promise<any[]> {
     if (val && val.length >= 3) {
       let result: any = await referralService.listDoctors(val);
       let referrals: any = result?.data?.data || [];
@@ -579,8 +570,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         doctorName: context?.user_metadata?.fullName
           ? context?.user_metadata?.fullName
           : context?.lastName
-          ? context?.firstName + " " + context?.lastName
-          : context?.firstName,
+            ? context?.firstName + " " + context?.lastName
+            : context?.firstName,
         doctorDisplayId: context?.resourceDisplayId
           ? context?.resourceDisplayId
           : "",
@@ -610,12 +601,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               fetchOptions={handleDoctorChange}
               allowClear
               disabled={(ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
-                  || disabled}
+                ApiData?.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                ApiData?.status === MedexOrderStatus.CANCELLED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
+                || disabled}
               onChange={(newValue) => handlePrescribedDocSelection(newValue)}
               onClear={() => setPrescribedDoc(null)}
               debounceTimeout={500} />
@@ -623,38 +614,38 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="flex flex-col gap-1 items-start">
             <label className="text-md font-semibold" htmlFor="sourceOfAwareness">Source of Awareness</label>
             <Select id="sourceOfAwareness" allowClear value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
-                  (ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
-                  disabled
-                } placeholder="Select Source Of Awareness">
-                  {sourceOfAwarenessList?.map(
-                  (awarenessOptionsData: any, idx: any) => (
-                    <Select.Option
-                      key={idx}
-                    >
-                      {awarenessOptionsData}
-                    </Select.Option>
-                  )
-                )}
-              </Select>
+              (ApiData?.orderType === MedexOrderType.CUSTOM &&
+                ApiData?.status === MedexOrderStatus.OPEN) ||
+              ApiData?.status === MedexOrderStatus.CLOSED ||
+              ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+              ApiData?.status === MedexOrderStatus.CANCELLED ||
+              ApiData?.status ===
+              MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
+              disabled
+            } placeholder="Select Source Of Awareness">
+              {sourceOfAwarenessList?.map(
+                (awarenessOptionsData: any, idx: any) => (
+                  <Select.Option
+                    key={idx}
+                  >
+                    {awarenessOptionsData}
+                  </Select.Option>
+                )
+              )}
+            </Select>
           </div>
           {ApiData?.status === MedexOrderStatus?.CLOSED &&
-          ApiData?.lineItems?.filter(
-            (objItems: any) =>
-              objItems?.itemType === Sku_Type?.CONSULTATION ||
-              objItems?.itemType === Sku_Type?.PROCEDURE ||
-              (objItems?.inclusions?.length > 0 &&
-                objItems?.inclusions?.filter(
-                  (objInc: any) =>
-                    objInc?.itemType === Sku_Type?.CONSULTATION ||
-                    objInc?.itemType === Sku_Type?.PROCEDURE
-                ))
-          )?.length > 0 ? (
+            ApiData?.lineItems?.filter(
+              (objItems: any) =>
+                objItems?.itemType === Sku_Type?.CONSULTATION ||
+                objItems?.itemType === Sku_Type?.PROCEDURE ||
+                (objItems?.inclusions?.length > 0 &&
+                  objItems?.inclusions?.filter(
+                    (objInc: any) =>
+                      objInc?.itemType === Sku_Type?.CONSULTATION ||
+                      objInc?.itemType === Sku_Type?.PROCEDURE
+                  ))
+            )?.length > 0 ? (
             <>
               <div className="flex flex-col gap-1 items-start">
                 <label className="text-md font-semibold" htmlFor="consultingDoctor">Consulting Doctor(s)</label>
@@ -670,7 +661,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                             (objInclusns?.itemType ===
                               Sku_Type?.CONSULTATION ||
                               objInclusns?.itemType ===
-                                Sku_Type?.PROCEDURE) &&
+                              Sku_Type?.PROCEDURE) &&
                             objInclusns?.careProviderInfo?.careProviderId
                               ?.length > 0
                         )
@@ -717,12 +708,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               ) : PrescriptionButtonEnable ? (
                 <div className="flex flex-col gap-1 items-start">
                   <label className="text-sm font-semibold">&nbsp;</label>
-                      <Button
-                        className="bg-green-50 border-green-500 font-semibold rounded-md text-green-700 hover:bg-green-100 hover:text-green-800"
-                        onClick={() => printAll()}
-                      >
-                        Prescription
-                      </Button>
+                  <Button
+                    className="bg-green-50 border-green-500 font-semibold rounded-md text-green-700 hover:bg-green-100 hover:text-green-800"
+                    onClick={() => printAll()}
+                  >
+                    Prescription
+                  </Button>
                 </div>
               ) : null}
             </>

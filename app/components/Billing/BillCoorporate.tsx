@@ -49,7 +49,7 @@ const agreementsReducer = (state: agreementsStateType, action: any) => {
     case "selected-package":
       return { ...state, selectedPackage: action.value };
     default:
-      return { ...state }; 
+      return { ...state };
   }
 }
 
@@ -122,13 +122,14 @@ const BillInfo = ({
   // }, [apiData?.agreementInfo?.agreementId]);
 
   const getAgreementsAfterSaveAsDraft = async () => {
+    // debugger;
     const agreement = apiData?.agreementInfo;
     if (
       // agreementPackages.length < 1 &&
       apiData?.status == MedexOrderStatus.OPEN
     ) {
       agreementsDispatch({ type: "agreements-list", value: [{ ...agreement, label: agreement?.agreementName, value: agreement?.agreementId }] });
-      agreementsDispatch({ type: "selected-agreement", value: {label: agreement?.agreementName, value: agreement?.agreementId} });
+      agreementsDispatch({ type: "selected-agreement", value: { label: agreement?.agreementName, value: agreement?.agreementId } });
     }
   };
 
@@ -312,6 +313,8 @@ const BillInfo = ({
     let targetFacilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+      facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
     };
 
     if (skuInclusion?.package?.inclusions?.length === 0) {
@@ -326,7 +329,7 @@ const BillInfo = ({
       aggrementId: apiData?.agreementInfo.agreementId,
       aggrementName: apiData?.agreementInfo.agreementName,
     };
-
+    // debugger;
     let inclusions: any = [];
     for (let j = 0; j < skuInclusion?.package?.inclusions?.length; j++) {
       let objInclusionsSchema = {};
@@ -409,7 +412,8 @@ const BillInfo = ({
         ? skuInclusion?.package?.discountPercent
         : 0,
     };
-    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value);
+    // debugger;
+    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value?.split('~')[0]&&item?.agreementName === agreementsState?.selectedAgreement?.value?.split('~')[1]);
     // debugger;
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -835,8 +839,9 @@ const BillInfo = ({
     if (val && val?.length >= 3) {
       const response = await sponsorsService.getAgreementBySponsorId(apiData?.employerInfo?.employerId, val);
       agreementsDispatch({ type: "agreements-list", value: response?.agreements });
-      const agreements = response?.agreements.map((item: any) => { return { label: item.agreementName, value: item.agreementId } });
-      return [ ...agreements ];
+      // debugger;
+      const agreements = response?.agreements.map((item: any) => { return { label: item.agreementName, value: `${item.agreementId}~${item?.agreementName}` } });
+      return [...agreements];
     } else {
       agreementsDispatch({ type: "agreements-list", value: [] });
       return [];
@@ -847,7 +852,8 @@ const BillInfo = ({
     try {
       agreementsDispatch({ type: "selected-agreement", value: val ? val : null });
       if (val) {
-        const selectedAg = agreementsState.agreementsList.find((item: any) => item.agreementId === val.value);
+        // debugger;
+        const selectedAg = agreementsState?.agreementsList?.find((item: any) => item.agreementId === val?.value?.split('~')[0] && item?.agreementName === val?.value?.split('~')[1]);
         setSelectedAgreement(selectedAg);
         await agreementSelectionhandler(selectedAg);
         setBillInstructions((billInstructions: any) =>
@@ -867,11 +873,12 @@ const BillInfo = ({
   }
 
   async function handlePackageSearch(val: any) {
+    // debugger;
     if (val && val?.length >= 3) {
-      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value, val);
+      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0], agreementsState.selectedAgreement?.label, val);
       agreementsDispatch({ type: "packages-list", value: packageRes?.data?.agreement });
       let list: any = packageRes?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
-      return [ ...list ];
+      return [...list];
     } else {
       agreementsDispatch({ type: "packages-list", value: [] });
       return [];
@@ -900,12 +907,13 @@ const BillInfo = ({
               <label htmlFor="agreementName" className="text-md font-semibold">Agreement Name</label>
               {
                 (apiData.status === MedexOrderStatus.NEW ||
-              apiData.status === MedexOrderStatus.OPEN) &&
-              (apiData?.discountInfo?.discountStatus !==
-                DiscountStatus?.approved ||
-                apiData?.discountInfo?.discountStatus === "") ? <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
+                  apiData.status === MedexOrderStatus.OPEN) &&
+                  (apiData?.discountInfo?.discountStatus !==
+                    DiscountStatus?.approved ||
+                    apiData?.discountInfo?.discountStatus === "") ?
+                  <DebounceSelect value={agreementsState.selectedAgreement} allowClear onChange={handleAgreementSelection} placeholder="Search and Select Agreement" noFoundContent={"No Agreements Found"} className="w-full" id="agreementName" fetchOptions={handleAgreementName} /> : <div className="mb-2 w-full text-md font-semibold italic">{apiData?.agreementInfo?.agreementName}</div>
               }
-              
+
             </div>
             {selectedAgreement ? (
               <div className="w-max">
