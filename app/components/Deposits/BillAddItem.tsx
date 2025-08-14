@@ -336,6 +336,8 @@ const BillAddItem = ({
         const targetFacilityInfo = {
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+          facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+          facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
         };
         const careProviderInfo = {
           careProviderId: items?.doctorId,
