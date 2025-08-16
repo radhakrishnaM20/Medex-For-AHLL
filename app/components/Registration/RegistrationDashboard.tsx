@@ -4300,7 +4300,9 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
   const LNameValidation = (e: any) => {
-    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+    debugger;
+    const regex = /^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$/;
+    // /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
 
     if (e.target.value === "" || regex.test(e.target.value)) {
       setLNameValidationMessage("");
@@ -5030,7 +5032,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                pattern="^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$"
                                 maxLength="50"
                                 name="lastName"
                                 id="lastName"
@@ -5071,7 +5073,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                pattern="^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$"
                                 name="lastName"
                                 maxLength="50"
                                 id="lastName"
@@ -5089,7 +5091,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             )}
                             name="lastName"
                             control={control}
-                            rules={{ required: true }}
+                            rules={{ required: false }}
                           />
                           {
                             <div className="text-red-500 text-xs">
