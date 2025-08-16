@@ -121,7 +121,7 @@ function TransferSamplesPage() {
       "VisitNo": databyOrderId?.orderData?.visitDisplayId,
       "BillNo": databyOrderId?.orderData?.orderBillId,
       "SampleType": sample?.sampleType,
-      // "SampleDate": sample?.dateTimeString,
+      "SampleDate": moment(sample?.collectedAt * 1000).format('DD/MM/YYYY h:mm'),
       "MrnNo": sample?.customerInfo?.appUserDisplayId,
       "UHID": sample?.customerInfo?.appUserDisplayId,
       "age": getAgeFromEpoch(sample?.customerInfo?.dobInEpoch),
