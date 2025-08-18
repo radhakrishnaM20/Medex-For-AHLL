@@ -5066,7 +5066,8 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                             htmlFor="lastName"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                            Last Name<span className="text-red-700">*</span>
+                            Last Name
+                            {/* <span className="text-red-700">*</span> */}
                           </label>
                           <Controller
                             render={({ field }) => (
