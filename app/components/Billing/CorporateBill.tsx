@@ -90,6 +90,7 @@ const CorporateBill = () => {
     (apiSchemaFormat.facilityInfo = {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+      facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
       facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
       facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
     });
@@ -596,6 +597,9 @@ const CorporateBill = () => {
             targetFacilityInfo: {
               facilityId: "",
               facilityName: "",
+              facilityDisplayId: "",
+              facilityCode: "",
+              facilityType: "",
             },
             taxAfterDiscount: 0,
             taxAmount: 0,

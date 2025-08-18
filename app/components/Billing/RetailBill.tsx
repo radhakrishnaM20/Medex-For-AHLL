@@ -106,6 +106,7 @@ const RetailBill = () => {
       facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       facilityCode: loggedInUser?.decodedTokenInfo?.facility?.facilityCode,
+      facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
       facilityType: loggedInUser?.decodedTokenInfo?.facility?.facilityType,
     });
   const [showPopupEstimate, setShowPopupEstimate] = useState(false);
@@ -514,6 +515,9 @@ const RetailBill = () => {
             targetFacilityInfo: {
               facilityId: "",
               facilityName: "",
+              facilityCode: "",
+              facilityDisplayId: "",
+              facilityType: "",
             },
             taxAfterDiscount: 0,
             taxAmount: 0,
@@ -810,6 +814,9 @@ const RetailBill = () => {
             targetFacilityInfo: {
               facilityId: "",
               facilityName: "",
+              facilityDisplayId: "",
+              facilityCode: "",
+              facilityType: "",
             },
             taxAfterDiscount: 0,
             taxAmount: 0,
