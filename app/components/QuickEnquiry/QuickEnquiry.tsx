@@ -1174,7 +1174,7 @@ function QuickEnquiry() {
 
     async function searchPackages(val: any): Promise<any[]> {
         if (val && val.length >= 3) {
-            const result: any = await sponsorsService.getPackagesByAgreementId(selectedAgreement?.agreementId, val);
+            const result: any = await sponsorsService.getPackagesByAgreementId(selectedAgreement?.agreementId,selectedAgreement?.agreementName, val);
             setAgreementSubFilterData(result?.data?.agreement);
             let list: any = result?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
             return [...list];
