@@ -746,10 +746,12 @@ export const SearchCommandPalette = ({
   }
 
   const UserClickHandler = (activeOption) => {
+    debugger;
     setUserDataOnClickState(true);
     setUserDataOnClick(activeOption)
   }
-  const regex = new RegExp(/^(?=.*[a-zA-Z0-9.])(?=.*[0-9])[A-Za-z0-9]+$/);
+  const regex = new RegExp(/^(?=.*[0-9])[A-Za-z0-9.]+$/);
+  ///^(?=.*[a-zA-Z0-9.])(?=.*[0-9])[A-Za-z0-9]+$/;
   return (
     <div>
       <Transition.Root
@@ -1189,7 +1191,7 @@ export const SearchCommandPalette = ({
                                                 <button
                                                   type="button"
                                                   className="w-full rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                                                  disabled={regex.test(userDataOnClick?.uhid)}
+                                                  disabled={!regex.test(userDataOnClick?.uhid)}
 
                                                   onClick={(e) => {
                                                     setPatientJSONData(userDataOnClick?.uhid);
@@ -1208,7 +1210,7 @@ export const SearchCommandPalette = ({
                                                   .isBookNewAppointmentEnable ?
                                                   <button
                                                     type="button"
-                                                    disabled={regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
+                                                    disabled={!regex.test(userDataOnClick?.uhid) || facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
 
                                                     onClick={() => bookAppointmentsForExistingUser(userDataOnClick?.uhid)}
                                                     className="w-full mt-3 rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
