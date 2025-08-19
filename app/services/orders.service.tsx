@@ -583,9 +583,9 @@ class OrdersService {
 
   getDailySummaryReport(params = {}) {
     return axios({
-      method: HTTP_METHODS.GET,
+      method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getDailySummaryReport}`,
-      params
+      data:params
     })
   }
 
