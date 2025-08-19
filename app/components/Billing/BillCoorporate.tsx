@@ -302,6 +302,7 @@ const BillInfo = ({
   };
 
   const isCorporateNamesHandler = (skuInclusion: any) => {
+    // debugger;
     setShown(() => false);
     const item = tableItemData?.find(
       (res: any) => res?.itemId === skuInclusion?.package?.skuId
@@ -413,7 +414,7 @@ const BillInfo = ({
         : 0,
     };
     // debugger;
-    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value?.split('~')[0]&&item?.agreementName === agreementsState?.selectedAgreement?.value?.split('~')[1]);
+    let agreementData = agreementsState?.agreementsList?.find((item: any) => item?.agreementId === agreementsState?.selectedAgreement?.value?.split('~')[0] && item?.agreementName === agreementsState?.selectedAgreement?.value?.split('~')[1]);
     // debugger;
     let lineItemsSchema = {
       agreementInfo: agreementInfo,
@@ -429,7 +430,7 @@ const BillInfo = ({
         ? skuInclusion?.package?.capAppointmentPackageId
         : null,
       sponsorshipInfo: {
-        sponsorship: agreementData?.from && agreementData?.from === 'dependentCollection' ? agreementData?.dependentAgreementPercentage : agreementData?.sponsershipPercentage,
+        sponsorship: agreementData?.from && agreementData?.from === 'dependentCollection' ? agreementData?.dependentAgreementPercentage : agreementData?.sponsershipPercentage ? agreementData?.sponsershipPercentage : apiData?.agreementInfo?.sponsorshipPercent,
       },
       chargeHeadInfo: {
         chargeHeadId: skuInclusion?.package?.chargeHeadInfo?.chargeHeadId,
@@ -468,8 +469,9 @@ const BillInfo = ({
           : [],
       totalAfterDiscount: skuInclusion?.package?.skuPrice *
         (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1),
-      sponsorshipAmount: (skuInclusion?.package?.skuPrice *
-        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1)) * ((100 - Number(apiData?.agreementInfo?.sponsorshipPercent)) / 100)
+      sponsorshipAmount: Number(apiData?.agreementInfo?.sponsorshipPercent) === 100 ? ((skuInclusion?.package?.skuPrice *
+        (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1))) : (skuInclusion?.package?.skuPrice *
+          (skuInclusion?.package?.quantity ? skuInclusion?.package?.quantity : 1)) * ((100 - Number(apiData?.agreementInfo?.sponsorshipPercent)) / 100)
     };
     tableItemData.push({ ...lineItemsSchema });
 
