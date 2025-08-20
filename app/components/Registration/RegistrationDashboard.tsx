@@ -4300,7 +4300,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
   };
   const LNameValidation = (e: any) => {
-    debugger;
+    // debugger;
     const regex = /^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$/;
     // /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
 
