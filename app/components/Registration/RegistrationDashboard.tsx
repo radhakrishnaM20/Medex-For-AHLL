@@ -8946,8 +8946,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
           {isConsentFormRequiredBlock ? (
             <>
-              {(schemaData?.appUserInfo?.firstName &&
-                schemaData?.appUserInfo?.lastName) ||
+              {schemaData?.appUserInfo?.firstName  ||
                 schemaData?.appUserInfo?.title == "Baby." ? (
                 <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
                   <div className="-mb-3">
