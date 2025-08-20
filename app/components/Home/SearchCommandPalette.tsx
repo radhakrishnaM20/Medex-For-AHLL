@@ -746,7 +746,7 @@ export const SearchCommandPalette = ({
   }
 
   const UserClickHandler = (activeOption) => {
-    debugger;
+    // debugger;
     setUserDataOnClickState(true);
     setUserDataOnClick(activeOption)
   }

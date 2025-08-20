@@ -877,7 +877,7 @@ const BillInfo = ({
   async function handlePackageSearch(val: any) {
     // debugger;
     if (val && val?.length >= 3) {
-      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0], agreementsState.selectedAgreement?.label, val);
+      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0],null, val);
       agreementsDispatch({ type: "packages-list", value: packageRes?.data?.agreement });
       let list: any = packageRes?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
       return [...list];

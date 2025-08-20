@@ -77,7 +77,8 @@ const ItemsList = ({
       if (tableItemData?.length > 0 && (router.pathname.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
         // debugger;
-        if (Number(truncateToFixed(Number(ApiData?.totalAmount), 2)) < Number(discretionaryDiscountable)) {
+        // console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount");
+        if (serviceWiseDiscount?.discountMode === DiscountType?.RUPEE && Number(truncateToFixed(Number(ApiData?.totalAmount), 2)) < Number(discretionaryDiscountable)) {
           setDiscretionaryPercentage(() => Number(0));
           setDiscretionaryDiscountable(() => 0);
           if (ApiData?.discountInfo?.discountInfo?.discountValue >= 0) {
@@ -315,6 +316,7 @@ const ItemsList = ({
     }
 
     if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.DISCRETIONARY || ApiData?.discountInfo?.planCategory === DiscountApplyingAs.DiscretionaryDiscount) {
+      // debugger;
       let regWaive = 0;
       let objReg = tableItemData?.filter((objReg: any) => objReg?.isWaivedOff === true && objReg?.itemType === Sku_Type?.REGISTRATION);
       if (objReg?.length > 0) {
