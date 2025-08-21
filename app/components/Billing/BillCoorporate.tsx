@@ -148,6 +148,7 @@ const BillInfo = ({
     setTableItemData(() => []);
     let objRateCardsByFacility: any = [];
     let objCntRateCardsByFacility: any = [];
+    debugger;
     agreement?.rateCards?.map((objRate: any) => {
       if (
         objRate?.appliedFacilities?.filter(
@@ -854,8 +855,18 @@ const BillInfo = ({
     try {
       agreementsDispatch({ type: "selected-agreement", value: val ? val : null });
       if (val) {
-        // debugger;
+        debugger;
         const selectedAg = agreementsState?.agreementsList?.find((item: any) => item.agreementId === val?.value?.split('~')[0] && item?.agreementName === val?.value?.split('~')[1]);
+
+        const selectedAgForRetail = agreementsState?.agreementsList?.find((item: any) => ((item?.cntRateCards?.length > 0 || item?.discountPlans?.length > 0 || item?.rateCards?.length > 0) && item.agreementId === val?.value?.split('~')[0]));
+
+        if (selectedAgForRetail) {
+          selectedAg.cntRateCards = selectedAgForRetail?.cntRateCards;
+          selectedAg.rateCards = selectedAgForRetail?.rateCards;
+          selectedAg.discountPlans = selectedAgForRetail?.discountPlans;
+          selectedAg.isRetailBillApplied = true;
+        }
+        console.log(selectedAg, "selectedAgselectedAgselectedAg");
         setSelectedAgreement(selectedAg);
         await agreementSelectionhandler(selectedAg);
         setBillInstructions((billInstructions: any) =>
@@ -877,7 +888,7 @@ const BillInfo = ({
   async function handlePackageSearch(val: any) {
     // debugger;
     if (val && val?.length >= 3) {
-      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0],null, val);
+      let packageRes: any = await sponsorsService.getPackagesByAgreementId(agreementsState.selectedAgreement.value?.split('~')[0], null, val);
       agreementsDispatch({ type: "packages-list", value: packageRes?.data?.agreement });
       let list: any = packageRes?.data?.agreement.map((item: any) => { return { label: item?.package?.skuName, value: item?.packageId } });
       return [...list];
