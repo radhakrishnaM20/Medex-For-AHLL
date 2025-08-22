@@ -774,6 +774,8 @@ export function returnPaymentType(payment: string) {
       return "Early Fin";
     case "one_apollo":
       return "One Apollo";
+      case "cheque":
+        return "cheque";
     default:
       return undefined;
   }
