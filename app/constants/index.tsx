@@ -103,7 +103,8 @@ export enum PAYMENT_MODES {
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
   MEDEX_PATIENTDEPOSIT="medex_patientDeposit",
-  PAYMENT_GATEWAY = "Payment Gateway"
+  PAYMENT_GATEWAY = "Payment Gateway",
+  CHEQUE = "cheque"
 }
 export enum PAYMENT_MODES_RESPONSE {
   PHONEPE = "Phone pe",
@@ -131,6 +132,7 @@ export enum PAYMENT_MODES_RESPONSE {
   BAJAJFINANCE = "Bajaj Fin",
   EARLYFINANCE = "Early Fin",
   PAYMENT_GATEWAY = "Payment GateWay",
+  CHEQUE = "cheque"
 }
 
 export enum RECEIPT_TYPE {
