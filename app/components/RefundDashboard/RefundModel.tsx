@@ -139,6 +139,7 @@ const RefundModel = ({ }: any) => {
       .getCreditNoteByCreditNoteId(router.query.creditNoteId, authToken)
       .then(async (res: any) => {
         setCreditNodeAPIData(() => res?.data?.CreditNote);
+        // debugger;
         let paymentPreferences: any[] = getScopes.filter(
           (preferences: any) =>
             preferences.preferenceType === PREFERENCE_TYPES?.PAYMENT_MODES
