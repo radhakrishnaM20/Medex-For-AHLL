@@ -428,12 +428,14 @@ const ApplyDiscountOnOrder = (props: any) => {
   }
 
   async function getDiscretionayDiscountCheck(data: any) {
+    const objHierarchyList: any = [];
     const getApproverList: any = await iamService.getApprovalAuthorityList(
       loggedInUser?.decodedTokenInfo?.facility?.facilityId,
       ApprovalType.PHARMACY_DISCRETIONARY_APPROVAL,
       parseFloat(data)
     );
-    let tempApproverListWithCount = getApproverList?.data?.list?.hierarchyList;
+
+    let tempApproverListWithCount = getApproverList?.data?.list;
     if (!tempApproverListWithCount?.length) {
       message.error(
         "No approver for added discount, please add another discount",
@@ -446,20 +448,30 @@ const ApplyDiscountOnOrder = (props: any) => {
       return;
     } else {
       for (let i = 0; i < tempApproverListWithCount?.length; i++) {
-        const getCount = await ordersService.isApproverAllowedToApprove(
-          tempApproverListWithCount[i]?.email,
-          tempApproverListWithCount[i]?.count
-        );
-        tempApproverListWithCount[i].countsUsed =
-          getCount?.data?.result?.countUsed;
-        tempApproverListWithCount[i].countsRemaining =
-          getCount?.data?.result?.countRemaining;
-        tempApproverListWithCount[i].isCapableToApprove =
-          getCount?.data?.result?.isCapableToApprove;
+        for (
+          let j = 0;
+          j < tempApproverListWithCount?.[i]?.hierarchyList?.length;
+          j++
+        ) {
+          const getCount = await ordersService.isApproverAllowedToApprove(
+            tempApproverListWithCount[i]?.hierarchyList[j]?.email,
+            tempApproverListWithCount[i]?.hierarchyList[j]?.count
+          );
+
+          tempApproverListWithCount[i].hierarchyList[j].countsUsed =
+            getCount?.data?.result?.countUsed;
+          tempApproverListWithCount[i].hierarchyList[j].countsRemaining =
+            getCount?.data?.result?.countRemaining;
+          tempApproverListWithCount[i].hierarchyList[j].isCapableToApprove =
+            getCount?.data?.result?.isCapableToApprove;
+          objHierarchyList.push({
+            ...tempApproverListWithCount?.[i]?.hierarchyList[j],
+          });
+        }
       }
       discountDispatch({
         type: "discretionaryApprovers",
-        value: tempApproverListWithCount,
+        value: objHierarchyList,
       });
     }
   }
