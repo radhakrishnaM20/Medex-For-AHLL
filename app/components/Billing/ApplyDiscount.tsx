@@ -812,7 +812,7 @@ function ApplyDiscount({
   };
 
 
-  const getApprovers = async (objBoolean:boolean) => {
+  const getApprovers = async (objBoolean: boolean) => {
 
     setIsDiscountCleared(() => false)
     setDiscountApprover(() => { });
@@ -848,7 +848,7 @@ function ApplyDiscount({
         }
         let objValue = Number(activeLineItemsSum) - (isRegWaveOff === true ? Number(regWaive) : 0);
         console.log(objValue, Number(truncateToFixed(Number(activeLineItemsSum), 4)), (isRegWaveOff === true ? Number(regWaive) : 0), Number(discretionaryDiscountable), "Number(discretionaryDiscountable)Number(discretionaryDiscountable)")
-        if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE && objBoolean!==true) {
+        if (apiSchemaData?.discountInfo?.discountInfo?.discountType === DiscountType?.PERCENTAGE && objBoolean !== true) {
           setDiscretionaryPercentage(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue));
           setDiscretionaryDiscountable(() => Number(apiSchemaData?.discountInfo?.discountInfo?.discountValue));
         } else {
@@ -1003,8 +1003,6 @@ function ApplyDiscount({
       setDiscretionaryDiscountable(() => Number(objPerntg));
     }
 
-    // debugger;
-
     let tempApproverListWithCount: any = [];
     const objApprovalList = await iamService.getApprovalAuthorityList(
       apiSchemaData?.facilityInfo?.facilityId,
@@ -1012,10 +1010,8 @@ function ApplyDiscount({
       objPerntg > 0 ? Number(truncateToDecimals(objPerntg, 2)) : Number(truncateToDecimals(discretionaryPercentage, 2))
     )
 
-    // debugger;
-
-    tempApproverListWithCount = objApprovalList?.data?.list?.hierarchyList
-
+    tempApproverListWithCount = objApprovalList?.data?.list;
+    const objHierarchyList: any = [];
     if (!tempApproverListWithCount?.length) {
       setDiscretionaryDiscountApprovers([]);
       setAlertMessage(
@@ -1026,16 +1022,20 @@ function ApplyDiscount({
     }
     else {
       for (let i = 0; i < tempApproverListWithCount?.length; i++) {
-        const getCount = await ordersService.isApproverAllowedToApprove(
-          tempApproverListWithCount[i]?.email,
-          tempApproverListWithCount[i]?.count
-        );
-        tempApproverListWithCount[i].countsUsed =
-          getCount?.data?.result?.countUsed;
-        tempApproverListWithCount[i].countsRemaining =
-          getCount?.data?.result?.countRemaining;
-        tempApproverListWithCount[i].isCapableToApprove =
-          getCount?.data?.result?.isCapableToApprove;
+        // debugger;
+        for (let j = 0; j < tempApproverListWithCount?.[i]?.hierarchyList?.length; j++) {
+          const getCount = await ordersService.isApproverAllowedToApprove(
+            tempApproverListWithCount?.[i]?.hierarchyList[j]?.email,
+            tempApproverListWithCount?.[i]?.hierarchyList[j]?.count
+          );
+          tempApproverListWithCount[i].hierarchyList[j].countsUsed =
+            getCount?.data?.result?.countUsed;
+          tempApproverListWithCount[i].hierarchyList[j].countsRemaining =
+            getCount?.data?.result?.countRemaining;
+          tempApproverListWithCount[i].hierarchyList[j].isCapableToApprove =
+            getCount?.data?.result?.isCapableToApprove;
+            objHierarchyList.push({...tempApproverListWithCount?.[i]?.hierarchyList[j]});
+        }
       }
       if (apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.approved || apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.rejected) {
 
@@ -1057,7 +1057,7 @@ function ApplyDiscount({
         };
         // debugger;
         apiSchemaData.discountInfo = tempDiscountInfo;
-        setDiscretionaryDiscountApprovers([...tempApproverListWithCount]);
+        setDiscretionaryDiscountApprovers([...objHierarchyList]);//tempApproverListWithCount
         // if (!apiSchemaData?.discountInfo?.planCategory) {
         //   apiSchemaData.discountInfo = tempDiscountInfo;
         // }
