@@ -486,7 +486,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <div className="overflow-y-scroll scrollbar-hide">
         <div className="w-full">
-          <div className="justify-between p-2 m-2 shadow-md border rounded-md flex items-center">
+          <div className="justify-between p-2 mx-2 my-1 shadow-md border bg-blue-50 border-blue-100 rounded-md flex items-center">
             <div className="flex items-center gap-2">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>
@@ -531,7 +531,7 @@ const BillActionCenter = ({
                   {" "}
                   Deposit No.
                 </dt>
-                <dd className="mt-1 mr-4 text-base font-semibold text-gray-900 inline-flex">
+                <dd className="text-md font-semibold text-gray-900 inline-flex m-0 italic">
                   <a>
                     {ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--"}
                   </a>
@@ -571,7 +571,7 @@ const BillActionCenter = ({
                           min={0}
                           value={partialAmount}
                           placeholder="Enter Deposit Amount: "
-                          className="m-2 w-48 rounded-md h-8"
+                          className="mx-2 w-48 rounded-md h-8"
                           onChange={(e) => {
                             partialAmountChange(e);
                           }}
