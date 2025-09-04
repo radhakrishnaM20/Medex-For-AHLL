@@ -966,7 +966,7 @@ function QuickEnquiry() {
             : agreement?.instructionsForBilling));
 
         const getPackages = await sponsorsService.getPackagesByAgreementId(
-            agreement?.agreementId, agreement?.agreementName
+            agreement?.agreementId,null
         );
         let agreementInfo = {
             agreementId: agreement?.agreementId,
