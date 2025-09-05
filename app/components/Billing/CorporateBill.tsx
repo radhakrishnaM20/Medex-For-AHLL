@@ -868,7 +868,7 @@ const CorporateBill = () => {
           //   query: { orderId: res?.data?.orderId, authToken: exchangeToken },
           // });
         }
-        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+        if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
         } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           setTitleDatavalue("Updated Successfully");
@@ -1009,7 +1009,7 @@ const CorporateBill = () => {
           return;
         } else {
           apiSchemaData.orderId = res?.data?.orderId;
-          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+          if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
           } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             setTitleDatavalue("Updated Successfully");
@@ -1051,7 +1051,7 @@ const CorporateBill = () => {
             setAlertMessageStatus(true);
             return;
           } else {
-            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+            if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
             } else if (apiSchemaData?.status == MedexOrderStatus?.CANCELLED) {
               setTitleDatavalue("Updated Successfully");
@@ -1352,7 +1352,7 @@ const CorporateBill = () => {
       setOpen(true);
       router.push("./openBill");
     }
-    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED) {
+    if (apiSchemaData?.status == MedexOrderStatus?.CLOSED ||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) {
       createPaymentOrder();
       setTitleDatavalue("Updated Successfully");
       setOpen(true);
@@ -2118,7 +2118,7 @@ const CorporateBill = () => {
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
-          {apiSchemaData?.status === MedexOrderStatus?.CLOSED ? (
+          {apiSchemaData?.status === MedexOrderStatus?.CLOSED||apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ? (
             <div className="flex gap-4 items-center">
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-1 items-start">
@@ -2301,15 +2301,16 @@ const CorporateBill = () => {
                     setItemSelectedForValueTransfer
                   }
                   setShown={setShown}
-                  setServiceWiseDiscount={setServiceWiseDiscount}
                   serviceWiseDiscount={serviceWiseDiscount}
                   discretionaryPercentage={discretionaryPercentage}
                   setDiscretionaryPercentage={setDiscretionaryPercentage}
                   discretionaryDiscountable={discretionaryDiscountable}
                   setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                  discountApprover={discountApprover}
                   discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
+                  setDiscountApprover={setDiscountApprover}
                 />
               </div>
               <>

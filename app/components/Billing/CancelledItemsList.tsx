@@ -1066,18 +1066,20 @@ const CancelledItemsList = ({
                                   Number(tableItemData?.[idx]?.quantity)) + '.00'}
                             {/* {Number(contest?.price)} */}
                           </td>
-                          {!isDiscountEnabled ? null : ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          {!isDiscountEnabled ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.discountInfo?.isDiscountApplicable
+                              {
+                                isFloat(Number(contest?.customerAmount ? contest?.customerAmount : 0) + Number(contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0)) ? Number(Number(contest?.customerAmount ? contest?.customerAmount : 0) + Number(contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0))?.toFixed(2) : Number(contest?.customerAmount ? contest?.customerAmount : 0) + Number(contest?.sponsorshipAmount ? contest?.sponsorshipAmount : 0) + '.00'
+                              }
+                              {/* {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
-                                  contest?.priceAfterDiscount) >= 0
+                                  contest?.customerAmount) >= 0
                                   ? isFloat(Number(contest?.priceAfterDiscount)) ? Number(contest?.priceAfterDiscount)?.toFixed(2) : Number(contest?.priceAfterDiscount) + '.00'
                                   : contest?.price
                                     ? isFloat(Number(contest?.price)) ? Number(contest?.price).toFixed(2) : Number(contest?.price) + '.00'
                                     : 0
 
-                                : "Not Aplicable"}
+                                : "Not Aplicable"} */}
                             </td>
                           )}
                           {ApiData.orderType ===
@@ -1367,10 +1369,9 @@ const CancelledItemsList = ({
                                   Number(tableItemData?.[idx]?.quantity)) + '.00'}
 
                           </td>
-                          {!isDiscountEnabled ? null : ApiData?.orderType ===
-                            MedexOrderType.CORPORATE_AGREEMENT ? null : (
+                          {!isDiscountEnabled ? null : (
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {contest?.discountInfo?.isDiscountApplicable
+                              {/* {contest?.discountInfo?.isDiscountApplicable
                                 ? Number(
                                   contest?.priceAfterDiscount) >= 0
                                   ? isFloat(Number(contest?.priceAfterDiscount)) ? Number(contest?.priceAfterDiscount)?.toFixed(2) : Number(contest?.priceAfterDiscount) + '.00'
@@ -1378,7 +1379,10 @@ const CancelledItemsList = ({
                                     ? isFloat(Number(contest?.price)) ? Number(contest?.price)?.toFixed(2) : Number(contest?.price) + '.00'
                                     : 0
 
-                                : "Not Aplicable"}
+                                : "Not Aplicable"} */}
+                                {
+                                  isFloat(Number(contest?.customerAmount?contest?.customerAmount:0)+Number(contest?.sponsorshipAmount?contest?.sponsorshipAmount:0)) ? Number(Number(contest?.customerAmount?contest?.customerAmount:0)+Number(contest?.sponsorshipAmount?contest?.sponsorshipAmount:0))?.toFixed(2) : Number(Number(contest?.customerAmount?contest?.customerAmount:0)+Number(contest?.sponsorshipAmount?contest?.sponsorshipAmount:0)) + '.00'
+                                }
                             </td>
                           )}
                           {ApiData.orderType ===

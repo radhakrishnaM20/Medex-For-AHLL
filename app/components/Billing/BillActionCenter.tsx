@@ -224,6 +224,7 @@ const BillActionCenter = ({
         (AllScopes: any) =>
           AllScopes?.preferenceType === PREFERENCE_TYPES?.IS_CREDITBILL_REQUIRED
       );
+
       const printScopes = userPreferences?.find(
         (AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.INVOICE_PRINTER_CONFIG);
       setDefaultFormat(printScopes?.preferenceInfo?.printerFormat);
@@ -243,6 +244,7 @@ const BillActionCenter = ({
         });
 
       } else if ((ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT && (selfCreditPreferences?.preferenceInfo?.isCorporateBillCreditRequired && preferneces?.preferenceInfo?.billing?.billingPage?.config?.isSelfCreditBillEnable)) && (ApiData?.orderCategory !== "Self_Credit" && ApiData?.visitDisplayId !== null)) {
+
         setCheckoutOption((prevVal: any) => {
           if (prevVal?.some((option: any) => option?.title === CheckoutType.SELF_CREDIT)) {
             return prevVal; // If it already exists, return the previous state
@@ -352,7 +354,7 @@ const BillActionCenter = ({
     else {
       // alert('hi');
       // console.log((medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400)), moment().tz('Asia/Kolkata').unix(), "moment().tz('Asia/Kolkata').unix()");
-      if (medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) >= 0) {
+      if ((medexOrder?.data?.order?.status === MedexOrderStatus?.CLOSED || medexOrder?.data?.order?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) && medexOrder?.data?.order?.orderType === MedexOrderType?.RETAIL && (Number(medexOrder?.data?.order?.orderCancellationDays) - 1) >= 0) {
 
         let newDateTimestamp = medexOrder?.data?.order?.closedInfo?.closedAt + ((Number(medexOrder?.data?.order?.orderCancellationDays) - 1) * 86400);
         let newDate = new Date(newDateTimestamp * 1000);
@@ -647,14 +649,26 @@ const BillActionCenter = ({
       };
       changeLog.push(changeLogForClosed);
     } else if (dueAmountForEmail > 0) {
-      tempApiData.status = MedexOrderStatus?.PENDING;
-      let changeLogForClosed: any = {
-        emailId: loggedInUser?.email,
-        status: MedexOrderStatus?.PENDING,
-        updatedAt: moment(new Date()).unix(),
-        updatedBy: loggedInUser?.resourceId,
-      };
-      changeLog.push(changeLogForClosed);
+      if (tempApiData?.orderCategory === MedexOrderStatus?.SELFCREDIT) {
+        tempApiData.status = MedexOrderStatus?.SELFCREDIT;
+        let changeLogForClosed: any = {
+          emailId: loggedInUser?.email,
+          status: MedexOrderStatus?.SELFCREDIT,
+          updatedAt: moment(new Date()).unix(),
+          updatedBy: loggedInUser?.resourceId,
+        };
+        changeLog.push(changeLogForClosed);
+      } else {
+        tempApiData.status = MedexOrderStatus?.PENDING;
+        let changeLogForClosed: any = {
+          emailId: loggedInUser?.email,
+          status: MedexOrderStatus?.PENDING,
+          updatedAt: moment(new Date()).unix(),
+          updatedBy: loggedInUser?.resourceId,
+        };
+        changeLog.push(changeLogForClosed);
+      }
+
     }
     tempApiData.totalAmount = ApiData?.totalAmount;
     tempApiData.totalAfterDiscount = ApiData?.totalAfterDiscount;
@@ -681,7 +695,7 @@ const BillActionCenter = ({
   const cancelPackage = async (e: any) => {
 
     if (
-      refundableAmountForEmail <= 0 && apiSchemaData?.status === MedexOrderStatus?.PENDING
+      refundableAmountForEmail <= 0 && (apiSchemaData?.status === MedexOrderStatus?.PENDING)
     ) {
       cancelOrderWithoutApproval();
       return;
@@ -1129,6 +1143,7 @@ const BillActionCenter = ({
         setAlertMessage("Please select Approver for discount");
         setAlertMessageStatus(true);
         setLoading(false);
+        setCleardiscountButtonDisbale(() => false);
         return;
       }
     }
@@ -1136,6 +1151,7 @@ const BillActionCenter = ({
       setAlertMessage('Please Select Referral Type');
       setAlertMessageStatus(true);
       setLoading(false);
+      setCleardiscountButtonDisbale(() => false);
       return;
     }
     if (ApiData?.referralInfo?.referralTypeId !== "Self" && ApiData?.referralInfo?.referralTypeId !== "") {
@@ -1143,6 +1159,7 @@ const BillActionCenter = ({
         setAlertMessage('Please Enter Referral Name');
         setAlertMessageStatus(true);
         setLoading(false);
+        setCleardiscountButtonDisbale(() => false);
         return;
       }
     }
@@ -1177,6 +1194,7 @@ const BillActionCenter = ({
       setAlertMessageStatus(true);
       setAlertMessage("Please Upload The Documents");
       setLoading(false);
+      setCleardiscountButtonDisbale(() => false);
     } else {
       let objApproval: any = null
       if (
@@ -1198,6 +1216,7 @@ const BillActionCenter = ({
           );
           setOpen(true);
           setLoading(false);
+          setCleardiscountButtonDisbale(() => false);
           return;
         }
       }
@@ -3402,7 +3421,7 @@ const BillActionCenter = ({
                     ) : null}
                     {oneHubUserPreferences?.preferenceInfo.billing.billingPage
                       .config.isCancelEnable ? (
-                      (ApiData?.status === MedexOrderStatus?.CLOSED ||
+                      (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                         ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                         ApiData?.postBillDiscount?.discountStatus !==
                         DiscountStatus?.pending &&
@@ -3453,11 +3472,11 @@ const BillActionCenter = ({
                       ) : null}</>}
 
 
-                    {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
+                    {((ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus?.PENDING || ApiData?.status === MedexOrderStatus?.SELFCREDIT) &&
                       ApiData?.payments) ||
                       (ApiData?.orderType ===
                         MedexOrderType?.CORPORATE_AGREEMENT &&
-                        ApiData?.status == MedexOrderStatus?.CLOSED) ? (
+                        (ApiData?.status == MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED)) ? (
                       <div className="flex-auto flex gap-x-1 items-center justify-end">
                         {/* {showPrintInvoice ? (
                       oneHubUserPreferences?.preferenceInfo.billing.billingPage.config.isDownLoadInvoiceEnable ?
@@ -3485,9 +3504,8 @@ const BillActionCenter = ({
                       </div>
                     ) : null}
 
-
                     {hidecancel &&
-                      (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                      (ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED || ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                         ApiData?.status === MedexOrderStatus?.PENDING) ? (
                       <button
                         type="submit"
@@ -3532,7 +3550,7 @@ const BillActionCenter = ({
                 ) : null
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus?.CLOSED && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
+              {(ApiData?.status === MedexOrderStatus?.CLOSED|| ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) && ApiData?.depositId && ApiData?.payments?.some((objPays: any) => objPays?.paymentMethod === PAYMENT_MODES?.DEPOSITSERVICE) ? (
                 <Button
                   onClick={(e) => depositServicePrint(ApiData?.depositId)}
                   disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo}
@@ -3543,7 +3561,7 @@ const BillActionCenter = ({
 
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
+              {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
                 itemSelectedForValueTrnasfer &&
                 ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT &&
                 !hidecancel ? (
@@ -3557,7 +3575,7 @@ const BillActionCenter = ({
                 </button>
               ) : null}
 
-              {ApiData?.status === MedexOrderStatus.CLOSED &&
+              {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
                 itemSelectedForValueTrnasfer &&
                 ApiData.orderType === MedexOrderType.RETAIL &&
                 !hidecancel ? (

@@ -1465,6 +1465,7 @@ function QuickEnquiry() {
                         </div></div>
                     <ItemsList
                         ApiData={apiSchemaData}
+                        setApiSchemaData={setApiSchemaData}
                         setTableItemData={setTableItemData}
                         tableItemData={tableItemData}
                         mappedItems={mappedItems}
@@ -1488,6 +1489,8 @@ function QuickEnquiry() {
                         setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                         discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                         setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                        setDiscountApprover={setDiscountApprover}
+                        discountApprover={discountApprover}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&

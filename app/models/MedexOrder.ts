@@ -307,13 +307,13 @@ export function medexFulfillmentDisplayName(type: MedexFulfillmentStatus) {
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
   switch (type) {
     case MedexOrderType.DEPOSITS:
-      return "Deposit";
+      return "Deposit Service";
     case MedexOrderType.CUSTOM:
       return "Custom";
     case MedexOrderType.RETAIL:
-      return "Retail";
+      return "Retail Billing";
     case MedexOrderType.CORPORATE_AGREEMENT:
-      return "Sponsored";
+      return "Sponsored Billing";
     case MedexOrderType.LEADS:
       return "Create lead";
     case MedexOrderType.ADD_DEPOSIT:
