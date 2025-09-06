@@ -369,13 +369,13 @@ const CorporateItemsList = ({
       setActionDisabled ? setActionDisabled(false) : null;
     }
     if (serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE) {
-      debugger;
+      // debugger;
       let objTotalPercentage = tableItemData?.reduce((accumulator: any, items: any) => {
         return Number(accumulator) + Number(items?.serviceWiseAmount ? items?.serviceWiseAmount : 0);
 
       }, 0);
       console.log(ApiData.discountInfo, objTotalPercentage, tableItemData, "objTotalPercentageobjTotalPercentageobjTotalPercentage - 123");
-      objTotalPercentage = (Number(objTotalPercentage) / (Number(ApiData?.totalAmount)-Number(ApiData?.employerToPay))) * 100;
+      objTotalPercentage = (Number(objTotalPercentage) / (Number(ApiData?.totalAmount) - Number(ApiData?.employerToPay))) * 100;
       setDiscretionaryDiscountable(() => Number(objTotalPercentage?.toFixed(4)));
       setDiscretionaryPercentage(() => Number(objTotalPercentage?.toFixed(4)));
       if (ApiData?.discountInfo?.discountInfo?.discountValue) {
@@ -383,6 +383,99 @@ const CorporateItemsList = ({
       }
     }
   }, [tableItemData]);
+
+  const settingTotalAmount = (e: any, contest: any, idx: any) => {
+    if (e.target.value > 1000000) {
+      setAlertMessage("max value exceeded");
+      setAlertMessageStatus(true);
+      return;
+    }
+    const isValid = /^-?\d+(\.\d{0,2})?$/.test(e.target.value);
+    if (!isValid) {
+      return;
+    }
+    setPriceOfItemForCustom(e.target.value);
+
+    if (e.target.value < 0) {
+      e.target.value = 0;
+    } else {
+      tableItemData?.forEach((items: any) => {
+        // debugger;
+        if (
+          items?.itemId === contest?.itemId &&
+          items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
+        ) {
+          // debugger;
+          if (items?.discountInfo?.discountType == DiscountType?.PERCENTAGE) {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+            items.priceAfterDiscount =
+              Number(items?.unitPrice) * Number(items?.quantity) -
+              Number(items?.unitPrice) *
+              Number(items?.quantity) *
+              Number(
+                items?.discountInfo?.discount
+                  ? items?.discountInfo?.discount / 100
+                  : 0
+              );
+            items.priceAfterDiscount = Number(items?.priceAfterDiscount);
+            items.serviceWiseAmount = 0;
+            // if (items?.discountInfo?.discountInfo?.discountValue) {
+            //   items.discountInfo.discountInfo.discountValue = 0;
+            // }
+            // if (items?.discountInfo?.discountRule) {
+            //   items.discountInfo.discount = 0;
+            //   items.discountInfo.discountRule.discountValue = 0;
+            // }
+
+          } else if (items?.discountInfo?.discountType == DiscountType.RUPEE) {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+
+            items.priceAfterDiscount =
+              Number(items?.unitPrice) * Number(items?.quantity) -
+              (items?.discountInfo?.discount
+                ? items?.discountInfo?.discount
+                : 0);
+            items.priceAfterDiscount = Number(items.priceAfterDiscount);
+            items.serviceWiseAmount = 0;
+
+            // if (items?.discountInfo?.discountInfo?.discountValue) {
+            //   items.discountInfo.discountInfo.discountValue = 0;
+            // }
+            // if (items?.discountInfo?.discount) {
+            //   items.discountInfo.discount = 0;
+            //   items.discountInfo.discountRule.discountValue = 0;
+            // }
+          } else {
+            items.unitPrice = Number(e.target.value)
+              ? Number(e.target.value)
+              : 0;
+            items.price = Number(items?.quantity) * Number(items?.unitPrice);
+            items.netValue = Number(items?.quantity) * Number(items?.unitPrice);
+            items.serviceWiseAmount = 0;
+
+            // if (items?.discountInfo?.discountInfo?.discountValue) {
+            //   items.discountInfo.discountInfo.discountValue = 0;
+            // }
+            // if (items?.discountInfo?.discount) {
+            //   items.discountInfo.discount = 0;
+            //   items.discountInfo.discountRule.discountValue = 0;
+            // }
+
+          }
+          return Number(items?.maxCustomPrice);
+        }
+      });
+
+      setTableItemData([...tableItemData]);
+    }
+    setDiscretionaryDiscountApprovers(() => []);
+  };
 
   console.log(serviceWiseDiscount, ApiData?.discountInfo, "serviceWiseDiscountserviceWiseDiscount");
 
@@ -440,7 +533,7 @@ const CorporateItemsList = ({
             items.serviceWiseAmount = contest.serviceWiseAmount;
             items.discountInfo = discountInfo;
           } else if (items?.itemId === contest?.itemId) {
-            debugger;
+            // debugger;
             let unitPrice = Number(contest?.unitPrice ?? 0);
             let taxAmount = Number(contest?.taxAmount ?? 0);
             let testValue = Number(val ?? 0);
@@ -694,8 +787,8 @@ const CorporateItemsList = ({
                           className="px-2 py-3 flex mt-3 text-left text-xs font-medium  tracking-wider"
                         >
                           PACKAGE NAME
-                          {(ApiData?.status === MedexOrderStatus?.CLOSED|| ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
-                            tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE ||items?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ?
+                          {(ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
+                            tableItemData?.some((items: any) => items?.itemType === Sku_Type?.PACKAGE || items?.itemType === Sku_Type?.PROHEALTH_PACKAGE) ?
                             <span className="flex">
                               <div
                                 className="relative before:z-10 before:absolute before:left-4/5 before:-top-2 before:w-max before:max-w-xs before:-translate-x-4/5 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/4 after:-top-3 after:h-0 after:w-0 after:-translate-x-4/5 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
@@ -948,7 +1041,7 @@ const CorporateItemsList = ({
 
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-secondary-500">
                             {
-                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE)||contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? <>
+                              (contest?.itemType === Sku_Type?.PACKAGE && contest?.packageCategory === Sku_Category?.CORPORATE_PACKAGE) || contest?.itemType === Sku_Type?.PROHEALTH_PACKAGE ? <>
                                 <input type="text" id="txtCapAppointmentPackageId" name="CapPackageId" value={contest?.capAppointmentPackageId} disabled={(ApiData?.status === MedexOrderStatus.OPEN ||
                                   ApiData?.status === MedexOrderStatus.NEW) ? false : true} maxLength={20} onChange={(e: any) => capAppontmentPackageChangeHandler(e, idx)} onKeyDown={handleKeyDown}
                                 /></> : null
@@ -991,13 +1084,93 @@ const CorporateItemsList = ({
                             </td>
                           ) : null}
 
-                          <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
+                          <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {(ApiData.status === MedexOrderStatus.NEW ||
+                              ApiData.status === MedexOrderStatus.OPEN) &&
+                              contest?.item?.itemType === Sku_Type?.CONSULTATION ? (
+                              <div>
+                                <input
+                                  type="number"
+                                  // defaultValue={0}
+                                  value={contest?.item?.unitPrice}
+                                  disabled={
+                                    (ApiData?.discountInfo?.discountStatus ===
+                                      DiscountStatus?.approved &&
+                                      ApiData.status === MedexOrderStatus.OPEN) || (discountApprover && Object.keys(discountApprover).length > 0)
+                                      ? true
+                                      : false
+                                  }
+                                  className="w-24 py-1 px-2 rounded-lg"
+                                  onChange={(e) => {
+                                    settingTotalAmount(e, contest, idx);
+                                  }}
+                                />
+                                {contest?.baseUnitPrice > contest?.unitPrice ? (
+                                  <p className="text-xs py-1 text-red-600">
+                                    enter price above {contest?.baseUnitPrice}
+                                  </p>
+                                ) : null}
+                              </div>
+                            ) : contest?.isIncrementAllowed === true ||
+                              (contest?.isDecrementAllowed === true &&
+                                (ApiData.status === MedexOrderStatus.NEW ||
+                                  ApiData.status === MedexOrderStatus.OPEN)) ? (
+                              <div>
+                                <input
+                                  type="number"
+                                  // defaultValue={0}
+                                  value={contest?.unitPrice}
+                                  disabled={
+                                    (ApiData?.orderType ===
+                                      MedexOrderType?.CUSTOM &&
+                                      ApiData?.status ==
+                                      MedexOrderStatus.OPEN) ||
+                                      (ApiData?.discountInfo?.discountStatus ===
+                                        DiscountStatus?.approved &&
+                                        ApiData.status === MedexOrderStatus.OPEN
+                                        ? true
+                                        : false) || (discountApprover && Object.keys(discountApprover).length > 0)
+                                      ? true
+                                      : !isEditable
+                                  }
+                                  className="w-24 py-1 px-2 rounded-lg"
+                                  onChange={(e) => {
+                                    settingTotalAmount(e, contest, idx);
+                                  }}
+                                />
+                                {contest?.isIncrementAllowed === true &&
+                                  contest?.isDecrementAllowed ===
+                                  true ? null : contest?.isIncrementAllowed ===
+                                    true &&
+                                    contest?.minimumUnitPrice >
+                                    contest?.unitPrice ? (
+                                  <p className="text-xs py-1 text-red-600">
+                                    enter price above{" "}
+                                    {contest?.minimumUnitPrice}
+                                  </p>
+                                ) : contest?.isDecrementAllowed === true &&
+                                  contest?.maximumUnitPrice <
+                                  contest?.unitPrice ? (
+                                  <p className="text-xs py-1 text-red-600">
+                                    enter price below{" "}
+                                    {contest?.maximumUnitPrice}
+                                  </p>
+                                ) : null}
+                              </div>
+                            ) : contest?.itemPrice ? (
+                              Number(contest?.itemPrice).toFixed(2)
+                            ) : (
+                              Number(contest?.unitPrice).toFixed(2)
+                            )}
+                          </td>
+
+                          {/* <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
                             {
                               contest?.item?.itemPrice ?
                                 truncateToFixed(Number(contest?.item?.itemPrice), 2) :
                                 truncateToFixed(Number(contest?.unitPrice), 2)
                             }
-                          </td>
+                          </td> */}
                           <td className="px-2 py-4 whitespace-nowrap mt-2 text-sm text-gray-500">
                             {isEditable && (
                               <button
@@ -1769,6 +1942,7 @@ const CorporateItemsList = ({
                                       : contest?.maxCustomPrice + '.00'}
                                 </td>
                               ) : null}
+
 
                               <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
                                 {contest?.item?.itemPrice ? (

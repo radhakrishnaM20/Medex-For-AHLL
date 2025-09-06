@@ -792,7 +792,6 @@ const BillActionCenter = ({
             }
           });
           setApprovalsList(res?.data?.list);
-          // console.log("cancelledItems", cancelledItems)
         }
         else {
           setAlertMessage(
@@ -801,25 +800,27 @@ const BillActionCenter = ({
           setAlertMessageStatus(true);
         }
         setOpenModal(() => false);
+        return;
       });
-
-    await ordersService.createApprovallog({ approvalLog }).then((res) => {
-      // console.log(res, `createApprovallog`);
-      setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
-      setOpen(true);
-      if (ApiData?.orderType === MedexOrderType?.RETAIL) {
-        router.push({
-          pathname: "/billing/retailBill",
-          query: { orderId: ApiData?.orderId },
-        });
-      } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
-        router.push({
-          pathname: "/billing/corporatebill",
-          query: { orderId: ApiData?.orderId },
-        });
-      }
-      setOpenCancelRemarks(false);
-    });
+      
+      await ordersService.createApprovallog({ approvalLog }).then((res) => {
+        // console.log(res, `createApprovallog`);
+        setTitleDatavalue(res?.data?.approvalHierarchyLog?.message);
+        setOpen(true);
+        if (ApiData?.orderType === MedexOrderType?.RETAIL) {
+          router.push({
+            pathname: "/billing/retailBill",
+            query: { orderId: ApiData?.orderId },
+          });
+        } else if (ApiData?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+          router.push({
+            pathname: "/billing/corporatebill",
+            query: { orderId: ApiData?.orderId },
+          });
+        }
+        setOpenCancelRemarks(false);
+      });
+    
   };
 
   const handleChange = async (e: any) => {

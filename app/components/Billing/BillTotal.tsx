@@ -1172,9 +1172,9 @@ const BillTotal = ({
 
 
   const getTotalAfterDiscountAmount = () => {
-    debugger;
+    // debugger;
     localTotalAfterDiscount = tableItemData?.reduce((accumulator: any, item: any) => {
-      debugger;
+      // debugger;
       const total = Number(Number(item?.totalAfterDiscount)) || 0
       return accumulator + total;
     }, 0);

@@ -125,7 +125,7 @@ function Cardiology() {
       let reportNotes: any = getData?.reportNotes;
       setReversedReportNotes([...reportNotes]?.reverse());
     }
-    if (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true) {
+    if (getData?.isPacsRequired && (getData?.isPacsRequired?.toLowerCase() === "true" || getData?.isPacsRequired === true)) {
       setIsPacsRequired(() => getData?.isPacsRequired);
     }
     if (getData?.conductingDoctorInfo?.conductedById) {

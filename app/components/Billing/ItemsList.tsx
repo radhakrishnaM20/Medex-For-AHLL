@@ -75,7 +75,7 @@ const ItemsList = ({
 
     (async () => {
 
-      debugger;
+      // debugger;
       if (tableItemData?.length > 0 && (router?.pathname?.includes('quickEnquiry') || ApiData?.visitId)) {//&& ApiData?.visitId
         const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
         // debugger;
@@ -88,7 +88,7 @@ const ItemsList = ({
             ApiData.discountInfo.discountInfo.discountType = "";
           }
         }
-
+        // debugger;
         if (ApiData?.orderType === MedexOrderType?.RETAIL) {
           tableItemData = await retailItemsCalculation(tableItemData, taxGroups);
         }
@@ -103,7 +103,7 @@ const ItemsList = ({
   }, [tableItemData, ApiData?.discountInfo, ApiData?.totalAmount]);
 
   const retailItemsCalculation = async (tableData: any, taxGroups: any) => {
-    debugger;
+    // debugger;
     let taxTypes = getScopes?.find(
       (AllScopes: any) =>
         AllScopes?.preferenceType === PREFERENCE_TYPES?.TAX_TYPES
@@ -426,7 +426,7 @@ const ItemsList = ({
         }
         else if (ApiData?.discountInfo?.planCategory === DiscountApplyingAs?.ServiceWise_Discount && ApiData?.discountInfo?.planName === DISCOUNT_TYPES?.SERVICE_WISE && data?.serviceWiseAmount > 0 && ApiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
           console.log(ApiData?.discountInfo?.planCategory, "without discount plan");
-          debugger;
+          // debugger;
           let sponsorPercentage = Number(100 - Number(data?.sponsorshipInfo?.sponsorship || 0));
           if (data?.itemType === Sku_Type?.REGISTRATION && data?.isWaivedOff === true) {
             data.taxAfterDiscount = 0;

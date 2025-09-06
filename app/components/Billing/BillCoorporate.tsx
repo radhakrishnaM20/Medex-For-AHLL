@@ -148,7 +148,7 @@ const BillInfo = ({
     setTableItemData(() => []);
     let objRateCardsByFacility: any = [];
     let objCntRateCardsByFacility: any = [];
-    debugger;
+    // debugger;
     agreement?.rateCards?.map((objRate: any) => {
       if (
         objRate?.appliedFacilities?.filter(
@@ -855,7 +855,7 @@ const BillInfo = ({
     try {
       agreementsDispatch({ type: "selected-agreement", value: val ? val : null });
       if (val) {
-        debugger;
+        // debugger;
         const selectedAg = agreementsState?.agreementsList?.find((item: any) => item.agreementId === val?.value?.split('~')[0] && item?.agreementName === val?.value?.split('~')[1]);
 
         const selectedAgForRetail = agreementsState?.agreementsList?.find((item: any) => ((item?.cntRateCards?.length > 0 || item?.discountPlans?.length > 0 || item?.rateCards?.length > 0) && item.agreementId === val?.value?.split('~')[0]));
