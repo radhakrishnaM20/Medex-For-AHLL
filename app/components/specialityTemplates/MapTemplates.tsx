@@ -342,7 +342,7 @@ export const MapTemplates = () => {
   ) => {
     setLoading(true);
     const obj = confirm("Are you sure want to delete it....?");;
-    console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
+    // console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
     if (obj === true) {
       dataBinding[testIndex].templates?.splice(removeIndex, 1);
       if (dataBinding?.[testIndex].templates?.length === 0) {
@@ -355,7 +355,7 @@ export const MapTemplates = () => {
 
   const deleteTestHandler = (test, idx) => {
     const obj = confirm("Are you sure want to delete it....?");;
-    console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
+    // console.log(obj, "deleteTemplateHandlerdeleteTemplateHandler");
     if (obj === true) {
       dataBinding?.splice(idx, 1);
       setDataBinding([...dataBinding]);

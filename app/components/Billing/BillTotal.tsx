@@ -77,6 +77,8 @@ const BillTotal = ({
   const [refundAfterPostBill, setRefundAfterPostBill] = useState(0);
 
   const [totalAfterDiscount, setTotalAfterDiscount] = useState(0);
+
+  const [cancelledTotalAmt, setCancelledTotalAmt] = useState(0);
   const [
     totalAfterDiscountAfterDiscretionary,
     setTotalAfterDiscountAfterDiscretionary,
@@ -1093,12 +1095,14 @@ const BillTotal = ({
     calculatAmountDue();
     postBillDiscountAmount();
     getTotalCustomerToPayAmount();
+    calculateCancelledAmt();
   }, [
     // apiSchemaData,
     totalBillAmount,
     totalPaidAmount,
     totalDueAmount,
     sponsorshipTotalAmount,
+    cancelledTotalAmt,
     totalRefundableAmount,
     cancelledItems,
     mappedItems,
@@ -1416,6 +1420,21 @@ const BillTotal = ({
   };
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const calculateCancelledAmt = () => {
+    const cancelledItemsSum = tableItemData?.reduce(function (
+      accumulator: any,
+      item: any,
+    ) {
+      return item?.status === LineItemStatus?.CANCELLED ? (
+        Number(accumulator) +
+        Number(item?.totalAfterDiscount) //+ Number(item?.sponsorshipAmount ? item?.sponsorshipAmount : 0)
+      ) : (Number(accumulator) + 0)
+    },
+      0);
+    setCancelledTotalAmt(() => cancelledItemsSum);
+  }
+
   const calculatAmountDue = () => {
     setCheckOutButtonDisbale(true);
 
@@ -1640,7 +1659,7 @@ const BillTotal = ({
 
           {isDiscountEnabled ? (
             <div className="px-4 py-5 sm:p-6">
-              <dt className="text-base font-normal text-gray-900">After Discount Amount</dt>
+              <dt className="text-base font-normal text-gray-900">Net Amount</dt>
               <dd className="mt-1 flex justify-between items-baseline md:block lg:flex">
                 <div className="flex items-baseline text-2xl font-semibold">
                   <span className="mr-2 text-sm font-medium text-gray-500">INR</span>
@@ -1651,6 +1670,9 @@ const BillTotal = ({
                     : "--"}
                 </div>
               </dd>
+              <dt className="font-small text-orange-300">Cancelled Amount</dt>
+              <dd>{isFloat(cancelledTotalAmt) ? Number(cancelledTotalAmt).toFixed(2)
+                : cancelledTotalAmt + ".00"}</dd>
             </div>
           ) : null}
 
@@ -1677,7 +1699,7 @@ const BillTotal = ({
                   ) : null
                 ) : null}
                 {(apiSchemaData?.status === MedexOrderStatus?.PENDING ||
-                  apiSchemaData?.status === MedexOrderStatus?.CLOSED ||
+                  apiSchemaData?.status === MedexOrderStatus?.CLOSED || apiSchemaData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                   apiSchemaData?.status === MedexOrderStatus?.SELFCREDIT ||
                   apiSchemaData?.status === MedexOrderStatus?.OPEN) &&
                   apiSchemaData?.checkoutId ? (

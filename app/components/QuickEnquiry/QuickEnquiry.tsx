@@ -966,7 +966,7 @@ function QuickEnquiry() {
             : agreement?.instructionsForBilling));
 
         const getPackages = await sponsorsService.getPackagesByAgreementId(
-            agreement?.agreementId, agreement?.agreementName
+            agreement?.agreementId,null
         );
         let agreementInfo = {
             agreementId: agreement?.agreementId,
@@ -1465,6 +1465,7 @@ function QuickEnquiry() {
                         </div></div>
                     <ItemsList
                         ApiData={apiSchemaData}
+                        setApiSchemaData={setApiSchemaData}
                         setTableItemData={setTableItemData}
                         tableItemData={tableItemData}
                         mappedItems={mappedItems}
@@ -1488,6 +1489,8 @@ function QuickEnquiry() {
                         setDiscretionaryDiscountable={setDiscretionaryDiscountable}
                         discretionaryDiscountApprovers={discretionaryDiscountApprovers}
                         setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+                        setDiscountApprover={setDiscountApprover}
+                        discountApprover={discountApprover}
                     />
                     {
                         (selectedAgreement?.isRetailBillApplied === true || selectedAgreement === undefined || selectedAgreement === null || Object.keys(selectedAgreement)?.length === 0) &&

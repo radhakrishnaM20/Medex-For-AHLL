@@ -399,9 +399,9 @@ const CancelRemarksDialogBox = ({
                     </button>
                   </div>
                   <div className="bg-onPrimary px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    {Number(
+                    {(Number(
                       ApiData?.lineItems?.[0]?.sponsorshipInfo?.sponsorship
-                    ) === 100 || ApiData?.dueAmount > 0 ? (
+                    ) === 100 || Number(ApiData?.dueAmount) > 0) ? (
                       <>
                         <div className="grid grid-cols-2 gap-4 items-center">
                           {/* Reason for Cancellation */}
