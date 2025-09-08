@@ -1902,7 +1902,7 @@ const RetailItemsList = ({
                               {
                                 isFloat(Number(contest?.totalAfterDiscount))
                                   ? Number(contest?.totalAfterDiscount?.toFixed(2))
-                                  : Number(contest?.totalAfterDiscount?.toFixed(2)) + ".00"
+                                  : Number(contest?.totalAfterDiscount) + ".00"
                               }
                             </td>
                           }
