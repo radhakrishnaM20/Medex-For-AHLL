@@ -173,11 +173,12 @@ export const MapTemplates = () => {
       assignedTests?.data?.temlateForTest?.departmentInfo?.departmentName;
     dataBindingSchema.testId = assignedTests?.data?.temlateForTest?.testId;
     dataBindingSchema.testName = assignedTests?.data?.temlateForTest?.testName;
-
+// debugger;
     if (assignedTests?.data?.temlateForTest?.templateIds?.length) {
       const assignedTemplates = await ordersService.getTemplateFromTemplateId(
         assignedTests?.data?.temlateForTest?.templateIds
       );
+      // debugger;
       // console.log(assignedTemplates?.data?.templates, "assignedTemplates");
       assignedTemplates?.data?.templates?.map((objtemp) => {
         dataBindingSchema.templates.push({

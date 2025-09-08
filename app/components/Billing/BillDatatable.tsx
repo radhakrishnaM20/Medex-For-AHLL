@@ -94,6 +94,11 @@ const selectOptions = [
     value: MedexOrderStatus.SELFCREDIT,
     color: "oklch(62.7% 0.265 303.9)",
   },
+  {
+    label: "Partially-Cancelled",
+    value: MedexOrderStatus.PARTIALLY_CANCELLED,
+    color: "oklch(62.7% 0.265 303.9)",
+  },
 ];
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
