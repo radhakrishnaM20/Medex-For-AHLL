@@ -207,9 +207,9 @@ const TemplatesPreviewModal = ({
 
     if (radiologyData) {
       await ordersService
-        .getTemplateForTestMap(
+        .getTemplateByFacility(
           radiologyData?.testId,
-          radiologyData?.departmentInfo?.departmentId
+          radiologyData?.departmentInfo?.departmentId,radiologyData?.facilityInfo?.facilityId
         )
         .then((res: any) => {
           templateIds = res?.data?.temlateForTest?.templateIds;

@@ -469,7 +469,8 @@ class CONFIG {
           // getTemplateAssignedToTest: 'template/map/get',
           getTemplateByTemplateId: 'Template/get',
           getAllTestsTemplates: 'template/map/list',
-          deleteTemplate: 'template/map/remove'
+          deleteTemplate: 'template/map/remove',
+          listByFacility:"template/listByFacility"
         },
         radiology: {
           transition: 'Radiology/transition',
