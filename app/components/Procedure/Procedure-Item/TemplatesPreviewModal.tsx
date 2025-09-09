@@ -213,9 +213,9 @@ const TemplatesPreviewModal = ({
 
     if (cardiologyData) {
       await ordersService
-        .getTemplateForTestMap(
+        .getTemplateByFacility(
           cardiologyData?.testId,
-          cardiologyData?.departmentInfo?.departmentId
+          cardiologyData?.departmentInfo?.departmentId,cardiologyData?.facilityInfo?.facilityId
         )
         .then((res: any) => {
           templateIds = res?.data?.temlateForTest?.templateIds;
@@ -286,7 +286,7 @@ const TemplatesPreviewModal = ({
                 <div className="bg-onPrimary px-4 pb-4 sm:p-6 sm:pb-4">
                   <div className="">
                     <div className=" p-4 text-center ">
-                      <h4>Cardiology Notes</h4>
+                      <h4>Procedure Notes</h4>
                       <div className="mb-8 flex justify-between">
                         <div className="pl-2">
                           <select
