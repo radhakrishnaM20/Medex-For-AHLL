@@ -1,4 +1,4 @@
-name: 'Build On PR Merge PLAY'
+name: "Build On PR Merge PLAY"
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
 jobs:
   build:
     if: github.event.pull_request.merged == true
-    name: 'Build Container'
+    name: "Build Container"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -25,7 +25,7 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: 18
-          cache: 'npm'
+          cache: "npm"
           cache-dependency-path: app/package-lock.json
 
       - name: Install dependencies
@@ -55,8 +55,14 @@ jobs:
           git push origin HEAD:main --tags
           git push https://${{secrets.GA_REPO_TOKEN}}@github.com/Health-Net-Global/MedeX-For-AHLL
 
+      - name: Install changelog deps
+        run: |
+          cd app
+          npm install --save-dev conventional-changelog conventional-changelog-angular
+
       - name: Update Changelog
         run: |
+          cd app
           npx conventional-changelog -p angular -i CHANGELOG.md -s
           git add CHANGELOG.md
           git commit -m "docs(changelog): update for v${{ env.VERSION }}" || echo "No changes to commit"
