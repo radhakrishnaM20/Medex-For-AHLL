@@ -184,7 +184,7 @@ const TemplatesPreviewModal = ({
           toast.error(message);
         });
     }
-    
+
     // }
     const getData = await cardiologyService.cardiologyTestByReportId(
       apiBody?.reportId
@@ -212,13 +212,14 @@ const TemplatesPreviewModal = ({
 
     if (cardiologyData) {
       await ordersService
-        .getTemplateForTestMap(
+        .getTemplateByFacility(
           cardiologyData?.testId,
-          cardiologyData?.departmentInfo?.departmentId
+          cardiologyData?.departmentInfo?.departmentId, cardiologyData?.facilityInfo?.facilityId
         )
         .then((res: any) => {
-          templateIds = res?.data?.temlateForTest?.templateIds;
-          // setTemplatesListbyDep(res?.data?.temlateForTest)
+          for (let i = 0; i < res?.data?.templates?.length; i++) {
+            templateIds.push(res?.data?.templates[i]?.templateId);
+          }
         });
       // console.log("templateIds", templateIds);
       if (templateIds != undefined) {
