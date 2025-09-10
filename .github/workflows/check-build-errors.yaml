@@ -1,5 +1,4 @@
 name: 'Check Build Errors On PR Raise'
-
 on:
   pull_request:
     branches:
@@ -8,29 +7,19 @@ on:
 
 jobs:
   check:
+    name: 'Check Build Errors'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - name: "Build:checkout"
+        uses: actions/checkout@v2
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: 18
-          cache: 'npm'
-          cache-dependency-path: app/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-        working-directory: app
-
-      - name: Cache Next.js build
-        uses: actions/cache@v3
-        with:
-          path: app/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('app/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-
-
-      - name: Build project
-        run: npm run build -- --no-lint
-        working-directory: app
+      - name: Setup GIT
+        run: |
+          git config --global user.email "rahulvinod.u@apollohospitals.com"
+          git config --global user.name "Rahul Vinod"
+      
+      - name: "Run build"
+        run: |
+          cd app
+          npm install
+          npm run-script build
