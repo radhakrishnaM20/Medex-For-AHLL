@@ -789,7 +789,7 @@ const CustomerDataComponent = () => {
     }
     return (
       <div>
-        <span>Customer Info: </span>
+        <span>Customer Info: {customerInfo?.appUserInfo?.fullName} &nbsp;</span>
         <Button className="text-blue-500 font-semibold p-0" onClick={() => routeToCustomer()} type="text">{customerInfo?.appUserDisplayId}</Button>
       </div>
     )
@@ -798,8 +798,8 @@ const CustomerDataComponent = () => {
   return (
     <>
       {contextHolder}
-      <div className="flex flex-col gap-4">
-        <div className="flex sticky z-10 bg-white top-0 justify-between items-center border-b-1 border-gray-200 p-4">
+      <div className="flex flex-col gap-2">
+        <div className="flex sticky z-10 bg-white top-0 justify-between items-center border-b-1 border-gray-200 px-4 py-2">
           <Breadcrumb>
             <Breadcrumb.Item key={"home"}>
               <Link href={"/home"}>
@@ -1047,9 +1047,9 @@ const CustomerDataComponent = () => {
         </div>
         {customerInfo && Object.keys(customerInfo).length > 0 && (
           <>
-            <div className="p-2">
-              <Collapse defaultActiveKey={["1"]} className="shadow-md">
-                <Panel header={renderHeader(customerInfo)} key="1" className="bg-gray-100">
+            <div className="py-2 px-4" id="pharmacy-collapse">
+              <Collapse defaultActiveKey={["1"]} className="shadow-md rounded-md">
+                <Panel header={renderHeader(customerInfo)} key="1" className="bg-blue-50">
                   <div className="p-2">
                     <Descriptions className="">
                       <Descriptions.Item label="Customer Name">

@@ -409,8 +409,8 @@ const ReturnPopUpComponent = memo((props: ReturnPopupProps) => {
     },
     {
       title: "Total",
-      dataIndex: "netValue",
-      key: "netValue",
+      dataIndex: "totalAfterDiscount",
+      key: "totalAfterDiscount",
       fixed: "right",
       render: (value: any) => {
         return (
