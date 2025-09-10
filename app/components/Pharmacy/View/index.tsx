@@ -595,7 +595,7 @@ const OrderViewComponent = () => {
         style={{ height: "calc(100vh - 50px)" }}
       >
         <div className="shadow-md h-full rounded-md bg-white flex flex-col">
-          <div className="header flex-shrink-0 flex justify-between p-4 border-b-1 items-center">
+          <div className="header flex-shrink-0 flex justify-between px-4 py-2 border-b-1 items-center">
             <div className="flex items-center gap-4">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>
@@ -736,7 +736,7 @@ const OrderViewComponent = () => {
                   </Button>
                 </div>
               </div>
-              <div className="flex justify-between bg-gray-100 shadow-md rounded-md p-2">
+              <div className="flex justify-between bg-blue-50 shadow-md rounded-md p-2">
                 <div className="flex text-md text-gray-600 font-normal flex-col">
                   Customer:
                   {loading ? (
@@ -804,7 +804,7 @@ const OrderViewComponent = () => {
               />
             </div>
             {activeDiscount && Object.keys(activeDiscount).length > 0 && (
-              <div className="text-base bg-background mx-4 p-2 rounded-md">
+              <div className="text-base bg-violet-50 shadow-md mx-4 p-2 rounded-md">
                 <div>Discount Info:</div>
                 <div className="flex justify-between mt-1">
                   <div className="text-gray-600">
@@ -826,7 +826,7 @@ const OrderViewComponent = () => {
                 </div>
               </div>
             )}
-            <div className="flex justify-end mt-2 mr-4">
+            <div className="flex justify-end mt-4 mr-4">
               {orderInfo.status !== "new" &&
                 orderInfo.status !== "credit_bill" && (
                   <div className="flex items-center gap-2">
@@ -860,7 +860,7 @@ const OrderViewComponent = () => {
             </div>
             <Row
               className="p-4 gap-4"
-              gutter={[16, 0]}
+              gutter={[0, 0]}
               justify="end"
               align="middle"
             >
@@ -884,6 +884,7 @@ const OrderViewComponent = () => {
                   <Statistic
                     prefix={<RupeeIcon width={16} height={16} />}
                     title="Discount Amount"
+                    precision={2}
                     value={
                       roundToTwo(orderInfo?.totalAmount - orderInfo?.totalAfterDiscount)
                     }

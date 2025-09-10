@@ -505,3 +505,22 @@ a:hover #iconWrapper {
 #viewLogBtn span {
     text-decoration: underline;
 }
+
+#pharmacy-collapse .ant-collapse .ant-collapse-item.ant-collapse-item-active .ant-collapse-content.ant-collapse-content-active {
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+}
+
+#pharmacy-collapse .ant-collapse .ant-collapse-item {
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+#pharmacy-collapse .ant-collapse {
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+#pharmacy-collapse .ant-collapse .ant-collapse-item .ant-collapse-header {
+    padding: 8px;
+}
