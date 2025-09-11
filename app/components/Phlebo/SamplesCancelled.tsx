@@ -425,7 +425,7 @@ const SamplesCancelled = () => {
   }
 
   return (
-    <div className="h-max">
+    <div className="h-max p-1">
       {oneHubUserPreferences &&
       oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
         ?.isPhleboDashBoardEnable ? (
@@ -438,7 +438,7 @@ const SamplesCancelled = () => {
           loading={loading}
           rowKey={"orderDisplayId"}
           scrollY={window.innerHeight - 300}
-          styles={{ height: "calc(100vh - 156px)"}}
+          styles={{ height: "calc(100vh - 106px)"}}
           emptyText="No Cancelled Samples Found."
         />
       ) : (
