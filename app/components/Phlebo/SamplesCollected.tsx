@@ -438,7 +438,7 @@ const SamplesCollected = () => {
           loading={loading}
           rowKey={"orderDisplayId"}
           scrollY={window.innerHeight - 300}
-          styles={{ height: "calc(100vh - 156px)"}}
+          styles={{ height: "calc(100vh - 106px)"}}
           emptyText="No Collected Samples Found."
         />
       ) : (
