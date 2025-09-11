@@ -9,21 +9,21 @@ import SamplesCollected from "../../components/Phlebo/SamplesCollected";
 
 import "antd/dist/antd.css";
 
-class TabNames {
-  static PENDING = "Pending";
-  static COLLECTED = "Collected";
-  static TRANSFERRED = "Transferred";
-  static CANCELLED = "Cancelled";
+enum TabNames {
+  PENDING = "Pending",
+  COLLECTED = "Collected",
+  TRANSFERRED = "Transferred",
+  CANCELLED = "Cancelled",
 }
 
 const PhleboDashboard = () => {
-  const tabNamesList = [
+  const tabNamesList: { key: number; label: string; value: TabNames }[] = [
     { key: 1, label: 'Pending Samples', value: TabNames.PENDING },
     { key: 2, label: 'Collected Samples', value: TabNames.COLLECTED },
     { key: 3, label: 'Transferred Samples', value: TabNames.TRANSFERRED },
     { key: 4, label: 'Cancelled Samples', value: TabNames.CANCELLED },
   ];
-  const [activeTab, setActiveTab] = useState<any>(TabNames.PENDING);
+  const [activeTab, setActiveTab] = useState<TabNames>(TabNames.PENDING);
 
   const renderActiveTab = useCallback(() => {
     switch (activeTab) {
@@ -42,7 +42,7 @@ const PhleboDashboard = () => {
 
   return (
     <div className="p-2 flex flex-col gap-2">
-      <Segmented value={activeTab} options={tabNamesList} block onChange={(e: any) => setActiveTab(e)} />
+      <Segmented value={activeTab} options={tabNamesList} block onChange={(value) => setActiveTab(value as TabNames)} />
       <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
         {renderActiveTab()}
       </Card>
