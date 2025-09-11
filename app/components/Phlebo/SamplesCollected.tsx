@@ -425,7 +425,7 @@ const SamplesCollected = () => {
   }
 
   return (
-    <div className="h-max">
+    <div className="h-max p-1">
       {oneHubUserPreferences &&
       oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
         ?.isPhleboDashBoardEnable ? (
