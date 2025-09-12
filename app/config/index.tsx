@@ -332,7 +332,8 @@ class CONFIG {
           getCAPAppointmentsAppUserDisplayId: "orders/capAppointmentsByAppUserId",
           orderCharts: 'orders/orderCharts',
           updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
-          updateReferralInfo: 'orders/updateReferralInfo'
+          updateReferralInfo: 'orders/updateReferralInfo',
+          getOrderDetailsByBookAppointmentId: "orders/getOrderDetailsByBookAppointmentId",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",

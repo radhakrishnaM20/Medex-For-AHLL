@@ -566,13 +566,13 @@ export default function BookAppointmentPopup({
           // console.log(`userDetails`, userDetails);
           if (userDetails) {
             debugger;
-            if (isNaN(userDetails?.appUserInfo?.dobInEpoch)||userDetails?.appUserInfo?.dobInEpoch===null || userDetails?.appUserInfo?.dobInEpoch === 0) {
+            if (isNaN(userDetails?.appUserInfo?.dobInEpoch) || userDetails?.appUserInfo?.dobInEpoch === null || userDetails?.appUserInfo?.dobInEpoch === 0) {
               setAlertMessage('Dob is not valid.Please check it once now');
               setAlertMessageStatus(() => true);
               setViewPopupState(() => true);
               return;
             }
-            if ( userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === " " || userDetails?.appUserInfo?.gender === undefined) {
+            if (userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === " " || userDetails?.appUserInfo?.gender === undefined) {
               setAlertMessage('Gender is not valid.Please check it once now');
               setAlertMessageStatus(() => true);
               setViewPopupState(() => true);
@@ -956,6 +956,14 @@ export default function BookAppointmentPopup({
       OrderSchema.status = MedexOrderStatus.OPEN;
 
       try {
+        const objExistingData = await ordersService.getOrderDetailsByBookAppointmentId(bookAppointmentData?.bookAppointmentId);
+        if (objExistingData?.data?.orders?.orderId) {
+
+          setAlertMessage(`this lead is already converted.Please check it once ${objExistingData?.data?.orders?.visitDisplayId}`);
+          setAlertMessageStatus(() => true);
+          setViewPopupState(() => true);
+          return;
+        }
         await ordersService
           .createOrdersData({ ...OrderSchema })
           .then(async (res: any) => {
