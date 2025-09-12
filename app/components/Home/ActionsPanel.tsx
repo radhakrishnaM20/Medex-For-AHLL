@@ -121,7 +121,7 @@ const actions = [
   },
   {
     name: "Radiology Dashboard",
-    href: "/Radiology/radilogyDashboard",
+    href: "/Radiology/radiologyDashboard",
     icon: ReceiptRefundIcon,
     current: false,
     value: "radiologyDashBoard",

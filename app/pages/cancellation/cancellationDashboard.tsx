@@ -114,16 +114,27 @@ const cancellationDashboard = () => {
   };
 
   return (
-    <div className="p-2 rounded-lg shadow-md border m-2">
-      <Tabs
-        className="my-2"
-        animated={true}
-        tabPosition={"top"}
-        type="card"
-        items={accessedTabs}
-        destroyInactiveTabPane
-      />
-    </div>
+    <>
+      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+        <img
+          src="/icons/annual-assessment-svgrepo.svg"
+          alt="Empty Icon"
+          width={25}
+          height={25}
+        />
+        Approvals Dashboard
+      </div>
+      <div className="m-2">
+        <Tabs
+          className="my-2"
+          animated={true}
+          tabPosition={"top"}
+          type="card"
+          items={accessedTabs}
+          destroyInactiveTabPane
+        />
+      </div>
+    </>
   );
 };
 
