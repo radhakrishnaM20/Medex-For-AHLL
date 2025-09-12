@@ -451,6 +451,12 @@ const AppointmentDashboard = () => {
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
+                        HB Order Id
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
                         Customer Name
                       </th>
 
@@ -515,7 +521,10 @@ const AppointmentDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : res?.hbOrderId ? res?.hbOrderId : "--"}
+                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.hbOrderId ? res?.hbOrderId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {
@@ -540,7 +549,7 @@ const AppointmentDashboard = () => {
                                 : res?.preferedTime ? formatUnixToDDMMYYYY(res?.preferedTime) : "--"
                             }    </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
-                            {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : res?.appointmentSlot ? res?.appointmentSlot : "--"}
+                            {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : "--"}
                           </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
                             {res?.doctorInfo?.doctorName ? res?.doctorInfo?.doctorName : "--"}
@@ -553,7 +562,7 @@ const AppointmentDashboard = () => {
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.appointmentStatus ? res?.appointmentStatus : res?.leadStatus ? res?.leadStatus : res?.hbOrderId ? BookStatus?.LEAD : "--"}
+                              {res?.appointmentStatus ? res?.appointmentStatus : "--"}
                             </span>
                             <td className="flex-nowrap text-center text-sm font-medium">
                               {/* <button
