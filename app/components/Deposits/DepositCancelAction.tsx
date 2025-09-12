@@ -16,9 +16,10 @@ import depositservice from "../../services/deposit.service";
 import { useAppSelector } from "../../redux/hooks";
 import ordersService from "../../services/orders.service";
 import AlertMesseages from "../Billing/AlertMesseages";
+import StatusBadge from "../../common/Status/StatusBadge";
 class ApprovalType {
-  static APPROVED = "Approved";
-  static REJECTED = "Rejected"; 
+  static APPROVED = "Approve";
+  static REJECTED = "Reject"; 
 }
 
 const ApprovalOptions = [
@@ -53,7 +54,6 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
   );
-
 
   const [selectedApproval, setSelectedApproval] = useState(ApprovalOptions[0]);
 
@@ -252,38 +252,12 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
       />
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
-      <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
-            #AKJ2014671
+      <div className="w-full p-2 bg-blue-50 shadow-md rounded-md border-1 border-blue-50">
+        <div className="flex gap-x-8 items-center text-sm">
+          <h3 className="text-base m-0 leading-6 font-medium text-gray-900">
+            {ApiData?.depositDisplayId}
           </h3>
-          <div
-            className={
-              ApiData?.depositStatus === DepositStatus?.DEPOSITED
-                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                : ApiData?.depositStatus === DepositStatus?.CONVERTED
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                : ApiData?.depositStatus ===
-                    DepositStatus?.CANCELLATION_IN_PROGRESS ||
-                  DepositStatus?.CANCELLED
-                ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                : ApiData?.depositStatus === MedexOrderStatus?.CANCELLED ||
-                  ApiData?.DepositStatus ===
-                    MedexOrderStatus?.CANCELLATION_IN_PROGRESS
-                ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-            }
-          >
-            {ApiData?.depositStatus ? ApiData?.depositStatus : `New Deposit`}
-          </div>
-          {/* {ApiData?.depositId ? (
-            <a
-              className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
-              onClick={() => setShowModal(true)}
-            >
-              View Log
-            </a>
-          ) : null} */}
+          <StatusBadge status={ApiData?.depositStatus ? ApiData?.depositStatus : `New Deposit`} />
 
           <div className="flex-auto flex gap-x-4 items-center justify-end">
             
@@ -322,7 +296,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
                             className="relative inline-flex items-center bg-indigo-600 py-2 pl-3 pr-4 border border-transparent rounded-l-md shadow-sm text-white"
                           >
                             <CheckIcon className="h-5 w-5" aria-hidden="true" />
-                            <p className="ml-2.5 text-sm font-medium">
+                            <p className="m-0 text-sm font-medium">
                               {selectedApproval?.title}
                             </p>
                           </div>
@@ -352,7 +326,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
                                   active
                                     ? "text-white bg-indigo-500"
                                     : "text-gray-900",
-                                  "cursor-default select-none relative p-4 text-sm"
+                                  "cursor-default select-none relative p-2 text-sm"
                                 )
                               }
                               value={option}
@@ -363,8 +337,8 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
                                     <p
                                       className={
                                         selected
-                                          ? "font-semibold"
-                                          : "font-normal"
+                                          ? "font-semibold m-0 mb-1 text-base"
+                                          : "font-normal m-0 mb-1 text-base"
                                       }
                                     >
                                       {option.title}
@@ -389,7 +363,7 @@ const BillCancelAction = ({ ApiData, tableItemData, approvalLogId,commanApproval
                                       active
                                         ? "text-indigo-200"
                                         : "text-gray-500",
-                                      "mt-2"
+                                      "m-0"
                                     )}
                                   >
                                     {option.description}

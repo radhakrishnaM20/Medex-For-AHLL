@@ -70,6 +70,7 @@ const DepositCancelProgress = () => {
           .then((res) => res.data?.depositData);
         amountPaid = Number(medexOrder?.amountPaid);
         apiSchemaFormat.depositId = medexOrder?.depositId;
+        apiSchemaFormat.depositDisplayId = medexOrder?.depositDisplayId || "";
         apiSchemaFormat.depositStatus = medexOrder?.depositStatus;
         apiSchemaFormat.customerInfo.medexUID =
           medexOrder?.customerInfo.medexUID;
@@ -186,16 +187,18 @@ const DepositCancelProgress = () => {
           titleDataValue={titleDataValue}
         />
       </div>
-      <div>
-        <BillCancelAction
-          ApiData={apiSchemaData}
-          tableItemData={tableItemData}
-          approvalLogId={approvalLogId}
-          commanApproval={showButtons}
-        />
+      <div className="bg-white sticky top-0" style={{ zIndex: 6 }}>
+          <div className="p-2">
+            <BillCancelAction
+              ApiData={apiSchemaData}
+              tableItemData={tableItemData}
+              approvalLogId={approvalLogId}
+              commanApproval={showButtons}
+            />
+        </div>
       </div>
       <div
-          className={`grid gap-1 ${
+          className={`grid gap-1 px-2 ${
             apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"
@@ -231,16 +234,9 @@ const DepositCancelProgress = () => {
             </Collapse>
           ) : null}
         </div>
-      <div>
+      <div className="px-2">
         <Reffered parentType={"deposits"} ApiData={apiSchemaData} setApiSchemaData={setApiSchemaData} />
       </div>
-
-      {/* <div>
-        {
-          (apiSchemaData?.status === MedexOrderStatus.PENDING || apiSchemaData?.status === MedexOrderStatus?.CLOSED) ?
-            <Message apiSchemaData={apiSchemaData} setApiSchemaData={setApiSchemaData}
-              creditAt={creditAt} setCreditAt={setCreditAt} /> : null}
-      </div> */}
       <div>
         <ItemsList
           ApiData={apiSchemaData}

@@ -2,14 +2,13 @@ import React, { useEffect, useState } from "react";
 import { Tabs } from "antd";
 
 import CancellationPharmacysDashboard from "../../components/Pharmacy/Cancel/PharmacyOrderCancellation";
-import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
 import RateCardApprovalDashboard from "../../components/RateCardApprovals/RateCardApprovalDashboard";
 import ValueTransferApprovalDashboard from "../../components/Billing/ValueTransferApprovalDashboard";
+import CancellationDepositsDashboard from "../../components/Billing/CancellationDepositsDashboard";
 import DiscountApproval from "../../components/Pharmacy/View/Discount-Approval/DiscountApproval";
 import CancellationOrdersDashboard from "../../components/Billing/CancellationOrdersDashboard";
 import PendingPostBillDiscount from "../../components/Billing/PendingPostBillDiscount";
 import PendingDiscountOrders from "../../components/Billing/PendingDiscountOrders";
-import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import { useAppSelector } from "../../redux/hooks";
 import { PREFERENCE_TYPES } from "../../constants";
 import { TabNames } from "../../models/MedexOrder";
@@ -30,44 +29,45 @@ const tabLists: any[] = [
     children: <CancellationDepositsDashboard />,
     accessName: "isDepositsApprovalEnable",
   },
+  // {
+  //   key: "3",
+  //   label: TabNames.EMI,
+  //   disabled: true,
+  //   children: <EmiApprovalDashboard />,
+  //   accessName: "isEmiApprovalTabEnable",
+  // },
   {
     key: "3",
-    label: TabNames.EMI,
-    children: <EmiApprovalDashboard />,
-    accessName: "isEmiApprovalTabEnable",
-  },
-  {
-    key: "4",
     label: TabNames.PENDINGDISCOUNTORDERS,
     children: <PendingDiscountOrders />,
     accessName: "isPendingDiscountOrdersEnable",
   },
   {
-    key: "5",
+    key: "4",
     label: TabNames.PENDINGPOSTBILLDISOCUNT,
     children: <PendingPostBillDiscount />,
     accessName: "isPendingPostbillDiscountOrdersEnable",
   },
   {
-    key: "6",
+    key: "5",
     label: TabNames.VALUETRANSFER,
     children: <ValueTransferApprovalDashboard />,
     accessName: "isValueTransferEnable",
   },
   {
-    key: "7",
+    key: "6",
     label: TabNames.RATECARD_APPROVAL,
     children: <RateCardApprovalDashboard />,
     accessName: "isRatecardApprovalsEnable",
   },
   {
-    key: "8",
+    key: "7",
     label: TabNames.PHARMACY,
     children: <CancellationPharmacysDashboard />,
     accessName: "isPharmacyApprovalsEnable",
   },
   {
-    key: "9",
+    key: "8",
     label: TabNames.PHARMACY_DISCOUNT,
     children: <DiscountApproval />,
     accessName: "isPharmacyApprovalsEnable",

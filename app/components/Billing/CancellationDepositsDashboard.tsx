@@ -1,234 +1,327 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
-  ApprovalType,
-  DepositStatus,
-  medexOrderStatusDisplayName,
-} from "../../models/MedexOrder";
-import depositservice from "../../services/deposit.service";
-import { useAppSelector } from "../../redux/hooks";
-import { MedexOrderStatus } from "../../models/MedexOrder";
-import Router from "next/router";
-import Loader from "./Loader";
-import PaginationAndFilter from "./PaginationAndFilter";
+  Button,
+  Input,
+  Pagination,
+  PaginationProps,
+  Statistic,
+  TableProps,
+  Tooltip,
+} from "antd";
+import {
+  ArrowCircleRightIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
+
+import { formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
+import { ApprovalType, MedexOrderStatus } from "../../models/MedexOrder";
+import DataTable from "../../common/DataTable/DataTableComponent";
+import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
+import { useAppSelector } from "../../redux/hooks";
+import useDebounce from "../../hooks/useDebounce";
+import { RootState } from "../../redux/store";
 
-export const CancellationDepositsDashboard = () => {
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
+import "antd/dist/antd.css";
 
-  const [getOrders, setGetOrders] = useState([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const postPerPage = 10;
-  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const searchKeys = [
-    "customerInfo.fullName",
-    "customerInfo.phone",
-    "customerInfo.email",
-    "depositDisplayId"
-  ]
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
 
-  const getDepositsData = async () => {
-    setLoading(true);
-    // const depositsToBeCancelled = await depositservice.getDepositsByStatus(
-    //   DepositStatus.CANCELLATION_IN_PROGRESS,
-    //   loggedInUser?.decodedTokenInfo?.facility?.facilityId
-    // );
-    await ordersService
-      .pendingApprovalsList(loggedInUser.email, ApprovalType.DEPOSIT_APPROVAL)
-      .then((list) => {
-        setGetOrders(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS));
-        setOrderDataByFilter(list?.data?.approvalList?.filter((objOrder:any) => objOrder?.depositStatus === DepositStatus?.CANCELLATION_IN_PROGRESS));
-      });
-    setLoading(false);
-  };
+const filters = {
+  inputSearch: null
+};
 
-  const routeHandler = (deposit: any) => {
-    Router.push({
-      pathname: "../Deposits/depositCancelProgress/",
-      query: { depositId: deposit?.depositId },
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
+const CancellationDepositsDashboard = () => {
+  const router: NextRouter = useRouter();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
+
+  function convertRepsonseToTableObj(data: any) {
+    let arr: any[] = [];
+    data.forEach((item: any) => {
+      let obj: any = {
+        id: item.depositId,
+        depositNo: item.depositDisplayId,
+        patientName: item.customerInfo.fullName,
+        billNo: item.orderBillId,
+        mobileNumber: item.customerInfo.appUserInfo.mobileNumber,
+        serviceAmount: item?.convertToOrder?.[0]?.netValue ? item?.convertToOrder?.[0]?.netValue : item?.totalAmount,
+        balanceAmount: item?.availableAmount,
+        status: item.depositStatus,
+      };
+      arr.push(obj);
     });
-  };
+    return arr;
+  }
 
   useEffect(() => {
-    getDepositsData();
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+    debouncedFetchProcedures({ skip: 1, limit: 10 });
+  }, []);
 
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
+  async function fetchProcedures(payload: any): Promise<void> {
+    const result: any = await ordersService.pendingApprovalsList({...payload, status: MedexOrderStatus.CANCELLATION_IN_PROGRESS, email: loggedInUser.email, approvalType: ApprovalType.DEPOSIT_APPROVAL});
+    let response: any = convertRepsonseToTableObj(result.approvalList.data);
+    paginationDispatch({
+      type: "totalItems",
+      value: result.approvalList.totalCount,
+    });
+    setTableData(response);
+    setLoading(false);
+  }
 
-  return (
-    <div className="flex flex-col max-h-[41.5rem]  overflow-y-auto">
-      <PaginationAndFilter
-        getOrders={getOrders}
-        orderDataByFilter={orderDataByFilter}
-        setOrderDataByFilter={setOrderDataByFilter}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        postPerPage={postPerPage}
-        searchKeys={searchKeys}
-      />
+  function searchFilter() {
+    const { dateRange, inputSearch, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+  }
 
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-scroll h[38rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Deposit No
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Mobile Number
-                  </th>
+  function clearFilters() {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProcedures({
+      limit: paginationState.pageSize,
+      skip: paginationState.currentPage,
+    });
+  }
 
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Service Amount
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Balance Deposit Amount
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Deposit Status
-                  </th>
-
-                  <th
-                    colSpan={3}
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="bg-white divide-y divide-gray-200">
-                {loading && (
-                  <tr>
-                    <h1 className="m-4"> Loading...</h1>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                )}
-                {/* {depositsToBeCancelled?.data?.getOrders?.map((deposists : any, idx : any)) => ( */}
-                {currentPostInPage.length ? (
-                  currentPostInPage.map((deposit: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.depositDisplayId}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.customerInfo?.fullName}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.customerInfo?.phone}
-                      </td>
-
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {deposit?.convertToOrder?.[0]?.netValue ?
-                          isFloat(deposit?.convertToOrder?.[0]?.netValue)
-                            ? deposit?.convertToOrder?.[0]?.netValue
-                            : deposit?.convertToOrder?.[0]?.netValue + '.00' : isFloat(deposit?.totalAmount)
-                            ? deposit?.totalAmount
-                            : deposit?.totalAmount + '.00'}
-
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {isFloat(deposit?.availableAmount)
-                          ? deposit?.availableAmount
-                          : deposit?.availableAmount + '.00'}
-                      </td>
-
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        <p
-                          className={
-                            deposit?.depositStatus ===
-                              MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                              ? "bg-red-100 text-red-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-red-200 dark:text-red-900 capitalize"
-                              : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                          }
-                        >
-                          {medexOrderStatusDisplayName(deposit?.depositStatus)}
-                        </p>{" "}
-                      </td>
-                      <td
-                        className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                        onClick={() => {
-                          routeHandler(deposit);
-                        }}
-                      >
-                        <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Deposits"
-                        >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <div className="items-center justify-between">
-                    <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                      No Data Found
-                    </h2>
-                  </div>
-                )}
-              </tbody>
-            </table>
+  const columnsList: TableProps<any>["columns"] = [
+    {
+      key: "id",
+      title: "S.No",
+      dataIndex: "id",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+      fixed: "left",
+    },
+    {
+      key: "depositNo",
+      title: "Deposit No",
+      dataIndex: "depositNo",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+      fixed: "left",
+    },
+    {
+      key: "patientName",
+      title: "Patient Name",
+      dataIndex: "patientName",
+      render(value, record, index) {
+        return <div className="w-40">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "mobileNumber",
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "serviceAmount",
+      title: "Service Amount",
+      dataIndex: "serviceAmount",
+      render(value, record, index) {
+        return <div className="w-28"><Statistic
+            prefix={"₹"}
+            valueStyle={{ fontSize: "14px" }}
+            value={value || 0}
+            precision={2}
+          /></div>;
+      },
+    },
+    {
+      key: "balanceAmount",
+      title: "Balance Amount",
+      dataIndex: "balanceAmount",
+      render(value, record, index) {
+        return <div className="w-28"><Statistic
+            prefix={"₹"}
+            valueStyle={{ fontSize: "14px" }}
+            value={value || 0}
+            precision={2}
+          /></div>;
+      },
+    },
+    {
+      key: "status",
+      title: "Status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <div className="w-48">
+            <StatusBadge status={value} />
           </div>
-        </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      title: "Actions",
+      dataIndex: "actions",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <Tooltip title="View Deposit Info">
+            <Button
+              className="flex items-center justify-center w-16"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/Deposits/depositCancelProgress?depositId=${record.id}`
+                )
+              }
+            ></Button>
+          </Tooltip>
+        );
+      },
+    },
+  ];
+
+  const title = () => (
+    <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+        <Input
+          placeholder="Search by Deposit No, Patient Name, Mobile No"
+          value={filterState.inputSearch}
+          className="lg:w-96 rounded-md h-8 mb-0 border-gray-200"
+          onChange={(e) => {
+            filterDispatch({ type: "inputSearch", value: e.target.value });
+            if (e.target.value === "") {
+              setTimeout(() => searchFilter(), 500);
+            }
+          }}
+          onPressEnter={() => searchFilter()}
+          style={{ marginBottom: 16 }}
+        />
+        <Tooltip title="Search" placement="bottom">
+          <Button
+            onClick={() => searchFilter()}
+            className="flex justify-center items-center rounded-md"
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
+        </Tooltip>
+        {getDirtyValues(filters, filterState) && (
+          <Button
+            onClick={() => clearFilters()}
+            className="flex justify-center items-center rounded-md"
+            icon={<XIcon width={20} height={20} />}
+          ></Button>
+        )}
       </div>
     </div>
   );
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+
+  const handleChange = (page: any, pageSize: any): void => {
+    const { inputSearch } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        skip: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
+
+  function footer() {
+    return (
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    );
+  }
+
+  return (
+    <DataTable
+      title={title}
+      footer={footer}
+      loading={loading}
+      rowKey={(item: any) => `${item.id}`}
+      columns={columnsList}
+      dataSource={tableData}
+      emptyText="No Data Found"
+      scrollY={window.innerHeight - 340}
+      styles={{ height: "calc(100vh - 126px)" }}
+    />
+  );
 };
-function isFloat(num: number) {
-  return typeof num === "number" && !Number.isInteger(num)
-}
+
+export default CancellationDepositsDashboard;
+

@@ -1,295 +1,338 @@
-import React, { useEffect, useState } from "react";
-import ordersService from "../../services/orders.service";
-import { dateNew } from "./ReUsableFunctions";
+import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
 import {
-  ApprovalType,
-  DepositStatus,
-  DiscountStatus,
-  MedexOrderStatus,
-  MedexOrderType,
-  truncateToFixed,
-} from "../../models/MedexOrder";
-import Router from "next/router";
-import Loader from "./Loader";
-import PaginationAndFilter from "./PaginationAndFilter";
+  Button,
+  Input,
+  Pagination,
+  PaginationProps,
+  Statistic,
+  TableProps,
+  Tooltip,
+} from "antd";
+import {
+  ArrowCircleRightIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
+
+import { formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
+import { ApprovalType, MedexOrderStatus } from "../../models/MedexOrder";
+import DataTable from "../../common/DataTable/DataTableComponent";
+import StatusBadge from "../../common/Status/StatusBadge";
+import ordersService from "../../services/orders.service";
 import { useAppSelector } from "../../redux/hooks";
+import useDebounce from "../../hooks/useDebounce";
+import { RootState } from "../../redux/store";
 
-function PendingDiscountOrders() {
-  const [getOrders, setGetOrders] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [orderDataByFilter, setOrderDataByFilter] = useState([]);
-  const postPerPage = 10;
+import "antd/dist/antd.css";
 
-  const searchKeys = [
-    "customerInfo.fullName",
-    "customerInfo.phone",
-    "customerInfo.email",
-    "orderBillId",
-    "orderDisplayId"
-  ];
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
 
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
+const filters = {
+  inputSearch: null
+};
 
-  const getOrdersData = async () => {
-    setLoading(true);
-    // const getPendingDiscountOrders =
-    //   await ordersService.getOrderByDiscountStatus();
-    // setGetOrders(getPendingDiscountOrders?.data?.order);
-    // setOrderDataByFilter(getPendingDiscountOrders?.data?.order);
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
 
-    let tempDiscountOrders: any = [];
-    let tempDiscretionaryOrders: any = [];
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
 
-    // await ordersService
-    //   .pendingApprovalsList(
-    //     loggedInUser.email,
-    //     ApprovalType.DISCRETIONARY_DISCOUNT
-    //   )
-    //   .then((list) => {
-    //     // setGetOrders(list?.data?.approvalList);
-    //     // setOrderDataByFilter(list?.data?.approvalList);
-    //     if (list?.data?.approvalList?.length) {
-    //       tempDiscretionaryOrders = list?.data?.approvalList;
-    //     }
-    //   });
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
 
-    await ordersService
-      .pendingApprovalsList(loggedInUser.email, ApprovalType.DISCOUNT_APPROVAL)
-      .then((list) => {
-        // setGetOrders(list?.data?.approvalList);
-        // setOrderDataByFilter(list?.data?.approvalList);
-        if (list?.data?.approvalList?.length) {
-          tempDiscountOrders = list?.data?.approvalList?.filter((objOrder:any) => objOrder?.status === MedexOrderStatus.DISCOUNT_PENDING);
-        }
-      });
+const PendingDiscountOrders = () => {
+  const router: NextRouter = useRouter();
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
 
-    const allOrders = tempDiscretionaryOrders.concat(tempDiscountOrders);
-    const sorted:any = allOrders.sort((a:any, b:any) => b?.openInfo?.openedAt - a.openInfo?.openedAt);
-    setGetOrders(()=>sorted);
-    setOrderDataByFilter(()=>sorted);
-    // setGetOrders(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
-    // setOrderDataByFilter(allOrders?.sort(function(a:any,b:any) {return a?.openInfo?.openedAt - b?.openInfo?.openedAt}));
-    setLoading(false);
-  };
-
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = orderDataByFilter?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
-
-  const routeHandler = (contest: any) => {
-    // if (MedexOrderType.RETAIL === contest.orderType) {
-      Router.push({
-        pathname: "/billing/discountApprovalPage",
-        query: { orderId: contest?.orderId, resetButtonDisable: true  },
-      });
-    // }
-  };
+  function convertRepsonseToTableObj(data: any) {
+    let arr: any[] = [];
+    data.forEach((item: any) => {
+      let obj: any = {
+        id: item.orderId,
+        visitId: item.visitDisplayId,
+        // billNo: item.orderBillId,
+        openDate: item.openInfo.openedAt,
+        patientName: item.customerInfo.fullName,
+        mobileNumber: item.customerInfo.appUserInfo.mobileNumber,
+        total: item.totalAfterDiscount,
+        orderType: item.orderType,
+        status: item.status,
+      };
+      arr.push(obj);
+    });
+    return arr;
+  }
 
   useEffect(() => {
-    getOrdersData();
+    debouncedFetchProcedures({ skip: 1, limit: 10 });
   }, []);
-  return (
-    <div className="flex flex-col max-h-[41.5rem] "> 
-    {/* overflow-y-auto */}
-      <PaginationAndFilter
-        getOrders={getOrders}
-        orderDataByFilter={orderDataByFilter}
-        setOrderDataByFilter={setOrderDataByFilter}
-        currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
-        postPerPage={postPerPage}
-        searchKeys={searchKeys}
-      />
 
-      <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-        <div className="py-2 align-middle sm:px-6 lg:px-8">
-          <div className="overflow-x-scroll h[38rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50 p-2">
-                <tr>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    S.No
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    OrderId
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Bill No
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    OPEN DATE
-                  </th>
+  async function fetchProcedures(payload: any): Promise<void> {
+    const result: any = await ordersService.pendingApprovalsList({...payload, status: MedexOrderStatus.DISCOUNT_PENDING, email: loggedInUser.email, approvalType: ApprovalType.DISCOUNT_APPROVAL});
+    let response: any = convertRepsonseToTableObj(result.approvalList.data);
+    paginationDispatch({
+      type: "totalItems",
+      value: result.approvalList.totalCount,
+    });
+    setTableData(response);
+    setLoading(false);
+  }
 
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Customer Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Mobile NO
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    OrderPrice
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Type
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Order Status
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-6 py-3 text-center  text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Discount Status
-                  </th>
+  function searchFilter() {
+    const { dateRange, inputSearch, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+  }
 
-                  <th
-                    colSpan={3}
-                    className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {loading && (
-                  <tr>
-                    <h1 className="m-4"> Loading...</h1>
-                    <td>
-                      <Loader />
-                    </td>
-                  </tr>
-                )}
-                {currentPostInPage.length
-                  ? currentPostInPage?.map((contest: any, idx: any) => (
-                    <tr key={idx}>
-                      <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {(currentPage - 1) * postPerPage + (idx + 1)}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.orderDisplayId}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.orderBillId}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
-                        {contest?.openInfo?.openedAt
-                          ? // mapOrderDate(contest?.openInfo?.openedAt)
-                          dateNew(contest?.openInfo?.openedAt)
-                          : ""}
-                      </td>
+  function clearFilters() {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProcedures({
+      limit: paginationState.pageSize,
+      skip: paginationState.currentPage,
+    });
+  }
 
-                      <td className="px-6 py-2 whitespace-nowrap text-left text-sm text-gray-500">
-                        {contest?.customerInfo?.fullName}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
-                        {contest?.customerInfo?.phone}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
-                        {/* {contest?.totalAfterDiscount
-                            ? contest?.totalAfterDiscount
-                            : contest?.totalAmount} */}
-                        {truncateToFixed(Number(contest?.totalAfterDiscount),2)}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-left text-sm text-gray-500">
-                        {contest?.orderType}
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-center text-sm text-gray-500">
-                        <p
-                          className={
-                            contest?.status === MedexOrderStatus.OPEN
-                              ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                              : contest?.status === MedexOrderStatus.PENDING
-                                ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                                : contest?.status === MedexOrderStatus.CLOSED
-                                  ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                                  : contest?.status === MedexOrderStatus.CANCELLED
-                                    ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                    : contest?.status ===
-                                      MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                                      : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                          }
-                        >
-                          {contest?.status ? contest?.status : `New Visit`}
-                        </p>
-                      </td>
-                      <td className="px-6 py-3 whitespace-nowrap text-center text-sm text-gray-500">
-                        <p className="bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize">
-                          {contest?.discountInfo?.discountStatus}
-                        </p>
-                      </td>
-                      <td
-                        className="px-6 py-3 whitespace-nowrap text-left text-sm font-medium"
-                        onClick={() => {
-                          routeHandler(contest);
-                        }}
-                      >
-                        <div
-                          className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                          data-tip="Discount Approval"
-                        >
-                          <a
-                            href="#"
-                            className="text-indigo-600 hover:text-indigo-900"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                  : null}
-              </tbody>
-            </table>
+  const columnsList: TableProps<any>["columns"] = [
+    {
+      key: "id",
+      title: "S.No",
+      dataIndex: "id",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+      fixed: "left",
+    },
+    {
+      key: "visitId",
+      title: "Visit Id",
+      dataIndex: "visitId",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+      fixed: "left",
+    },
+    // {
+    //   key: "billNo",
+    //   title: "Bill No.",
+    //   dataIndex: "billNo",
+    //   render(value, record, index) {
+    //     return <div className="w-28">{value || "--"}</div>;
+    //   },
+    // },
+    {
+      key: "openDate",
+      title: "Open Date",
+      dataIndex: "openDate",
+      render(value, record, index) {
+        return <div className="w-24">{formatUnixToDDMMYYYY(value) || "--"}</div>;
+      },
+    },
+    {
+      key: "patientName",
+      title: "Patient Name",
+      dataIndex: "patientName",
+      render(value, record, index) {
+        return <div className="w-36">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "mobileNumber",
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "total",
+      title: "Order Price",
+      dataIndex: "total",
+      render(value, record, index) {
+        return <div className="w-28"><Statistic
+            prefix={"₹"}
+            valueStyle={{ fontSize: "14px" }}
+            value={value || 0}
+            precision={2}
+          /></div>;
+      },
+    },
+    {
+      key: "orderType",
+      title: "Order Type",
+      dataIndex: "orderType",
+      render(value, record, index) {
+        return <div className="w-24"><StatusBadge status={value} /></div>;
+      },
+    },
+    {
+      key: "status",
+      title: "Status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <div className="w-40">
+            <StatusBadge status={value} />
           </div>
-        </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      title: "Actions",
+      dataIndex: "actions",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <Tooltip title="View Order Info">
+            <Button
+              className="flex items-center justify-center w-20"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/billing/discountApprovalPage?orderId=${record.id}&resetButtonDisable=${true}`
+                )
+              }
+            ></Button>
+          </Tooltip>
+        );
+      },
+    },
+  ];
+
+  const title = () => (
+    <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+        <Input
+          placeholder="Search by Visit Id, Patient Name, Mobile No"
+          value={filterState.inputSearch}
+          className="lg:w-96 rounded-md h-8 mb-0 border-gray-200"
+          onChange={(e) => {
+            filterDispatch({ type: "inputSearch", value: e.target.value });
+            if (e.target.value === "") {
+              setTimeout(() => searchFilter(), 500);
+            }
+          }}
+          onPressEnter={() => searchFilter()}
+          style={{ marginBottom: 16 }}
+        />
+        <Tooltip title="Search" placement="bottom">
+          <Button
+            onClick={() => searchFilter()}
+            className="flex justify-center items-center rounded-md"
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
+        </Tooltip>
+        {getDirtyValues(filters, filterState) && (
+          <Button
+            onClick={() => clearFilters()}
+            className="flex justify-center items-center rounded-md"
+            icon={<XIcon width={20} height={20} />}
+          ></Button>
+        )}
       </div>
     </div>
   );
-}
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+
+  const handleChange = (page: any, pageSize: any): void => {
+    const { dateRange, inputSearch, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        skip: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
+
+  function footer() {
+    return (
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
+    );
+  }
+
+  return (
+    <DataTable
+      title={title}
+      footer={footer}
+      loading={loading}
+      rowKey={(item: any) => `${item.id}`}
+      columns={columnsList}
+      dataSource={tableData}
+      emptyText="No Data Found"
+      scrollY={window.innerHeight - 340}
+      styles={{ height: "calc(100vh - 126px)" }}
+    />
+  );
+};
 
 export default PendingDiscountOrders;
-function isFloat(num: number) {
-  return typeof num === "number" && !Number.isInteger(num)
-}
