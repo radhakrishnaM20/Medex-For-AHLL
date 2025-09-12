@@ -375,7 +375,8 @@ export const SearchCommandPalette = ({
         uhid: medexUser?.appUserDisplayId,
         temporaryAddress: medexUser?.appUserInfo?.temporaryAddress,
         permanentAddress: medexUser?.appUserInfo?.permanentAddress,
-        fullName: medexUser?.appUserInfo?.fullName
+        fullName: medexUser?.appUserInfo?.fullName,
+        appUserInfo:medexUser?.appUserInfo
       }
       // console.log(customerInfo, "customerInfocustomerInfocustomerInfo")
       let BookAppointment = await appointmentScheduler.updateCustomerDataByBookAppointmentId(capID, customerInfo);

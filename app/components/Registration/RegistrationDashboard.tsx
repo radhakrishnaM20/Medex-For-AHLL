@@ -517,9 +517,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // communicationService.sendSMS(smsSchema);
       setMedexUID(medexUID);
       settingRoutesAfterRegistration(medexUID);
+      debugger;
       if (router?.query.registrationType === "newBookAppointment") {
         let customerInfo = {
-          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          appUserDisplayId: addUser?.appUserDisplay||schemaPassing?.appUserDisplayId,
           title: schemaPassing?.appUserInfo?.title,
           babyOf: schemaPassing?.appUserInfo.babyOf,
           firstName: schemaPassing?.appUserInfo?.firstName,
@@ -541,6 +542,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             schemaPassing?.appUserInfo?.lastName,
             schemaPassing?.appUserInfo.babyOf
           ),
+          appUserInfo:schemaPassing?.appUserInfo
         };
         let BookAppointment =
           await appointmentScheduler.updateCustomerDataByBookAppointmentId(
@@ -575,6 +577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             addUser?.appUserInfo?.lastName,
             addUser?.appUserInfo.babyOf
           ),
+          appUserInfo:schemaPassing?.appUserInfo
         };
         let capAppointment =
           await OrdersService.updateCustomerDataByCAPAppointmentId(
@@ -2088,6 +2091,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
                 ?.customerInfo?.email,
             isEmailVerified: false,
           },
+        },
+        employerInfo: {
+          employeeId:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employeeId,
+          employerId:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerId,
+          employerName:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerName,
         },
       };
 

@@ -60,7 +60,7 @@ class APOINTMENTS_SCHADULER {
       data,
     });
   }
-  
+
 
   getAvailableDoctorSlots(data: any) {
     return axios({
@@ -70,20 +70,20 @@ class APOINTMENTS_SCHADULER {
     });
   }
 
-  updateCustomerDataByBookAppointmentId(bookAppointmentId:any, data: any) {
+  updateCustomerDataByBookAppointmentId(bookAppointmentId: any, data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.updateCustomerInfoByBookAppointmentId}/${bookAppointmentId}`,
       data,
     });
   }
-  updateAppointmentStatusAfterOrder(bookAppointmentId:any) {
+  updateAppointmentStatusAfterOrder(bookAppointmentId: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.apointmentSchadulerConfig.url}/${this.apointmentSchadulerConfig.path.updateAppointmentStatusAfterOrder}/${bookAppointmentId}`
     });
   }
-  
+
 }
 
 const appointmentScheduler = new APOINTMENTS_SCHADULER();

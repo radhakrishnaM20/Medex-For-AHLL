@@ -140,7 +140,6 @@ const CorporateBill = () => {
   const [getEmrResourceInfoFromEMR, setEmrResourceInfoFromEMR] =
     useState<any>();
   const [remarks, setRemarks] = useState("");
-  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [itemsFromRateCard, setItemsFromRateCard] = useState([]);
   const [consultationData, setConsultationData] = useState({});
   const [openConsultation, setOpenConsultation] = useState(false);
@@ -151,6 +150,7 @@ const CorporateBill = () => {
     registrationNo: "",
     departmentName: "",
   });
+  const [checkOutButtonDisbale, setCheckOutButtonDisbale] = useState(false);
   const [getDiscountStatus, setGetDiscountStatus] = useState(false);
   const [prescriptionLoading, setPrescriptionLoading] = useState(false);
   const [PrescriptionButtonEnable, setPrescriptionButtonEnable] =
@@ -2311,6 +2311,7 @@ const CorporateBill = () => {
                   setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
                   setCleardiscountButtonDisbale={setCleardiscountButtonDisbale}
                   setDiscountApprover={setDiscountApprover}
+                  setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 />
               </div>
               <>

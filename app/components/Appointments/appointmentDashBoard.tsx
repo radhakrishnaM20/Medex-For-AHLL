@@ -35,6 +35,7 @@ import bookAppointments from "../../pages/Registrations/bookAppointments";
 import bookappointment from "../../services/bookappointment.service";
 import { Sku_Type } from "../../models/MedexSku";
 import exp from "constants";
+import { formatUnixToDDMMYYYY, formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 
 const { RangePicker } = DatePicker;
 
@@ -208,6 +209,8 @@ const AppointmentDashboard = () => {
     let filters: any = {
       fromDate: dateFilters?.from * 1,
       toDate: dateFilters?.to * 1,
+      skip:0,
+      limit:10
     };
 
     const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, filters);
@@ -219,7 +222,7 @@ const AppointmentDashboard = () => {
   };
 
   const FilterOrderByCustomer = (e: any) => {
-    let SerchValue = e.target.value.split(' ').map((word:any) => word.trim()).join(' ');
+    let SerchValue = e.target.value.split(' ').map((word: any) => word.trim()).join(' ');
     let tempOrdersArray = [...storeAllData];
     // console.log(e.target.value, e.target.value?.length, statusFilter, "FilterOrderByCustomer");
 
@@ -512,7 +515,7 @@ const AppointmentDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : "--"}
+                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : res?.hbOrderId ? res?.hbOrderId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {
@@ -520,7 +523,7 @@ const AppointmentDashboard = () => {
                               (res?.customerInfo?.babyOf !== undefined ? res.customerInfo.babyOf + " " : "") +
                               (res?.customerInfo?.firstName !== undefined ? res.customerInfo.firstName + " " : "") +
                               (res?.customerInfo?.middleName !== undefined ? res.customerInfo.middleName + " " : "") +
-                              (res?.customerInfo?.lastName !== undefined ? res.customerInfo.lastName : "")
+                              (res?.customerInfo?.lastName !== undefined ? res.customerInfo.lastName : res?.customerInfo?.fullName !== undefined ? res.customerInfo.fullName : "")
                             }                          </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {res?.customerInfo?.uhid ? res?.customerInfo?.uhid : "--"}
@@ -534,7 +537,7 @@ const AppointmentDashboard = () => {
                                 ? typeof res.appointmentDate === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/.test(res.appointmentDate)
                                   ? new Date(res.appointmentDate).toISOString().split('T')[0]
                                   : new Date(Number(res.appointmentDate) * 1000).toISOString().split('T')[0]
-                                : "--"
+                                : res?.preferedTime ? formatUnixToDDMMYYYY(res?.preferedTime) : "--"
                             }    </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
                             {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : res?.appointmentSlot ? res?.appointmentSlot : "--"}
@@ -550,7 +553,7 @@ const AppointmentDashboard = () => {
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.appointmentStatus ? res?.appointmentStatus : "--"}
+                              {res?.appointmentStatus ? res?.appointmentStatus : res?.leadStatus ? res?.leadStatus : res?.hbOrderId ? BookStatus?.LEAD : "--"}
                             </span>
                             <td className="flex-nowrap text-center text-sm font-medium">
                               {/* <button
