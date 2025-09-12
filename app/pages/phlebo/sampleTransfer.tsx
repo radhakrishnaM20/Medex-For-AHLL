@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
-import SampleTransfer from "../../components/Phlebo/SampleTransfer";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
+import { SampleTransfer } from "../../components/Phlebo/SampleTransfer";
 
 const SampleTransferPage = () => {
   // state variables
