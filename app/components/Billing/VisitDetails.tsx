@@ -231,7 +231,7 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-    debugger;
+    // debugger;
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable

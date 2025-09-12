@@ -103,7 +103,7 @@ export default function BookAppointmentPopup({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(userPreferences);
-      debugger;
+      // debugger;
       if (bookAppointmentData?.bookingFor !== 'corporate') {
         const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
         if (consultationPreference?.[0]?.preferenceInfo?.rateCards?.length === 1) {
@@ -152,7 +152,7 @@ export default function BookAppointmentPopup({
         const objAgreementInfo: any = objAgreementsData?.agreements?.filter((objAgree: any) => objAgree?.agreementId === bookAppointmentData?.agreementInfo?.agreementId && objAgree?.agreementName === bookAppointmentData?.agreementInfo?.agreementName);
         if (objAgreementInfo?.length) {
           if (objAgreementInfo?.[0]?.isRetailBillApplied === true && objAgreementInfo?.[0]?.cntRateCards?.length > 0) {
-            debugger;
+            // debugger;
             if (objAgreementInfo?.[0]?.cntRateCards?.filter((objCnt: any) => objCnt?.appliedFacilities?.some((objFac: any) => objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId))) {
 
               let objRateCardsByFacility: any = [];
@@ -565,7 +565,7 @@ export default function BookAppointmentPopup({
           );
           // console.log(`userDetails`, userDetails);
           if (userDetails) {
-            debugger;
+            // debugger;
             if (isNaN(userDetails?.appUserInfo?.dobInEpoch) || userDetails?.appUserInfo?.dobInEpoch === null || userDetails?.appUserInfo?.dobInEpoch === 0) {
               setAlertMessage('Dob is not valid.Please check it once now');
               setAlertMessageStatus(() => true);
