@@ -478,6 +478,7 @@ class CONFIG {
           addRadiologyreport: 'Radiology/addRadiologyreport',
           radiologyTestByReportId: 'Radiology/radiologyTestByReportId',
           radiologyTests: 'Radiology/radiologyTests',
+          departments: 'Radiology/departments/list',
           nextEvents: 'Radiology/next-events',
           machineMetaInfo: 'Radiology/getMetaData',
           radiologyTestByFulfillmentId: 'Radiology/radiologyTestByfulfillmentDisplayId',

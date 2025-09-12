@@ -1,11 +1,44 @@
-import { SampleTransfer } from "../../components/Phlebo/SampleTransfer";
+import { useEffect, useState } from "react";
 
-export default function sampleTransfer() {
+import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
+import SampleTransfer from "../../components/Phlebo/SampleTransfer";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
+
+const SampleTransferPage = () => {
+  // state variables
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  // component variables
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+
+  // side-effects
+  useEffect(() => {
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+
+  async function getAhllAppScopes() {
+    if (userPreferences?.length > 0) {
+      const preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
+    }
+  }
+
   return (
-    <div >
-      <main>
+    <>
+      {oneHubUserPreferences &&
+      oneHubUserPreferences?.preferenceInfo?.phlebo?.sampleTransfer?.isEnabled ? (
         <SampleTransfer />
-      </main>
-    </div>
+      ) : (
+        <NotAuthorized />
+      )}
+    </>
   );
 };
+
+export default SampleTransferPage;
