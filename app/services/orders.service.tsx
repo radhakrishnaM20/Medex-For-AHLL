@@ -676,6 +676,12 @@ class OrdersService {
       data: { "departmentId": departmentId, "testId": testId, "facilityId": facilityId }
     })
   }
+  getOrderDetailsByBookAppointmentId(bookAppointmentId:string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderDetailsByBookAppointmentId}/${bookAppointmentId}`,
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;
