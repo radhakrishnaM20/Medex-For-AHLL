@@ -923,8 +923,10 @@ import {
   Button,
   DatePicker,
   Input,
+  message,
   Pagination,
   PaginationProps,
+  Popconfirm,
   Select,
   TableProps,
   Tooltip,
@@ -952,6 +954,7 @@ import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
 import StatusBadge from "../../common/Status/StatusBadge";
+import rateCardApprovalService from "../../services/rateCardApprovals.service";
 
 type PaginationData = {
   currentPage: number;
@@ -1038,6 +1041,7 @@ const RateCardApprovalDashboard = () => {
     data.forEach((item: any) => {
       let obj: any = {
         id: item?.approvalHierarchyId,
+        rateCardId: item?.sourceId || "",
         rateCardName: item?.additionalInfo?.rateCardName || "",
         effectiveFrom: item?.additionalInfo?.effectiveFrom,
         effectiveTo: item?.additionalInfo?.effectiveTo,
@@ -1091,6 +1095,8 @@ const RateCardApprovalDashboard = () => {
       payload = {
         limit: paginationState.pageSize,
         status: ApprovalStatus.PENDING,
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
         skip: paginationState.currentPage,
       };
     }
@@ -1105,8 +1111,54 @@ const RateCardApprovalDashboard = () => {
     debouncedFetchProcedures({
       limit: paginationState.pageSize,
       status: ApprovalStatus.PENDING,
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
       skip: paginationState.currentPage,
     });
+  }
+
+  async function actionHandler(type: string, record: any) {
+    console.log(record);
+    debugger
+    // await rateCardApprovalService?.rateCardApproveUpdate(approvalPayload)
+  }
+
+  async function downloadCSVFile(record: any) {
+    try {
+      const res: any = await rateCardApprovalService.getModifiedSkusRateCard(
+        record.id
+      );
+      const result = res?.data?.modifiedRateCardSkus || [];
+      if (!result || result.length === 0) {
+        message.warn("No data to export", 2);
+        return;
+      }
+      // Extract headers from object keys
+      const headers = Object.keys(result[0]);
+      // Convert to CSV rows
+      const rows = result.map((row: any) =>
+        headers
+          .map((h) => `"${(row[h] ?? "").toString().replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      // Build CSV string
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      // Create Blob for CSV file
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      // Trigger download
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `modified_skus_${record.id}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      // Release memory
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error downloading CSV:", error);
+      message.error("Error while downloading...", 2);
+    }
   }
 
   const columnsList: TableProps<any>["columns"] = [
@@ -1161,7 +1213,11 @@ const RateCardApprovalDashboard = () => {
       title: "Request Type",
       dataIndex: "requestType",
       render(value, record, index) {
-        return <div className="w-24"><StatusBadge status={value} /></div>;
+        return (
+          <div className="w-24">
+            <StatusBadge status={value} />
+          </div>
+        );
       },
     },
     {
@@ -1177,20 +1233,37 @@ const RateCardApprovalDashboard = () => {
           case ApprovalStatus.PENDING:
             return (
               <div className="flex w-80 gap-2">
-                <Button
-                  icon={<CheckIcon width={20} height={20} />}
-                  className="flex items-center gap-1 rounded-full text-white bg-blue-500 border-none"
+                <Popconfirm
+                  title="Are you sure you want to Approve?"
+                  icon={<CheckIcon width={20} height={20} color="#19b95eff" />}
+                  onConfirm={() => actionHandler(ApprovalStatus.APPROVED, record)}
+                  okText="Yes"
+                  cancelText="No"
                 >
-                  Approve
-                </Button>
-                <Button
-                  icon={<XIcon width={20} height={20} />}
-                  className="flex items-center gap-1 rounded-full text-white bg-red-500 border-none"
+                  <Button
+                    icon={<CheckIcon width={20} height={20} />}
+                    className="flex items-center gap-1 rounded-full text-white bg-blue-500 border-none"
+                  >
+                    Approve
+                  </Button>
+                </Popconfirm>
+                <Popconfirm
+                  title="Are you sure you want to Reject?"
+                  onConfirm={() => actionHandler(ApprovalStatus.REJECTED, record)}
+                  okText="Yes"
+                  cancelText="No"
                 >
-                  Reject
-                </Button>
+                  <Button
+                    icon={<XIcon width={20} height={20} />}
+                    onClick={() => actionHandler(ApprovalStatus.APPROVED, record)}
+                    className="flex items-center gap-1 rounded-full text-white bg-red-500 border-none"
+                  >
+                    Reject
+                  </Button>
+                </Popconfirm>
                 <Button
                   icon={<DownloadIcon width={20} height={20} />}
+                  onClick={() => downloadCSVFile(record)}
                   className="flex items-center gap-1 rounded-full text-white bg-green-500 border-none"
                 >
                   Download CSV
