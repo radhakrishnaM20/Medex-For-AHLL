@@ -36,6 +36,8 @@ import usersService from "../../services/users.service";
 import skuservice from "../../services/sku.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { v4 as uuidv4 } from "uuid";
+import { BookStatus } from "../../models/Lead";
+import sponsorsService from "../../services/sponsors.service";
 
 export default function BookAppointmentPopup({
   viewPopupState,
@@ -58,7 +60,7 @@ export default function BookAppointmentPopup({
   const [attachmentInfo, setAttachementInfo] = useState([]);
   const [tableItemData, setTableItemData] = useState([]);
   // const [consultationData, setConsultationData] = useState({});
-  // const [selectedDoctorDetails, setSelectedDoctorDetails] = useState([]);
+  const [selectedDoctorDetails, setSelectedDoctorDetails] = useState([]);
   const [appointmentAccessToken, setAppointmentAccessToken] = useState();
   const [showModel, setShowModel] = useState(false);
   const [appointmentDateSelected, setAppointmentDateSelected] = useState('');
@@ -88,9 +90,11 @@ export default function BookAppointmentPopup({
     uhId: null,
     fullName: null,
   });
-  let [apiSchemaData, setApiSchemaData] = useState<any>();
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const [facilityInfo, setFacilityInfo] = useState<any>();
+
+  const [consultationRatecards, setConsultationRatecards] = useState<any>([]);
+  const [selectedRatecard, setSelectedRatecard] = useState<any>(bookAppointmentData?.rateCardInfo);
 
   const getAhllAppScopes = async () => {
     if (getScopes?.length > 0) {
@@ -99,52 +103,126 @@ export default function BookAppointmentPopup({
           AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
       );
       setOneHubUserPreferences(userPreferences);
+      debugger;
+      if (bookAppointmentData?.bookingFor !== 'corporate') {
+        const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+        if (consultationPreference?.[0]?.preferenceInfo?.rateCards?.length === 1) {
+          let objRateCardInfo = {
+            rateCardId: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardId,
+            rateCardName: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardName
+          }
+          setSelectedRatecard(objRateCardInfo);
+        } else {
+          setConsultationRatecards(consultationPreference?.[0]?.preferenceInfo?.rateCards);
+        }
+      } else {
+        setConsultationRatecards(() => []);
+      }
     }
   };
 
-
-  apiSchemaData = {
-    bookAppointmentId: '',
-    bookAppointmentdisplayId: "",
-    facilityInfo: '',
-    customerInfo: {
-      appUserDisplayId: '',
-      title: '',
-      firstName: '',
-      middleName: '',
-      lastName: '',
-      age: 0,
-      dobInEpoch: 0,
-      phone: 0,
-      email: '',
-      uhid: ''
-    },
-    doctorInfo: {
-      doctorId: '',
-      doctorName: '',
-      doctorDisplayId: '',
-      specialityInfo: ''
-    },
-    rateCardInfo: {
-      rateCardId: '',
-      rateCardName: ''
-    },
-    appointmentDate: new Date(),
-    appointmentSlot: '',
-    slotId: 0,
-    appointmentStatus: ''
+  const consultationRatecardChangeHadler = async (event: any) => {
+    let objRateCardInfo = {
+      rateCardId: "",
+      rateCardName: ""
+    }
+    if (event?.value !== "") {
+      objRateCardInfo.rateCardId = event?.target?.value;
+      objRateCardInfo.rateCardName = event.target.options[event.target.selectedIndex].text;;
+    }
+    setSelectedRatecard(objRateCardInfo);
+    console.log(event, "consultationRatecards-111");
   }
-
 
   let getScopes: any = [];
   getScopes = useAppSelector((state: any) => state?.preferences);
+
   const checkVisitType = async () => {
 
-    // console.log("bookAppointmentDatabookAppointmentData", bookAppointmentData);
-
     if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
-      const getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(bookAppointmentData?.rateCardInfo?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
-      // console.log(getConsultationDetails, "getConsultationDetails");
+      let getConsultationDetails: any = {}
+      if (bookAppointmentData?.bookingFor === 'corporate') {
+        const objAgreementsData: any = await sponsorsService.getAgreementBySponsorId(bookAppointmentData?.employerInfo?.employerId, bookAppointmentData?.agreementInfo?.agreementName);
+        // debugger;
+        if (objAgreementsData?.agreements?.length === 0) {
+          setAlertMessage(`agreement details  are not matched against ${bookAppointmentData?.agreementInfo?.agreementName}...!`);
+          setAlertMessageStatus(() => true);
+          return;
+        }
+        const objAgreementInfo: any = objAgreementsData?.agreements?.filter((objAgree: any) => objAgree?.agreementId === bookAppointmentData?.agreementInfo?.agreementId && objAgree?.agreementName === bookAppointmentData?.agreementInfo?.agreementName);
+        if (objAgreementInfo?.length) {
+          if (objAgreementInfo?.[0]?.isRetailBillApplied === true && objAgreementInfo?.[0]?.cntRateCards?.length > 0) {
+            debugger;
+            if (objAgreementInfo?.[0]?.cntRateCards?.filter((objCnt: any) => objCnt?.appliedFacilities?.some((objFac: any) => objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId))) {
+
+              let objRateCardsByFacility: any = [];
+              let objCntRateCardsByFacility: any = [];
+              // debugger;
+              objAgreementInfo?.[0]?.rateCards?.map((objRate: any) => {
+                if (
+                  objRate?.appliedFacilities?.filter(
+                    (objFac: any) =>
+                      objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId
+                  )?.length > 0
+                ) {
+                  objRateCardsByFacility.push(objRate);
+                }
+              });
+              objAgreementInfo?.[0]?.cntRateCards?.map((objRate: any) => {
+                if (
+                  objRate?.appliedFacilities?.filter(
+                    (objFac: any) =>
+                      objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId
+                  )?.length > 0
+                ) {
+                  objCntRateCardsByFacility.push(objRate);
+                }
+              });
+              // debugger;
+              setSelectedRatecard({ rateCardId: objCntRateCardsByFacility?.[0]?.doctorRateCardId, rateCardName: objCntRateCardsByFacility?.[0]?.doctorRateCardName });
+              let objagreementInfo = {
+                agreementId: objAgreementInfo?.[0]?.agreementId,
+                agreementDisplayId: objAgreementInfo?.[0]?.agreementDisplayId,
+                agreementName: objAgreementInfo?.[0]?.agreementName,
+                sponsorshipPercent: objAgreementInfo?.[0]?.from && objAgreementInfo?.[0]?.from === 'dependentCollection' ? objAgreementInfo?.[0]?.dependentAgreementPercentage : objAgreementInfo?.[0]?.sponsershipPercentage,
+                effectiveFrom: objAgreementInfo?.[0]?.effectiveFrom,
+                effectiveTo: objAgreementInfo?.[0]?.effectiveTo,
+                supportingDocuments: objAgreementInfo?.[0]?.documents,
+                instructionsForBilling: objAgreementInfo?.[0]?.instructionsForBilling,
+                isActive: objAgreementInfo?.[0]?.isActive,
+                isRetailBillApplied: objAgreementInfo?.[0]?.isRetailBillApplied,
+                cntRateCards: objCntRateCardsByFacility, //agreement?.cntRateCards,
+                discountPlans: objAgreementInfo?.[0]?.discountPlans,
+                rateCards: objRateCardsByFacility, //agreement?.rateCards,
+                isdiscretionaryDiscount: objAgreementInfo?.[0]?.isDiscretionaryDiscount
+              }
+              bookAppointmentData.agreementInfo = objagreementInfo;
+
+              // debugger;
+              if (objCntRateCardsByFacility?.length > 0) {
+                // debugger
+                getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(objCntRateCardsByFacility?.[0]?.doctorRateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
+                // debugger
+              }
+            } else {
+              setAlertMessage(`consultation ratecards are not matched against ${bookAppointmentData?.facilityInfo?.facilityName}...!`);
+              setAlertMessageStatus(() => true);
+              return;
+            }
+          } else {
+            setAlertMessage(`consultation ratecards are not matched against ${bookAppointmentData?.agreementInfo?.agreementName}...!`);
+            setAlertMessageStatus(() => true);
+            return;
+          }
+        }
+        else {
+          setAlertMessage(`No data found against ${bookAppointmentData?.agreementInfo?.agreementName}...!`);
+          setAlertMessageStatus(() => true);
+          return;
+        }
+      } else {
+        getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(selectedRatecard?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
+      }
       if (
         getConsultationDetails?.data?.ratecard?.length
       ) {
@@ -156,34 +234,49 @@ export default function BookAppointmentPopup({
           getConsultationDetails?.data?.ratecard?.[0]?.numberOfReviewsAllowed
         );
         setVisitData({ ...visitData?.data?.visitData });
+        setSelectedDoctorDetails({ ...getConsultationDetails?.data?.ratecard?.[0] });
         setConsultationDoctorData(() => getConsultationDetails?.data?.ratecard);
+        setOpenSelectDoctorPopUp(true);
       }
-    } else {
+      else {
+        setAlertMessage(`Doctor details are not available in ${selectedRatecard?.rateCardName} ...!`);
+        setAlertMessageStatus(() => true);
+        setOpenSelectDoctorPopUp(false);
+        return;
+      }
+    }
+    else {
       setAlertMessage('Doctor details are not available yet...!');
       setAlertMessageStatus(() => true);
+      setOpenSelectDoctorPopUp(false);
       return;
     }
+
   };
 
   // console.log("visitData: ", consultationDoctorData, visitData);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
-          bookAppointmentData?.rateCardInfo?.rateCardId,
-          bookAppointmentData?.doctorInfo?.resourceId
-        );
-        // console.log("getSkuData", getSkuData);
-      } catch (error) {
-        console.error("Error fetching data:", error);
-      }
-      getAhllAppScopes();
-    };
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const getSkuData = await iamService.getSkuDetailsFromSkuIdAndRateCardId(
+  //         bookAppointmentData?.rateCardInfo?.rateCardId,
+  //         bookAppointmentData?.doctorInfo?.resourceId
+  //       );
+  //       // console.log("getSkuData", getSkuData);
+  //     } catch (error) {
+  //       console.error("Error fetching data:", error);
+  //     }
+  //     getAhllAppScopes();
+  //   };
 
-    fetchData();
-    // checkVisitType();
-  }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.resourceId]);
+  //   fetchData();
+  //   // checkVisitType();
+  // }, [bookAppointmentData?.rateCardInfo?.rateCardId, bookAppointmentData?.doctorInfo?.resourceId]);
+
+  useEffect(() => {
+    getAhllAppScopes();
+  }, [getScopes?.length, bookAppointmentData?.doctorInfo?.resourceId])
 
   const loggedInUser: any = useAppSelector(
     (state: any) => state.loggedInUserInfo
@@ -215,10 +308,10 @@ export default function BookAppointmentPopup({
 
   // console.log("loggedInUserloggedInUser", loggedInUser)
 
-  const visitPopupHandler = () => {
-    checkVisitType();
+  const visitPopupHandler = async () => {
+    await checkVisitType();
     // setVisitAction(true);
-    setOpenSelectDoctorPopUp(true);
+
   }
 
   const handleDateChange = async (date: any) => {
@@ -412,6 +505,7 @@ export default function BookAppointmentPopup({
     setViewPopupState(false);
   };
   function newRegistrationwithAppIdHandler() {
+
     localStorage.setItem("userPhoneNumber", bookAppointmentData?.customerInfo?.phone);
     setShow(true);
     setViewPopupState(() => false)
@@ -420,6 +514,7 @@ export default function BookAppointmentPopup({
     setRegistrationType("newBookAppointment");
     setCapID(bookAppointmentData?.bookAppointmentId)
   }
+
   const displayuserDetails = async () => {
   }
   const cancelButtonRef = useRef(null);
@@ -428,20 +523,24 @@ export default function BookAppointmentPopup({
 
   const convertToOrder = async (bookAppointmentData: any, customerDetails: any, bookAppointmentId: any) => {
 
-    if (consultationDoctorData?.length === 0 || !consultationDoctorData?.[0]?.typeOfVisit) {
+    if (consultationDoctorData?.length === 0 || !consultationDoctorData?.[0]?.typeOfVisit || !selectedRatecard?.rateCardId) {
       setAlertMessage('Please select visit type before converting to order...!');
       setAlertMessageStatus(() => true);
       setViewPopupState(() => true);
       return;
     }
 
+    if (!bookAppointmentData?.appointmentSlot?.slotId || !bookAppointmentData?.appointmentSlot?.time) {
+      setAlertMessage('Please select slot before converting to order...!');
+      setAlertMessageStatus(() => true);
+      setViewPopupState(() => true);
+      return;
+    }
+
     setCapID(bookAppointmentId);
-    setViewPopupState(false)
+    // setViewPopupState(false)
     let OrderSchema: any = JSON.parse(JSON.stringify(bookOrdersSchema));
 
-    //  JSON.parse(JSON.stringify(OrderSchema))
-    // console.log(`OrderSchema-1111`, bookAppointmentData, OrderSchema)
-    // setBookAppointmentData(() => bookAppointmentData);
     try {
       setLoading(true);
       //Patient Info
@@ -466,6 +565,25 @@ export default function BookAppointmentPopup({
           );
           // console.log(`userDetails`, userDetails);
           if (userDetails) {
+            debugger;
+            if (isNaN(userDetails?.appUserInfo?.dobInEpoch)||userDetails?.appUserInfo?.dobInEpoch===null || userDetails?.appUserInfo?.dobInEpoch === 0) {
+              setAlertMessage('Dob is not valid.Please check it once now');
+              setAlertMessageStatus(() => true);
+              setViewPopupState(() => true);
+              return;
+            }
+            if ( userDetails?.appUserInfo?.gender === "" || userDetails?.appUserInfo?.gender === " " || userDetails?.appUserInfo?.gender === undefined) {
+              setAlertMessage('Gender is not valid.Please check it once now');
+              setAlertMessageStatus(() => true);
+              setViewPopupState(() => true);
+              return;
+            }
+            if (userDetails?.appUserInfo?.mobileNumber === "" || userDetails?.appUserInfo?.mobileNumber === " " || userDetails?.appUserInfo?.mobileNumber === undefined || userDetails?.appUserInfo?.mobileNumber?.length < 6) {
+              setAlertMessage('Mobile Number is not valid.Please check it once now');
+              setAlertMessageStatus(() => true);
+              setViewPopupState(() => true);
+              return;
+            }
             OrderSchema.customerInfo.appUserInfo = userDetails?.appUserInfo;
             OrderSchema.customerInfo.address =
               userDetails?.appUserInfo?.temporaryAddress?.address;
@@ -539,11 +657,11 @@ export default function BookAppointmentPopup({
         bookAppointmentData?.employerInfo?.employerId;
       OrderSchema.employerInfo.employerName =
         bookAppointmentData?.employerInfo?.employerName;
-      let billingObject = {
+      let billingObject: any = {
         patientId: OrderSchema.customerInfo?.appUserId,
         patientDetails: [
           {
-            patientName: "",
+            patientName: "", //medexUserData?.appUserInfo?.fullName,
             mobileNo: OrderSchema?.customerInfo?.phone,
             emailId: OrderSchema?.customerInfo?.email,
             dobInEpoch: OrderSchema?.customerInfo?.dobInEpoch,
@@ -555,8 +673,9 @@ export default function BookAppointmentPopup({
             appUserInfo: OrderSchema?.customerInfo?.appUserInfo,
           },
         ],
-        orderType: MedexOrderType?.RETAIL,
+        orderType: bookAppointmentData?.bookingFor === "corporate" ? MedexOrderType?.CORPORATE_AGREEMENT : MedexOrderType?.RETAIL,
         employerInfo: OrderSchema?.employerInfo,
+
         facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
         registrationInfo: {
           registrationFee: Number(medexUserData?.registrationInfo?.registrationFee),
@@ -567,6 +686,16 @@ export default function BookAppointmentPopup({
         skuGroup: selectedItemData?.data?.sku?.skuGroup,
         skuSubGroup: selectedItemData?.data?.sku?.skuSubGroup,
       };
+      if (bookAppointmentData?.bookingFor === "corporate") {
+        OrderSchema.orderType = MedexOrderType?.CORPORATE_AGREEMENT;
+        OrderSchema.employerInfo = bookAppointmentData?.employerInfo;
+        OrderSchema.agreementInfo = bookAppointmentData?.agreementInfo;
+        billingObject.registrationInfo = {
+          registrationFee: 0,
+          registrationFeeRequired: false,
+          registrationFeeStatus: "NOT_REQUIRED",
+        }
+      }
       billingObject.patientDetails.map((details: any) => {
         if (details?.title === "Baby" && (details?.firstName === "" || details?.firstName)) {
           details.patientName = `Baby of ${medexUserData?.appUserInfo?.babyOf}}`
@@ -578,12 +707,12 @@ export default function BookAppointmentPopup({
       const visitdetails = await ordersService.PatientNewVisit(billingObject);
       OrderSchema.visitId = visitdetails.data.ahllVisitId;
       OrderSchema.visitDisplayId = visitdetails.data.visitDisplayId;
-      OrderSchema.facilityInfo.facilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-      OrderSchema.facilityInfo.facilityName = loggedInUser?.decodedTokenInfo?.facility?.facilityName;
+      OrderSchema.facilityInfo.facilityId = bookAppointmentData?.facilityInfo?.facilityId ? bookAppointmentData?.facilityInfo?.facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      OrderSchema.facilityInfo.facilityName = bookAppointmentData?.facilityInfo?.facilityName ? bookAppointmentData?.facilityInfo?.facilityName : loggedInUser?.decodedTokenInfo?.facility?.facilityName;
 
       let targetFacilityInfo = {
-        facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
-        facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
+        facilityId: bookAppointmentData?.facilityInfo?.facilityId ? bookAppointmentData?.facilityInfo?.facilityId : loggedInUser?.decodedTokenInfo?.facility?.facilityId,
+        facilityName: bookAppointmentData?.facilityInfo?.facilityName ? bookAppointmentData?.facilityInfo?.facilityName : loggedInUser?.decodedTokenInfo?.facility?.facilityName,
       };
       let totalAmount = 0;
       let customerToPay = 0;
@@ -610,11 +739,10 @@ export default function BookAppointmentPopup({
         visitType: consultationDoctorData?.[0]?.typeOfVisit,
       };
 
-      // console.log(bookAppointmentData, "bookAppointmentData-1111")
       totalAmount = Number(totalAmount);
 
-      let lineItemsSchema = {
-        agreementInfo: {},
+      let lineItemsSchema: any = {
+        agreementInfo: bookAppointmentData?.agreementInfo ? { agreementId: bookAppointmentData?.agreementInfo?.agreementId, agreementName: bookAppointmentData?.agreementInfo?.agreementName } : {},
         registrationInfo: {},
         itemId: bookAppointmentData?.doctorInfo?.resourceId,
         itemName: bookAppointmentData?.doctorInfo?.doctorName,
@@ -623,7 +751,7 @@ export default function BookAppointmentPopup({
         itemDescription: bookAppointmentData?.doctorInfo?.description,
         itemType: Sku_Type?.CONSULTATION,
         serviceType: consultationDoctorData?.[0]?.serviceType,
-        rateCardInfo: bookAppointmentData?.rateCardInfo,
+        rateCardInfo: bookAppointmentData?.rateCardInfo ? bookAppointmentData?.rateCardInfo : { ratecardId: selectedRatecard?.ratecardId, rateCardName: selectedRatecard?.rateCardName },
         chargeHeadInfo: {
           chargeHeadId: consultationDoctorData?.[0]?.chargeHeadInfo?.chargeHeadId,
           chargeHeadName: consultationDoctorData?.[0]?.chargeHeadInfo?.chargeHeadName,
@@ -664,7 +792,10 @@ export default function BookAppointmentPopup({
         priceAfterDiscount: Number(consultationDoctorData?.[0]?.visitCharge),
         careProviderInfo: careProviderInfo,
         discountInfo: {},
-        taxGroupInfo: []
+        taxGroupInfo: [],
+        sponsorshipInfo: {
+          sponsorship: bookAppointmentData?.agreementInfo?.sponsorshipPercent ? bookAppointmentData?.agreementInfo?.sponsorshipPercent : 0,
+        },
       };
 
       if (consultationDoctorData?.[0]?.isDiscountApplicable) {
@@ -705,7 +836,7 @@ export default function BookAppointmentPopup({
 
       if (
         medexUserData?.registrationInfo?.registrationFeeRequired &&
-        medexUserData?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT"
+        medexUserData?.registrationInfo?.registrationFeeStatus === "PENDING_PAYMENT" && bookAppointmentData?.bookingFor !== "corporate"
       ) {
 
         lineItemsSchema.cancelRequestRaised = false,
@@ -812,7 +943,7 @@ export default function BookAppointmentPopup({
       }
       OrderSchema.changelog = [changeLog];
       OrderSchema.lineItems = booklineItems;
-      OrderSchema.orderType = MedexOrderType.RETAIL;
+      OrderSchema.orderType = bookAppointmentData?.bookingFor === "corporate" ? MedexOrderType?.CORPORATE_AGREEMENT : MedexOrderType?.RETAIL;
       OrderSchema.employerToPay = 0;
       OrderSchema.customerToPay = customerToPay;
       OrderSchema.dueAmount = customerToPay;
@@ -828,21 +959,36 @@ export default function BookAppointmentPopup({
         await ordersService
           .createOrdersData({ ...OrderSchema })
           .then(async (res: any) => {
-            // console.log(`capordersService`, res);
+            // let objOrderInfo: any = {
+            //   orderBillId: res?.data?.orders?.orderBillId,
+            //   orderId: res?.data?.orders?.orderId,
+            //   visitDisplayId: res?.data?.orders?.visitDisplayId,
+            //   orderDisplayId: res?.data?.orders?.orderDisplayId
+            // }
             await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentId);
-            router.push(
-              `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
-            );
+            if (OrderSchema?.orderType === MedexOrderType?.RETAIL) {
+              router.push(
+                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
+              );
+            }
+            if (OrderSchema?.orderType === MedexOrderType?.CORPORATE_AGREEMENT) {
+              router.push(
+                `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/corporatebill?orderId=${res?.data?.orderId}`
+              );
+            }
           });
       } catch (e: any) {
         setAlertMessage(e?.message);
         setAlertMessageStatus(() => true);
         // alert(`something went wrong`);
       }
-    } catch (e) {
+    } catch (e: any) {
+      setAlertMessage(e?.message);
+      setAlertMessageStatus(() => true);
       return e;
     }
     setLoading(false);
+    setViewPopupState(() => false);
   };
 
   const getTaxAmount = async (contest: any, taxGroups: any, taxTypes: any) => {
@@ -992,7 +1138,7 @@ export default function BookAppointmentPopup({
                             Appointment Date:
                           </div>
                           <div className="text-start text-sm text-gray-900">
-                            {bookAppointmentData?.appointmentDate ? moment(bookAppointmentData?.appointmentDate * 1000).format('DD-MM-YYYY') : "--"}
+                            {bookAppointmentData?.appointmentDate ? moment(bookAppointmentData?.appointmentDate * 1000).format('DD-MM-YYYY') : bookAppointmentData?.preferedTime ? moment(bookAppointmentData?.preferedTime * 1000).format('DD-MM-YYYY') : "--"}
                           </div>
                           <div className="text-start text-sm font-medium text-gray-500">
                             Appointnment  Slot:
@@ -1006,17 +1152,74 @@ export default function BookAppointmentPopup({
                             Appointment Ref.Id:
                           </div>
                           <div className="text-start text-sm text-gray-900">
-                            {bookAppointmentData?.refBookAppointmentId ? bookAppointmentData?.refBookAppointmentId : "--"}
+                            {bookAppointmentData?.refBookAppointmentId ? bookAppointmentData?.refBookAppointmentId : bookAppointmentData?.hbOrderId ? bookAppointmentData?.hbOrderId : "--"}
                           </div>
+                          {
+                            bookAppointmentData?.bookingFor !== "corporate" ? <>
+                              <div className="text-start text-sm font-medium text-gray-500">
+                                Choose Ratecard:
+                              </div>
+                              <div className="text-start text-sm text-gray-900">
+
+                                <select id="reportStatus" disabled={visitAction} onChange={(e) => consultationRatecardChangeHadler(e)}
+                                  className="z-10 w-48  cursor-pointer text-sm bg-white divide-y divide-gray-100 border-gray-300 rounded-lg shadow dark:bg-gray-700" >
+                                  <option key={0} value="">
+                                    Select RateCard
+                                  </option>
+                                  {consultationRatecards?.map((objCnt: any, idx: any) => (
+                                    <option key={objCnt?.doctorRateCardId} value={objCnt?.doctorRateCardId}>
+                                      {objCnt?.doctorRateCardName}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div></> : null
+                          }
+
                         </div>
                       </div>
+                      {
+                        bookAppointmentData?.agreementInfo ?
+                          <>
+                            <div className="py-6">
+                              <div className="p-4 mb-5 bg-surface  text-lg font-bold text-gray-700 border rounded-lg">
+                                Employer And Agreement Details
+                              </div>
+                              <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
+                                <div className="text-start text-sm font-medium text-gray-500">Employer Id:</div>
+                                <div className="text-start text-sm text-gray-900">
+                                  {bookAppointmentData?.employerInfo?.employerDisplayId ? bookAppointmentData?.employerInfo?.employerDisplayId : "--"}
+                                </div>
+                                <div className="text-start text-sm font-medium text-gray-500">Employer Name: </div>
+                                <div className="text-start text-sm text-gray-900  inline-flex">
+                                  {bookAppointmentData?.employerInfo?.employerName ? bookAppointmentData?.employerInfo?.employerName : "--"}
+                                </div>
+                                {/* </div> */}
+                                {/* <div className="grid grid-cols-4 gap-1 bg-white border rounded-lg px-4 py-4"> */}
+                                <div className="text-start text-sm font-medium text-gray-500">
+                                  Agreement Id:
+                                </div>
+                                <div className="text-start text-sm text-gray-900">
+                                  {bookAppointmentData?.agreementInfo?.agreementDisplayId ? bookAppointmentData?.agreementInfo?.agreementDisplayId : "--"}
+                                </div>
+                                <div className="text-start text-sm font-medium text-gray-500">
+                                  Agreement Name:
+                                </div>
+                                <div className="text-start text-sm text-gray-900  inline-flex">
+                                  {
+                                    bookAppointmentData?.agreementInfo?.agreementName ? bookAppointmentData?.agreementInfo?.agreementName : "--"
+                                  }
+                                </div>
+                              </div>
+                            </div>
+                          </> : <></>
+                      }
                     </div>
                     <div className="">
                       {loading ? (
                         <Loader loading={loading} />
                       ) :
                         <div className="py-6">
-                          {bookAppointmentData?.appointmentStatus === "Booked" || bookAppointmentData?.appointmentStatus === "rescheduled" ?
+                          {bookAppointmentData?.appointmentStatus === BookStatus?.BOOKED || bookAppointmentData?.appointmentStatus === BookStatus?.LEAD || !bookAppointmentData?.appointmentStatus || bookAppointmentData?.appointmentStatus === BookStatus?.RESCHADULE ?
                             <>
                               <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
                                 <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
@@ -1027,7 +1230,7 @@ export default function BookAppointmentPopup({
 
                                     {visitAction === false ?
                                       <button
-                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || (!selectedRatecard?.rateCardId && bookAppointmentData?.bookingFor !== "corporate")}
                                         onClick={visitPopupHandler}
                                         className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                           ? "bg-gray-300 text-gray-500 cursor-not-allowed"
@@ -1249,8 +1452,8 @@ export default function BookAppointmentPopup({
                 setOpen={setOpenSelectDoctorPopUp}
                 visitData={visitData}
                 bookAppointmentData={bookAppointmentData}
-                // selectedDoctorDetails={bookAppointmentData?.selectedDoctorDetails}
-                // setSelectedDoctorDetails={setSelectedDoctorDetails}
+                selectedDoctorDetails={selectedDoctorDetails}
+                setSelectedDoctorDetails={setSelectedDoctorDetails}
                 consultationDoctorData={consultationDoctorData}
                 setConsultationDoctorData={setConsultationDoctorData}
                 doctorSourcefrom={doctorSourcefrom}
