@@ -484,7 +484,8 @@ const TabInProgress = (props: any) => {
       columns={columnsList}
       dataSource={tableData}
       emptyText="No Data Found"
-      scrollY={window.innerHeight - 20}
+      scrollY={window.innerHeight - 340}
+      styles={{ height: "calc(100vh - 126px)"}}
     />
   );
 };
