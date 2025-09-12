@@ -74,7 +74,8 @@ const paginationReducerFn = (state: any, action: any) => {
 };
 
 const { RangePicker } = DatePicker;
-const SamplesCancelled = () => {
+const SamplesCancelled = (props: any) => {
+  const { departmentsList } = props;
   const router: NextRouter = useRouter();
   const columns: TableColumnsType<any> = [
     {
@@ -96,10 +97,18 @@ const SamplesCancelled = () => {
       },
     },
     {
+      key: "orderBillId",
+      title: "Bill No",
+      dataIndex: "orderBillId",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
       key: "uhid",
       title: "UHID",
       dataIndex: "uhid",
-      fixed: "left",
       render(value, record, index) {
         return <div className="w-32">{value}</div>;
       },
@@ -147,23 +156,14 @@ const SamplesCancelled = () => {
     },
   ];
   // state variables
-  const userPreferences = useAppSelector(
-    (state: RootState) => state.preferences
-  );
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
   // component variables
   const [tableData, setTableData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [departmentsList, setDepartmentsList] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
-  const [filterState, filterDispatch] = useReducer(
-    FilterModeForDataReducer,
-    filters
-  );
-  const [paginationState, paginationDispatch] = useReducer(
-    paginationReducerFn,
-    paginationData
-  );
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
 
   // side-effects
   useEffect(() => {
@@ -185,18 +185,9 @@ const SamplesCancelled = () => {
       );
       setOneHubUserPreferences(preferneces);
     }
-
-    const result = await phleboservice.getLabDepartments();
-    let list = result?.data?.labDepartments || [];
-    list = list.map((item: any) => ({
-      label: item.department,
-      value: item.department,
-    }));
-    setDepartmentsList(list);
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   function handleChange(page: any, pageSize: any): any {
     const { dateRange, inputSearch, department, status } = filterState;
@@ -220,8 +211,7 @@ const SamplesCancelled = () => {
   }
 
   async function fetchProducts(payload: any): Promise<void> {
-    const result: any =
-      await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
+    const result: any = await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
     paginationDispatch({ type: "totalItems", value: result?.count || 0 });
     setLoading(false);
     setTableData([...result.list]);
