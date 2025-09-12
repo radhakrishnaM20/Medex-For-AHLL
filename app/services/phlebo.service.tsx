@@ -4,7 +4,6 @@ import { HTTP_METHODS } from "../constants";
 class PhleboService {
   ordersConfig = configService.orders();
 
-
   labSampleCollection(params = {}) {
     return axios({
       method: HTTP_METHODS.GET,
@@ -16,8 +15,7 @@ class PhleboService {
   labSampleId(sampleId: any) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.labSampleId}/${sampleId}`
-
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.labSampleId}/${sampleId}`,
     });
   }
 
@@ -25,7 +23,7 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.collectSample}/${status}`,
-      data
+      data,
     });
   }
 
@@ -33,7 +31,7 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.transferSample}`,
-      data
+      data,
     });
   }
 
@@ -41,10 +39,9 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${id}/update`,
-      data
+      data,
     });
   }
-
 
   // updateSampleType(data: any, id:any) {
   //   return axios({
@@ -58,17 +55,16 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.update}/${id}/status/update`,
-      data
+      data,
     });
   }
   updateSampleType(data: any, id: any) {
     return axios({
       method: HTTP_METHODS.PUT,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.updateSampleType}/${id}/update/sampleType`,
-      data
+      data,
     });
   }
-
 
   resendSamplesByBillNo(sampleId: any, authToken?: string) {
     let headers: any = {
@@ -81,25 +77,28 @@ class PhleboService {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.resendSamplesByBillNo}`,
-      data: sampleId
+      data: sampleId,
     });
   }
   getTestByTestId(testId: any, orderDisplayId: number) {
     return axios({
       method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getTestByTestId}/${testId}/orderId/${orderDisplayId}`
-
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.getTestByTestId}/${testId}/orderId/${orderDisplayId}`,
     });
   }
 
-  generateBarCodeBySample(selectedTests: any, orderDisplayId: number,sampleStatusType:string) {
+  generateBarCodeBySample(
+    selectedTests: any,
+    orderDisplayId: number,
+    sampleStatusType: string
+  ) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.generateBarCodeBySample}/${orderDisplayId}/status/${sampleStatusType}`,
-      data: selectedTests
+      data: selectedTests,
     });
   }
-  
+
   getLabDepartments(params = {}) {
     return axios({
       method: HTTP_METHODS.GET,
@@ -108,12 +107,28 @@ class PhleboService {
     });
   }
 
-  labSampleCollectionwithTestsAndDepts(params = {}) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.listSampleDataWithTestAndDept}`,
-      params,
-    });
+  async labSampleCollectionwithTestsAndDepts(queryParams: any) {
+    try {
+      const { limit, search, skip, department, dates, status } = queryParams;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (search) params.append("search", search);
+      if (skip) params.append("skip", skip);
+      if (department) params.append("department", department);
+      if (status) params.append("status", status);
+      if (dates) params.append("dates", dates);
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      const result = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.labSamples.listSampleDataWithTestAndDept}${queryString}`,
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+    }
   }
 
   getLabTestByDepartment(params = {}) {

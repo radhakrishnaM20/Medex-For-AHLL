@@ -1,142 +1,49 @@
-import { useEffect, useReducer, useState } from "react";
-import { Button, Input, InputNumber, message, Popover, Select } from "antd";
-import { InformationCircleIcon } from "@heroicons/react/outline";
+import { useEffect, useState } from "react";
+import { Button, Input, message, Popover, Select, Tooltip } from "antd";
+import { InformationCircleIcon, UserGroupIcon } from "@heroicons/react/outline";
 import _ from "lodash";
 
-import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
-import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
-import { AppDispatch, RootState } from "../../../../redux/store";
-import { PREFERENCE_TYPES } from "../../../../constants";
-import iamService from "../../../../services/iam.service";
 import {
   ApprovalType,
   DiscountApplyingAs,
   DiscountStatus,
   DiscountType,
 } from "../../../../models/MedexOrder";
-import { roundToTwo } from "../../../../utilities/commons";
 import {
   addDiscountToOrder,
   addProductsToOrder,
 } from "../../../../redux/slices/pharmacyorders";
-import ordersService from "../../../../services/orders.service";
 import discretionaryDiscountService from "../../../../services/discretionaryDiscount.service";
+import DebounceSelect from "../../../../common/DebounceSelect/DebounceSelect";
+import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
+import { AppDispatch, RootState } from "../../../../redux/store";
+import ordersService from "../../../../services/orders.service";
+import { roundToTwo } from "../../../../utilities/commons";
+import iamService from "../../../../services/iam.service";
+import { PREFERENCE_TYPES } from "../../../../constants";
 
 import "antd/dist/antd.css";
 
-type InitialStateType = {
-  discountType: string | null;
-  discretionaryDiscount: {
-    approver: any;
-    approvers: any[];
-    percent: number;
-  };
-  discountPlans: {
-    plansList: any[];
-    activePlan: any | null;
-    approver: any;
-  };
-  isApproverReqd: boolean;
-};
-
-const { Group } = Input;
-const initialState: InitialStateType = {
-  discountType: null,
-  discretionaryDiscount: {
-    approver: null,
-    approvers: [],
-    percent: 0,
-  },
-  discountPlans: {
-    plansList: [],
-    activePlan: null,
-    approver: null,
-  },
-  isApproverReqd: false,
-};
-
-const discountReducerFn = (state: any, action: any) => {
-  switch (action.type) {
-    case "discountType":
-      return { ...state, discountType: action.value };
-    case "plansList":
-      return {
-        ...state,
-        discountPlans: {
-          ...state.discountPlans,
-          [action.type]: [...action.value],
-        },
-      };
-    case "activePlan":
-      return {
-        ...state,
-        discountPlans: {
-          ...state.discountPlans,
-          activePlan: action.value,
-        },
-      };
-    case "discretionaryApprovers":
-      return {
-        ...state,
-        discretionaryDiscount: {
-          ...state.discretionaryDiscount,
-          approvers: action.value,
-        },
-      };
-    case "discretionaryApprover":
-      return {
-        ...state,
-        discretionaryDiscount: {
-          ...state.discretionaryDiscount,
-          approver: action.value,
-        },
-      };
-    case "percent":
-      return {
-        ...state,
-        discretionaryDiscount: {
-          ...state.discretionaryDiscount,
-          percent: action.value,
-        },
-      };
-    case "approval":
-      return { ...state, isApproverReqd: action.value };
-    default:
-      return {
-        ...state,
-        discountType: null,
-        isApproverReqd: false,
-        discretionaryDiscount: {
-          ...state.discretionaryDiscount,
-          approver: null,
-          percent: 0,
-        },
-        discountPlans: {
-          ...state.discountPlans,
-          activePlan: null,
-          approver: null,
-        },
-      };
-  }
-};
-
 const ApplyDiscountOnOrder = (props: any) => {
+  const { Group } = Input;
   const { Option } = Select;
-  const { lineItems } = props;
+  const {
+    lineItems,
+    discountState,
+    discountDispatch,
+    discountVals,
+    discountErrors,
+  } = props;
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
+  const getScopes = useAppSelector((state: RootState) => state?.preferences);
   const loggedInUser = useAppSelector(
     (state: RootState) => state.loggedInUserInfo
   );
   const { activeDiscount, activeOrder } = useAppSelector(
     (state: RootState) => state.pharmacyOrders
   );
-  const getScopes = useAppSelector((state: RootState) => state?.preferences);
   // component variables
-  const [discountState, discountDispatch] = useReducer(
-    discountReducerFn,
-    initialState
-  );
   const [discountType, setDiscountType] = useState<any>({
     type: "percentage",
     value: 0,
@@ -154,6 +61,11 @@ const ApplyDiscountOnOrder = (props: any) => {
       value: "discretionary_discount",
     },
   ];
+  const discretionaryOptions: { key: number; label: string; value: string }[] =
+    [
+      { key: 1, label: "On Bill Wise", value: "bill_wise" },
+      { key: 2, label: "On Line Item Wise", value: "service_wise" },
+    ];
 
   // side - effects
   useEffect(() => {
@@ -190,6 +102,11 @@ const ApplyDiscountOnOrder = (props: any) => {
             ? "discretionary_discount"
             : "discount_plans",
       });
+      if (!activeDiscount.planType) {
+        discountDispatch({ type: "subDiscountType", value: "bill_wise" });
+      } else {
+        discountDispatch({ type: "subDiscountType", value: activeDiscount?.planType });
+      }
       discountDispatch({
         type: "approval",
         value: activeDiscount.isApprovalRequired,
@@ -233,7 +150,6 @@ const ApplyDiscountOnOrder = (props: any) => {
       activeOrder?.agreementInfo &&
       Object.keys(activeOrder?.agreementInfo).length > 0
     ) {
-      // let agreementPlans = await sponsorsService.
       let plans = activeOrder?.agreementInfo?.discountPlans;
       allPlans = plans.map((item: any) => {
         return { label: item.planName, value: item.planId };
@@ -474,6 +390,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         value: objHierarchyList,
       });
     }
+    return objHierarchyList;
   }
 
   async function handleDiscountChange(e: any, type: string) {
@@ -490,7 +407,7 @@ const ApplyDiscountOnOrder = (props: any) => {
         break;
       }
       case "discretion":
-        let checkAction: any = await getDiscretionayDiscountCheck(e);
+        await getDiscretionayDiscountCheck(e);
         break;
       default:
         break;
@@ -545,70 +462,151 @@ const ApplyDiscountOnOrder = (props: any) => {
   function handleApproverForDiscretionary(data: any) {
     discountDispatch({ type: "discretionaryApprover", value: data });
     discountDispatch({ type: "approval", value: true });
-    let items = [...lineItems];
-    items = items.map((item: any) => {
-      let discountInfo = {
-        isDiscountApplicable: true,
-        discountType: DiscountType.PERCENTAGE,
-        discount: discountState.discretionaryDiscount.percent,
-      };
-      return {
-        ...item,
-        discountInfo: { ...discountInfo },
-        taxAfterDiscount: roundToTwo(
-          ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
-            ((100 - discountInfo.discount) / 100)
-        ),
-        taxAmounts: [
-          {
-            type: "CGST",
-            amount: roundToTwo(
+    if (discountState.discretionaryDiscount.subDiscountType && discountState.discretionaryDiscount.subDiscountType === 'service_wise') {
+      let items = [...lineItems];
+      items = items.map((item: any) => {
+        const discKey: string = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+        if (discountVals[discKey].value > 0) {
+          let discountVal = discountVals[discKey].discountType === 'percentage' ? discountVals[discKey].value : ((discountVals[discKey].value)/(item.mrp * item.quantity) * 100)
+          let discountInfo = {
+            isDiscountApplicable: true,
+            discountType: discountVals[discKey].discountType === 'percentage' ? DiscountType.PERCENTAGE : DiscountType.RUPEE,
+            discountValue: discountVals[discKey].value,
+            discount: discountVals[discKey].value,
+            planId: "DISCRETIONARY_DISCOUNT",
+            planName: "Discretionary Discount",
+            planType: "service_wise",
+            planCategory:"DISCRETIONARY_DISCOUNT"
+          };
+          return {
+            ...item,
+            discountInfo: { ...discountInfo },
+            taxAfterDiscount: roundToTwo(
+              ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
+                ((100 - discountVal) / 100)
+            ),
+            taxAmounts: [
+              {
+                type: "CGST",
+                amount: roundToTwo(
+                  ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) /
+                    100) *
+                    ((100 - discountVal) / 100)
+                ),
+              },
+              {
+                type: "SGST",
+                amount: roundToTwo(
+                  ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) /
+                    100) *
+                    ((100 - discountVal) / 100)
+                ),
+              },
+            ],
+            cgstAfterDiscount: roundToTwo(
               ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
-                ((100 - discountInfo.discount) / 100)
+                ((100 - discountVal) / 100)
             ),
-          },
-          {
-            type: "SGST",
-            amount: roundToTwo(
+            sgstAfterDiscount: roundToTwo(
               ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
-                ((100 - discountInfo.discount) / 100)
+                ((100 - discountVal) / 100)
             ),
-          },
-        ],
-        cgstAfterDiscount: roundToTwo(
-          ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
-            ((100 - discountInfo.discount) / 100)
-        ),
-        sgstAfterDiscount: roundToTwo(
-          ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
-            ((100 - discountInfo.discount) / 100)
-        ),
-        totalAfterDiscount: roundToTwo(
-          item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
-        ),
-        priceAfterDiscount: roundToTwo(
-          item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
-        ),
+            totalAfterDiscount: roundToTwo(
+              item.mrp * item.quantity * ((100 - discountVal) / 100)
+            ),
+            priceAfterDiscount: roundToTwo(
+              item.mrp * item.quantity * ((100 - discountVal) / 100)
+            ),
+          };
+        }
+        return { ...item };
+      });
+      dispatch(addProductsToOrder(items));
+      let approver = discountState.discretionaryDiscount.approvers.find((item: any) => item.name === data);
+      let tempDiscountInfo = {
+        discountInfo: {
+          discount: parseFloat(discountState.discretionaryDiscount.percent),
+          discountType: DiscountType?.PERCENTAGE,
+        },
+        discountStatus: DiscountStatus.pending,
+        isApprovalRequired: true,
+        isDocumentsRequired: false,
+        planId: DiscountApplyingAs.DiscretionaryDiscount,
+        planName: "Discretionary Discount",
+        planType: "service_wise",
+        planCategory: DiscountApplyingAs.DiscretionaryDiscount,
+        approverInfo: { ...approver },
       };
-    });
-    dispatch(addProductsToOrder(items));
-    let approver = discountState.discretionaryDiscount.approvers.find(
-      (item: any) => item.name === data
-    );
-    let tempDiscountInfo = {
-      discountInfo: {
-        discount: parseFloat(discountState.discretionaryDiscount.percent),
-        discountType: DiscountType?.PERCENTAGE,
-      },
-      discountStatus: DiscountStatus.pending,
-      isApprovalRequired: true,
-      isDocumentsRequired: false,
-      planId: DiscountApplyingAs.DiscretionaryDiscount,
-      planName: "Discretionary Discount",
-      planCategory: DiscountApplyingAs.DiscretionaryDiscount,
-      approverInfo: { ...approver },
-    };
-    dispatch(addDiscountToOrder(tempDiscountInfo));
+      dispatch(addDiscountToOrder(tempDiscountInfo));
+    } else {
+      let items = [...lineItems];
+      items = items.map((item: any) => {
+        let discountInfo = {
+          isDiscountApplicable: true,
+          discountType: DiscountType.PERCENTAGE,
+          discount: discountState.discretionaryDiscount.percent,
+        };
+        return {
+          ...item,
+          discountInfo: { ...discountInfo },
+          taxAfterDiscount: roundToTwo(
+            ((item.mrp * item.quantity * Number(item.batchInfo.gstPer)) / 100) *
+              ((100 - discountInfo.discount) / 100)
+          ),
+          taxAmounts: [
+            {
+              type: "CGST",
+              amount: roundToTwo(
+                ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) /
+                  100) *
+                  ((100 - discountInfo.discount) / 100)
+              ),
+            },
+            {
+              type: "SGST",
+              amount: roundToTwo(
+                ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) /
+                  100) *
+                  ((100 - discountInfo.discount) / 100)
+              ),
+            },
+          ],
+          cgstAfterDiscount: roundToTwo(
+            ((item.mrp * item.quantity * Number(item.batchInfo.cgst)) / 100) *
+              ((100 - discountInfo.discount) / 100)
+          ),
+          sgstAfterDiscount: roundToTwo(
+            ((item.mrp * item.quantity * Number(item.batchInfo.sgst)) / 100) *
+              ((100 - discountInfo.discount) / 100)
+          ),
+          totalAfterDiscount: roundToTwo(
+            item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
+          ),
+          priceAfterDiscount: roundToTwo(
+            item.mrp * item.quantity * ((100 - discountInfo.discount) / 100)
+          ),
+        };
+      });
+      dispatch(addProductsToOrder(items));
+      let approver = discountState.discretionaryDiscount.approvers.find(
+        (item: any) => item.name === data
+      );
+      let tempDiscountInfo = {
+        discountInfo: {
+          discount: parseFloat(discountState.discretionaryDiscount.percent),
+          discountType: DiscountType?.PERCENTAGE,
+        },
+        discountStatus: DiscountStatus.pending,
+        isApprovalRequired: true,
+        isDocumentsRequired: false,
+        planId: DiscountApplyingAs.DiscretionaryDiscount,
+        planName: "Discretionary Discount",
+        planType: "bill_wise",
+        planCategory: DiscountApplyingAs.DiscretionaryDiscount,
+        approverInfo: { ...approver },
+      };
+      dispatch(addDiscountToOrder(tempDiscountInfo));
+    }
   }
 
   function handleDiscountValChange() {
@@ -649,89 +647,190 @@ const ApplyDiscountOnOrder = (props: any) => {
     }
   }
 
+  async function getApproversList() {
+    const checkErrors: boolean = activeOrder.lineItems.some((lineItem: any) => {
+      let key: string = `${lineItem.itemCode}+${lineItem.batchInfo.batchNo}+${lineItem.batchInfo.expiryDate}+${lineItem.batchInfo.unitCost}+${lineItem.batchInfo.mrp}`;
+      if (discountErrors[key].show) return true;
+      return false;
+    });
+    if (checkErrors) {
+      message.error("Clear Errors to get Approvers.", 2);
+    } else {
+      const checkEmptiness: boolean = activeOrder.lineItems.every(
+        (lineItem: any) => {
+          let key: string = `${lineItem.itemCode}+${lineItem.batchInfo.batchNo}+${lineItem.batchInfo.expiryDate}+${lineItem.batchInfo.unitCost}+${lineItem.batchInfo.mrp}`;
+          if (discountVals[key].value === 0) return true;
+          return false;
+        }
+      );
+
+      if (checkEmptiness) {
+        message.error(
+          "Enter Discount value greater than 0 to get Approvers.",
+          2
+        );
+      } else {
+        let totalDiscount: number = 0;
+        activeOrder.lineItems.forEach((lineItem: any) => {
+          let key: string = `${lineItem.itemCode}+${lineItem.batchInfo.batchNo}+${lineItem.batchInfo.expiryDate}+${lineItem.batchInfo.unitCost}+${lineItem.batchInfo.mrp}`;
+          if (discountVals[key].value > 0) {
+            if (discountVals[key].discountType === "percentage") {
+              let amount = lineItem.netValue * (discountVals[key].value / 100);
+              totalDiscount += amount;
+            } else {
+              let amount = discountVals[key].value;
+              totalDiscount += amount;
+            }
+          }
+        });
+        const totalPercentage: number = (totalDiscount / activeOrder.totalAmount) * 100;
+        discountDispatch({
+          type: "percent",
+          value: totalPercentage,
+        });
+        let list = await getDiscretionayDiscountCheck(totalPercentage);
+        if (list.length > 0) {
+          message.success("Approvers fetched successfully.", 2);
+        }
+
+      }
+    }
+  }
+
   return (
     <div className="pl-4 flex flex-col gap-2">
-      <div className="text-base font">Add Discount</div>
-      <div className="flex gap-2">
-        <Select
-          className="w-48"
-          placeholder="Select Discount Type"
-          disabled={discountState.discountType !== null}
-          value={discountState.discountType}
-          onChange={(e: any) =>
-            discountDispatch({ type: "discountType", value: e })
-          }
-          options={discountOptions}
-        ></Select>
+      <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="discountType"
+            className="text-md text-gray-700 font-normal"
+          >
+            Select Discount Type
+          </label>
+          <Select
+            id="discountType"
+            className="w-48"
+            placeholder="Select Discount Type"
+            disabled={discountState.discountType !== null}
+            value={discountState.discountType}
+            onChange={(e: any) =>
+              discountDispatch({ type: "discountType", value: e })
+            }
+            options={discountOptions}
+          ></Select>
+        </div>
         {discountState.discountType === null ? (
           <span></span>
         ) : (
           <>
             {discountState.discountType === "discount_plans" ? (
-              <div>
+              <>
                 {discountState.discountPlans.activePlan &&
                 Object.keys(discountState.discountPlans.activePlan).length >
                   0 ? (
-                  <div className="px-2 font-semibold text-lg bg-background rounded-lg flex items-center">
-                    Discount Applied
-                    <Popover
-                      content={
-                        <div className="flex flex-col">
-                          <span className="pl-2 text-base font-normal text-gray-600">
-                            Discount:{" "}
-                            <span className="text-gray-900">
-                              {discountState.discountPlans.activePlan?.label}
+                  <div className="flex flex-col gap-1">
+                    <label>&nbsp;</label>
+                    <div className="px-2 font-semibold text-md bg-green-50 rounded-lg flex items-center text-green-700 border-1 border-green-700">
+                      Discount Applied
+                      <Popover
+                        content={
+                          <div className="flex flex-col">
+                            <span className="pl-2 text-base font-normal text-gray-600">
+                              Discount:{" "}
+                              <span className="text-gray-900">
+                                {discountState.discountPlans.activePlan?.label}
+                              </span>
                             </span>
-                          </span>
-                          <span className="pl-2 text-base font-normal text-gray-600">
-                            Status:{" "}
-                            <span className="text-gray-900">
-                              {activeDiscount.discountStatus === "Approved"
-                                ? "Discount Approved"
-                                : activeDiscount.discountStatus ===
-                                  "Discount_Rejected"
-                                ? "Discount Rejected"
-                                : "Discount Applied"}
+                            <span className="pl-2 text-base font-normal text-gray-600">
+                              Status:{" "}
+                              <span className="text-gray-900">
+                                {activeDiscount.discountStatus === "Approved"
+                                  ? "Discount Approved"
+                                  : activeDiscount.discountStatus ===
+                                    "Discount_Rejected"
+                                  ? "Discount Rejected"
+                                  : "Discount Applied"}
+                              </span>
                             </span>
-                          </span>
-                        </div>
-                      }
-                      title={"Discount Info"}
-                    >
-                      <Button
-                        type="text"
-                        className="flex items-center justify-center"
-                        icon={<InformationCircleIcon width={20} height={20} />}
-                      ></Button>
-                    </Popover>
+                          </div>
+                        }
+                        title={"Discount Info"}
+                      >
+                        <Button
+                          type="text"
+                          className="flex items-center justify-center"
+                          icon={
+                            <InformationCircleIcon color="#17803D" width={20} height={20} />
+                          }
+                        ></Button>
+                      </Popover>
+                    </div>
                   </div>
                 ) : (
-                  <DebounceSelect
-                    value={discountState.discountPlans.activePlan}
-                    placeholder={"Search and Select the Discount Plan"}
-                    fetchOptions={handleChange}
-                    debounceTimeout={500}
-                    disabled={props.disabled}
-                    onChange={(newValue) =>
-                      discountDispatch({
-                        type: "activePlan",
-                        value: newValue,
-                      })
-                    }
-                    onSelect={(newValue) =>
-                      handleDiscountChange(newValue, "plans")
-                    }
-                    onClear={() => {
-                      discountDispatch({ type: "activePlan", value: null });
-                    }}
-                    className="w-72"
-                  />
+                  <div className="flex flex-col gap-1">
+                    <label
+                      htmlFor="discountPlan"
+                      className="text-md text-gray-700 font-normal"
+                    >
+                      Select Discount Plan
+                    </label>
+                    <DebounceSelect
+                      value={discountState.discountPlans.activePlan}
+                      id="discountPlan"
+                      placeholder={"Search and Select the Discount Plan"}
+                      fetchOptions={handleChange}
+                      debounceTimeout={500}
+                      disabled={props.disabled}
+                      onChange={(newValue) =>
+                        discountDispatch({
+                          type: "activePlan",
+                          value: newValue,
+                        })
+                      }
+                      onSelect={(newValue) =>
+                        handleDiscountChange(newValue, "plans")
+                      }
+                      onClear={() => {
+                        discountDispatch({ type: "activePlan", value: null });
+                      }}
+                      className="w-72"
+                    />
+                  </div>
                 )}
-              </div>
+              </>
             ) : (
-              <div>
-                {discountState.discretionaryDiscount.approver !== null ? (
-                  <div className="px-2 font-semibold text-lg bg-background rounded-lg flex items-center">
+              <div className="flex flex-col gap-1">
+                <label
+                  htmlFor="discretionaryDiscountType"
+                  className="text-md text-gray-700 font-normal"
+                >
+                  Select Discount Level
+                </label>
+                <Select
+                  id="discretionaryDiscountType"
+                  className="w-60"
+                  placeholder="Select Discount Level"
+                  disabled={
+                    discountState.discretionaryDiscount.subDiscountType !== null
+                  }
+                  value={discountState.discretionaryDiscount.subDiscountType}
+                  onChange={(e: any) =>
+                    discountDispatch({ type: "subDiscountType", value: e })
+                  }
+                  options={discretionaryOptions}
+                ></Select>
+              </div>
+            )}
+          </>
+        )}
+        {discountState.discountType === "discretionary_discount" &&
+          discountState.discretionaryDiscount.subDiscountType ===
+            "bill_wise" && (
+            <>
+              {discountState.discretionaryDiscount.approver !== null ? (
+                <div className="flex flex-col gap-1">
+                  <label>&nbsp;</label>
+                  <div className="px-2 font-semibold text-md bg-green-50 rounded-lg flex items-center text-green-700 border-1 border-green-700">
                     Discount Applied
                     <Popover
                       content={
@@ -767,130 +866,264 @@ const ApplyDiscountOnOrder = (props: any) => {
                       <Button
                         type="text"
                         className="flex items-center justify-center"
-                        icon={<InformationCircleIcon width={20} height={20} />}
+                        icon={<InformationCircleIcon color="#17803D" width={20} height={20} />}
                       ></Button>
                     </Popover>
                   </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <div
-                      data-error={`${discountError.show ? "true" : "false"}`}
-                      className={`discount-group-wrapper relative ${
-                        discountError.show ? "discount-group-error" : ""
-                      }`}
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <div
+                    data-error={`${discountError.show ? "true" : "false"}`}
+                    className={`discount-group-wrapper flex flex-col gap-1 relative ${
+                      discountError.show ? "discount-group-error" : ""
+                    }`}
+                  >
+                    <label
+                      className="text-md text-gray-700 font-normal"
+                      htmlFor="groupPercent"
                     >
-                      <Group compact style={{ width: 260 }}>
-                        <Select
-                          value={discountType.type}
-                          disabled={discountError.disable}
-                          onChange={(value) => {
-                            setDiscountType((prevVal: any) => ({
-                              ...prevVal,
-                              type: value,
-                              value: 0,
-                            }));
-                            discountDispatch({
-                              type: "discretionaryApprovers",
-                              value: [],
-                            });
-                            discountDispatch({ type: "percent", value: 0 });
-                          }}
-                          style={{ width: 120 }}
-                        >
-                          <Select.Option value="percentage">
-                            Percentage
-                          </Select.Option>
-                          <Select.Option value="amount">Amount</Select.Option>
-                        </Select>
-                        <Input
-                          style={{ width: 140 }}
-                          disabled={discountError.disable}
-                          className="rounded-r-md"
-                          placeholder={
-                            discountType.type === "percentage"
-                              ? "Enter %"
-                              : "Enter amount"
-                          }
-                          suffix={
-                            discountType.type === "percentage" ? "%" : "₹"
-                          }
-                          type="number"
-                          value={discountType.value}
-                          onChange={(e: any) =>
-                            setDiscountType((prevVal: any) => ({
-                              ...prevVal,
-                              value: e.target.value,
-                            }))
-                          }
-                          onBlur={(e: any) => handleDiscountValChange()}
-                        />
-                      </Group>
-                      {discountError.show && (
-                        <div className="discount-error-message absolute">
-                          {discountError.message}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
+                      Select and Enter Value
+                    </label>
+                    <Group compact style={{ width: 260 }}>
                       <Select
-                        className="w-48"
-                        placeholder="Select Approver"
-                        value={discountState.discretionaryDiscount.approver}
-                        optionLabelProp="label"
-                        onChange={(e: any) => handleApproverForDiscretionary(e)}
+                        value={discountType.type}
+                        id="groupPercent"
+                        disabled={discountError.disable}
+                        onChange={(value) => {
+                          setDiscountType((prevVal: any) => ({
+                            ...prevVal,
+                            type: value,
+                            value: 0,
+                          }));
+                          discountDispatch({
+                            type: "discretionaryApprovers",
+                            value: [],
+                          });
+                          discountDispatch({ type: "percent", value: 0 });
+                        }}
+                        style={{ width: 120 }}
                       >
-                        {discountState.discretionaryDiscount.approvers.map(
-                          (item: any) => (
-                            <Option
-                              key={item.name}
-                              value={item.name}
-                              label={item.name}
-                            >
-                              <div className="text-md">
-                                <div className="text-gray-600">
-                                  Name:{" "}
-                                  <span className="text-gray-900">
-                                    {item.name}
-                                  </span>
-                                </div>
-                                <div className="text-gray-600">
-                                  Role:{" "}
-                                  <span className="text-gray-900 capitalise">
-                                    {item.role}
-                                  </span>
-                                </div>
-                                <div className="text-gray-600">
-                                  Request Allowed:{" "}
-                                  <span className="text-gray-900">
-                                    {item.count}
-                                  </span>
-                                </div>
-                                <div className="text-gray-600">
-                                  Request Remaining:{" "}
-                                  <span className="text-gray-900">
-                                    {item.countsRemaining}
-                                  </span>
-                                </div>
-                              </div>
-                            </Option>
-                          )
-                        )}
+                        <Select.Option value="percentage">
+                          Percentage
+                        </Select.Option>
+                        <Select.Option value="amount">Amount</Select.Option>
                       </Select>
-                    </div>
+                      <Input
+                        style={{ width: 140 }}
+                        disabled={discountError.disable}
+                        className="rounded-r-md"
+                        placeholder={
+                          discountType.type === "percentage"
+                            ? "Enter %"
+                            : "Enter amount"
+                        }
+                        suffix={discountType.type === "percentage" ? "%" : "₹"}
+                        type="number"
+                        value={discountType.value}
+                        onChange={(e: any) =>
+                          setDiscountType((prevVal: any) => ({
+                            ...prevVal,
+                            value: e.target.value,
+                          }))
+                        }
+                        onBlur={(e: any) => handleDiscountValChange()}
+                      />
+                    </Group>
+                    {discountError.show && (
+                      <div className="discount-error-message absolute">
+                        {discountError.message}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
-          </>
-        )}
+                  <div className="flex flex-col gap-1">
+                    <label
+                      className="text-md text-gray-700 font-normal"
+                      htmlFor="approver"
+                    >
+                      Select Approver
+                    </label>
+                    <Select
+                      className="w-48"
+                      id="approver"
+                      placeholder="Select Approver"
+                      value={discountState.discretionaryDiscount.approver}
+                      optionLabelProp="label"
+                      onChange={(e: any) => handleApproverForDiscretionary(e)}
+                    >
+                      {discountState.discretionaryDiscount.approvers.map(
+                        (item: any) => (
+                          <Option
+                            key={item.name}
+                            value={item.name}
+                            label={item.name}
+                          >
+                            <div className="text-md">
+                              <div className="text-gray-600">
+                                Name:{" "}
+                                <span className="text-gray-900">
+                                  {item.name}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Role:{" "}
+                                <span className="text-gray-900 capitalise">
+                                  {item.role}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Request Allowed:{" "}
+                                <span className="text-gray-900">
+                                  {item.count}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Request Remaining:{" "}
+                                <span className="text-gray-900">
+                                  {item.countsRemaining}
+                                </span>
+                              </div>
+                            </div>
+                          </Option>
+                        )
+                      )}
+                    </Select>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+        {discountState.discountType === "discretionary_discount" &&
+          discountState.discretionaryDiscount.subDiscountType ===
+            "service_wise" && (
+            <>
+              {discountState.discretionaryDiscount.approver !== null ? (
+                <div className="flex flex-col gap-1">
+                  <label>&nbsp;</label>
+                  <div className="px-2 font-semibold text-md bg-green-50 rounded-lg flex items-center text-green-700 border-1 border-green-700">
+                    Discount Applied
+                    <Popover
+                      content={
+                        <div className="flex flex-col">
+                          <span className="pl-2 text-base font-normal text-gray-600">
+                            Name:{" "}
+                            <span className="text-gray-900">
+                              Discretionary Discount
+                            </span>
+                          </span>
+                          <span className="pl-2 text-base font-normal text-gray-600">
+                            Discount percent:{" "}
+                            <span className="text-gray-900">
+                              {roundToTwo(activeDiscount.discountInfo.discount)}
+                              %
+                            </span>
+                          </span>
+                          <span className="pl-2 text-base font-normal text-gray-600">
+                            Status:{" "}
+                            <span className="text-gray-900">
+                              {activeDiscount.discountStatus === "Approved"
+                                ? "Discount Approved"
+                                : activeDiscount.discountStatus ===
+                                  "Discount_Rejected"
+                                ? "Approval Rejected"
+                                : "Discount Pending"}
+                            </span>
+                          </span>
+                        </div>
+                      }
+                      title={"Discount Info"}
+                    >
+                      <Button
+                        type="text"
+                        className="flex items-center justify-center"
+                        icon={<InformationCircleIcon color="#17803D" width={20} height={20} />}
+                      ></Button>
+                    </Popover>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  {
+                    <div className="flex flex-col gap-1">
+                      <label>&nbsp;</label>
+                      <Tooltip title="Get Approvers List">
+                        <Button
+                          onClick={() => getApproversList()}
+                          className="flex justify-center border-none bg-blue-500 text-white items-center rounded-md"
+                          icon={<UserGroupIcon width={18} height={18} />}
+                        ></Button>
+                      </Tooltip>
+                    </div>
+                  }
+                  <div className="flex flex-col gap-1">
+                    <label
+                      className="text-md text-gray-700 font-normal"
+                      htmlFor="approver"
+                    >
+                      Select Approver
+                    </label>
+                    <Select
+                      className="w-48"
+                      id="approver"
+                      placeholder="Select Approver"
+                      value={discountState.discretionaryDiscount.approver}
+                      optionLabelProp="label"
+                      onChange={(e: any) => handleApproverForDiscretionary(e)}
+                    >
+                      {discountState.discretionaryDiscount.approvers.map(
+                        (item: any) => (
+                          <Option
+                            key={item.name}
+                            value={item.name}
+                            label={item.name}
+                          >
+                            <div className="text-md">
+                              <div className="text-gray-600">
+                                Name:{" "}
+                                <span className="text-gray-900">
+                                  {item.name}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Role:{" "}
+                                <span className="text-gray-900 capitalise">
+                                  {item.role}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Request Allowed:{" "}
+                                <span className="text-gray-900">
+                                  {item.count}
+                                </span>
+                              </div>
+                              <div className="text-gray-600">
+                                Request Remaining:{" "}
+                                <span className="text-gray-900">
+                                  {item.countsRemaining}
+                                </span>
+                              </div>
+                            </div>
+                          </Option>
+                        )
+                      )}
+                    </Select>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         {discountState.discountType !== null && (
-          <Button
-            className="rounded-md bg-red-500 text-white border-none"
-            disabled={activeDiscount.discountStatus === "Approved"}
-            onClick={() => handleClear()}
-          >
-            Clear Discount
-          </Button>
+          <div className="flex flex-col gap-1">
+            <label>&nbsp;</label>
+            <Button
+              className="rounded-md bg-red-500 text-white border-none"
+              disabled={activeDiscount.discountStatus === "Approved"}
+              onClick={() => handleClear()}
+            >
+              Clear Discount
+            </Button>
+          </div>
         )}
       </div>
     </div>

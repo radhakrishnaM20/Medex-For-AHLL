@@ -8,6 +8,8 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
+  DISCOUNT_APPLICABLE_TYPE,
+  DISCOUNT_TYPES,
 } from "../models/MedexOrder";
 import referralService from "../services/referrals.service";
 import PharmacyOrdersService from "../services/pharmacyOrders.service";
@@ -524,28 +526,69 @@ export async function convertIntoOrderObj(
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {
-    let activeItem = data.lineItems.find((item: any) => {
-      if (item.discountInfo.isDiscountApplicable) {
-        return true;
+    if (activeDiscount?.planId === DISCOUNT_TYPES.DISCRETIONARY) {
+      if (activeDiscount?.planType && activeDiscount?.planType === 'service_wise') {
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
+      } else {
+        let activeItem = data.lineItems.find((item: any) => {
+          if (item.discountInfo.isDiscountApplicable) {
+            return true;
+          }
+        });
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountInfo: {
+            discountType: activeItem.discountInfo.discountType,
+            discount: activeItem.discountInfo.discount,
+          },
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
       }
-    });
-    obj.discountInfo = {
-      ...activeDiscount,
-      discountInfo: {
-        discountType: activeItem.discountInfo.discountType,
-        discount: activeItem.discountInfo.discount,
-      },
-      discountStatus: activeDiscount.discountStatus
-        ? activeDiscount.discountStatus
-        : activeDiscount.isApprovalRequired
-          ? DiscountStatus.pending
-          : DiscountStatus.canProceed,
-      isApprovalRequired: activeDiscount.isApprovalRequired,
-      isDocumentsRequired: false,
-      planId: activeDiscount.planId,
-      planName: activeDiscount.planName,
-      planCategory: activeDiscount.planCategory,
-    };
+    } else {
+      let activeItem = data.lineItems.find((item: any) => {
+          if (item.discountInfo.isDiscountApplicable) {
+            return true;
+          }
+        });
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountInfo: {
+            discountType: activeItem.discountInfo.discountType,
+            discount: activeItem.discountInfo.discount,
+          },
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
+    }
   } else {
     obj.discountInfo = {};
   }

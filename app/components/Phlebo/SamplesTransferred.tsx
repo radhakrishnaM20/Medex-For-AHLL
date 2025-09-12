@@ -1,235 +1,438 @@
-import { useEffect, useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
-import Router from "next/router";
-import Loader from "../Billing/Loader";
-import PaginationAndFilter from "./PaginationAndFilter";
-import { dateNew } from "../Billing/ReUsableFunctions";
+import { useEffect, useReducer, useState } from "react";
+import { NextRouter, useRouter } from "next/router";
+import {
+  Button,
+  DatePicker,
+  Input,
+  Pagination,
+  PaginationProps,
+  Select,
+  TableColumnsType,
+  Tooltip,
+} from "antd";
 import moment from "moment";
-import { PREFERENCE_TYPES } from "../../constants";
+import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
+
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  getDirtyValues,
+} from "../../utilities/commons";
+import DataTable from "../../common/DataTable/DataTableComponent";
 import NotAuthorized from "../NotAuthorized/notAuthorized";
+import phleboservice from "../../services/phlebo.service";
+import { PREFERENCE_TYPES } from "../../constants";
+import { useAppSelector } from "../../redux/hooks";
+import useDebounce from "../../hooks/useDebounce";
+import { RootState } from "../../redux/store";
 
-export const SamplesTransferred = () => {
-  const loggedInUser: any = useAppSelector(
-    (state: any) => state.loggedInUserInfo
-  );
+import "antd/dist/antd.css";
 
-  const [getOrders, setGetOrders] = useState<any>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const postPerPage = 10;
-  const [samplesDataByFilter, setSamplesDataByFilter] = useState<any>([]);
-  const [loading, setLoading] = useState<any>(false);
-  const [getSamples, setGetSamples] = useState<any>([]);
-  const [filterStatus, setFilterStatus] = useState<any>("sample transferred");
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
-  const userPreferences: any = useAppSelector(
-    (state: any) => state.preferences
-  );
+const filters = {
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  inputSearch: "",
+  status: "sample transferred",
+  department: null,
+};
 
+const FilterModeForDataReducer = (state: any, action: any) => {
+  switch (action.type) {
+    case "inputSearch":
+      return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "department":
+      return { ...state, department: action.value };
+    default:
+      return { ...state, ...filters };
+  }
+};
+
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
+const { RangePicker } = DatePicker;
+const SamplesTransferred = (props: any) => {
+  const { departmentsList } = props;
+  const router: NextRouter = useRouter();
+  const columns: TableColumnsType<any> = [
+    {
+      key: "key",
+      title: "S.No",
+      dataIndex: "key",
+      fixed: "left",
+      render(value: any, record: any, index: number) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+    },
+    {
+      key: "visitDisplayId",
+      title: "Visit Id",
+      dataIndex: "visitDisplayId",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      key: "orderBillId",
+      title: "Bill No",
+      dataIndex: "orderBillId",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      key: "uhid",
+      title: "UHID",
+      dataIndex: "uhid",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      key: "customerName",
+      title: "Customer Name",
+      dataIndex: "customerName",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      key: "mobileNumber",
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      render(value, record, index) {
+        return <div className="w-28">{value}</div>;
+      },
+    },
+    {
+      key: "testsCount",
+      title: "Tests Count",
+      dataIndex: "testsCount",
+      render(value, record, index) {
+        return <div className="w-20">{value}</div>;
+      },
+    },
+    {
+      key: "createdAt",
+      title: "Created At",
+      dataIndex: "createdAt",
+      render(value, record, index) {
+        return <div className="w-28">{formatUnixToDDMMYYYY(value)}</div>;
+      },
+    },
+    {
+      key: "actions",
+      title: "Actions",
+      dataIndex: "actions",
+      fixed: "right",
+      render(value, record, index) {
+        return <div className="w-16"><Tooltip placement="right" title="View Samples"><Button onClick={() => router.push(`labSampleCollection?orderDisplayId=${record.orderDisplayId}`)} className="w-max" type="text" icon={<ArrowCircleRightIcon width={24} height={24} />}></Button></Tooltip></div>;
+      },
+    },
+  ];
+  // state variables
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  // component variables
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+
+  // side-effects
   useEffect(() => {
+    (async () => {
+      setLoading(true);
+      debouncedFetchProducts({ dates: filters.dateRange, status: "sample transferred" });
+    })();
+
     if (userPreferences) {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  const getAhllAppScopes = async () => {
+
+  async function getAhllAppScopes() {
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find(
-        (AllScopes: any) =>
-          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
-      );
+      const preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
       setOneHubUserPreferences(preferneces);
     }
-  };
+  }
 
-  const routeHandler = (contest: any) => {
-    Router.push({
-      pathname: "./transferSample",
-      query: { orderDisplayId: contest?.orderDisplayId },
-    });
-  };
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
-  useEffect(() => {
-    currentPostInPage;
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
+  function handleChange(page: any, pageSize: any): any {
+    const { dateRange, inputSearch, department, status } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+        department: department,
+        status: status
+      };
+    } else {
+      payload = { dates: filters.dateRange, status: status, skip: page - 1, limit: pageSize };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  }
 
-  const indexOfLastPost = currentPage * postPerPage;
-  const indexOfFirstPost = indexOfLastPost - postPerPage;
-  const currentPostInPage = samplesDataByFilter?.slice(
-    indexOfFirstPost,
-    indexOfLastPost
-  );
-  const searchKeys = [
-    "customerInfo.fullName",
-    "customerInfo.phone",
-    "customerInfo.email",
-    "customerInfo.appUserDisplayId",
-    "orderDisplayId",
-    "visitDisplayId",
-    "orderBillId"
-  ];
+  async function fetchProducts(payload: any): Promise<void> {
+    const result: any = await phleboservice.labSampleCollectionwithTestsAndDepts(payload);
+    paginationDispatch({ type: "totalItems", value: result?.count || 0 });
+    setLoading(false);
+    setTableData([...result.list]);
+  }
 
-  return (
-    <div className="-mt-6 h-screen mb-8">
-      <div className="">
-        <PaginationAndFilter
-          getOrders={getSamples}
-          setGetOrders={setGetSamples}
-          orderDataByFilter={samplesDataByFilter}
-          setOrderDataByFilter={setSamplesDataByFilter}
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          postPerPage={postPerPage}
-          searchKeys={searchKeys}
-          setLoading={setLoading}
-          filterStatus={filterStatus}
+  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
+
+  function searchFilter(): void {
+    const { dateRange, inputSearch, department, status } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+        dates: dateRange,
+        search: inputSearch,
+        department: department,
+        status: status,
+      };
+    } else {
+      payload = {
+        status: status,
+        dates: filters.dateRange,
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage - 1,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+  }
+
+  function clearFilters(): void {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProducts({ dates: filters.dateRange, status: "sample transferred" });
+  }
+
+  function headerComponent() {
+    return (
+      <div className="flex md:flex-row sm:flex-col gap-2 bg-[#B8CFB5] flex-col md:justify-between md:items-center w-full">
+        <div
+          id="billingHeader"
+          className="flex md:flex-row sm:flex-col flex-col items-center gap-2"
+        >
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="rangePicker"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Date
+            </label>
+            <RangePicker
+              id="rangePicker"
+              className="rounded-md hover:border-green-200 w-60"
+              disabledDate={disableFutureDates}
+              ranges={{
+                Today: [
+                  moment()
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "Last Week": [
+                  moment()
+                    .subtract(6, "days")
+                    .startOf("day")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("day")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+                "This Month": [
+                  moment()
+                    .startOf("month")
+                    .set({ hour: 0, minute: 0, second: 0 }),
+                  moment()
+                    .endOf("month")
+                    .set({ hour: 23, minute: 59, second: 59 }),
+                ],
+              }}
+              format={"DD/MM/YYYY"}
+              placeholder={["Start Date", "End Date"]}
+              open={datePanel}
+              value={filterState.dateRange}
+              onChange={(e: any) =>
+                filterDispatch({ type: "dateRange", value: e })
+              }
+              onOpenChange={(e: any) => setDatePanel(true)}
+              renderExtraFooter={() => {
+                return (
+                  <>
+                    <Button
+                      type="primary"
+                      size={"small"}
+                      className="float-right mt-2"
+                      onClick={(e: any) => setDatePanel(false)}
+                    >
+                      Ok
+                    </Button>
+                    <Button
+                      type="default"
+                      size={"small"}
+                      className="float-right mt-2 mr-2"
+                      onClick={(e: any) => {
+                        setDatePanel(false);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  </>
+                );
+              }}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label
+              htmlFor="department"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Filter by Department
+            </label>
+            <Select
+              id="department"
+              size="middle"
+              value={filterState.department}
+              allowClear
+              popupClassName="overflow-x-auto"
+              placeholder="Select Department"
+              onChange={(e: any) =>
+                filterDispatch({
+                  type: "department",
+                  value: e === undefined ? null : e,
+                })
+              }
+              options={departmentsList}
+              onSelect={(e) => filterDispatch({ type: "department", value: e })}
+              style={{ width: "180px" }}
+              className="rounded-md shadow-sm text-sm hover:border-green-200"
+            ></Select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label
+              id="searchInput"
+              className="text-xs text-semibold text-gray-900"
+            >
+              Search by Order Visit Id, Bill Id, Customer Name, Mobile
+            </label>
+            <Input
+              placeholder="Search by Order Visit Id, Bill Id, Customer Name, Mobile"
+              value={filterState.inputSearch}
+              id="searchInput"
+              className="lg:w-80 rounded-md h-8 mb-0 border-gray-200"
+              onChange={(e) => {
+                filterDispatch({ type: "inputSearch", value: e.target.value });
+                if (e.target.value === "") {
+                  setTimeout(() => searchFilter(), 500);
+                }
+              }}
+              onPressEnter={() => searchFilter()}
+              style={{ marginBottom: 16 }}
+            />
+          </div>
+          <Tooltip title="Search" placement="bottom">
+            <Button
+              onClick={() => searchFilter()}
+              className="flex justify-center items-center rounded-md mt-4"
+              icon={<SearchIcon width={20} height={20} />}
+            ></Button>
+          </Tooltip>
+          {getDirtyValues(filters, filterState) && (
+            <Button
+              onClick={() => clearFilters()}
+              className="flex justify-center items-center rounded-md mt-4"
+              icon={<XIcon width={20} height={20} />}
+            ></Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  function footer() {
+    return (
+      <div className="bg-[#B8CFB5] p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
         />
       </div>
-      {oneHubUserPreferences?.preferenceInfo.phlebo.phleboDashBoard
-        .isPhleboDashBoardEnable ? (
-        <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12 mb-3">
-          <div className="py-2 align-middle sm:px-6 lg:px-8 mb-3">
-            <div className="overflow-x-auto h[42rem] mb-10 border-b border-gray-200 sm:rounded-lg shadow-lg">
-              <table className="w-full p-2 m-1 divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      S.No
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Visit Id
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Bill No
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      UHID
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Customer Name
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Mobile Number
-                    </th>
+    );
+  }
 
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      No of Tests
-                    </th>
-                    <th
-                      scope="col"
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                    >
-                      Created At
-                    </th>
-                    <th
-                      colSpan={3}
-                      className="px-6 py-3 text-left text-xs font-large text-gray-500 uppercase tracking-wider"
-                    >
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {loading && (
-                    <tr>
-                      <h1 className="m-4"> Loading...</h1>
-                      <td>
-                        <Loader />
-                      </td>
-                    </tr>
-                  )}
-
-                  {currentPostInPage?.length ? (
-                    currentPostInPage?.map((contest: any, idx: any) => (
-                      <tr className="mb-8" key={idx}>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {(currentPage - 1) * postPerPage + (idx + 1)}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.visitDisplayId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.orderBillId}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.uhid}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.customerName}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.mobileNo}
-                        </td>
-
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.noOfTests}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {contest?.createdAt > 0 ? dateNew(contest?.createdAt) : "--"}
-                        </td>
-                        <td
-                          className="px-6 py-4 whitespace-nowrap text-sm text-gray-500"
-                          onClick={() => {
-                            routeHandler(contest);
-                          }}
-                        >
-                          <div
-                            className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-                            data-tip="labSampleCollection"
-                          >
-                            <a
-                              href="#"
-                              className="text-indigo-600 hover:text-indigo-900"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
-                            </a>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <div className="items-center justify-between">
-                      <h2 className="px-6 py-4 text-sm font-medium text-500 text-center">
-                        No Data Found
-                      </h2>
-                    </div>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+  return (
+    <div className="h-max p-1">
+      {oneHubUserPreferences &&
+      oneHubUserPreferences?.preferenceInfo?.phlebo?.phleboDashBoard
+        ?.isPhleboDashBoardEnable ? (
+        <DataTable
+          columns={columns}
+          id="billingTable"
+          dataSource={tableData}
+          title={headerComponent}
+          footer={footer}
+          loading={loading}
+          rowKey={"orderDisplayId"}
+          scrollY={window.innerHeight - 300}
+          styles={{ height: "calc(100vh - 106px)"}}
+          emptyText="No Transferred Samples Found."
+        />
       ) : (
         <NotAuthorized />
       )}
     </div>
   );
 };
+
+export default SamplesTransferred;
