@@ -358,6 +358,7 @@ class CONFIG {
         creditNote: {
           createCreditNote: "credit-notes/create",
           crditNoteList: "credit-notes/list",
+          crditNoteListAll: "credit-notes/listAll",
           getCreditNoteByCrditNoteId: "credit-notes/creditnote",
           getCreditNoteByCreditNoteId: "credit-notes",
           getCreditNoteByPatientId: "credit-notes/creditnoteBypatientId",
