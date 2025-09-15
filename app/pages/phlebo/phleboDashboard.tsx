@@ -55,17 +55,28 @@ const PhleboDashboard = () => {
   }, [activeTab]);
 
   return (
-    <div className="p-2 flex flex-col gap-2">
-      <Segmented
-        value={activeTab}
-        options={tabNamesList}
-        block
-        onChange={(value) => setActiveTab(value as TabNames)}
-      />
-      <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
-        {renderActiveTab()}
-      </Card>
-    </div>
+    <>
+      <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-1 items-center text-green-900">
+        <img
+          src="/icons/blood-test-svgrepo.svg"
+          alt="Empty Icon"
+          width={25}
+          height={25}
+        />
+        Phlebo Dashboard
+      </div>
+      <div className="p-2 flex flex-col gap-2">
+        <Segmented
+          value={activeTab}
+          options={tabNamesList}
+          block
+          onChange={(value) => setActiveTab(value as TabNames)}
+        />
+        <Card bodyStyle={{ padding: "0" }} className="rounded-md shadow-md">
+          {renderActiveTab()}
+        </Card>
+      </div>
+    </>
   );
 };
 

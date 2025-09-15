@@ -710,7 +710,7 @@ const BillDataTable = () => {
         columns={columns}
         dataSource={tableData}
         rowKey={"orderId"}
-        scrollY={window.innerHeight - 240}
+        scrollY={window.innerHeight - 300}
         styles={{ height: "calc(100vh - 156px)" }}
         className="rounded-md h-inherit"
         emptyText="No Orders Found"

@@ -4,6 +4,7 @@ import {
   Button,
   DatePicker,
   Input,
+  message,
   Pagination,
   PaginationProps,
   Select,
@@ -16,9 +17,10 @@ import {
   SearchIcon,
   XIcon,
 } from "@heroicons/react/outline";
+import moment from "moment";
 
 import { disableFutureDates, formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
-import { ApprovalType, MedexOrderStatus } from "../../models/MedexOrder";
+import { ApprovalType, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import StatusBadge from "../../common/Status/StatusBadge";
 import ordersService from "../../services/orders.service";
@@ -27,7 +29,6 @@ import useDebounce from "../../hooks/useDebounce";
 import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
-import moment from "moment";
 
 type PaginationData = {
   currentPage: number;
@@ -135,6 +136,28 @@ const CommanOrderApprovalDashboard = () => {
     });
     setTableData(response);
     setLoading(false);
+  }
+
+  function routerHandler(record: any) {
+    switch (record.status) {
+        case MedexOrderStatus.CANCELLATION_IN_PROGRESS:
+            router.push(`/billing/BillCancelProgressPage?orderId=${record.id}&commanApproval=true`);
+            break;
+        case MedexOrderStatus.DISCOUNT_PENDING:
+            router.push(`/billing/discountApprovalPage?orderId=${record.id}&commanApproval=true`);
+            break;
+        case MedexOrderStatus.POSTBILL_DISCOUNT:
+            if (record.orderType === MedexOrderType.RETAIL) {
+                router.push(`/billing/postBillDiscountApprovalPage?orderId=${record.id}&commanApproval=true`);
+            }
+            break;
+        case MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING:
+            router.push(`/billing/valueTransferApprovalPage?orderId=${record.id}&commanApproval=true`);
+            break;
+        default:
+            message.error("Invalid Operation.", 2);
+            break;
+    }
   }
 
   function searchFilter() {
@@ -270,11 +293,7 @@ const CommanOrderApprovalDashboard = () => {
               className="flex items-center justify-center w-20"
               type="text"
               icon={<ArrowCircleRightIcon width={24} height={24} />}
-              onClick={() =>
-                router.push(
-                  `/billing/BillCancelProgressPage?orderId=${record.id}`
-                )
-              }
+              onClick={() => routerHandler(record)}
             ></Button>
           </Tooltip>
         );
@@ -357,7 +376,7 @@ const CommanOrderApprovalDashboard = () => {
                 })
               }
               onSelect={(e) => filterDispatch({ type: "approvalType", value: e })}
-              style={{ width: "200px" }}
+              style={{ width: "210px" }}
               className="rounded-md shadow-sm text-sm"
             >
               {selectOptions.map((item) => (
@@ -413,18 +432,23 @@ const CommanOrderApprovalDashboard = () => {
   const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-    const { dateRange, inputSearch, orderType } = filterState;
+    const { dateRange, inputSearch, approvalType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: pageSize,
         skip: page,
         search: inputSearch,
+        from: dateRange ? dateRange[0]: null,
+        to:dateRange ? dateRange[1] : null,
+        approvalType: approvalType
       };
     } else {
       payload = {
         skip: page,
         limit: pageSize,
+        from: filterState.dateRange[0],
+        to: filterState.dateRange[1],
       };
     }
     setLoading(true);

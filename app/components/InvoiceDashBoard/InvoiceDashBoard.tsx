@@ -1,5 +1,14 @@
 import { useEffect, useReducer, useState } from "react";
-import { Button, DatePicker, Input, Pagination, PaginationProps, Statistic, TableProps, Tooltip } from "antd";
+import {
+  Button,
+  DatePicker,
+  Input,
+  Pagination,
+  PaginationProps,
+  Statistic,
+  TableProps,
+  Tooltip,
+} from "antd";
 import { PrinterIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
 import moment from "moment";
 
@@ -62,123 +71,199 @@ const paginationReducerFn = (state: any, action: any) => {
 
 const { RangePicker } = DatePicker;
 function InvoiceDashBoard() {
-    // state variables
-    const getScopes = useAppSelector((state: RootState) => state.preferences);
-    const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
-    // component variables
-    const [loading, setLoading] = useState<boolean>(true);
-    const [tableData, setTableData] = useState<any[]>([]);
-    const [orderScopes, setOrderScopes] = useState<any>(false);
-    const [datePanel, setDatePanel] = useState<boolean>(false);
-    const [showButtons, setShowButtons] = useState<any>({view: false, print: false});
-    const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-    const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  // state variables
+  const getScopes = useAppSelector((state: RootState) => state.preferences);
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  // component variables
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [orderScopes, setOrderScopes] = useState<any>(false);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [showButtons, setShowButtons] = useState<any>({
+    view: false,
+    print: false,
+  });
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
 
-    const columns: TableProps<any>["columns"] = [
-        { title: "S.No", key: "key", dataIndex: "key", fixed: "left", render(value, record, index) {
-            return <div className="w-12">{value}</div>
-        }, },
-        { title: "Invoice Id", key: "invoiceDisplayId", dataIndex: "invoiceDisplayId", fixed: "left", render(value, record, index) {
-            return <div className="w-32">{value}</div>
-        }, },
-        { title: "Invoice Date", key: "createdAt", dataIndex: "createdAt", render(value, record, index) {
-            return <div className="w-40">{dateNew(value)}</div>
-        }, },
-        { title: "Customer Name", key: "customerName", dataIndex: "customerName", render(value, record, index) {
-            return <div className="w-40">{value}</div>
-        }, },
-        { title: "Customer Mobile", key: "customerMobile", dataIndex: "customerMobile", render(value, record, index) {
-            return <div className="w-36">{value}</div>
-        }, },
-        { title: "Amount", key: "amount", dataIndex: "amount", render(value, record, index) {
-            return (
-                <div className="w-24">
-                    <Statistic
-                        prefix={"₹"}
-                        valueStyle={{ fontSize: "14px" }}
-                        value={value}
-                        precision={2}
-                    />
-                </div>
-            )
-        }, },
-        { title: "Order Type", key: "orderType", dataIndex: "orderType", render(value, record, index) {
-            return (<div className="w-20">
-                <StatusBadge status={value} />
-            </div>)
-        }, },
-        { title: "Status", key: "status", dataIndex: "status", fixed: "right", render(value, record, index) {
-            return (<div className="w-32">
-                <StatusBadge status={value} />
-            </div>)
-        }, },
-        { title: "Actions", key: "invoiceId", dataIndex: "invoiceId", fixed: "right", render(value, record, index) {
-            function routeToOrder() {
-                if (record.orderType === MedexOrderType.RETAIL) {
-                    window.location.href = `/billing/retailBill?orderId=${record?.orderId}`;
-                } else {
-                    window.location.href = `/billing/corporatebill?orderId=${record?.orderId}`;
-                }
-            }
-
-            async function printInvoice() {
-                let orderInfo: any = await ordersService.getOrderByOrderId(record.orderId, loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId);
-                let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
-                window.open(url);
-            };
-            
-            return (
-                <div className="flex items-center gap-1 w-20">
-                    {showButtons.view && (
-                        <Tooltip placement="bottom" title="View Order Info">
-                            <Button
-                            className="flex justify-center items-center"
-                            onClick={() => routeToOrder()}
-                            type="text"
-                            icon={<Envelope width={20} height={20} />}
-                            ></Button>
-                        </Tooltip>
-                        )}{showButtons.print && (
-                        <Tooltip placement="bottom" title="Print Invoice">
-                            <Button
-                            className="flex justify-center items-center"
-                            onClick={() => printInvoice()}
-                            type="text"
-                            icon={<PrinterIcon width={20} height={20} />}
-                            ></Button>
-                        </Tooltip>
-                        )}
-                </div>
-            )
-        }, },
-    ]
-
-    // side-effects
-    useEffect(() => {
-      (async () => {
-        setLoading(true);
-        debouncedFetchProducts({ dates: filters.dateRange, myOrders: true    });
-      })();
-  
-      if (getScopes) {
-        let orderScopes = getScopes.filter(
-          (item: any) =>
-            item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+  const columns: TableProps<any>["columns"] = [
+    {
+      title: "S.No",
+      key: "key",
+      dataIndex: "key",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-12">{value}</div>;
+      },
+    },
+    {
+      title: "Invoice Id",
+      key: "invoiceDisplayId",
+      dataIndex: "invoiceDisplayId",
+      fixed: "left",
+      render(value, record, index) {
+        return <div className="w-32">{value}</div>;
+      },
+    },
+    {
+      title: "Invoice Date",
+      key: "createdAt",
+      dataIndex: "createdAt",
+      render(value, record, index) {
+        return <div className="w-40">{dateNew(value)}</div>;
+      },
+    },
+    {
+      title: "Customer Name",
+      key: "customerName",
+      dataIndex: "customerName",
+      render(value, record, index) {
+        return <div className="w-40">{value}</div>;
+      },
+    },
+    {
+      title: "Customer Mobile",
+      key: "customerMobile",
+      dataIndex: "customerMobile",
+      render(value, record, index) {
+        return <div className="w-36">{value}</div>;
+      },
+    },
+    {
+      title: "Amount",
+      key: "amount",
+      dataIndex: "amount",
+      render(value, record, index) {
+        return (
+          <div className="w-24">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={value}
+              precision={2}
+            />
+          </div>
         );
-        setOrderScopes(orderScopes[0]?.preferenceInfo?.invoiceDashboard?.isEnabled);
-        let ordersEnabled = orderScopes[0]?.preferenceInfo?.fullfillment;
-        if (ordersEnabled) {
-          setShowButtons((prevState: any) => ({
-            ...prevState,
-            view: orderScopes[0]?.preferenceInfo?.billing?.billingDashboard?.config?.isOpenBillEnable,
-            print: orderScopes[0]?.preferenceInfo?.billing?.billingPage?.config?.isPrintInvoiceEnable,
-          }));
+      },
+    },
+    {
+      title: "Order Type",
+      key: "orderType",
+      dataIndex: "orderType",
+      render(value, record, index) {
+        return (
+          <div className="w-20">
+            <StatusBadge status={value} />
+          </div>
+        );
+      },
+    },
+    {
+      title: "Status",
+      key: "status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
+        return (
+          <div className="w-32">
+            <StatusBadge status={value} />
+          </div>
+        );
+      },
+    },
+    {
+      title: "Actions",
+      key: "invoiceId",
+      dataIndex: "invoiceId",
+      fixed: "right",
+      render(value, record, index) {
+        function routeToOrder() {
+          if (record.orderType === MedexOrderType.RETAIL) {
+            window.location.href = `/billing/retailBill?orderId=${record?.orderId}`;
+          } else {
+            window.location.href = `/billing/corporatebill?orderId=${record?.orderId}`;
+          }
         }
+
+        async function printInvoice() {
+          let orderInfo: any = await ordersService.getOrderByOrderId(
+            record.orderId,
+            loggedInUserInfo?.decodedTokenInfo?.facility?.facilityId
+          );
+          let url: string = orderInfo?.data?.order?.invoiceBlobUrl;
+          window.open(url);
+        }
+
+        return (
+          <div className="flex items-center gap-1 w-20">
+            {showButtons.view && (
+              <Tooltip placement="bottom" title="View Order Info">
+                <Button
+                  className="flex justify-center items-center"
+                  onClick={() => routeToOrder()}
+                  type="text"
+                  icon={<Envelope width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            )}
+            {showButtons.print && (
+              <Tooltip placement="bottom" title="Print Invoice">
+                <Button
+                  className="flex justify-center items-center"
+                  onClick={() => printInvoice()}
+                  type="text"
+                  icon={<PrinterIcon width={20} height={20} />}
+                ></Button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
+
+  // side-effects
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      debouncedFetchProducts({ dates: filters.dateRange, myOrders: true });
+    })();
+
+    if (getScopes) {
+      let orderScopes = getScopes.filter(
+        (item: any) =>
+          item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+      );
+      setOrderScopes(
+        orderScopes[0]?.preferenceInfo?.invoiceDashboard?.isEnabled
+      );
+      let ordersEnabled = orderScopes[0]?.preferenceInfo?.fullfillment;
+      if (ordersEnabled) {
+        setShowButtons((prevState: any) => ({
+          ...prevState,
+          view: orderScopes[0]?.preferenceInfo?.billing?.billingDashboard
+            ?.config?.isOpenBillEnable,
+          print:
+            orderScopes[0]?.preferenceInfo?.billing?.billingPage?.config
+              ?.isPrintInvoiceEnable,
+        }));
       }
-    }, [getScopes]);
+    }
+  }, [getScopes]);
 
   async function fetchProducts(payload: any): Promise<void> {
-    const result: any = await invoicesService.getInvocesList(payload, localStorage.getItem('exchangeToken'));
+    const result: any = await invoicesService.getInvocesList(
+      payload,
+      localStorage.getItem("exchangeToken")
+    );
     paginationDispatch({ type: "totalItems", value: result.invoice.count });
     setLoading(false);
     setTableData([...result.invoice.list]);
@@ -187,8 +272,7 @@ function InvoiceDashBoard() {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
-    const { dateRange, inputSearch } =
-      filterState;
+    const { dateRange, inputSearch } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -216,26 +300,26 @@ function InvoiceDashBoard() {
   }
 
   function handleChange(page: any, pageSize: any): any {
-    const { dateRange, inputSearch } =
-          filterState;
-        let payload: any = {};
-        if (getDirtyValues(filterState, filters)) {
-          payload = {
-            limit: pageSize,
-            skip: page - 1,
-            dates: dateRange,
-            search: inputSearch,
-          };
-        } else {
-          payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
-        }
-        setLoading(true);
-        debouncedFetchProducts(payload);
-        paginationDispatch({ type: "currentPage", value: page });
-        paginationDispatch({ type: "pageSize", value: pageSize });
+    const { dateRange, inputSearch } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page - 1,
+        dates: dateRange,
+        search: inputSearch,
+      };
+    } else {
+      payload = { dates: filters.dateRange, skip: page - 1, limit: pageSize };
+    }
+    setLoading(true);
+    debouncedFetchProducts(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
   }
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   function renderHeader() {
     return (
@@ -379,9 +463,19 @@ function InvoiceDashBoard() {
   }
 
   return (
-    <div className="m-2">
-        {
-            orderScopes ? 
+    <>
+      {orderScopes ? (
+        <>
+          <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-1 items-center text-green-900">
+            <img
+              src="/icons/invoice-bill-svgrepo.svg"
+              alt="Empty Icon"
+              width={25}
+              height={25}
+            />
+            Invoice Dashboard
+          </div>
+          <div className="m-2">
             <DataTable
               title={renderHeader}
               footer={renderFooter}
@@ -392,360 +486,15 @@ function InvoiceDashBoard() {
               rowKey={"invoiceId"}
               scrollY={540}
               emptyText="No Invoices Found."
-            styles={{ height: "calc(100vh - 86px)" }}
-            className="rounded-md h-inherit"
+              styles={{ height: "calc(100vh - 86px)" }}
+              className="rounded-md h-inherit"
             />
-            : <NotAuthorized />
-        }
-    </div>
+          </div>
+        </>
+      ) : (
+        <NotAuthorized />
+      )}
+    </>
   );
 }
 export default InvoiceDashBoard;
-// <div className="-mt-6 h-screen">
-//     <div className="p-4 pt-8 bg-surface pb-4">
-//         <div className="flex">
-//             <div className="sm:mt-0 sm:col-span-1 sm:pr-5">
-//                 <label className="block text-gray-700 text-sm font-bold mb-2">
-//                     Filter By Date
-//                 </label>
-
-//                 <RangePicker
-//                     className="datepicker relative form-floating mb-3 xl:w-64 flex h-10"
-//                     ranges={{
-//                         Today: [
-//                             moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-//                             moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-//                         ],
-//                         "Last Week": [
-//                             moment().subtract(6, "days").startOf("day").set({ hour: 0, minute: 0, second: 0 }),
-//                             moment().endOf("day").set({ hour: 23, minute: 59, second: 59 })
-//                         ],
-//                         "This Month": [
-//                             moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
-//                             moment().endOf("month").set({ hour: 23, minute: 59, second: 59 })
-//                         ]
-//                     }}
-//                     open={openCalendar}
-//                     onChange={onDateChange}
-//                     disabledDate={(current) => current?.isAfter(moment())}
-//                     onOpenChange={(value: boolean) => {
-//                         value && setOpenCalendar(true);
-//                     }}
-//                     value={selectedDateRanges}
-//                     renderExtraFooter={() => {
-//                         return (
-//                             <>
-//                                 <Button
-//                                     type="primary"
-//                                     size={"small"}
-//                                     className="float-right mt-2"
-//                                     onClick={addDateFilter}
-//                                 >
-//                                     Ok
-//                                 </Button>
-//                                 <Button
-//                                     type="default"
-//                                     size={"small"}
-//                                     className="float-right mt-2 mr-2"
-//                                     onClick={onDaterangeCancel}
-//                                 >
-//                                     Cancel
-//                                 </Button>
-//                             </>
-//                         );
-//                     }}
-//                 />
-
-//             </div>
-
-//             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 ml-4">
-//                 <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
-//                     Filter By Customer
-//                 </label>
-//                 <input
-//                     placeholder="Name/PhoneNo/InvoiceID"
-//                     value={patientName}
-//                     className="max-w-sm w-52 focus:ring-primary-500 cursor-pointer h-10 focus:border-primary-500  shadow-sm sm:max-w-xs sm:text-sm border-gray-300 rounded-md"
-//                     onChange={(e) => filterOrderByName(e)}
-//                     type="text"
-//                 />
-//             </div>
-
-//             <div className="sm:mt-0 sm:col-span-1 sm:pr-5 right-0 ml-auto  flex items-center ">
-//                 {/* <label className="block text-gray-700 text-sm font-bold mb-2">Reset Filters</label> */}
-//                 <button
-//                     onClick={clearFilter}
-//                     className="bg-transparent hover:bg-primary-500 text-primary-700 font-semibold hover:text-white py-2 px-4 border border-primary-500 hover:border-transparent rounded mt-3"
-//                 >
-//                     Reset Filters
-//                 </button>
-
-//             </div>
-//         </div>
-//     </div>
-
-//     <div className="mt-3 relative">
-//         {orderDataByFilter?.length >= 10 ? (
-//             <div className="items-end ">
-//                 <Pagination
-//                     postPerPage={postPerPage}
-//                     totalPosts={orderDataByFilter?.length}
-//                     paginate={paginate}
-//                     currentPage={currentPage}
-//                     setCurrentPage={setCurrentPage}
-//                     disablePrevious={disablePrevious}
-//                     setDisablePrevious={setDisablePrevious}
-//                     disableNext={disableNext}
-//                     setDisableNext={setDisableNext}
-//                 />
-//             </div>
-//         ) : (
-//             ""
-//         )}
-//     </div>
-//     <div className="-my-2 sm:-mx-6 lg:-mx-8 pb-12">
-//         <div className="py-2 align-middle sm:px-6 lg:px-8">
-//             <div className="overflow-x-auto h[42rem] border-b border-gray-200 sm:rounded-lg shadow-lg">
-//                 <table className="w-full p-2 m-1 divide-gray-200">
-//                     <thead className="w-full bg-gray-100">
-//                         <tr className="">
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 S.No
-//                             </th>
-
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Invoice No
-//                             </th>
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Invoice Date
-//                             </th>
-
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Customer Name
-//                             </th>
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Mobile NO
-//                             </th>
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Amount
-//                             </th>
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Order Type
-//                             </th>
-//                             <th
-//                                 scope="col"
-//                                 className="font-bold px-6 py-3 text-center text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Status
-//                             </th>
-
-//                             <th
-//                                 colSpan={3}
-//                                 className="font-bold px-6 py-3 text-left text-xs text-secondary-500 uppercase tracking-wider"
-//                             >
-//                                 Actions
-//                             </th>
-//                         </tr>
-//                     </thead>
-
-//                     <tbody className="bg-onPrimary divide-y divide-gray-200">
-//                         {loading && (
-//                             <tr>
-//                                 <td>
-//                                     <Loader />
-//                                 </td>
-//                             </tr>
-//                         )}
-//                         {currentPostInPage?.length
-//                             ? currentPostInPage.map((contest: any, idx: any) => (
-//                                 <tr key={idx}>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-//                                         {(currentPage - 1) * postPerPage + (idx + 1)}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-//                                         {contest?.invoiceDisplayId}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-//                                         {contest?.createdAt
-//                                             ?
-//                                             dateNew(contest?.createdAt)
-//                                             : ""}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-//                                         {contest?.customerInfo?.fullName}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-//                                         {contest?.customerInfo?.phone}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500">
-//                                         {contest?.invoiceAmount
-//                                             ? contest?.invoiceAmount
-//                                             : contest?.totalAmount}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-gray-500 capitalize">
-//                                         {contest?.orderInfo?.orderType}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-gray-500 capitalize">
-//                                         {contest?.status}
-//                                     </td>
-//                                     <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-//                                     >
-//                                         <div className="flex">
-
-//                                             <div
-//                                                 className="space-x-3 space-y-3"
-//                                                 onClick={() => {
-//                                                     routeHandler(contest);
-//                                                 }}
-//                                             >
-//                                                 <div
-//                                                     className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-//                                                     data-tip="Bill Details"
-//                                                 >
-//                                                     <a
-//                                                         href="#"
-//                                                         className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-//                                                         title="Bill Details"
-//                                                     >
-//                                                         <svg
-//                                                             xmlns="http://www.w3.org/2000/svg"
-//                                                             className="h-6 w-6 hover:fill-slate-300 "
-//                                                             fill="none"
-//                                                             viewBox="0 0 24 24"
-//                                                             stroke="currentColor"
-//                                                         >
-//                                                             <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-//                                                         </svg>
-//                                                     </a>
-//                                                 </div>
-//                                             </div>
-//                                             <div>
-//                                                 <div className="space-x-3 space-y-3">
-//                                                     <div
-//                                                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-//                                                         data-tip="Invoice"
-//                                                     >
-//                                                         <Printer type="submit"
-//                                                             onClick={() =>
-//                                                                 InvoicePrintFun(contest)
-//                                                             }
-//                                                         ></Printer>
-//                                                     </div>
-//                                                 </div>
-//                                             </div>
-//                                         </div>
-
-//                                     </td>
-//                                 </tr>
-//                             ))
-//                             : currentPost
-//                                 ? currentPost.map((contest: any, idx: any) => (
-//                                     <tr key={idx}>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-//                                             {(currentPage - 1) * postPerPage + (idx + 1)}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-//                                             {contest?.invoiceDisplayId}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-sm text-secondary-500">
-//                                             {contest?.createdAt
-//                                                 ? mapOrderDate(contest?.createdAt)
-//                                                 : ""}
-//                                         </td>
-
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-//                                             {contest?.customerInfo?.fullName}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-//                                             {contest?.customerInfo?.phone}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-//                                             {contest?.invoiceAmount ? contest?.invoiceAmount : contest?.totalAmount}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm text-secondary-500">
-//                                             {contest?.orderInfo?.orderType}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-center text-sm text-secondary-500">
-//                                             {contest?.status}
-//                                         </td>
-//                                         <td className="text-left px-6 py-4 whitespace-nowrap text-left text-sm font-medium"
-//                                         >
-//                                             <div className="flex">
-
-//                                                 <div
-//                                                     className="space-x-3 space-y-3"
-//                                                     onClick={() => {
-//                                                         routeHandler(contest);
-//                                                     }}
-//                                                 >
-//                                                     <div
-//                                                         className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-//                                                         data-tip="Bill Details"
-//                                                     >
-//                                                         <a
-//                                                             href="#"
-//                                                             className="text-primary-600 hover:text-primary-900 transition duration-10 ease-in-out"
-//                                                             title="Bill Details"
-//                                                         >
-//                                                             <svg
-//                                                                 xmlns="http://www.w3.org/2000/svg"
-//                                                                 className="h-6 w-6 hover:fill-slate-300 "
-//                                                                 fill="none"
-//                                                                 viewBox="0 0 24 24"
-//                                                                 stroke="currentColor"
-//                                                             >
-//                                                                 <path d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-//                                                             </svg>
-//                                                         </a>
-//                                                     </div>
-//                                                 </div>
-//                                                 <div>
-//                                                     <div className="space-x-3 space-y-3">
-//                                                         <div
-//                                                             className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
-//                                                             data-tip="Invoice"
-//                                                         >
-//                                                             <Printer type="submit"
-//                                                                 onClick={() =>
-//                                                                     InvoicePrintFun(contest)
-//                                                                 }
-//                                                             ></Printer>
-//                                                         </div>
-//                                                     </div>
-//                                                 </div>
-//                                             </div>
-
-//                                         </td>
-//                                     </tr>
-//                                 ))
-//                                 : null}
-//                     </tbody>
-//                 </table>
-//             </div>
-//         </div>
-//     </div>
-
-//     <AlertMesseages open={open} setOpen={setOpen} message={alertMessage} />
-
-// </div>

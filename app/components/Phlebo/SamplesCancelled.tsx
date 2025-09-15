@@ -427,8 +427,8 @@ const SamplesCancelled = (props: any) => {
           footer={footer}
           loading={loading}
           rowKey={"orderDisplayId"}
-          scrollY={window.innerHeight - 300}
-          styles={{ height: "calc(100vh - 106px)"}}
+          scrollY={window.innerHeight - 360}
+          styles={{ height: "calc(100vh - 176px)"}}
           emptyText="No Cancelled Samples Found."
         />
       ) : (

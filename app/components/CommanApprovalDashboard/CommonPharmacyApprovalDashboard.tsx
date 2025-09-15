@@ -421,40 +421,38 @@ const CommonPharmacyApprovalDashboard = () => {
   }
 
   return (
-    <div className="m-4 p-2 bg-white rounded-md">
-      <ConfigProvider renderEmpty={renderEmpty}>
-        <Table
-          columns={columns}
-          loading={loading}
-          rowKey={(record) => record.orderId}
-          title={title}
-          showHeader={true}
-          footer={footer}
-          bordered
-          scroll={{ x: "max-content", y: 500 }}
-          pagination={false}
-          dataSource={tableData}
-          rowClassName={""}
-          style={{ height: "calc(100vh - 156px)" }}
-          className="rounded-md h-inherit"
-          locale={{
-            emptyText: (
-              <div className="flex flex-col items-center justify-center my-4">
-                <img
-                  src="/icons/emptystate.svg"
-                  alt="Empty Icon"
-                  width={100}
-                  height={100}
-                />
-                <span className="font-semibold mt-2 text-gray-900">
-                  No Data Found.
-                </span>
-              </div>
-            ),
-          }}
-        />
-      </ConfigProvider>
-    </div>
+    <ConfigProvider renderEmpty={renderEmpty}>
+      <Table
+        columns={columns}
+        loading={loading}
+        rowKey={(record) => record.orderId}
+        title={title}
+        showHeader={true}
+        footer={footer}
+        bordered
+        scroll={{ x: "max-content", y: 500 }}
+        pagination={false}
+        dataSource={tableData}
+        rowClassName={""}
+        style={{ height: "calc(100vh - 156px)" }}
+        className="rounded-md h-inherit"
+        locale={{
+          emptyText: (
+            <div className="flex flex-col items-center justify-center my-4">
+              <img
+                src="/icons/emptystate.svg"
+                alt="Empty Icon"
+                width={100}
+                height={100}
+              />
+              <span className="font-semibold mt-2 text-gray-900">
+                No Data Found.
+              </span>
+            </div>
+          ),
+        }}
+      />
+    </ConfigProvider>
   );
 };
 
