@@ -408,6 +408,7 @@ a:hover #iconWrapper {
 
 .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
     color: #00897B !important;
+    font-weight: 600 !important;
     text-shadow: 0 0 0.25px #00897B !important;
 }
 
@@ -523,4 +524,9 @@ a:hover #iconWrapper {
 
 #pharmacy-collapse .ant-collapse .ant-collapse-item .ant-collapse-header {
     padding: 8px;
+}
+
+.ant-segmented.ant-segmented-block .ant-segmented-group .ant-segmented-item.ant-segmented-item-selected .ant-segmented-item-label {
+    font-weight: 700;
+    color: #00897B;
 }

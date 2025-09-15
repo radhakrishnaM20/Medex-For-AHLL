@@ -122,7 +122,7 @@ const cancellationDashboard = () => {
           width={25}
           height={25}
         />
-        Approvals Dashboard
+        User Approvals Dashboard
       </div>
       <div className="m-2">
         <Tabs

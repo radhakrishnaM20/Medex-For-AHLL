@@ -330,8 +330,6 @@ class OrdersService {
     } catch (error: any) {
       console.error(error);
     }
-
-
   }
 
   resetApprovals(orderId: any, loggedInUserMailId: any, orderStatus: any) {
@@ -347,22 +345,30 @@ class OrdersService {
     })
   }
 
-  getCommanApprovalsList(from: any, to: any, approvalType?: any) {
-    let objApprovalType: any;
-    if (approvalType) {
-      return axios({
+  async getCommanApprovalsList(queryParams: any) {
+    try {
+      const { email, approvalType, from, to, limit, skip, status, search } = queryParams;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (email) params.append('email', email);
+      if (search) params.append('search', search);
+      if (approvalType) params.append('approvalType', approvalType);
+      if (status) params.append('status', status);
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip);
+      if (from) params.append("from", moment(from).unix());
+      if (to) params.append("to", moment(to).unix());
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      const result = await axios({
         method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}&approvalType=${approvalType}`,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}${queryString}`,
       });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
     }
-    else {
-      return axios({
-        method: HTTP_METHODS.GET,
-        url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.getCommanApprovalList}?from=${from}&to=${to}`,
-      });
-    }
-
-
   }
 
 

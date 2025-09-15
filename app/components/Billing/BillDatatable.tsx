@@ -100,6 +100,7 @@ const selectOptions = [
     color: "oklch(62.7% 0.265 303.9)",
   },
 ];
+
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":

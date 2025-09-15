@@ -84,6 +84,7 @@ class CONFIG {
         },
         approvals: {
           getApprovalList: "approval/list",
+          getApprovalListAll: "approval/listAll",
         },
         rateCardApprovals: {
           getApprovalRateCardList: "approval/pendingApprovalList",

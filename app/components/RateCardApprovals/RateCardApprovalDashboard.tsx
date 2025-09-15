@@ -1064,7 +1064,7 @@ const RateCardApprovalDashboard = () => {
   }, []);
 
   async function fetchProcedures(payload: any): Promise<void> {
-    const result: any = await masterApprovalService.getApprovalList({
+    const result: any = await masterApprovalService.getApprovalListAll({
       ...payload,
       email: loggedInUser.email,
       approvalType: ApprovalType.RATECARD_APPROVAL,
