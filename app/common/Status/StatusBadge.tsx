@@ -1,6 +1,6 @@
 import { Badge } from "antd";
 
-import { CardiologyStatus, DepositStatus, MedexFulfillmentStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { ApprovalStatus, CardiologyStatus, CreditNoteStatus, DepositStatus, MedexFulfillmentStatus, MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
 
 import "antd/dist/antd.css";
 
@@ -11,8 +11,13 @@ const StatusBadge = (props: {status: Status}) => {
     <>
       {(() => {
         switch (props.status) {
+          case "Create":
+          case "pharmacy":
+            return <Badge text={props.status} className="capitalize" color="lime" />
           case "retail":
             return <Badge text={props.status} className="capitalize" color="cyan" />
+          case "Update":
+            return <Badge text={"Update"} color="oklch(76.9% 0.188 70.08)" />
           case "corporate_agreement":
             return <Badge text={"Corporate"} color="oklch(76.9% 0.188 70.08)" />
           case "processed":
@@ -41,6 +46,7 @@ const StatusBadge = (props: {status: Status}) => {
           case MedexOrderStatus?.PENDING:
             return <Badge text={"Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
           case MedexOrderStatus.DISCOUNT_PENDING:
+          case "Discount_Pending":
             return <Badge text={"Discount Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
           case DepositStatus.CLOSED:
           case MedexOrderStatus?.CLOSED:
@@ -71,6 +77,23 @@ const StatusBadge = (props: {status: Status}) => {
             return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
           case CardiologyStatus.ASSIGNED_TO_DOCTOR:
             return <Badge text={"Assigned To Doctor"} color="purple" className="bg-purple-50 px-2 border-purple-500 border-2 rounded-md" />;
+          case ApprovalStatus.APPROVED:
+            return <Badge text={"Approved"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
+          case ApprovalStatus.PENDING:
+            return <Badge text={"Pending"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
+          case ApprovalStatus.REJECTED:
+            return <Badge text={props.status} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
+          case CreditNoteStatus.REFUNDED:
+            return <Badge text={"Refunded"} color="red" className="bg-red-50 px-2 border-red-500 border-2 rounded-md" />;
+          case CreditNoteStatus.INITIATED:
+            return <Badge text={"Initiated"} color="blue" className="bg-blue-50 border-blue-500 rounded-md px-2 border-2" />;
+          case CreditNoteStatus.PARTIALLY_REFUND:
+            return <Badge text={"Partially Refunded"} color="orange" className="bg-orange-50 px-2 border-orange-500 border-2 rounded-md" />;
+          case CreditNoteStatus.CORPORATE_WITH_ZERO_REFUND:
+            return <Badge text={"Corporate with Zero Refund"} color="yellow" className="bg-yellow-50 border-yellow-500 rounded-md px-2 border-2" />;
+          case "success":
+          case CreditNoteStatus.CANCEL_WITHOUT_REFUND:
+            return <Badge text={"Cancel Without Refund"} color="green" className="bg-green-50 px-2 border-green-500 border-2 rounded-md" />
           default:
             return <Badge text={props.status} color="gray" className="bg-gray-50 border-gray-500 rounded-md px-2 border-2" />
         }

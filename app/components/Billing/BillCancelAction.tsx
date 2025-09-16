@@ -560,7 +560,7 @@ const BillCancelAction = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-4 sm:px-6 flex gap-x-8 items-center text-sm">
+        <div className="p-2 bg-blue-50 rounded-md border-1 border-blue-50 flex gap-x-8 items-center text-sm">
           {/* <h3 className="text-lg leading-6 font-medium text-secondary-900"> */}
             {/* #AKJ2014671 */}
           {/* </h3> */}

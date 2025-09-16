@@ -15,9 +15,7 @@ import {
 import { SearchIcon, XIcon } from "@heroicons/react/solid";
 
 import Envelope from "../../public/images/envelope.svg";
-import {
-  MedexFulfillmentStatus,
-} from "../../models/MedexOrder";
+import { MedexFulfillmentStatus } from "../../models/MedexOrder";
 import DataTable from "../../common/DataTable/DataTableComponent";
 import { disableFutureDates, getDirtyValues } from "../../utilities/commons";
 import useDebounce from "../../hooks/useDebounce";
@@ -337,8 +335,7 @@ const FulfillmentsDashboard = () => {
   const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
 
   function searchFilter(): void {
-    const { dateRange, inputSearch, selectType } =
-      filterState;
+    const { dateRange, inputSearch, selectType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -367,8 +364,7 @@ const FulfillmentsDashboard = () => {
   }
 
   function handleChange(page: any, pageSize: any): any {
-    const { dateRange, inputSearch, selectType } =
-      filterState;
+    const { dateRange, inputSearch, selectType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
@@ -637,31 +633,44 @@ const FulfillmentsDashboard = () => {
     );
   }
   return (
-    <div className="h-max">
+    <>
       {orderScopes ? (
-        <DataTable
-          title={headerComponent}
-          footer={footer}
-          id="billingTable"
-          loading={loading}
-          columns={columns}
-          dataSource={tableData}
-          rowKey={"orderId"}
-          scrollY={window.innerHeight - 240}
-          styles={{ height: "calc(100vh - 146px)" }}
-          className="rounded-md h-inherit"
-          emptyText="No Fulfillments Found"
-        />
+        <>
+          <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-1 items-center text-green-900">
+            <img
+              src="/icons/fulfillment-order-svgrepo.svg"
+              alt="Empty Icon"
+              width={25}
+              height={25}
+            />
+            Fulfillments Dashboard
+          </div>
+          <div className="h-max m-2">
+            <DataTable
+              title={headerComponent}
+              footer={footer}
+              id="billingTable"
+              loading={loading}
+              columns={columns}
+              dataSource={tableData}
+              rowKey={"orderId"}
+              scrollY={window.innerHeight - 300}
+              styles={{ height: "calc(100vh - 156px)" }}
+              className="rounded-md h-inherit"
+              emptyText="No Fulfillments Found"
+            />
+            <FullfillmentSlider
+              show={show}
+              setShow={setShow}
+              selectedTrackingItem={selectedTrackingItem}
+              statusesArray={statusesArray}
+            />
+          </div>
+        </>
       ) : (
         <NotAuthorized />
       )}
-      <FullfillmentSlider
-        show={show}
-        setShow={setShow}
-        selectedTrackingItem={selectedTrackingItem}
-        statusesArray={statusesArray}
-      />
-    </div>
+    </>
   );
 };
 

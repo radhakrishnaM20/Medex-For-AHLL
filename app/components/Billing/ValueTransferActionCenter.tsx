@@ -18,6 +18,7 @@ import DailogBox from "./DailogBox";
 import ordersService from "../../services/orders.service";
 import { setTimeout } from "timers/promises";
 import CommentBoxDiscountReject from "./CommentBoxDiscountReject";
+import StatusBadge from "../../common/Status/StatusBadge";
 
 class ApprovalType {
   static APPROVED = "Approve";
@@ -255,30 +256,15 @@ const ValueTransferCancelAction = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
 
       <div className="w-full">
-        <div className="px-4 py-5 sm:px-6 flex gap-x-8 items-center text-sm">
-          <h3 className="text-lg leading-6 font-medium text-gray-900">
+        <div className="bg-blue-50 p-2 border-1 border-blue-50 rounded-md shadow-md flex gap-x-4 items-center text-sm">
+          <h3 className="text-base m-0 leading-6 font-medium text-gray-900">
+            {ApiData?.visitDisplayId}
             {/* #AKJ2014671 */}
           </h3>
-          <div
-            className={
-              ApiData?.status === MedexOrderStatus.OPEN
-                ? "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-                : ApiData?.status === MedexOrderStatus.PENDING
-                  ? "flex-shrink-0 px-3 py-1 text-red-800 text-md text-base bg-red-200 rounded-full"
-                  : ApiData?.status === MedexOrderStatus.CLOSED
-                    ? "flex-shrink-0 px-3 py-1 text-blue-800 text-md text-base bg-blue-100 rounded-full"
-                    : ApiData?.status === MedexOrderStatus.CANCELLED ||
-                      ApiData?.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS
-                      ? "flex-shrink-0 px-3 py-1 text-red-800 text-small text-base bg-red-200 rounded-full"
-                      : "flex-shrink-0 px-3 py-1 text-green-800 text-md text-base bg-green-100 rounded-full"
-            }
-          >
-            {ApiData?.status ? ApiData?.status : `New Visit`}
-          </div>
-
+          <StatusBadge status={ApiData?.status ? ApiData?.status : `New Visit`} />
           {ApiData?.orderId ? (
             <a
-              className="mt-1 max-w-2xl text-sm underline text-gray-500 cursor-pointer"
+              className="max-w-2xl text-sm underline text-blue-500 cursor-pointer"
               onClick={() => setShowModal(true)}
             >
               View Log
@@ -290,13 +276,13 @@ const ValueTransferCancelAction = ({
               <div className="flex-auto flex gap-x-4 items-center justify-end">
               {/*<<<<<<<<<<<<<<<<<================== WRITE BUTTONS FOR APPROVE AND REJECT HERE ==========================>>>>>>>>>>>>> */}
   
-              <div className="flex-auto flex gap-x-4 items-center justify-end">
+              <div className="flex-auto flex gap-x-2 items-center justify-end">
                 {buttonDisbable===false && ApiData?.status ===
                   MedexOrderStatus.VALUE_TRANSFER_APPROVAL_PENDING ? (
                   <button
                     onClick={approveValueTransfer}
                     type="submit"
-                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className="inline-flex mr-2 h-8 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Approve
                   </button>
@@ -307,7 +293,7 @@ const ValueTransferCancelAction = ({
                   <button
                     onClick={rejectValueTransfer}
                     type="submit"
-                    className="inline-flex mr-4 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    className="inline-flex mr-2 h-8 items-center px-4 py-2 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                   >
                     Reject
                   </button>

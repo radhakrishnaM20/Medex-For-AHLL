@@ -1,313 +1,239 @@
 import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
-  Badge,
   Button,
-  ConfigProvider,
-  Empty,
   Input,
+  Pagination,
+  PaginationProps,
   Statistic,
-  Table,
   TableProps,
   Tooltip,
 } from "antd";
-import { ArrowCircleRightIcon, SearchIcon, XIcon } from "@heroicons/react/outline";
-
-import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import {
-  formatUnixToDDMMYYYY,
-  getDirtyValues,
-} from "../../../../utilities/commons";
-import { SampleDataType } from "../../../../types";
+  ArrowCircleRightIcon,
+  SearchIcon,
+  XIcon,
+} from "@heroicons/react/outline";
+
+import { formatUnixToDDMMYYYY, getDirtyValues } from "../../../../utilities/commons";
+import DataTable from "../../../../common/DataTable/DataTableComponent";
+import ordersService from "../../../../services/orders.service";
+import StatusBadge from "../../../../common/Status/StatusBadge";
 import { ApprovalType } from "../../../../models/MedexOrder";
 import { useAppSelector } from "../../../../redux/hooks";
-import { RootState } from "../../../../redux/store";
-import ordersService from "../../../../services/orders.service";
 import useDebounce from "../../../../hooks/useDebounce";
+import { RootState } from "../../../../redux/store";
 
 import "antd/dist/antd.css";
 
-const filters = { dateRange: "", inputSearch: "" };
+type PaginationData = {
+  currentPage: number;
+  pageSize: number;
+  totalItems: number;
+};
+
+const filters = {
+  inputSearch: null
+};
 
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":
       return { ...state, inputSearch: action.value };
-    case "dateRange":
-      return { ...state, dateRange: action.value };
     default:
       return { ...state, ...filters };
   }
 };
 
+const paginationData: PaginationData = {
+  currentPage: 1,
+  pageSize: 10,
+  totalItems: 10,
+};
+
+const paginationReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "currentPage":
+      return { ...state, currentPage: action.value };
+    case "pageSize":
+      return { ...state, pageSize: action.value };
+    case "totalItems":
+      return { ...state, totalItems: action.value };
+    default:
+      return { ...state, currentPage: 1, pageSize: 10, totalItems: 0 };
+  }
+};
+
 const DiscountApproval = () => {
   const router: NextRouter = useRouter();
-  const [cancellationInProgress, setCancellationInProgress] = useState([]);
-  const [filterState, filterDispatch] = useReducer(
-    FilterModeForDataReducer,
-    filters
-  );
+  const [loading, setLoading] = useState<boolean>(true);
+  const [tableData, setTableData] = useState<any[]>([]);
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
+  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
 
-  const columns: TableProps<SampleDataType>["columns"] = [
+  function convertRepsonseToTableObj(data: any) {
+    let arr: any[] = [];
+    data.forEach((item: any) => {
+      let obj: any = {
+        id: item.orderId,
+        orderDisplayId: item.orderDisplayId,
+        openDate: item.openInfo.openedAt,
+        patientName: item.customerInfo.fullName,
+        mobileNumber: item.customerInfo.appUserInfo.mobileNumber,
+        total: item.totalAfterDiscount,
+        status: item.status,
+      };
+      arr.push(obj);
+    });
+    return arr;
+  }
+
+  useEffect(() => {
+    debouncedFetchProcedures({ skip: 1, limit: 10 });
+  }, []);
+
+  async function fetchProcedures(payload: any): Promise<void> {
+    const result: any = await ordersService.pendingApprovalsList({...payload, status: 'Discount_Pending', email: loggedInUser.email, approvalType: ApprovalType.PHARMACY_DISCOUNT_APPROVAL });
+    let response: any = convertRepsonseToTableObj(result.approvalList.data);
+    paginationDispatch({
+      type: "totalItems",
+      value: result.approvalList.totalCount,
+    });
+    setTableData(response);
+    setLoading(false);
+  }
+
+  function searchFilter() {
+    const { dateRange, inputSearch, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        limit: paginationState.pageSize,
+        skip: paginationState.currentPage,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+  }
+
+  function clearFilters() {
+    filterDispatch({});
+    paginationDispatch({});
+    setLoading(true);
+    debouncedFetchProcedures({
+      limit: paginationState.pageSize,
+      skip: paginationState.currentPage,
+    });
+  }
+
+  const columnsList: TableProps<any>["columns"] = [
     {
-      title: "S.NO",
-      dataIndex: "key",
-      key: "key",
-      render: (value: any, record: any, index: number) => (
-        <div className="min-w-12 w-12 max-w-12">{index + 1}</div>
-      ),
+      key: "id",
+      title: "S.No",
+      dataIndex: "id",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
       fixed: "left",
     },
     {
-      title: "Order ID",
-      dataIndex: "orderDisplayId",
       key: "orderDisplayId",
-      render: (value: any, record: any) => (
-        <div className="min-w-32 w-32">{record.orderDisplayId}</div>
-      ),
+      title: "Order Display Id",
+      dataIndex: "orderDisplayId",
       fixed: "left",
-    },
-    {
-      title: "Mobile Number",
-      dataIndex: "mobileNumber",
-      key: "mobileNumber",
-      render: (text) => <div className="min-w-32 w-32">{text}</div>,
-    },
-    {
-      title: "Date",
-      dataIndex: "date",
-      key: "date",
-      render: (text) => (
-        <div className="min-w-24 w-24">{formatUnixToDDMMYYYY(text)}</div>
-      ),
-    },
-    {
-      title: "Customer",
-      dataIndex: "customer",
-      key: "customer",
-      render: (text: string) => (
-        <div
-          className="min-w-40 w-42 capitalise max-w-60 overflow-hidden text-ellipsis whitespace-nowrap"
-          title={text}
-        >
-          {text}
-        </div>
-      ),
-    },
-    {
-      title: "Payment",
-      dataIndex: "payment",
-      className: "w-40",
-      key: "payment",
-      render(value) {
-        switch (value) {
-          case "Discount_Pending":
-          case "partial_paid":
-            return (
-              <Badge
-                color="yellow"
-                text={
-                  value === "partial_paid"
-                    ? "Partial Paid"
-                    : "Discount Approval Pending"
-                }
-                className={`border-2 border-yellow-500 px-2 bg-yellow-50 text-yellow-500 rounded-md ${
-                  value === "partial_paid" ? "w-max" : "w-36"
-                }`}
-              />
-            );
-          case "Cancellation_In_Progress":
-            return (
-              <Badge
-                status="warning"
-                text="Return In Progress"
-                className="border-2 w-36 border-orange-500 px-2 bg-orange-50 text-orange-500 rounded-md"
-              />
-            );
-          case "closed":
-          case "cancelled":
-            return (
-              <Badge
-                status="error"
-                text="Returned"
-                className="border-2 w-max border-red-500 px-2 bg-red-50 text-red-500 rounded-md"
-              />
-            );
-          case "success":
-            return (
-              <Badge
-                status="success"
-                text="Success"
-                className="border-2 w-max border-green-500 px-2 bg-green-50 text-green-500 rounded-md"
-              />
-            );
-          case "new":
-            return (
-              <Badge
-                status="processing"
-                text="Draft"
-                className="border-2 w-max border-blue-500 px-2 bg-blue-50 text-blue-500 rounded-md"
-              />
-            );
-          default:
-            break;
-        }
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
       },
     },
     {
-      title: "Amount Paid",
-      dataIndex: "total",
+      key: "openDate",
+      title: "Open Date",
+      dataIndex: "openDate",
+      render(value, record, index) {
+        return <div className="w-24">{formatUnixToDDMMYYYY(value) || "--"}</div>;
+      },
+    },
+    {
+      key: "patientName",
+      title: "Patient Name",
+      dataIndex: "patientName",
+      render(value, record, index) {
+        return <div className="w-36">{value || "--"}</div>;
+      },
+    },
+    {
+      key: "mobileNumber",
+      title: "Mobile Number",
+      dataIndex: "mobileNumber",
+      render(value, record, index) {
+        return <div className="w-28">{value || "--"}</div>;
+      },
+    },
+    {
       key: "total",
-      render(value: any) {
+      title: "Order Price",
+      dataIndex: "total",
+      render(value, record, index) {
+        return <div className="w-24"><Statistic
+            prefix={"₹"}
+            valueStyle={{ fontSize: "14px" }}
+            value={value || 0}
+            precision={2}
+          /></div>;
+      },
+    },
+    {
+      key: "status",
+      title: "Status",
+      dataIndex: "status",
+      fixed: "right",
+      render(value, record, index) {
         return (
-          <div className="flex items-center w-24">
-            <Statistic
-              valueStyle={{ fontSize: "14px" }}
-              value={value}
-              precision={2}
-            />
+          <div className="w-40">
+            <StatusBadge status={value} />
           </div>
         );
       },
     },
     {
-      title: "Items",
-      dataIndex: "items",
-      key: "items",
-      render(value: any) {
-        return <div className="min-w-12">{value}</div>;
-      },
-    },
-    {
-      title: "Action",
-      key: "action",
+      key: "actions",
+      title: "Actions",
+      dataIndex: "actions",
       fixed: "right",
-      render(value: any, record: any, index: number) {
-        function handleRouteChange() {
-          router.push(
-            `/pharmacy/orders/discount/approve?orderId=${record.orderId}`
-          );
-        }
-
+      render(value, record, index) {
         return (
-          <div className="w-16 flex justify-start gap-2 items-center">
-            <Tooltip placement="bottom" title="View Order Info">
-              <Button
-                onClick={() => handleRouteChange()}
-                className="flex items-center justify-center"
-                type="text"
-                icon={<ArrowCircleRightIcon width={24} height={24} />}
-              ></Button>
-            </Tooltip>
-          </div>
+          <Tooltip title="View Order Info">
+            <Button
+              className="flex items-center justify-center w-16"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/pharmacy/orders/discount/approve?orderId=${record.id}`
+                )
+              }
+            ></Button>
+          </Tooltip>
         );
       },
     },
   ];
-  const pharmacyOrdersService = new PharmacyOrdersService();
-  const [loading, setLoading] = useState<boolean>(true);
-  const loggedInUser = useAppSelector(
-    (state: RootState) => state.loggedInUserInfo
-  );
 
-  function convertResponseToTableObj(data: any[]): any {
-    let tableData: any[] = data?.map((item: any) => {
-      let obj = {
-        customer: item.customerInfo?.appUserInfo?.fullName || "--",
-        prismUHID: item.customerInfo.prismUHID || "",
-        mobileNumber: item.customerInfo?.appUserInfo?.mobileNumber || item.customerInfo.phoneNumber,
-        date: item.metaInfo.createdAt,
-        items: item.lineItems.length,
-        orderId: item.orderId,
-        billId: item.orderBillId,
-        orderDisplayId: item.orderDisplayId,
-        payment: item.status,
-        changelog: item.changelog,
-        total: item.amountPaid,
-      };
-      return obj;
-    });
-    return tableData;
-  }
-
-  useEffect(() => {
-    debouncedFetchProducts({ search: "" });
-  }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-
-  const renderEmpty = (componentName: any) => {
-    if (componentName === "Table.filter") {
-      return (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="No Filter(Custom)"
-        />
-      );
-    }
-  };
-
-  async function fetchProducts(payload: any): Promise<void> {
-    let approvals: any[] = [];
-    let { search = "" } = payload;
-    const pharmacyApprovalResponse = await ordersService.pendingApprovalsList(
-      loggedInUser.email,
-      ApprovalType?.PHARMACY_DISCOUNT_APPROVAL
-    );
-    const pharmacyApprovalList =
-    pharmacyApprovalResponse?.data?.approvalList || [];
-    approvals = [...pharmacyApprovalList];
-    let cancellationInProgress: any = [...approvals];
-    if (search !== "") {
-      cancellationInProgress = cancellationInProgress.filter((item: any) => {
-        return (
-          item.orderDisplayId.toLowerCase().startsWith(search.toLowerCase()) ||
-          (item?.customerInfo?.name || item.customerInfo?.appUserInfo?.fullName)
-          .toLowerCase()
-          .startsWith(search.toLowerCase()) ||
-          (item?.customerInfo?.phoneNumber || item?.customerInfo?.appUserInfo?.mobileNumber).includes(search)
-        );
-      });
-    }
-    let data = convertResponseToTableObj(cancellationInProgress)
-    setCancellationInProgress(
-      data
-    );
-    setLoading(false);
-  }
-
-  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
-
-  function searchFilter(): void {
-    const { dateRange, inputSearch } = filterState;
-    let payload: any = { billType: "Cancellation_In_Progress" };
-    if (getDirtyValues(filterState, filters)) {
-      payload = {
-        limit: 10,
-        skip: 0,
-        dates: dateRange,
-        search: inputSearch,
-        billType: "Cancellation_In_Progress",
-      };
-    }
-    setLoading(true);
-    debouncedFetchProducts(payload);
-  }
-
-  function clearFilters(): void {
-    filterDispatch({});
-    setLoading(true);
-    debouncedFetchProducts({
-      search: "",
-      billType: "Cancellation_In_Progress",
-    });
-  }
-
-  function titleRenderer() {
-    return (
-      <div className="flex items-center gap-2">
+  const title = () => (
+    <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
+      <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
         <Input
+          placeholder="Search by Patient Name, Mobile Number"
           value={filterState.inputSearch}
-          className="w-64 rounded-md"
-          placeholder="Search"
+          className="lg:w-96 rounded-md h-8 mb-0 border-gray-200"
           onChange={(e) => {
             filterDispatch({ type: "inputSearch", value: e.target.value });
             if (e.target.value === "") {
@@ -315,12 +241,15 @@ const DiscountApproval = () => {
             }
           }}
           onPressEnter={() => searchFilter()}
+          style={{ marginBottom: 16 }}
         />
-        <Button
-          onClick={() => searchFilter()}
-          className="rounded-md flex items-center justify-center"
-          icon={<SearchIcon width={20} height={20} />}
-        ></Button>
+        <Tooltip title="Search" placement="bottom">
+          <Button
+            onClick={() => searchFilter()}
+            className="flex justify-center items-center rounded-md"
+            icon={<SearchIcon width={20} height={20} />}
+          ></Button>
+        </Tooltip>
         {getDirtyValues(filters, filterState) && (
           <Button
             onClick={() => clearFilters()}
@@ -329,35 +258,62 @@ const DiscountApproval = () => {
           ></Button>
         )}
       </div>
+    </div>
+  );
+
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+
+  const handleChange = (page: any, pageSize: any): void => {
+    const { dateRange, inputSearch, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page,
+        search: inputSearch,
+      };
+    } else {
+      payload = {
+        skip: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
+
+  function footer() {
+    return (
+      <div className="bg-gray-200 p-2">
+        <Pagination
+          current={paginationState.currentPage}
+          pageSize={paginationState.pageSize}
+          total={paginationState.totalItems}
+          className="flex justify-center"
+          responsive={true}
+          showTotal={showTotal}
+          onChange={handleChange}
+          showLessItems={true}
+          showSizeChanger
+        />
+      </div>
     );
   }
 
   return (
-    <div className="m-2 p-2 bg-white shadow-md rounded-md">
-      <ConfigProvider renderEmpty={renderEmpty}>
-        <Table
-          columns={columns}
-          loading={loading}
-          id="pharmacy_order_table"
-          title={titleRenderer}
-          rowKey={(record: any) => `${record.itemCode}+${record.batchNo}`}
-          bordered
-          scroll={{ x: "max-content" }}
-          pagination={false}
-          dataSource={cancellationInProgress}
-          rowClassName={""}
-          className="rounded-md h-max"
-          locale={{
-            emptyText: (
-              <div className="flex flex-col items-center justify-center my-4">
-                <img src="/icons/emptystate.svg" alt="Empty Icon" width={100} height={100} />
-                <span className="font-semibold mt-2 text-gray-900">No Orders Found.</span>
-            </div>
-            ),
-          }}
-        />
-      </ConfigProvider>
-    </div>
+    <DataTable
+      title={title}
+      footer={footer}
+      loading={loading}
+      rowKey={(item: any) => `${item.id}`}
+      columns={columnsList}
+      dataSource={tableData}
+      emptyText="No Data Found"
+      scrollY={window.innerHeight - 340}
+      styles={{ height: "calc(100vh - 126px)" }}
+    />
   );
 };
 

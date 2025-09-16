@@ -161,7 +161,7 @@ const BillCancelProgress = () => {
           medexOrder?.agreementInfo?.agreementName;
         apiSchemaFormat.agreementInfo.sponsorshipPercent =
           medexOrder?.agreementInfo?.sponsorshipPercent;
-
+        apiSchemaFormat.visitDisplayId = medexOrder.visitDisplayId;
         apiSchemaFormat.totalAmount = medexOrder?.totalAmount;
         apiSchemaFormat.employerToPay = medexOrder?.employerToPay;
         apiSchemaFormat.customerToPay = medexOrder?.customerToPay;
@@ -296,7 +296,8 @@ const BillCancelProgress = () => {
             titleDataValue={titleDataValue}
           />
         </div>
-        <div>
+        <div className="bg-white sticky top-0" style={{ zIndex: 6 }}>
+          <div className="p-2">
           <ValueTransferCancelAction
             ApiData={apiSchemaData}
           // tableItemData={tableItemData}
@@ -313,8 +314,9 @@ const BillCancelProgress = () => {
           // setApprovalAmount={setApprovalAmount}
           />
         </div>
+        </div>
         <div
-          className={`grid gap-1 ${
+          className={`grid px-2 gap-1 ${
             apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"
@@ -358,14 +360,14 @@ const BillCancelProgress = () => {
           />
         ) : null}
 
-        <div>
+        <div className="px-2">
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
           />
         </div>
-        <div>
+        <div className="px-2">
           <BillCoorporate
             apiData={apiSchemaData}
             setTableItemData={setTableItemData}

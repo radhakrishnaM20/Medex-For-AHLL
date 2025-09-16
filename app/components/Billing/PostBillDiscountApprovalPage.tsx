@@ -1059,7 +1059,7 @@ const PostBillDiscountApprovalPage = () => {
         ) : null}
       </div>
       <div className="flex flex-col h-screen">
-        <div className="flex">
+        <div className="flex p-2">
           <BillActionCenter
             ApiData={apiSchemaData}
             EstimateHandler={EstimateHandler}
@@ -1086,9 +1086,9 @@ const PostBillDiscountApprovalPage = () => {
           />
           {loading ? <Loader /> : null}
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-hidden mb-12">
+        <div className="flex-1 overflow-y-auto p-2">
           <div
-          className={`px-2 grid gap-1 ${
+          className={`grid gap-1 ${
             apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"

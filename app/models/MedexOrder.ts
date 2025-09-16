@@ -24,10 +24,10 @@ export class TabNames {
   static CUSTOMORDERS = "Custom Orders";
   static EMI = "EMI";
   static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
-  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
-  static VALUETRANSFER = "Value Transfer"
+  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount Orders"
+  static VALUETRANSFER = "Value Transfer Orders"
   static RATECARD_APPROVAL = "RateCard Approvals"
-  static PHARMACY = "Pharmacy Return";
+  static PHARMACY = "Pharmacy Pending Return Orders";
   static PHARMACY_DISCOUNT = "Pharmacy Pending Discount Orders"
 }
 

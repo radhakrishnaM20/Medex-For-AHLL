@@ -1135,7 +1135,7 @@ const DiscountApproval = () => {
         ) : null}
       </div>
       <div className="flex flex-col h-screen">
-        <div className="flex">
+        <div className="flex p-2">
           <BillActionCenter
             ApiData={apiSchemaData}
             EstimateHandler={EstimateHandler}
@@ -1202,60 +1202,60 @@ const DiscountApproval = () => {
             </Collapse>
           ) : null}
         </div>
+        <div className="px-2">
           <Reffered
             ApiData={apiSchemaData}
             parentType={"orders"}
             setApiSchemaData={setApiSchemaData}
             disabled={discountAdmin}
           />
-
-          <ApplyDiscount
-            applyDiscount={applyDiscount}
-            discountInfo={discountInfo}
-            setDiscountInfo={setDiscountInfo}
-            apiSchemaData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            mappedItems={mappedItems}
-            setMappedItems={setMappedItems}
-            disable={discountAdmin}
-            setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
-            discountApprover={discountApprover}
-            setDiscountApprover={setDiscountApprover}
-            setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
-            setIsDiscountCleared={setIsDiscountCleared}
-            applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
-            setServiceWiseDiscount={setServiceWiseDiscount}
-            serviceWiseDiscount={serviceWiseDiscount}
-            discretionaryPercentage={discretionaryPercentage}
-            setDiscretionaryPercentage={setDiscretionaryPercentage}
-            discretionaryDiscountable={discretionaryDiscountable}
-            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
-            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
-            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
-          />
-
-          <ItemsList
-            ApiData={apiSchemaData}
-            setApiSchemaData={setApiSchemaData}
-            setTableItemData={setTableItemData}
-            tableItemData={tableItemData}
-            setHideCancel={setHideCancel}
-            hidecancel={hidecancel}
-            mappedItems={mappedItems}
-            setMappedItems={setMappedItems}
-            isDiscountEnabled={getDiscountStatus}
-            disable={discountAdmin}
-            setCheckOutButtonDisbale={setCheckOutButtonDisbale}
-            setLoading={setLoading}
-            setShown={setShown}
-            serviceWiseDiscount={serviceWiseDiscount}
-            discretionaryPercentage={discretionaryPercentage}
-            setDiscretionaryPercentage={setDiscretionaryPercentage}
-            discretionaryDiscountable={discretionaryDiscountable}
-            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
-          />
+        </div>
+        <ApplyDiscount
+          applyDiscount={applyDiscount}
+          discountInfo={discountInfo}
+          setDiscountInfo={setDiscountInfo}
+          apiSchemaData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          tableItemData={tableItemData}
+          setTableItemData={setTableItemData}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
+          disable={discountAdmin}
+          setAuthorityApproverForDiscretionary={setAuthorityApproverForDiscretionary}
+          discountApprover={discountApprover}
+          setDiscountApprover={setDiscountApprover}
+          setIsSelectedDiscretionaryDisocunt={setIsSelectedDiscretionaryDisocunt}
+          setIsDiscountCleared={setIsDiscountCleared}
+          applyDiscountForDiscretionaryDiscount={applyDiscountForDiscretionaryDiscount}
+          setServiceWiseDiscount={setServiceWiseDiscount}
+          serviceWiseDiscount={serviceWiseDiscount}
+          discretionaryPercentage={discretionaryPercentage}
+          setDiscretionaryPercentage={setDiscretionaryPercentage}
+          discretionaryDiscountable={discretionaryDiscountable}
+          setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+          setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+          setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
+        />
+        <ItemsList
+          ApiData={apiSchemaData}
+          setApiSchemaData={setApiSchemaData}
+          setTableItemData={setTableItemData}
+          tableItemData={tableItemData}
+          setHideCancel={setHideCancel}
+          hidecancel={hidecancel}
+          mappedItems={mappedItems}
+          setMappedItems={setMappedItems}
+          isDiscountEnabled={getDiscountStatus}
+          disable={discountAdmin}
+          setCheckOutButtonDisbale={setCheckOutButtonDisbale}
+          setLoading={setLoading}
+          setShown={setShown}
+          serviceWiseDiscount={serviceWiseDiscount}
+          discretionaryPercentage={discretionaryPercentage}
+          setDiscretionaryPercentage={setDiscretionaryPercentage}
+          discretionaryDiscountable={discretionaryDiscountable}
+          setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+        />
           {
             apiSchemaData?.discountInfo?.discountStatus === DiscountStatus?.pending ? (
               <BillTotalForApproval apiData={apiSchemaData} isDiscountEnabled={getDiscountStatus} />

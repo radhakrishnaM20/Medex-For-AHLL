@@ -1,6 +1,5 @@
 import { useState } from "react";
 import CancelledItemsList from "./CancelledItemsList";
-import BillTotal from "./BillTotal";
 import { useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import { useAppSelector } from "../../redux/hooks";
@@ -289,26 +288,28 @@ const [shown, setShown] = useState(false);
             titleDataValue={titleDataValue}
           />
         </div>
-        <div>
-          <BillCancelAction
-            ApiData={apiSchemaData}
-            tableItemData={tableItemData}
-            setTableItemData={setTableItemData}
-            setApiSchemaData={setApiSchemaData}
-            cancelledItems={cancelledItems}
-            setCancelledItems={setCancelledItems}
-            orderTableItems={orderTableItems}
-            setOrderTableItems={setOrderTableItems}
-            totalRefundableAmount={totalRefundableAmount}
-            totalRefundedAmount={totalRefundedAmount}
-            approvalAmount={approvalAmount}
-            setApprovalAmount={setApprovalAmount}
-            approvalLogId={approvalLogId}
-            commanApproval={showButtons}
-          />
+        <div className="bg-white sticky top-0" style={{ zIndex: 6 }}>
+          <div className="p-2">
+            <BillCancelAction
+              ApiData={apiSchemaData}
+              tableItemData={tableItemData}
+              setTableItemData={setTableItemData}
+              setApiSchemaData={setApiSchemaData}
+              cancelledItems={cancelledItems}
+              setCancelledItems={setCancelledItems}
+              orderTableItems={orderTableItems}
+              setOrderTableItems={setOrderTableItems}
+              totalRefundableAmount={totalRefundableAmount}
+              totalRefundedAmount={totalRefundedAmount}
+              approvalAmount={approvalAmount}
+              setApprovalAmount={setApprovalAmount}
+              approvalLogId={approvalLogId}
+              commanApproval={showButtons}
+            />
+          </div>
         </div>
         <div
-          className={`grid gap-1 ${apiSchemaData?.employerInfo?.employerId
+          className={`grid gap-1 pb-2 px-2 ${apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"
             }`}
