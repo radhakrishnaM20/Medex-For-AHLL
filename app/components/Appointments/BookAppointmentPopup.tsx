@@ -1032,7 +1032,7 @@ debugger;
             //   visitDisplayId: res?.data?.orders?.visitDisplayId,
             //   orderDisplayId: res?.data?.orders?.orderDisplayId
             // }
-            await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentId);
+            // await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentId);
             if (OrderSchema?.orderType === MedexOrderType?.RETAIL) {
               router.push(
                 `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//billing/retailBill?orderId=${res?.data?.orderId}`
