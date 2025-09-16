@@ -14,6 +14,7 @@ import { PREFERENCE_TYPES } from "../../constants";
 import iamService from "../../services/iam.service";
 import ratecardService from "../../services/ratecards.service";
 import router, { Router, useRouter } from "next/router";
+import { ObjectUnsubscribedError } from "rxjs";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -38,6 +39,7 @@ export const MapTemplates = () => {
   const [templateNameList, setTemplateNameList] = useState([]);
   const [templateName, setTemplateName] = useState();
   const [dataBinding, setDataBinding] = useState([]);
+  const [allTemplates, setAllTemplates] = useState([]);
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -173,7 +175,8 @@ export const MapTemplates = () => {
       assignedTests?.data?.temlateForTest?.departmentInfo?.departmentName;
     dataBindingSchema.testId = assignedTests?.data?.temlateForTest?.testId;
     dataBindingSchema.testName = assignedTests?.data?.temlateForTest?.testName;
-// debugger;
+
+    // debugger;
     if (assignedTests?.data?.temlateForTest?.templateIds?.length) {
       const assignedTemplates = await ordersService.getTemplateFromTemplateId(
         assignedTests?.data?.temlateForTest?.templateIds
@@ -181,11 +184,16 @@ export const MapTemplates = () => {
       // debugger;
       // console.log(assignedTemplates?.data?.templates, "assignedTemplates");
       assignedTemplates?.data?.templates?.map((objtemp) => {
-        dataBindingSchema.templates.push({
-          templateId: objtemp?.templateId,
-          templateName: objtemp?.templateName,
-        });
+        debugger;
+        if (!objtemp?.facilities || objtemp?.facilities?.some((objFac: any) => objFac?.facilityId === loggedInUser?.decodedTokenInfo?.facility?.facilityId)) {
+          dataBindingSchema.templates.push({
+            templateId: objtemp?.templateId,
+            templateName: objtemp?.templateName,
+          });
+        }
+        allTemplates.push(objtemp?.templateId);
       });
+      setAllTemplates(() => allTemplates);
       if (
         !dataBinding?.some(
           (objData) => objData?.testId === dataBindingSchema?.testId
@@ -376,6 +384,8 @@ export const MapTemplates = () => {
         //   "testTemplate?.templates?.[i]?.templateId"
         // );
       }
+      // debugger;
+      templateIds.push(...allTemplates);
       TestTemplateSchema = {
         testId: testTemplate?.testId,
         testName: testTemplate?.testName,

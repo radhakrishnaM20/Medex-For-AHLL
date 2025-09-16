@@ -209,8 +209,8 @@ const AppointmentDashboard = () => {
     let filters: any = {
       fromDate: dateFilters?.from * 1,
       toDate: dateFilters?.to * 1,
-      skip:0,
-      limit:10
+      skip: 0,
+      limit: 10
     };
 
     const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, filters);
@@ -378,7 +378,7 @@ const AppointmentDashboard = () => {
                 {" "}
                 <option value={BookStatus.DEFAULT}>Filter By Status</option>
                 <option value={BookStatus.BOOKED}>Booked</option>
-                <option value={BookStatus.CONFORMED}>Confirmed</option>
+                <option value={BookStatus.CONFIRMED}>Confirmed</option>
                 <option value={BookStatus.RESCHADULE}>Rescheduled</option>
               </select>
             </div>
@@ -451,6 +451,12 @@ const AppointmentDashboard = () => {
                         scope="col"
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
                       >
+                        HB Order Id
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider "
+                      >
                         Customer Name
                       </th>
 
@@ -479,6 +485,12 @@ const AppointmentDashboard = () => {
                         className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Appointment Slot
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Created/Updated At
                       </th>
                       <th
                         scope="col"
@@ -515,7 +527,10 @@ const AppointmentDashboard = () => {
                             {(currentPage - 1) * postPerPage + (index + 1)}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : res?.bookAppointmentId ? res?.bookAppointmentId : res?.hbOrderId ? res?.hbOrderId : "--"}
+                            {res?.bookAppointmentDisplayId ? res?.bookAppointmentDisplayId : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {res?.hbOrderId ? res?.hbOrderId : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500">
                             {
@@ -540,7 +555,10 @@ const AppointmentDashboard = () => {
                                 : res?.preferedTime ? formatUnixToDDMMYYYY(res?.preferedTime) : "--"
                             }    </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
-                            {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : res?.appointmentSlot ? res?.appointmentSlot : "--"}
+                            {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.metaInfo?.updatedAt ? formatUnixToDDMMYYYYWithTime(res?.metaInfo?.updatedAt) : "--"}
                           </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
                             {res?.doctorInfo?.doctorName ? res?.doctorInfo?.doctorName : "--"}
@@ -553,7 +571,7 @@ const AppointmentDashboard = () => {
                                   : "bg-purple-100 text-purple-800 text-sm font-medium mr-2 px-2.5 py-0.5 rounded-full dark:bg-purple-200 dark:text-purple-900 capitalize"
                               }
                             >
-                              {res?.appointmentStatus ? res?.appointmentStatus : res?.leadStatus ? res?.leadStatus : res?.hbOrderId ? BookStatus?.LEAD : "--"}
+                              {res?.appointmentStatus ? res?.appointmentStatus : "--"}
                             </span>
                             <td className="flex-nowrap text-center text-sm font-medium">
                               {/* <button
@@ -590,14 +608,17 @@ const AppointmentDashboard = () => {
         </div>
       </div>
       <div>
-        <BookAppointmentPopup
-          viewPopupState={viewPopupState}
-          setViewPopupState={setViewPopupState}
-          bookAppointmentData={bookAppointmentData}
-          consultationDoctorData={consultationDoctorData}
-          setConsultationDoctorData={setConsultationDoctorData}
-          list={list}
-        />
+        {
+          bookAppointmentData ?
+            <BookAppointmentPopup
+              viewPopupState={viewPopupState}
+              setViewPopupState={setViewPopupState}
+              bookAppointmentData={bookAppointmentData}
+              consultationDoctorData={consultationDoctorData}
+              setConsultationDoctorData={setConsultationDoctorData}
+              list={list}
+            /> : null
+        }
       </div>
     </>
   );

@@ -21,7 +21,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
     const [openModal, setOpenModal] = useState(false);
     //code for getordersbypatient id
     const getAppointmentsByUser = async () => {
-        setOpenModal(()=>true);
+        setOpenModal(() => true);
         setLoading(true);
         let queryParams = {
             appUserDisplayId: appUserDisplayId
@@ -31,7 +31,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
             medexUser?.data?.appointmentDetails?.sort((a: any, b: any) => b?.appointmentDate - a?.appointmentDate)
         );
         setLoading(false);
-        setOpenModal(()=>false);
+        setOpenModal(() => false);
     };
     useEffect(() => {
         getAppointmentsByUser();
@@ -43,7 +43,7 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
     };
     return (
         <>
-        <Model onClose={() => setOpenModal(false)} show={openModal} />
+            <Model onClose={() => setOpenModal(false)} show={openModal} />
             {loading ? (
                 <Loader open={loading} setOpen={setLoading} />
             ) : (
@@ -177,13 +177,17 @@ const CustomerAppointments = ({ appUserDisplayId }: any) => {
                 </div>
             )}
             <div>
-                <BookAppointmentPopup
-                    viewPopupState={viewPopupState}
-                    setViewPopupState={setViewPopupState}
-                    bookAppointmentData={bookAppointmentData}
-                    consultationDoctorData={consultationDoctorData}
-                    setConsultationDoctorData={setConsultationDoctorData}
-                />
+                {
+                    bookAppointmentData ? <BookAppointmentPopup
+                        viewPopupState={viewPopupState}
+                        setViewPopupState={setViewPopupState}
+                        bookAppointmentData={bookAppointmentData}
+                        consultationDoctorData={consultationDoctorData}
+                        setConsultationDoctorData={setConsultationDoctorData}
+                    />
+                        : null
+                }
+
             </div>
         </>
     );

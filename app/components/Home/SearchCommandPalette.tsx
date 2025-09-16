@@ -384,6 +384,9 @@ export const SearchCommandPalette = ({
       setConfirmationForOverrides(() => true);
       setShow(() => false);
       clearLocalStorage();
+      router.push(
+        `${process.env.NEXT_PUBLIC_AUTH0_ORIGIN}//customer/${medexUser?.medexUID}`
+      );
     } else {
       clearLocalStorage();
       setShow(() => false);
