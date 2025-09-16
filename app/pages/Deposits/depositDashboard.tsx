@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
+
 import DepositDashboard from "../../components/Deposits/DepositDashboard";
-import DepositsDashboard from "../../components/Deposits/DepostsDashboard";
 import NotAuthorized from "../../components/NotAuthorized/notAuthorized";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
+import { Card } from "antd";
 
-
-export default function depositDashboard() {
-  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>()
+export default function DepositDashboardPage() {
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>();
   const userPreferences: any = useAppSelector(
     (state: any) => state.preferences
   );
@@ -18,21 +18,35 @@ export default function depositDashboard() {
     }
   }, [userPreferences]);
   const getAhllAppScopes = async () => {
-
     if (userPreferences?.length > 0) {
-      let preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS)
-      setOneHubUserPreferences(preferneces)
+      let preferneces = userPreferences?.find(
+        (AllScopes: any) =>
+          AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS
+      );
+      setOneHubUserPreferences(preferneces);
     }
   };
 
-
   return (
-
-      <main className="overflow-hidden">
-        {oneHubUserPreferences?.preferenceInfo.deposits.isDepositDashBoard ? 
-       <DepositDashboard/>   
-       :<NotAuthorized />}
-       {/* <DepositsDashboard /> */}
-      </main>    
+    <>
+      {oneHubUserPreferences?.preferenceInfo.deposits.isDepositDashBoard ? (
+        <>
+          <div className="text-base font-semibold px-2 py-3 bg-green-50 shadow-md flex gap-2 items-center text-green-900">
+            <img
+              src="/icons/deposit-svgrepo.svg"
+              alt="Empty Icon"
+              width={25}
+              height={25}
+            />
+            Deposits Dashboard
+          </div>
+          <Card bodyStyle={{ padding: "0" }} style={{ height: "calc(100vh - 150px)" }} className="m-2 rounded-md shadow-md">
+            <DepositDashboard />
+          </Card>
+        </>
+      ) : (
+        <NotAuthorized />
+      )}
+    </>
   );
-};
+}
