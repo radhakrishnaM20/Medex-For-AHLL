@@ -1,12 +1,7 @@
-import React from 'react'
-import Cardiology from '../../components/Cardiology/Cardiology'
+import Cardiology from "../../components/Cardiology/Cardiology";
 
 function cardiology() {
-  return (
-    <div>
-        <Cardiology />
-    </div>
-  )
+  return <Cardiology />;
 }
 
-export default cardiology
+export default cardiology;

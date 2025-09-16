@@ -223,10 +223,8 @@ const TemplatesPreviewModal = ({
         });
       // console.log("templateIds", templateIds);
       if (templateIds != undefined) {
-        await ordersService
-          .getTemplateFromTemplateId(templateIds)
-          .then((res: any) => {
-            setTemplatesListbyDep(res?.data?.templates);
+        await ordersService.getTemplateFromTemplateId(templateIds).then((res: any) => {
+            setTemplatesListbyDep(res?.data?.templates?.templates);
           });
       }
     }

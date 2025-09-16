@@ -7,6 +7,7 @@ import Bold from "@ckeditor/ckeditor5-basic-styles/src/bold";
 import Italic from "@ckeditor/ckeditor5-basic-styles/src/italic";
 import Paragraph from "@ckeditor/ckeditor5-paragraph/src/paragraph";
 import AlertMesseages from "../Billing/AlertMesseages";
+import TiptapEditor from "../../common/TipTap-Editor/Editor";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -16,6 +17,7 @@ export default function TemplateEdit({
   templateContent,
   setTemplateContent,
 }: any) {
+  const editorRef = useRef<any>(null);
   const [editorLoaded, setEditorLoaded] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
   const [showAlert, setShowAlert] = useState(false);
@@ -26,15 +28,12 @@ export default function TemplateEdit({
     setEditorLoaded(true);
   }, []);
 
-  const editorRef: any = useRef();
-  const { CKEditor, ClassicEditor, Essentials } = editorRef.current || {};
+  // const editorRef: any = useRef();
+  // const { CKEditor, ClassicEditor, Essentials } = editorRef.current || {};
 
   useEffect(() => {
-    editorRef.current = {
-      CKEditor: require("@ckeditor/ckeditor5-react").CKEditor, // v3+
-      ClassicEditor: require("@ckeditor/ckeditor5-build-classic"),
-    };
-  }, []);
+    editorRef.current?.setContent(templateContent);
+  }, [templateContent]);
 
   return (
     <div className="w-full">
@@ -42,7 +41,7 @@ export default function TemplateEdit({
         {editorLoaded ? (
           <div>
             <div className="p-2">
-              <CKEditor
+              {/* <CKEditor
                 type=""
                 name="cardiology"
                 editor={ClassicEditor}
@@ -54,7 +53,8 @@ export default function TemplateEdit({
                   setTemplateContent(data1);
                  
                 }}
-              />
+              /> */}
+              <TiptapEditor ref={editorRef} />
             </div>
           </div>
         ) : (

@@ -56,9 +56,9 @@ import { MenuAlt4Icon, UploadIcon } from "@heroicons/react/outline";
 import { nanoid } from "nanoid";
 
 import blobService from "../../services/blob.service";
+import TableInsertPopup from "./Table/Table";
 
 import 'antd/dist/antd.css';
-import TableInsertPopup from "./Table/Table";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
