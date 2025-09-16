@@ -18,6 +18,19 @@ export class MedexUserAccess {
   static DEATH_UPDATE = "death_update"
 }
 
+export class TabNames {
+  static ORDERS = "Order Cancellation";
+  static DEPOSITS = "Deposits";
+  static CUSTOMORDERS = "Custom Orders";
+  static EMI = "EMI";
+  static PENDINGDISCOUNTORDERS = "Pending Discount Orders";
+  static PENDINGPOSTBILLDISOCUNT = "Pending PostBill Discount orders"
+  static VALUETRANSFER = "Value Transfer"
+  static RATECARD_APPROVAL = "RateCard Approvals"
+  static PHARMACY = "Pharmacy Return";
+  static PHARMACY_DISCOUNT = "Pharmacy Pending Discount Orders"
+}
+
 export class MedexGenderType {
   static MALE = 'male';
   static FEMALE = 'female';
@@ -294,13 +307,13 @@ export function medexFulfillmentDisplayName(type: MedexFulfillmentStatus) {
 export function medexOrderTypeDisplayName(type: MedexOrderType) {
   switch (type) {
     case MedexOrderType.DEPOSITS:
-      return "Deposit";
+      return "Deposit Service";
     case MedexOrderType.CUSTOM:
       return "Custom";
     case MedexOrderType.RETAIL:
-      return "Retail";
+      return "Retail Billing";
     case MedexOrderType.CORPORATE_AGREEMENT:
-      return "Sponsored";
+      return "Sponsored Billing";
     case MedexOrderType.LEADS:
       return "Create lead";
     case MedexOrderType.ADD_DEPOSIT:

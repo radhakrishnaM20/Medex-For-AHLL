@@ -426,11 +426,11 @@ function MedeXAppShell({
     let sourceFacilityId = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
     filters["leadStatus"] = "CREATED";
     filters["facilityId"] = sourceFacilityId;
-
+    filters["limit"] = 5;
     const statusCountFilters: any = { ...filters };
-    ["status", "skip", "limit"].forEach(
-      (param) => delete statusCountFilters[param]
-    );
+    // ["status", "skip", "limit"].forEach(
+    //   (param) => delete statusCountFilters[param]
+    // );
     Object.assign(filters, dateFilters);
     Promise.all([await leadsService.leadsList(filters)])
       .then(([leadsReponse]: any) => {
@@ -560,7 +560,7 @@ function MedeXAppShell({
 
               {/* Profile dropdown */}
 
-              <Menu as="div" className="flex-shrink-0 relative ml-1">
+              <Menu as="div" className="flex-shrink-0 relative ml-1" style={{ zIndex: 8 }}>
                 <div>
                   <Menu.Button className="bg-white rounded-full flex focus:outline-none focus:ring-2 focus:ring-offset-2">
                     <span className="sr-only">Open user menu</span>
@@ -704,7 +704,7 @@ function MedeXAppShell({
                                   key={item.name}
                                   className={classNames(
                                     item.current
-                                      ? "bg-primary-800 text-onPrimary"
+                                      ? "bg-primary-600 text-onPrimary"
                                       : "text-onSecondary hover:text-white hover:bg-primary-600",
                                     "group flex items-center px-2 py-2 text-base font-medium rounded-md"
                                   )}
@@ -743,10 +743,10 @@ function MedeXAppShell({
               <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r">
                 {/* Sidebar component, swap this element with another sidebar if you like */}
                 <div className="flex flex-col flex-grow bg-white pb-4 overflow-y-hidden divide-y divide-primary-800">
-                  <div className="flex items-center flex-shrink-0 p-4 bg-primary-800 border-b-white">
+                  <div className="flex justify-center items-center flex-shrink-0 p-3 bg-primary-600 border-b-white">
                     <img
                       onClick={() => (window.location.href = "/")}
-                      className="h-12 w-auto cursor-pointer mb-4"
+                      className="h-16 w-auto cursor-pointer"
                       src="/ahll_logo_white.png"
                       alt="AHLL"
                     />
@@ -780,7 +780,7 @@ function MedeXAppShell({
                     </Link>
                   </div>
                   <nav
-                    className="pt-8 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
+                    className="pt-4 flex-1 flex flex-col divide-y border-0 divide-primary-800 overflow-y-auto"
                     aria-label="Sidebar"
                   >
                     <div className="px-2 space-y-1">
@@ -789,10 +789,10 @@ function MedeXAppShell({
                           <a key={idx} name={item?.name} target={"_blank"} onClick={() => emrStudioHandler(item?.href)}
                             className={classNames(
                               item?.current && router?.asPath == "/"
-                                ? "bg-primary-800 text-onPrimary shadow"
+                                ? "bg-primary-600 text-onPrimary shadow"
                                 : router?.asPath.includes(item?.href)
-                                  ? "bg-primary-800 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                                  ? "bg-primary-600 text-onPrimary shadow"
+                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
                               "group cursor-pointer flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
                             aria-current={item?.href.includes(router?.asPath) ? "page" : undefined}
@@ -808,10 +808,10 @@ function MedeXAppShell({
                             target={item?.name === "Admin" || item?.name === "Scm" || item?.name === "Emr Studio" || item?.name === "Emr Strapi" || item?.name === "Temporal" ? "_blank" : "_self"}
                             className={classNames(
                               item?.current && router?.asPath == "/"
-                                ? "bg-primary-800 text-onPrimary shadow"
+                                ? "bg-primary-600 text-onPrimary shadow"
                                 : router?.asPath.includes(item?.href)
-                                  ? "bg-primary-800 text-onPrimary shadow"
-                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-800",
+                                  ? "bg-primary-600 text-onPrimary shadow"
+                                  : "text-onSecondary hover:text-primary-50 hover:bg-primary-600",
                               "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md"
                             )}
                             aria-current={router?.asPath === item?.href ? "page" : undefined}
@@ -833,12 +833,12 @@ function MedeXAppShell({
                         </Link>)
                       ))}
                     </div>
-                    <div className="mt-6 pt-6">
+                    <div className="mt-2 pt-2">
                       <div className="px-2 space-y-1">
                         {oneHubUserPreferences?.preferenceInfo?.home?.config?.isSettingEnable ?
                           secondaryNavigation?.map((item) => (
                             <Link href={item?.href} key={item?.name}>
-                              <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800">
+                              <a className="group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-600">
                                 <item.icon
                                   className="mr-4 h-6 w-6"
                                   aria-hidden="true"
@@ -852,7 +852,7 @@ function MedeXAppShell({
                     <button
                       onClick={localLogout}
                       className={classNames(
-                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-800 pl-1"
+                        "group flex items-center px-2 py-2 text-sm leading-6 font-medium rounded-md text-onSecondary hover:text-primary-50 hover:bg-primary-600 pl-1"
                       )}
                     >
                       {" "}

@@ -2001,7 +2001,7 @@ const ReportDashboards = (tableId: any) => {
         let userCombinations: any = [];
         if (myTransactions === true) {
           combineResult?.map((objCom: any) => {
-            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId)) {
+            if (objCom?.payments?.some((objPays: any) => objPays?.paymentReceivedBy === loggedInUser?.resourceId) || objCom?.metaInfo?.createdBy === loggedInUser?.resourceId) {
               userCombinations.push(objCom);
             }
           });

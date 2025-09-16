@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { useEffect, useState } from "react";
-import { Select } from "antd";
+import { Button, Select } from "antd";
 import { CheckIcon, SelectorIcon } from "@heroicons/react/solid";
 
 import { MedexOrderStatus, MedexOrderType, ahllServiceTypes } from "../../models/MedexOrder";
@@ -16,15 +16,16 @@ import emrService from "../../services/emr.service";
 import { PREFERENCE_TYPES } from "../../constants";
 import { useAppSelector } from "../../redux/hooks";
 import AlertMesseages from "./AlertMesseages";
+import { RootState } from "../../redux/store";
 import Loader from "./Loader";
 
 import "antd/dist/antd.css";
-import { RootState } from "../../redux/store";
 
 function classNames(...classes: any) {
   return classes.filter(Boolean).join(" ");
 }
 
+const { Option } = Select;
 function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
   const [searchedValue, setSearchedValue] = useState<any>("");
   const [awarenessOptionsData, setAwarenessOptionsData] = useState<any[]>([]);
@@ -107,93 +108,104 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     setAwarenessDataValue(awarenessDataValue);
   };
 
-  const consultingDoctorHandler = async (e: any) => {
+  const consultingDoctorHandler = async (e: any, option: any) => {
     setLoading(() => true);
-    const optionsData = optionHandler(e);
-    let objConsultingDoc = {
-      doctorId: optionsData[1],
-      doctorName: optionsData[0],
-    };
-    let objDocData: any;
-    let ResourceInfoFromEMRSchema: any = {};
-    ApiData?.lineItems?.map((objItems: any) => {
-      if (
-        objItems?.itemType === Sku_Type?.PACKAGE ||
-        objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
-      ) {
-        objDocData = objItems?.inclusions
-          ?.filter(
-            (objInclusns: any) =>
-              objInclusns?.itemType === Sku_Type?.CONSULTATION &&
-              objInclusns?.careProviderInfo?.careProviderId?.length > 0
-          )
-          ?.filter(
-            (objIncs: any) =>
-              objIncs?.careProviderInfo?.careProviderId === optionsData[1]
-          );
-        objConsultingDoc.departmentName =
-          objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.[0]?.careProviderInfo?.careProviderId;
-      } else if (
-        objItems?.itemType !== Sku_Type?.PACKAGE &&
-        objItems?.itemType === Sku_Type?.CONSULTATION
-      ) {
-        objDocData = objItems;
-        objConsultingDoc.departmentName =
-          objDocData?.careProviderInfo?.specialityInfo?.specialityName;
-        objConsultingDoc.careProviderId =
-          objDocData?.careProviderInfo?.careProviderId;
-      }
-    });
-
-    await iamService
-      .getSignature(
-        objConsultingDoc?.doctorId,
-        loggedInUser?.decodedTokenInfo?.token
-      )
-      .then((objDoc: any) => {
-        if (objDoc?.data?.resource) {
-          objConsultingDoc.qualification =
-            objDoc?.data?.resource?.qualification;
-          objConsultingDoc.registrationNo =
-            objDoc?.data?.resource?.registrationId;
-          ResourceInfoFromEMRSchema = {
-            qualification: objDoc?.data?.resource?.qualification,
-            registrationId: objDoc?.data?.resource?.registrationId,
-            fullName: objDoc?.data?.resource?.user_metadata?.fullName,
-          };
+    if (e) {
+      let objConsultingDoc = {
+        doctorId: e,
+        doctorName: option?.children || "",
+      };
+      let objDocData: any;
+      let ResourceInfoFromEMRSchema: any = {};
+      ApiData?.lineItems?.map((objItems: any) => {
+        if (
+          objItems?.itemType === Sku_Type?.PACKAGE ||
+          objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
+        ) {
+          objDocData = objItems?.inclusions
+            ?.filter(
+              (objInclusns: any) =>
+                objInclusns?.itemType === Sku_Type?.CONSULTATION &&
+                objInclusns?.careProviderInfo?.careProviderId?.length > 0
+            )
+            ?.filter(
+              (objIncs: any) =>
+                objIncs?.careProviderInfo?.careProviderId === e
+            );
+          objConsultingDoc.departmentName =
+            objDocData?.[0]?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.[0]?.careProviderInfo?.careProviderId;
+        } else if (
+          objItems?.itemType !== Sku_Type?.PACKAGE &&
+          objItems?.itemType === Sku_Type?.CONSULTATION
+        ) {
+          objDocData = objItems;
+          objConsultingDoc.departmentName =
+            objDocData?.careProviderInfo?.specialityInfo?.specialityName;
+          objConsultingDoc.careProviderId =
+            objDocData?.careProviderInfo?.careProviderId;
         }
       });
-    if (
-      !ResourceInfoFromEMRSchema?.qualification ||
-      !ResourceInfoFromEMRSchema?.registrationId
-    ) {
-      await emrService
-        .getEmrResourceInfo(objConsultingDoc?.doctorId)
-        .then((res) => {
-          if (res?.data?.data?.length > 0) {
-            res?.data?.data?.map((item) => {
-              if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
-                ResourceInfoFromEMRSchema = {
-                  qualification: item?.attributes?.qualification,
-                  registrationId: item?.attributes?.registrationId,
-                  fullName: item?.attributes?.fullName,
-                };
-              }
-            });
+
+      await iamService
+        .getSignature(
+          objConsultingDoc?.doctorId,
+          loggedInUser?.decodedTokenInfo?.token
+        )
+        .then((objDoc: any) => {
+          if (objDoc?.data?.resource) {
             objConsultingDoc.qualification =
-              ResourceInfoFromEMRSchema?.qualification;
+              objDoc?.data?.resource?.qualification;
             objConsultingDoc.registrationNo =
-              ResourceInfoFromEMRSchema?.registrationId;
-          } else {
-            setEmrResourceInfoFromEMR({});
+              objDoc?.data?.resource?.registrationId;
+            ResourceInfoFromEMRSchema = {
+              qualification: objDoc?.data?.resource?.qualification,
+              registrationId: objDoc?.data?.resource?.registrationId,
+              fullName: objDoc?.data?.resource?.user_metadata?.fullName,
+            };
           }
         });
+      if (
+        !ResourceInfoFromEMRSchema?.qualification ||
+        !ResourceInfoFromEMRSchema?.registrationId
+      ) {
+        await emrService
+          .getEmrResourceInfo(objConsultingDoc?.doctorId)
+          .then((res) => {
+            if (res?.data?.data?.length > 0) {
+              res?.data?.data?.map((item) => {
+                if (objConsultingDoc?.doctorId === item?.attributes?.providerId) {
+                  ResourceInfoFromEMRSchema = {
+                    qualification: item?.attributes?.qualification,
+                    registrationId: item?.attributes?.registrationId,
+                    fullName: item?.attributes?.fullName,
+                  };
+                }
+              });
+              objConsultingDoc.qualification =
+                ResourceInfoFromEMRSchema?.qualification;
+              objConsultingDoc.registrationNo =
+                ResourceInfoFromEMRSchema?.registrationId;
+            } else {
+              setEmrResourceInfoFromEMR({});
+            }
+          });
+      }
+      setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema);
+      setPrescriptionButtonEnable(true);
+      setSelectedDoctors({ ...objConsultingDoc });
+    } else {
+      setEmrResourceInfoFromEMR(() => { });
+      setPrescriptionButtonEnable(false);
+      setSelectedDoctors({
+        doctorId: "",
+        doctorName: "",
+        qualification: "",
+        registrationNo: "",
+        departmentName: "",
+      });
     }
-    setEmrResourceInfoFromEMR(() => ResourceInfoFromEMRSchema);
-    setPrescriptionButtonEnable(true);
-    setSelectedDoctors({ ...objConsultingDoc });
     setLoading(() => false);
   };
 
@@ -242,15 +254,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           yearAge--;
         }
       }
-      let age = `${
-        yearAge > 0
+      let age = `${yearAge > 0
           ? yearAge + "Y"
           : monthAge > 0
-          ? monthAge + "M"
-          : daysAge > 0
-          ? daysAge + "D"
-          : ""
-      }`;
+            ? monthAge + "M"
+            : daysAge > 0
+              ? daysAge + "D"
+              : ""
+        }`;
 
       // console.log(age, diffDays, diffMonths, diffYears, currentDay, "dobInEpochToAgedobInEpochToAge");
       return age;
@@ -439,68 +450,58 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
                       <div>
                          <div class="grid-container ; p1">
                             <div class="grid-item">Date</div>
-                            <div class="grid-item1">:&nbsp${
-                              dd + "/" + mm + "/" + yyyy
-                            }</div>
+                            <div class="grid-item1">:&nbsp${dd + "/" + mm + "/" + yyyy
+      }</div>
                             <div class="grid-item">Department</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.departmentName === undefined ||
-                              selectedDoctors?.departmentName === null
-                                ? "--"
-                                : selectedDoctors?.departmentName
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.departmentName === undefined ||
+        selectedDoctors?.departmentName === null
+        ? "--"
+        : selectedDoctors?.departmentName
+      }</div>
                             <div class="grid-item">Patient Name</div>
-                            <div class="grid-item1">:&nbsp${
-                              ApiData?.customerInfo?.fullName
-                            }</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.fullName
+      }</div>
                             <div class="grid-item">Doctor</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.doctorName !== undefined ||
-                              selectedDoctors?.doctorName !== null
-                                ? selectedDoctors?.doctorName
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.doctorName !== undefined ||
+        selectedDoctors?.doctorName !== null
+        ? selectedDoctors?.doctorName
+        : "--"
+      }</div>
                             <div class="grid-item">UHID</div>
-                            <div class="grid-item1">:&nbsp${
-                              ApiData?.customerInfo?.appUserDisplayId
-                            }</div>
+                            <div class="grid-item1">:&nbsp${ApiData?.customerInfo?.appUserDisplayId
+      }</div>
                             <div class="grid-item">Registration No.</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.registrationNo
-                                ? selectedDoctors?.registrationNo !==
-                                    undefined ||
-                                  selectedDoctors?.registrationNo !== null
-                                  ? selectedDoctors?.registrationNo
-                                  : "--"
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.registrationNo
+        ? selectedDoctors?.registrationNo !==
+          undefined ||
+          selectedDoctors?.registrationNo !== null
+          ? selectedDoctors?.registrationNo
+          : "--"
+        : "--"
+      }</div>
                             <div class="grid-item">Age / Gender </div>
                             <div class="grid-item1">:&nbsp${dobInEpochToAge(
-                              dateNew(ApiData?.customerInfo?.dobInEpoch)
-                            )}/ ${ApiData?.customerInfo?.gender}
+        dateNew(ApiData?.customerInfo?.dobInEpoch)
+      )}/ ${ApiData?.customerInfo?.gender}
                             </div>
                             <div class="grid-item">Qualification</div>
-                            <div class="grid-item1">:&nbsp${
-                              selectedDoctors?.qualification
-                                ? selectedDoctors?.qualification !== null ||
-                                  selectedDoctors?.qualification !== undefined
-                                  ? selectedDoctors?.qualification
-                                  : "--"
-                                : "--"
-                            }</div>
+                            <div class="grid-item1">:&nbsp${selectedDoctors?.qualification
+        ? selectedDoctors?.qualification !== null ||
+          selectedDoctors?.qualification !== undefined
+          ? selectedDoctors?.qualification
+          : "--"
+        : "--"
+      }</div>
                             <div class="grid-item1">Consulation Timing</div>
-                            <div class="grid-item1">:&nbsp${
-                              appointmentSlotTime
-                                ? appointmentSlotTime
-                                : `${
-                                    new Date().getHours() % 12 || 12
-                                  }:${new Date()
-                                    .getMinutes()
-                                    .toString()
-                                    .padStart(2, "0")} ${
-                                    new Date().getHours() >= 12 ? "PM" : "AM"
-                                  }`
-                            }</div>                         </div>
+                            <div class="grid-item1">:&nbsp${appointmentSlotTime
+        ? appointmentSlotTime
+        : `${new Date().getHours() % 12 || 12
+        }:${new Date()
+          .getMinutes()
+          .toString()
+          .padStart(2, "0")} ${new Date().getHours() >= 12 ? "PM" : "AM"
+        }`
+      }</div>                         </div>
                       </div>
                    </div>
                 </td>
@@ -543,7 +544,7 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
     });
   };
 
-  async function handleDoctorChange(val: any): Promise<any[]> {    
+  async function handleDoctorChange(val: any): Promise<any[]> {
     if (val && val.length >= 3) {
       let result: any = await referralService.listDoctors(val);
       let referrals: any = result?.data?.data || [];
@@ -569,8 +570,8 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
         doctorName: context?.user_metadata?.fullName
           ? context?.user_metadata?.fullName
           : context?.lastName
-          ? context?.firstName + " " + context?.lastName
-          : context?.firstName,
+            ? context?.firstName + " " + context?.lastName
+            : context?.firstName,
         doctorDisplayId: context?.resourceDisplayId
           ? context?.resourceDisplayId
           : "",
@@ -583,16 +584,14 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
 
   return (
     <>
-      <div>
-        {alertMessageForDiscount && (
-          <AlertMesseages
-            open={alertMessageStatusForDisocunt}
-            setOpen={setAlertMessageStatusForDisocunt}
-            message={alertMessageForDiscount}
-          />
-        )}
-      </div>
-      <div className="p-2 w-full">
+      {alertMessageForDiscount && (
+        <AlertMesseages
+          open={alertMessageStatusForDisocunt}
+          setOpen={setAlertMessageStatusForDisocunt}
+          message={alertMessageForDiscount}
+        />
+      )}
+      <div className="py-2 w-full">
         <div className="w-max grid grid-cols-4 text-center gap-4 items-center">
           <div className="flex flex-col gap-1 items-start">
             <label htmlFor="prescribedDoc" className="text-md font-semibold">Prescribed/ Advised Doctor</label>
@@ -602,13 +601,12 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
               fetchOptions={handleDoctorChange}
               allowClear
               disabled={(ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                  disabled}
+                ApiData?.status === MedexOrderStatus.OPEN) ||
+                ApiData?.status === MedexOrderStatus.CLOSED ||
+                ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+                ApiData?.status === MedexOrderStatus.CANCELLED ||
+                ApiData?.status === MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING
+                || disabled}
               onChange={(newValue) => handlePrescribedDocSelection(newValue)}
               onClear={() => setPrescribedDoc(null)}
               debounceTimeout={500} />
@@ -616,114 +614,106 @@ function PrescribedDoctor({ ApiData, setApiSchemaData, disabled }: any) {
           <div className="flex flex-col gap-1 items-start">
             <label className="text-md font-semibold" htmlFor="sourceOfAwareness">Source of Awareness</label>
             <Select id="sourceOfAwareness" allowClear value={ApiData?.sourceOfAwareness?.awarenessSourceName || null} className="w-60 text-left" onChange={(e) => sourceOfAwareness(e)} disabled={
-                  (ApiData?.orderType === MedexOrderType.CUSTOM &&
-                    ApiData?.status === MedexOrderStatus.OPEN) ||
-                  ApiData?.status === MedexOrderStatus.CLOSED ||
-                  ApiData?.status === MedexOrderStatus.SELFCREDIT ||
-                  ApiData?.status === MedexOrderStatus.CANCELLED ||
-                  ApiData?.status ===
-                    MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
-                  disabled
-                } placeholder="Select Source Of Awareness">
-                  {sourceOfAwarenessList?.map(
-                  (awarenessOptionsData: any, idx: any) => (
-                    <Select.Option
-                      key={idx}
-                    >
-                      {awarenessOptionsData}
-                    </Select.Option>
-                  )
-                )}
-              </Select>
+              (ApiData?.orderType === MedexOrderType.CUSTOM &&
+                ApiData?.status === MedexOrderStatus.OPEN) ||
+              ApiData?.status === MedexOrderStatus.CLOSED ||
+              ApiData?.status === MedexOrderStatus.SELFCREDIT ||
+              ApiData?.status === MedexOrderStatus.CANCELLED ||
+              ApiData?.status ===
+              MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER || ApiData?.status === MedexOrderStatus.DISCOUNT_PENDING ||
+              disabled
+            } placeholder="Select Source Of Awareness">
+              {sourceOfAwarenessList?.map(
+                (awarenessOptionsData: any, idx: any) => (
+                  <Select.Option
+                    key={idx}
+                  >
+                    {awarenessOptionsData}
+                  </Select.Option>
+                )
+              )}
+            </Select>
           </div>
           {ApiData?.status === MedexOrderStatus?.CLOSED &&
-          ApiData?.lineItems?.filter(
-            (objItems: any) =>
-              objItems?.itemType === Sku_Type?.CONSULTATION ||
-              objItems?.itemType === Sku_Type?.PROCEDURE ||
-              (objItems?.inclusions?.length > 0 &&
-                objItems?.inclusions?.filter(
-                  (objInc: any) =>
-                    objInc?.itemType === Sku_Type?.CONSULTATION ||
-                    objInc?.itemType === Sku_Type?.PROCEDURE
-                ))
-          )?.length > 0 ? (
+            ApiData?.lineItems?.filter(
+              (objItems: any) =>
+                objItems?.itemType === Sku_Type?.CONSULTATION ||
+                objItems?.itemType === Sku_Type?.PROCEDURE ||
+                (objItems?.inclusions?.length > 0 &&
+                  objItems?.inclusions?.filter(
+                    (objInc: any) =>
+                      objInc?.itemType === Sku_Type?.CONSULTATION ||
+                      objInc?.itemType === Sku_Type?.PROCEDURE
+                  ))
+            )?.length > 0 ? (
             <>
-              <div className="col-span-1 py-4 px-4 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                Consulting Doctor(s) :
-              </div>
-              <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
-                <div className="sm:col-span-1">
-                  <select onChange={(e) => consultingDoctorHandler(e)} className="w-full rounded-md border border-gray-300 bg-white py-2 pl-3 pr-10 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 sm:text-sm">
-                    <option value="none" hidden>
-                      -- Select --
-                    </option>
-                    {ApiData?.lineItems?.map((objItems: any) => {
-                      if (
-                        objItems?.itemType === Sku_Type?.PACKAGE ||
-                        objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
-                      ) {
-                        return objItems?.inclusions
-                          ?.filter(
-                            (objInclusns: any) =>
-                              (objInclusns?.itemType ===
-                                Sku_Type?.CONSULTATION ||
-                                objInclusns?.itemType ===
-                                  Sku_Type?.PROCEDURE) &&
-                              objInclusns?.careProviderInfo?.careProviderId
-                                ?.length > 0
-                          )
-                          ?.map((objIncs: any) => (
-                            <option
-                              className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                              key={objIncs?.careProviderInfo?.careProviderId}
-                              value={objIncs?.careProviderInfo?.careProviderId}
-                            >
-                              {objIncs?.careProviderInfo?.careProviderName}
-                            </option>
-                          ));
-                      } else if (
-                        objItems?.itemType !== Sku_Type?.PACKAGE &&
-                        (objItems?.itemType === Sku_Type?.CONSULTATION ||
-                          objItems?.itemType === Sku_Type?.PROCEDURE)
-                      ) {
-                        return (
-                          <option
-                            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                            key={objItems?.careProviderInfo?.careProviderId}
-                            value={objItems?.careProviderInfo?.careProviderId}
+              <div className="flex flex-col gap-1 items-start">
+                <label className="text-md font-semibold" htmlFor="consultingDoctor">Consulting Doctor(s)</label>
+                <Select placeholder="Select Conducting Doctor(s)" allowClear onChange={(e, option) => consultingDoctorHandler(e, option)} className="text-left w-60 rounded-md">
+                  {ApiData?.lineItems?.map((objItems: any) => {
+                    if (
+                      objItems?.itemType === Sku_Type?.PACKAGE ||
+                      objItems?.itemType === Sku_Type?.PROHEALTH_PACKAGE
+                    ) {
+                      return objItems?.inclusions
+                        ?.filter(
+                          (objInclusns: any) =>
+                            (objInclusns?.itemType ===
+                              Sku_Type?.CONSULTATION ||
+                              objInclusns?.itemType ===
+                              Sku_Type?.PROCEDURE) &&
+                            objInclusns?.careProviderInfo?.careProviderId
+                              ?.length > 0
+                        )
+                        ?.map((objIncs: any) => (
+                          <Option
+                            key={objIncs?.careProviderInfo?.careProviderId}
+                            value={objIncs?.careProviderInfo?.careProviderId}
                           >
-                            {objItems?.careProviderInfo?.careProviderName}
-                          </option>
-                        );
-                      }
-                      return null; // Add this to handle other cases or return nothing if conditions are not met
-                    })}
-                    {/* {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
-                      <option
-                        className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
-                        key={objConsult?.itemId}
-                        value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
-                      >
-                        {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
-                      </option>))} */}
-                  </select>
-                </div>
+                            {objIncs?.careProviderInfo?.careProviderName}
+                          </Option>
+                        ));
+                    } else if (
+                      objItems?.itemType !== Sku_Type?.PACKAGE &&
+                      (objItems?.itemType === Sku_Type?.CONSULTATION ||
+                        objItems?.itemType === Sku_Type?.PROCEDURE)
+                    ) {
+                      return (
+                        <Option
+                          key={objItems?.careProviderInfo?.careProviderId}
+                          value={objItems?.careProviderInfo?.careProviderId}
+                        >
+                          {objItems?.careProviderInfo?.careProviderName}
+                        </Option>
+                      );
+                    }
+                    return null; // Add this to handle other cases or return nothing if conditions are not met
+                  })}
+                  {/* {consultingDoctors?.flat()?.map((objConsult: any, idx: any) => (
+                    <option
+                      className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm"
+                      key={objConsult?.itemId}
+                      value={objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderId:objConsult?.itemId}
+                    >
+                      {objConsult?.careProviderInfo?objConsult?.careProviderInfo?.careProviderName:objConsult?.itemName}
+                    </option>))} */}
+                </Select>
               </div>
+              {/* <div className="py-4 col-span-1 sm:grid sm:grid-cols-1 sm:gap-4 sm:items-start font-bold">
+                <div className="sm:col-span-1">
+                </div>
+              </div> */}
               {loading ? (
                 <Loader loading={loading} />
               ) : PrescriptionButtonEnable ? (
-                <div className="col-span-1 sm:grid sm:grid-cols-1 sm:gap-8 sm:items-start font-bold">
-                  <div>
-                    <div>
-                      <button
-                        className="m-4 p-4 border border-transparent text-white shadow-sm text-sm font-medium rounded-md hover:bg-primary-700 bg-primary-600 mb-10 mr-20 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-                        onClick={() => printAll()}
-                      >
-                        Prescription
-                      </button>
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-1 items-start">
+                  <label className="text-sm font-semibold">&nbsp;</label>
+                  <Button
+                    className="bg-green-50 border-green-500 font-semibold rounded-md text-green-700 hover:bg-green-100 hover:text-green-800"
+                    onClick={() => printAll()}
+                  >
+                    Prescription
+                  </Button>
                 </div>
               ) : null}
             </>

@@ -332,7 +332,8 @@ class CONFIG {
           getCAPAppointmentsAppUserDisplayId: "orders/capAppointmentsByAppUserId",
           orderCharts: 'orders/orderCharts',
           updateCancellationDaysByOrderId: "orders/updateOrderCancellationDays",
-          updateReferralInfo: 'orders/updateReferralInfo'
+          updateReferralInfo: 'orders/updateReferralInfo',
+          getOrderDetailsByBookAppointmentId: "orders/getOrderDetailsByBookAppointmentId",
         },
         approvalHierarchy: {
           create: "approval-hierarchy/create",
@@ -383,6 +384,7 @@ class CONFIG {
           getDepositHistories: "deposits/getDepositHistories",
           updateReferralInfo: 'deposits/updateReferralInfo',
           updateCheckoutIdByDepositId: "deposits/updateCheckoutIdByDepositId",
+          updateTransactionKey: 'deposits/updateTransactionKey'
         },
         walletApi: {
           createWallet: "wallet/create",
@@ -468,7 +470,8 @@ class CONFIG {
           // getTemplateAssignedToTest: 'template/map/get',
           getTemplateByTemplateId: 'Template/get',
           getAllTestsTemplates: 'template/map/list',
-          deleteTemplate: 'template/map/remove'
+          deleteTemplate: 'template/map/remove',
+          listByFacility:"template/listByFacility"
         },
         radiology: {
           transition: 'Radiology/transition',

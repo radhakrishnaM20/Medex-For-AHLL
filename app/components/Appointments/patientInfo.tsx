@@ -57,7 +57,7 @@ const patientInfo = ({ patientDetails }: any) => {
             (patientDetails?.customerInfo?.babyOf !== undefined ? patientDetails.customerInfo.babyOf + " " : "") +
             (patientDetails?.customerInfo?.firstName !== undefined ? patientDetails.customerInfo.firstName + " " : "") +
             (patientDetails?.customerInfo?.middleName !== undefined ? patientDetails.customerInfo.middleName + " " : "") +
-            (patientDetails?.customerInfo?.lastName !== undefined ? patientDetails.customerInfo.lastName : "")
+            (patientDetails?.customerInfo?.lastName !== undefined ? patientDetails.customerInfo.lastName :patientDetails?.customerInfo?.fullName !== undefined ? patientDetails.customerInfo.fullName : "")
           }        
           </div>
         <div className="text-start text-sm font-medium text-gray-500">UHID:</div>

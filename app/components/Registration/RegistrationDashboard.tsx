@@ -28,7 +28,7 @@ import communicationService from "../../services/communication.service";
 import usersService from "../../services/users.service";
 import sponsorsService from "../../services/sponsors.service";
 import { Combobox } from "@headlessui/react";
-import { MedexRegistrationStatus } from "../../models/MedexOrder";
+import { MedexRegistrationStatus, truncateToFixed } from "../../models/MedexOrder";
 import Fuse from "fuse.js";
 import Handlebars from "handlebars";
 import PatientConsentFormModal from "./PatientConsentFormModal";
@@ -276,7 +276,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         setAltPhoneNumber(schemaData.appUserInfo?.altMobileNumber);
       }
     }
-  },[schemaData]);
+  }, [schemaData]);
 
   let dateValue: any = moment(new Date())?.format("DD/MM/YYYY");
   var birthDate: any;
@@ -517,9 +517,10 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       // communicationService.sendSMS(smsSchema);
       setMedexUID(medexUID);
       settingRoutesAfterRegistration(medexUID);
+      debugger;
       if (router?.query.registrationType === "newBookAppointment") {
         let customerInfo = {
-          appUserDisplayId: schemaPassing?.appUserDisplayId,
+          appUserDisplayId: addUser?.appUserDisplay||schemaPassing?.appUserDisplayId,
           title: schemaPassing?.appUserInfo?.title,
           babyOf: schemaPassing?.appUserInfo.babyOf,
           firstName: schemaPassing?.appUserInfo?.firstName,
@@ -541,6 +542,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             schemaPassing?.appUserInfo?.lastName,
             schemaPassing?.appUserInfo.babyOf
           ),
+          appUserInfo:schemaPassing?.appUserInfo
         };
         let BookAppointment =
           await appointmentScheduler.updateCustomerDataByBookAppointmentId(
@@ -575,6 +577,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             addUser?.appUserInfo?.lastName,
             addUser?.appUserInfo.babyOf
           ),
+          appUserInfo:schemaPassing?.appUserInfo
         };
         let capAppointment =
           await OrdersService.updateCustomerDataByCAPAppointmentId(
@@ -866,12 +869,12 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
   // console.log(loggedInUser, "loggedInUserloggedInUserloggedInUser");
 
   const onSubmit = async (e: any) => {
-    
-      if (alternateNumberValidationMessage.length > 0 || mobileNumberValidationMessage.length > 0) {
-        setAlertMessage("Please validate the invalid fields");
-        setLoading(false);
-        setAlertMessageStatus(true);
-        return;
+
+    if (alternateNumberValidationMessage.length > 0 || mobileNumberValidationMessage.length > 0) {
+      setAlertMessage("Please validate the invalid fields");
+      setLoading(false);
+      setAlertMessageStatus(true);
+      return;
     }
     let toDayEpoch = moment().endOf('day').unix();
     if (generalDetails?.dobInEpoch > toDayEpoch) {
@@ -2089,6 +2092,14 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
             isEmailVerified: false,
           },
         },
+        employerInfo: {
+          employeeId:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employeeId,
+          employerId:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerId,
+          employerName:
+          tempBookAppointmentData?.data?.appointmentDetails?.[0]?.employerInfo?.employerName,
+        },
       };
 
       let dob = patient?.appUserInfo?.dobInEpoch * 1000;
@@ -2922,7 +2933,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     }
 
     let dobDate: DateTime;
-
+    // debugger;
     // Handle DD/MM/YYYY string
     if (typeof dob === "string" && dob.includes("/")) {
       const [day, month, year] = dob.split("/").map(Number);
@@ -2986,7 +2997,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
       resetState("Year(s) should not be more than 15.");
       return;
     }
-
+    // debugger;
     // Set values in state
     setAgeYear(yearAge);
     setAgeMonth(monthAge);
@@ -2994,7 +3005,7 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
 
     const formattedDOB = dobDate.toFormat("dd/MM/yyyy");
     const dobEpoch = Math.floor(dobDate.toSeconds());
-    
+
     dateValue = formattedDOB;
 
     setGeneralDetails({
@@ -3038,18 +3049,31 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
         return;
       }
     }
-
+    // debugger;
     // Save the numeric parts of the age
     setAgeYear(Number(years));
     setAgeMonth(Number(months));
     setAgeDay(Number(days));
 
     // Calculate UTC DOB
-    let dobUTC = DateTime.utc().startOf("day").minus({
+    let dobUTC = DateTime.utc()?.minus({
       years: years ?? 0,
       months: months ?? 0,
-      days: days ?? 0,
+      days: Number(days) ?? 0,
     });
+
+    // let totalDays = 0;
+    // // Duration to calculate: 29 years, 11 months, 29 days
+    // const duration = { years: years, months: months, days: days };
+
+    // // Start from a known reference date (e.g., today or a fixed date)
+    // const start = DateTime.utc().startOf('day'); 
+    // const end = start.plus(duration);
+
+    // // Calculate the difference in total days
+    //  totalDays = end.diff(start, 'days').days;
+
+    // let dobUTC = DateTime.utc().startOf('day').minus({ days: totalDays });
 
     if (!isAnyAgePartProvided) {
       resetDOBState(null); // clear DOB
@@ -3071,23 +3095,23 @@ const RegistrationDashboard = ({ apiSchemaData, setApiSchemaData }: any) => {
     setDobValidation(() => false);
   }
 
-function resetDOBState(message: string | null) {
-  setAgeYear(0);
-  setAgeMonth(0);
-  setAgeDay(0);
-  if (message) {
-    setTitleDatavalue(message);
-    setOpen(true);
+  function resetDOBState(message: string | null) {
+    setAgeYear(0);
+    setAgeMonth(0);
+    setAgeDay(0);
+    if (message) {
+      setTitleDatavalue(message);
+      setOpen(true);
+    }
+    dateValue = null;
+    setGeneralDetails({
+      ...generalDetails,
+      dob: null,
+      dobInEpoch: null,
+      ahllDobInEpoch: null,
+    });
+    setDobValidation(() => true);
   }
-  dateValue = null;
-  setGeneralDetails({
-    ...generalDetails,
-    dob: null,
-    dobInEpoch: null,
-    ahllDobInEpoch: null,
-  });
-  setDobValidation(() => true);
-}
 
 
   function validateBabyAge(
@@ -3930,8 +3954,8 @@ function resetDOBState(message: string | null) {
     // var regex = /^[0-9]*$/
     // let isValid = regex.test(e.target.value);
     // if (isValid === true) {
-      setPhoneNumber(e);
-      setValue('mobileNumber', e);
+    setPhoneNumber(e);
+    setValue('mobileNumber', e);
     // }
     setSchemaData((prevData) => ({ ...prevData, appUserInfo: { ...prevData.appUserInfo, mobileNumber: e } }));
     if (e?.length < 10) {
@@ -3948,9 +3972,9 @@ function resetDOBState(message: string | null) {
     //     : schemaData?.appUserInfo?.mobileNumber
     // );
     // if (isValid === true) {
-      return router?.query?.userPhoneNumber
-        ? router?.query?.userPhoneNumber.includes("+") ? router?.query?.userPhoneNumber : `+91 ${router?.query?.userPhoneNumber}`
-        : schemaData?.appUserInfo?.mobileNumber.includes("+") ? schemaData?.appUserInfo?.mobileNumber : `+91 ${schemaData?.appUserInfo?.mobileNumber}`;
+    return router?.query?.userPhoneNumber
+      ? router?.query?.userPhoneNumber.includes("+") ? router?.query?.userPhoneNumber : `+91 ${router?.query?.userPhoneNumber}`
+      : schemaData?.appUserInfo?.mobileNumber.includes("+") ? schemaData?.appUserInfo?.mobileNumber : `+91 ${schemaData?.appUserInfo?.mobileNumber}`;
     // } else {
     //   getValidUHIDNumber();
     // }
@@ -4287,7 +4311,9 @@ function resetDOBState(message: string | null) {
     }
   };
   const LNameValidation = (e: any) => {
-    const regex = /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
+    // debugger;
+    const regex = /^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$/;
+    // /^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$/;
 
     if (e.target.value === "" || regex.test(e.target.value)) {
       setLNameValidationMessage("");
@@ -4329,11 +4355,11 @@ function resetDOBState(message: string | null) {
   const [key, setKey] = useState(Date.now());
 
   const ValidationFun = () => {
-      ValidationsForDobFeilds();
-      ValidationForPincodeFeilds();
-      ValidationForPermanentPincodeFeild();
-      ValidationForGender();
-      ValidationFunForBabyName();
+    ValidationsForDobFeilds();
+    ValidationForPincodeFeilds();
+    ValidationForPermanentPincodeFeild();
+    ValidationForGender();
+    ValidationFunForBabyName();
   };
   const fetchMore = () => {
     setLastId({
@@ -4608,7 +4634,7 @@ function resetDOBState(message: string | null) {
 
   function validatePhoneNumber(value: string, country: any, type: string): boolean {
     let count: number = [...country.format].reduce((count = 0, currentChar) => {
-        return currentChar === "." ? count + 1 : count;
+      return currentChar === "." ? count + 1 : count;
     }, 0);
     switch (type) {
       case "mobile":
@@ -4619,7 +4645,7 @@ function resetDOBState(message: string | null) {
           setAlternateNumberValidationMessage("");
           return;
         }
-        setAlternateNumberValidationMessage( ((country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true) ? "" : "Alternate Mobile Number is not valid");
+        setAlternateNumberValidationMessage(((country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true) ? "" : "Alternate Mobile Number is not valid");
         return (country.countryCode === "91" || country.countryCode === "1") ? count === value.length : true;
     }
   }
@@ -5017,7 +5043,7 @@ function resetDOBState(message: string | null) {
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                pattern="^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$"
                                 maxLength="50"
                                 name="lastName"
                                 id="lastName"
@@ -5051,14 +5077,15 @@ function resetDOBState(message: string | null) {
                             htmlFor="lastName"
                             className="absolute -top-2 left-2 -mt-px inline-block bg-white px-1 text-xs font-medium text-gray-900"
                           >
-                            Last Name<span className="text-red-700">*</span>
+                            Last Name
+                            {/* <span className="text-red-700">*</span> */}
                           </label>
                           <Controller
                             render={({ field }) => (
                               <input
                                 {...field}
                                 type="text"
-                                pattern="^(?:[A-Za-z]+(?:[\s.']|$))*[A-Za-z]+$"
+                                pattern="^(?:[A-Za-z]+(?:[A-Za-z\s.']*[A-Za-z])?|\.)$"
                                 name="lastName"
                                 maxLength="50"
                                 id="lastName"
@@ -5076,7 +5103,7 @@ function resetDOBState(message: string | null) {
                             )}
                             name="lastName"
                             control={control}
-                            rules={{ required: true }}
+                            rules={{ required: false }}
                           />
                           {
                             <div className="text-red-500 text-xs">
@@ -5134,13 +5161,13 @@ function resetDOBState(message: string | null) {
                                         selected={
                                           generalDetails?.dob
                                             ? DateTime.fromFormat(generalDetails?.dob, "dd/MM/yyyy", { zone: "utc" })
-                                                .startOf("day")
-                                                .toJSDate()
+                                              .startOf("day")
+                                              .toJSDate()
                                             : dateValue
-                                            ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
+                                              ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
                                                 .startOf("day")
                                                 .toJSDate()
-                                            : null
+                                              : null
                                         }
                                         onChange={(date) => {
                                           if (date) {
@@ -5219,13 +5246,13 @@ function resetDOBState(message: string | null) {
                                       selected={
                                         generalDetails?.dob
                                           ? DateTime.fromFormat(generalDetails?.dob, "dd/MM/yyyy", { zone: "utc" })
-                                              .startOf("day")
-                                              .toJSDate()
+                                            .startOf("day")
+                                            .toJSDate()
                                           : dateValue
-                                          ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
+                                            ? DateTime.fromFormat(dateValue, "dd/MM/yyyy", { zone: "utc" })
                                               .startOf("day")
                                               .toJSDate()
-                                          : null
+                                            : null
                                       }
                                       dateFormat="dd/MM/yyyy"
                                       name="dobInEpoch"
@@ -5685,6 +5712,30 @@ function resetDOBState(message: string | null) {
                                 >
                                   Telugu
                                 </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Tamil
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Kannada
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Malayalam
+                                </option>
+                                <option
+                                  value="Telugu"
+                                  style={{ marginLeft: "20px" }}
+                                >
+                                  Marathi
+                                </option>
                               </select>
                             )}
                             name="preferredLanguage"
@@ -5721,9 +5772,9 @@ function resetDOBState(message: string | null) {
                                   //   placeholder="Mobile Number"
                                   //   value={getValidMobileNumber()}
                                   // />
-                                  <PhoneInput {...field} countryCodeEditable={false} isValid={(value, country)=>{
+                                  <PhoneInput {...field} countryCodeEditable={false} isValid={(value, country) => {
                                     return validatePhoneNumber(value, country, "mobile");
-                                }} enableAreaCodes={true} enableSearch={true} autoFormat={true} alwaysDefaultMask={false} id="mobileNumber" required disabled={disabled} disableDropdown={disabled} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={getValidMobileNumber()}  country="in" inputStyle={{width: "inherit", border: "none"}} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} />
+                                  }} enableAreaCodes={true} enableSearch={true} autoFormat={true} alwaysDefaultMask={false} id="mobileNumber" required disabled={disabled} disableDropdown={disabled} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={getValidMobileNumber()} country="in" inputStyle={{ width: "inherit", border: "none" }} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} />
                                 )}
                                 name="mobileNumber"
                                 control={control}
@@ -5746,9 +5797,9 @@ function resetDOBState(message: string | null) {
                                   //   onChange={(e) => phoneNumberHandler(e)}
                                   //   value={phoneNumber}
                                   // />
-                                  <PhoneInput {...field} countryCodeEditable={false} autoFormat={true} enableAreaCodes={true} required id="mobileNumber" isValid={(value, country)=>{
-                                      return validatePhoneNumber(value, country, "mobile");
-                                  }} enableSearch={true} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} required disabled={disabled} placeholder="Mobile Number" country="in" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={phoneNumber?.includes("+") ? phoneNumber : `+91 ${phoneNumber}`} inputStyle={{width: "inherit", border: "none"}} />
+                                  <PhoneInput {...field} countryCodeEditable={false} autoFormat={true} enableAreaCodes={true} required id="mobileNumber" isValid={(value, country) => {
+                                    return validatePhoneNumber(value, country, "mobile");
+                                  }} enableSearch={true} onChange={(value, country, e, formattedValue) => phoneNumberHandler(formattedValue)} required disabled={disabled} placeholder="Mobile Number" country="in" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" value={phoneNumber?.includes("+") ? phoneNumber : `+91 ${phoneNumber}`} inputStyle={{ width: "inherit", border: "none" }} />
                                 )}
                                 name="mobileNumber"
                                 control={control}
@@ -5807,9 +5858,9 @@ function resetDOBState(message: string | null) {
                               //     field.onChange(e.target.value);
                               //   }}
                               // />
-                              <PhoneInput {...field} countryCodeEditable={false} id="altMobileNumber" enableAreaCodes={true} autoFormat={true} isValid={(value, country)=>{
+                              <PhoneInput {...field} countryCodeEditable={false} id="altMobileNumber" enableAreaCodes={true} autoFormat={true} isValid={(value, country) => {
                                 return validatePhoneNumber(value, country, "altMobile");
-                              }} enableSearch={true} country="in" onChange={(value, country, e, formattedValue) => altPhoneNumberHandler(formattedValue)} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" inputStyle={{width: "inherit", border: "none"}} value={altPhoneNumber} />
+                              }} enableSearch={true} country="in" onChange={(value, country, e, formattedValue) => altPhoneNumberHandler(formattedValue)} placeholder="Mobile Number" inputClass="border-0 w-inherit bg-transparent" dropdownClass="border-0 block" inputStyle={{ width: "inherit", border: "none" }} value={altPhoneNumber} />
                             )}
                             name="altMobileNumber"
                             control={control}
@@ -5935,7 +5986,7 @@ function resetDOBState(message: string | null) {
                     </div>
                     <div className="flex flex-col gap-1 w-max">
                       <label className="flex">Communication Mobile Type<span className="text-red-500">*</span></label>
-                      <Radio.Group className="flex" block options={[{label:"Primary", value: "primary"}, { label: "Alternate", value: "alternate" }]} value={communicationMobileType} onChange={(e: any) => {
+                      <Radio.Group className="flex" block options={[{ label: "Primary", value: "primary" }, { label: "Alternate", value: "alternate" }]} value={communicationMobileType} onChange={(e: any) => {
                         setGeneralDetails((prevVal: any) => ({
                           ...prevVal,
                           communicationMobileType: e.target.value
@@ -8906,8 +8957,7 @@ function resetDOBState(message: string | null) {
 
           {isConsentFormRequiredBlock ? (
             <>
-              {(schemaData?.appUserInfo?.firstName &&
-                schemaData?.appUserInfo?.lastName) ||
+              {schemaData?.appUserInfo?.firstName  ||
                 schemaData?.appUserInfo?.title == "Baby." ? (
                 <div className="bg-white px-4 py-5 shadow sm:rounded-lg sm:p-6">
                   <div className="-mb-3">

@@ -758,6 +758,9 @@ function RetailValueTransferBillInfo({
       packageCategory: skuItem?.sku?.packageCategory,
     };
 
+    // below code is commented due to not apply below discount types while doing value tranfer
+    
+    //#region 
     if (apiData?.discountInfo?.planCategory ===
       DiscountApplyingAs.DiscretionaryDiscount && apiData?.discountInfo?.discountStatus !== DiscountStatus?.rejected) {
 
@@ -777,7 +780,8 @@ function RetailValueTransferBillInfo({
       lineItemsSchema.totalAfterDiscount = Number((Number(lineItemsSchema?.totalAfterDiscount) * Number((100 - Number(lineItemsSchema?.discountInfo?.discount)) / 100)));
       lineItemsSchema.customerAmount = Number((Number(lineItemsSchema?.totalAfterDiscount)));
     }
-    
+    //#endregion
+
     lineItemsSchema.taxAmounts = taxAmounts;
     lineItemsSchema.taxGroup = taxGroup;
     valueTransferTableData.push(lineItemsSchema);

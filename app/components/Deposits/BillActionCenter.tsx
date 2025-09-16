@@ -231,6 +231,10 @@ const BillActionCenter = ({
 
       }
     }
+    const updateTransactionKey: any = await depositservice
+      .updateTransactionKey(depositId);
+    ApiData.depositTransactionKey = updateTransactionKey?.data?.depositData?.depositTransactionKey;
+
     let approvalLog = {
       sourceId: ApiData?.depositId,
       approvalType: ApprovalType?.DEPOSIT_APPROVAL,
@@ -482,7 +486,7 @@ const BillActionCenter = ({
       {/******************* View Log Model Starts From ReUsable modal Component*********************/}
       <div className="overflow-y-scroll scrollbar-hide">
         <div className="w-full">
-          <div className="justify-between p-2 m-2 shadow-md rounded-md flex items-center">
+          <div className="justify-between p-2 mx-2 my-1 shadow-md border bg-blue-50 border-blue-100 rounded-md flex items-center">
             <div className="flex items-center gap-2">
               <Breadcrumb>
                 <Breadcrumb.Item key={"home"}>
@@ -527,7 +531,7 @@ const BillActionCenter = ({
                   {" "}
                   Deposit No.
                 </dt>
-                <dd className="mt-1 mr-4 text-base font-semibold text-gray-900 inline-flex">
+                <dd className="text-md font-semibold text-gray-900 inline-flex m-0 italic">
                   <a>
                     {ApiData?.depositDisplayId ? ApiData?.depositDisplayId : "--"}
                   </a>
@@ -535,7 +539,7 @@ const BillActionCenter = ({
               </div>
             ) : null}
             {ApiData?.changelog?.length > 0 ? (
-              <Button onClick={() => setShowModal(true)} type="text" style={{ textDecoration: "underline" }} className="text-blue-500 font-semibold italic text-underline m-0 p-0">View Log</Button>
+              <Button onClick={() => setShowModal(true)} type="text" id="viewLogBtn" className="text-blue-500 font-semibold italic text-underline m-0 p-0">View Log</Button>
             ) : null}
 
             <div className="flex items-center gap-2">
@@ -543,7 +547,7 @@ const BillActionCenter = ({
                 !hidecancel &&
                 (ApiData?.depositStatus === DepositStatus.DEPOSITED || ApiData?.depositStatus === DepositStatus.CONVERTED || ApiData?.depositStatus === DepositStatus.PARTIALLY_CONVERTED) && ApiData?.availableAmount > 0 ? (
                 oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsConvertToOrderEnable ?
-                  <Button disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true ||!facilityInfo} onClick={() => updateDepositToOrder()} className="bg-green-700 border-green-700 h-8 text-white font-semibold rounded-md">Convert To Order</Button>
+                  <Button disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} onClick={() => updateDepositToOrder()} className="bg-green-700 border-green-700 h-8 text-white font-semibold rounded-md">Convert To Order</Button>
                   : null
               ) : null}
               {loading ? (
@@ -567,13 +571,13 @@ const BillActionCenter = ({
                           min={0}
                           value={partialAmount}
                           placeholder="Enter Deposit Amount: "
-                          className="m-2 w-48 rounded-md h-8"
+                          className="mx-2 w-48 rounded-md h-8"
                           onChange={(e) => {
                             partialAmountChange(e);
                           }}
                         />
                         {disableCheckoutBtn == false && oneHubUserPreferences?.preferenceInfo.deposits.isDepositsActionsEnable.config.isDepositsCheckoutEnable ?
-                        <Button onClick={callingCheckout} disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo} className="bg-blue-700 rounded-md border-blue-700 text-white">Checkout</Button>
+                          <Button onClick={callingCheckout} disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} className="bg-blue-700 rounded-md border-blue-700 text-white">Checkout</Button>
                           : null}
                       </div>
                     ) : null}
@@ -586,18 +590,18 @@ const BillActionCenter = ({
                   !hidecancel ? (
                   (ApiData?.convertedInfo?.length > 0 && tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE) ? null :
                     oneHubUserPreferences?.preferenceInfo?.deposits?.isDepositsActionsEnable?.config?.isDepositsCancelEnable ?
-                    <Button onClick={cancelbillHandler} disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo} className="text-white bg-red-500 h-8 rounded-md border-red-500">Cancel</Button>
+                      <Button onClick={cancelbillHandler} disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} className="text-white bg-red-500 h-8 rounded-md border-red-500">Cancel</Button>
                       : null
                 ) : null}
                 {/* {console.log(ApiData, "setHideCancelsetHideCancel")} */}
 
 
                 {oneHubUserPreferences?.preferenceInfo?.approvals?.config?.isApprovalResetEnable && (hidecancel || ApiData?.depositStatus === DepositStatus.CANCELLATION_IN_PROGRESS) ? (
-                  <Button disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo} onClick={() => approvalReset()} className="text-red-500 text-md font-semibold rounded-md border-red-500 shadow-md bg-transparent hover:border-red-500">Reset</Button>
+                  <Button disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} onClick={() => approvalReset()} className="text-red-500 text-md font-semibold rounded-md border-red-500 shadow-md bg-transparent hover:border-red-500">Reset</Button>
                 ) : null}
 
                 {hidecancel && (
-                  <Button className="text-blue-500 border-blue-500 text-md font-semibold shadow-md rounded-md" disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true||!facilityInfo} onClick={(e) => ReviewButtonHandler()}>Review</Button>
+                  <Button className="text-blue-500 border-blue-500 text-md font-semibold shadow-md rounded-md" disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || !facilityInfo} onClick={(e) => ReviewButtonHandler()}>Review</Button>
                 )}
                 {ApiData?.depositStatus === DepositStatus?.CANCELLED ? (
                   <Button className="text-white bg-blue-700 border-blue-700 rounded-md" onClick={(e) => openCreditNoteHandler()}>Refund Receipt</Button>

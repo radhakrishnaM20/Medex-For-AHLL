@@ -27,7 +27,7 @@ const VisitDetails = ({
   setDiscountInfo,
   discountInfo, selectedAgreement
 }: any) => {
-  console.log(`apiSchemaData==>`,apiSchemaData)
+  console.log(`apiSchemaData==>`, apiSchemaData)
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
   const [getVisitType, setGetVisitType] = useState("");
   const [rateCardIds, setRateCardIds] = useState();
@@ -52,7 +52,7 @@ const VisitDetails = ({
   const [alertMessageStatusForDisocunt, setAlertMessageStatusForDisocunt] =
     useState(false);
 
-  const selectReview = async() => {
+  const selectReview = async () => {
     setDisableButton(() => true);
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
@@ -99,7 +99,7 @@ const VisitDetails = ({
           planId: "",
           planName: "",
           planCategory: "",
-          discountRules:[]
+          discountRules: []
         };
         tempDiscountInfo.isApprovalRequired =
           planInfo?.data?.discountPlan?.isApprovalRequired;
@@ -114,9 +114,9 @@ const VisitDetails = ({
         } else {
           tempDiscountInfo.discountStatus = DiscountStatus.canProceed;
         }
-  
-        setApiSchemaData((apiData:any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
-        
+
+        setApiSchemaData((apiData: any) => ({ ...apiData, discountInfo: tempDiscountInfo }));
+
         setDiscountInfo({ ...planInfo?.data?.discountPlan });
       }
 
@@ -129,7 +129,7 @@ const VisitDetails = ({
 
   };
 
-  const selectNew = async() => {
+  const selectNew = async () => {
     setOpen(false);
     if (doctorSourcefrom === "newBookAppointment") {
       let tempItem: any = { ...consultationDoctorData };
@@ -161,9 +161,9 @@ const VisitDetails = ({
         departmentName: consultationData?.sku?.departmentInfo?.departmentName
       }
       setSelectedDoctorDetails(tempItem);
-      if(addtoRetail){
+      if (addtoRetail) {
         onItemSelected(tempItem);
-      }else{
+      } else {
         packageItemSelection(tempItem);
       }
     }
@@ -231,7 +231,7 @@ const VisitDetails = ({
         console.log(error)
       }
     }
-   
+    // debugger;
     let discountApplicableInfo = {
       isDiscountApplicable: items?.sku?.isDiscountApplicable
         ? items?.sku?.isDiscountApplicable
@@ -303,7 +303,7 @@ const VisitDetails = ({
           facilityId: loggedInUser?.decodedTokenInfo?.facility?.facilityId,
           facilityName:
             loggedInUser?.decodedTokenInfo?.facility?.facilityName,
-            facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
+          facilityDisplayId: loggedInUser?.decodedTokenInfo?.facility?.facilityDisplayId,
         };
       const chargeHeadInfo = {
         chargeHeadId: items?.sku?.chargeHeadInfo?.chargeHeadId ? items?.sku?.chargeHeadInfo?.chargeHeadId : items?.chargeHeadInfo?.chargeHeadId,
@@ -618,16 +618,16 @@ const VisitDetails = ({
         //   updatedItem?.sku?.isDiscountApplicable &&
         //   updatedItem?.sku?.discountPercent >= 0
         // ) {
-          presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
-          presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
-          presentItem.priceAfterDiscount =
-            (presentItem.unitPrice * presentItem.quantity) -
-            ((presentItem.unitPrice *
-              presentItem.quantity *
-              discount?.discountInfo?.discountValue) /
-              100);
-          presentItem.totalAfterDiscount =
-            presentItem?.priceAfterDiscount + presentItem?.taxAmount;
+        presentItem.discountInfo.discountType = DiscountType.PERCENTAGE;
+        presentItem.discountInfo.discount = discount?.discountInfo?.discountValue;
+        presentItem.priceAfterDiscount =
+          (presentItem.unitPrice * presentItem.quantity) -
+          ((presentItem.unitPrice *
+            presentItem.quantity *
+            discount?.discountInfo?.discountValue) /
+            100);
+        presentItem.totalAfterDiscount =
+          presentItem?.priceAfterDiscount + presentItem?.taxAmount;
 
         // }
 
@@ -767,7 +767,7 @@ const VisitDetails = ({
     // console.log(discountPlanInfo, lineItems, "input data while applying disc plan")
     let tempTableItemData = [...lineItems];
     setTableItemData([...lineItems]);
-    if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount&& discountPlanInfo?.planCategory !== DiscountApplyingAs?.ServiceWise_Discount) {
+    if (discountPlanInfo?.planId !== undefined && discountPlanInfo?.planCategory !== DiscountApplyingAs?.DiscretionaryDiscount && discountPlanInfo?.planCategory !== DiscountApplyingAs?.ServiceWise_Discount) {
       for (const lineItem of tempTableItemData) {
         if (lineItem?.discountInfo?.isDiscountApplicable === true) {
           const { discountType, discountValue, discountRule }: any = await getDiscounntValue(
@@ -837,7 +837,7 @@ const VisitDetails = ({
         if (!priceOfItemLessThanDiscount) {
           let tempDiscInfo: any = {
             planId: discountPlanInfo?.planId,
-            planCategory: discountPlanInfo?.planCategory?discountPlanInfo?.planCategory:discountPlanInfo?.planName,
+            planCategory: discountPlanInfo?.planCategory ? discountPlanInfo?.planCategory : discountPlanInfo?.planName,
             planName: discountPlanInfo?.planName,
             isApprovalRequired: discountPlanInfo?.isApprovalRequired,
             isDocumentsRequired: discountPlanInfo?.isDocumentsRequired,
@@ -974,19 +974,19 @@ const VisitDetails = ({
                       </td>
                       <td className="text-sm  text-gray-900 font-light px-6 py-4 whitespace-nowrap">
                         ₹{
-                        selectedAgreement?.cntRateCards?.length > 0
-                        ? selectedAgreement?.cntRateCards?.map((objRates: any) => {
-                          
-                          if (objRates?.doctorRateCardId === selectedDoctorDetails?.rateCardId) {
-                            if (objRates?.appliedType === 'increment' && objRates?.appliedValue) {
-                              return (Number(selectedDoctorDetails?.reviewVisitTariff) + (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
-                            } else if (objRates?.appliedType === 'decrement' && objRates?.appliedValue) {
-                              return (Number(selectedDoctorDetails?.reviewVisitTariff) - (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
-                            }
-                          }
-                          return Number(selectedDoctorDetails?.reviewVisitTariff).toFixed(2);
-                        })[0]
-                        : (Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)
+                          selectedAgreement?.cntRateCards?.length > 0
+                            ? selectedAgreement?.cntRateCards?.map((objRates: any) => {
+
+                              if (objRates?.doctorRateCardId === selectedDoctorDetails?.rateCardId) {
+                                if (objRates?.appliedType === 'increment' && objRates?.appliedValue) {
+                                  return (Number(selectedDoctorDetails?.reviewVisitTariff) + (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
+                                } else if (objRates?.appliedType === 'decrement' && objRates?.appliedValue) {
+                                  return (Number(selectedDoctorDetails?.reviewVisitTariff) - (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.reviewVisitTariff))).toFixed(2);
+                                }
+                              }
+                              return Number(selectedDoctorDetails?.reviewVisitTariff).toFixed(2);
+                            })[0]
+                            : (Number(selectedDoctorDetails?.reviewVisitTariff) || 0).toFixed(2)
                         }
                       </td>
                     </tr>
@@ -1092,7 +1092,7 @@ const VisitDetails = ({
                           ₹{
                             selectedAgreement?.cntRateCards?.length > 0
                               ? selectedAgreement?.cntRateCards?.map((objRates: any) => {
-                                
+
                                 if (objRates?.doctorRateCardId === selectedDoctorDetails?.rateCardId) {
                                   if (objRates?.appliedType === 'increment' && objRates?.appliedValue) {
                                     return (Number(selectedDoctorDetails?.newVisitTariff) + (Number(objRates?.appliedValue) / 100 * Number(selectedDoctorDetails?.newVisitTariff))).toFixed(2);

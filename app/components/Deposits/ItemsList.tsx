@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { MedexOrderStatus, MedexOrderType } from "../../models/MedexOrder";
+import { MedexOrderStatus, MedexOrderType, truncateToFixed } from "../../models/MedexOrder";
 import DepositPackageSlider from "./DepositPackageSlider";
 import { DepositStatus } from "../../models/MedexOrder";
 import iamService from "../../services/iam.service";
@@ -64,9 +64,9 @@ const ItemsList = ({
     if (itemId === tableItemData[idx].itemId) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
       tableItemData[idx].price =
-        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity));
       tableItemData[idx].netValue =
-        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity));
       getTaxData();
     }
     setTableItemData([...tableItemData]);
@@ -74,9 +74,9 @@ const ItemsList = ({
     if (itemId === selectedOrderItems[idx].itemId) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity + 1;
       selectedOrderItems[idx].price =
-        Number(Number(selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
+        Number(Number(selectedOrderItems[idx].unitPrice * tableItemData[idx].quantity));
       selectedOrderItems[idx].netValue =
-        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity));
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -86,9 +86,9 @@ const ItemsList = ({
     if (tableItemData[idx].quantity > 1) {
       tableItemData[idx].quantity = tableItemData[idx]?.quantity - 1;
       tableItemData[idx].price =
-        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity));
       tableItemData[idx].netValue =
-        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity)?.toFixed(2));
+        Number(Number(tableItemData[idx].unitPrice * tableItemData[idx].quantity));
       getTaxData();
     }
     setTableItemData([...tableItemData]);
@@ -96,9 +96,9 @@ const ItemsList = ({
     if (selectedOrderItems[idx].quantity > 1) {
       selectedOrderItems[idx].quantity = selectedOrderItems[idx]?.quantity - 1;
       selectedOrderItems[idx].price =
-        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity));
       selectedOrderItems[idx].netValue =
-        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity)?.toFixed(2));
+        Number(Number(selectedOrderItems[idx].unitPrice * selectedOrderItems[idx].quantity));
       getTaxData();
     }
     setSelectedOrderItems([...selectedOrderItems]);
@@ -122,14 +122,16 @@ const ItemsList = ({
     }
   };
   const getTaxData = async () => {
+
     if (tableItemData?.length > 0) {
       let tempTableItemData = [...tableItemData];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
 
       tempTableItemData?.map((data: any) => {
+        // debugger;
         const { taxAmount, taxGroup } = getTaxAmount(data, taxGroups);
-        data.taxAmount = Number(taxAmount?.toFixed(2));
-        data.netValue = data.price + Number(taxAmount?.toFixed(2));
+        data.taxAmount = Number(taxAmount);
+        data.netValue = data.price + Number(taxAmount);
         data.taxGroup = taxGroup;
 
         //#region
@@ -166,7 +168,7 @@ const ItemsList = ({
       });
       setTableItemData(() => tempTableItemData);
     }
-
+    // debugger;
     if (selectedOrderItems?.length > 0) {
       let tempTableItemData = [...selectedOrderItems];
       const taxGroups = (await iamService.getTaxGroups())?.data?.taxGroups;
@@ -237,11 +239,11 @@ const ItemsList = ({
             );
           },
             0);
-        //  console.log(tableItemData,"tableItemDatatableItemDatatableItemData");
+          //  console.log(tableItemData,"tableItemDatatableItemDatatableItemData");
           (lineItemSchemaFormat.rateCardInfo =
             tableItemData?.[j]?.rateCardInfo),
             lineItemSchemaFormat.itemDisplayId = tableItemData?.[j]?.itemDisplayId;
-              (lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId),
+          (lineItemSchemaFormat.itemId = tableItemData?.[j]?.itemId),
             (lineItemSchemaFormat.itemName = tableItemData?.[j]?.itemName),
             (lineItemSchemaFormat.itemCode = tableItemData?.[j]?.itemCode),
             (lineItemSchemaFormat.itemDescription =
@@ -271,7 +273,7 @@ const ItemsList = ({
             (lineItemSchemaFormat.unitPrice = tableItemData?.[j]?.unitPrice),
             (lineItemSchemaFormat.quantity = tableItemData?.[j]?.quantity),
             (lineItemSchemaFormat.price = (
-              Number(tableItemData?.[j]?.price.toFixed(2)) /
+              Number(tableItemData?.[j]?.price) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.group = tableItemData?.[j]?.group),
@@ -288,20 +290,20 @@ const ItemsList = ({
             (lineItemSchemaFormat.sponsorshipAmount =
               tableItemData?.[j]?.sponsorshipAmount),
             (lineItemSchemaFormat.taxAmount = (
-              Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
+              Number(tableItemData?.[j]?.taxAmount) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxAfterDiscount = (
-              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount?.toFixed(2)) /
+              tableItemData?.[j]?.taxAmount ? Number(tableItemData?.[j]?.taxAmount) /
                 Number(tableItemData?.[j]?.quantity) : 0
             )),
             (lineItemSchemaFormat.netValue = (
-              Number(tableItemData?.[j]?.netValue.toFixed(2)) /
+              Number(tableItemData?.[j]?.netValue) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.taxGroup = tableItemData?.[j]?.taxGroup),
             (lineItemSchemaFormat.totalAfterDiscount = (
-              Number(tableItemData?.[j]?.netValue.toFixed(2)) /
+              Number(tableItemData?.[j]?.netValue) /
               Number(tableItemData?.[j]?.quantity)
             )),
             (lineItemSchemaFormat.consumedQuantity = ApiData?.convertedInfo
@@ -313,7 +315,7 @@ const ItemsList = ({
 
           selectedOrderItems.push(lineItemSchemaFormat);
         }
-      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[j]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
+      } else if (tableItemData?.[j]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[j]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) {
         const objExist = selectedOrderItems?.filter((items: any) =>
           tableItemData?.some(
             (itemData: any) => items?.itemId === itemData?.skuId
@@ -356,7 +358,7 @@ const ItemsList = ({
 
             schemaObject.rateCardInfo = obj?.rateCardInfo;
             schemaObject.itemId = obj?.skuId;
-            schemaObject.itemDisplayId = obj?.itemDisplayId;
+            schemaObject.itemDisplayId = obj?.skuDisplayId;
             schemaObject.itemName = obj?.skuName;
             schemaObject.itemCode = obj?.skuCode;
             schemaObject.itemDescription = obj?.skuDescription;
@@ -377,7 +379,7 @@ const ItemsList = ({
             schemaObject.inclusions = obj?.inclusions;
             schemaObject.unitPrice = obj?.skuPrice;
             schemaObject.quantity = obj?.skuQuantity;
-            schemaObject.price = (Number(obj?.skuPrice.toFixed(2)));
+            schemaObject.price = (Number(obj?.skuPrice));
             schemaObject.group = obj?.skuGroup;
             schemaObject.subGroup = obj?.skuSubGroup;
             schemaObject.chargeHeadInfo = obj?.chargeHeadInfo;
@@ -392,9 +394,9 @@ const ItemsList = ({
             schemaObject.sponsorshipAmount = obj?.sponsorshipAmount;
             schemaObject.taxAmount = 0; //(Number(obj?.taxAmount?.toFixed(2)));
             schemaObject.taxAfterDiscount = 0; //obj?.taxAmount ? (Number(obj?.taxAmount.toFixed(2))) : 0;
-            schemaObject.netValue = Number(Number(obj?.skuPrice?.toFixed(2)));
+            schemaObject.netValue = Number(Number(obj?.skuPrice));
             schemaObject.taxGroup = obj?.taxGroup;
-            schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice.toFixed(2)));
+            schemaObject.totalAfterDiscount = Number(Number(obj?.skuPrice));
             schemaObject.consumedQuantity = ApiData?.convertedInfo
               ? objConsumedQty
               : obj?.consumedQuantity;
@@ -422,7 +424,7 @@ const ItemsList = ({
     const taxGroup = taxGroups.find(
       (group: any) => group?.taxGroupId === contest?.taxGroup?.taxGroupId
     );
-
+    // debugger;
     let totalTaxPer = 0;
     taxGroup?.taxes?.forEach(
       (tax: any) => (totalTaxPer = totalTaxPer + tax?.taxPercentage)
@@ -461,7 +463,7 @@ const ItemsList = ({
   };
 
   const AddConvertToOrder = async (idx: any, content: any, e: any) => {
-
+    // debugger;
     // console.log(content, "contentcontentcontent");
     if (e.target.checked) {
       let parametersInfo: any = [];
@@ -512,7 +514,7 @@ const ItemsList = ({
         sacNumber: content?.sacNumber,
 
         quantity: 1,
-        price: (Number(content?.price.toFixed(2))),
+        price: (Number(content?.price)),
 
         group: content?.group,
         subGroup: content?.subGroup,
@@ -524,14 +526,14 @@ const ItemsList = ({
         remarks: content?.remarks,
         sponsorshipAmount: content?.sponsorshipAmount,
 
-        taxAmount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
+        taxAmount: content?.taxAmount ? (Number(content?.taxAmount)) : 0,
 
-        taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount.toFixed(2))) : 0,
+        taxAfterDiscount: content?.taxAmount ? (Number(content?.taxAmount)) : 0,
 
-        netValue: (Number(content?.netValue.toFixed(2))),
+        netValue: (Number(content?.netValue)),
 
         taxGroup: content?.taxGroup,
-        totalAfterDiscount: (Number(content?.netValue.toFixed(2))),
+        totalAfterDiscount: (Number(content?.netValue)),
         chargeHeadInfo: content?.chargeHeadInfo,
       };
 
@@ -546,6 +548,8 @@ const ItemsList = ({
     setConvertToOrder([...convertToOrder]);
   };
 
+  console.log(tableItemData, "tableItemDatatableItemDatatableItemData");
+
   const onItemRemove = async (idx: any, contest: any, e: any) => {
     var objConfirm = confirm("Are you sure want to delete it....?");
     if (objConfirm) {
@@ -557,7 +561,7 @@ const ItemsList = ({
 
   const itemId = localStorage?.getItem("itemId")
 
-  const routeFun = (depositId:any) => {
+  const routeFun = (depositId: any) => {
     window.open(`/print/depositServicePrint?depositId=${depositId}&&authToken=${localStorage.getItem("exchangeToken")}`)
   }
 
@@ -610,6 +614,12 @@ const ItemsList = ({
                       className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
                     >
                       SKU Code
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-2 py-3 text-center text-xs font-medium text-gray-600  tracking-wider"
+                    >
+                      RateCard Name
                     </th>
                     <th
                       scope="col"
@@ -701,11 +711,6 @@ const ItemsList = ({
                           <td className=" px-6 py-4 text-center  text-sm text-gray-500">
                             {idx + 1}
                           </td>
-                          {ApiData?.orderType === MedexOrderType?.RETAIL ? (
-                            <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                              {contest?.rateCardName}
-                            </td>
-                          ) : null}
 
                           <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             <div>
@@ -724,6 +729,9 @@ const ItemsList = ({
 
                           <td className="px-2 py-4 w-96 break-words text-center text-sm text-gray-500">
                             {contest?.itemCode}
+                          </td>
+                          <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
+                            {contest?.rateCardInfo?.rateCardName}
                           </td>
 
                           <td className="px-2 py-4  text-center whitespace-nowrap text-sm text-gray-500">
@@ -787,9 +795,12 @@ const ItemsList = ({
                           <td className="px-4 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                             <div className=" flex">
                               {
+                                truncateToFixed(Number(contest?.taxAmount), 2)
+                              }
+                              {/* {
                                 contest?.taxAmount ? isFloat(contest?.taxAmount)
                                   ? contest?.taxAmount
-                                  : contest?.taxAmount + '.00' : "0.00"}
+                                  : contest?.taxAmount + '.00' : "0.00"} */}
                               <div
                                 className="relative before:z-10 before:absolute before:left-1/2 before:-top-3 before:w-max before:max-w-xs before:-translate-x-1/2 before:-translate-y-full before:rounded-lg before:bg-gray-700 before:px-2 before:py-1.5 before:text-white before:invisible before:content-[attr(data-tip)] after:z-10 after:absolute after:left-1/2 after:-top-3 after:h-0 after:w-0 after:-translate-x-1/2 after:border-8 after:border-t-gray-700 after:border-l-transparent after:border-b-transparent after:border-r-transparent after:invisible hover:before:visible hover:after:visible"
                                 data-tip="Open Tax"
@@ -816,10 +827,13 @@ const ItemsList = ({
                             </div>
                           </td>
                           <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
-                            {contest?.netValue ?
+
+                            {
+                              truncateToFixed(Number(contest?.netValue), 2)
+                            } {/* {contest?.netValue ?
                               isFloat(contest?.netValue)
                                 ? contest?.netValue
-                                : contest?.netValue + '.00' : "0.00"}
+                                : contest?.netValue + '.00' : "0.00"} */}
                           </td>
                           {ApiData?.paidAmount > 0 ? null : (
                             <>
@@ -1021,7 +1035,7 @@ const ItemsList = ({
                                 </td>
                                 <td className="px-2 py-4 text-center whitespace-nowrap text-sm text-gray-500">
                                   {(Number(contest?.quantity) - Number(contest?.consumedQuantity) === 0) ? 'Service(s) Used' : (
-                                    ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE ||tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
+                                    ((tableItemData?.[0]?.itemType === Sku_Type?.PACKAGE || tableItemData?.[0]?.itemType === Sku_Type?.PROHEALTH_PACKAGE) && tableItemData?.[0]?.packageCategory !== Sku_Category?.MULTI_VISIT_PACKAGE) ? '---' :
                                       <input
                                         type="checkbox"
                                         disabled={(ApiData?.availableAmount < contest?.netValue || ApiData?.paidAmount === 0 || hidecancel === true) ? true : false}
@@ -1038,21 +1052,21 @@ const ItemsList = ({
                         ) : (
                           <tr>
                             <td
-                        colSpan={100} // Ensures it spans the full table width
-                        className="px-5 py-5 h-20 text-center text-md font-semibold text-gray-800"
-                      >
-                        <div className="flex flex-col items-center justify-center my-4">
-                          <img
-                            src="/icons/emptystate.svg"
-                            alt="Empty Icon"
-                            width={100}
-                            height={100}
-                          />
-                          <span className="font-semibold mt-2 text-gray-900">
-                            No Items Added
-                          </span>
-                        </div>
-                      </td>
+                              colSpan={100} // Ensures it spans the full table width
+                              className="px-5 py-5 h-20 text-center text-md font-semibold text-gray-800"
+                            >
+                              <div className="flex flex-col items-center justify-center my-4">
+                                <img
+                                  src="/icons/emptystate.svg"
+                                  alt="Empty Icon"
+                                  width={100}
+                                  height={100}
+                                />
+                                <span className="font-semibold mt-2 text-gray-900">
+                                  No Items Added
+                                </span>
+                              </div>
+                            </td>
                           </tr>
                         )}
                       </tbody>
@@ -1061,16 +1075,16 @@ const ItemsList = ({
                 </div>
               </div>
             </> : <><div className="flex flex-col items-center justify-center my-4">
-            <img
-              src="/icons/emptystate.svg"
-              alt="Empty Icon"
-              width={100}
-              height={100}
-            />
-            <span className="font-semibold mt-2 text-gray-900">
-              No Items Added
-            </span>
-          </div></>
+              <img
+                src="/icons/emptystate.svg"
+                alt="Empty Icon"
+                width={100}
+                height={100}
+              />
+              <span className="font-semibold mt-2 text-gray-900">
+                No Items Added
+              </span>
+            </div></>
           ) : <></>
 
 

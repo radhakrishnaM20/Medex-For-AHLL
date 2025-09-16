@@ -12,6 +12,8 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
     }
   }, [customerDetails?.customerInfo]);
 
+  console.log(customerDetails?.customerInfo,"customerDetails?.customerInfocustomerDetails?.customerInfo");
+
   const getAgeFromEpoch = (dob: any) => {
     var currentDate = new Date(dob);
     if (dob == null || dob == "") {
@@ -49,7 +51,6 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
       return age;
     }
   };
-
   function renderCustomerStatus() {
     return (
       <div className="flex items-start gap-1">
@@ -62,7 +63,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
               title={feedbackType?.id}
             >
               <img
-                className="h-auto w-auto"
+                className="h-6 w-max"
                 src={feedbackType?.src}
                 alt="Feedback"
               />
@@ -75,7 +76,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           ?.isCustomerInternational && (
           <Tooltip placement="right" title="International">
             <img
-              className="h-auto w-auto px-1"
+              className="h-6 w-max px-1"
               src="/customerType/international.png"
               alt="International"
             />
@@ -85,7 +86,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           ?.isCustomerDomestic && (
           <Tooltip placement="right" title="Domestic">
             <img
-              className="h-auto w-auto px-1"
+              className="h-6 w-max"
               src="/customerType/domestic.png"
               alt="Domestic"
             />
@@ -96,11 +97,7 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
         {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
           ?.isCustomerMlc && (
           <Tooltip placement="right" title="MLC">
-            <img
-              className="h-auto w-auto px-1"
-              src="/customerType/mlc.png"
-              alt="MLC"
-            />
+            <img className="h-6 w-max" src="/customerType/mlc.png" alt="MLC" />
           </Tooltip>
         )}
 
@@ -108,16 +105,14 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
         {customerDetails?.customerInfo?.appUserInfo?.identificationDetails
           ?.isCustomerVip && (
           <Tooltip placement="right" title="VIP">
-            <img
-              className="h-8 w-auto px-1"
-              src="/customerType/vip.png"
-              alt="VIP"
-            />
+            <img className="h-6 w-max" src="/customerType/vip.png" alt="VIP" />
           </Tooltip>
         )}
       </div>
     );
   }
+
+  console.log(customerDetails?.customerInfo?.appUserInfo?.dob);
 
   return (
     <>
@@ -127,26 +122,38 @@ const BillCustomerInfo = ({ customerDetails }: any) => {
           label="Customer Name"
         >
           <div className="flex items-center justify-center gap-1">
-          <span className="w-full">{customerDetails?.customerInfo?.fullName}</span>{renderCustomerStatus()}
+            <span className="w-max">
+              {customerDetails?.customerInfo?.fullName}
+            </span>
+            {renderCustomerStatus()}
           </div>
         </Descriptions.Item>
         <Descriptions.Item
           className="text-gray-700 font-semibold"
           label="Age/ Gender"
         >
-          {customerDetails?.customerInfo?.appUserInfo?.dob
-            ? calculateAgeByDOB(customerDetails?.customerInfo?.appUserInfo?.dob)
-            : dobInEpochToAge(customerDetails?.customerInfo?.dobInEpoch)}
+          {customerDetails?.customerInfo?.dobInEpoch
+            ? calculateAgeByDOB(customerDetails?.customerInfo?.dobInEpoch)
+            : dobInEpochToAge(customerDetails?.customerInfo?.dob)}
           /&nbsp;
           {customerDetails?.customerInfo?.gender}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Mobile Number">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Mobile Number"
+        >
           {customerDetails?.customerInfo?.phone}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Email ID">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Email ID"
+        >
           {customerDetails?.customerInfo?.email}
         </Descriptions.Item>
-        <Descriptions.Item className="text-gray-700 font-semibold" label="Address">
+        <Descriptions.Item
+          className="text-gray-700 font-semibold"
+          label="Address"
+        >
           {customerDetails?.customerInfo?.address}
         </Descriptions.Item>
       </Descriptions>

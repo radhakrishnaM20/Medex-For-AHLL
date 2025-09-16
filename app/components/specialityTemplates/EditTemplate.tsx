@@ -114,10 +114,12 @@ export default function EditTemplate({
             <label className="ml-1 block text-secondary-700 text-sm font-bold mb-2">
               Select Facility/Facilities
             </label>
+            {/* facilities are disabled due to they are changing the facility after mapping template to test after that they are removing the facility and saying that templates are vanishing */}
             <Select 
               options={facilityList.map((item: any) => { return { label: item.facilityName, value: item.facilityId } })}
               className="w-60"
-              mode="multiple"
+              mode="multiple" 
+              disabled="true"
               showSearch
               optionFilterProp="children"
               filterOption={(input, option: any) => (option?.label.toLowerCase() ?? '').includes(input.toLowerCase())}

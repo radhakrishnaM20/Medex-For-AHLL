@@ -3,7 +3,7 @@ import { Sku_Category, Sku_Type } from "../../models/MedexSku";
 import Modal from "../Billing/Modal";
 import TransactionHistory from "../Billing/TransactionHistory";
 import { useRouter } from "next/router";
-import { DepositStatus } from "../../models/MedexOrder";
+import { DepositStatus, truncateToFixed } from "../../models/MedexOrder";
 export default function BillTotal({
   apiSchemaData,
   setApiSchemaData,
@@ -25,7 +25,7 @@ export default function BillTotal({
       ...apiSchemaData, customerToPay: (Number(tableItemData?.[0]?.netValue)),
       totalAfterDiscount: (Number(tableItemData?.[0]?.netValue)), deposistTotalDueAmount: (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), totalAmount: (Number(tableItemData?.[0]?.netValue))
     }))
-    setpartialAmount(() => (Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)))
+    setpartialAmount(() => truncateToFixed((Number(tableItemData?.[0]?.netValue) - Number(apiSchemaData?.paidAmount)), 2))
   }, [tableItemData?.length, tableItemData?.[0]?.netValue])
 
 
@@ -47,11 +47,13 @@ export default function BillTotal({
                 <span className="mr-2 text-sm font-medium text-gray-500">
                   INR
                 </span>
-                {tableItemData?.[0]?.netValue ?
+
+                {tableItemData?.[0]?.netValue > 0 ? truncateToFixed(Number(tableItemData?.[0]?.netValue), 2) : '0.00'}
+                {/* {tableItemData?.[0]?.netValue ?
                   isFloat(tableItemData?.[0]?.netValue)
                     ? Number(tableItemData?.[0]?.netValue?.toFixed(2))
                     : tableItemData?.[0]?.netValue + '.00' : '0.00'
-                }
+                } */}
               </div>
             </dd>
           </div>
@@ -152,10 +154,12 @@ export default function BillTotal({
                   INR
                 </span>
                 {apiSchemaData?.depositStatus === DepositStatus?.CANCELLED ? '0.00' :
-                  apiSchemaData?.totalAmount ?
-                    isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
-                      ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
-                      : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"}
+                  apiSchemaData?.totalAmount ? truncateToFixed(Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount)), 2) : "0.00"
+                  // apiSchemaData?.totalAmount ?
+                  //   isFloat(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))
+                  //     ? Number(apiSchemaData?.totalAmount - (apiSchemaData?.paidAmount))?.toFixed(2)
+                  //     : (apiSchemaData?.totalAmount - Number(apiSchemaData?.paidAmount)) + '.00' : "0.00"
+                }
               </div>
             </dd>
           </div>

@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, memo } from "react";
 import { Select, Spin } from "antd";
 import { FixedSizeList as List, ListOnItemsRenderedProps } from "react-window";
 
-import "antd/dist/antd.css";
+const { Option } = Select;
 
 export interface InfiniteScrollWindowProps<RecordType> {
   columns: { title: string; dataIndex: string; width: string }[];
@@ -15,16 +15,17 @@ export interface InfiniteScrollWindowProps<RecordType> {
     total: number;
   }>;
   count: number;
+  refreshKey: boolean;
   pageSize?: number;
   rowHeight?: number;
   height?: number;
 }
 
-const { Option } = Select;
 export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
   columns,
   fetchData,
   count,
+  refreshKey,
   pageSize = 50,
   rowHeight = 50,
   height = 500,
@@ -32,40 +33,49 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
   const [data, setData] = useState<RecordType[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   const loadMore = useCallback(async () => {
     if (loading || data.length >= count) return;
+
     setLoading(true);
     try {
       const res = await fetchData(page, pageSize, sortOrder);
       setData((prev) => [...prev, ...res.data]);
-      setTotal(res.total);
-      setPage((prev) => prev + 1);
     } finally {
       setLoading(false);
+      setPage((prev) => prev + 1);
     }
-  }, [loading, data.length, page, fetchData, count, pageSize]);
+  }, [loading, data.length, page, fetchData, count, pageSize, sortOrder, refreshKey]);
 
-  // Load first page on mount
+  // 👇 Reset data on refresh
   useEffect(() => {
     setData([]);
     setPage(1);
-    loadMore();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey]);
+
+  // Initial load after reset
+  useEffect(() => {
+    if (page === 1 && data.length === 0 && !loading) {
+      loadMore();
+    }
+  }, [page, data.length, loading, loadMore]);
+
+  // When sort changes, reload
+  useEffect(() => {
+    setData([]);
+    setPage(1);
   }, [sortOrder]);
 
-  // Called whenever visible range changes
-  const handleItemsRendered = ({
-    visibleStopIndex,
-  }: ListOnItemsRenderedProps) => {
-    if (visibleStopIndex >= data.length - 10) {
+  // Trigger loadMore when scrolling
+  const handleItemsRendered = ({ visibleStopIndex }: ListOnItemsRenderedProps) => {
+    if (data.length === 0) return;
+
+    if (visibleStopIndex >= data.length - 10 && !loading) {
       loadMore();
     }
   };
 
-  // Render each row
   const Row = ({
     index,
     style,
@@ -91,7 +101,7 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
           alignItems: "center",
         }}
       >
-        {columns.map((col: any) => (
+        {columns.map((col) => (
           <div
             key={col.dataIndex}
             style={{
@@ -109,12 +119,10 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
     );
   };
 
+  const hasMore = () => data.length < count;
+
   return (
-    <div
-      style={{
-        border: "1px solid #f0f0f0",
-      }}
-    >
+    <div style={{ border: "1px solid #f0f0f0" }}>
       {/* Sort Dropdown */}
       <div
         className="flex justify-end gap-2 items-center p-2"
@@ -128,8 +136,6 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
           value={sortOrder}
           onChange={(value) => {
             setSortOrder(value);
-            setData([]);
-            setPage(1);
           }}
           style={{ width: 100 }}
         >
@@ -137,6 +143,7 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
           <Option value="desc">Z to A</Option>
         </Select>
       </div>
+
       {/* Header */}
       <div
         style={{
@@ -180,8 +187,4 @@ export function InfiniteScrollWindow<RecordType extends { key: React.Key }>({
       )}
     </div>
   );
-
-  function hasMore() {
-    return data.length < count;
-  }
 }

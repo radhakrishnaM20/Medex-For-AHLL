@@ -561,7 +561,7 @@ const PharmacyCancelProgress = () => {
               />
               <Row
                 className="p-4 gap-4"
-                gutter={[16, 0]}
+                gutter={[0, 0]}
                 justify="end"
                 align="middle"
               >

@@ -1,11 +1,13 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
   Col,
   Divider,
+  Input,
   message,
   Row,
+  Select,
   Statistic,
   TableColumnsType,
   Tooltip,
@@ -14,7 +16,10 @@ import { XIcon, PencilIcon } from "@heroicons/react/outline";
 
 import PharmacyOrdersService from "../../../../services/pharmacyOrders.service";
 import PharmacyUsersService from "../../../../services/pharmacyUsers.service";
-import { addActiveOrder, addProductsToOrder } from "../../../../redux/slices/pharmacyorders";
+import {
+  addActiveOrder,
+  addProductsToOrder,
+} from "../../../../redux/slices/pharmacyorders";
 import { useAppDispatch, useAppSelector } from "../../../../redux/hooks";
 import { AppDispatch, RootState, store } from "../../../../redux/store";
 import DataTable from "../../../../common/DataTable/DataTableComponent";
@@ -30,9 +35,117 @@ import ApplyDiscountOnOrder from "../Discount";
 import ProductData from "./Products";
 
 import "antd/dist/antd.css";
-import { round } from "lodash";
+import ordersService from "../../../../services/orders.service";
+
+type InitialStateType = {
+  discountType: string | null;
+  discretionaryDiscount: {
+    subDiscountType: string | null;
+    approver: any;
+    approvers: any[];
+    percent: number;
+  };
+  discountPlans: {
+    plansList: any[];
+    activePlan: any | null;
+    approver: any;
+  };
+  isApproverReqd: boolean;
+};
+
+const initialState: InitialStateType = {
+  discountType: null,
+  discretionaryDiscount: {
+    subDiscountType: null,
+    approver: null,
+    approvers: [],
+    percent: 0,
+  },
+  discountPlans: {
+    plansList: [],
+    activePlan: null,
+    approver: null,
+  },
+  isApproverReqd: false,
+};
+
+const discountReducerFn = (state: any, action: any) => {
+  switch (action.type) {
+    case "discountType":
+      return { ...state, discountType: action.value };
+    case "subDiscountType":
+      return {
+        ...state,
+        discretionaryDiscount: {
+          ...state.discretionaryDiscount,
+          subDiscountType: action.value,
+        },
+      };
+    case "plansList":
+      return {
+        ...state,
+        discountPlans: {
+          ...state.discountPlans,
+          [action.type]: [...action.value],
+        },
+      };
+    case "activePlan":
+      return {
+        ...state,
+        discountPlans: {
+          ...state.discountPlans,
+          activePlan: action.value,
+        },
+      };
+    case "discretionaryApprovers":
+      return {
+        ...state,
+        discretionaryDiscount: {
+          ...state.discretionaryDiscount,
+          approvers: action.value,
+        },
+      };
+    case "discretionaryApprover":
+      return {
+        ...state,
+        discretionaryDiscount: {
+          ...state.discretionaryDiscount,
+          approver: action.value,
+        },
+      };
+    case "percent":
+      return {
+        ...state,
+        discretionaryDiscount: {
+          ...state.discretionaryDiscount,
+          percent: action.value,
+        },
+      };
+    case "approval":
+      return { ...state, isApproverReqd: action.value };
+    default:
+      return {
+        ...state,
+        discountType: null,
+        isApproverReqd: false,
+        discretionaryDiscount: {
+          ...state.discretionaryDiscount,
+          subDiscountType: null,
+          approver: null,
+          approvers: [],
+          percent: 0,
+        },
+        discountPlans: {
+          ...state.discountPlans,
+          activePlan: null,
+          approver: null,
+        },
+      };
+  }
+};
 
 const LineItemsComponent = memo(() => {
+  const { Group } = Input;
   const router: NextRouter = useRouter();
   // state variables
   const dispatch: AppDispatch = useAppDispatch();
@@ -42,8 +155,14 @@ const LineItemsComponent = memo(() => {
   const { customerInfo, products, activeOrder, activeDiscount } =
     useAppSelector((state: RootState) => state.pharmacyOrders);
   // component variables
+  const [discountError, setDiscountError] = useState<any>({});
+  const [discountVals, setDiscountVals] = useState<any>({});
   const [openProductSearchModal, setOpenProductSearchModal] =
     useState<boolean>(false);
+  const [discountState, discountDispatch] = useReducer(
+    discountReducerFn,
+    initialState
+  );
   const [productsAvailable, setProductsAvailable] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [disable, setDisable] = useState<boolean>(false);
@@ -78,7 +197,10 @@ const LineItemsComponent = memo(() => {
           let filterProds = productList.filter((item: any) => {
             if (
               item.itemCode === record.itemCode &&
-              item.batchInfo.batchNo === record.batchInfo.batchNo && item.batchInfo.expiryDate === record.batchInfo.expiryDate && item.batchInfo.unitCost === record.batchInfo.unitCost && item.batchInfo.mrp === record.batchInfo.mrp
+              item.batchInfo.batchNo === record.batchInfo.batchNo &&
+              item.batchInfo.expiryDate === record.batchInfo.expiryDate &&
+              item.batchInfo.unitCost === record.batchInfo.unitCost &&
+              item.batchInfo.mrp === record.batchInfo.mrp
             ) {
               return false;
             }
@@ -86,11 +208,17 @@ const LineItemsComponent = memo(() => {
           });
           let payload: any = {};
           if (activeOrder && activeOrder?.orderId?.length > 0) {
-            payload = { ...payload, ...activeOrder, lineItems: [...filterProds] };
+            payload = {
+              ...payload,
+              ...activeOrder,
+              lineItems: [...filterProds],
+            };
           }
           let resultForOrder: any = await convertIntoOrderObj(payload, {});
           let result = await pharmacyOrdersService.createOrder(resultForOrder);
-          let activeOne = await pharmacyOrdersService.getOrders({ orderId: result.orderId });
+          let activeOne = await pharmacyOrdersService.getOrders({
+            orderId: result.orderId,
+          });
           dispatch(addActiveOrder(activeOne));
           dispatch(addProductsToOrder(activeOne.lineItems));
         }
@@ -102,7 +230,7 @@ const LineItemsComponent = memo(() => {
       }
     } catch (error: any) {
       console.error(error);
-      message.error('Failed to Remove the Line Item', 5);
+      message.error("Failed to Remove the Line Item", 5);
       setTimeout(() => {
         router.reload();
       }, 500);
@@ -148,7 +276,9 @@ const LineItemsComponent = memo(() => {
       key: "batchInfo",
       width: 100,
       render: (value: any, record: any) => {
-        return <div className="w-16 overflow-hidden">{record.batchInfo.batchNo}</div>;
+        return (
+          <div className="w-16 overflow-hidden">{record.batchInfo.batchNo}</div>
+        );
       },
     },
     {
@@ -220,29 +350,6 @@ const LineItemsComponent = memo(() => {
         return <div>{value}</div>;
       },
     },
-    // {
-    //   title: "Tax",
-    //   dataIndex: "gst_per",
-    //   key: "gst_per",
-    //   children: [
-    //   ],
-    // },
-    // {
-    //   key: "igst",
-    //   dataIndex: "igst",
-    //   title: "IGST(%)",
-    //   width: 100,
-    //   render(value, record, index) {
-    //     return (
-    //       <Statistic
-    //         value={record.batchInfo.igst}
-    //         valueStyle={{ fontSize: "14px" }}
-    //         precision={2}
-    //         suffix={"%"}
-    //       />
-    //     );
-    //   },
-    // },
     {
       key: "cgst",
       dataIndex: "cgst",
@@ -311,7 +418,11 @@ const LineItemsComponent = memo(() => {
       key: "itemCode",
       width: 80,
       render(value: any, record: any, index: any) {
-        return <div className="overflow-hidden" style={{ width: "80px" }}>{value}</div>;
+        return (
+          <div className="overflow-hidden" style={{ width: "80px" }}>
+            {value}
+          </div>
+        );
       },
     },
     {
@@ -320,7 +431,11 @@ const LineItemsComponent = memo(() => {
       title: "HSN Code",
       width: 120,
       render(value, record, index) {
-        return <div className="overflow-hidden">{value.length > 0 ? value : "--"}</div>;
+        return (
+          <div className="overflow-hidden">
+            {value.length > 0 ? value : "--"}
+          </div>
+        );
       },
     },
     {
@@ -363,7 +478,9 @@ const LineItemsComponent = memo(() => {
             <Tooltip title="Edit Item" placement="bottom">
               <Button
                 onClick={() => {
-                  setEditProduct(`${record.itemCode}-${record.batchInfo.batchNo}-${record.batchInfo.expiryDate}-${record.batchInfo.unitCost}-${record.batchInfo.mrp}`);
+                  setEditProduct(
+                    `${record.itemCode}-${record.batchInfo.batchNo}-${record.batchInfo.expiryDate}-${record.batchInfo.unitCost}-${record.batchInfo.mrp}`
+                  );
                   setOpenProductSearchModal(true);
                 }}
                 disabled={record.discountInfo.discount > 0}
@@ -384,7 +501,181 @@ const LineItemsComponent = memo(() => {
     },
   ];
 
-  const [columnVals, setColumnVals] = useState<any[]>([...columns]);
+  const computedColumns = useMemo(() => {
+    if (
+      discountState.discretionaryDiscount.subDiscountType !== "service_wise"
+    ) {
+      if (activeDiscount && Object.keys(activeDiscount).length > 0) {
+        let res = [...columns];
+        res.pop();
+        return res;
+      } else {
+        return columns;
+      }
+    } else {
+      if (activeDiscount && Object.keys(activeDiscount).length > 0) {
+        let res = [...columns];
+        res.pop();
+        return res;
+      } else {
+        const firstSlice = columns.slice(0, 6);
+        const lastSlice = columns.slice(7);
+        return [
+          ...firstSlice,
+          {
+            title: "Discount",
+            dataIndex: "discountInfo",
+            key: "discountInfo",
+            render(value: any, record: any, index: any) {
+              let key = `${record.itemCode}+${record.batchInfo.batchNo}+${record.batchInfo.expiryDate}+${record.batchInfo.unitCost}+${record.batchInfo.mrp}`;
+
+              function handleValidation() {
+                if (
+                  discountVals[key].discountType === "percentage" &&
+                  discountVals[key].value > 0
+                ) {
+                  if (discountVals[key].value > 100) {
+                    discountDispatch({
+                      type: "percent",
+                      value: roundToTwo(parseFloat(discountVals[key].value)),
+                    });
+                    setDiscountError((prev: any) => ({
+                      ...prev,
+                      [key]: {
+                        show: true,
+                        message: "Percentage exceeds the limit of 100",
+                      },
+                    }));
+                  } else {
+                    discountDispatch({
+                      type: "percent",
+                      value: roundToTwo(parseFloat(discountVals[key].value)),
+                    });
+                    setDiscountError((prev: any) => ({
+                      ...prev,
+                      [key]: {
+                        show: false,
+                        message: "",
+                      },
+                    }));
+                  }
+                } else {
+                  if (
+                    parseFloat(discountVals[key].value) >
+                      record?.totalAfterDiscount ||
+                    parseFloat(discountVals[key].value) < 0
+                  ) {
+                    discountDispatch({
+                      type: "discretionaryApprovers",
+                      value: [],
+                    });
+                    setDiscountError((prev: any) => ({
+                      ...prev,
+                      [key]: {
+                        show: true,
+                        message:
+                          parseFloat(discountVals[key].value) >
+                          record?.totalAfterDiscount
+                            ? "Amount exceeds the total amount"
+                            : "Amount should be greater than 0",
+                      },
+                    }));
+                  } else {
+                    setDiscountError((prev: any) => ({
+                      ...prev,
+                      [key]: {
+                        show: false,
+                        message: "",
+                      },
+                    }));
+                  }
+                }
+              }
+
+              return (
+                <div
+                  data-error={`${discountError?.[key].show ? "true" : "false"}`}
+                  className={`discount-group-wrapper flex flex-col gap-1 relative ${
+                    discountError[key].show ? "discount-group-error" : ""
+                  }`}
+                >
+                  <Group compact style={{ width: 240 }}>
+                    <Select
+                      value={discountVals[key].discountType}
+                      id="groupPercent"
+                      disabled={discountError[key].disable}
+                      onChange={(value) => {
+                        setDiscountVals((prevVal: any) => ({
+                          ...prevVal,
+                          [key]: {
+                            ...prevVal[key],
+                            discountType: value,
+                            value: 0,
+                          },
+                        }));
+                        discountDispatch({
+                          type: "discretionaryApprovers",
+                          value: [],
+                        });
+                      }}
+                      style={{ width: 120 }}
+                    >
+                      <Select.Option value="percentage">
+                        Percentage
+                      </Select.Option>
+                      <Select.Option value="amount">Amount</Select.Option>
+                    </Select>
+                    <Input
+                      style={{ width: 120 }}
+                      disabled={discountError[key].disable}
+                      className="rounded-r-md"
+                      placeholder={
+                        discountVals[key].discountType === "percentage"
+                          ? "Enter %"
+                          : "Enter amount"
+                      }
+                      suffix={
+                        discountVals[key].discountType === "percentage"
+                          ? "%"
+                          : "₹"
+                      }
+                      type="number"
+                      value={discountVals[key].value}
+                      onChange={(e: any) => {
+                        setDiscountVals((prevVal: any) => ({
+                          ...prevVal,
+                          [key]: {
+                            ...prevVal[key],
+                            value: Number(e.target.value),
+                          },
+                        }));
+                      }}
+                      onBlur={() => handleValidation()}
+                    />
+                  </Group>
+                  {discountError[key].show && (
+                    <small
+                      className="discount-error-message"
+                      style={{ marginTop: 0 }}
+                    >
+                      {discountError[key].message}
+                    </small>
+                  )}
+                </div>
+              );
+            },
+          },
+          ...lastSlice,
+        ];
+      }
+    }
+  }, [
+    columns,
+    activeDiscount,
+    discountState.discretionaryDiscount.subDiscountType,
+    discountVals,
+    discountError,
+  ]);
 
   async function getLeadsInfo() {
     let lineItemsArr: any[] = [];
@@ -399,13 +690,17 @@ const LineItemsComponent = memo(() => {
           ...child.batchInfo,
           prescribedQuantity: lineItem.quantity,
         };
-        return {...child};
+        return { ...child };
       });
       lineItemsArr.push(...lineItemObj);
     }
     setEditProduct(lineItemsArr);
     setOpenProductSearchModal(true);
   }
+
+  useEffect(() => {
+    console.log(discountVals);
+  }, [discountVals]);
 
   // side-effects
   useEffect(() => {
@@ -429,6 +724,22 @@ const LineItemsComponent = memo(() => {
 
   useEffect(() => {
     if (activeOrder && activeDiscount && Object.keys(activeOrder).length > 0) {
+      let valsList: any = {};
+      let errorsList: any = {};
+      activeOrder.lineItems.forEach((item: any) => {
+        let key = `${item.itemCode}+${item.batchInfo.batchNo}+${item.batchInfo.expiryDate}+${item.batchInfo.unitCost}+${item.batchInfo.mrp}`;
+        valsList[key] = {
+          discountType: "percentage",
+          value: 0,
+        };
+        errorsList[key] = {
+          show: false,
+          disable: false,
+          message: "Invalid Discount",
+        };
+      });
+      setDiscountVals(() => ({ ...valsList }));
+      setDiscountError(() => ({ ...errorsList }));
       if (router.query?.lead) {
         getLeadsInfo();
       }
@@ -443,14 +754,6 @@ const LineItemsComponent = memo(() => {
     } else {
       setDisable(false);
     }
-
-    if (activeDiscount && Object.keys(activeDiscount).length > 0) {
-      let res = [...columns];
-      res.pop();
-      setColumnVals(res);
-    } else {
-      setColumnVals(columns);
-    }
   }, [activeOrder, activeDiscount, customerInfo]);
 
   function generateAmount(type: string): number {
@@ -458,7 +761,7 @@ const LineItemsComponent = memo(() => {
     switch (type) {
       case "excludediscount":
         productsAvailable?.forEach((product: any) => {
-          count += ((product?.netValue));
+          count += product?.netValue;
         });
         break;
       case "discount":
@@ -492,10 +795,10 @@ const LineItemsComponent = memo(() => {
       case "tax":
         productsAvailable?.forEach((product: any) => {
           if (product.discountInfo?.isDiscountApplicable) {
-            count += (product.taxAfterDiscount);
+            count += product.taxAfterDiscount;
             return;
           }
-          count += (product.taxAmount);
+          count += product.taxAmount;
         });
         break;
       default:
@@ -504,12 +807,50 @@ const LineItemsComponent = memo(() => {
     return roundToTwo(Number(count));
   }
 
+  const getCheckoutTransactionsByCheckoutId = async () => {
+    setLoading(true);
+    const getAllTransactions: any = await ordersService.getPaymentsByCheckoutId(activeOrder?.checkoutId);
+    if (getAllTransactions?.data?.medexOrder?.transactions?.length > 0) {
+      const missedTrans =
+        getAllTransactions?.data?.medexOrder?.transactions?.filter(
+          (trans: any) =>
+            !activeOrder?.payments?.some(
+              (pays: any) =>
+                pays?.paymentDisplayId === trans?.paymentDisplayId
+            )
+        );
+      if (missedTrans?.length > 0) {
+        try {
+          await ordersService.getOrdersWebhookForMissedTransactions(
+            activeOrder?.checkoutId,
+            activeOrder?.facilityInfo?.facilityId
+          );
+
+          message.success("Updated Successfully", 2);
+        } catch (error: any) {}
+        router.reload();
+      } else {
+        message.error("There is no missed transaction yet.", 2);
+        setLoading(false);
+        return;
+      }
+    } else {
+      message.warning("No records found...! ", 2);
+      setLoading(false);
+      return;
+    }
+    setLoading(false);
+  };
+
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 px-4 pt-4 gap-4">
+      <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 px-4 gap-4">
           <InfiniteScrollAutoComplete
-            disabled={(customerInfo && Object.keys(customerInfo).length === 0) || disable}
+            disabled={
+              (customerInfo && Object.keys(customerInfo).length === 0) ||
+              disable
+            }
             className="w-full"
           />
         </div>
@@ -521,11 +862,19 @@ const LineItemsComponent = memo(() => {
           }
           dataSource={productsAvailable}
           scrollY={340}
-          columns={columnVals}
+          columns={computedColumns}
           className="rounded-none"
           emptyText="No Line Items Found"
         />
-        {products.length > 0 && <ApplyDiscountOnOrder lineItems={products} />}
+        {products.length > 0 && (
+          <ApplyDiscountOnOrder
+            discountState={discountState}
+            discountVals={discountVals}
+            discountErrors={discountError}
+            discountDispatch={discountDispatch}
+            lineItems={products}
+          />
+        )}
         <div className="flex flex-col items-end justify-center gap-4 mr-4 mb-4">
           <Row className="p-4" gutter={[16, 0]} justify="end" align="middle">
             <Col style={{ textAlign: "right" }}>
@@ -580,6 +929,16 @@ const LineItemsComponent = memo(() => {
         setOpenProductModal={setOpenProductSearchModal}
         setRefChange={setEditProduct}
       />
+      {activeOrder?.checkoutId && 
+      <div className="mx-4 float-right">
+        <Button
+        onClick={() => getCheckoutTransactionsByCheckoutId()}
+        className="flex items-center text-white font-semibold justify-center bg-red-500 border-red-500 rounded-md"
+      >
+        Get Missed Transactions
+      </Button>
+      </div>
+      }
     </>
   );
 });

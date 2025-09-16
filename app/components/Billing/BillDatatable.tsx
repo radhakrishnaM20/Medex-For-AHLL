@@ -94,6 +94,11 @@ const selectOptions = [
     value: MedexOrderStatus.SELFCREDIT,
     color: "oklch(62.7% 0.265 303.9)",
   },
+  {
+    label: "Partially-Cancelled",
+    value: MedexOrderStatus.PARTIALLY_CANCELLED,
+    color: "oklch(62.7% 0.265 303.9)",
+  },
 ];
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
@@ -191,8 +196,9 @@ const BillDataTable = () => {
       title: "S.No",
       dataIndex: "key",
       key: "key",
+      width: 80,
       render: (value: any, record: any, index: number) => (
-        <div className="w-12">{value}</div>
+        <div className="w-max">{value}</div>
       ),
       fixed: "left",
     },
@@ -200,6 +206,7 @@ const BillDataTable = () => {
       title: "Visit Id",
       dataIndex: "visitDisplayId",
       key: "visitDisplayId",
+      width: 180,
       render: (value: any, record: any, index: number) => {
         function routeToOrder() {
           if (record.orderType === MedexOrderType.RETAIL) {
@@ -212,7 +219,7 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-28 underline text-blue-500 cursor-pointer"
+              className="w-max underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
@@ -226,6 +233,7 @@ const BillDataTable = () => {
       title: "Bill No",
       dataIndex: "orderBillId",
       key: "orderBillId",
+      width: 180,
       render: (value: any, record: any, index: number) => {
         function routeToOrder() {
           if (record.orderType === MedexOrderType.RETAIL) {
@@ -238,13 +246,13 @@ const BillDataTable = () => {
           return (
             <div
               onClick={() => routeToOrder()}
-              className="w-28 underline text-blue-500 cursor-pointer"
+              className="w-max underline text-blue-500 cursor-pointer"
             >
               {value}
             </div>
           );
         }
-        return <div className="w-28">--</div>
+        return <div className="w-max">--</div>
       },
       fixed: "left",
     },
@@ -260,11 +268,12 @@ const BillDataTable = () => {
       title: "UHID",
       dataIndex: "prismUHID",
       key: "prismUHID",
+      width: 180,
       render: (value: any, record: any, index: number) => {
         return (
           <div
             onClick={() => router.push(`/customer/${record?.medexUID}`)}
-            className="w-32 underline text-blue-500 cursor-pointer"
+            className="w-max underline text-blue-500 cursor-pointer"
           >
             {value}
           </div>
@@ -320,6 +329,7 @@ const BillDataTable = () => {
       title: "Order Type",
       dataIndex: "orderType",
       key: "orderType",
+      width: 150,
       render: (value: any, record: any, index: number) => (
         <div className="max-w-20">
           <StatusBadge status={value} />

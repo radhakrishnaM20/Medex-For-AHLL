@@ -95,7 +95,7 @@ const WelcomePanel = () => {
               <div className="mt-5 flex justify-center sm:mt-0">
              {oneHubUserPreferences?.preferenceInfo.home.config.isViewProfileEnable ? 
                 <Link href="/resource/profile">
-                  <a className="flex justify-center items-center mr-4 px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-primary-50 hover:text-gray-700 bg-primary-800 hover:bg-gray-50">
+                  <a className="flex justify-center items-center mr-4 px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-primary-50 hover:text-gray-700 bg-primary-600 hover:bg-gray-50">
                     {" "}
                     View profile
                   </a>

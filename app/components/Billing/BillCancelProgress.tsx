@@ -49,6 +49,20 @@ const BillCancelProgress = () => {
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
 
+  const [showActionCenter, setShowActionCenter] = useState(false);
+
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
+    const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
+
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+const [shown, setShown] = useState(false);
+
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
@@ -65,7 +79,7 @@ const BillCancelProgress = () => {
   const [hidecancel, setHideCancel] = useState(false);
   const [approvalLogId, setApprovalLogId] = useState<any>()
   const [fulfillmentData, setFulfillmentData] = useState([]);
-  
+
 
 
   const queryParams = new URLSearchParams(window.location.search);
@@ -132,8 +146,8 @@ const BillCancelProgress = () => {
           medexOrder?.referralInfo?.contactInfo.email;
         apiSchemaFormat.referralInfo.contactInfo.phoneNumber =
           medexOrder?.referralInfo?.contactInfo?.phoneNumber;
-          apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
-          apiSchemaFormat.cancelRefBillNo = medexOrder?.cancelRefBillNo
+        apiSchemaFormat.postBillDiscount = medexOrder?.postBillDiscount
+        apiSchemaFormat.cancelRefBillNo = medexOrder?.cancelRefBillNo
 
         setOrderTableItems(medexOrder?.lineItems);
         setTableItemData(medexOrder?.lineItems);
@@ -294,11 +308,10 @@ const BillCancelProgress = () => {
           />
         </div>
         <div
-          className={`grid gap-1 ${
-            apiSchemaData?.employerInfo?.employerId
+          className={`grid gap-1 ${apiSchemaData?.employerInfo?.employerId
               ? "grid-cols-1"
               : "grid-cols-1"
-          }`}
+            }`}
         >
           {/* Customer */}
           <Collapse
@@ -341,7 +354,7 @@ const BillCancelProgress = () => {
         ) : null} */}
 
         <div className="">
-          
+
           <AdditionalCancellationInfo apiSchemaData={apiSchemaData} />
 
           {apiSchemaData?.status ===
@@ -367,6 +380,15 @@ const BillCancelProgress = () => {
             setCancelledItems={setCancelledItems}
             hidecancel={false}
             cancelApproval={false}
+            setShown={setShown}
+            setServiceWiseDiscount={setServiceWiseDiscount}
+            serviceWiseDiscount={serviceWiseDiscount}
+            discretionaryPercentage={discretionaryPercentage}
+            setDiscretionaryPercentage={setDiscretionaryPercentage}
+            discretionaryDiscountable={discretionaryDiscountable}
+            setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+            discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+            setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
           />
         </div>
         {apiSchemaData?.postBillDiscount?.discountInfo?.discountValue > 0 ?

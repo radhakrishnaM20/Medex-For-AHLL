@@ -561,7 +561,7 @@ class OrdersService {
     });
   }
 
-  getCAPAppointmentsAppUserDisplayId(facilityId:string,appUserId: any, authToken?: string) {
+  getCAPAppointmentsAppUserDisplayId(facilityId: string, appUserId: any, authToken?: string) {
     let headers: any = {
       "Content-Type": "application/json",
     };
@@ -617,9 +617,9 @@ class OrdersService {
 
   getDailySummaryReport(params = {}) {
     return axios({
-      method: HTTP_METHODS.GET,
+      method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getDailySummaryReport}`,
-      params
+      data: params
     })
   }
 
@@ -630,7 +630,7 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateOrderDetailsToCap}/${orderId}/capAppointment/update/${capAppointmentId}`
     });
   }
-  updateCustomerDataByCAPAppointmentId(bookAppointmentId:any, data: any) {
+  updateCustomerDataByCAPAppointmentId(bookAppointmentId: any, data: any) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCustomerInfoByCAPAppointmentId}/${bookAppointmentId}`,
@@ -662,7 +662,7 @@ class OrdersService {
     });
   }
 
-  updateNoOfCancelDaysToOrder(orderId:any, NoOfCancelDays:number) {
+  updateNoOfCancelDaysToOrder(orderId: any, NoOfCancelDays: number) {
     return axios({
       method: HTTP_METHODS.POST,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.updateCancellationDaysByOrderId}/${orderId}/days/${NoOfCancelDays}`
@@ -703,6 +703,19 @@ class OrdersService {
       throw new Error(error.message);
     }
   };
+  getTemplateByFacility(testId: string, departmentId: string, facilityId: string) {
+    return axios({
+      method: HTTP_METHODS.POST,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.specialityTemplates.listByFacility}`,
+      data: { "departmentId": departmentId, "testId": testId, "facilityId": facilityId }
+    })
+  }
+  getOrderDetailsByBookAppointmentId(bookAppointmentId:string) {
+    return axios({
+      method: HTTP_METHODS.GET,
+      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderDetailsByBookAppointmentId}/${bookAppointmentId}`,
+    });
+  }
 }
 const ordersService = new OrdersService();
 export default ordersService;

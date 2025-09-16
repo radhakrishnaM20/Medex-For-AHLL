@@ -49,6 +49,19 @@ const BillCancelProgress = () => {
       facilityName: loggedInUser?.decodedTokenInfo?.facility?.facilityName,
     });
 
+  const [discountApprover, setDiscountApprover] = useState();
+  const [discretionaryDiscountApprovers, setDiscretionaryDiscountApprovers] =
+    useState([]);
+
+  const [discretionaryPercentage, setDiscretionaryPercentage] =
+    useState<any>(0);
+
+  const [discretionaryDiscountable, setDiscretionaryDiscountable] =
+    useState<any>(0);
+
+  const [serviceWiseDiscount, setServiceWiseDiscount] = useState({ serviceWiseType: null, discountMode: null });
+
+
   const [apiSchemaData, setApiSchemaData] = useState(apiSchemaFormat);
   // const [creditAt, setCreditAt] = useState(initialValues);
   const [tableItemData, setTableItemData] = useState([]);
@@ -95,6 +108,7 @@ const BillCancelProgress = () => {
         amountPaid = Number(medexOrder?.amountPaid);
         localStorage.setItem("orderId", objOrderId);
         apiSchemaFormat.orderId = medexOrder?.orderId;
+        apiSchemaFormat.visitId = medexOrder?.visitId;
         apiSchemaFormat.status = medexOrder?.status;
         apiSchemaData.changelog = medexOrder?.changelog;
         apiSchemaFormat.customerInfo.medexUID =
@@ -258,7 +272,7 @@ const BillCancelProgress = () => {
     return (
       <div className="">
         <span className="">Customer Info: </span>
-        <Button onClick={() => routeToCustomerPage()} className="text h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
+        <Button type="text" onClick={() => routeToCustomerPage()} className="h-max p-0 m-0 text-blue-500 underline font-semibold">{data?.customerInfo?.appUserDisplayId}</Button>
       </div>
     )
   }
@@ -367,9 +381,6 @@ const BillCancelProgress = () => {
           />
         </div>
         <div>
-
-
-
           <div>
             <div>
               <ItemsList
@@ -386,6 +397,14 @@ const BillCancelProgress = () => {
                 setCheckOutButtonDisbale={setCheckOutButtonDisbale}
                 setLoading={setLoading}
                 setShown={setShown}
+                serviceWiseDiscount={serviceWiseDiscount}
+                discretionaryPercentage={discretionaryPercentage}
+                setDiscretionaryPercentage={setDiscretionaryPercentage}
+                discretionaryDiscountable={discretionaryDiscountable}
+                setDiscretionaryDiscountable={setDiscretionaryDiscountable}
+                discountApprover={discountApprover}
+                discretionaryDiscountApprovers={discretionaryDiscountApprovers}
+                setDiscretionaryDiscountApprovers={setDiscretionaryDiscountApprovers}
               />
             </div>
             <div>

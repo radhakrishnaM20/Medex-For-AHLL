@@ -319,13 +319,14 @@ const OrderDiscountPendingView = () => {
                 title={"Discount Amount:"}
                 prefix={"₹"}
                 value={`${
-                  orderInfo?.discountInfo?.discountInfo.discount
+                  orderInfo?.discountInfo?.discountInfo?.discount
                 }`}
               /> : <Statistic
                 title={"Discount Percentage:"}
                 value={`${
-                  orderInfo?.discountInfo?.discountInfo.discount
+                  orderInfo?.discountInfo?.discountInfo?.discount
                 }`}
+                precision={2}
                 suffix="%"
               />}
               <div>
@@ -353,7 +354,7 @@ const OrderDiscountPendingView = () => {
           <div className="mb-4">
             <Row
               className="p-4 gap-4"
-              gutter={[16, 0]}
+              gutter={[0, 0]}
               justify="end"
               style={{ width: "100%" }}
               align="middle"

@@ -8,6 +8,8 @@ import {
   MedexOrderType,
   DiscountType,
   DiscountStatus,
+  DISCOUNT_APPLICABLE_TYPE,
+  DISCOUNT_TYPES,
 } from "../models/MedexOrder";
 import referralService from "../services/referrals.service";
 import PharmacyOrdersService from "../services/pharmacyOrders.service";
@@ -44,10 +46,11 @@ export const calculateAge = (days: any, months: any, years: any) => {
 };
 
 export const calculateAgeByDOB = (dobEpoch: number) => {
+  // debugger;
   if (dobEpoch == null || isNaN(dobEpoch)) {
     return; // Guard clause for invalid input
   }
-
+  
   const dob = DateTime.fromSeconds(dobEpoch, { zone: "utc" }).startOf("day");
   const today = DateTime.utc().startOf("day");
 
@@ -148,24 +151,24 @@ export const getDetailedAgeFromEpoch = (dobInEpoch: number): string => {
   if (dobInEpoch) {
     const dob = new Date(dobInEpoch * 1000); // Convert epoch to Date
     const today = new Date();
-  
+
     let years = today.getFullYear() - dob.getFullYear();
     let months = today.getMonth() - dob.getMonth();
     let days = today.getDate() - dob.getDate();
-  
+
     // Adjust if the birthday hasn't happened yet this month
     if (days < 0) {
       months--;
       const previousMonth = new Date(today.getFullYear(), today.getMonth(), 0); // Last day of previous month
       days += previousMonth.getDate();
     }
-  
+
     // Adjust if the birth month hasn't occurred yet this year
     if (months < 0) {
       years--;
       months += 12;
     }
-  
+
     return `${years} Yrs ${months} Mths ${days} Days`;
   } else {
     return "--";
@@ -269,7 +272,7 @@ export function formatDate(date: Date): string {
 export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
   if (unixTimestamp) {
     const date = new Date(unixTimestamp * 1000); // Convert to milliseconds
-  
+
     const options: any = {
       year: "numeric",
       month: "2-digit",
@@ -281,7 +284,7 @@ export function formatUnixToDDMMYYYYWithTime(unixTimestamp: any) {
       timeZone: "Asia/Kolkata", // Specify the timezone
       // weekday: "long", // Full name of the weekday
     };
-  
+
     return date.toLocaleString("en-IN", options); // Format as DD/MM/YYYY HH:mm:ss
   }
   return "--";
@@ -466,13 +469,13 @@ export async function convertIntoOrderObj(
     totalTaxAmounts: [
       {
         type: "CGST",
-        amount:  roundToTwo(
+        amount: roundToTwo(
           data.lineItems.reduce((accm: any, item: any) => accm + item.cgstAfterDiscount, 0)
         ),
       },
       {
         type: "SGST",
-        amount:  roundToTwo(
+        amount: roundToTwo(
           data.lineItems.reduce((accm: any, item: any) => accm + item.sgstAfterDiscount, 0)
         ),
       }
@@ -523,28 +526,69 @@ export async function convertIntoOrderObj(
   }
   let activeDiscount = store.getState().pharmacyOrders.activeDiscount;
   if (Object.keys(activeDiscount).length > 0) {
-    let activeItem = data.lineItems.find((item: any) => {
-      if (item.discountInfo.isDiscountApplicable) {
-        return true;
+    if (activeDiscount?.planId === DISCOUNT_TYPES.DISCRETIONARY) {
+      if (activeDiscount?.planType && activeDiscount?.planType === 'service_wise') {
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
+      } else {
+        let activeItem = data.lineItems.find((item: any) => {
+          if (item.discountInfo.isDiscountApplicable) {
+            return true;
+          }
+        });
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountInfo: {
+            discountType: activeItem.discountInfo.discountType,
+            discount: activeItem.discountInfo.discount,
+          },
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
       }
-    });
-    obj.discountInfo = {
-      ...activeDiscount,
-      discountInfo: {
-        discountType: activeItem.discountInfo.discountType,
-        discount: activeItem.discountInfo.discount,
-      },
-      discountStatus: activeDiscount.discountStatus
-        ? activeDiscount.discountStatus
-        : activeDiscount.isApprovalRequired
-        ? DiscountStatus.pending
-        : DiscountStatus.canProceed,
-      isApprovalRequired: activeDiscount.isApprovalRequired,
-      isDocumentsRequired: false,
-      planId: activeDiscount.planId,
-      planName: activeDiscount.planName,
-      planCategory: activeDiscount.planCategory,
-    };
+    } else {
+      let activeItem = data.lineItems.find((item: any) => {
+          if (item.discountInfo.isDiscountApplicable) {
+            return true;
+          }
+        });
+        obj.discountInfo = {
+          ...activeDiscount,
+          discountInfo: {
+            discountType: activeItem.discountInfo.discountType,
+            discount: activeItem.discountInfo.discount,
+          },
+          discountStatus: activeDiscount.discountStatus
+            ? activeDiscount.discountStatus
+            : activeDiscount.isApprovalRequired
+              ? DiscountStatus.pending
+              : DiscountStatus.canProceed,
+          isApprovalRequired: activeDiscount.isApprovalRequired,
+          isDocumentsRequired: false,
+          planId: activeDiscount.planId,
+          planName: activeDiscount.planName,
+          planCategory: activeDiscount.planCategory,
+        };
+    }
   } else {
     obj.discountInfo = {};
   }
@@ -773,6 +817,8 @@ export function returnPaymentType(payment: string) {
       return "Early Fin";
     case "one_apollo":
       return "One Apollo";
+      case "cheque":
+        return "cheque";
     default:
       return undefined;
   }
@@ -811,9 +857,8 @@ export const getAgeFromEpoch = (dob: any) => {
         yearAge--;
       }
     }
-    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${
-      monthAge == -1 ? 11 : monthAge
-    }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
+    let age = `${yearAge > 0 ? yearAge + "Y" : ""}  ${monthAge == -1 ? 11 : monthAge
+      }M  ${dateAge > 0 ? dateAge + "D" : ""} `;
     return age;
   }
 };

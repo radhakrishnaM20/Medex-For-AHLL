@@ -195,10 +195,10 @@ const RadiologyPdf = ({
                           "Printed On",
                           radiologyData?.reportNotes?.length
                             ? formatDateIST(
-                                radiologyData.reportNotes[
-                                  radiologyData.reportNotes.length - 1
-                                ].updatedAt
-                              )
+                              radiologyData.reportNotes[
+                                radiologyData.reportNotes.length - 1
+                              ].updatedAt
+                            )
                             : "--",
                         ],
                       ].map(([label, value]) => (
@@ -251,16 +251,16 @@ const RadiologyPdf = ({
                       {/* Employer Id if corporate */}
                       {radiologyData?.orderInfo?.orderType ===
                         OrderType?.CORPORATE_AGREEMENT && (
-                        <div className="flex w-full items-center">
-                          <div className="w-5/12 text-sm text-left font-semibold">
-                            Employer Id
+                          <div className="flex w-full items-center">
+                            <div className="w-5/12 text-sm text-left font-semibold">
+                              Employer Id
+                            </div>
+                            <div className="w-1/12 text-sm text-left">:</div>
+                            <div className="w-6/12 text-sm text-left break-words -ml-4">
+                              {radiologyData?.employerInfo?.employeeId || "--"}
+                            </div>
                           </div>
-                          <div className="w-1/12 text-sm text-left">:</div>
-                          <div className="w-6/12 text-sm text-left break-words -ml-4">
-                            {radiologyData?.employerInfo?.employeeId || "--"}
-                          </div>
-                        </div>
-                      )}
+                        )}
                     </div>
                   </div>
                 </div>
@@ -268,7 +268,7 @@ const RadiologyPdf = ({
                 <div style={{ height: "18px" }} className="department-title text-center w-full max-h-[18px]">
                   <div className="border border-black"></div>
                   {radiologyData?.serviceType ===
-                  "AHLL_CARDIOLOGY_CONSULTATION" ? (
+                    "AHLL_CARDIOLOGY_CONSULTATION" ? (
                     <h3 className="font-bold text-base">
                       DEPARTMENT OF CARDIOLOGY
                     </h3>
@@ -371,8 +371,10 @@ const RadiologyPdf = ({
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div className="mt-1">Radiology</div>
+                    <div className="mt-1">{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
+                      ? getEmrDoctorInfoFromEMR?.specialization : "Radiology"}</div>
                   </td>
+                  
                 </tr>
               </tbody>
 
@@ -385,7 +387,7 @@ const RadiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              { status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
+              {status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />

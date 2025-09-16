@@ -319,8 +319,10 @@ const RetailItemsList = ({
     setDiscretionaryDiscountApprovers(() => []);
   };
 
+  console.log(discountApprover, "discountApproverdiscountApproverdiscountApprover");
   const quantityIncrementhanler = async (idx: any, itemId: any) => {
     if (itemId === tableItemData[idx]?.itemId) {
+      // debugger;
       tableItemData[idx].quantity = tableItemData[idx]?.quantity + 1;
 
       if (
@@ -349,11 +351,36 @@ const RetailItemsList = ({
         tableItemData[idx].priceAfterDiscount =
           tableItemData[idx]?.unitPrice * tableItemData[idx]?.quantity;
       }
+      // debugger;
+      if (serviceWiseDiscount?.serviceWiseType !== "" && serviceWiseDiscount?.serviceWiseType !== null && serviceWiseDiscount?.serviceWiseType !== undefined) {
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+          let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+          tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+        }
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+          let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity - 1);
+          let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+          if (tableItemData[idx]?.discountInfo?.discount) {
+            tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+          }
+          if (tableItemData[idx]?.discountInfo?.discountRule?.discountValue) {
+            tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+          }
+        }
+      }
+      console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
     setTableItemData([...tableItemData]);
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
+    setDiscretionaryDiscountApprovers(() => []);
+    setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
   };
+
   const quantityDecrementhanler = async (idx: any) => {
     let tableData = [...tableItemData];
+    // debugger;
     if (tableData[idx].quantity > 1) {
       tableData[idx].quantity = tableData[idx]?.quantity - 1;
       if (tableData[idx].discountInfo.discountType == DiscountType.PERCENTAGE) {
@@ -380,9 +407,47 @@ const RetailItemsList = ({
         tableData[idx].priceAfterDiscount =
           tableData[idx].unitPrice * tableData[idx].quantity;
       }
+      if (serviceWiseDiscount?.serviceWiseType !== "" && serviceWiseDiscount?.serviceWiseType !== null && serviceWiseDiscount?.serviceWiseType !== undefined) {
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.PERCENTAGE?.toLocaleLowerCase()) {
+          let objTaxAmount = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+          tableItemData[idx].serviceWiseAmount = Number((Number(tableItemData[idx]?.discountInfo?.discount || 0) / 100) * ((Number(tableItemData[idx].unitPrice + Number(objTaxAmount)) * tableItemData[idx].quantity)));
+        }
+        if (serviceWiseDiscount?.discountMode?.toLocaleLowerCase() === DiscountType?.RUPEE?.toLocaleLowerCase()) {
+          let objTaxAmount: number = tableItemData[idx].taxAmount / (tableItemData[idx].quantity + 1);
+          if (Number((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity) < tableItemData[idx]?.serviceWiseAmount) {
+            tableItemData[idx].serviceWiseAmount = 0;
+            if (tableItemData[idx]?.discountInfo?.discountRule?.discountValue) {
+
+              tableItemData[idx].discountInfo.discountRule.discountValue = 0;
+            }
+            if (tableItemData[idx]?.discountInfo?.discount) {
+
+              tableItemData[idx].discountInfo.discount = 0;
+            }
+          }
+          else {
+            let objCalculatePercentage: number = Number(Number(tableItemData[idx]?.serviceWiseAmount) / ((Number(tableItemData[idx]?.unitPrice) + Number(objTaxAmount)) * tableItemData[idx].quantity)) * Number(100);
+            if (tableItemData[idx]?.discountInfo?.discount) {
+              tableItemData[idx].discountInfo.discount = Number(objCalculatePercentage);
+            }
+
+            if (tableItemData[idx]?.discountInfo?.discountRule?.discountValue) {
+              tableItemData[idx].discountInfo.discountRule.discountValue = Number(objCalculatePercentage);
+            }
+          }
+        }
+      }
+      console.log(serviceWiseDiscount, "serviceWiseDiscountserviceWiseDiscount")
     }
+
     setTableItemData(tableData);
+    ApiData.discountInfo.approverInfo = {};
+    setDiscountApprover(() => { });
+    setDiscretionaryDiscountApprovers(() => []);
+    setTableItemData([...tableItemData]);
+    setApiSchemaData(() => ApiData);
   };
+
   const checkBoxHandler = (e: any, context: any, idx: any) => {
 
     if (e.target.checked) {
@@ -556,7 +621,7 @@ const RetailItemsList = ({
 
   const updatingDiscountInRupees = (e: any, contest: any, idx: any) => {
     // setAuthorityApproverForDiscretionary(()=>"");
-    //debugger;
+    // debugger;
     const val = e.target.value
       .replace(/[^0-9.]/g, '')
       .replace(/(\..*?)\..*/g, '$1');
@@ -565,7 +630,7 @@ const RetailItemsList = ({
     if (isValid) {
       contest.serviceWiseAmount = val ? val : 0;
       if (val) {
-        if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount))) {
+        if (Number(val) > (Number(contest?.unitPrice) + Number(contest?.taxAmount)) * contest?.quantity) {
           setAlertMessage("value is exceeded then unit price");
           setAlertMessageStatus(true);
           contest.serviceWiseAmount = 0;
@@ -587,11 +652,11 @@ const RetailItemsList = ({
 
         } else {
           tableItemData?.forEach((items: any) => {
-            debugger;
             if (
               items?.itemId === contest?.itemId &&
               items?.rateCardInfo?.rateCardId === contest?.rateCardInfo?.rateCardId
             ) {
+              // debugger;
               if (items?.itemType === Sku_Type?.REGISTRATION) {
                 if (items?.isWaivedOff === true) {
                   let objCalculatePercentage: number = 100;
@@ -635,7 +700,7 @@ const RetailItemsList = ({
                 }
               }
               else {
-                let objCalculatePercentage: number = Number(Number(val) / (Number(truncateToDecimals(Number(contest?.unitPrice), 2)) + Number(truncateToDecimals(Number(contest?.taxAmount), 2)))) * Number(100);
+                let objCalculatePercentage: number = Number(Number(val) / Number(contest?.netValue)) * Number(100);
                 if (objCalculatePercentage > 100) {
                   objCalculatePercentage = 100;
                 }
@@ -880,7 +945,7 @@ const RetailItemsList = ({
               }
               else {
                 // debugger;
-                let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+                let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.netValue));
 
                 let discountInfo: any = {
                   isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -929,7 +994,7 @@ const RetailItemsList = ({
               items.discountInfo = discountInfo;
             }
             else {
-              let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.unitPrice) + Number(contest?.taxAmount));
+              let objserviceWiseAmount = Number(Number(val) / Number(100)) * (Number(contest?.netValue));
 
               let discountInfo: any = {
                 isDiscountApplicable: contest?.discountInfo?.isDiscountApplicable,
@@ -1099,6 +1164,8 @@ const RetailItemsList = ({
     setCheckOutButtonDisbale(() => false);
   }, [mappedItems?.length]);
 
+  console.log(mappedItems, "mappedItemsmappedItemsmappedItemsmappedItemsmappedItems");
+
   useEffect(() => {
     tableItemData?.map((objItems: any) => {
       objItems.serviceWiseAmount = 0;
@@ -1213,7 +1280,7 @@ const RetailItemsList = ({
 
   return (
     <>
-      <div className="flex flex-col border p-2">
+      <div className="flex flex-col border rounded-md p-2">
         {ApiData.status === MedexOrderStatus.CANCELLATION_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.EMI_APPROVAL_IN_PROGRESS ||
           ApiData.status === MedexOrderStatus.DISCOUNT_PENDING ||
@@ -1248,7 +1315,7 @@ const RetailItemsList = ({
                         className="px-2 flex py-3 mt-4 text-left text-xs font-medium  tracking-wider"
                       >
                         ITEM DETAILS
-                        {ApiData?.status === MedexOrderStatus?.CLOSED &&
+                        {(ApiData?.status === MedexOrderStatus?.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED) &&
                           tableItemData?.some(
                             (items: any) =>
                               items?.itemType === Sku_Type?.PACKAGE ||
@@ -1371,7 +1438,7 @@ const RetailItemsList = ({
                       </th>
                     )}
                     <th></th>
-                    {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                    {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                       ApiData?.status ===
                       MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                       ApiData?.status ===
@@ -1506,7 +1573,7 @@ const RetailItemsList = ({
                                   disabled={
                                     (ApiData?.discountInfo?.discountStatus ===
                                       DiscountStatus?.approved &&
-                                      ApiData.status === MedexOrderStatus.OPEN) || discountApprover
+                                      ApiData.status === MedexOrderStatus.OPEN) || (discountApprover && Object.keys(discountApprover).length > 0)
                                       ? true
                                       : false
                                   }
@@ -1539,7 +1606,7 @@ const RetailItemsList = ({
                                         DiscountStatus?.approved &&
                                         ApiData.status === MedexOrderStatus.OPEN
                                         ? true
-                                        : false) || discountApprover
+                                        : false) || (discountApprover && Object.keys(discountApprover).length > 0)
                                       ? true
                                       : !isEditable
                                   }
@@ -1586,7 +1653,7 @@ const RetailItemsList = ({
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
                                       Sku_Type.REGISTRATION ||
-                                      contest?.itemType === Sku_Type.SCM_PACKAGE || discountApprover
+                                      contest?.itemType === Sku_Type.SCM_PACKAGE || (discountApprover && Object?.keys(discountApprover).length > 0)
                                       ? true
                                       : false
                                   }
@@ -1614,7 +1681,7 @@ const RetailItemsList = ({
                                       ApiData?.status ==
                                       MedexOrderStatus.OPEN) ||
                                       contest?.itemType ===
-                                      Sku_Type.REGISTRATION || discountApprover
+                                      Sku_Type.REGISTRATION || (discountApprover && Object?.keys(discountApprover).length > 0)
                                       ? true
                                       : false
                                   }
@@ -1696,7 +1763,7 @@ const RetailItemsList = ({
                                             ApiData.status === MedexOrderStatus.OPEN)
                                           ? true
                                           : false
-                                            || discountApprover
+                                            || (discountApprover && Object.keys(discountApprover).length > 0)
                                             ? true
                                             : !isEditable
                                       }
@@ -1713,20 +1780,20 @@ const RetailItemsList = ({
                               {
                                 serviceWiseDiscount?.serviceWiseType === DISCOUNT_TYPES?.SERVICE_WISE ?
                                   <>
-                                <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                                  {contest?.discountInfo?.isDiscountApplicable ||
-                                    (contest?.discountInfo?.discount > 0 &&
-                                      contest?.discountInfo?.discountType) ? (
-                                    <div className="flex">
-                                      <p>
-                                        {truncateToDecimals(Number(contest?.serviceWiseAmount?contest?.serviceWiseAmount:0), 2)}{"₹"}
-                                      </p>
-                                    </div>
-                                  ) : (
-                                    "Not Applicable"
-                                  )}
-                                </td>
-                                 </> : null
+                                    <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
+                                      {contest?.discountInfo?.isDiscountApplicable ||
+                                        (contest?.discountInfo?.discount > 0 &&
+                                          contest?.discountInfo?.discountType) ? (
+                                        <div className="flex">
+                                          <p>
+                                            {truncateToDecimals(Number(contest?.serviceWiseAmount ? contest?.serviceWiseAmount : 0), 2)}{"₹"}
+                                          </p>
+                                        </div>
+                                      ) : (
+                                        "Not Applicable"
+                                      )}
+                                    </td>
+                                  </> : null
                               }
                             </>
                           }
@@ -1750,7 +1817,7 @@ const RetailItemsList = ({
                                               DiscountStatus?.approved &&
                                               ApiData.status === MedexOrderStatus.OPEN
                                               ? true
-                                              : false) || discountApprover
+                                              : false) || (discountApprover && Object.keys(discountApprover).length > 0)
                                             ? true
                                             : !isEditable
                                         }
@@ -1832,7 +1899,10 @@ const RetailItemsList = ({
 
                           {
                             <td className="px-2 py-4 whitespace-nowrap text-sm text-gray-500">
-                              {truncateToDecimals(Number(contest?.totalAfterDiscount), 2)
+                              {
+                                isFloat(Number(contest?.totalAfterDiscount))
+                                  ? Number(contest?.totalAfterDiscount?.toFixed(2))
+                                  : Number(contest?.totalAfterDiscount) + ".00"
                               }
                             </td>
                           }
@@ -1894,7 +1964,7 @@ const RetailItemsList = ({
                                   <input
                                     className="form-check-input appearance-none h-4 w-4 border border-gray-300 rounded-sm bg-white checked:bg-blue-600 checked:border-blue-600 focus:outline-none transition duration-200 mt-1 align-top bg-no-repeat bg-center bg-contain float-left mr-2 cursor-pointer"
                                     type="checkbox"
-                                    disabled={!isEditable || discountApprover}
+                                    disabled={!isEditable || (discountApprover && Object.keys(discountApprover).length > 0)}
                                     onChange={(e) =>
                                       waveOffRegistrationFee(
                                         e.target.checked,
@@ -1903,7 +1973,7 @@ const RetailItemsList = ({
                                       )
                                     }
                                     defaultChecked={
-                                      contest?.discountInfo?.discount > 0 && contest?.isWaivedOff
+                                      contest?.isWaivedOff
                                         ? true
                                         : false
                                     } //contest?.isWaivedOff
@@ -1917,7 +1987,7 @@ const RetailItemsList = ({
                             <td></td>
                           ) : hidecancel === true ? (
                             ApiData?.status === MedexOrderStatus.PENDING ||
-                              ApiData?.status === MedexOrderStatus.CLOSED ||
+                              ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                               ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                               ApiData?.status ===
                               MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -1975,7 +2045,7 @@ const RetailItemsList = ({
                               <div className="bg-gray-100"></div>
                             )
                           ) : ApiData?.status === MedexOrderStatus.PENDING ||
-                            ApiData?.status === MedexOrderStatus.CLOSED ||
+                            ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                             ApiData?.status === MedexOrderStatus.SELFCREDIT ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLATION_IN_PROGRESS ? (
@@ -2005,7 +2075,7 @@ const RetailItemsList = ({
                           ) : (
                             <div className="bg-gray-100"></div>
                           )}
-                          {(ApiData?.status === MedexOrderStatus.CLOSED ||
+                          {(ApiData?.status === MedexOrderStatus.CLOSED || ApiData?.status === MedexOrderStatus?.PARTIALLY_CANCELLED ||
                             ApiData?.status ===
                             MedexOrderStatus.CANCELLED_WITH_VALUE_TRANSFER ||
                             ApiData?.status ===
