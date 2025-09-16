@@ -7,6 +7,8 @@ import scmService from "../../services/scm.service";
 import { DISCOUNT_APPLICABLE_TYPE, DiscountApplyingAs, DiscountStatus, DiscountType, LineItemStatus, MedexOrderType } from "../../models/MedexOrder";
 import { returnNumberInDecimal } from "./ReUsableFunctions";
 import { useAppSelector } from "../../redux/hooks";
+import appointmentScheduler from '../../services/appointmentScaduler.service';
+
 const VisitDetails = ({
   open,
   setOpen,
@@ -25,7 +27,7 @@ const VisitDetails = ({
   setApiSchemaData,
   apiSchemaData,
   setDiscountInfo,
-  discountInfo, selectedAgreement
+  discountInfo, selectedAgreement, setOpenAlert
 }: any) => {
   console.log(`apiSchemaData==>`, apiSchemaData)
   const [activeDoctorTariffPlan, setActiveDoctorTariffPlan] = useState([]);
@@ -125,6 +127,9 @@ const VisitDetails = ({
     if (setVisitAction) {
       setVisitAction(() => true);
     }
+    if (setOpenAlert) {
+      setOpenAlert(() => true);
+    }
     // setDisableButton(() => false);
 
   };
@@ -145,7 +150,9 @@ const VisitDetails = ({
 
       setConsultationDoctorData({ ...tempItem });
 
+      await appointmentScheduler.updateAppointmentStatusAfterOrder(bookAppointmentData?.bookAppointmentId);
       setOpen(false);
+
     } else {
       let tempItem: any = { ...selectedDoctorDetails };
       tempItem.typeOfVisit = visitTypes?.NEW; //"newVisit";
@@ -169,6 +176,9 @@ const VisitDetails = ({
     }
     if (setVisitAction) {
       setVisitAction(() => true);
+    }
+    if (setOpenAlert) {
+      setOpenAlert(() => true);
     }
 
   };

@@ -209,8 +209,8 @@ const AppointmentDashboard = () => {
     let filters: any = {
       fromDate: dateFilters?.from * 1,
       toDate: dateFilters?.to * 1,
-      skip:0,
-      limit:10
+      skip: 0,
+      limit: 10
     };
 
     const bookAppointments = await bookappointment.getBookAppointmentDetailsBybookAppointmentId(loggedInUser?.decodedTokenInfo?.facility?.facilityId, filters);
@@ -378,7 +378,7 @@ const AppointmentDashboard = () => {
                 {" "}
                 <option value={BookStatus.DEFAULT}>Filter By Status</option>
                 <option value={BookStatus.BOOKED}>Booked</option>
-                <option value={BookStatus.CONFORMED}>Confirmed</option>
+                <option value={BookStatus.CONFIRMED}>Confirmed</option>
                 <option value={BookStatus.RESCHADULE}>Rescheduled</option>
               </select>
             </div>
@@ -488,6 +488,12 @@ const AppointmentDashboard = () => {
                       </th>
                       <th
                         scope="col"
+                        className="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Created/Updated At
+                      </th>
+                      <th
+                        scope="col"
                         className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
                         Doctor Name
@@ -552,6 +558,9 @@ const AppointmentDashboard = () => {
                             {res?.appointmentSlot?.time ? res?.appointmentSlot?.time : "--"}
                           </td>
                           <td className="text-center px-3 py-4  text-sm text-gray-500">
+                            {res?.metaInfo?.updatedAt ? formatUnixToDDMMYYYYWithTime(res?.metaInfo?.updatedAt) : "--"}
+                          </td>
+                          <td className="text-center px-3 py-4  text-sm text-gray-500">
                             {res?.doctorInfo?.doctorName ? res?.doctorInfo?.doctorName : "--"}
                           </td>
                           <td className="text-center px-3 py-4 whitespace-nowrap text-sm text-gray-500 items-center">
@@ -599,14 +608,17 @@ const AppointmentDashboard = () => {
         </div>
       </div>
       <div>
-        <BookAppointmentPopup
-          viewPopupState={viewPopupState}
-          setViewPopupState={setViewPopupState}
-          bookAppointmentData={bookAppointmentData}
-          consultationDoctorData={consultationDoctorData}
-          setConsultationDoctorData={setConsultationDoctorData}
-          list={list}
-        />
+        {
+          bookAppointmentData ?
+            <BookAppointmentPopup
+              viewPopupState={viewPopupState}
+              setViewPopupState={setViewPopupState}
+              bookAppointmentData={bookAppointmentData}
+              consultationDoctorData={consultationDoctorData}
+              setConsultationDoctorData={setConsultationDoctorData}
+              list={list}
+            /> : null
+        }
       </div>
     </>
   );

@@ -38,6 +38,8 @@ import { PREFERENCE_TYPES } from "../../constants";
 import { v4 as uuidv4 } from "uuid";
 import { BookStatus } from "../../models/Lead";
 import sponsorsService from "../../services/sponsors.service";
+import { async } from "rxjs";
+import masterApprovalService from "../../services/master-approvals.service";
 
 export default function BookAppointmentPopup({
   viewPopupState,
@@ -104,46 +106,46 @@ export default function BookAppointmentPopup({
       );
       setOneHubUserPreferences(userPreferences);
       // debugger;
-      if (bookAppointmentData?.bookingFor !== 'corporate') {
-        const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
-        if (consultationPreference?.[0]?.preferenceInfo?.rateCards?.length === 1) {
-          let objRateCardInfo = {
-            rateCardId: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardId,
-            rateCardName: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardName
-          }
-          setSelectedRatecard(objRateCardInfo);
-        } else {
-          setConsultationRatecards(consultationPreference?.[0]?.preferenceInfo?.rateCards);
-        }
-      } else {
-        setConsultationRatecards(() => []);
-      }
     }
   };
-
-  const consultationRatecardChangeHadler = async (event: any) => {
-    let objRateCardInfo = {
-      rateCardId: "",
-      rateCardName: ""
+  useEffect(() => {
+    if (bookAppointmentData) {
+      getConsultationRatecardsByOrderType();
     }
-    if (event?.value !== "") {
-      objRateCardInfo.rateCardId = event?.target?.value;
-      objRateCardInfo.rateCardName = event.target.options[event.target.selectedIndex].text;;
-    }
-    setSelectedRatecard(objRateCardInfo);
-    console.log(event, "consultationRatecards-111");
-  }
+  }, [bookAppointmentData?.for])
 
-  let getScopes: any = [];
-  getScopes = useAppSelector((state: any) => state?.preferences);
-
-  const checkVisitType = async () => {
-
-    if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
-      let getConsultationDetails: any = {}
+  const getConsultationRatecardsByOrderType = async () => {
+    let objSetOfRateCards: any = "";
+    //below set of code finding the mapped consultation rate cards against facility or agreement
+    // we are filtering the consultation ratecards along with provided doctor details to fetch exact ratecrds in UI
+debugger;
+    if (bookAppointmentData?.bookingFor !== 'corporate') {
+      // it is for retail consultaion purpose
+      const consultationPreference = getScopes?.filter((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.CONSULTATION_RATE_CARDS);
+      if (consultationPreference?.[0]?.preferenceInfo?.rateCards?.length === 1) {
+        let objRateCardInfo = {
+          rateCardId: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardId,
+          rateCardName: consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardName
+        }
+        objSetOfRateCards = consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardId;
+        setSelectedRatecard(objRateCardInfo);
+      } else {
+        consultationPreference?.[0]?.preferenceInfo?.rateCards?.map((objRates: any) => {
+          if (objSetOfRateCards === "") {
+            objSetOfRateCards = objRates?.doctorRateCardId
+          } else {
+            objSetOfRateCards = objSetOfRateCards + "," + objRates?.doctorRateCardId
+          }
+        });
+        consultationPreference?.[0]?.preferenceInfo?.rateCards?.[0]?.doctorRateCardId
+        setConsultationRatecards(consultationPreference?.[0]?.preferenceInfo?.rateCards);
+      }
+    } else {
+      // it is corporate consultation purpose
       if (bookAppointmentData?.bookingFor === 'corporate') {
+        const objAgrementRatecards: any = [];
         const objAgreementsData: any = await sponsorsService.getAgreementBySponsorId(bookAppointmentData?.employerInfo?.employerId, bookAppointmentData?.agreementInfo?.agreementName);
-        // debugger;
+        debugger;
         if (objAgreementsData?.agreements?.length === 0) {
           setAlertMessage(`agreement details  are not matched against ${bookAppointmentData?.agreementInfo?.agreementName}...!`);
           setAlertMessageStatus(() => true);
@@ -152,7 +154,7 @@ export default function BookAppointmentPopup({
         const objAgreementInfo: any = objAgreementsData?.agreements?.filter((objAgree: any) => objAgree?.agreementId === bookAppointmentData?.agreementInfo?.agreementId && objAgree?.agreementName === bookAppointmentData?.agreementInfo?.agreementName);
         if (objAgreementInfo?.length) {
           if (objAgreementInfo?.[0]?.isRetailBillApplied === true && objAgreementInfo?.[0]?.cntRateCards?.length > 0) {
-            // debugger;
+            debugger;
             if (objAgreementInfo?.[0]?.cntRateCards?.filter((objCnt: any) => objCnt?.appliedFacilities?.some((objFac: any) => objFac?.facilityId === bookAppointmentData?.facilityInfo?.facilityId))) {
 
               let objRateCardsByFacility: any = [];
@@ -176,10 +178,31 @@ export default function BookAppointmentPopup({
                   )?.length > 0
                 ) {
                   objCntRateCardsByFacility.push(objRate);
+                  if (objAgreementInfo?.[0]?.cntRateCards?.length === 1) {
+                    setSelectedRatecard({ rateCardId: objCntRateCardsByFacility?.[0]?.doctorRateCardId, rateCardName: objCntRateCardsByFacility?.[0]?.doctorRateCardName });
+                    if (objSetOfRateCards === "") {
+                      objSetOfRateCards = objCntRateCardsByFacility?.[0]?.doctorRateCardId;
+                    } else {
+                      objSetOfRateCards = objSetOfRateCards + "," + objCntRateCardsByFacility?.[0]?.doctorRateCardId
+                    }
+
+                    setConsultationRatecards(() => []);
+                  } else {
+                    setSelectedRatecard(() => { });
+                    objAgrementRatecards.push({
+                      ...objAgrementRatecards,
+                      doctorRateCardId: objRate?.doctorRateCardId,
+                      doctorRateCardName: objRate?.doctorRateCardName,
+                    });
+                    if (objSetOfRateCards === "") {
+                      objSetOfRateCards = objCntRateCardsByFacility?.[0]?.doctorRateCardId;
+                    } else {
+                      objSetOfRateCards = objSetOfRateCards + "," + objCntRateCardsByFacility?.[0]?.doctorRateCardId
+                    }
+                  }
                 }
               });
-              // debugger;
-              setSelectedRatecard({ rateCardId: objCntRateCardsByFacility?.[0]?.doctorRateCardId, rateCardName: objCntRateCardsByFacility?.[0]?.doctorRateCardName });
+              setConsultationRatecards([...objAgrementRatecards]);
               let objagreementInfo = {
                 agreementId: objAgreementInfo?.[0]?.agreementId,
                 agreementDisplayId: objAgreementInfo?.[0]?.agreementDisplayId,
@@ -197,13 +220,6 @@ export default function BookAppointmentPopup({
                 isdiscretionaryDiscount: objAgreementInfo?.[0]?.isDiscretionaryDiscount
               }
               bookAppointmentData.agreementInfo = objagreementInfo;
-
-              // debugger;
-              if (objCntRateCardsByFacility?.length > 0) {
-                // debugger
-                getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(objCntRateCardsByFacility?.[0]?.doctorRateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
-                // debugger
-              }
             } else {
               setAlertMessage(`consultation ratecards are not matched against ${bookAppointmentData?.facilityInfo?.facilityName}...!`);
               setAlertMessageStatus(() => true);
@@ -220,9 +236,49 @@ export default function BookAppointmentPopup({
           setAlertMessageStatus(() => true);
           return;
         }
-      } else {
-        getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(selectedRatecard?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
       }
+    }
+    debugger;
+    const objconsultDocRateCards = await ratecardService.getDoctorsFromRatecardByText(
+      objSetOfRateCards,
+      bookAppointmentData?.doctorInfo?.doctorName
+    );
+    debugger;
+    if (objconsultDocRateCards?.data?.ratecards?.length) {
+      let objData: any = [];
+      objconsultDocRateCards?.data?.ratecards?.map((objCards: any) => {
+        objData.push({
+          doctorRateCardId: objCards?.doctorRateCardId,
+          doctorRateCardName: objCards?.doctorRateCardName
+        })
+      })
+      setConsultationRatecards(() => objData)
+    } else {
+      setConsultationRatecards(() => []);
+    }
+  }
+
+  const consultationRatecardChangeHadler = async (event: any) => {
+    let objRateCardInfo = {
+      rateCardId: "",
+      rateCardName: ""
+    }
+    if (event?.value !== "") {
+      objRateCardInfo.rateCardId = event?.target?.value;
+      objRateCardInfo.rateCardName = event.target.options[event.target.selectedIndex].text;;
+    }
+    setSelectedRatecard(objRateCardInfo);
+    console.log(event, "consultationRatecards-111");
+  }
+
+  let getScopes: any = [];
+  getScopes = useAppSelector((state: any) => state?.preferences);
+
+  const checkVisitType = async () => {
+    debugger;
+    if (bookAppointmentData?.doctorInfo?.resourceId !== "undefined") {
+      let getConsultationDetails: any = {}
+      getConsultationDetails = await ratecardService.getConsultationDetailsByDoctorId(selectedRatecard?.rateCardId, loggedInUser?.clientId, bookAppointmentData?.doctorInfo?.resourceId);
       if (
         getConsultationDetails?.data?.ratecard?.length
       ) {
@@ -304,9 +360,6 @@ export default function BookAppointmentPopup({
 
     fetchData();
   }, [loggedInUser?.decodedTokenInfo]);
-
-
-  // console.log("loggedInUserloggedInUser", loggedInUser)
 
   const visitPopupHandler = async () => {
     await checkVisitType();
@@ -450,6 +503,12 @@ export default function BookAppointmentPopup({
       return;
     }
     setOpenAlert(true);
+  }
+
+  const handleConfirm = async () => {
+    // debugger;
+    convertToOrder(bookAppointmentData, bookAppointmentData?.customerInfo, bookAppointmentData?.bookAppointmentId);
+    setOpenAlert(false);
   }
   const handleSubmit = async () => {
     setLoading(() => true);
@@ -1163,7 +1222,7 @@ export default function BookAppointmentPopup({
                             {bookAppointmentData?.refBookAppointmentId ? bookAppointmentData?.refBookAppointmentId : bookAppointmentData?.hbOrderId ? bookAppointmentData?.hbOrderId : "--"}
                           </div>
                           {
-                            bookAppointmentData?.bookingFor !== "corporate" ? <>
+                            consultationRatecards?.length ? <>
                               <div className="text-start text-sm font-medium text-gray-500">
                                 Choose Ratecard:
                               </div>
@@ -1182,7 +1241,6 @@ export default function BookAppointmentPopup({
                                 </select>
                               </div></> : null
                           }
-
                         </div>
                       </div>
                       {
@@ -1227,7 +1285,7 @@ export default function BookAppointmentPopup({
                         <Loader loading={loading} />
                       ) :
                         <div className="py-6">
-                          {bookAppointmentData?.appointmentStatus === BookStatus?.BOOKED || bookAppointmentData?.appointmentStatus === BookStatus?.LEAD || !bookAppointmentData?.appointmentStatus || bookAppointmentData?.appointmentStatus === BookStatus?.RESCHADULE ?
+                          {bookAppointmentData?.appointmentStatus === BookStatus?.BOOKED || bookAppointmentData?.appointmentStatus === BookStatus?.CONFIRMED || bookAppointmentData?.appointmentStatus === BookStatus?.LEAD || !bookAppointmentData?.appointmentStatus || bookAppointmentData?.appointmentStatus === BookStatus?.RESCHADULE ?
                             <>
                               <div className="grid grid-cols-4 gap-4 bg-white border rounded-lg px-4 py-4">
                                 <input type="text" id="txtRemarks" className="w-96" placeholder="Enter Remarks While Cancel" />
@@ -1235,10 +1293,10 @@ export default function BookAppointmentPopup({
                               {
                                 bookAppointmentData?.customerInfo?.appUserDisplayId ? (
                                   <>
-
-                                    {visitAction === false ?
+                                    {/* visitAction === false && */}
+                                    {(bookAppointmentData?.appointmentStatus !== BookStatus?.CONFIRMED || bookAppointmentData?.appointmentStatus !== BookStatus?.CANCELLED) ?
                                       <button
-                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || (!selectedRatecard?.rateCardId && bookAppointmentData?.bookingFor !== "corporate")}
+                                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || (!selectedRatecard?.rateCardId)}
                                         onClick={visitPopupHandler}
                                         className={`cursor-pointer bg-transparent mx-4 px-4 py-2 ${visitAction
                                           ? "bg-gray-300 text-gray-500 cursor-not-allowed"
@@ -1248,7 +1306,7 @@ export default function BookAppointmentPopup({
                                         Visit Type
                                       </button> : null
                                     }
-                                    {
+                                    {/* {
                                       visitAction === true ?
                                         <button
                                           disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
@@ -1257,7 +1315,7 @@ export default function BookAppointmentPopup({
                                         >
                                           Create Order
                                         </button> : null
-                                    }
+                                    } */}
 
                                   </>
                                 ) : <>
@@ -1468,9 +1526,17 @@ export default function BookAppointmentPopup({
                 // consultationData={consultationData}
                 // onItemSelected={onItemSelected}
                 setVisitAction={setVisitAction}
+                setOpenAlert={setOpenAlert}
               />
             ) : null}
-            <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"You want to reschedule an appointment."} />
+            {
+              visitAction === false ? <>
+                <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleSubmit={handleSubmit} contentMessage={"You want to reschedule an appointment."} />
+              </> : <>
+                <GoBackPopUp open={openAlert} setOpen={setOpenAlert} handleConfirm={handleConfirm} contentMessage={"Do you want to confirm this appointment."} />
+              </>
+            }
+
           </div>
         </Dialog>
       </Transition.Root>
