@@ -114,11 +114,10 @@ const paginationReducerFn = (state: any, action: any) => {
 };
 
 const TabReportCompleted = (props: any) => {
-  const { isPacs } = props;
+  const { isPacs, departments } = props;
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
-  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -466,19 +465,13 @@ const TabReportCompleted = (props: any) => {
   }
 
   useEffect(() => {
-    (async() => {
-      let departs: any = await radiologyService.getDepartmentsList();
-      let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
-      setDepartments(data);
-      debouncedFetchProcedures({
-        from: filters.dateRange[0],
-        to: filters.dateRange[1],
-        status: filters.selectType,
-        skip: 1,
-        limit: 10,
-      });
-    })();
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      skip: 1,
+      limit: 10,
+    });
   }, []);
 
   return (

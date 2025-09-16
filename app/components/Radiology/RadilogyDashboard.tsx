@@ -116,11 +116,10 @@ const paginationReducerFn = (state: any, action: any) => {
 };
 
 const RadilogyDashboard = (props: any) => {
-  const { isPacs } = props;
+  const { isPacs, departments } = props;
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
-  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -269,14 +268,18 @@ const RadilogyDashboard = (props: any) => {
       dataIndex: "actions",
       render(value, record, index) {
         return (
-            <Tooltip title="View Test Info">
-              <Button
-                className="flex items-center justify-center w-20"
-                type="text"
-                icon={<ArrowCircleRightIcon width={24} height={24} />}
-                onClick={() => router.push(`/Radiology/radiology?reportId=${record.reportId}&isRequired=${isPacs}`)}
-              ></Button>
-            </Tooltip>
+          <Tooltip title="View Test Info">
+            <Button
+              className="flex items-center justify-center w-20"
+              type="text"
+              icon={<ArrowCircleRightIcon width={24} height={24} />}
+              onClick={() =>
+                router.push(
+                  `/Radiology/radiology?reportId=${record.reportId}&isRequired=${isPacs}`
+                )
+              }
+            ></Button>
+          </Tooltip>
         );
       },
     },
@@ -351,9 +354,7 @@ const RadilogyDashboard = (props: any) => {
           onSelect={(e) => filterDispatch({ type: "orderType", value: e })}
           style={{ width: "200px" }}
           className="rounded-md shadow-sm text-sm"
-          options={[
-            ...departments
-          ]}
+          options={[...departments]}
         ></Select>
         <Select
           size="middle"
@@ -425,26 +426,31 @@ const RadilogyDashboard = (props: any) => {
     `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-      const { dateRange, inputSearch, selectType, orderType } = filterState;
-      let payload: any = {};
-      if (getDirtyValues(filterState, filters)) {
-        payload = {
-          limit: pageSize,
-          skip: page,
-          from: dateRange[0],
-          to: dateRange[1],
-          search: inputSearch,
-          status: selectType,
-          orderType: orderType
-        };
-      } else {
-        payload = { from: filters.dateRange[0], to: filters.dateRange[1], skip: page, limit: pageSize };
-      }
-      setLoading(true);
-      debouncedFetchProcedures(payload);
-      paginationDispatch({ type: "currentPage", value: page });
-      paginationDispatch({ type: "pageSize", value: pageSize });
-    };
+    const { dateRange, inputSearch, selectType, orderType } = filterState;
+    let payload: any = {};
+    if (getDirtyValues(filterState, filters)) {
+      payload = {
+        limit: pageSize,
+        skip: page,
+        from: dateRange[0],
+        to: dateRange[1],
+        search: inputSearch,
+        status: selectType,
+        orderType: orderType,
+      };
+    } else {
+      payload = {
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
+        skip: page,
+        limit: pageSize,
+      };
+    }
+    setLoading(true);
+    debouncedFetchProcedures(payload);
+    paginationDispatch({ type: "currentPage", value: page });
+    paginationDispatch({ type: "pageSize", value: pageSize });
+  };
 
   function footer() {
     return (
@@ -456,7 +462,7 @@ const RadilogyDashboard = (props: any) => {
           className="flex justify-center"
           responsive={true}
           showTotal={showTotal}
-            onChange={handleChange}
+          onChange={handleChange}
           showLessItems={true}
           showSizeChanger
         />
@@ -465,18 +471,12 @@ const RadilogyDashboard = (props: any) => {
   }
 
   useEffect(() => {
-    (async() => {
-      let departs: any = await radiologyService.getDepartmentsList();
-      let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
-      setDepartments(data);
-      debouncedFetchProcedures({
-        from: filters.dateRange[0],
-        to: filters.dateRange[1],
-        skip: 1,
-        limit: 10,
-      });
-    })();
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      skip: 1,
+      limit: 10,
+    });
   }, []);
 
   return (
@@ -489,10 +489,9 @@ const RadilogyDashboard = (props: any) => {
       dataSource={tableData}
       emptyText="No Data Found"
       scrollY={window.innerHeight - 340}
-      styles={{ height: "calc(100vh - 126px)"}}
+      styles={{ height: "calc(100vh - 126px)" }}
     />
   );
 };
 
 export default RadilogyDashboard;
-

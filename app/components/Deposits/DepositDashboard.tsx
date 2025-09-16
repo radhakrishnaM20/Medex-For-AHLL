@@ -110,7 +110,6 @@
 //     setToDateFilter(toDate);
 //   };
 
-
 //   useEffect(() => {
 //     if (
 //       dateFilters && loggedInUser?.facilites?.facilityId
@@ -179,7 +178,6 @@
 //     }
 //     setLoading(false);
 //   };
-
 
 //   const clearFilter = () => {
 //     // setOrderDataByFilter(getOrders);
@@ -273,7 +271,6 @@
 //     AllDeposits();
 //     // servicesUsed();
 //   }, [loggedInUser?.decodedTokenInfo?.facility?.facilityId]);
-
 
 //   const filterOrderByStatus = (e: any) => {
 //     setDepositStatus(e.target.value);
@@ -649,9 +646,11 @@ import { useEffect, useReducer, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Button,
+  DatePicker,
   Input,
   Pagination,
   PaginationProps,
+  Select,
   Statistic,
   TableProps,
   Tooltip,
@@ -661,15 +660,21 @@ import {
   SearchIcon,
   XIcon,
 } from "@heroicons/react/outline";
+import moment from "moment";
 
-import { formatUnixToDDMMYYYY, getDirtyValues } from "../../utilities/commons";
-import { ApprovalType, MedexOrderStatus } from "../../models/MedexOrder";
+import {
+  disableFutureDates,
+  formatUnixToDDMMYYYY,
+  getDirtyValues,
+} from "../../utilities/commons";
+import {
+  DepositStatus,
+} from "../../models/MedexOrder";
 import DataTable from "../../common/DataTable/DataTableComponent";
+import { Sku_Category, Sku_Type } from "../../models/MedexSku";
+import depositservice from "../../services/deposit.service";
 import StatusBadge from "../../common/Status/StatusBadge";
-import ordersService from "../../services/orders.service";
-import { useAppSelector } from "../../redux/hooks";
 import useDebounce from "../../hooks/useDebounce";
-import { RootState } from "../../redux/store";
 
 import "antd/dist/antd.css";
 
@@ -680,13 +685,57 @@ type PaginationData = {
 };
 
 const filters = {
-  inputSearch: null
+  dateRange: [moment().startOf("day"), moment().endOf("day")],
+  selectType: null,
+  inputSearch: null,
 };
+
+const selectOptions = [
+  {
+    label: "New",
+    value: DepositStatus.NEW,
+    color: "oklch(72.3% 0.219 149.579)",
+  },
+  {
+    label: "Deposited",
+    value: DepositStatus.DEPOSITED,
+    color: "oklch(76.8% 0.233 130.85)",
+  },
+  {
+    label: "Partially Converted",
+    value: DepositStatus.PARTIALLY_CONVERTED,
+    color: "oklch(79.5% 0.184 86.047)",
+  },
+  {
+    label: "Converted",
+    value: DepositStatus.CONVERTED,
+    color: "oklch(62.7% 0.265 303.9)",
+  },
+  {
+    label: "Closed",
+    value: DepositStatus.CLOSED,
+    color: "oklch(62.3% 0.214 259.815)",
+  },
+  {
+    label: "Cancellation In Progress",
+    value: DepositStatus.CANCELLATION_IN_PROGRESS,
+    color: "oklch(70.5% 0.213 47.604)",
+  },
+  {
+    label: "Cancelled",
+    value: DepositStatus.CANCELLED,
+    color: "oklch(63.7% 0.237 25.331)",
+  },
+];
 
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":
       return { ...state, inputSearch: action.value };
+    case "dateRange":
+      return { ...state, dateRange: action.value };
+    case "selectType":
+      return { ...state, selectType: action.value };
     default:
       return { ...state, ...filters };
   }
@@ -711,14 +760,23 @@ const paginationReducerFn = (state: any, action: any) => {
   }
 };
 
+const { RangePicker } = DatePicker;
+const { Option } = Select;
+
 const DepositDashboard = () => {
   const router: NextRouter = useRouter();
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
-  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
-  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
+  const [datePanel, setDatePanel] = useState<boolean>(false);
+  const [filterState, filterDispatch] = useReducer(
+    FilterModeForDataReducer,
+    filters
+  );
+  const [paginationState, paginationDispatch] = useReducer(
+    paginationReducerFn,
+    paginationData
+  );
   const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
-  const loggedInUser = useAppSelector((state: RootState) => state.loggedInUserInfo);
 
   function convertRepsonseToTableObj(data: any) {
     let arr: any[] = [];
@@ -726,11 +784,25 @@ const DepositDashboard = () => {
       let obj: any = {
         id: item.depositId,
         depositNo: item.depositDisplayId,
+        depositDate: item.createdAt,
+        serviceItem: item.skus[0]?.itemName,
         patientName: item.customerInfo.fullName,
-        billNo: item.orderBillId,
-        mobileNumber: item.customerInfo.appUserInfo.mobileNumber,
-        serviceAmount: item?.convertToOrder?.[0]?.netValue ? item?.convertToOrder?.[0]?.netValue : item?.totalAmount,
-        balanceAmount: item?.availableAmount,
+        uhid: item.customerInfo.appUserDisplayId,
+        amount: item.totalAmount,
+        depositedAmount: item.paidAmount,
+        quantity: item.skus[0]?.quantity,
+        servicesUsed:
+          item?.skus[0]?.itemType === Sku_Type?.SERVICE
+            ? item?.convertedInfo?.length
+            : item?.skus[0]?.itemType === Sku_Type?.PACKAGE &&
+              item?.skus[0]?.packageCategory !==
+                Sku_Category?.MULTI_VISIT_PACKAGE
+            ? item?.convertedInfo?.length
+            : item?.skus[0]?.packageCategory ===
+                Sku_Category?.MULTI_VISIT_PACKAGE &&
+              item?.depositStatus === DepositStatus?.PARTIALLY_CONVERTED
+            ? 0
+            : 1,
         status: item.depositStatus,
       };
       arr.push(obj);
@@ -739,33 +811,45 @@ const DepositDashboard = () => {
   }
 
   useEffect(() => {
-    debouncedFetchProcedures({ skip: 1, limit: 10 });
+    debouncedFetchProcedures({
+      skip: 1,
+      limit: 10,
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+    });
   }, []);
 
   async function fetchProcedures(payload: any): Promise<void> {
-    const result: any = await ordersService.pendingApprovalsList({...payload, status: MedexOrderStatus.CANCELLATION_IN_PROGRESS, email: loggedInUser.email, approvalType: ApprovalType.DEPOSIT_APPROVAL});
-    let response: any = convertRepsonseToTableObj(result.approvalList.data);
+    const result: any = await depositservice.getAllDepositsList({
+      ...payload,
+    });
+    let response: any = convertRepsonseToTableObj(result.depositData.data);
     paginationDispatch({
       type: "totalItems",
-      value: result.approvalList.totalCount,
+      value: result.depositData.totalCount,
     });
     setTableData(response);
     setLoading(false);
   }
 
   function searchFilter() {
-    const { dateRange, inputSearch, orderType } = filterState;
+    const { dateRange, inputSearch, selectType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage,
         search: inputSearch,
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
+        status: selectType,
       };
     } else {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage,
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
       };
     }
     setLoading(true);
@@ -779,6 +863,8 @@ const DepositDashboard = () => {
     debouncedFetchProcedures({
       limit: paginationState.pageSize,
       skip: paginationState.currentPage,
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
     });
   }
 
@@ -802,6 +888,22 @@ const DepositDashboard = () => {
       fixed: "left",
     },
     {
+      key: "depositDate",
+      title: "Date",
+      dataIndex: "depositDate",
+      render(value, record, index) {
+        return <div className="w-20">{formatUnixToDDMMYYYY(value) || "--"}</div>;
+      },
+    },
+    {
+      key: "serviceItem",
+      title: "Service Item",
+      dataIndex: "serviceItem",
+      render(value, record, index) {
+        return <div className="w-40">{(value) || "--"}</div>;
+      },
+    },
+    {
       key: "patientName",
       title: "Patient Name",
       dataIndex: "patientName",
@@ -810,37 +912,69 @@ const DepositDashboard = () => {
       },
     },
     {
-      key: "mobileNumber",
-      title: "Mobile Number",
-      dataIndex: "mobileNumber",
+      key: "uhid",
+      title: "Customer UHID",
+      dataIndex: "uhid",
       render(value, record, index) {
-        return <div className="w-28">{value || "--"}</div>;
+        return <div className="w-32">{value || "--"}</div>;
       },
     },
     {
-      key: "serviceAmount",
-      title: "Service Amount",
-      dataIndex: "serviceAmount",
+      key: "amount",
+      title: "Amount",
+      dataIndex: "amount",
       render(value, record, index) {
-        return <div className="w-28"><Statistic
-            prefix={"₹"}
-            valueStyle={{ fontSize: "14px" }}
-            value={value || 0}
-            precision={2}
-          /></div>;
+        return (
+          <div className="w-28">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={value || 0}
+              precision={2}
+            />
+          </div>
+        );
       },
     },
     {
-      key: "balanceAmount",
-      title: "Balance Amount",
-      dataIndex: "balanceAmount",
+      key: "depositedAmount",
+      title: "Deposited Amount",
+      dataIndex: "depositedAmount",
       render(value, record, index) {
-        return <div className="w-28"><Statistic
-            prefix={"₹"}
-            valueStyle={{ fontSize: "14px" }}
-            value={value || 0}
-            precision={2}
-          /></div>;
+        return (
+          <div className="w-32">
+            <Statistic
+              prefix={"₹"}
+              valueStyle={{ fontSize: "14px" }}
+              value={value || 0}
+              precision={2}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "quantity",
+      title: "Quantity",
+      dataIndex: "quantity",
+      render(value, record, index) {
+        return (
+          <div className="w-16">
+            {value}
+          </div>
+        );
+      },
+    },
+    {
+      key: "servicesUsed",
+      title: "Services Used",
+      dataIndex: "servicesUsed",
+      render(value, record, index) {
+        return (
+          <div className="w-24">
+            {value || 0}
+          </div>
+        );
       },
     },
     {
@@ -850,7 +984,7 @@ const DepositDashboard = () => {
       fixed: "right",
       render(value, record, index) {
         return (
-          <div className="w-48">
+          <div className="w-40">
             <StatusBadge status={value} />
           </div>
         );
@@ -870,7 +1004,7 @@ const DepositDashboard = () => {
               icon={<ArrowCircleRightIcon width={24} height={24} />}
               onClick={() =>
                 router.push(
-                  `/Deposits/depositCancelProgress?depositId=${record.id}`
+                  `/Deposits/depositToOrder?depositId=${record.id}`
                 )
               }
             ></Button>
@@ -883,6 +1017,94 @@ const DepositDashboard = () => {
   const title = () => (
     <div className="flex md:flex-row sm:flex-col gap-2 flex-col md:justify-between md:items-center w-full">
       <div className="flex md:flex-row sm:flex-col flex-col items-center gap-2">
+        <RangePicker
+          id="rangePicker"
+          className="rounded-md hover:border-green-200 w-60"
+          disabledDate={disableFutureDates}
+          ranges={{
+            Today: [
+              moment().startOf("day").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "Last Week": [
+              moment()
+                .subtract(6, "days")
+                .startOf("day")
+                .set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("day").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+            "This Month": [
+              moment().startOf("month").set({ hour: 0, minute: 0, second: 0 }),
+              moment().endOf("month").set({ hour: 23, minute: 59, second: 59 }),
+            ],
+          }}
+          format={"DD/MM/YYYY"}
+          placeholder={["Start Date", "End Date"]}
+          open={datePanel}
+          value={filterState.dateRange}
+          onChange={(e: any) => filterDispatch({ type: "dateRange", value: e })}
+          onOpenChange={(e: any) => setDatePanel(true)}
+          renderExtraFooter={() => {
+            return (
+              <>
+                <Button
+                  type="primary"
+                  size={"small"}
+                  className="float-right mt-2"
+                  onClick={(e: any) => setDatePanel(false)}
+                >
+                  Ok
+                </Button>
+                <Button
+                  type="default"
+                  size={"small"}
+                  className="float-right mt-2 mr-2"
+                  onClick={(e: any) => {
+                    setDatePanel(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </>
+            );
+          }}
+        />
+        <Select
+          id="orderStatus"
+          size="middle"
+          value={filterState.selectType}
+          allowClear
+          popupClassName="overflow-x-auto"
+          placeholder="Select Deposit Status"
+          onChange={(e: any) =>
+            filterDispatch({
+              type: "selectType",
+              value: e === undefined ? null : e,
+            })
+          }
+          onSelect={(e) => filterDispatch({ type: "selectType", value: e })}
+          style={{ width: "200px" }}
+          className="rounded-md shadow-sm text-sm"
+        >
+          {selectOptions.map((item) => (
+            <Option
+              label={item.label}
+              value={item.value}
+              key={item.label}
+              className="flex items-center"
+            >
+              <Tooltip title={item.label}>
+                <div className="flex items-center w-max space-x-2">
+                  <span
+                    className={`h-2 w-2 rounded-md`}
+                    style={{ backgroundColor: item.color }}
+                  ></span>
+                  <span>{item.label}</span>
+                </div>
+              </Tooltip>
+            </Option>
+          ))}
+        </Select>
         <Input
           placeholder="Search by Deposit No, Patient Name, Mobile No"
           value={filterState.inputSearch}
@@ -914,21 +1136,27 @@ const DepositDashboard = () => {
     </div>
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) =>
+    `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
-    const { inputSearch } = filterState;
+    const { inputSearch, dateRange, selectType } = filterState;
     let payload: any = {};
     if (getDirtyValues(filterState, filters)) {
       payload = {
         limit: pageSize,
         skip: page,
         search: inputSearch,
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
+        status: selectType,
       };
     } else {
       payload = {
         skip: page,
         limit: pageSize,
+        from: filters.dateRange[0],
+        to: filters.dateRange[1],
       };
     }
     setLoading(true);
@@ -964,11 +1192,10 @@ const DepositDashboard = () => {
       columns={columnsList}
       dataSource={tableData}
       emptyText="No Data Found"
-      scrollY={window.innerHeight - 340}
-      styles={{ height: "calc(100vh - 126px)" }}
+      scrollY={window.innerHeight - 290}
+      styles={{ height: "calc(100vh - 146px)" }}
     />
   );
 };
 
 export default DepositDashboard;
-

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Tabs } from "antd";
 
 import ProcedureIcon from "../../public/icons/contract-svgrepo-com.svg";
@@ -12,40 +12,121 @@ import AddendumComponent from "./AddendumReports";
 import AmendmentComponent from "./AmendmentReports";
 import RejectedReportsComponent from "./RejectedReports";
 import CancelReportsComponent from "./CancelReports";
+
 import { useAppSelector } from "../../redux/hooks";
 import { RootState } from "../../redux/store";
 import { PREFERENCE_TYPES } from "../../constants";
+import procedureService from "../../services/procedures.service";
 
 import "antd/dist/antd.css";
 
-const tabLists: any[] = [
-  { key: "1", label: "All Tests", children: <AllTestsComponent />, accessName: "isProcedureAllTestsEnable" },
-  { key: "2", label: "In Progress", children: <InProgressComponent />, accessName: "isProcedureInProgressEnable" },
-  { key: "3", label: "Patient Arrived", children: <PatientArrivedComponent /> , accessName: "isProcedurePatientArrivedEnable"},
-  { key: "4", label: "Report Drafted", children: <ReportDraftedComponent />, accessName: "isProcedureReportDraftedEnable" },
-  { key: "5", label: "Assigned to Doctor", children: <AssignedToDoctorComponent />, accessName: "isProcedureAssignedToDoctorEnable" },
-  { key: "6", label: "Report Signed Off", children: <ReportSignedOffComponent />, accessName: "isProcedureReportSignedOffEnable" },
-  { key: "7", label: "Addendum Reports", children: <AddendumComponent />, accessName: "isProcedureAddendumReportsEnable" },
-  { key: "8", label: "Amendment Reports", children: <AmendmentComponent />, accessName: "isProcedureAmendmentReportsEnable" },
-  { key: "9", label: "Rejected Reports", children: <RejectedReportsComponent />, accessName: "isProcedureRejectedReportsEnable" },
-  { key: "10", label: "Cancel Reports", children: <CancelReportsComponent />, accessName: "isProcedureCancelTestEnable" },
-];
 const ProcedureDashboardComponent = () => {
-    const getScopes = useAppSelector((state: RootState) => state.preferences);
-    const [accessedTabs, setAccessedTabs] = useState<any[]>(tabLists);
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  const [departments, setDepartments] = useState<any[]>([]);
 
-    useEffect(() => {
-      let preferences = getScopes.find((item: any) => item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS);
-      let cancelTabPreference = preferences?.preferenceInfo?.procedureActions?.config?.isProcedureCancelTestEnable;
-      let tabPreferences = preferences?.preferenceInfo?.procedureDashBoard?.config;
-      let tabsNew = tabLists.filter((item: any) => tabPreferences[item.accessName]);
-      if (cancelTabPreference) {
-        tabsNew.push({ key: "10", label: "Cancel Reports", children: <CancelReportsComponent />, accessName: "isProcedureCancelTestEnable" });
+  // fetch departments
+  useEffect(() => {
+    (async () => {
+      try {
+        const departs: any = await procedureService.getDepartmentsList();
+        const data = departs.data.data.departments.map((item: any) => ({
+          label: item.departmentName,
+          value: item.departmentId,
+        }));
+        setDepartments(data);
+      } catch (err) {
+        console.error("Error fetching departments", err);
       }
-      setAccessedTabs(tabsNew);
-    },[]);
+    })();
+  }, []);
 
+  const tabLists: any[] = [
+    {
+      key: "1",
+      label: "All Tests",
+      children: <AllTestsComponent departments={departments} />,
+      accessName: "isProcedureAllTestsEnable",
+    },
+    {
+      key: "2",
+      label: "In Progress",
+      children: <InProgressComponent departments={departments} />,
+      accessName: "isProcedureInProgressEnable",
+    },
+    {
+      key: "3",
+      label: "Patient Arrived",
+      children: <PatientArrivedComponent departments={departments} />,
+      accessName: "isProcedurePatientArrivedEnable",
+    },
+    {
+      key: "4",
+      label: "Report Drafted",
+      children: <ReportDraftedComponent departments={departments} />,
+      accessName: "isProcedureReportDraftedEnable",
+    },
+    {
+      key: "5",
+      label: "Assigned to Doctor",
+      children: <AssignedToDoctorComponent departments={departments} />,
+      accessName: "isProcedureAssignedToDoctorEnable",
+    },
+    {
+      key: "6",
+      label: "Report Signed Off",
+      children: <ReportSignedOffComponent departments={departments} />,
+      accessName: "isProcedureReportSignedOffEnable",
+    },
+    {
+      key: "7",
+      label: "Addendum Reports",
+      children: <AddendumComponent departments={departments} />,
+      accessName: "isProcedureAddendumReportsEnable",
+    },
+    {
+      key: "8",
+      label: "Amendment Reports",
+      children: <AmendmentComponent departments={departments} />,
+      accessName: "isProcedureAmendmentReportsEnable",
+    },
+    {
+      key: "9",
+      label: "Rejected Reports",
+      children: <RejectedReportsComponent departments={departments} />,
+      accessName: "isProcedureRejectedReportsEnable",
+    },
+    // 🚨 removed static Cancel Reports, will add dynamically
+  ];
 
+  const accessedTabs = useCallback(() => {
+    if (!userPreferences) return [];
+
+    // Rights check
+    const preferences = userPreferences.find(
+      (item: any) =>
+        item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS
+    );
+
+    const tabPreferences =
+      preferences?.preferenceInfo?.procedureDashBoard?.config || {};
+    const cancelTabPreference =
+      preferences?.preferenceInfo?.procedureActions?.config?.isProcedureCancelTestEnable;
+
+    // filter based on config
+    let tabsNew = tabLists.filter((item) => tabPreferences[item.accessName]);
+
+    // add cancel tab dynamically if enabled
+    if (cancelTabPreference) {
+      tabsNew.push({
+        key: "10",
+        label: "Cancel Reports",
+        children: <CancelReportsComponent departments={departments} />,
+        accessName: "isProcedureCancelTestEnable",
+      });
+    }
+
+    return tabsNew;
+  }, [departments, userPreferences]);
 
   return (
     <>
@@ -55,10 +136,10 @@ const ProcedureDashboardComponent = () => {
       </div>
       <Tabs
         className="my-2"
-        animated={true}
-        tabPosition={"top"}
+        animated
+        tabPosition="top"
         type="card"
-        items={accessedTabs}
+        items={accessedTabs()}
         destroyInactiveTabPane
       />
     </>

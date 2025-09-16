@@ -23,6 +23,8 @@ import { CardiologyStatus } from "../../models/MedexOrder";
 import useDebounce from "../../hooks/useDebounce";
 import StatusBadge from "../../common/Status/StatusBadge";
 import radiologyService from "../../services/radiology.service";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
 
 type PaginationData = {
   currentPage: number;
@@ -114,22 +116,16 @@ const paginationReducerFn = (state: any, action: any) => {
 };
 
 const TabToSignOffReports = (props: any) => {
-  const { isPacs } = props;
+  const { isPacs, departments } = props;
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
-  const [departments, setDepartments] = useState<any[]>([]);
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
-  const [filterState, filterDispatch] = useReducer(
-    FilterModeForDataReducer,
-    filters
-  );
-  const [paginationState, paginationDispatch] = useReducer(
-    paginationReducerFn,
-    paginationData
-  );
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
   const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
 
   function convertRepsonseToTableObj(data: any) {
@@ -151,7 +147,7 @@ const TabToSignOffReports = (props: any) => {
   }
 
   async function fetchProcedures(payload: any): Promise<void> {
-    const result: any = await radiologyService.radiologyTests(payload);
+    const result: any = await radiologyService.radiologyTests({...payload, conductingDoctorId: loggedInUserInfo.resourceId });
     let response: any = convertRepsonseToTableObj(result.data.data.results);
     paginationDispatch({
       type: "totalItems",
@@ -466,19 +462,13 @@ const TabToSignOffReports = (props: any) => {
   }
 
   useEffect(() => {
-    (async() => {
-      let departs: any = await radiologyService.getDepartmentsList();
-      let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
-      setDepartments(data);
-      debouncedFetchProcedures({
-        from: filters.dateRange[0],
-        to: filters.dateRange[1],
-        status: filters.selectType,
-        skip: 1,
-        limit: 10,
-      });
-    })();
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      skip: 1,
+      limit: 10,
+    });
   }, []);
 
   return (

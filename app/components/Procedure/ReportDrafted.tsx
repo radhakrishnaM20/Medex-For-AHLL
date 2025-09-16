@@ -113,11 +113,11 @@ const paginationReducerFn = (state: any, action: any) => {
   }
 };
 
-const ReportDraftedComponent = () => {
+const ReportDraftedComponent = (props: any) => {
+  const { departments } = props;
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
-  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
@@ -465,19 +465,13 @@ const ReportDraftedComponent = () => {
   }
 
   useEffect(() => {
-    (async() => {
-      let departs: any = await procedureService.getDepartmentsList();
-      let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
-      setDepartments(data);
-      debouncedFetchProcedures({
-        from: filters.dateRange[0],
-        to: filters.dateRange[1],
-        status: filters.selectType,
-        skip: 1,
-        limit: 10,
-      });
-    })();
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      skip: 1,
+      limit: 10,
+    });
   }, []);
 
   return (

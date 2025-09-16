@@ -370,6 +370,7 @@ class CONFIG {
         deposits: {
           createDeposit: "deposits/createDeposit",
           allDeposits: "deposits/allDeposits",
+          allDepositsList: "deposits/allDepositsList",
           depositsByDepositId: "deposits/depositId",
           depositHistoryByUhid: "deposits/getDepositHistoryByUhid",
           depositByVisitId: "deposits/getDepositByVisitId",

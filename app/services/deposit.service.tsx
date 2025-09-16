@@ -1,6 +1,7 @@
 import axios from "axios";
 import depositService from "../config/index";
 import { HTTP_METHODS } from "../constants";
+import moment from "moment";
 
 class DepositService {
   ordersConfig = depositService.orders();
@@ -12,6 +13,30 @@ class DepositService {
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDeposits}?facilityId=${facilityId}`,
     });
+  }
+
+  async getAllDepositsList(queryParams: any) {
+    try {
+      const { from, to, search, status, limit, skip } = queryParams;
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (search) params.append('search', search);
+      if (status) params.append('status', status);
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip);
+      if (from) params.append("from", moment(from).unix());
+      if (to) params.append("to", moment(to).unix());
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+      const result = await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.deposits.allDepositsList}${queryString}`,
+      });
+      return result.data;
+    } catch (error: any) {
+      console.error(error);
+    }
   }
 
   getDepositsByDepositId(depositId: any,authToken?: string) {

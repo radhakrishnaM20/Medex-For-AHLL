@@ -23,6 +23,8 @@ import { CardiologyStatus } from "../../models/MedexOrder";
 import useDebounce from "../../hooks/useDebounce";
 import procedureService from "../../services/procedures.service";
 import StatusBadge from "../../common/Status/StatusBadge";
+import { useAppSelector } from "../../redux/hooks";
+import { RootState } from "../../redux/store";
 
 type PaginationData = {
   currentPage: number;
@@ -113,23 +115,18 @@ const paginationReducerFn = (state: any, action: any) => {
   }
 };
 
-const AssignedToDoctorComponent = () => {
+const AssignedToDoctorComponent = (props: any) => {
+  const { departments } = props;
   const { Option } = Select;
   const { RangePicker } = DatePicker;
   const router: NextRouter = useRouter();
-  const [departments, setDepartments] = useState<any[]>([]);
   const [datePanel, setDatePanel] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [tableData, setTableData] = useState<any[]>([]);
-  const [filterState, filterDispatch] = useReducer(
-    FilterModeForDataReducer,
-    filters
-  );
-  const [paginationState, paginationDispatch] = useReducer(
-    paginationReducerFn,
-    paginationData
-  );
+  const [filterState, filterDispatch] = useReducer(FilterModeForDataReducer, filters);
+  const [paginationState, paginationDispatch] = useReducer(paginationReducerFn, paginationData);
   const debouncedFetchProcedures = useDebounce<any>(fetchProcedures, 300);
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
 
   function convertRepsonseToTableObj(data: any) {
     let arr: any[] = [];
@@ -150,7 +147,7 @@ const AssignedToDoctorComponent = () => {
   }
 
   async function fetchProcedures(payload: any): Promise<void> {
-    const result: any = await procedureService.procedureTests(payload);
+    const result: any = await procedureService.procedureTests({ ...payload, conductingDoctorId: loggedInUserInfo?.resourceId });
     let response: any = convertRepsonseToTableObj(result.data.data.results);
     paginationDispatch({
       type: "totalItems",
@@ -465,19 +462,13 @@ const AssignedToDoctorComponent = () => {
   }
 
   useEffect(() => {
-    (async() => {
-      let departs: any = await procedureService.getDepartmentsList();
-      let data: any = departs.data.data.departments;
-      data = data.map((item: any) => {return { label: item.departmentName, value: item.departmentId }})
-      setDepartments(data);
-      debouncedFetchProcedures({
-        from: filters.dateRange[0],
-        to: filters.dateRange[1],
-        status: filters.selectType,
-        skip: 1,
-        limit: 10,
-      });
-    })();
+    debouncedFetchProcedures({
+      from: filters.dateRange[0],
+      to: filters.dateRange[1],
+      status: filters.selectType,
+      skip: 1,
+      limit: 10,
+    });
   }, []);
 
   return (
