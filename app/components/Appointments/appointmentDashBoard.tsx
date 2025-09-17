@@ -217,7 +217,7 @@ const AppointmentDashboard = () => {
     // console.log("bookAppointmentsbookAppointmentsbookAppointments", bookAppointments?.data?.appointmentDetails)
     setBookAppointmentList(bookAppointments?.data?.appointmentDetails);
     setStoreAllData(bookAppointments?.data?.appointmentDetails);
-    setTotalAppointmentCount(bookAppointments?.data?.appointmentDetails);
+    setTotalAppointmentCount(bookAppointments?.data?.documentCount);
     setLoading(false)
   };
 
