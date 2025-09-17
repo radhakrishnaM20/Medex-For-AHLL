@@ -1716,7 +1716,7 @@ const BillTotal = ({
                   ) : null
                 ) : null}
 
-                {apiSchemaData.status === MedexOrderStatus.CLOSED||apiSchemaData.status === MedexOrderStatus.PARTIALLY_CANCELLED &&
+                {(apiSchemaData.status === MedexOrderStatus.CLOSED||apiSchemaData.status === MedexOrderStatus.PARTIALLY_CANCELLED) &&
                   (!apiSchemaData?.postBillDiscount || apiSchemaData?.postBillDiscount?.discountStatus === DiscountStatus?.rejected)
                   && apiSchemaData?.totalPaidAmount > 0
                   ? (
