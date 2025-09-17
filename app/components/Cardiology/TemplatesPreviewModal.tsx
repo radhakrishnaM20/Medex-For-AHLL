@@ -217,18 +217,19 @@ const TemplatesPreviewModal = ({
           cardiologyData?.departmentInfo?.departmentId, cardiologyData?.facilityInfo?.facilityId
         )
         .then((res: any) => {
-          for (let i = 0; i < res?.data?.templates?.length; i++) {
-            templateIds.push(res?.data?.templates[i]?.templateId);
-          }
+          setTemplatesListbyDep(res?.data?.templates);
+          // for (let i = 0; i < res?.data?.templates?.length; i++) {
+          //   templateIds.push(res?.data?.templates[i]?.templateId);
+          // }
         });
       // console.log("templateIds", templateIds);
-      if (templateIds != undefined) {
-        await ordersService
-          .getTemplateFromTemplateId(templateIds)
-          .then((res: any) => {
-            setTemplatesListbyDep(res?.data?.templates);
-          });
-      }
+      // if (templateIds != undefined) {
+      //   await ordersService
+      //     .getTemplateFromTemplateId(templateIds)
+      //     .then((res: any) => {
+      //       setTemplatesListbyDep(res?.data?.templates);
+      //     });
+      // }
     }
   };
 
