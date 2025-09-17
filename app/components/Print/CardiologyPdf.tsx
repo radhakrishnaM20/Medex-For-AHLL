@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
 import React, { useState } from "react";
-import { useAppSelector } from "../../redux/hooks";
 import {
   formatAgeByDOB,
   formatAge,

@@ -629,3 +629,20 @@ a:hover #iconWrapper {
     font-weight: 700;
     color: #00897B;
 }
+
+.drag-handle {
+  align-items: center;
+  background: #f0f0f0;
+  border-radius: .25rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  cursor: grab;
+  display: flex;
+  height: 1.5rem;
+  justify-content: center;
+  width: 1.5rem;
+
+}
+.drag-handle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}

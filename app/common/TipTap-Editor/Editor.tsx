@@ -1,7 +1,9 @@
 import React, { forwardRef, useImperativeHandle, useState } from "react";
-
+import { ChromePicker, ColorResult } from "react-color";
 import { useEditor, EditorContent, BubbleMenu } from "@tiptap/react";
+import Color from "@tiptap/extension-color";
 import CharacterCount from "@tiptap/extension-character-count";
+import DragHandle from "@tiptap/extension-drag-handle-react";
 import TableHeader from "@tiptap/extension-table-header";
 import OrderedList from "@tiptap/extension-ordered-list";
 import BulletList from "@tiptap/extension-bullet-list";
@@ -25,8 +27,6 @@ import Bold from "@tiptap/extension-bold";
 import {
   BoldOutlined,
   ItalicOutlined,
-  PictureOutlined,
-  TableOutlined,
   BlockOutlined,
   UnorderedListOutlined,
   OrderedListOutlined,
@@ -40,7 +40,10 @@ import {
   MinusSquareOutlined,
   ColumnWidthOutlined,
   DeleteOutlined,
+  HighlightOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
+import { CustomHighlight } from "./extensions/Highlight";
 import {
   Button,
   Divider,
@@ -51,6 +54,7 @@ import {
   Upload,
   message,
   Select,
+  Dropdown,
 } from "antd";
 import { MenuAlt4Icon, UploadIcon } from "@heroicons/react/outline";
 import { nanoid } from "nanoid";
@@ -58,33 +62,20 @@ import { nanoid } from "nanoid";
 import blobService from "../../services/blob.service";
 import TableInsertPopup from "./Table/Table";
 
-import 'antd/dist/antd.css';
+import "antd/dist/antd.css";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
 
-  const addImage = () => {
-    const url = prompt("Enter image URL");
-    if (url) editor.chain().focus().setImage({ src: url }).run();
-  };
-
-  const insertTable = () => {
-    editor
-      .chain()
-      .focus()
-      .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
-      .run();
-  };
-
-  const can = (action: string) => editor.can().chain().focus()[action]().run()
+  const can = (action: string) => editor.can().chain().focus()[action]().run();
 
   const run = (action: string) => {
-      if (can(action)) {
-        editor.chain().focus()[action]().run()
-      } else {
-        message.warning(`Cannot perform ${action} here.`)
-      }
+    if (can(action)) {
+      editor.chain().focus()[action]().run();
+    } else {
+      message.warning(`Cannot perform ${action} here.`);
     }
+  };
 
   return (
     <Space wrap size={[6, 6]}>
@@ -125,30 +116,49 @@ const MenuBar = ({ editor }: any) => {
       </Tooltip>
       <TableInsertPopup editor={editor} />
       <Space wrap>
-          <Tooltip title="Toggle Header Row">
-            <Button icon={<BorderOuterOutlined />} onClick={() => run('toggleHeaderRow')} />
-          </Tooltip>
+        <Tooltip title="Toggle Header Row">
+          <Button
+            icon={<BorderOuterOutlined />}
+            onClick={() => run("toggleHeaderRow")}
+          />
+        </Tooltip>
 
-          <Tooltip title="Add Row Below">
-            <Button icon={<ColumnHeightOutlined />} onClick={() => run('addRowAfter')} />
-          </Tooltip>
+        <Tooltip title="Add Row Below">
+          <Button
+            icon={<ColumnHeightOutlined />}
+            onClick={() => run("addRowAfter")}
+          />
+        </Tooltip>
 
-          <Tooltip title="Delete Row">
-            <Button icon={<MinusSquareOutlined />} onClick={() => run('deleteRow')} />
-          </Tooltip>
+        <Tooltip title="Delete Row">
+          <Button
+            icon={<MinusSquareOutlined />}
+            onClick={() => run("deleteRow")}
+          />
+        </Tooltip>
 
-          <Tooltip title="Add Column After">
-            <Button icon={<ColumnWidthOutlined />} onClick={() => run('addColumnAfter')} />
-          </Tooltip>
+        <Tooltip title="Add Column After">
+          <Button
+            icon={<ColumnWidthOutlined />}
+            onClick={() => run("addColumnAfter")}
+          />
+        </Tooltip>
 
-          <Tooltip title="Delete Column">
-            <Button icon={<MinusSquareOutlined />} onClick={() => run('deleteColumn')} />
-          </Tooltip>
+        <Tooltip title="Delete Column">
+          <Button
+            icon={<MinusSquareOutlined />}
+            onClick={() => run("deleteColumn")}
+          />
+        </Tooltip>
 
-          <Tooltip title="Delete Table">
-            <Button danger icon={<DeleteOutlined />} onClick={() => run('deleteTable')} />
-          </Tooltip>
-        </Space>
+        <Tooltip title="Delete Table">
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => run("deleteTable")}
+          />
+        </Tooltip>
+      </Space>
       <Divider type="vertical" />
       {[1, 2, 3, 4, 5, 6].map((level) => (
         <Button
@@ -159,7 +169,10 @@ const MenuBar = ({ editor }: any) => {
           H{level}
         </Button>
       ))}
-      <Button className="rounded-md p-2 text-xs" onClick={() => editor.chain().focus().setParagraph().run()}>
+      <Button
+        className="rounded-md p-2 text-xs"
+        onClick={() => editor.chain().focus().setParagraph().run()}
+      >
         P
       </Button>
     </Space>
@@ -193,7 +206,10 @@ const UploadImageButton = ({ editor }: any) => {
 
   return (
     <Upload accept="image/*" showUploadList={false} beforeUpload={beforeUpload}>
-      <Button className="rounded-md bg-indigo-500 text-white font-semibold border-none flex items-center gap-1" icon={<UploadIcon width={20} height={20} />}>
+      <Button
+        className="rounded-md bg-indigo-500 text-white font-semibold border-none flex items-center gap-1"
+        icon={<UploadIcon width={20} height={20} />}
+      >
         Upload Image
       </Button>
     </Upload>
@@ -201,7 +217,50 @@ const UploadImageButton = ({ editor }: any) => {
 };
 
 const EditorToolbar = ({ editor }: any) => {
+  const [color, setColor] = useState<string>("#000000");
+  const [textColor, setTextColor] = useState("#000000");
+
   if (!editor) return null;
+
+  const handleChangeComplete = (newColor: ColorResult) => {
+    const hex = newColor.hex;
+    setColor(hex);
+    editor.chain().focus().setMark("highlight", { color: hex }).run();
+  };
+
+  const handleTextColorChange = (newColor: ColorResult) => {
+    const hex = newColor.hex;
+    setTextColor(hex);
+    editor.chain().focus().setColor(hex).run();
+  };
+
+  const highlightMenu = (
+    <div className="p-2 bg-white border rounded shadow-md">
+      <ChromePicker color={color} onChangeComplete={handleChangeComplete} />
+      <Button
+        block
+        size="small"
+        className="mt-2"
+        onClick={() => editor.chain().focus().unsetMark("highlight").run()}
+      >
+        Remove Highlight
+      </Button>
+    </div>
+  );
+
+  const textColorMenu = (
+    <div className="p-2 bg-white border rounded shadow-md">
+      <ChromePicker color={textColor} onChangeComplete={handleTextColorChange} />
+      <Button
+        block
+        size="small"
+        className="mt-2"
+        onClick={() => editor.chain().focus().unsetMark("textStyle").run()}
+      >
+        Remove Text Color
+      </Button>
+    </div>
+  );
 
   return (
     <div className="flex gap-2 py-2">
@@ -223,7 +282,6 @@ const EditorToolbar = ({ editor }: any) => {
           onClick={() => editor.chain().focus().toggleUnderline().run()}
         />
       </Tooltip>
-
       <Tooltip title="Strike-through">
         <Button
           className="rounded-md"
@@ -231,11 +289,32 @@ const EditorToolbar = ({ editor }: any) => {
           onClick={() => editor.chain().focus().toggleStrike().run()}
         />
       </Tooltip>
+      <Dropdown dropdownRender={() => textColorMenu} trigger={["click"]} placement="bottom">
+        <Tooltip title="Text Color">
+          <Button
+            className="rounded-md"
+            icon={<EditOutlined />}
+          ></Button>
+        </Tooltip>
+      </Dropdown>
+      <Dropdown
+        dropdownRender={() => highlightMenu}
+        trigger={["click"]}
+        placement="bottom"
+      >
+        <Tooltip title="Highlight">
+          <Button
+            className="rounded-md"
+            icon={<HighlightOutlined />}
+          ></Button>
+        </Tooltip>
+      </Dropdown>
     </div>
   );
 };
 
 const TiptapEditor = forwardRef((props: any, ref) => {
+  const { mode } = props;
   const [htmlInput, setHtmlInput] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -255,6 +334,9 @@ const TiptapEditor = forwardRef((props: any, ref) => {
         orderedList: false,
         listItem: false,
       }),
+      TextStyle,
+      Color.configure({ types: ["textStyle"] }),
+      CustomHighlight,
       TextStyle.extend({
         addAttributes() {
           return {
@@ -297,6 +379,7 @@ const TiptapEditor = forwardRef((props: any, ref) => {
     ],
     content: "",
     autofocus: true,
+    editable: mode !== "view",
   });
 
   useImperativeHandle(
@@ -321,7 +404,11 @@ const TiptapEditor = forwardRef((props: any, ref) => {
           defaultValue="16px"
           style={{ width: 90 }}
           onChange={(val: any) => {
-            editor.chain().focus().setMark('textStyle', { fontSize: val }).run()
+            editor
+              .chain()
+              .focus()
+              .setMark("textStyle", { fontSize: val })
+              .run();
           }}
           options={[
             { value: "12px", label: "12px" },
@@ -399,6 +486,21 @@ const TiptapEditor = forwardRef((props: any, ref) => {
           minHeight: 200,
         }}
       >
+        <DragHandle className="drag-handle" editor={editor}>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth="1.5"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M3.75 9h16.5m-16.5 6.75h16.5"
+            />
+          </svg>
+        </DragHandle>
         <EditorContent className="max-h-80 overflow-scroll" editor={editor} />
       </div>
       <div style={{ marginTop: 8 }}>

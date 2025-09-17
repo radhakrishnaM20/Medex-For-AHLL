@@ -38,6 +38,7 @@ const filters = {
   orderType: null,
   selectType: null,
 };
+
 const selectOptions = [
   { label: "Pending", value: CardiologyStatus.PENDING, color: "#00c950" },
   {
@@ -81,6 +82,7 @@ const selectOptions = [
     color: "#fb2c36",
   },
 ];
+
 const FilterModeForDataReducer = (state: any, action: any) => {
   switch (action.type) {
     case "inputSearch":

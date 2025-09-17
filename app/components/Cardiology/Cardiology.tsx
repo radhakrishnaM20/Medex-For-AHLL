@@ -315,7 +315,22 @@
 
 import { useEffect, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
-import { Button, Card, Collapse, Descriptions, Divider, Dropdown, List, MenuProps, Select } from "antd";
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Collapse,
+  Descriptions,
+  Divider,
+  Dropdown,
+  Input,
+  List,
+  MenuProps,
+  Modal,
+  Select,
+  TableProps,
+  Tooltip,
+} from "antd";
 
 import StatusBadge from "../../common/Status/StatusBadge";
 import { useAppSelector } from "../../redux/hooks";
@@ -323,10 +338,37 @@ import { RootState } from "../../redux/store";
 import cardiologyService from "../../services/cardiology.service";
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
-import { ArrowDownOutline } from "heroicons-react";
-import { ChevronDownIcon } from "@heroicons/react/outline";
+import { PencilAltOutline } from "heroicons-react";
+import { ChevronDownIcon, InformationCircleIcon } from "@heroicons/react/outline";
+import Link from "next/link";
+import DataTable from "../../common/DataTable/DataTableComponent";
+import {
+  formatUnixToDDMMYYYYWithTime,
+} from "../../utilities/commons";
+import EditTemplateModal from "./EditTemplate";
 
 const { Panel } = Collapse;
+const { TextArea } = Input;
+
+const subStatusOptions = [
+  {
+    key: "1",
+    label: "Customer Did not Turn-Up",
+    value: "Customer didnot turn up",
+  },
+  {
+    key: "2",
+    label: "Customer Biologically Not ready",
+    value: "Customer Biologically not ready",
+  },
+  { key: "3", label: "Machine Issue", value: "Machine Issue" },
+  { key: "4", label: "Customer Consented", value: "Customer Consented" },
+  {
+    key: "5",
+    label: "Machine / Equipment Down",
+    value: "Machine/Equipment Down",
+  },
+];
 
 const Cardiology = () => {
   const router: NextRouter = useRouter();
@@ -336,6 +378,11 @@ const Cardiology = () => {
   );
   // component variables
   const [reportInfo, setReportInfo] = useState<any>(null);
+  const [editTemplateModal, setEditTemplateModal] = useState<any>({
+    open: false,
+    record: null,
+    mode: "edit"
+  });
 
   // side-effects
   useEffect(() => {
@@ -369,6 +416,14 @@ const Cardiology = () => {
     );
   }
 
+  const exchangeToken = localStorage.getItem('exchangeToken');
+
+  const handleMenuClick: MenuProps["onClick"] = (e) => {
+  if (e.key === "1") {
+    window.open(`/print/cardiologyPdf?reportRefId=${reportInfo?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${false}&facilityId=${reportInfo?.facilityInfo?.facilityId}`);
+  }
+};
+
   function renderSponsorInfo() {
     return (
       <div className="flex items-center">
@@ -380,27 +435,129 @@ const Cardiology = () => {
     );
   }
 
-  const items: MenuProps['items'] = [
-  {
-    label: 'Print Report Without Header & Footer',
-    key: '1',
-  },
-];
+  const items: MenuProps["items"] = [
+    {
+      label: "Print Report Without Header & Footer",
+      key: "1",
+    },
+  ];
+
+  function renderTitle() {
+    return <div>Templates Log</div>;
+  }
+
+  const columns: TableProps<any>["columns"] = [
+    {
+      key: "key",
+      dataIndex: "key",
+      title: "S.No",
+      render(value, record, index) {
+        return <div className="w-8">{index + 1}</div>;
+      },
+    },
+    {
+      key: "createdBy",
+      dataIndex: "createdBy",
+      title: "Created By",
+      render(value, record, index) {
+        return <div className="w-24">{value}</div>;
+      },
+    },
+    {
+      key: "updatedBy",
+      dataIndex: "updatedBy",
+      title: "Updated By",
+      render(value, record, index) {
+        return <div className="w-24">{value}</div>;
+      },
+    },
+    {
+      key: "updatedAt",
+      dataIndex: "updatedAt",
+      title: "Updated At",
+      render(value, record, index) {
+        return (
+          <div className="w-44">{formatUnixToDDMMYYYYWithTime(value)}</div>
+        );
+      },
+    },
+    {
+      key: "notes",
+      dataIndex: "notes",
+      title: "Updated Notes",
+      render(value, record, index) {
+        return (
+          <div className="w-max">
+            <TextArea
+              value={value}
+              style={{ height: 120, width: 320, resize: "none" }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: "actions",
+      dataIndex: "actions",
+      align: "center",
+      title: "Actions",
+      render(value, record, index) {
+        return (
+          <div className="w-16 flex items-center justify-center">
+            {index === 0 ? (
+              <Tooltip title="Edit">
+                <Button
+                  onClick={() =>
+                    setEditTemplateModal({ open: true, record: record, mode: "edit" })
+                  }
+                  className="w-max flex items-center justify-center"
+                  type="text"
+                  icon={<PencilAltOutline width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            ) : (
+              <Tooltip title="View">
+                <Button
+                  onClick={() =>
+                    setEditTemplateModal({ open: true, record: record, mode: "view" })
+                  }
+                  className="w-max flex items-center justify-center"
+                  type="text"
+                  icon={<InformationCircleIcon width={24} height={24} />}
+                ></Button>
+              </Tooltip>
+            )}
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <>
-      <div className="header m-2">
+      <div className="sticky top-0 bg-white p-2" style={{ zIndex: 6 }}>
         <Card
           bodyStyle={{ padding: "8px" }}
           className="rounded-md shadow-md bg-blue-50 border-blue-50"
         >
           <div className="flex justify-between items-center">
-            <StatusBadge status={reportInfo?.status} />
-            <div className="flex flex-col">
-              <label className="text-sm text-gray-600 italic">Visit Id</label>
-              <div className="text-md text-gray-900 font-semibold">
-                {reportInfo?.orderInfo?.visitDisplayId}
-              </div>
+            <div className="flex items-center gap-2">
+              <Breadcrumb>
+                <Breadcrumb.Item key={"home"}>
+                  <Link href={"/home"}>
+                    <span className="cursor-pointer">Home</span>
+                  </Link>
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={"cardiologyDashboard"}>
+                  <Link href="/cardiology/cardiologyDashboard">
+                    <span className="cursor-pointer">Cardiology Dashboard</span>
+                  </Link>
+                </Breadcrumb.Item>
+                <Breadcrumb.Item key={reportInfo?.orderInfo?.visitDisplayId}>
+                  {reportInfo?.orderInfo?.visitDisplayId}
+                </Breadcrumb.Item>
+              </Breadcrumb>
+              <StatusBadge status={reportInfo?.status} />
             </div>
             <div className="flex flex-col">
               <label className="text-sm text-gray-600 italic">Bill No</label>
@@ -409,13 +566,19 @@ const Cardiology = () => {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <Select placeholder="Select Sub-Status"></Select>
-              <Select placeholder="Select Status"></Select>
+              <Select
+                placeholder="Select the Sub-Status"
+                className="w-60"
+                options={subStatusOptions}
+              ></Select>
+              <Select className="w-48" placeholder="Select the Status"></Select>
             </div>
           </div>
         </Card>
+      </div>
+      <div className="mx-2 mb-2">
         <div
-          className={`grid gap-1 mt-2 ${
+          className={`grid gap-1 ${
             reportInfo?.employerInfo?.employerId ? "grid-cols-1" : "grid-cols-1"
           }`}
         >
@@ -446,7 +609,12 @@ const Cardiology = () => {
           bodyStyle={{ padding: "8px" }}
           className="rounded-md shadow-md mt-2"
         >
-          <Descriptions title="Test Info" className="rounded-md" bordered layout="vertical">
+          <Descriptions
+            title="Test Info"
+            className="rounded-md"
+            bordered
+            layout="vertical"
+          >
             <Descriptions.Item label="Test Name">
               {reportInfo?.testName}
             </Descriptions.Item>
@@ -458,19 +626,42 @@ const Cardiology = () => {
             </Descriptions.Item>
           </Descriptions>
           <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
-            <Button className="rounded-md bg-blue-500 text-white font-semibold border-none" style={{ height: "36px" }}>
+            <Button
+              className="rounded-md bg-blue-500 text-white font-semibold border-none"
+              style={{ height: "36px" }}
+            >
               Choose Template
             </Button>
-            <Dropdown.Button className="btnDropDownClass w-max" icon={<ChevronDownIcon width={20} height={20} />} menu={{ items }}>
+            <Dropdown.Button
+              className="btnDropDownClass w-max"
+              icon={<ChevronDownIcon width={20} height={20} />}
+              onClick={() => window.open(`/print/cardiologyPdf?reportRefId=${reportInfo?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${true}&facilityId=${reportInfo?.facilityInfo?.facilityId}`)}
+              menu={{ items, onClick: handleMenuClick }}
+            >
               Print Report
             </Dropdown.Button>
-            <Button className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100" style={{ height: "36px" }}>
+            <Button
+              className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
+              style={{ height: "36px" }}
+            >
               View Remarks
             </Button>
           </div>
-          <List header={<>Template Logs</>} bordered className="rounded-md" />
+          <DataTable
+            columns={columns}
+            dataSource={[...(reportInfo?.reportNotes || [])].reverse()}
+            title={renderTitle}
+            loading={false}
+            rowKey={(item: any) => item.noteId}
+            emptyText="No Logs Found"
+            scrollY={300}
+          />
         </Card>
       </div>
+      <EditTemplateModal
+        openModal={editTemplateModal}
+        setOpenModal={setEditTemplateModal}
+      />
     </>
   );
 };

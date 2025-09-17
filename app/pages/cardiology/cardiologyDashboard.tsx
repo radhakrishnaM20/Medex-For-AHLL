@@ -3,17 +3,10 @@ import CardiologyDashboard from '../../components/Cardiology/CardiologyDashboard
 import TabInProgress from '../../components/Cardiology/TabInProgress';
 
 
-/* eslint-disable react-hooks/rules-of-hooks */
-import CancellationOrdersDashboard from "../../components/Billing/CancellationOrdersDashboard";
-import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
-import { CancellationDepositsDashboard } from "../../components/Billing/CancellationDepositsDashboard";
-import CustomOrdersApproval from "../../components/Billing/CustomOrdersApprovalDashboard";
-import EmiApprovalDashboard from "../../components/Billing/EmiApprovalDashboard";
 import TabReportCompleted from '../../components/Cardiology/TabReportCompleted';
 import TabToSignOffReports from '../../components/Cardiology/TabToSignOffReports';
 import TabSignedOffReports from '../../components/Cardiology/TabSignedOffReports';
-import TabValidated from '../../components/Cardiology/TabPatientArrived';
 import { useAppSelector } from '../../redux/hooks';
 import { PREFERENCE_TYPES } from '../../constants';
 import NotAuthorized from '../../components/NotAuthorized/notAuthorized';
