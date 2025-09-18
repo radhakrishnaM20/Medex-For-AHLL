@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
-import { Button, Modal } from "antd";
+import { Button, message, Modal } from "antd";
+import { nanoid } from "nanoid";
+import moment from "moment";
 
 import TiptapEditor from "../../common/TipTap-Editor/Editor";
+import cardiologyService from "../../services/cardiology.service";
 
 import "antd/dist/antd.css";
 
 const EditTemplateModal = (props: any) => {
-  const { openModal, setOpenModal } = props;
+  const { openModal, setOpenModal, loggedInUserInfo, reportInfo, setReportInfo, setLoading } = props;
   const editorRef = useRef<any>(null);
 
   useEffect(() => {
@@ -15,11 +18,38 @@ const EditTemplateModal = (props: any) => {
     }
   }, [openModal.open, openModal.record?.notes]);
 
-  async function handleSubmit() {}
+  async function handleSubmit() {
+    setLoading(true);
+    let notesItem = {
+      noteId: nanoid(),
+      notes: editorRef.current?.getHTML(),
+      createdBy: openModal?.record?.createdBy,
+      createdAt: openModal?.record?.createdAt,
+      updatedBy: loggedInUserInfo?.user_metadata?.fullName,
+      updatedAt: moment(new Date()).add(5, "hours").add(30, "minutes").unix(),
+    };
+    let payload: any = {
+      ...reportInfo,
+      reportNotes: [
+        ...reportInfo?.reportNotes,
+        notesItem
+      ]
+    };
+    let result = await cardiologyService.addCardiologyReport({cardiologyData: payload});
+    if (result.data?.success) {
+      message.success('Template updated successfully.',2);
+      setOpenModal({ open: false, record: null, mode: "edit" });
+      setReportInfo(result?.data?.Report);
+    } else {
+      message.error('Failed to update Template.',2);
+    }
+    setLoading(false);
+  }
 
   return (
     <Modal
-        forceRender={true}
+      forceRender={true}
+      bodyStyle={{ height: "590px", padding: "6px 20px 4px 20px" }}
       footer={
         openModal.mode === "edit"
           ? [
@@ -43,7 +73,7 @@ const EditTemplateModal = (props: any) => {
             ]
           : []
       }
-      className="w-max"
+      className="w-max overflow-auto"
       title="Edit Template"
       open={openModal.open}
       onCancel={() => setOpenModal({ open: false, record: null, mode: "edit" })}

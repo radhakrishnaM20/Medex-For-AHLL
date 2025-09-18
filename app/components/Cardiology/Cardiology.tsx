@@ -313,7 +313,7 @@
 
 // export default Cardiology;
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NextRouter, useRouter } from "next/router";
 import {
   Breadcrumb,
@@ -326,6 +326,7 @@ import {
   Input,
   List,
   MenuProps,
+  message,
   Modal,
   Select,
   TableProps,
@@ -339,13 +340,18 @@ import cardiologyService from "../../services/cardiology.service";
 import BillCustomerInfo from "../Billing/BillCustomerInfo";
 import BillSponsorInfo from "../Billing/BillSponsorInfo";
 import { PencilAltOutline } from "heroicons-react";
-import { ChevronDownIcon, InformationCircleIcon } from "@heroicons/react/outline";
+import {
+  ChevronDownIcon,
+  InformationCircleIcon,
+} from "@heroicons/react/outline";
 import Link from "next/link";
 import DataTable from "../../common/DataTable/DataTableComponent";
-import {
-  formatUnixToDDMMYYYYWithTime,
-} from "../../utilities/commons";
+import { formatUnixToDDMMYYYYWithTime } from "../../utilities/commons";
 import EditTemplateModal from "./EditTemplate";
+import { useFormatLabel } from "../../hooks/useFormatLabel";
+import DoctorSelection from "./DoctorSelection";
+import { CardiologyStatus } from "../../models/MedexOrder";
+import { EditOutlined } from "@ant-design/icons";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -373,40 +379,43 @@ const subStatusOptions = [
 const Cardiology = () => {
   const router: NextRouter = useRouter();
   // state variables
-  const userPreferences = useAppSelector(
-    (state: RootState) => state.preferences
-  );
+  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
   // component variables
+  const { snakeToTitle } = useFormatLabel();
+  const [loading, setLoading] = useState<boolean>(true);
   const [reportInfo, setReportInfo] = useState<any>(null);
-  const [editTemplateModal, setEditTemplateModal] = useState<any>({
-    open: false,
-    record: null,
-    mode: "edit"
-  });
+  const [stateEvents, setStateEvents] = useState<any>(null);
+  const [showRemarks, setShowRemarks] = useState<boolean>(false);
+  const [doctorSelection, setDoctorSelection] = useState<any>({ open: false, type: "select" });
+  const [editTemplateModal, setEditTemplateModal] = useState<any>({ open: false, record: null, mode: "edit" });
 
   // side-effects
   useEffect(() => {
     (async () => {
       const reportId: any = router?.query?.reportId;
-      const getData = await cardiologyService.cardiologyTestByReportId(
-        reportId
-      );
-      setReportInfo(getData);
+      const reportsResponse = await cardiologyService.cardiologyTestByReportId(reportId);
+      setReportInfo(reportsResponse);
+      const getStatusList = await cardiologyService.nextEvents(reportsResponse.status);
+      const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+        key: item,
+        label: snakeToTitle(item),
+        value: item,
+      }));
+      setStateEvents(statusList);
+      setLoading(false);
     })();
   }, []);
 
   function renderHeader(data: any) {
-    function routeToCustomerPage() {
-      router.push(`/customer/${data?.customerInfo?.medexUID}`);
-    }
     return (
-      <div className="">
-        <span className="">Customer Info: </span>
+      <div className="flex">
+        <span className="">Customer Info: &nbsp;</span>
         <span className="font-semibold">
           {data?.customerInfo?.fullName} &nbsp;-&nbsp;
         </span>
         <Button
-          onClick={() => routeToCustomerPage()}
+          onClick={() => router.push(`/customer/${data?.customerInfo?.medexUID}`)}
           type="text"
           className="h-max p-0 m-0 text-blue-500 underline font-semibold"
         >
@@ -416,13 +425,19 @@ const Cardiology = () => {
     );
   }
 
-  const exchangeToken = localStorage.getItem('exchangeToken');
+  const exchangeToken = localStorage.getItem("exchangeToken");
 
   const handleMenuClick: MenuProps["onClick"] = (e) => {
-  if (e.key === "1") {
-    window.open(`/print/cardiologyPdf?reportRefId=${reportInfo?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${false}&facilityId=${reportInfo?.facilityInfo?.facilityId}`);
-  }
-};
+    if (e.key === "1") {
+      window.open(
+        `/print/cardiologyPdf?reportRefId=${
+          reportInfo?.fulfillmentDisplayId
+        }&authToken=${exchangeToken}&status=${false}&facilityId=${
+          reportInfo?.facilityInfo?.facilityId
+        }`
+      );
+    }
+  };
 
   function renderSponsorInfo() {
     return (
@@ -508,7 +523,11 @@ const Cardiology = () => {
               <Tooltip title="Edit">
                 <Button
                   onClick={() =>
-                    setEditTemplateModal({ open: true, record: record, mode: "edit" })
+                    setEditTemplateModal({
+                      open: true,
+                      record: record,
+                      mode: "edit",
+                    })
                   }
                   className="w-max flex items-center justify-center"
                   type="text"
@@ -519,7 +538,11 @@ const Cardiology = () => {
               <Tooltip title="View">
                 <Button
                   onClick={() =>
-                    setEditTemplateModal({ open: true, record: record, mode: "view" })
+                    setEditTemplateModal({
+                      open: true,
+                      record: record,
+                      mode: "view",
+                    })
                   }
                   className="w-max flex items-center justify-center"
                   type="text"
@@ -533,11 +556,102 @@ const Cardiology = () => {
     },
   ];
 
+  async function handleStatusChange(e: any) {
+    if (e === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
+      setDoctorSelection(true);
+    } else {
+      setLoading(true);
+      let payload: any = {
+        ...reportInfo,
+        status: e,
+      };
+      const result = await cardiologyService.addCardiologyReport({
+        cardiologyData: payload,
+      });
+      if (result.data?.success) {
+        message.success("Status updated Successfully", 2);
+        const reportsResponse = await cardiologyService.cardiologyTestByReportId(
+          reportInfo.reportId
+        );
+        setReportInfo(reportsResponse);
+        const getStatusList = await cardiologyService.nextEvents(
+          reportsResponse.status
+        );
+        const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+          key: item,
+          label: snakeToTitle(item),
+          value: item,
+        }));
+        setStateEvents(statusList);
+      } else {
+        message.error("Error while updating Status", 2);
+      }
+      setLoading(false);
+    }
+  }
+
+  async function handleSubStatusChange(e: any) {
+    setLoading(true);
+    let payload: any = {
+      ...reportInfo,
+      subStatus: e,
+    };
+    const result = await cardiologyService.addCardiologyReport({
+      cardiologyData: payload,
+    });
+    setLoading(false);
+    if (result.data?.success) {
+      message.success("Sub-Status updated Successfully", 2);
+      const reportsResponse = await cardiologyService.cardiologyTestByReportId(
+        reportInfo.reportId
+      );
+      setReportInfo(reportsResponse);
+      const getStatusList = await cardiologyService.nextEvents(
+        reportsResponse.status
+      );
+      const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+        key: item,
+        label: snakeToTitle(item),
+        value: item,
+      }));
+      setStateEvents(statusList);
+    } else {
+      message.error("Error while updating Sub-Status", 2);
+    }
+  }
+
+  const subStatusValue = useMemo(() => {
+    if (reportInfo) {
+      let statusLogs = reportInfo?.statusLog;
+      if (statusLogs) {
+        let lastLog = statusLogs[statusLogs?.length - 1];
+        if (lastLog.status === reportInfo.status) {
+          return lastLog.subStatus;
+        }
+      }
+      return null;
+    }
+    return null;
+  }, [reportInfo]);
+
+  const statusValue = useMemo(() => {
+    if (reportInfo) {
+      if (reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR && loggedInUserInfo.resourceId === reportInfo?.conductingDoctorInfo.conductedById) {
+          return true;
+      } else if (reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR && loggedInUserInfo.resourceId !== reportInfo?.conductingDoctorInfo.conductedById) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }, [stateEvents, reportInfo]);
+
   return (
     <>
       <div className="sticky top-0 bg-white p-2" style={{ zIndex: 6 }}>
         <Card
           bodyStyle={{ padding: "8px" }}
+          loading={loading}
           className="rounded-md shadow-md bg-blue-50 border-blue-50"
         >
           <div className="flex justify-between items-center">
@@ -569,9 +683,18 @@ const Cardiology = () => {
               <Select
                 placeholder="Select the Sub-Status"
                 className="w-60"
+                value={subStatusValue}
+                disabled={subStatusValue !== null}
                 options={subStatusOptions}
+                onChange={(e: any) => handleSubStatusChange(e)}
               ></Select>
-              <Select className="w-48" placeholder="Select the Status"></Select>
+              { statusValue && <Select
+                onChange={(e: any) => handleStatusChange(e)}
+                className="w-48"
+                value={null}
+                options={stateEvents}
+                placeholder="Select the Status"
+              ></Select>}
             </div>
           </div>
         </Card>
@@ -607,6 +730,7 @@ const Cardiology = () => {
         </div>
         <Card
           bodyStyle={{ padding: "8px" }}
+          loading={loading}
           className="rounded-md shadow-md mt-2"
         >
           <Descriptions
@@ -616,13 +740,16 @@ const Cardiology = () => {
             layout="vertical"
           >
             <Descriptions.Item label="Test Name">
-              {reportInfo?.testName}
+              <div className="text-md font-semibold italic">{reportInfo?.testName}</div>
             </Descriptions.Item>
             <Descriptions.Item label="Department">
-              {reportInfo?.departmentInfo?.departmentName}
+              <div className="text-md font-semibold italic">{reportInfo?.departmentInfo?.departmentName}</div>
             </Descriptions.Item>
             <Descriptions.Item label="Conducting Doctor">
-              {reportInfo?.conductingDoctorInfo?.conductedByName || "--"}
+              <div className="flex items-center gap-2 italic">
+                <span className="text-md font-semibold">{reportInfo?.conductingDoctorInfo?.conductedByName || "--"}</span>
+                { reportInfo?.conductingDoctorInfo?.conductedByName && <Tooltip placement="right" title="Edit"><Button type="text" onClick={() => setDoctorSelection({open: true, type: "edit"})} className="text-blue-500" icon={<EditOutlined style={{ fontSize: 20 }} />}></Button></Tooltip> }
+              </div>
             </Descriptions.Item>
           </Descriptions>
           <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
@@ -635,13 +762,22 @@ const Cardiology = () => {
             <Dropdown.Button
               className="btnDropDownClass w-max"
               icon={<ChevronDownIcon width={20} height={20} />}
-              onClick={() => window.open(`/print/cardiologyPdf?reportRefId=${reportInfo?.fulfillmentDisplayId}&authToken=${exchangeToken}&status=${true}&facilityId=${reportInfo?.facilityInfo?.facilityId}`)}
+              onClick={() =>
+                window.open(
+                  `/print/cardiologyPdf?reportRefId=${
+                    reportInfo?.fulfillmentDisplayId
+                  }&authToken=${exchangeToken}&status=${true}&facilityId=${
+                    reportInfo?.facilityInfo?.facilityId
+                  }`
+                )
+              }
               menu={{ items, onClick: handleMenuClick }}
             >
               Print Report
             </Dropdown.Button>
             <Button
               className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
+              onClick={() => setShowRemarks(true)}
               style={{ height: "36px" }}
             >
               View Remarks
@@ -660,8 +796,29 @@ const Cardiology = () => {
       </div>
       <EditTemplateModal
         openModal={editTemplateModal}
+        reportInfo={reportInfo}
+        setLoading={setLoading}
+        setReportInfo={setReportInfo}
         setOpenModal={setEditTemplateModal}
+        loggedInUserInfo={loggedInUserInfo}
       />
+      <Modal
+        title="Remarks"
+        open={showRemarks}
+        footer={null}
+        onCancel={() => setShowRemarks(false)}
+      >
+        {reportInfo?.technicianNotes ? (
+          <div className="border border-gray-200 p-2">
+            <p className="m-0">
+              Technician notes : {reportInfo?.technicianNotes}
+            </p>
+          </div>
+        ) : (
+          "No Remarks Found!"
+        )}
+      </Modal>
+      <DoctorSelection setLoading={setLoading} open={doctorSelection} setOpen={setDoctorSelection} reportInfo={reportInfo} setReportInfo={setReportInfo} setStateEvents={setStateEvents} />
     </>
   );
 };

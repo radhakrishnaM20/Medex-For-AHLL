@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import React, { useState } from "react";
+import { useAppSelector } from "../../redux/hooks";
 import {
   formatAgeByDOB,
   formatAge,
@@ -38,7 +39,7 @@ const CardiologyPdf = ({
 
   return (
     <>
-      <style global jsx>
+      <style jsx>
         {`
           .print-scroll {
             height: 100vh; /* Full viewport height */
@@ -46,10 +47,7 @@ const CardiologyPdf = ({
           }
           @page {
             size: A4 portrait;
-            margin: 5mm 5mm 5mm 5mm;
-          }
-          body {
-            margin: 5mm 5mm 5mm 5mm;
+            margin: 2mm 8mm;
           }
           .page-footer {
             position: fixed;
@@ -142,116 +140,20 @@ const CardiologyPdf = ({
           .center {
             text-align: center;
           }
-          .tiptap-content {
-            min-height: 170px; /* minimum editable height */
-            padding: 1rem;
-            overflow-y: scroll;
+          .tiptap-content table[data-align="center"] {
+            margin-left: auto;
+            margin-right: auto;
           }
 
-          .tiptap-content table {
-            border-collapse: collapse;
-            width: 100%;
+          .tiptap-content table[data-align="right"] {
+            margin-left: auto;
+            margin-right: 0;
           }
 
-          .tiptap-content th,
-          .tiptap-content td {
-            border: 1px solid #ccc;
-            padding: 8px;
+          .tiptap-content table[data-align="left"] {
+            margin-left: 0;
+            margin-right: auto;
           }
-
-          .tiptap-content th {
-            background-color: #f7f7f7;
-          }
-
-          .tiptap-content ul {
-            list-style-type: disc;
-            padding-left: 1.5rem;
-            margin-bottom: 0.75rem;
-          }
-
-          .tiptap-content ol {
-            list-style-type: decimal;
-            padding-left: 1.5rem;
-            margin-bottom: 0.75rem;
-          }
-
-          .tiptap-content blockquote {
-            border-left: 4px solid #ccc;
-            padding-left: 1rem;
-            color: #666;
-            font-style: italic;
-            margin: 1rem 0;
-          }
-
-          .tiptap-content a {
-            color: #1677ff;
-            text-decoration: underline;
-          }
-
-          .tiptap-content h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin: 1.2rem 0 0.8rem;
-          }
-
-          .tiptap-content h2 {
-            font-size: 1.75rem;
-            font-weight: 600;
-            margin: 1.1rem 0 0.7rem;
-          }
-
-          .tiptap-content h3 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin: 1rem 0 0.6rem;
-          }
-
-          .tiptap-content h4 {
-            font-size: 1.25rem;
-            font-weight: 500;
-            margin: 0.9rem 0 0.5rem;
-          }
-
-          .tiptap-content h5 {
-            font-size: 1.1rem;
-            font-weight: 500;
-            margin: 0.8rem 0 0.4rem;
-          }
-
-          .tiptap-content h6 {
-            font-size: 1rem;
-            font-weight: 500;
-            margin: 0.7rem 0 0.3rem;
-            color: #444;
-          }
-
-          .tiptap-content p {
-            margin-bottom: 0.75rem;
-          }
-
-          .tiptap-cotent {
-  table-layout: fixed;
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.tiptap-content th,
-.tiptap-content td {
-  border: 1px solid #ccc;
-  padding: 8px;
-  position: relative;
-}
-
-.tiptap-content .column-resize-handle {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background-color: #1d4ed8;
-  cursor: col-resize;
-  user-select: none;
-}
         `}
       </style>
       <div
@@ -259,12 +161,24 @@ const CardiologyPdf = ({
         style={{ height: "100vh", overflowY: "auto" }}
       >
         <div id="data">
-          <div className="flex flex-col pr-4 pl-4 bg-onPrimary">
-            <div className="radioheader1 w-full" style={{ paddingBottom: "4px" }}>
-              <div style={{ height: "230px" }} className="flex print:h-[10rem] pt-2 items-start gap-2 w-[98%] flex-wrap">
+          <div className="flex flex-col bg-onPrimary">
+            <div
+              className="radioheader1 w-full"
+              style={{ paddingBottom: "4px" }}
+            >
+              <div
+                style={{ height: "230px" }}
+                className="flex print:h-[10rem] pt-2 items-start gap-2 w-[100%] flex-wrap"
+              >
                 {status === undefined || status === "true" ? (
-                  <img style={{ height: "60px" }} className="w-full print:w-[49rem]" src={headerPref} />
-                ) : <div style={{ height: "60px" }}></div>}
+                  <img
+                    style={{ height: "60px" }}
+                    className="w-full print:w-[49rem]"
+                    src={headerPref}
+                  />
+                ) : (
+                  <div style={{ height: "60px" }}></div>
+                )}
                 {/* Single Card Container */}
                 <div
                   style={{ height: "150px" }}
@@ -309,7 +223,7 @@ const CardiologyPdf = ({
                         [
                           "UHID",
                           cardiologyData?.customerInfo?.appUserDisplayId ||
-                          "--",
+                            "--",
                         ],
                         [
                           "OP Visit No.",
@@ -319,10 +233,10 @@ const CardiologyPdf = ({
                           "Printed On",
                           cardiologyData?.reportNotes?.length
                             ? formatDateIST(
-                              cardiologyData.reportNotes[
-                                cardiologyData.reportNotes.length - 1
-                              ].updatedAt
-                            )
+                                cardiologyData.reportNotes[
+                                  cardiologyData.reportNotes.length - 1
+                                ].updatedAt
+                              )
                             : "--",
                         ],
                       ].map(([label, value]) => (
@@ -375,16 +289,16 @@ const CardiologyPdf = ({
                       {/* Employer Id if corporate */}
                       {cardiologyData?.orderInfo?.orderType ===
                         OrderType?.CORPORATE_AGREEMENT && (
-                          <div className="flex w-full text-sm items-center">
-                            <div className="w-5/12 text-sm text-left font-semibold">
-                              Employer Id
-                            </div>
-                            <div className="w-1/12 text-sm text-left">:</div>
-                            <div className="w-6/12 text-sm text-left break-words -ml-4">
-                              {cardiologyData?.employerInfo?.employeeId || "--"}
-                            </div>
+                        <div className="flex w-full text-sm items-center">
+                          <div className="w-5/12 text-sm text-left font-semibold">
+                            Employer Id
                           </div>
-                        )}
+                          <div className="w-1/12 text-sm text-left">:</div>
+                          <div className="w-6/12 text-sm text-left break-words -ml-4">
+                            {cardiologyData?.employerInfo?.employeeId || "--"}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -395,7 +309,7 @@ const CardiologyPdf = ({
                 >
                   <div className="border border-black"></div>
                   {cardiologyData?.serviceType ===
-                    "AHLL_CARDIOLOGY_CONSULTATION" ? (
+                  "AHLL_CARDIOLOGY_CONSULTATION" ? (
                     <h3 className="font-bold text-base">
                       DEPARTMENT OF CARDIOLOGY
                     </h3>
@@ -437,9 +351,12 @@ const CardiologyPdf = ({
                               className="mb-4"
                             >
                               <div
-                                className="tiptap-content"
+                                className="tiptap-content p-2"
                                 dangerouslySetInnerHTML={{
-                                  __html: cardiologyData.reportNotes[0].notes,
+                                  __html:
+                                    cardiologyData.reportNotes[
+                                      cardiologyData.reportNotes.length - 1
+                                    ]?.notes,
                                 }}
                               />
                             </div>
@@ -485,8 +402,13 @@ const CardiologyPdf = ({
                         ? getEmrDoctorInfoFromEMR?.registrationId
                         : "--"}
                     </div>
-                    <div>{getEmrDoctorInfoFromEMR?.specialization!==""||getEmrDoctorInfoFromEMR?.specialization!==null||getEmrDoctorInfoFromEMR?.specialization!==undefined
-                      ? getEmrDoctorInfoFromEMR?.specialization : "Cardiology"}</div>
+                    <div>
+                      {getEmrDoctorInfoFromEMR?.specialization !== "" ||
+                      getEmrDoctorInfoFromEMR?.specialization !== null ||
+                      getEmrDoctorInfoFromEMR?.specialization !== undefined
+                        ? getEmrDoctorInfoFromEMR?.specialization
+                        : "Cardiology"}
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -499,7 +421,9 @@ const CardiologyPdf = ({
               </tfoot>
             </table>
             <div className="footer1">
-              {status === undefined || status === "true" ? <div className="border border-gray-900"></div> : null}
+              {status === undefined || status === "true" ? (
+                <div className="border border-gray-900"></div>
+              ) : null}
               <div className="flex print:max-h-[6rem] pb-2">
                 {status === undefined || status === "true" ? (
                   <img className="print:w-[49rem]" src={footerContentPref} />

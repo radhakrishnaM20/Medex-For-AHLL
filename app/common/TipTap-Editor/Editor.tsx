@@ -21,7 +21,6 @@ import Italic from "@tiptap/extension-italic";
 import Strike from "@tiptap/extension-strike";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import Table from "@tiptap/extension-table";
 import Link from "@tiptap/extension-link";
 import Bold from "@tiptap/extension-bold";
 import {
@@ -63,6 +62,9 @@ import blobService from "../../services/blob.service";
 import TableInsertPopup from "./Table/Table";
 
 import "antd/dist/antd.css";
+import TableAlignmentButtons from "./Table/TableAlignments";
+import CustomTable from "./extensions/TableExtension";
+import CustomTableCell from "./extensions/TableCellExtension";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
@@ -250,7 +252,10 @@ const EditorToolbar = ({ editor }: any) => {
 
   const textColorMenu = (
     <div className="p-2 bg-white border rounded shadow-md">
-      <ChromePicker color={textColor} onChangeComplete={handleTextColorChange} />
+      <ChromePicker
+        color={textColor}
+        onChangeComplete={handleTextColorChange}
+      />
       <Button
         block
         size="small"
@@ -289,12 +294,13 @@ const EditorToolbar = ({ editor }: any) => {
           onClick={() => editor.chain().focus().toggleStrike().run()}
         />
       </Tooltip>
-      <Dropdown dropdownRender={() => textColorMenu} trigger={["click"]} placement="bottom">
+      <Dropdown
+        dropdownRender={() => textColorMenu}
+        trigger={["click"]}
+        placement="bottom"
+      >
         <Tooltip title="Text Color">
-          <Button
-            className="rounded-md"
-            icon={<EditOutlined />}
-          ></Button>
+          <Button className="rounded-md" icon={<EditOutlined />}></Button>
         </Tooltip>
       </Dropdown>
       <Dropdown
@@ -303,10 +309,7 @@ const EditorToolbar = ({ editor }: any) => {
         placement="bottom"
       >
         <Tooltip title="Highlight">
-          <Button
-            className="rounded-md"
-            icon={<HighlightOutlined />}
-          ></Button>
+          <Button className="rounded-md" icon={<HighlightOutlined />}></Button>
         </Tooltip>
       </Dropdown>
     </div>
@@ -371,9 +374,9 @@ const TiptapEditor = forwardRef((props: any, ref) => {
       Link.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Image,
-      Table.configure({ resizable: true }),
+      CustomTable,
       TableRow,
-      TableCell,
+      CustomTableCell,
       TableHeader,
       CharacterCount.configure({ limit: 10000 }),
     ],
@@ -395,96 +398,106 @@ const TiptapEditor = forwardRef((props: any, ref) => {
   );
 
   return (
-    <div className="border border-gray-200 p-2 rounded-md bg-slate-50">
-      <BubbleMenu
-        editor={editor}
-        className="p-1 bg-white shadow-md border rounded-md flex gap-1"
-      >
-        <Select
-          defaultValue="16px"
-          style={{ width: 90 }}
-          onChange={(val: any) => {
-            editor
-              .chain()
-              .focus()
-              .setMark("textStyle", { fontSize: val })
-              .run();
-          }}
-          options={[
-            { value: "12px", label: "12px" },
-            { value: "14px", label: "14px" },
-            { value: "16px", label: "16px" },
-            { value: "18px", label: "18px" },
-            { value: "24px", label: "24px" },
-          ]}
-        />
-        <Tooltip title="Bold">
-          <Button
-            type="text"
-            icon={<BoldOutlined />}
-            onClick={() => editor.chain().focus().toggleBold().run()}
-          />
-        </Tooltip>
-
-        <Tooltip title="Italic">
-          <Button
-            type="text"
-            icon={<ItalicOutlined />}
-            onClick={() => editor.chain().focus().toggleItalic().run()}
-          />
-        </Tooltip>
-        <Tooltip title="Align Left">
-          <Button
-            type="text"
-            icon={<AlignLeftOutlined />}
-            onClick={() => editor.chain().focus().setTextAlign("left").run()}
-          />
-        </Tooltip>
-
-        <Tooltip title="Align Center">
-          <Button
-            type="text"
-            icon={<AlignCenterOutlined />}
-            onClick={() => editor.chain().focus().setTextAlign("center").run()}
-          />
-        </Tooltip>
-
-        <Tooltip title="Align Right">
-          <Button
-            type="text"
-            icon={<AlignRightOutlined />}
-            onClick={() => editor.chain().focus().setTextAlign("right").run()}
-          />
-        </Tooltip>
-
-        <Tooltip title="Justify">
-          <Button
-            type="text"
-            icon={<MenuAlt4Icon width={20} height={20} />}
-            onClick={() => editor.chain().focus().setTextAlign("justify").run()}
-          />
-        </Tooltip>
-      </BubbleMenu>
-      <div className="flex items-center gap-2">
-        <EditorToolbar editor={editor} />
-        <MenuBar editor={editor} />
-        <UploadImageButton editor={editor} />
-        <Button
-          type="primary"
-          className="rounded-md bg-cyan-500 border-none font-semibold"
-          onClick={showHtmlModal}
+    <div
+      className="border border-gray-200 rounded-md bg-slate-50 flex flex-col"
+      style={{ width: "800px", height: "580px" }}
+    >
+      <div className="bg-blue-50 flex flex-col gap-2 border-b border-gray-200 flex-shrink-0 top-radius">
+        <BubbleMenu
+          editor={editor}
+          className="p-1 bg-white shadow-md border rounded-md flex gap-1"
         >
-          Paste HTML
-        </Button>
+          <Select
+            defaultValue="16px"
+            style={{ width: 90 }}
+            onChange={(val: any) => {
+              editor
+                .chain()
+                .focus()
+                .setMark("textStyle", { fontSize: val })
+                .run();
+            }}
+            options={[
+              { value: "12px", label: "12px" },
+              { value: "14px", label: "14px" },
+              { value: "16px", label: "16px" },
+              { value: "18px", label: "18px" },
+              { value: "24px", label: "24px" },
+            ]}
+          />
+          <Tooltip title="Bold">
+            <Button
+              type="text"
+              icon={<BoldOutlined />}
+              onClick={() => editor.chain().focus().toggleBold().run()}
+            />
+          </Tooltip>
+
+          <Tooltip title="Italic">
+            <Button
+              type="text"
+              icon={<ItalicOutlined />}
+              onClick={() => editor.chain().focus().toggleItalic().run()}
+            />
+          </Tooltip>
+          <Tooltip title="Align Left">
+            <Button
+              type="text"
+              icon={<AlignLeftOutlined />}
+              onClick={() => editor.chain().focus().setTextAlign("left").run()}
+            />
+          </Tooltip>
+
+          <Tooltip title="Align Center">
+            <Button
+              type="text"
+              icon={<AlignCenterOutlined />}
+              onClick={() =>
+                editor.chain().focus().setTextAlign("center").run()
+              }
+            />
+          </Tooltip>
+
+          <Tooltip title="Align Right">
+            <Button
+              type="text"
+              icon={<AlignRightOutlined />}
+              onClick={() => editor.chain().focus().setTextAlign("right").run()}
+            />
+          </Tooltip>
+
+          <Tooltip title="Justify">
+            <Button
+              type="text"
+              icon={<MenuAlt4Icon width={20} height={20} />}
+              onClick={() =>
+                editor.chain().focus().setTextAlign("justify").run()
+              }
+            />
+          </Tooltip>
+        </BubbleMenu>
+
+        <div className="flex flex-col items-center gap-2">
+          <EditorToolbar editor={editor} />
+          <TableAlignmentButtons editor={editor} />
+          <MenuBar editor={editor} />
+          <div className="flex items-center gap-4 pb-2">
+            <UploadImageButton editor={editor} />
+            <Button
+              type="primary"
+              className="rounded-md bg-cyan-500 border-none font-semibold"
+              onClick={showHtmlModal}
+            >
+              Paste HTML
+            </Button>
+          </div>
+        </div>
       </div>
+
+      {/* Editor Content */}
       <div
-        className="prose editor-output mt-2 bg-white"
-        style={{
-          border: "1px solid #ddd",
-          padding: 16,
-          borderRadius: 8,
-          minHeight: 200,
-        }}
+        className="editor-output bg-white flex-1 overflow-auto p-4"
+        style={{ borderRadius: 8 }}
       >
         <DragHandle className="drag-handle" editor={editor}>
           <svg
@@ -501,14 +514,19 @@ const TiptapEditor = forwardRef((props: any, ref) => {
             />
           </svg>
         </DragHandle>
-        <EditorContent className="max-h-80 overflow-scroll" editor={editor} />
+
+        <EditorContent editor={editor} />
       </div>
-      <div style={{ marginTop: 8 }}>
+
+      {/* Word / character count */}
+      <div className="p-2 flex-shrink-0 border-t border-gray-200 bg-blue-50 bottom-radius">
         <small>
           Words: {editor?.storage.characterCount.words()} | Characters:{" "}
           {editor?.storage.characterCount.characters()}
         </small>
       </div>
+
+      {/* Modal for HTML Paste */}
       <Modal
         title="Paste HTML"
         open={isModalOpen}

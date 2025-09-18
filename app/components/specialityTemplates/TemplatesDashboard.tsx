@@ -599,10 +599,10 @@ const TemplatesDashboard = () => {
   return (
     <div className="h-full flex flex-col gap-2 bg-white m-2 border rounded-md shadow-md">
       <div className="header py-4 px-2 border-b flex items-center justify-between">
-        <div className="flex gap-1 items-center font-semibold text-base text-gray-700">
+        {/* <div className="flex gap-1 items-center font-semibold text-base text-gray-700">
           <NewspaperIcon width={22} height={22} />       
           Templates Dashboard
-        </div>
+        </div> */}
         <div className="flex gap-2 items-center">
           <Button
             className="bg-green-700 border-green-700 text-white font-semibold rounded-md"
