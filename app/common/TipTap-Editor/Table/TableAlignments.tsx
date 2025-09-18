@@ -16,8 +16,6 @@ const TableAlignmentToolbar = ({ editor }: { editor: any }) => {
 
   const applyAlign = (align: "left" | "center" | "right") => {
     editor.chain().focus().updateAttributes("table", { align: align }).run()
-    console.log(editor.getHTML())
-    console.log(editor.getJSON())
   };
 
   return (
