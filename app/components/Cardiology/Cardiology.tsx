@@ -352,6 +352,9 @@ import { useFormatLabel } from "../../hooks/useFormatLabel";
 import DoctorSelection from "./DoctorSelection";
 import { CardiologyStatus } from "../../models/MedexOrder";
 import { EditOutlined } from "@ant-design/icons";
+import { set } from "lodash";
+import { PREFERENCE_TYPES } from "../../constants";
+import ChooseTemplate from "./ChooseTemplate";
 
 const { Panel } = Collapse;
 const { TextArea } = Input;
@@ -379,24 +382,41 @@ const subStatusOptions = [
 const Cardiology = () => {
   const router: NextRouter = useRouter();
   // state variables
-  const loggedInUserInfo = useAppSelector((state: RootState) => state.loggedInUserInfo);
-  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+  const loggedInUserInfo = useAppSelector(
+    (state: RootState) => state.loggedInUserInfo
+  );
+  const userPreferences = useAppSelector(
+    (state: RootState) => state.preferences
+  );
   // component variables
   const { snakeToTitle } = useFormatLabel();
   const [loading, setLoading] = useState<boolean>(true);
   const [reportInfo, setReportInfo] = useState<any>(null);
   const [stateEvents, setStateEvents] = useState<any>(null);
   const [showRemarks, setShowRemarks] = useState<boolean>(false);
-  const [doctorSelection, setDoctorSelection] = useState<any>({ open: false, type: "select" });
-  const [editTemplateModal, setEditTemplateModal] = useState<any>({ open: false, record: null, mode: "edit" });
+  const [openChooseTemplate, setOpenChooseTemplate] = useState<boolean>(false);
+  const [doctorSelection, setDoctorSelection] = useState<any>({
+    open: false,
+    type: "select",
+  });
+  const [editTemplateModal, setEditTemplateModal] = useState<any>({
+    open: false,
+    record: null,
+    mode: "edit",
+  });
+  const [preferenceActions, setPreferenceActions] = useState<any>(null);
 
   // side-effects
   useEffect(() => {
     (async () => {
       const reportId: any = router?.query?.reportId;
-      const reportsResponse = await cardiologyService.cardiologyTestByReportId(reportId);
+      const reportsResponse = await cardiologyService.cardiologyTestByReportId(
+        reportId
+      );
       setReportInfo(reportsResponse);
-      const getStatusList = await cardiologyService.nextEvents(reportsResponse.status);
+      const getStatusList = await cardiologyService.nextEvents(
+        reportsResponse.status
+      );
       const statusList = getStatusList.data.nextEvents.map((item: any) => ({
         key: item,
         label: snakeToTitle(item),
@@ -407,6 +427,22 @@ const Cardiology = () => {
     })();
   }, []);
 
+  useEffect(() => {
+    if (userPreferences) {
+      getPreferences();
+    }
+  }, [userPreferences]);
+
+  function getPreferences() {
+    let scopesList: any = userPreferences?.find((item: any) => {
+      return item.preferenceType === PREFERENCE_TYPES.ONEHUB_USER_RIGHTS;
+    });
+    let actions = scopesList
+      ? scopesList.preferenceInfo?.cardiologyActions?.config
+      : [];
+    setPreferenceActions(actions);
+  }
+
   function renderHeader(data: any) {
     return (
       <div className="flex">
@@ -415,7 +451,9 @@ const Cardiology = () => {
           {data?.customerInfo?.fullName} &nbsp;-&nbsp;
         </span>
         <Button
-          onClick={() => router.push(`/customer/${data?.customerInfo?.medexUID}`)}
+          onClick={() =>
+            router.push(`/customer/${data?.customerInfo?.medexUID}`)
+          }
           type="text"
           className="h-max p-0 m-0 text-blue-500 underline font-semibold"
         >
@@ -529,6 +567,9 @@ const Cardiology = () => {
                       mode: "edit",
                     })
                   }
+                  disabled={
+                    !checkActionEnabled("isCardiologyEdittemplateEnable")
+                  }
                   className="w-max flex items-center justify-center"
                   type="text"
                   icon={<PencilAltOutline width={24} height={24} />}
@@ -557,22 +598,106 @@ const Cardiology = () => {
   ];
 
   async function handleStatusChange(e: any) {
-    if (e === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
-      setDoctorSelection(true);
+    let check = checkActionEnabled("isCardiologyUpdateStatusEnable");
+    if (!check) {
+      message.error("You are not authorized to perform this action", 2);
+    } else {
+      if (e === CardiologyStatus.ASSIGNED_TO_DOCTOR) {
+        setDoctorSelection(true);
+      } else if (e === CardiologyStatus.CANCELLED) {
+        let check = checkActionEnabled("isCardiologyCancelTestEnable");
+        if (check) {
+          setLoading(true);
+          let payload: any = {
+            ...reportInfo,
+            status: e,
+          };
+          const result = await cardiologyService.addCardiologyReport({
+            cardiologyData: payload,
+          });
+          if (result.data?.success) {
+            message.success("Status updated Successfully", 2);
+            const reportsResponse =
+              await cardiologyService.cardiologyTestByReportId(
+                reportInfo.reportId
+              );
+            setReportInfo(reportsResponse);
+            const getStatusList = await cardiologyService.nextEvents(
+              reportsResponse.status
+            );
+            const statusList = getStatusList.data.nextEvents.map(
+              (item: any) => ({
+                key: item,
+                label: snakeToTitle(item),
+                value: item,
+              })
+            );
+            setStateEvents(statusList);
+          } else {
+            message.error("Error while updating Status", 2);
+          }
+          setLoading(false);
+        } else {
+          message.error("You are not authorized to perform this action", 2);
+        }
+      } else {
+        setLoading(true);
+        let payload: any = {
+          ...reportInfo,
+          status: e,
+        };
+        const result = await cardiologyService.addCardiologyReport({
+          cardiologyData: payload,
+        });
+        if (result.data?.success) {
+          message.success("Status updated Successfully", 2);
+          const reportsResponse =
+            await cardiologyService.cardiologyTestByReportId(
+              reportInfo.reportId
+            );
+          setReportInfo(reportsResponse);
+          const getStatusList = await cardiologyService.nextEvents(
+            reportsResponse.status
+          );
+          const statusList = getStatusList.data.nextEvents.map((item: any) => ({
+            key: item,
+            label: snakeToTitle(item),
+            value: item,
+          }));
+          setStateEvents(statusList);
+        } else {
+          message.error("Error while updating Status", 2);
+        }
+        setLoading(false);
+      }
+    }
+  }
+
+  function checkActionEnabled(action: string): boolean {
+    if (preferenceActions) {
+      return preferenceActions[action];
+    }
+    return false;
+  }
+
+  async function handleSubStatusChange(e: any) {
+    let check = checkActionEnabled("isCardiologyUpdateStatusEnable");
+    if (!check) {
+      message.error("You are not authorized to perform this action", 2);
     } else {
       setLoading(true);
       let payload: any = {
         ...reportInfo,
-        status: e,
+        subStatus: e,
       };
       const result = await cardiologyService.addCardiologyReport({
         cardiologyData: payload,
       });
+      setLoading(false);
       if (result.data?.success) {
-        message.success("Status updated Successfully", 2);
-        const reportsResponse = await cardiologyService.cardiologyTestByReportId(
-          reportInfo.reportId
-        );
+        message.success("Sub-Status updated Successfully", 2);
+        const reportsResponse =
+          await cardiologyService.cardiologyTestByReportId(reportInfo.reportId);
         setReportInfo(reportsResponse);
         const getStatusList = await cardiologyService.nextEvents(
           reportsResponse.status
@@ -584,39 +709,8 @@ const Cardiology = () => {
         }));
         setStateEvents(statusList);
       } else {
-        message.error("Error while updating Status", 2);
+        message.error("Error while updating Sub-Status", 2);
       }
-      setLoading(false);
-    }
-  }
-
-  async function handleSubStatusChange(e: any) {
-    setLoading(true);
-    let payload: any = {
-      ...reportInfo,
-      subStatus: e,
-    };
-    const result = await cardiologyService.addCardiologyReport({
-      cardiologyData: payload,
-    });
-    setLoading(false);
-    if (result.data?.success) {
-      message.success("Sub-Status updated Successfully", 2);
-      const reportsResponse = await cardiologyService.cardiologyTestByReportId(
-        reportInfo.reportId
-      );
-      setReportInfo(reportsResponse);
-      const getStatusList = await cardiologyService.nextEvents(
-        reportsResponse.status
-      );
-      const statusList = getStatusList.data.nextEvents.map((item: any) => ({
-        key: item,
-        label: snakeToTitle(item),
-        value: item,
-      }));
-      setStateEvents(statusList);
-    } else {
-      message.error("Error while updating Sub-Status", 2);
     }
   }
 
@@ -626,7 +720,7 @@ const Cardiology = () => {
       if (statusLogs) {
         let lastLog = statusLogs[statusLogs?.length - 1];
         if (lastLog.status === reportInfo.status) {
-          return lastLog.subStatus;
+          return lastLog.subStatus || null;
         }
       }
       return null;
@@ -636,9 +730,17 @@ const Cardiology = () => {
 
   const statusValue = useMemo(() => {
     if (reportInfo) {
-      if (reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR && loggedInUserInfo.resourceId === reportInfo?.conductingDoctorInfo.conductedById) {
-          return true;
-      } else if (reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR && loggedInUserInfo.resourceId !== reportInfo?.conductingDoctorInfo.conductedById) {
+      if (
+        reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
+        loggedInUserInfo.resourceId ===
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
+        return true;
+      } else if (
+        reportInfo.status === CardiologyStatus.ASSIGNED_TO_DOCTOR &&
+        loggedInUserInfo.resourceId !==
+          reportInfo?.conductingDoctorInfo.conductedById
+      ) {
         return false;
       } else {
         return true;
@@ -682,19 +784,24 @@ const Cardiology = () => {
             <div className="flex items-center gap-4">
               <Select
                 placeholder="Select the Sub-Status"
-                className="w-60"
+                className="w-max"
                 value={subStatusValue}
                 disabled={subStatusValue !== null}
                 options={subStatusOptions}
                 onChange={(e: any) => handleSubStatusChange(e)}
               ></Select>
-              { statusValue && <Select
-                onChange={(e: any) => handleStatusChange(e)}
-                className="w-48"
-                value={null}
-                options={stateEvents}
-                placeholder="Select the Status"
-              ></Select>}
+              {statusValue && (
+                <Select
+                  onChange={(e: any) => handleStatusChange(e)}
+                  className="w-48"
+                  disabled={
+                    !checkActionEnabled("isCardiologyUpdateStatusEnable")
+                  }
+                  value={null}
+                  options={stateEvents}
+                  placeholder="Select the Status"
+                ></Select>
+              )}
             </div>
           </div>
         </Card>
@@ -740,21 +847,47 @@ const Cardiology = () => {
             layout="vertical"
           >
             <Descriptions.Item label="Test Name">
-              <div className="text-md font-semibold italic">{reportInfo?.testName}</div>
+              <div className="text-md font-semibold italic">
+                {reportInfo?.testName}
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="Department">
-              <div className="text-md font-semibold italic">{reportInfo?.departmentInfo?.departmentName}</div>
+              <div className="text-md font-semibold italic">
+                {reportInfo?.departmentInfo?.departmentName}
+              </div>
             </Descriptions.Item>
             <Descriptions.Item label="Conducting Doctor">
               <div className="flex items-center gap-2 italic">
-                <span className="text-md font-semibold">{reportInfo?.conductingDoctorInfo?.conductedByName || "--"}</span>
-                { reportInfo?.conductingDoctorInfo?.conductedByName && <Tooltip placement="right" title="Edit"><Button type="text" onClick={() => setDoctorSelection({open: true, type: "edit"})} className="text-blue-500" icon={<EditOutlined style={{ fontSize: 20 }} />}></Button></Tooltip> }
+                <span className="text-md font-semibold">
+                  {reportInfo?.conductingDoctorInfo?.conductedByName || "--"}
+                </span>
+                {reportInfo?.conductingDoctorInfo?.conductedByName && (
+                  <Tooltip placement="right" title="Edit">
+                    <Button
+                      type="text"
+                      disabled={
+                        reportInfo?.status !==
+                        CardiologyStatus.ASSIGNED_TO_DOCTOR
+                      }
+                      onClick={() =>
+                        setDoctorSelection({ open: true, type: "edit" })
+                      }
+                      className="text-blue-500"
+                      icon={<EditOutlined style={{ fontSize: 20 }} />}
+                    ></Button>
+                  </Tooltip>
+                )}
               </div>
             </Descriptions.Item>
           </Descriptions>
           <div className="flex justify-end items-center gap-2 py-2 mb-2 border-gray-200 border-b">
             <Button
               className="rounded-md bg-blue-500 text-white font-semibold border-none"
+              onClick={() => setOpenChooseTemplate(true)}
+              disabled={
+                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
+                !checkActionEnabled("isCardiologyChooseTemplateEnable")
+              }
               style={{ height: "36px" }}
             >
               Choose Template
@@ -762,6 +895,10 @@ const Cardiology = () => {
             <Dropdown.Button
               className="btnDropDownClass w-max"
               icon={<ChevronDownIcon width={20} height={20} />}
+              disabled={
+                reportInfo?.reportNotes === undefined ||
+                !checkActionEnabled("isCardiologyPrintReportEnable")
+              }
               onClick={() =>
                 window.open(
                   `/print/cardiologyPdf?reportRefId=${
@@ -778,6 +915,7 @@ const Cardiology = () => {
             <Button
               className="rounded-md text-gray-900 font-semibold border-gray-500 bg-gray-100"
               onClick={() => setShowRemarks(true)}
+              disabled={!checkActionEnabled("isCardiologyViewRemarksEnable")}
               style={{ height: "36px" }}
             >
               View Remarks
@@ -794,16 +932,26 @@ const Cardiology = () => {
           />
         </Card>
       </div>
+      <ChooseTemplate
+        setLoading={setLoading}
+        setOpenChooseTemplate={setOpenChooseTemplate}
+        openChooseTemplate={openChooseTemplate}
+        setReportInfo={setReportInfo}
+        checkActionEnabled={checkActionEnabled}
+        loggedInUserInfo={loggedInUserInfo}
+      />
       <EditTemplateModal
         openModal={editTemplateModal}
         reportInfo={reportInfo}
         setLoading={setLoading}
         setReportInfo={setReportInfo}
         setOpenModal={setEditTemplateModal}
+        checkActionEnabled={checkActionEnabled}
         loggedInUserInfo={loggedInUserInfo}
       />
       <Modal
         title="Remarks"
+        key={"remakrsModals"}
         open={showRemarks}
         footer={null}
         onCancel={() => setShowRemarks(false)}
@@ -818,7 +966,14 @@ const Cardiology = () => {
           "No Remarks Found!"
         )}
       </Modal>
-      <DoctorSelection setLoading={setLoading} open={doctorSelection} setOpen={setDoctorSelection} reportInfo={reportInfo} setReportInfo={setReportInfo} setStateEvents={setStateEvents} />
+      <DoctorSelection
+        setLoading={setLoading}
+        open={doctorSelection}
+        setOpen={setDoctorSelection}
+        reportInfo={reportInfo}
+        setReportInfo={setReportInfo}
+        setStateEvents={setStateEvents}
+      />
     </>
   );
 };

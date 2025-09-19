@@ -9,7 +9,7 @@ import cardiologyService from "../../services/cardiology.service";
 import "antd/dist/antd.css";
 
 const EditTemplateModal = (props: any) => {
-  const { openModal, setOpenModal, loggedInUserInfo, reportInfo, setReportInfo, setLoading } = props;
+  const { openModal, setOpenModal, loggedInUserInfo, reportInfo, setReportInfo, setLoading, checkActionEnabled } = props;
   const editorRef = useRef<any>(null);
 
   useEffect(() => {
@@ -19,31 +19,37 @@ const EditTemplateModal = (props: any) => {
   }, [openModal.open, openModal.record?.notes]);
 
   async function handleSubmit() {
-    setLoading(true);
-    let notesItem = {
-      noteId: nanoid(),
-      notes: editorRef.current?.getHTML(),
-      createdBy: openModal?.record?.createdBy,
-      createdAt: openModal?.record?.createdAt,
-      updatedBy: loggedInUserInfo?.user_metadata?.fullName,
-      updatedAt: moment(new Date()).add(5, "hours").add(30, "minutes").unix(),
-    };
-    let payload: any = {
-      ...reportInfo,
-      reportNotes: [
-        ...reportInfo?.reportNotes,
-        notesItem
-      ]
-    };
-    let result = await cardiologyService.addCardiologyReport({cardiologyData: payload});
-    if (result.data?.success) {
-      message.success('Template updated successfully.',2);
-      setOpenModal({ open: false, record: null, mode: "edit" });
-      setReportInfo(result?.data?.Report);
+    let check = checkActionEnabled("isCardiologyEdittemplateEnable");
+    if (!check) {
+      message.error("You don't have permission to perform this action.",2);
+      return;
     } else {
-      message.error('Failed to update Template.',2);
+      setLoading(true);
+      let notesItem = {
+        noteId: nanoid(),
+        notes: editorRef.current?.getHTML(),
+        createdBy: openModal?.record?.createdBy,
+        createdAt: openModal?.record?.createdAt,
+        updatedBy: loggedInUserInfo?.user_metadata?.fullName,
+        updatedAt: moment(new Date()).add(5, "hours").add(30, "minutes").unix(),
+      };
+      let payload: any = {
+        ...reportInfo,
+        reportNotes: [
+          ...reportInfo?.reportNotes,
+          notesItem
+        ]
+      };
+      let result = await cardiologyService.addCardiologyReport({cardiologyData: payload});
+      if (result.data?.success) {
+        message.success('Template updated successfully.',2);
+        setOpenModal({ open: false, record: null, mode: "edit" });
+        setReportInfo(result?.data?.Report);
+      } else {
+        message.error('Failed to update Template.',2);
+      }
+      setLoading(false);
     }
-    setLoading(false);
   }
 
   return (
