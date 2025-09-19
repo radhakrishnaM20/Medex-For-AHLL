@@ -19,14 +19,14 @@ const EditTemplateModal = (props: any) => {
   }, [openModal.open, openModal.record?.notes]);
 
   async function handleSubmit() {
-    let check = checkActionEnabled("isCardiologyEdittemplateEnable");
+    let check = checkActionEnabled("isCardiologySaveTemplateEnable");
     if (!check) {
       message.error("You don't have permission to perform this action.",2);
       return;
     } else {
       setLoading(true);
       let notesItem = {
-        noteId: nanoid(),
+        noteId: reportInfo.reportNotes[0]?.noteId || nanoid(),
         notes: editorRef.current?.getHTML(),
         createdBy: openModal?.record?.createdBy,
         createdAt: openModal?.record?.createdAt,

@@ -874,7 +874,7 @@ const Cardiology = () => {
               className="rounded-md bg-blue-500 text-white font-semibold border-none"
               onClick={() => setOpenChooseTemplate(true)}
               disabled={
-                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED ||
+                reportInfo?.status !== CardiologyStatus.PATIENT_ARRIVED || reportInfo?.reportNotes !== undefined ||
                 !checkActionEnabled("isCardiologyChooseTemplateEnable")
               }
               style={{ height: "36px" }}
@@ -926,8 +926,10 @@ const Cardiology = () => {
         setOpenChooseTemplate={setOpenChooseTemplate}
         openChooseTemplate={openChooseTemplate}
         setReportInfo={setReportInfo}
+        reportInfo={reportInfo}
         checkActionEnabled={checkActionEnabled}
         loggedInUserInfo={loggedInUserInfo}
+        setStateEvents={setStateEvents}
       />
       <EditTemplateModal
         openModal={editTemplateModal}
