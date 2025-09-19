@@ -171,8 +171,8 @@ const RadilogyDashboard = (props: any) => {
       payload = {
         limit: paginationState.pageSize,
         skip: paginationState.currentPage,
-        from: dateRange[0],
-        to: dateRange[1],
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
         search: inputSearch,
         status: selectType,
         orderType: orderType,
@@ -424,8 +424,7 @@ const RadilogyDashboard = (props: any) => {
     </div>
   );
 
-  const showTotal: PaginationProps["showTotal"] = (total: number) =>
-    `Total ${total} items`;
+  const showTotal: PaginationProps["showTotal"] = (total: number) => `Total ${total} items`;
 
   const handleChange = (page: any, pageSize: any): void => {
     const { dateRange, inputSearch, selectType, orderType } = filterState;
@@ -434,8 +433,8 @@ const RadilogyDashboard = (props: any) => {
       payload = {
         limit: pageSize,
         skip: page,
-        from: dateRange[0],
-        to: dateRange[1],
+        from: dateRange ? dateRange[0] : null,
+        to: dateRange ? dateRange[1] : null,
         search: inputSearch,
         status: selectType,
         orderType: orderType,

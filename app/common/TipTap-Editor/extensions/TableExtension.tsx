@@ -4,29 +4,11 @@ import { columnResizing } from "@tiptap/pm/tables";
 const CustomTable = Table.extend({
   addAttributes() {
     return {
+      ...this.parent?.(),
       align: {
         default: "left",
-        renderHTML: (attributes) => {
-          if (attributes.align === "center") {
-            return {
-              style: "margin-left: auto; margin-right: auto;",
-              "data-align": "center",
-            };
-          }
-          if (attributes.align === "right") {
-            return {
-              style: "margin-left: auto; margin-right: 0;",
-              "data-align": "right",
-            };
-          }
-          return {
-            style: "margin-left: 0; margin-right: auto;",
-            "data-align": "left",
-          };
-        },
-        parseHTML: (element) => ({
-          align: element.getAttribute("data-align") || "left",
-        }),
+        parseHTML: el => el.getAttribute("data-align") || "left",
+        renderHTML: attrs => ({ "data-align": attrs.align }),
       },
     };
   },
@@ -40,6 +22,6 @@ const CustomTable = Table.extend({
       }),
     ];
   },
-});
+}).configure({ resizable: true });
 
 export default CustomTable;

@@ -861,3 +861,27 @@ table[data-align="left"] {
   margin-left: 0;
   margin-right: auto;
 }
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* fixed layout is helpful so columns respect <col style="width:..."> */
+.tableWrapper table {
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+/* optional column-resize handle visuals (pm/tables injects handles but you might want to style them) */
+.ProseMirror .column-resize-handle {
+  position: absolute;
+  width: 6px;
+  right: -3px;
+  top: 0;
+  bottom: 0;
+  cursor: col-resize;
+  user-select: none;
+  /* background for visibility during dev */
+  /* background: rgba(0,0,0,0.08); */
+}
