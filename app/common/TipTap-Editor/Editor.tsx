@@ -1,6 +1,7 @@
 import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { ChromePicker, ColorResult } from "react-color";
 import { useEditor, EditorContent, BubbleMenu } from "@tiptap/react";
+import ImageResize from 'tiptap-extension-resize-image';
 import Color from "@tiptap/extension-color";
 import CharacterCount from "@tiptap/extension-character-count";
 import DragHandle from "@tiptap/extension-drag-handle-react";
@@ -64,6 +65,7 @@ import "antd/dist/antd.css";
 import TableAlignmentButtons from "./Table/TableAlignments";
 import CustomTable from "./extensions/TableExtension";
 import CustomTableCell from "./extensions/TableCellExtension";
+import ResizableImage from "./extensions/ImageResizer";
 
 const MenuBar = ({ editor }: any) => {
   if (!editor) return null;
@@ -336,6 +338,7 @@ const TiptapEditor = forwardRef((props: any, ref) => {
         orderedList: false,
         listItem: false,
       }),
+      ImageResize,
       TextStyle,
       Color.configure({ types: ["textStyle"] }),
       CustomHighlight,
@@ -372,7 +375,7 @@ const TiptapEditor = forwardRef((props: any, ref) => {
       ListItem,
       Link.configure({ openOnClick: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
-      Image,
+      ResizableImage,
       CustomTable,
       TableRow,
       CustomTableCell,
