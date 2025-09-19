@@ -1182,7 +1182,7 @@ import ordersService from "../../services/orders.service";
 
 import "antd/dist/antd.css";
 import StatusBadge from "../../common/Status/StatusBadge";
-import { page } from "pdfkit";
+
 
 
 const filters = {
@@ -1372,7 +1372,7 @@ const CapDashboard = () => {
       getAhllAppScopes();
     }
   }, [userPreferences]);
-  
+
   async function getAhllAppScopes() {
     if (userPreferences?.length > 0) {
       const preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
