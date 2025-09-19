@@ -151,10 +151,10 @@ const AllTestsComponent = (props: any) => {
 
   async function fetchProcedures(payload: any): Promise<void> {
     const result: any = await procedureService.procedureTests(payload);
-    let response: any = convertRepsonseToTableObj(result.data.data.results);
+    let response: any = convertRepsonseToTableObj(result?.data?.data?.results || []);
     paginationDispatch({
       type: "totalItems",
-      value: result.data.data.totalCount,
+      value: result?.data?.data?.totalCount,
     });
     setTableData(response);
     setLoading(false);
