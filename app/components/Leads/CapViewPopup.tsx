@@ -19,6 +19,9 @@ import { Sku_Type } from "../../models/MedexSku";
 import SearchCommandPalette from "../Home/SearchCommandPalette";
 import Model from "../Billing/model";
 import { capOrdersSchema, ordersSchema } from "../../schemaFiles/orders";
+import { RootState } from "../../redux/store";
+import useDebounce from "../../hooks/useDebounce";
+import { PREFERENCE_TYPES } from "../../constants";
 
 export default function CapViewPopup({
   open,
@@ -76,27 +79,66 @@ export default function CapViewPopup({
     (state: any) => state.loggedInUserInfo
   );
 
+  // state variables
+  const userPreferences = useAppSelector((state: RootState) => state.preferences);
+
+  // side-effects
   useEffect(() => {
-    if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+    (async () => {
+      setLoading(true);
+      debouncedFetchProducts();
+    })();
 
-    const fetchData = async () => {
-      try {
-        // debugger;
-        let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
-        const objFacility = await iamService
-          .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
-        if (objFacility) {
-          setFacilityInfo(objFacility?.data?.facility);
-        } else {
-          console.log(`facility is not found against the - ${facilityId}`);
-        }
-      } catch (err) {
-        console.error('Error fetching user data:', err);
+    if (userPreferences) {
+      getAhllAppScopes();
+    }
+  }, [userPreferences]);
+  const [oneHubUserPreferences, setOneHubUserPreferences] = useState<any>(null);
+  async function getAhllAppScopes() {
+    if (userPreferences?.length > 0) {
+      const preferneces = userPreferences?.find((AllScopes: any) => AllScopes?.preferenceType === PREFERENCE_TYPES?.ONEHUB_USER_RIGHTS);
+      setOneHubUserPreferences(preferneces);
+    }
+  }
+  const debouncedFetchProducts = useDebounce<any>(fetchProducts, 300);
+
+  async function fetchProducts(): Promise<void> {
+    try {
+      let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+      const objFacility = await iamService
+        .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+      if (objFacility) {
+        setFacilityInfo(objFacility?.data?.facility);
+      } else {
+        console.log(`facility is not found against the - ${facilityId}`);
       }
-    };
+    } catch (err) {
+      console.error('Error fetching user data:', err);
+    }
+  }
 
-    fetchData();
-  }, [loggedInUser?.decodedTokenInfo]);
+
+  // useEffect(() => {
+  //   if (!loggedInUser?.decodedTokenInfo?.facility?.facilityId) return; // Don't call until userId is defined
+
+  //   const fetchData = async () => {
+  //     try {
+  //       // debugger;
+  //       let facilityId: any = loggedInUser?.decodedTokenInfo?.facility?.facilityId;
+  //       const objFacility = await iamService
+  //         .getFacilityBasedOnId(facilityId, loggedInUser?.decodedTokenInfo?.authToken);
+  //       if (objFacility) {
+  //         setFacilityInfo(objFacility?.data?.facility);
+  //       } else {
+  //         console.log(`facility is not found against the - ${facilityId}`);
+  //       }
+  //     } catch (err) {
+  //       console.error('Error fetching user data:', err);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, [loggedInUser?.decodedTokenInfo]);
 
   const convertToOrder = async (capAppointment: any, customerDetails: any) => {
     setCreateOrderButton(() => true);
@@ -664,8 +706,8 @@ export default function CapViewPopup({
                     {capAppointmentData?.status === "CREATED" ? (
                       <div className="flex items-center space-x-4">
                         <button
-                        disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || createOrderButton}
-                          
+                          disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true || createOrderButton}
+
                           onClick={() => convertToOrder(capAppointmentData, null)}  //,capAppointmentData?.customerInfo, capAppointmentData?.capAppointmentId
                           className="mt-4 cursor-alias bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded"
                         >
@@ -674,7 +716,7 @@ export default function CapViewPopup({
                         {
                           tagBillNoVisible === false ? (
                             <button
-                            disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
+                              disabled={facilityInfo?.isActive === false || facilityInfo?.isDeleted === true}
                               onClick={() => TagBillNoHandler()}
                               className="mt-4 cursor-alias bg-transparent mt-2 hover:bg-primary-300 text-primary-500 hover:text-white font-normal font-serif py-2 px-4 border border-primary-400 rounded"
                             >

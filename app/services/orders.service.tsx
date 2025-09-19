@@ -3,7 +3,7 @@ import { template } from "handlebars/runtime";
 import configService from "../config/index";
 import { HTTP_METHODS } from "../constants";
 import { toConstantCase } from "../utilities/commons";
-
+import moment from "moment";
 class OrdersService {
   ordersConfig = configService.orders();
   checkOutConfig = configService.checkoutApi();
@@ -519,12 +519,35 @@ class OrdersService {
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.approvalHierarchy.pendingApprovalsList}?mailId=${emailId}&approvalType=${approvalType}`,
     });
   }
-  appointmentsList(params = {}) {
-    return axios({
-      method: HTTP_METHODS.GET,
-      url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}`,
-      params
-    });
+  async appointmentsList(objFilters: any) {
+    try {
+      const { dates, inputSearch, status, limit, skip } = objFilters;
+
+      // Create a new URLSearchParams object
+      const params: any = new URLSearchParams();
+      // Append parameters only if they exist
+      if (limit) params.append("limit", limit);
+      if (skip) params.append("skip", skip*limit);
+      if (dates) {
+        params.append("from", moment(dates[0]).unix())
+        params.append("to", moment(dates[1]).unix())
+      };
+
+      if (status) params.append("status", status);
+      if (inputSearch) params.append("inputSearch", inputSearch);
+
+
+      // Build the request URL with query parameters
+      const queryString = params.toString() ? `?${params.toString()}` : "";
+
+      const objresult: any =await axios({
+        method: HTTP_METHODS.GET,
+        url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.appointmentsList}${queryString}`,
+      });
+      return objresult?.data;
+    } catch (error) {
+
+    }
   }
 
   getCAPAppointmentsAppUserDisplayId(facilityId: string, appUserId: any, authToken?: string) {
@@ -676,7 +699,7 @@ class OrdersService {
       data: { "departmentId": departmentId, "testId": testId, "facilityId": facilityId }
     })
   }
-  getOrderDetailsByBookAppointmentId(bookAppointmentId:string) {
+  getOrderDetailsByBookAppointmentId(bookAppointmentId: string) {
     return axios({
       method: HTTP_METHODS.GET,
       url: `${this.ordersConfig.url}/${this.ordersConfig.path.orders.getOrderDetailsByBookAppointmentId}/${bookAppointmentId}`,
